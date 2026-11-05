@@ -1,6 +1,6 @@
 # Tutorials for s2n-bignum
 
-This directory includes examples for verifying RISC-V (RV32I) programs using
+This directory includes examples for verifying RISC-V (RV32IM) programs using
 s2n-bignum and HOL Light.
 To verify programs in Arm or x86, see `arm/tutorial` or `x86/tutorial`.
 
