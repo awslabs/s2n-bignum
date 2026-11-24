@@ -108,9 +108,11 @@ let random_iclass s =
   if String.length s <> 32 then failwith "random_iclass: malformed string"
   else itlist (fun c n -> classbit c +/ num 2 */ n) (rev(explode s)) num_0;;
 
-let random_instruction iclasses =
-  let iclass = el (Random.int (length iclasses)) iclasses in
-  random_iclass iclass;;
+let random_instruction groups =
+  let masks = el (Random.int (length groups)) groups in
+  random_iclass (match masks with
+    [mask] -> mask
+  | _ -> el (Random.int (length masks)) masks);;
 
 (* ------------------------------------------------------------------------- *)
 (* Load iclasses.                                                            *)
@@ -373,7 +375,7 @@ let cosimulate_instructions = cosimulate_instructions_steps None;;
 (*** Pick random instances from register-to-register iclasses and run ***)
 
 let run_random_regsimulation () =
-  let icode:num = random_instruction iclasses in
+  let icode:num = random_instruction iclass_groups in
   cosimulate_instructions None [icode];;
 
 (* ------------------------------------------------------------------------- *)
