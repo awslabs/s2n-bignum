@@ -40,34 +40,6 @@ let iclasses =
   "xx0100010xxxxxxxxxxxxxx0xxxx0xxx";
   "xx0100010xxxxxxxxxxxxx0xxxx0xxxx";
 
-  (*** ADD, SUB immediate: further non-SP register pairs whose encodings do not
-   *** share a zero-bit position with the templates above (e.g. add w19, w13, n).
-   *** Rn bit1 and one Rd bit forced to 0 keep both registers clear of SP.     ***)
-  "xx0100010xxxxxxxxxxxxxxxx0xxx0xx";
-  "xx0100010xxxxxxxxxxxxxxxx0xx0xxx";
-  "xx0100010xxxxxxxxxxxxxxxx0xxxxx0";
-  "xx0100010xxxxxxxxxxxxx0xxxxxxxx0"; (* e.g. add x16, x15, #2 *)
-  "10010001000000001000001100110110"; (* unmatched case... *)
-  "1001000100xxxxxxxxxxxx1110100010"; (* another: add x2, x29, #xxx *)
-  "xx0100010xxxxxxxxxxxxxx0xxxxxx0x"; (* e.g. add x25, x22, #32 *)
-  (*** ADD, SUB immediate: the remaining pairs of registers, that is,
-   *** every pair of a bit position of Rn and one of Rd that are both
-   *** forced to 0, so that no register is SP. ***)
-  "xx0100010xxxxxxxxxxxxxxxxx0xxx0x";
-  "xx0100010xxxxxxxxxxxxxxxxx0xx0xx";
-  "xx0100010xxxxxxxxxxxxxxxxx0x0xxx";
-  "xx0100010xxxxxxxxxxxxxxxxx00xxxx";
-  "xx0100010xxxxxxxxxxxxxxxx0x0xxxx";
-  "xx0100010xxxxxxxxxxxxxxx0xxxxxx0";
-  "xx0100010xxxxxxxxxxxxxxx0xxxxx0x";
-  "xx0100010xxxxxxxxxxxxxxx0xxx0xxx";
-  "xx0100010xxxxxxxxxxxxxxx0xx0xxxx";
-  "xx0100010xxxxxxxxxxxxxx0xxxxxxx0";
-  "xx0100010xxxxxxxxxxxxxx0xxxxx0xx";
-  "xx0100010xxxxxxxxxxxxxx0xxx0xxxx";
-  "xx0100010xxxxxxxxxxxxx0xxxxxxx0x";
-  "xx0100010xxxxxxxxxxxxx0xxxxxx0xx";
-  "xx0100010xxxxxxxxxxxxx0xxxxx0xxx";
   (*** Rd of ADDS/SUBS cannot be SP *)
   "xx1100010xxxxxxxxxxxxxxxxx0xxxxx";
   "xx1100010xxxxxxxxxxxxxxxx0xxxxxx";
@@ -98,66 +70,6 @@ let iclasses =
   "10001011001xxxxx010000xx0xxxx0xx"; (* uxtw *)
   "10001011001xxxxx010000x0xxxx0xxx"; (* uxtw *)
   "10001011001xxxxx0100000xxxx0xxxx"; (* uxtw *)
-  (*** ADD, ADDS, SUB, SUBS, extended registers. No SP registers ***)
-  "xxx01011001xxxxxxxx0xxxxxx0xxxx0"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xxxxx0xxxx0x"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xxxx0xxxx0xx"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xxx0xxxx0xxx"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xx0xxxx0xxxx"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx100xxxx0xxxx0"; (* shift 4 *)
-  "xxx01011001xxxxxxxx100xxx0xxxx0x"; (* shift 4 *)
-  "xxx01011001xxxxxxxx100xx0xxxx0xx"; (* shift 4 *)
-  "xxx01011001xxxxxxxx100x0xxxx0xxx"; (* shift 4 *)
-  "xxx01011001xxxxxxxx1000xxxx0xxxx"; (* shift 4 *)
-  (*** ADD, SUB, extended registers: the remaining pairs of registers,
-   *** as for the immediate operand above. ***)
-  "xxx01011001xxxxxxxx0xxxxxx0xxx0x"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xxxxxx0xx0xx"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xxxxxx0x0xxx"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xxxxxx00xxxx"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xxxxx0xxxxx0"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xxxxx0xxx0xx"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xxxxx0xx0xxx"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xxxxx0x0xxxx"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xxxx0xxxxxx0"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xxxx0xxxxx0x"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xxxx0xxx0xxx"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xxxx0xx0xxxx"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xxx0xxxxxxx0"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xxx0xxxxxx0x"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xxx0xxxxx0xx"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xxx0xxx0xxxx"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xx0xxxxxxxx0"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xx0xxxxxxx0x"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xx0xxxxxx0xx"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx0xx0xxxxx0xxx"; (* shift 0-3 *)
-  "xxx01011001xxxxxxxx100xxxx0xxx0x"; (* shift 4 *)
-  "xxx01011001xxxxxxxx100xxxx0xx0xx"; (* shift 4 *)
-  "xxx01011001xxxxxxxx100xxxx0x0xxx"; (* shift 4 *)
-  "xxx01011001xxxxxxxx100xxxx00xxxx"; (* shift 4 *)
-  "xxx01011001xxxxxxxx100xxx0xxxxx0"; (* shift 4 *)
-  "xxx01011001xxxxxxxx100xxx0xxx0xx"; (* shift 4 *)
-  "xxx01011001xxxxxxxx100xxx0xx0xxx"; (* shift 4 *)
-  "xxx01011001xxxxxxxx100xxx0x0xxxx"; (* shift 4 *)
-  "xxx01011001xxxxxxxx100xx0xxxxxx0"; (* shift 4 *)
-  "xxx01011001xxxxxxxx100xx0xxxxx0x"; (* shift 4 *)
-  "xxx01011001xxxxxxxx100xx0xxx0xxx"; (* shift 4 *)
-  "xxx01011001xxxxxxxx100xx0xx0xxxx"; (* shift 4 *)
-  "xxx01011001xxxxxxxx100x0xxxxxxx0"; (* shift 4 *)
-  "xxx01011001xxxxxxxx100x0xxxxxx0x"; (* shift 4 *)
-  "xxx01011001xxxxxxxx100x0xxxxx0xx"; (* shift 4 *)
-  "xxx01011001xxxxxxxx100x0xxx0xxxx"; (* shift 4 *)
-  "xxx01011001xxxxxxxx1000xxxxxxxx0"; (* shift 4 *)
-  "xxx01011001xxxxxxxx1000xxxxxxx0x"; (* shift 4 *)
-  "xxx01011001xxxxxxxx1000xxxxxx0xx"; (* shift 4 *)
-  "xxx01011001xxxxxxxx1000xxxxx0xxx"; (* shift 4 *)
-  (*** CMP, CMN, extended registers: Rd is ZR, Rn is not SP ***)
-  "xx101011001xxxxxxxx0xxxxxx011111"; (* shift 0-3 *)
-  "xx101011001xxxxxxxx0xxxxx0x11111"; (* shift 0-3 *)
-  "xx101011001xxxxxxxx0xxxx0xx11111"; (* shift 0-3 *)
-  "xx101011001xxxxxxxx0xxx0xxx11111"; (* shift 0-3 *)
-  "xx101011001xxxxxxxx0xx0xxxx11111"; (* shift 0-3 *)
-
   (*** ADD, ADDS, SUB, SUBS, extended registers: both sizes, every extend
    *** option and the shifts 0-4 (5-7 are unallocated). A zero bit keeps Rn,
    *** and Rd unless S is set, clear of SP. The last two are CMN and CMP
@@ -737,6 +649,32 @@ let iclasses =
   "0100111000101000011110xxxxxxxxxx";
 ];;
 
+(*** ADD and SUB with all pairs of registers but 31 (SP here), for
+ *** check_insns only. The templates in iclasses force the same bit of Rn
+ *** and Rd to 0, and so leave out pairs such as x16 and x15 in
+ *** add x16, x15, #2. A template here has fields n and d and stands for
+ *** the 25 patterns with one bit of each forced to 0, or for 5 if it has
+ *** no d field. In iclasses, from which the cosimulation draws templates
+ *** at random, they would make ADD and SUB many times as likely as the
+ *** other classes. ***)
+
+let iclasses_regpairs =
+  let pairs t =
+    let idx c = List.filter (fun i -> t.[i] = c) (0--31) in
+    let ns = idx 'n' and ds = idx 'd' in
+    let force zs = String.mapi (fun k c ->
+      if List.mem k zs then '0' else if c = 'n' || c = 'd' then 'x' else c) t in
+    if ds = [] then map (fun i -> force [i]) ns
+    else List.concat (map (fun i -> map (fun j -> force [i;j]) ds) ns) in
+  List.concat (map pairs
+   [(*** ADD, SUB immediate ***)
+    "xx0100010xxxxxxxxxxxxxnnnnnddddd";
+    (*** ADD, SUB extended register, shifts 0-3 and 4 ***)
+    "xx001011001xxxxxxxx0xxnnnnnddddd";
+    "xx001011001xxxxxxxx100nnnnnddddd";
+    (*** ADDS, SUBS (CMN, CMP) extended register: Rd = 31 is ZR ***)
+    "xx101011001xxxxxxxx0xxnnnnnxxxxx";
+    "xx101011001xxxxxxxx100nnnnnxxxxx"]);;
 
 let match_bitpattern =
   let idxs = List.init 32 (fun x->x) in
@@ -1070,7 +1008,7 @@ let check_insns () =
               true
             end else false)
           skipping_iclasses)
-        iclasses
+        (iclasses @ iclasses_regpairs)
   then failwith "check_insns" else
 
   let rec traverse_objs dirpath (checkfn:string->unit):unit =
@@ -1104,7 +1042,8 @@ let check_insns () =
             if List.exists (match_bitpattern opcode) skipping_iclasses then
               true (* Check passes *)
             else
-              List.exists (match_bitpattern opcode) iclasses
+              List.exists (match_bitpattern opcode)
+                (iclasses @ iclasses_regpairs)
           with Failure _ -> false
     in
 
