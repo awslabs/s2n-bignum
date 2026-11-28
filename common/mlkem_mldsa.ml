@@ -53,7 +53,7 @@ let pure_inverse_ntt_mldsa = define
 (* truncates to 7 bits), and the definitions only agree on that range; see   *)
 (* the "_ALT" theorems below for the explicit correspondences. bitmap,       *)
 (* BITMAP_CONV, bitreverse7, bitreverse8 and BITREVERSE7_ALT/8_ALT are in    *)
-(* common/bitmap.ml, which the FIPS 203 and FIPS 204 specifications share.   *)
+(* common/bitmap.ml, which needs only HOL Light.                             *)
 (* ------------------------------------------------------------------------- *)
 
 let NUMBIT_BITMAP = prove

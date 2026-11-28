@@ -84,8 +84,8 @@ module Par : sig
   val par_spawn : (unit -> 'a) -> 'a par_future
   val par_await : 'a par_future -> 'a
 
-  (* The prove of prove_async: HOL Light's prove until relative.ml sets its  *)
-  (* own.                                                                    *)
+  (* The prove of prove_async: HOL Light's prove until par_set_prove sets    *)
+  (* another.                                                                *)
 
   val par_set_prove : (term * tactic -> thm) -> unit
   val prove_async : term * tactic -> thm par_future
@@ -228,8 +228,8 @@ let par_map (f : 'a -> 'b) (l : 'a list) : 'b list =
   List.map par_await fs;;
 
 (* ------------------------------------------------------------------------- *)
-(* Proofs. prove_async uses the prove in effect when it is called, which is  *)
-(* relative.ml's after that file is loaded (it calls par_set_prove).         *)
+(* Proofs. prove_async uses the prove in effect when it is called: HOL       *)
+(* Light's, or the one that a file has since set with par_set_prove.         *)
 (* ------------------------------------------------------------------------- *)
 
 let par_prove_fn = ref (fun (t,tac) -> prove(t,tac));;

@@ -10,9 +10,10 @@
 (* BitRev8 of FIPS 204 on [0,128) and [0,256), where they agree with the     *)
 (* reversal of a 7-bit or 8-bit word (BITREVERSE7_ALT, BITREVERSE8_ALT).     *)
 (*                                                                           *)
-(* This file needs only HOL Light. The FIPS 203 and FIPS 204 specifications  *)
-(* and the NTT specifications of common/mlkem_mldsa.ml share these           *)
-(* definitions, so that they can be loaded into one session.                 *)
+(* This file needs only HOL Light. The NTT specifications of                 *)
+(* common/mlkem_mldsa.ml and specifications of FIPS 203 and FIPS 204 that    *)
+(* are not part of s2n-bignum can share these definitions, so that they can  *)
+(* be loaded into one session.                                               *)
 (* ========================================================================= *)
 
 needs "Library/words.ml";;

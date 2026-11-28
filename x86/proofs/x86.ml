@@ -7407,10 +7407,9 @@ let X86_TRIM_EXEC_RULE =
 let X86_MK_CORE_EXEC_RULE = X86_MK_EXEC_RULE o X86_TRIM_EXEC_RULE;;
 
 (* The prove that the rules X86_CORE_PROMOTE and ADD_IBT_RULE use: HOL      *)
-(* Light's, unless a file that proves theorems relative to contracts         *)
-(* (common/relative.ml) sets it to its own, so that the rules also apply to  *)
-(* a theorem with assumptions that are contracts (see                        *)
-(* x86/proofs/mlkem_native/relative.ml).                                     *)
+(* Light's, unless a file that proves theorems relative to contracts sets it *)
+(* to its own, so that the rules also apply to a theorem with assumptions    *)
+(* that are contracts.                                                       *)
 
 let x86_rule_prove = ref prove;;
 
