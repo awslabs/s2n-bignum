@@ -93,8 +93,8 @@ let branch_SPEC = prove(
     REMOVE_THEN "Hcond" MP_TAC THEN
     REWRITE_TAC[DE_MORGAN_THM] THEN
     REWRITE_TAC[NOT_LT;LE_LT] THEN
-    (* WORD_UMAX: `!x y. word_umax x y = (if val x <= val y then y else x)`
-       VAL_WORD_SUB_EQ_0: `!x y. val (word_sub x y) = 0 <=> val x = val y` *)
+    (* WORD_UMAX: `forall x y. word_umax x y = (if val x <= val y then y else x)`
+       VAL_WORD_SUB_EQ_0: `forall x y. val (word_sub x y) = 0 <=> val x = val y` *)
     REWRITE_TAC[VAL_WORD_SUB_EQ_0;WORD_UMAX] THEN
     (* Let ARITH_TAC deal with reasoning on relational equations. *)
     ARITH_TAC;
@@ -112,8 +112,8 @@ let branch_SPEC = prove(
 
     (* The remaining goal is `word b = word (MAX a b).` *)
     REMOVE_THEN "Hcond" MP_TAC THEN
-    (* WORD_UMAX: `!x y. word_umax x y = (if val x <= val y then y else x)`
-       VAL_WORD_SUB_EQ_0: `!x y. val (word_sub x y) = 0 <=> val x = val y` *)
+    (* WORD_UMAX: `forall x y. word_umax x y = (if val x <= val y then y else x)`
+       VAL_WORD_SUB_EQ_0: `forall x y. val (word_sub x y) = 0 <=> val x = val y` *)
     REWRITE_TAC[WORD_UMAX;VAL_WORD_SUB_EQ_0] THEN
     (* Let ARITH_TAC deal with reasoning on relational equations. *)
     ARITH_TAC;
@@ -127,7 +127,7 @@ let branch_next_mc = define_word_list "branch_next_mc"
 let BRANCH_NEXT_EXEC = X86_MK_EXEC_RULE branch_next_mc;;
 
 let BRANCH_NEXT_EVENT = prove
- (`!pc z e.
+ (`forall pc z e.
     ensures x86
       (\s. bytes_loaded s (word pc) branch_next_mc /\
            read RIP s = word pc /\ read ZF s = z /\ read events s = e)

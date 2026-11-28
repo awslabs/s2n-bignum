@@ -36,7 +36,7 @@ let SIMP2_EXEC = SIMP2_EXEC_LENGTH, SIMP2_EXEC_DECODE;;
 (* A definition of 'equivalent states' that is sufficient to prove the correctness
    of SIMP2 using that of SIMP1. *)
 let simp_equiv_states = new_definition
-  `!s1 s2. (simp_equiv_states:(x86state#x86state)->bool) (s1,s2) <=>
+  `forall s1 s2. (simp_equiv_states:(x86state#x86state)->bool) (s1,s2) <=>
     mk_equiv_regs [RAX;RBX] (s1,s2)`;;
 
 

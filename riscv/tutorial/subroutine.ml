@@ -17,7 +17,7 @@ let nostack_mc = define_word_list "nostack_mc"
 let NOSTACK_EXEC = RISCV_MK_EXEC_RULE nostack_mc;;
 
 let NOSTACK_CORE_CORRECT = prove
- (`!pc a.
+ (`forall pc a.
     ensures riscv
       (\s. aligned_bytes_loaded s (word pc) nostack_mc /\
            read PC s = word pc /\
@@ -30,7 +30,7 @@ let NOSTACK_CORE_CORRECT = prove
   RISCV_SIM_TAC NOSTACK_EXEC [1]);;
 
 let NOSTACK_SUBROUTINE_CORRECT = prove
- (`!pc a (returnaddress:int32).
+ (`forall pc a (returnaddress:int32).
     aligned 4 returnaddress
     ==> ensures riscv
       (\s. aligned_bytes_loaded s (word pc) nostack_mc /\
@@ -58,7 +58,7 @@ let subroutine_mc = define_word_list "subroutine_mc"
 let SUBROUTINE_EXEC = RISCV_MK_EXEC_RULE subroutine_mc;;
 
 let SUBROUTINE_STACK_ALIGNED = prove
- (`!stackpointer:int32.
+ (`forall stackpointer:int32.
     aligned 16 stackpointer
     ==> aligned 16 (word_sub stackpointer (word 16))`,
   REPEAT STRIP_TAC THEN
@@ -68,7 +68,7 @@ let SUBROUTINE_STACK_ALIGNED = prove
   CONV_TAC NUMBER_RULE);;
 
 let SUBROUTINE_CORE_CORRECT = prove
- (`!pc a.
+ (`forall pc a.
     ensures riscv
       (\s. aligned_bytes_loaded s (word pc) subroutine_mc /\
            read PC s = word (pc + 12) /\
@@ -81,7 +81,7 @@ let SUBROUTINE_CORE_CORRECT = prove
   RISCV_SIM_TAC SUBROUTINE_EXEC [1]);;
 
 let SUBROUTINE_CORRECT = prove
- (`!pc a (stackpointer:int32) (returnaddress:int32).
+ (`forall pc a (stackpointer:int32) (returnaddress:int32).
     aligned 16 stackpointer /\
     aligned 4 returnaddress /\
     nonoverlapping

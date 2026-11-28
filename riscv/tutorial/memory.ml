@@ -19,7 +19,7 @@ let memory_mc = define_word_list "memory_mc"
 let MEMORY_EXEC = RISCV_MK_EXEC_RULE memory_mc;;
 
 let MEMORY_CORRECT = prove
- (`!pc (p0:int32) p1 x y e.
+ (`forall pc (p0:int32) p1 x y e.
     aligned 4 p0 /\
     aligned 4 p1 /\
     nonoverlapping ((word pc):int32,LENGTH memory_mc) (p0,4) /\
