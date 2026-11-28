@@ -26,8 +26,14 @@ let get_signed_int64_le (bs:bytes) a =
   then failwith "get_signed_int64_le: does not fit in OCaml int (63 bits)"
   else (if top >= 128 then top - 256 else top) lsl 56 lor get_int_le bs a 7;;
 
-(*** load the whole file at path f ***)
+(*** load the whole file at path f. A relative path is looked up in HOL
+     Light's load_path, as for the files that needs and loadt load, so that
+     a proof run from another directory, with s2n-bignum in its load_path,
+     finds the object files that s2n-bignum's proofs name relative to the
+     root of s2n-bignum. load_path starts with ".", so a file in the
+     current directory is found first. ***)
 let load_file (f:string): bytes =
+  let f = try file_on_path (!load_path) f with Not_found -> f in
   let ic = open_in f in
   let n = in_channel_length ic in
   let s = Bytes.create n in
