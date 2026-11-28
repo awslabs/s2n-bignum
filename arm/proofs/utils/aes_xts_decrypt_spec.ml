@@ -32,13 +32,30 @@ d) P := PP XOR T
 
 let xts_init_tweak = new_definition
   `xts_init_tweak (iv:int128) (key_schedule:int128 list) =
-    aes256_encrypt iv key_schedule`;;
+     word_reversefields 8
+      (aes256_cipher (word_reversefields 8 iv)
+                     (MAP (word_reversefields 8) key_schedule))`;;
 
+(* AES-dec is the FIPS 197 aes256_inv_cipher of common/fips197.ml, on        *)
+(* lane-order blocks.  key_schedule is a decryption key schedule, from which *)
+(* aes256_decrypt_fips_key_schedule (aes_decrypt_spec.ml) recovers the FIPS  *)
+(* 197 key schedule that aes256_inv_cipher takes.                            *)
 let aes256_xts_decrypt_round = new_definition
   `aes256_xts_decrypt_round (C:int128) (tk:int128) (key_schedule:int128 list) =
     let CC = word_xor C tk in
-    let PP = aes256_decrypt CC key_schedule in
+    let PP = word_reversefields 8
+              (aes256_inv_cipher (word_reversefields 8 CC)
+                 (aes256_decrypt_fips_key_schedule key_schedule)) in
     word_xor PP tk`;;
+
+(* The same with the house aes256_decrypt. *)
+let AES256_XTS_DECRYPT_ROUND_AES256_DECRYPT = prove
+ (`!C tk key_schedule.
+        aes256_xts_decrypt_round C tk key_schedule =
+        let CC = word_xor C tk in
+        let PP = aes256_decrypt CC key_schedule in
+        word_xor PP tk`,
+  REWRITE_TAC[aes256_xts_decrypt_round; AES256_DECRYPT_INV_CIPHER]);;
 
 let aes256_xts_decrypt_1block = new_definition
   `aes256_xts_decrypt_1block
@@ -283,8 +300,34 @@ let KEY2 = new_definition `KEY2:int128 list =
 
 (*******************************************)
 (* Conversions *)
+(* AES256_LANES_CONV of aes_xts_common_spec.ml extended to the lane-order   *)
+(* inverse cipher, whose decryption key schedule is first taken to the FIPS *)
+(* 197 key schedule.                                                        *)
+let AES256_DECRYPT_FIPS_KEY_SCHEDULE_REDUCE_CONV tm =
+  match tm with
+    Comb(Const("aes256_decrypt_fips_key_schedule",_),l) when is_list l ->
+      (REWR_CONV aes256_decrypt_fips_key_schedule THENC
+       ONCE_DEPTH_CONV EL_CONV THENC DEPTH_CONV WORD_RED_CONV THENC
+       ONCE_DEPTH_CONV FIPS197_MIX_COLUMNS_CONV) tm
+  | _ -> failwith "AES256_DECRYPT_FIPS_KEY_SCHEDULE_REDUCE_CONV";;
+
+let AES256_INV_CIPHER_LANES_REDUCE_CONV tm =
+  match tm with
+    Comb(Comb(Const("word_reversefields",_),_),
+         Comb(Comb(Const("aes256_inv_cipher",_),Comb(Const("word",_),n)),l))
+    when is_numeral n && is_list l ->
+      (RAND_CONV FIPS197_DECRYPT_CONV THENC WORD_RED_CONV) tm
+  | _ -> failwith "AES256_INV_CIPHER_LANES_REDUCE_CONV";;
+
+let AES256_INV_LANES_CONV =
+  TOP_DEPTH_CONV let_CONV THENC REWRITE_CONV [MAP] THENC
+  DEPTH_CONV (WORD_RED_CONV ORELSEC NUM_RED_CONV ORELSEC
+              AES256_CIPHER_LANES_REDUCE_CONV ORELSEC
+              AES256_DECRYPT_FIPS_KEY_SCHEDULE_REDUCE_CONV ORELSEC
+              AES256_INV_CIPHER_LANES_REDUCE_CONV);;
+
 let XTS_INIT_TWEAK_CONV =
-  REWR_CONV xts_init_tweak THENC AESENC_HELPER_CONV;;
+  REWR_CONV xts_init_tweak THENC AES256_LANES_CONV;;
 
 (*
 (REWRITE_CONV [xts_tv_iv_tweak;KEY2] THENC XTS_INIT_TWEAK_CONV)
@@ -292,21 +335,15 @@ let XTS_INIT_TWEAK_CONV =
   *)
 
 let AES256_XTS_DECRYPT_ROUND_CONV =
-  REWRITE_CONV [aes256_xts_decrypt_round] THENC
-  SUBLET_CONV WORD_RED_CONV THENC
-  let_CONV THENC
-  SUBLET_CONV AESDEC_HELPER_CONV THENC
-  let_CONV THENC WORD_RED_CONV;;
+  REWRITE_CONV [aes256_xts_decrypt_round] THENC AES256_INV_LANES_CONV;;
 
 (* (REWRITE_CONV [xts_tv_iv_tweak; KEY2] THENC AES256_XTS_DECRYPT_ROUND_CONV)
   `aes256_xts_decrypt_round xts_tv_iv_tweak xts_tv_iv_tweak KEY2`;; *)
 
 let XTSDEC_1BLOCK_HELPER_CONV =
   REWR_CONV aes256_xts_decrypt_1block THENC
-  REWRITE_CONV [xts_init_tweak] THENC
-  SUBLET_CONV AESENC_HELPER_CONV THENC
-  let_CONV THENC
-  AES256_XTS_DECRYPT_ROUND_CONV;;
+  REWRITE_CONV [xts_init_tweak; aes256_xts_decrypt_round] THENC
+  AES256_INV_LANES_CONV;;
 
 (*162 seconds
 time prove (`aes256_xts_decrypt_1block

@@ -7,6 +7,7 @@
 (* ====================================================================================== *)
 
 needs "common/aes.ml";;
+needs "common/fips197_bridge.ml";;
 
 (* let pp_print_num fmt tm =
   let n = dest_numeral tm in
@@ -142,3 +143,64 @@ time prove (`aes256_decrypt
     DEC_ROUND_KEYS = word 0xffeeddccbbaa99887766554433221100`,
     CONV_TAC(LAND_CONV (REWRITE_CONV [DEC_ROUND_KEYS] THENC AESDEC_HELPER_CONV)) THEN REFL_TAC);;
 *)
+
+(* ------------------------------------------------------------------------- *)
+(* aes256_decrypt is the FIPS 197 inverse cipher aes256_inv_cipher of        *)
+(* common/fips197.ml, in lane order.  Its key schedule is a decryption key   *)
+(* schedule, that of the equivalent inverse cipher (FIPS 197 Sec 5.3.5) in   *)
+(* reverse order: AWS-LC's aes_hw_set_decrypt_key stores the round keys of   *)
+(* the cipher last first, with InvMixColumns applied to all but the first    *)
+(* and the last.  aes256_decrypt_fips_key_schedule recovers from it the      *)
+(* FIPS 197 key schedule w that aes256_inv_cipher takes, whatever the        *)
+(* decryption key schedule is.                                               *)
+(* ------------------------------------------------------------------------- *)
+
+let aes256_decrypt_fips_key_schedule = new_definition
+  `aes256_decrypt_fips_key_schedule (key_schedule:int128 list) : int128 list =
+     [ word_reversefields 8 (EL 14 key_schedule);
+       fips197_mix_columns (word_reversefields 8 (EL 13 key_schedule));
+       fips197_mix_columns (word_reversefields 8 (EL 12 key_schedule));
+       fips197_mix_columns (word_reversefields 8 (EL 11 key_schedule));
+       fips197_mix_columns (word_reversefields 8 (EL 10 key_schedule));
+       fips197_mix_columns (word_reversefields 8 (EL 9 key_schedule));
+       fips197_mix_columns (word_reversefields 8 (EL 8 key_schedule));
+       fips197_mix_columns (word_reversefields 8 (EL 7 key_schedule));
+       fips197_mix_columns (word_reversefields 8 (EL 6 key_schedule));
+       fips197_mix_columns (word_reversefields 8 (EL 5 key_schedule));
+       fips197_mix_columns (word_reversefields 8 (EL 4 key_schedule));
+       fips197_mix_columns (word_reversefields 8 (EL 3 key_schedule));
+       fips197_mix_columns (word_reversefields 8 (EL 2 key_schedule));
+       fips197_mix_columns (word_reversefields 8 (EL 1 key_schedule));
+       word_reversefields 8 (EL 0 key_schedule) ]`;;
+
+let AES256_DECRYPT_INV_CIPHER = prove
+ (`!block key_schedule.
+        aes256_decrypt block key_schedule =
+        word_reversefields 8
+         (aes256_inv_cipher (word_reversefields 8 block)
+           (aes256_decrypt_fips_key_schedule key_schedule))`,
+  REWRITE_TAC[aes256_decrypt; aes256_decrypt_round; aes256_inv_cipher;
+              aes256_decrypt_fips_key_schedule; LET_DEF; LET_END_DEF] THEN
+  CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN
+  REWRITE_TAC[WORD_XOR_REVERSEFIELDS; FIPS197_INV_ROUND_LANES;
+              FIPS197_INV_FINAL_ROUND_LANES; WORD_REVERSEFIELDS_REVERSEFIELDS]);;
+
+(* The decryption key schedule of the FIPS 197 key schedule ks is the        *)
+(* equivalent inverse cipher's, aes256_eic_key_schedule ks, last first and   *)
+(* in lane order; aes256_decrypt_fips_key_schedule takes it back to ks.       *)
+
+let AES256_DECRYPT_FIPS_KEY_SCHEDULE_EIC = prove
+ (`!ks:int128 list.
+        LENGTH ks = 15
+        ==> aes256_decrypt_fips_key_schedule
+              (REVERSE (MAP (word_reversefields 8)
+                            (aes256_eic_key_schedule ks))) = ks`,
+  GEN_TAC THEN CONV_TAC(LAND_CONV(RAND_CONV(TOP_DEPTH_CONV num_CONV))) THEN
+  REWRITE_TAC[LENGTH_EQ_CONS; LENGTH_EQ_NIL] THEN
+  REPEAT STRIP_TAC THEN REPEAT(FIRST_X_ASSUM SUBST_ALL_TAC) THEN
+  REWRITE_TAC[aes256_eic_key_schedule; aes256_decrypt_fips_key_schedule] THEN
+  CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN
+  REWRITE_TAC[MAP; REVERSE; APPEND] THEN
+  CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN
+  REWRITE_TAC[WORD_REVERSEFIELDS_REVERSEFIELDS;
+              FIPS197_MIX_COLUMNS_INV_MIX_COLUMNS]);;

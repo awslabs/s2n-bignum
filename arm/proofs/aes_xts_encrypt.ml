@@ -1360,7 +1360,7 @@ let XTSENC_TAC reg ind ind_tweak =
       ANTS_TAC THENL
       [ EXPAND_TAC "key1_lst" THEN
         CONV_TAC (RAND_CONV (
-          REWRITE_CONV [aes256_xts_encrypt_round] THENC
+          REWRITE_CONV [AES256_XTS_ENCRYPT_ROUND_AES256_ENCRYPT] THENC
           DEPTH_CONV let_CONV)) THEN
         GEN_REWRITE_TAC LAND_CONV [WORD_XOR_SYM] THEN
         REPEAT (AP_THM_TAC THEN AP_TERM_TAC) THEN
@@ -2274,7 +2274,7 @@ let CIPHER_STEALING_ENC_CORRECT = time prove(
     ANTS_TAC THENL
     [ EXPAND_TAC "key1_lst" THEN
       CONV_TAC (RAND_CONV (
-      REWRITE_CONV [aes256_xts_encrypt_round] THENC
+      REWRITE_CONV [AES256_XTS_ENCRYPT_ROUND_AES256_ENCRYPT] THENC
       DEPTH_CONV let_CONV)) THEN
       GEN_REWRITE_TAC LAND_CONV [WORD_XOR_SYM] THEN
       AP_THM_TAC THEN
@@ -2659,8 +2659,9 @@ let AES_XTS_ENCRYPT_LT_2BLOCK_CORRECT = time prove(
     FIRST_X_ASSUM(MP_TAC o SPEC `(calculate_tweak 0 iv key2_lst)`
       o  MATCH_MP (MESON[] `read Q6 s = a ==> !a'. a = a' ==> read Q6 s = a'`)) THEN
     ANTS_TAC THENL
-    [ REWRITE_TAC[CONJUNCT1 calculate_tweak; xts_init_tweak] THEN
-      EXPAND_TAC "key2_lst" THEN AESENC_TAC; DISCH_TAC] THEN
+    [ REWRITE_TAC[CONJUNCT1 calculate_tweak] THEN
+      EXPAND_TAC "key2_lst" THEN
+      REWRITE_TAC[XTS_INIT_TWEAK_AES256_ENCRYPT] THEN AESENC_TAC; DISCH_TAC] THEN
 
     (* Simulating until branching into tail1x *)
     ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (66--77) THEN
@@ -2842,8 +2843,9 @@ let AES_XTS_ENCRYPT_LT_3BLOCK_CORRECT = time prove(
     FIRST_X_ASSUM(MP_TAC o SPEC `(calculate_tweak 0 iv key2_lst)`
       o  MATCH_MP (MESON[] `read Q6 s = a ==> !a'. a = a' ==> read Q6 s = a'`)) THEN
     ANTS_TAC THENL
-    [ REWRITE_TAC[CONJUNCT1 calculate_tweak; xts_init_tweak] THEN
-      EXPAND_TAC "key2_lst" THEN AESENC_TAC; DISCH_TAC] THEN
+    [ REWRITE_TAC[CONJUNCT1 calculate_tweak] THEN
+      EXPAND_TAC "key2_lst" THEN
+      REWRITE_TAC[XTS_INIT_TWEAK_AES256_ENCRYPT] THEN AESENC_TAC; DISCH_TAC] THEN
 
     (* Simulating until branching into tail2x *)
     ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (66--87) THEN
@@ -3012,8 +3014,9 @@ let AES_XTS_ENCRYPT_LT_4BLOCK_CORRECT = time prove(
     FIRST_X_ASSUM(MP_TAC o SPEC `(calculate_tweak 0 iv key2_lst)`
       o  MATCH_MP (MESON[] `read Q6 s = a ==> !a'. a = a' ==> read Q6 s = a'`)) THEN
     ANTS_TAC THENL
-    [ REWRITE_TAC[CONJUNCT1 calculate_tweak; xts_init_tweak] THEN
-      EXPAND_TAC "key2_lst" THEN AESENC_TAC; DISCH_TAC] THEN
+    [ REWRITE_TAC[CONJUNCT1 calculate_tweak] THEN
+      EXPAND_TAC "key2_lst" THEN
+      REWRITE_TAC[XTS_INIT_TWEAK_AES256_ENCRYPT] THEN AESENC_TAC; DISCH_TAC] THEN
 
     (* Simulating until branching into tail3x *)
     ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (66--87) THEN
@@ -3186,8 +3189,9 @@ let AES_XTS_ENCRYPT_LT_5BLOCK_CORRECT = time prove(
     FIRST_X_ASSUM(MP_TAC o SPEC `(calculate_tweak 0 iv key2_lst)`
       o  MATCH_MP (MESON[] `read Q6 s = a ==> !a'. a = a' ==> read Q6 s = a'`)) THEN
     ANTS_TAC THENL
-    [ REWRITE_TAC[CONJUNCT1 calculate_tweak; xts_init_tweak] THEN
-      EXPAND_TAC "key2_lst" THEN AESENC_TAC; DISCH_TAC] THEN
+    [ REWRITE_TAC[CONJUNCT1 calculate_tweak] THEN
+      EXPAND_TAC "key2_lst" THEN
+      REWRITE_TAC[XTS_INIT_TWEAK_AES256_ENCRYPT] THEN AESENC_TAC; DISCH_TAC] THEN
 
     (* Simulating until branching into tail4x *)
     ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (66--87) THEN
@@ -3441,8 +3445,9 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
       FIRST_X_ASSUM(MP_TAC o SPEC `(calculate_tweak 0 iv key2_lst)`
           o  MATCH_MP (MESON[] `read Q6 s = a ==> !a'. a = a' ==> read Q6 s = a'`)) THEN
         ANTS_TAC THENL
-        [REWRITE_TAC[CONJUNCT1 calculate_tweak; xts_init_tweak] THEN
-          EXPAND_TAC "key2_lst" THEN AESENC_TAC; DISCH_TAC] THEN
+        [REWRITE_TAC[CONJUNCT1 calculate_tweak] THEN
+          EXPAND_TAC "key2_lst" THEN
+          REWRITE_TAC[XTS_INIT_TWEAK_AES256_ENCRYPT] THEN AESENC_TAC; DISCH_TAC] THEN
 
       (* ===> Symbolic Simulation: Symbolic simulating until next branch:
                 - iv for second block

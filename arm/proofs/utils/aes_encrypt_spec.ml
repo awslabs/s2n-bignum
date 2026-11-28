@@ -6,6 +6,7 @@
 (* AES-256 encryption spec https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf. *)
 (* ====================================================================================== *)
 needs "common/aes.ml";;
+needs "common/fips197_bridge.ml";;
 
 (* let pp_print_num fmt tm =
   let n = dest_numeral tm in
@@ -179,3 +180,22 @@ time prove (`aes256_encrypt
     ROUND_KEYS = word 0xF881B13D7E5A4B063CA0D2B5BDD1EEF3`,
     CONV_TAC(LAND_CONV (REWRITE_CONV [ROUND_KEYS] THENC AESENC_HELPER_CONV)) THEN REFL_TAC);;
 *)
+
+(* ------------------------------------------------------------------------- *)
+(* aes256_encrypt is the FIPS 197 cipher aes256_cipher of common/fips197.ml, *)
+(* in lane order: the block and the round keys are byte-reversed views.      *)
+(* ------------------------------------------------------------------------- *)
+
+let AES256_ENCRYPT_CIPHER = prove
+ (`!block k0 k1 k2 k3 k4 k5 k6 k7 k8 k9 k10 k11 k12 k13 k14.
+        aes256_encrypt block
+          [k0; k1; k2; k3; k4; k5; k6; k7; k8; k9; k10; k11; k12; k13; k14] =
+        word_reversefields 8
+         (aes256_cipher (word_reversefields 8 block)
+           (MAP (word_reversefields 8)
+             [k0; k1; k2; k3; k4; k5; k6; k7; k8; k9; k10; k11; k12; k13; k14]))`,
+  REWRITE_TAC[aes256_encrypt; aes256_encrypt_round; aes256_cipher;
+              LET_DEF; LET_END_DEF; MAP] THEN
+  CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN
+  REWRITE_TAC[WORD_XOR_REVERSEFIELDS; FIPS197_ROUND_LANES;
+              FIPS197_FINAL_ROUND_LANES; WORD_REVERSEFIELDS_REVERSEFIELDS]);;

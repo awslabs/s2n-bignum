@@ -36,12 +36,28 @@ For partial final blocks, ciphertext stealing is used as per Section 5.3.2.
 (*****************************************)
 (* AES-XTS encryption full *)
 
-(* AES-XTS encryption round function *)
+(* AES-XTS encryption round function.  AES-enc is the FIPS 197             *)
+(* aes256_cipher of common/fips197.ml, on lane-order blocks and round keys   *)
+(* (see xts_init_tweak in aes_xts_common_spec.ml).                           *)
 let aes256_xts_encrypt_round = new_definition
   `aes256_xts_encrypt_round (P:int128) (tk:int128) (key1:int128 list) =
      let PP = word_xor P tk in
-     let CC = aes256_encrypt PP key1 in
+     let CC = word_reversefields 8
+               (aes256_cipher (word_reversefields 8 PP)
+                              (MAP (word_reversefields 8) key1)) in
      word_xor CC tk`;;
+
+(* The same with the house aes256_encrypt, for a key schedule given as a     *)
+(* list of 15 round keys.                                                    *)
+let AES256_XTS_ENCRYPT_ROUND_AES256_ENCRYPT = prove
+ (`!P tk k0 k1 k2 k3 k4 k5 k6 k7 k8 k9 k10 k11 k12 k13 k14.
+        aes256_xts_encrypt_round P tk
+          [k0; k1; k2; k3; k4; k5; k6; k7; k8; k9; k10; k11; k12; k13; k14] =
+        let PP = word_xor P tk in
+        let CC = aes256_encrypt PP
+          [k0; k1; k2; k3; k4; k5; k6; k7; k8; k9; k10; k11; k12; k13; k14] in
+        word_xor CC tk`,
+  REWRITE_TAC[aes256_xts_encrypt_round; AES256_ENCRYPT_CIPHER]);;
 
 (* Single block AES-XTS encryption *)
 let aes256_xts_encrypt_1block = new_definition
@@ -370,11 +386,7 @@ let AES_XTS_ENC_1BLK_HELPER_CONV =
   ;;
 *)
 let AES256_XTS_ENCRYPT_ROUND_CONV =
-  REWR_CONV aes256_xts_encrypt_round THENC
-  REPEATC let_CONV THENC
-  DEPTH_CONV (WORD_RED_CONV ORELSEC NUM_RED_CONV) THENC
-  DEPTH_CONV AESENC_HELPER_CONV THENC
-  DEPTH_CONV (WORD_RED_CONV ORELSEC NUM_RED_CONV);;
+  REWR_CONV aes256_xts_encrypt_round THENC AES256_LANES_CONV;;
 (*
 (* 32 sec *)
 time prove(`aes256_xts_encrypt_round
@@ -399,10 +411,8 @@ time prove(`aes256_xts_encrypt_round
 
 let AES_XTS_ENC_1BLK_HELPER_CONV =
   REWR_CONV aes256_xts_encrypt_1block THENC
-  REWRITE_CONV [xts_init_tweak] THENC
-  SUBLET_CONV AESENC_HELPER_CONV THENC
-  let_CONV THENC
-  AES256_XTS_ENCRYPT_ROUND_CONV;;
+  REWRITE_CONV [xts_init_tweak; aes256_xts_encrypt_round] THENC
+  AES256_LANES_CONV;;
 
 (*
 (* Proven in about 73 sec on M3 *)

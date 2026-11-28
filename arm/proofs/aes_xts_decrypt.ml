@@ -1457,7 +1457,7 @@ let XTSDEC_TAC reg ind ind_tweak =
       ANTS_TAC THENL
       [ EXPAND_TAC "key1" THEN
         CONV_TAC (RAND_CONV (
-          REWRITE_CONV [aes256_xts_decrypt_round] THENC
+          REWRITE_CONV [AES256_XTS_DECRYPT_ROUND_AES256_DECRYPT] THENC
           DEPTH_CONV let_CONV)) THEN
         AESDEC_TAC; DISCH_TAC ];;
 
@@ -2139,7 +2139,7 @@ let CIPHER_STEALING_CORRECT = time prove(
     ANTS_TAC THENL
     [ EXPAND_TAC "key1" THEN
       CONV_TAC (RAND_CONV (
-        REWRITE_CONV [aes256_xts_decrypt_round] THENC
+        REWRITE_CONV [AES256_XTS_DECRYPT_ROUND_AES256_DECRYPT] THENC
         DEPTH_CONV let_CONV)) THEN
       AESDEC_TAC; DISCH_TAC ] THEN
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (33--33) THEN
@@ -2494,8 +2494,9 @@ let AES_XTS_DECRYPT_LT_2BLOCK_CORRECT = time prove(
     FIRST_X_ASSUM(MP_TAC o SPEC `(calculate_tweak 0 iv key2)`
       o  MATCH_MP (MESON[] `read Q6 s = a ==> !a'. a = a' ==> read Q6 s = a'`)) THEN
     ANTS_TAC THENL
-    [ REWRITE_TAC[CONJUNCT1 calculate_tweak; xts_init_tweak] THEN
-      EXPAND_TAC "key2" THEN AESENC_TAC; DISCH_TAC] THEN
+    [ REWRITE_TAC[CONJUNCT1 calculate_tweak] THEN
+      EXPAND_TAC "key2" THEN
+      REWRITE_TAC[XTS_INIT_TWEAK_AES256_ENCRYPT] THEN AESENC_TAC; DISCH_TAC] THEN
 
     (* Simulating until branch for num_blocks adjustment *)
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (70--89) THEN
@@ -2764,8 +2765,9 @@ let AES_XTS_DECRYPT_LT_3BLOCK_CORRECT = time prove(
     FIRST_X_ASSUM(MP_TAC o SPEC `(calculate_tweak 0 iv key2)`
       o  MATCH_MP (MESON[] `read Q6 s = a ==> !a'. a = a' ==> read Q6 s = a'`)) THEN
     ANTS_TAC THENL
-    [ REWRITE_TAC[CONJUNCT1 calculate_tweak; xts_init_tweak] THEN
-      EXPAND_TAC "key2" THEN AESENC_TAC; DISCH_TAC] THEN
+    [ REWRITE_TAC[CONJUNCT1 calculate_tweak] THEN
+      EXPAND_TAC "key2" THEN
+      REWRITE_TAC[XTS_INIT_TWEAK_AES256_ENCRYPT] THEN AESENC_TAC; DISCH_TAC] THEN
 
     (* Simulating until branch for num_blocks adjustment *)
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (70--89) THEN
@@ -3049,8 +3051,9 @@ let AES_XTS_DECRYPT_LT_4BLOCK_CORRECT = time prove(
     FIRST_X_ASSUM(MP_TAC o SPEC `(calculate_tweak 0 iv key2)`
       o  MATCH_MP (MESON[] `read Q6 s = a ==> !a'. a = a' ==> read Q6 s = a'`)) THEN
     ANTS_TAC THENL
-    [ REWRITE_TAC[CONJUNCT1 calculate_tweak; xts_init_tweak] THEN
-      EXPAND_TAC "key2" THEN AESENC_TAC; DISCH_TAC] THEN
+    [ REWRITE_TAC[CONJUNCT1 calculate_tweak] THEN
+      EXPAND_TAC "key2" THEN
+      REWRITE_TAC[XTS_INIT_TWEAK_AES256_ENCRYPT] THEN AESENC_TAC; DISCH_TAC] THEN
 
     (* Simulating until branch for num_blocks adjustment *)
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (70--89) THEN
@@ -3335,8 +3338,9 @@ let AES_XTS_DECRYPT_LT_5BLOCK_CORRECT = time prove(
     FIRST_X_ASSUM(MP_TAC o SPEC `(calculate_tweak 0 iv key2)`
       o  MATCH_MP (MESON[] `read Q6 s = a ==> !a'. a = a' ==> read Q6 s = a'`)) THEN
     ANTS_TAC THENL
-    [ REWRITE_TAC[CONJUNCT1 calculate_tweak; xts_init_tweak] THEN
-      EXPAND_TAC "key2" THEN AESENC_TAC; DISCH_TAC] THEN
+    [ REWRITE_TAC[CONJUNCT1 calculate_tweak] THEN
+      EXPAND_TAC "key2" THEN
+      REWRITE_TAC[XTS_INIT_TWEAK_AES256_ENCRYPT] THEN AESENC_TAC; DISCH_TAC] THEN
 
     (* Simulating until branch for num_blocks adjustment *)
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (70--89) THEN
@@ -3631,8 +3635,9 @@ let AES_XTS_DECRYPT_LT_6BLOCK_CORRECT = time prove(
     FIRST_X_ASSUM(MP_TAC o SPEC `(calculate_tweak 0 iv key2)`
       o  MATCH_MP (MESON[] `read Q6 s = a ==> !a'. a = a' ==> read Q6 s = a'`)) THEN
     ANTS_TAC THENL
-    [ REWRITE_TAC[CONJUNCT1 calculate_tweak; xts_init_tweak] THEN
-      EXPAND_TAC "key2" THEN AESENC_TAC; DISCH_TAC] THEN
+    [ REWRITE_TAC[CONJUNCT1 calculate_tweak] THEN
+      EXPAND_TAC "key2" THEN
+      REWRITE_TAC[XTS_INIT_TWEAK_AES256_ENCRYPT] THEN AESENC_TAC; DISCH_TAC] THEN
 
     (* Simulating until branch for num_blocks adjustment *)
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (70--89) THEN
@@ -4103,8 +4108,9 @@ let AES_XTS_DECRYPT_CORRECT = time prove(
       FIRST_X_ASSUM(MP_TAC o SPEC `(calculate_tweak 0 iv key2)`
         o  MATCH_MP (MESON[] `read Q6 s = a ==> !a'. a = a' ==> read Q6 s = a'`)) THEN
       ANTS_TAC THENL
-      [REWRITE_TAC[CONJUNCT1 calculate_tweak; xts_init_tweak] THEN
-       EXPAND_TAC "key2" THEN AESENC_TAC; DISCH_TAC] THEN
+      [REWRITE_TAC[CONJUNCT1 calculate_tweak] THEN
+       EXPAND_TAC "key2" THEN
+       REWRITE_TAC[XTS_INIT_TWEAK_AES256_ENCRYPT] THEN AESENC_TAC; DISCH_TAC] THEN
       (* ===> Symbolic Simulation: Symbolic simulating until next branch *)
       ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (70--89) THEN
       (* Case split on whether there is a tail *)
