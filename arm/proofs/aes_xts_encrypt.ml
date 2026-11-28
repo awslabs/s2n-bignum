@@ -1306,14 +1306,6 @@ let AESENC_TAC =
   CONV_TAC (TOP_DEPTH_CONV let_CONV) THEN
   BITBLAST_TAC;;
 
-let AESXTS_ENC_ONE_BLOCK_TAC =
-  REWRITE_TAC [aes256_xts_encrypt_1block] THEN
-  REWRITE_TAC [xts_init_tweak; aes256_xts_encrypt_round] THEN
-  CONV_TAC (TOP_DEPTH_CONV let_CONV) THEN
-  GEN_REWRITE_TAC LAND_CONV [WORD_XOR_SYM] THEN
-  REPEAT (AP_THM_TAC THEN AP_TERM_TAC) THEN
-  BITBLAST_TAC;;
-
 let TWEAK_UPDATE_CONV =
  let thms = CONJUNCTS
   ((REWRITE_RULE[ARITH; ADD_0] o
@@ -3247,6 +3239,25 @@ void aes_xts_encrypt(const uint8_t *in, uint8_t *out, size_t length,
                         const s2n_bignum_AES_KEY *key1, const s2n_bignum_AES_KEY *key2,
                         const uint8_t iv[16])
 *)
+(* The length of the first n blocks of the output is 16 * n, and so it is the
+   prefix of that length: the side goal of each full-block store.            *)
+let FULL_BLOCKS_LENGTH_TAC n =
+  MP_TAC (SPECL [n; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
+    `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
+  REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
+  CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
+  IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN ARITH_TAC;;
+
+(* An input shorter than 0x50 (encrypt) or 0x60 (decrypt) bytes: the case is
+   the theorem th for that length range, AES_XTS_..._LT_<n>BLOCK_CORRECT.    *)
+let LT_BLOCKS_TAC th =
+  MP_TAC th THEN
+  REWRITE_TAC [(REWRITE_CONV [aes256_xts_encrypt_mc] THENC LENGTH_CONV)
+               `LENGTH aes256_xts_encrypt_mc`] THEN
+  REWRITE_TAC[set_key_schedule; byte_list_at; C_ARGUMENTS; SOME_FLAGS; PAIRWISE; ALL;
+              MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN
+  DISCH_THEN MATCH_MP_TAC THEN ASM_SIMP_TAC[];;
+
 let AES256_XTS_ENCRYPT_CORRECT = prove(
   `!ptxt_p ctxt_p len key1_p key2_p iv_p
     pt_in iv
@@ -3313,39 +3324,19 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
   ASM_CASES_TAC `val (len:int64) < 0x50` THENL [
     ASM_CASES_TAC `val (len:int64) < 0x20` THENL
     [
-      MP_TAC AES_XTS_ENCRYPT_LT_2BLOCK_CORRECT THEN
-      REWRITE_TAC [(REWRITE_CONV [aes256_xts_encrypt_mc] THENC LENGTH_CONV) `LENGTH aes256_xts_encrypt_mc`] THEN
-      REWRITE_TAC[set_key_schedule; byte_list_at; C_ARGUMENTS; SOME_FLAGS; PAIRWISE; ALL;
-                  MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN
-      DISCH_THEN MATCH_MP_TAC THEN
-      ASM_SIMP_TAC[] ; ALL_TAC  ] THEN
+      LT_BLOCKS_TAC AES_XTS_ENCRYPT_LT_2BLOCK_CORRECT ; ALL_TAC  ] THEN
 
     ASM_CASES_TAC `val (len:int64) < 0x30` THENL
     [
-      MP_TAC AES_XTS_ENCRYPT_LT_3BLOCK_CORRECT THEN
-      REWRITE_TAC [(REWRITE_CONV [aes256_xts_encrypt_mc] THENC LENGTH_CONV) `LENGTH aes256_xts_encrypt_mc`] THEN
-      REWRITE_TAC[set_key_schedule; byte_list_at; C_ARGUMENTS; SOME_FLAGS; PAIRWISE; ALL;
-                  MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN
-      DISCH_THEN MATCH_MP_TAC THEN
-      ASM_SIMP_TAC[] ; ALL_TAC  ] THEN
+      LT_BLOCKS_TAC AES_XTS_ENCRYPT_LT_3BLOCK_CORRECT ; ALL_TAC  ] THEN
 
     ASM_CASES_TAC `val (len:int64) < 0x40` THENL
     [
-      MP_TAC AES_XTS_ENCRYPT_LT_4BLOCK_CORRECT THEN
-      REWRITE_TAC [(REWRITE_CONV [aes256_xts_encrypt_mc] THENC LENGTH_CONV) `LENGTH aes256_xts_encrypt_mc`] THEN
-      REWRITE_TAC[set_key_schedule; byte_list_at; C_ARGUMENTS; SOME_FLAGS; PAIRWISE; ALL;
-                  MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN
-      DISCH_THEN MATCH_MP_TAC THEN
-      ASM_SIMP_TAC[] ; ALL_TAC  ] THEN
+      LT_BLOCKS_TAC AES_XTS_ENCRYPT_LT_4BLOCK_CORRECT ; ALL_TAC  ] THEN
 
     ASM_CASES_TAC `val (len:int64) < 0x50` THENL
     [
-      MP_TAC AES_XTS_ENCRYPT_LT_5BLOCK_CORRECT THEN
-      REWRITE_TAC [(REWRITE_CONV [aes256_xts_encrypt_mc] THENC LENGTH_CONV) `LENGTH aes256_xts_encrypt_mc`] THEN
-      REWRITE_TAC[set_key_schedule; byte_list_at; C_ARGUMENTS; SOME_FLAGS; PAIRWISE; ALL;
-                  MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN
-      DISCH_THEN MATCH_MP_TAC THEN
-      ASM_SIMP_TAC[] ; ALL_TAC  ] THEN
+      LT_BLOCKS_TAC AES_XTS_ENCRYPT_LT_5BLOCK_CORRECT ; ALL_TAC  ] THEN
 
     ASM_ARITH_TAC
   ; ALL_TAC] THEN
@@ -4465,12 +4456,7 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
             IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES];
 
             REWRITE_TAC [ARITH_RULE `(0x50 * i + 0x20) + 0x10 = 0x50 * i + 0x30`] THEN
-            MP_TAC (SPECL [`0x5 * val (num_5blocks:int64) + 0x3:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-              `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-            REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-            CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN ARITH_TAC;
+            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x3:num`;
 
             (* Establish that one xts encrypt round is the same as
                selecting one block of bytes from calling the top-level function. *)
@@ -4516,19 +4502,9 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
             `x:byte list`; `s138:armstate`] READ_BYTES_AND_BYTE128_SPLIT)] THEN
           EXISTS_TAC `(aes256_xts_encrypt pt_in (0x50 * val (num_5blocks:int64) + 0x20) iv key1_lst key2_lst)` THEN
           REPEAT CONJ_TAC THENL [
-            MP_TAC (SPECL [`0x5 * val (num_5blocks:int64) + 0x2:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-              `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-            REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-            CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN ARITH_TAC;
+            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x2:num`;
 
-            MP_TAC (SPECL [`0x5 * val (num_5blocks:int64) + 0x2:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-              `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-            REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-            CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN ARITH_TAC;
+            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x2:num`;
 
             (* Establish that one xts encrypt round is the same as
                selecting one block of bytes from calling the top-level function. *)
@@ -4574,19 +4550,9 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
           EXISTS_TAC `iv:int128` THEN EXISTS_TAC `key1_lst:int128 list` THEN
           EXISTS_TAC `key2_lst:int128 list` THEN EXISTS_TAC `pt_in:byte list` THEN
           REPEAT CONJ_TAC THENL [
-            MP_TAC (SPECL [`0x5 * val (num_5blocks:int64) + 0x1:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-              `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-            REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-            CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN ARITH_TAC;
+            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x1:num`;
 
-            MP_TAC (SPECL [`0x5 * val (num_5blocks:int64) + 0x1:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-              `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-            REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-            CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN ARITH_TAC;
+            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x1:num`;
 
             (* Establish that one xts encrypt round is the same as
                selecting one block of bytes from calling the top-level function. *)
@@ -4809,19 +4775,9 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
             `x:byte list`; `s108:armstate`] READ_BYTES_AND_BYTE128_SPLIT)] THEN
           EXISTS_TAC `(aes256_xts_encrypt pt_in (0x50 * val (num_5blocks:int64) + 0x20) iv key1_lst key2_lst)` THEN
           REPEAT CONJ_TAC THENL [
-            MP_TAC (SPECL [`0x5 * val (num_5blocks:int64) + 0x2:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-              `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-            REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-            CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN ARITH_TAC;
+            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x2:num`;
 
-            MP_TAC (SPECL [`0x5 * val (num_5blocks:int64) + 0x2:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-              `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-            REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-            CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN ARITH_TAC;
+            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x2:num`;
 
             (* Establish that one xts encrypt round is the same as
                selecting one block of bytes from calling the top-level function. *)
@@ -4867,19 +4823,9 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
           EXISTS_TAC `iv:int128` THEN EXISTS_TAC `key1_lst:int128 list` THEN
           EXISTS_TAC `key2_lst:int128 list` THEN EXISTS_TAC `pt_in:byte list` THEN
           REPEAT CONJ_TAC THENL [
-            MP_TAC (SPECL [`0x5 * val (num_5blocks:int64) + 0x1:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-              `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-            REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-            CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN ARITH_TAC;
+            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x1:num`;
 
-            MP_TAC (SPECL [`0x5 * val (num_5blocks:int64) + 0x1:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-              `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-            REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-            CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN ARITH_TAC;
+            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x1:num`;
 
             (* Establish that one xts encrypt round is the same as
                selecting one block of bytes from calling the top-level function. *)
@@ -5046,12 +4992,7 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
           REPEAT CONJ_TAC THENL [
             REWRITE_TAC [ARITH_RULE `(0x50 * i + 0x10) + 0x10 = 0x50 * i + 0x20`];
 
-            MP_TAC (SPECL [`0x5 * val (num_5blocks:int64) + 0x2:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-              `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-            REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-            CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN ARITH_TAC;
+            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x2:num`;
 
             (* Establish that one xts encrypt round is the same as
                selecting one block of bytes from calling the top-level function. *)
@@ -5097,19 +5038,9 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
           EXISTS_TAC `iv:int128` THEN EXISTS_TAC `key1_lst:int128 list` THEN
           EXISTS_TAC `key2_lst:int128 list` THEN EXISTS_TAC `pt_in:byte list` THEN
           REPEAT CONJ_TAC THENL [
-            MP_TAC (SPECL [`0x5 * val (num_5blocks:int64) + 0x1:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-              `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-            REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-            CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN ARITH_TAC;
+            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x1:num`;
 
-            MP_TAC (SPECL [`0x5 * val (num_5blocks:int64) + 0x1:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-              `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-            REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-            CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN ARITH_TAC;
+            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x1:num`;
 
             (* Establish that one xts encrypt round is the same as
                selecting one block of bytes from calling the top-level function. *)

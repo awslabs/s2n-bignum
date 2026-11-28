@@ -683,7 +683,8 @@ proofs/aes_gcm_spec_checks.native: proofs/aes_gcm_spec_checks.ml $(BASE_ML) \
                                    ../common/fips197_kats.ml ../common/gcm_kats.ml ; \
   ../tools/build-proof.sh "$<" "$(HOLLIGHT)" "$@"
 proofs/aes_xts_spec_checks.native: proofs/aes_xts_spec_checks.ml $(BASE_ML) \
-                                   $(AES_XTS_PROOF_UTILS) ../common/fips197_kats.ml ; \
+                                   $(AES_XTS_PROOF_UTILS) ../common/fips197_kats.ml \
+                                   ../common/fips197_inverse.ml ; \
   ../tools/build-proof.sh "$<" "$(HOLLIGHT)" "$@"
 
 # aes_encrypt_decrypt tutorial concatenates proofs for both aes_encrypt.S and aes_decrypt.S

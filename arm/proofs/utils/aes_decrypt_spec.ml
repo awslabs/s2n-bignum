@@ -184,23 +184,3 @@ let AES256_DECRYPT_INV_CIPHER = prove
   CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN
   REWRITE_TAC[WORD_XOR_REVERSEFIELDS; FIPS197_INV_ROUND_LANES;
               FIPS197_INV_FINAL_ROUND_LANES; WORD_REVERSEFIELDS_REVERSEFIELDS]);;
-
-(* The decryption key schedule of the FIPS 197 key schedule ks is the        *)
-(* equivalent inverse cipher's, aes256_eic_key_schedule ks, last first and   *)
-(* in lane order; aes256_decrypt_fips_key_schedule takes it back to ks.       *)
-
-let AES256_DECRYPT_FIPS_KEY_SCHEDULE_EIC = prove
- (`!ks:int128 list.
-        LENGTH ks = 15
-        ==> aes256_decrypt_fips_key_schedule
-              (REVERSE (MAP (word_reversefields 8)
-                            (aes256_eic_key_schedule ks))) = ks`,
-  GEN_TAC THEN CONV_TAC(LAND_CONV(RAND_CONV(TOP_DEPTH_CONV num_CONV))) THEN
-  REWRITE_TAC[LENGTH_EQ_CONS; LENGTH_EQ_NIL] THEN
-  REPEAT STRIP_TAC THEN REPEAT(FIRST_X_ASSUM SUBST_ALL_TAC) THEN
-  REWRITE_TAC[aes256_eic_key_schedule; aes256_decrypt_fips_key_schedule] THEN
-  CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN
-  REWRITE_TAC[MAP; REVERSE; APPEND] THEN
-  CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN
-  REWRITE_TAC[WORD_REVERSEFIELDS_REVERSEFIELDS;
-              FIPS197_MIX_COLUMNS_INV_MIX_COLUMNS]);;

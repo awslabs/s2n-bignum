@@ -13,6 +13,7 @@
 
 needs "arm/proofs/base.ml";;
 needs "common/fips197_kats.ml";;
+needs "common/fips197_inverse.ml";;
 needs "arm/proofs/utils/aes_xts_encrypt_spec.ml";;
 needs "arm/proofs/utils/aes_xts_decrypt_spec.ml";;
 
@@ -39,6 +40,26 @@ prove(`MAP (word_reversefields 8)
   CONV_TAC(LAND_CONV(RAND_CONV AES256_KEY_EXPANSION_CONV THENC
                      REWRITE_CONV[MAP] THENC DEPTH_CONV WORD_RED_CONV)) THEN
   REWRITE_TAC[tweak_key_schedule]);;
+
+(* The decryption key schedule of the FIPS 197 key schedule ks is the        *)
+(* equivalent inverse cipher's, aes256_eic_key_schedule ks, last first and   *)
+(* in lane order; aes256_decrypt_fips_key_schedule takes it back to ks.       *)
+
+let AES256_DECRYPT_FIPS_KEY_SCHEDULE_EIC = prove
+ (`!ks:int128 list.
+        LENGTH ks = 15
+        ==> aes256_decrypt_fips_key_schedule
+              (REVERSE (MAP (word_reversefields 8)
+                            (aes256_eic_key_schedule ks))) = ks`,
+  GEN_TAC THEN CONV_TAC(LAND_CONV(RAND_CONV(TOP_DEPTH_CONV num_CONV))) THEN
+  REWRITE_TAC[LENGTH_EQ_CONS; LENGTH_EQ_NIL] THEN
+  REPEAT STRIP_TAC THEN REPEAT(FIRST_X_ASSUM SUBST_ALL_TAC) THEN
+  REWRITE_TAC[aes256_eic_key_schedule; aes256_decrypt_fips_key_schedule] THEN
+  CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN
+  REWRITE_TAC[MAP; REVERSE; APPEND] THEN
+  CONV_TAC(ONCE_DEPTH_CONV EL_CONV) THEN
+  REWRITE_TAC[WORD_REVERSEFIELDS_REVERSEFIELDS;
+              FIPS197_MIX_COLUMNS_INV_MIX_COLUMNS]);;
 
 (* The decryption key schedule DEC_ROUND_KEYS of aes_decrypt_spec.ml, for    *)
 (* the FIPS 197 Appendix C.3 key, is the equivalent inverse cipher's key     *)

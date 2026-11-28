@@ -6,8 +6,7 @@
 (* ========================================================================= *)
 (* Theorems about the FIPS 197 definitions of common/fips197.ml:             *)
 (*                                                                           *)
-(*  - the inverse cipher inverts the cipher (AES256_INV_CIPHER_CIPHER and    *)
-(*    AES256_CIPHER_INV_CIPHER), for every key schedule;                     *)
+(*  - the FFmul tables of common/aes.ml are the FIPS 197 xtime products;    *)
 (*                                                                           *)
 (*  - the rounds of the cipher and of the inverse cipher in lane order, the  *)
 (*    byte-reversed view of a 128-bit block that a 128-bit load gives and    *)
@@ -15,7 +14,9 @@
 (*    the house AES specs of arm/proofs/utils/aes_{en,de}crypt_spec.ml) are  *)
 (*    stated.  The two views differ by word_reversefields 8.                 *)
 (*                                                                           *)
-(* The first six lane-order lemmas are those of the AES-GCM proofs           *)
+(* That the inverse cipher inverts the cipher is in                          *)
+(* common/fips197_inverse.ml, which the proofs do not load.  The first six   *)
+(* lane-order lemmas are those of the AES-GCM proofs                         *)
 (* (arm/proofs/utils/aes_gcm_common.ml), stated and proved in the same way.  *)
 (* ========================================================================= *)
 
@@ -36,35 +37,87 @@ let BYTE_CASES_TAC =
   SPEC_TAC(`val(b:byte)`,`n:num`) THEN REWRITE_TAC[DIMINDEX_8] THEN
   CONV_TAC NUM_REDUCE_CONV THEN CONV_TAC EXPAND_CASES_CONV;;
 
+(* A byte of a 2048-bit table (common/aes.ml) is a byte of one of its 128-bit
+   sixteenths.  Looking up all 256 bytes then takes 16 reductions of the
+   2048-bit table numeral rather than 256.                                   *)
+let WORD_SUBWORD_2048_BYTE = prove
+ (`!x:2048 word b:byte.
+     word_subword x (val b * 8,8):byte =
+     word_subword (word_subword x (128 * (val b DIV 16),128):int128)
+                  (8 * (val b MOD 16),8)`,
+  REPEAT GEN_TAC THEN MP_TAC(ISPEC `b:byte` VAL_BOUND) THEN
+  REWRITE_TAC[DIMINDEX_8] THEN CONV_TAC NUM_REDUCE_CONV THEN
+  SPEC_TAC(`val(b:byte)`,`k:num`) THEN REPEAT STRIP_TAC THEN
+  REWRITE_TAC[WORD_EQ_BITS_ALT; BIT_WORD_SUBWORD] THEN
+  CONV_TAC(ONCE_DEPTH_CONV DIMINDEX_CONV) THEN
+  X_GEN_TAC `i:num` THEN DISCH_TAC THEN
+  SUBGOAL_THEN `8 * k MOD 16 + i < 128 /\
+                128 * k DIV 16 + 8 * k MOD 16 + i = k * 8 + i`
+    STRIP_ASSUME_TAC THENL
+   [MP_TAC(SPECL [`k:num`; `16`] DIVISION) THEN ASM_ARITH_TAC;
+    ALL_TAC] THEN
+  CONV_TAC NUM_REDUCE_CONV THEN ASM_REWRITE_TAC[GSYM ADD_ASSOC] THEN
+  ASM_SIMP_TAC[ARITH_RULE `i < 8 ==> i < 128`] THEN ASM_ARITH_TAC);;
+
+(* The sixteen 128-bit pieces of the 2048-bit table joined, whose
+   definition clause (JOINED_..._CLAUSE of common/aes.ml) is clause.         *)
+let TABLE_CHUNKS joined clause =
+  map (fun j -> (REWRITE_CONV[clause] THENC DEPTH_CONV WORD_RED_CONV)
+         (mk_comb(mk_comb(`word_subword:2048 word->num#num->int128`, joined),
+                  mk_pair(mk_small_numeral (128 * j), `128`))))
+      (0--15);;
+
+(* Reduces fips197_xtime (word n) for a numeral n, each n once. *)
+let FIPS197_XTIME_NUM_CONV =
+  let cache = Hashtbl.create 256 in
+  let conv = REWR_CONV fips197_xtime THENC DEPTH_CONV WORD_RED_CONV in
+  fun tm ->
+    match tm with
+      Comb(Const("fips197_xtime",_),Comb(Const("word",_),n)) when is_numeral n ->
+        let key = string_of_num(dest_numeral n) in
+        (try Hashtbl.find cache key with Not_found ->
+           let th = conv tm in Hashtbl.add cache key th; th)
+    | _ -> failwith "FIPS197_XTIME_NUM_CONV";;
+
 let FFMUL_XTIME =
-  let tac def clause =
-    BYTE_CASES_TAC THEN REWRITE_TAC[def; FFmul; clause; fips197_xtime] THEN
+  let tac def joined clause =
+    BYTE_CASES_TAC THEN REWRITE_TAC[def; FFmul; WORD_SUBWORD_2048_BYTE] THEN
     CONV_TAC(DEPTH_CONV(WORD_RED_CONV ORELSEC NUM_RED_CONV)) THEN
+    REWRITE_TAC(TABLE_CHUNKS joined clause) THEN
+    CONV_TAC(DEPTH_CONV(FIPS197_XTIME_NUM_CONV ORELSEC
+                        WORD_RED_CONV ORELSEC NUM_RED_CONV)) THEN
     REWRITE_TAC[] in
-  end_itlist CONJ (map (fun (tm,def,clause) -> prove(tm,tac def clause))
+  end_itlist CONJ (map (fun (tm,def,joined,clause) -> prove(tm,tac def joined clause))
   [`!b. FFmul02 b = fips197_xtime b`,
-    FFmul02, JOINED_FFMUL_02_CLAUSE;
+    FFmul02, `joined_FFmul_02`, JOINED_FFMUL_02_CLAUSE;
    `!b. FFmul03 b = word_xor (fips197_xtime b) b`,
-    FFmul03, JOINED_FFMUL_03_CLAUSE;
+    FFmul03, `joined_FFmul_03`, JOINED_FFMUL_03_CLAUSE;
    `!b. FFmul09 b = word_xor (fips197_xtime(fips197_xtime(fips197_xtime b))) b`,
-    FFmul09, JOINED_FFMUL_09_CLAUSE;
+    FFmul09, `joined_FFmul_09`, JOINED_FFMUL_09_CLAUSE;
    `!b. FFmul0B b =
         word_xor (fips197_xtime(fips197_xtime(fips197_xtime b)))
                  (word_xor (fips197_xtime b) b)`,
-    FFmul0B, JOINED_FFMUL_0B_CLAUSE;
+    FFmul0B, `joined_FFmul_0B`, JOINED_FFMUL_0B_CLAUSE;
    `!b. FFmul0D b =
         word_xor (fips197_xtime(fips197_xtime(fips197_xtime b)))
                  (word_xor (fips197_xtime(fips197_xtime b)) b)`,
-    FFmul0D, JOINED_FFMUL_0D_CLAUSE;
+    FFmul0D, `joined_FFmul_0D`, JOINED_FFMUL_0D_CLAUSE;
    `!b. FFmul0E b =
         word_xor (fips197_xtime(fips197_xtime(fips197_xtime b)))
                  (word_xor (fips197_xtime(fips197_xtime b)) (fips197_xtime b))`,
-    FFmul0E, JOINED_FFMUL_0E_CLAUSE]);;
+    FFmul0E, `joined_FFmul_0E`, JOINED_FFMUL_0E_CLAUSE]);;
 
 let FIPS197_XTIME_XOR = prove
  (`!a b. fips197_xtime (word_xor a b) =
          word_xor (fips197_xtime a) (fips197_xtime b)`,
   REWRITE_TAC[fips197_xtime] THEN CONV_TAC BITBLAST_RULE);;
+
+(* word_join_list_16_8 of a literal list, as a tree of joins: rewriting with
+   it rather than with the definition does not copy the list once per EL.    *)
+let WORD_JOIN_LIST_16_8_EXPAND =
+  let l = map (fun i -> mk_var("a"^string_of_int i,`:byte`)) (0--15) in
+  GENL l ((REWRITE_CONV[word_join_list_16_8] THENC DEPTH_CONV EL_CONV)
+            (mk_comb(`word_join_list_16_8`, mk_list(l,`:byte`))));;
 
 (* Unfolds (Inv)MixColumns on a goal, rewrites the field multiplications to  *)
 (* xtime, distributes xtime over XOR, and then proves the goal by            *)
@@ -86,80 +139,19 @@ let MIX_COLUMNS_XTIME_TAC =
   REWRITE_TAC[aes_inv_mix_columns; aes_mix_columns;
               fips197_inv_mix_columns; fips197_mix_columns;
               aes_mix_word; aes_inv_mix_word] THEN
-  CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN REWRITE_TAC[word_join_list_16_8] THEN
-  CONV_TAC(DEPTH_CONV EL_CONV) THEN
+  CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
+  REWRITE_TAC[WORD_JOIN_LIST_16_8_EXPAND; WORD_SUBWORD_XOR] THEN
   CONV_TAC(TOP_DEPTH_CONV WORD_SIMPLE_SUBWORD_CONV) THEN
   REWRITE_TAC[FFMUL_XTIME; FIPS197_XTIME_XOR; WORD_SUBWORD_XOR] THEN
   XTIME_ATOMS_BITBLAST_TAC;;
 
-let FIPS197_INV_MIX_COLUMNS_MIX_COLUMNS = prove
- (`!x:128 word. fips197_inv_mix_columns (fips197_mix_columns x) = x`,
+(* What the inverse cipher rounds in lane order need: InvMixColumns of a
+   state XOR MixColumns of a round key. *)
+let FIPS197_INV_MIX_COLUMNS_XOR_MIX_COLUMNS = prove
+ (`!x k:128 word.
+        fips197_inv_mix_columns (word_xor x (fips197_mix_columns k)) =
+        word_xor (fips197_inv_mix_columns x) k`,
   MIX_COLUMNS_XTIME_TAC);;
-
-let FIPS197_MIX_COLUMNS_INV_MIX_COLUMNS = prove
- (`!x:128 word. fips197_mix_columns (fips197_inv_mix_columns x) = x`,
-  MIX_COLUMNS_XTIME_TAC);;
-
-let FIPS197_INV_MIX_COLUMNS_XOR = prove
- (`!x y:128 word.
-        fips197_inv_mix_columns (word_xor x y) =
-        word_xor (fips197_inv_mix_columns x) (fips197_inv_mix_columns y)`,
-  MIX_COLUMNS_XTIME_TAC);;
-
-(* The two S-boxes of common/aes.ml are inverse permutations of the bytes. *)
-let AES_SUB_BYTE_INV = prove
- (`(!b. aes_sub_byte joined_GF2_inv (aes_sub_byte joined_GF2 b) = b) /\
-   (!b. aes_sub_byte joined_GF2 (aes_sub_byte joined_GF2_inv b) = b)`,
-  CONJ_TAC THEN BYTE_CASES_TAC THEN
-  REWRITE_TAC[aes_sub_byte; JOINED_GF2_CLAUSE; JOINED_GF2_INV_CLAUSE] THEN
-  CONV_TAC(DEPTH_CONV(WORD_RED_CONV ORELSEC NUM_RED_CONV)) THEN REWRITE_TAC[]);;
-
-let SUB_BYTES_INV_TAC =
-  REWRITE_TAC[fips197_sub_bytes; fips197_inv_sub_bytes;
-              aes_sub_bytes; aes_sub_bytes_select; word_join_list_16_8] THEN
-  CONV_TAC NUM_REDUCE_CONV THEN GEN_TAC THEN
-  CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN CONV_TAC(DEPTH_CONV EL_CONV) THEN
-  CONV_TAC(TOP_DEPTH_CONV WORD_SIMPLE_SUBWORD_CONV) THEN
-  REWRITE_TAC[AES_SUB_BYTE_INV] THEN CONV_TAC BITBLAST_RULE;;
-
-let FIPS197_INV_SUB_BYTES_SUB_BYTES = prove
- (`!x:128 word. fips197_inv_sub_bytes (fips197_sub_bytes x) = x`,
-  SUB_BYTES_INV_TAC);;
-
-let FIPS197_SUB_BYTES_INV_SUB_BYTES = prove
- (`!x:128 word. fips197_sub_bytes (fips197_inv_sub_bytes x) = x`,
-  SUB_BYTES_INV_TAC);;
-
-let FIPS197_INV_SHIFT_ROWS_SHIFT_ROWS = prove
- (`(!x:128 word. fips197_inv_shift_rows (fips197_shift_rows x) = x) /\
-   (!x:128 word. fips197_shift_rows (fips197_inv_shift_rows x) = x)`,
-  REWRITE_TAC[fips197_inv_shift_rows; fips197_shift_rows;
-              word_join_list_16_8] THEN
-  CONV_TAC(DEPTH_CONV EL_CONV) THEN CONV_TAC BITBLAST_RULE);;
-
-(* InvCipher inverts the cipher, for every key schedule. *)
-let AES256_INV_CIPHER_CIPHER = prove
- (`!x ks. aes256_inv_cipher (aes256_cipher x ks) ks = x`,
-  let XOR_CANCEL = WORD_BITWISE_RULE
-   `!x y:128 word. word_xor (word_xor x y) y = x` in
-  REWRITE_TAC[aes256_inv_cipher; aes256_cipher; LET_DEF; LET_END_DEF] THEN
-  REWRITE_TAC[fips197_inv_round; fips197_inv_final_round;
-              fips197_round; fips197_final_round] THEN
-  REWRITE_TAC[XOR_CANCEL; FIPS197_INV_SHIFT_ROWS_SHIFT_ROWS;
-              FIPS197_INV_SUB_BYTES_SUB_BYTES;
-              FIPS197_INV_MIX_COLUMNS_MIX_COLUMNS]);;
-
-(* And the cipher inverts InvCipher: both are permutations of the blocks. *)
-let AES256_CIPHER_INV_CIPHER = prove
- (`!y ks. aes256_cipher (aes256_inv_cipher y ks) ks = y`,
-  let XOR_CANCEL = WORD_BITWISE_RULE
-   `!x y:128 word. word_xor (word_xor x y) y = x` in
-  REWRITE_TAC[aes256_inv_cipher; aes256_cipher; LET_DEF; LET_END_DEF] THEN
-  REWRITE_TAC[fips197_inv_round; fips197_inv_final_round;
-              fips197_round; fips197_final_round] THEN
-  REWRITE_TAC[XOR_CANCEL; FIPS197_INV_SHIFT_ROWS_SHIFT_ROWS;
-              FIPS197_SUB_BYTES_INV_SUB_BYTES;
-              FIPS197_MIX_COLUMNS_INV_MIX_COLUMNS]);;
 
 (* ========================================================================= *)
 (* The rounds in lane order.                                                 *)
@@ -299,8 +291,7 @@ let FIPS197_INV_ROUND_LANES = prove
          (word_xor (aes_inv_mix_columns
                      (aes_sub_bytes joined_GF2_inv (aes_inv_shift_rows s)))
                    k)`,
-  REWRITE_TAC[fips197_inv_round; FIPS197_INV_MIX_COLUMNS_XOR;
-              FIPS197_INV_MIX_COLUMNS_MIX_COLUMNS] THEN
+  REWRITE_TAC[fips197_inv_round; FIPS197_INV_MIX_COLUMNS_XOR_MIX_COLUMNS] THEN
   REWRITE_TAC[fips197_inv_sub_bytes; FIPS197_EQ_INV_SHIFT_ROWS;
               FIPS197_EQ_INV_MIX_COLUMNS; AES_INV_SUB_BYTES_REVERSEFIELDS;
               WORD_REVERSEFIELDS_REVERSEFIELDS; WORD_XOR_REVERSEFIELDS]);;
