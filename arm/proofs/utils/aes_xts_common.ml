@@ -518,6 +518,27 @@ let NUM_OF_BYTELIST_OF_SUB_LIST = prove(
 (**********************************************************************)
 (**                      Common Lemmas                               **)
 
+(* The 5x loops key the first round with k0 ^ T instead of XORing the tweak
+   T into the block, and finish with one XOR of k14 ^ T instead of k14 and
+   then T. aese and aesd XOR the key into the state first, so these rewrite
+   a block's value back to the form of the other code paths, which
+   XTSENC_TAC and XTSDEC_TAC expect: aese (T ^ P) k0 and T ^ (k14 ^ A), as
+   arm_EOR_VEC Rd Rn Rm writes word_xor (Rm) (Rn). On those forms they do
+   nothing. *)
+let AESE_XOR_KEY = prove
+ (`!d k t. aese d (word_xor k t) = aese (word_xor t d) k`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[aese] THEN
+  REPEAT AP_TERM_TAC THEN WORD_BITWISE_TAC);;
+
+let AESD_XOR_KEY = prove
+ (`!d k t. aesd d (word_xor k t) = aesd (word_xor t d) k`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[aesd] THEN
+  REPEAT AP_TERM_TAC THEN WORD_BITWISE_TAC);;
+
+let WORD_XOR_XOR_KEY = prove
+ (`!k t a:N word. word_xor (word_xor k t) a = word_xor t (word_xor k a)`,
+  WORD_BITWISE_TAC);;
+
 let MEMORY_BYTES_BOUND = prove
   (`read (memory :> bytes (x,16)) s < 2 EXP dimindex (:128)`,
   REWRITE_TAC[READ_COMPONENT_COMPOSE; DIMINDEX_128] THEN

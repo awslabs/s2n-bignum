@@ -107,21 +107,26 @@ let aes256_xts_encrypt_mc = define_assert_from_elf "aes256_xts_encrypt_mc" "arm/
   0xacc28400;       (* arm_LDP Q0 Q1 X0 (Postimmediate_Offset (iword (&0x50))) *)
   0xad7ee418;       (* arm_LDP Q24 Q25 X0 (Immediate_Offset (iword (-- &0x30))) *)
   0x3cdf001a;       (* arm_LDR Q26 X0 (Immediate_Offset (word 0xfffffffffffffff0)) *)
-  0x6e261c00;       (* arm_EOR_VEC Q0 Q0 Q6 0x80 *)
-  0x6e281c21;       (* arm_EOR_VEC Q1 Q1 Q8 0x80 *)
-  0x6e291f18;       (* arm_EOR_VEC Q24 Q24 Q9 0x80 *)
-  0x6e2a1f39;       (* arm_EOR_VEC Q25 Q25 Q10 0x80 *)
-  0x6e2b1f5a;       (* arm_EOR_VEC Q26 Q26 Q11 0x80 *)
-  0x4e284a00;       (* arm_AESE Q0 Q16 *)
+  0x6e301cc2;       (* arm_EOR_VEC Q2 Q6 Q16 0x80 *)
+  0x6e301d03;       (* arm_EOR_VEC Q3 Q8 Q16 0x80 *)
+  0x6e301d3b;       (* arm_EOR_VEC Q27 Q9 Q16 0x80 *)
+  0x6e301d5c;       (* arm_EOR_VEC Q28 Q10 Q16 0x80 *)
+  0x6e301d7d;       (* arm_EOR_VEC Q29 Q11 Q16 0x80 *)
+  0x4e284840;       (* arm_AESE Q0 Q2 *)
   0x4e286800;       (* arm_AESMC Q0 Q0 *)
-  0x4e284a01;       (* arm_AESE Q1 Q16 *)
+  0x4e284861;       (* arm_AESE Q1 Q3 *)
   0x4e286821;       (* arm_AESMC Q1 Q1 *)
-  0x4e284a18;       (* arm_AESE Q24 Q16 *)
+  0x4e284b78;       (* arm_AESE Q24 Q27 *)
   0x4e286b18;       (* arm_AESMC Q24 Q24 *)
-  0x4e284a19;       (* arm_AESE Q25 Q16 *)
+  0x4e284b99;       (* arm_AESE Q25 Q28 *)
   0x4e286b39;       (* arm_AESMC Q25 Q25 *)
-  0x4e284a1a;       (* arm_AESE Q26 Q16 *)
+  0x4e284bba;       (* arm_AESE Q26 Q29 *)
   0x4e286b5a;       (* arm_AESMC Q26 Q26 *)
+  0x6e271cc2;       (* arm_EOR_VEC Q2 Q6 Q7 0x80 *)
+  0x6e271d03;       (* arm_EOR_VEC Q3 Q8 Q7 0x80 *)
+  0x6e271d3b;       (* arm_EOR_VEC Q27 Q9 Q7 0x80 *)
+  0x6e271d5c;       (* arm_EOR_VEC Q28 Q10 Q7 0x80 *)
+  0x6e271d7d;       (* arm_EOR_VEC Q29 Q11 Q7 0x80 *)
   0x4e284a20;       (* arm_AESE Q0 Q17 *)
   0x4e286800;       (* arm_AESMC Q0 Q0 *)
   0x4e284a21;       (* arm_AESE Q1 Q17 *)
@@ -132,6 +137,12 @@ let aes256_xts_encrypt_mc = define_assert_from_elf "aes256_xts_encrypt_mc" "arm/
   0x4e286b39;       (* arm_AESMC Q25 Q25 *)
   0x4e284a3a;       (* arm_AESE Q26 Q17 *)
   0x4e286b5a;       (* arm_AESMC Q26 Q26 *)
+  0x93ca8156;       (* arm_ROR X22 X10 0x20 *)
+  0x93c9fd4a;       (* arm_EXTR X10 X10 X9 0x3f *)
+  0x0a967e6b;       (* arm_AND W11 W19 (Shiftedreg W22 ASR 0x1f) *)
+  0xca090569;       (* arm_EOR X9 X11 (Shiftedreg X9 LSL 0x1) *)
+  0x9e670126;       (* arm_FMOV_ItoF Q6 X9 0x0 *)
+  0x9eaf0146;       (* arm_FMOV_ItoF Q6 X10 0x1 *)
   0x4e284980;       (* arm_AESE Q0 Q12 *)
   0x4e286800;       (* arm_AESMC Q0 Q0 *)
   0x4e284981;       (* arm_AESE Q1 Q12 *)
@@ -142,6 +153,12 @@ let aes256_xts_encrypt_mc = define_assert_from_elf "aes256_xts_encrypt_mc" "arm/
   0x4e286b39;       (* arm_AESMC Q25 Q25 *)
   0x4e28499a;       (* arm_AESE Q26 Q12 *)
   0x4e286b5a;       (* arm_AESMC Q26 Q26 *)
+  0x93ca8156;       (* arm_ROR X22 X10 0x20 *)
+  0x93c9fd4a;       (* arm_EXTR X10 X10 X9 0x3f *)
+  0x0a967e6b;       (* arm_AND W11 W19 (Shiftedreg W22 ASR 0x1f) *)
+  0xca090569;       (* arm_EOR X9 X11 (Shiftedreg X9 LSL 0x1) *)
+  0x9e670128;       (* arm_FMOV_ItoF Q8 X9 0x0 *)
+  0x9eaf0148;       (* arm_FMOV_ItoF Q8 X10 0x1 *)
   0x4e2849a0;       (* arm_AESE Q0 Q13 *)
   0x4e286800;       (* arm_AESMC Q0 Q0 *)
   0x4e2849a1;       (* arm_AESE Q1 Q13 *)
@@ -152,6 +169,12 @@ let aes256_xts_encrypt_mc = define_assert_from_elf "aes256_xts_encrypt_mc" "arm/
   0x4e286b39;       (* arm_AESMC Q25 Q25 *)
   0x4e2849ba;       (* arm_AESE Q26 Q13 *)
   0x4e286b5a;       (* arm_AESMC Q26 Q26 *)
+  0x93ca8156;       (* arm_ROR X22 X10 0x20 *)
+  0x93c9fd4a;       (* arm_EXTR X10 X10 X9 0x3f *)
+  0x0a967e6b;       (* arm_AND W11 W19 (Shiftedreg W22 ASR 0x1f) *)
+  0xca090569;       (* arm_EOR X9 X11 (Shiftedreg X9 LSL 0x1) *)
+  0x9e670129;       (* arm_FMOV_ItoF Q9 X9 0x0 *)
+  0x9eaf0149;       (* arm_FMOV_ItoF Q9 X10 0x1 *)
   0x4e2849c0;       (* arm_AESE Q0 Q14 *)
   0x4e286800;       (* arm_AESMC Q0 Q0 *)
   0x4e2849c1;       (* arm_AESE Q1 Q14 *)
@@ -162,6 +185,12 @@ let aes256_xts_encrypt_mc = define_assert_from_elf "aes256_xts_encrypt_mc" "arm/
   0x4e286b39;       (* arm_AESMC Q25 Q25 *)
   0x4e2849da;       (* arm_AESE Q26 Q14 *)
   0x4e286b5a;       (* arm_AESMC Q26 Q26 *)
+  0x93ca8156;       (* arm_ROR X22 X10 0x20 *)
+  0x93c9fd4a;       (* arm_EXTR X10 X10 X9 0x3f *)
+  0x0a967e6b;       (* arm_AND W11 W19 (Shiftedreg W22 ASR 0x1f) *)
+  0xca090569;       (* arm_EOR X9 X11 (Shiftedreg X9 LSL 0x1) *)
+  0x9e67012a;       (* arm_FMOV_ItoF Q10 X9 0x0 *)
+  0x9eaf014a;       (* arm_FMOV_ItoF Q10 X10 0x1 *)
   0x4e2849e0;       (* arm_AESE Q0 Q15 *)
   0x4e286800;       (* arm_AESMC Q0 Q0 *)
   0x4e2849e1;       (* arm_AESE Q1 Q15 *)
@@ -172,6 +201,12 @@ let aes256_xts_encrypt_mc = define_assert_from_elf "aes256_xts_encrypt_mc" "arm/
   0x4e286b39;       (* arm_AESMC Q25 Q25 *)
   0x4e2849fa;       (* arm_AESE Q26 Q15 *)
   0x4e286b5a;       (* arm_AESMC Q26 Q26 *)
+  0x93ca8156;       (* arm_ROR X22 X10 0x20 *)
+  0x93c9fd4a;       (* arm_EXTR X10 X10 X9 0x3f *)
+  0x0a967e6b;       (* arm_AND W11 W19 (Shiftedreg W22 ASR 0x1f) *)
+  0xca090569;       (* arm_EOR X9 X11 (Shiftedreg X9 LSL 0x1) *)
+  0x9e67012b;       (* arm_FMOV_ItoF Q11 X9 0x0 *)
+  0x9eaf014b;       (* arm_FMOV_ItoF Q11 X10 0x1 *)
   0x4e284880;       (* arm_AESE Q0 Q4 *)
   0x4e286800;       (* arm_AESMC Q0 Q0 *)
   0x4e284881;       (* arm_AESE Q1 Q4 *)
@@ -247,46 +282,11 @@ let aes256_xts_encrypt_mc = define_assert_from_elf "aes256_xts_encrypt_mc" "arm/
   0x4e284af8;       (* arm_AESE Q24 Q23 *)
   0x4e284af9;       (* arm_AESE Q25 Q23 *)
   0x4e284afa;       (* arm_AESE Q26 Q23 *)
-  0x6e271c00;       (* arm_EOR_VEC Q0 Q0 Q7 0x80 *)
-  0x6e261c00;       (* arm_EOR_VEC Q0 Q0 Q6 0x80 *)
-  0x93ca8156;       (* arm_ROR X22 X10 0x20 *)
-  0x93c9fd4a;       (* arm_EXTR X10 X10 X9 0x3f *)
-  0x0a967e6b;       (* arm_AND W11 W19 (Shiftedreg W22 ASR 0x1f) *)
-  0xca090569;       (* arm_EOR X9 X11 (Shiftedreg X9 LSL 0x1) *)
-  0x9e670126;       (* arm_FMOV_ItoF Q6 X9 0x0 *)
-  0x9eaf0146;       (* arm_FMOV_ItoF Q6 X10 0x1 *)
-  0x6e271c21;       (* arm_EOR_VEC Q1 Q1 Q7 0x80 *)
-  0x6e281c21;       (* arm_EOR_VEC Q1 Q1 Q8 0x80 *)
-  0x93ca8156;       (* arm_ROR X22 X10 0x20 *)
-  0x93c9fd4a;       (* arm_EXTR X10 X10 X9 0x3f *)
-  0x0a967e6b;       (* arm_AND W11 W19 (Shiftedreg W22 ASR 0x1f) *)
-  0xca090569;       (* arm_EOR X9 X11 (Shiftedreg X9 LSL 0x1) *)
-  0x9e670128;       (* arm_FMOV_ItoF Q8 X9 0x0 *)
-  0x9eaf0148;       (* arm_FMOV_ItoF Q8 X10 0x1 *)
-  0x6e271f18;       (* arm_EOR_VEC Q24 Q24 Q7 0x80 *)
-  0x6e291f18;       (* arm_EOR_VEC Q24 Q24 Q9 0x80 *)
-  0x93ca8156;       (* arm_ROR X22 X10 0x20 *)
-  0x93c9fd4a;       (* arm_EXTR X10 X10 X9 0x3f *)
-  0x0a967e6b;       (* arm_AND W11 W19 (Shiftedreg W22 ASR 0x1f) *)
-  0xca090569;       (* arm_EOR X9 X11 (Shiftedreg X9 LSL 0x1) *)
-  0x9e670129;       (* arm_FMOV_ItoF Q9 X9 0x0 *)
-  0x9eaf0149;       (* arm_FMOV_ItoF Q9 X10 0x1 *)
-  0x6e271f39;       (* arm_EOR_VEC Q25 Q25 Q7 0x80 *)
-  0x6e2a1f39;       (* arm_EOR_VEC Q25 Q25 Q10 0x80 *)
-  0x93ca8156;       (* arm_ROR X22 X10 0x20 *)
-  0x93c9fd4a;       (* arm_EXTR X10 X10 X9 0x3f *)
-  0x0a967e6b;       (* arm_AND W11 W19 (Shiftedreg W22 ASR 0x1f) *)
-  0xca090569;       (* arm_EOR X9 X11 (Shiftedreg X9 LSL 0x1) *)
-  0x9e67012a;       (* arm_FMOV_ItoF Q10 X9 0x0 *)
-  0x9eaf014a;       (* arm_FMOV_ItoF Q10 X10 0x1 *)
-  0x6e271f5a;       (* arm_EOR_VEC Q26 Q26 Q7 0x80 *)
-  0x6e2b1f5a;       (* arm_EOR_VEC Q26 Q26 Q11 0x80 *)
-  0x93ca8156;       (* arm_ROR X22 X10 0x20 *)
-  0x93c9fd4a;       (* arm_EXTR X10 X10 X9 0x3f *)
-  0x0a967e6b;       (* arm_AND W11 W19 (Shiftedreg W22 ASR 0x1f) *)
-  0xca090569;       (* arm_EOR X9 X11 (Shiftedreg X9 LSL 0x1) *)
-  0x9e67012b;       (* arm_FMOV_ItoF Q11 X9 0x0 *)
-  0x9eaf014b;       (* arm_FMOV_ItoF Q11 X10 0x1 *)
+  0x6e221c00;       (* arm_EOR_VEC Q0 Q0 Q2 0x80 *)
+  0x6e231c21;       (* arm_EOR_VEC Q1 Q1 Q3 0x80 *)
+  0x6e3b1f18;       (* arm_EOR_VEC Q24 Q24 Q27 0x80 *)
+  0x6e3c1f39;       (* arm_EOR_VEC Q25 Q25 Q28 0x80 *)
+  0x6e3d1f5a;       (* arm_EOR_VEC Q26 Q26 Q29 0x80 *)
   0xac828420;       (* arm_STP Q0 Q1 X1 (Postimmediate_Offset (iword (&0x50))) *)
   0xad3ee438;       (* arm_STP Q24 Q25 X1 (Immediate_Offset (iword (-- &0x30))) *)
   0x3c9f003a;       (* arm_STR Q26 X1 (Immediate_Offset (word 0xfffffffffffffff0)) *)
@@ -1350,7 +1350,8 @@ let XTSENC_TAC reg ind ind_tweak =
             `read (reg:(armstate,int128)component) (s:armstate) = a ==> !a'. a = a' ==> read reg s = a'` in
   FIRST_X_ASSUM(MP_TAC o SPEC tm o  MATCH_MP (MESON[] lemma)) THEN
       ANTS_TAC THENL
-      [ EXPAND_TAC "key1_lst" THEN
+      [ CONV_TAC (LAND_CONV (REWRITE_CONV [AESE_XOR_KEY; WORD_XOR_XOR_KEY])) THEN
+        EXPAND_TAC "key1_lst" THEN
         CONV_TAC (RAND_CONV (
           REWRITE_CONV [AES256_XTS_ENCRYPT_ROUND_AES256_ENCRYPT] THENC
           DEPTH_CONV let_CONV)) THEN
@@ -3613,25 +3614,27 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
       (* and prove Q6, Q8, Q9, Q10, Q11 stores correct tweak: *)
       (* Run simulation until after every ciphertext block and new tweak are calculated
          and prove they're correct in their registers *)
-      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (1--151) THEN
-      XTSENC_TAC `Q0:(armstate,int128)component` `i * 0x50` `i * 0x5` THEN
+      (* Steps 1-23: loads, T ^ k0 for round 0, round 0, T ^ k14. Then each of
+         rounds 1 to 5 is followed by the update of one tweak register (Q6, Q8,
+         Q9, Q10, Q11 in turn, 6 steps each), whose old value no step reads
+         after the T ^ k14 XORs; steps 104-183 are rounds 6 to 13 and the final
+         XORs, after which the five blocks are in their registers. *)
+      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (1--39) THEN
       TWEAK_TAC `Q6:(armstate,int128)component` `i * 5 + 5` `i * 5 + 4` THEN
-
-      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (152--159) THEN
-      XTSENC_TAC `Q1:(armstate,int128)component` `i * 0x50 + 0x10` `i * 0x5 + 0x1` THEN
+      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (40--55) THEN
       TWEAK_TAC `Q8:(armstate,int128)component` `i * 5 + 6` `i * 5 + 5` THEN
-
-      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (160--167) THEN
-      XTSENC_TAC `Q24:(armstate,int128)component` `i * 0x50 + 0x20` `i * 0x5 + 0x2` THEN
+      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (56--71) THEN
       TWEAK_TAC `Q9:(armstate,int128)component` `i * 5 + 7` `i * 5 + 6` THEN
-
-      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (168--175) THEN
-      XTSENC_TAC `Q25:(armstate,int128)component` `i * 0x50 + 0x30` `i * 0x5 + 0x3` THEN
+      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (72--87) THEN
       TWEAK_TAC `Q10:(armstate,int128)component` `i * 5 + 8` `i * 5 + 7` THEN
-
-      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (176--183) THEN
-      XTSENC_TAC `Q26:(armstate,int128)component` `i * 0x50 + 0x40` `i * 0x5 + 0x4` THEN
+      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (88--103) THEN
       TWEAK_TAC `Q11:(armstate,int128)component` `i * 5 + 9` `i * 5 + 8` THEN
+      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (104--183) THEN
+      XTSENC_TAC `Q0:(armstate,int128)component` `i * 0x50` `i * 0x5` THEN
+      XTSENC_TAC `Q1:(armstate,int128)component` `i * 0x50 + 0x10` `i * 0x5 + 0x1` THEN
+      XTSENC_TAC `Q24:(armstate,int128)component` `i * 0x50 + 0x20` `i * 0x5 + 0x2` THEN
+      XTSENC_TAC `Q25:(armstate,int128)component` `i * 0x50 + 0x30` `i * 0x5 + 0x3` THEN
+      XTSENC_TAC `Q26:(armstate,int128)component` `i * 0x50 + 0x40` `i * 0x5 + 0x4` THEN
 
       (* The following lemmas are for NONSELFMODIFYING_STATE_UPDATE_TAC when store back to ctxt_p,
          and for the MAYCHANGE clauses *)
