@@ -109,7 +109,7 @@ let EXPLODE_BYTELIST_ASSUM_TAC const_data =
 (* A helper lemma to expand EAX to RAX *)
 
 let READ_BOTTOM_32 = prove
-  (`!s:A. read (c :> bottom_32) s = word_subword (read c s) (0, 32)`,
+  (`forall s:A. read (c :> bottom_32) s = word_subword (read c s) (0, 32)`,
    REWRITE_TAC[READ_COMPONENT_COMPOSE; bottom_32; bottomhalf;
                DIMINDEX_32; READ_SUBWORD; through; read]);;
 

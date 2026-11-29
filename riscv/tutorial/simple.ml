@@ -23,7 +23,7 @@ let pc_wrap_mc = define_word_list "pc_wrap_mc"
 let PC_WRAP_EXEC = RISCV_MK_EXEC_RULE pc_wrap_mc;;
 
 let PC_WRAP_STEP_CORRECT = prove
- (`!pc.
+ (`forall pc.
     ensures riscv
       (\s. aligned_bytes_loaded s (word pc) pc_wrap_mc /\
            read PC s = word pc)
@@ -45,7 +45,7 @@ let PC_WRAP_CORRECT =
     (SPEC `2 EXP 32 - 4` PC_WRAP_STEP_CORRECT);;
 
 let SIMPLE_CORRECT = prove
- (`!pc a b.
+ (`forall pc a b.
     ensures riscv
       (\s. aligned_bytes_loaded s (word pc) simple_mc /\
            read PC s = word pc /\

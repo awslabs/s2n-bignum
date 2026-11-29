@@ -87,7 +87,7 @@ let DIMINDEX_192 = DIMINDEX_CONV `dimindex(:192)`;;
 let DIMINDEX_320 = DIMINDEX_CONV `dimindex(:320)`;;
 
 let BIT_WORD7 = prove
- (`!j. j < 8 ==> (bit j (word 7:64 word) <=> j < 3)`,
+ (`forall j. j < 8 ==> (bit j (word 7:64 word) <=> j < 3)`,
   REWRITE_TAC[BIT_WORD; DIMINDEX_64] THEN
   CONV_TAC EXPAND_CASES_CONV THEN CONV_TAC NUM_REDUCE_CONV);;
 
@@ -106,7 +106,7 @@ let MASK7_BITS = prove
    value. *)
 
 let MERGE_192 = prove
- (`!z old:512 word.
+ (`forall z old:512 word.
      word_or (word_and (word_of_bits {i | i < 192}) z)
              (word_and (word_not (word_of_bits {i | i < 192})) old) =
      word_join (word_subword old (192,320):320 word) (word_zx z:192 word)`,
@@ -127,7 +127,7 @@ let MERGE_192 = prove
    and n DIV 2^192 is hi. *)
 
 let SPLIT_512 = prove
- (`!(n:num) (hi:320 word) (lo:192 word).
+ (`forall (n:num) (hi:320 word) (lo:192 word).
       n < 2 EXP 512 /\ word n = (word_join hi lo:512 word)
       ==> n MOD 2 EXP 192 = val lo /\ n DIV 2 EXP 192 = val hi`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN

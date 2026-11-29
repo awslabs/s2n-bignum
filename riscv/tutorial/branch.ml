@@ -18,7 +18,7 @@ let branch_mc = define_word_list "branch_mc"
 let BRANCH_EXEC = RISCV_MK_EXEC_RULE branch_mc;;
 
 let BRANCH_CORRECT = prove
- (`!pc a b e.
+ (`forall pc a b e.
     ensures riscv
       (\s. aligned_bytes_loaded s (word pc) branch_mc /\
            read PC s = word pc /\
@@ -51,7 +51,7 @@ let jalr_mc = define_word_list "jalr_mc"
 let JALR_EXEC = RISCV_MK_EXEC_RULE jalr_mc;;
 
 let JALR_EVENT_CORRECT = prove
- (`!pc (returnaddress:int32) e.
+ (`forall pc (returnaddress:int32) e.
     aligned 4 returnaddress
     ==> ensures riscv
       (\s. aligned_bytes_loaded s (word pc) jalr_mc /\
@@ -60,7 +60,7 @@ let JALR_EVENT_CORRECT = prove
            read events s = e)
       (\s. read PC s = returnaddress /\
            read events s =
-           CONS (EventJump (word pc,returnaddress,T)) e)
+           CONS (EventJump (word pc,returnaddress,true)) e)
       (MAYCHANGE [PC] ,, MAYCHANGE [events])`,
   REWRITE_TAC[fst JALR_EXEC] THEN
   REPEAT STRIP_TAC THEN
