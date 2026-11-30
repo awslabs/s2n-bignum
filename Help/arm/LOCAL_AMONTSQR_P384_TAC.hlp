@@ -1,0 +1,40 @@
+\DOC LOCAL_AMONTSQR_P384_TAC
+
+\TYPE {LOCAL_AMONTSQR_P384_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style symbolic execution goal across one inlined
+almost-Montgomery-squaring subroutine call, replacing the current state
+variable by a successor state and adding the subroutine's postcondition as
+assumptions.
+
+\DESCRIBE
+The first argument, an {int}, selects which stored intermediate value
+(position/offset) the call's result is associated with; the second, a
+{string list}, names the result variable and the input operand of the squaring
+step. Together they fix the memory locations mentioned in the new assumptions.
+Applied to a symbolic-execution goal with state variable {t}, the tactic yields
+one goal with the same {eventually} predicate body but a fresh later state {u}:
+{
+   A ?- eventually arm (\s'. ...) t
+   ========================================  LOCAL_AMONTSQR_P384_TAC n ["r"; "x"]
+   A' ?- eventually arm (\s'. ...) u
+}
+\noindent In forming {A'}, every assumption mentioning the old state — the
+program-counter value, {aligned_bytes_loaded}, register and memory reads, and
+the accumulated {MAYCHANGE} relation from the initial state — is discharged and
+re-asserted for {u}; the {MAYCHANGE} relation is extended by the registers,
+flags and memory block the subroutine may clobber, and the program-counter
+assumption is updated to the address following the call. Additionally, {A'}
+gains a bound assumption and a modular-congruence assumption characterising the
+newly named result as the Montgomery square of the named input, together with a
+memory-read assumption equating the result buffer in state {u} with that name.
+Assumptions that do not refer to the state (alignment, non-overlapping and
+earlier arithmetic facts) are kept, although their positions in the printed
+assumption list shift.
+
+\COMMENTS
+In all observed traces the behaviour is this single advance-and-extend outcome,
+always on goals of this symbolic-execution shape.
+
+\ENDDOC

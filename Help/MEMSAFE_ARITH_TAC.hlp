@@ -3,33 +3,35 @@
 \TYPE {MEMSAFE_ARITH_TAC : tactic}
 
 \SYNOPSIS
-Closes an arithmetic goal by linear arithmetic reasoning over the arithmetic
-assumptions of the goal.
+{MEMSAFE_ARITH_TAC} tries to close the current goal outright by
+linear-arithmetic reasoning over the natural-number facts in the assumption
+list.
 
 \DESCRIBE
-Takes no arguments. Applied to a goal {A ?- t} whose conclusion is an
-arithmetic proposition over the naturals (possibly built up with disjunction,
-conjunction, or chained implications), it selects the arithmetic facts among
-the assumptions {A}, discharges them as antecedents of {t}, and proves the
-resulting implication with an arithmetic decision procedure:
+Takes no arguments. Applied to {A ?- t}, it gathers the arithmetic assumptions
+of {A}, builds a single implication from them to {t}, and attempts to prove
+that by an arithmetic decision procedure; {t} may itself be an implication
+chain whose antecedents are further arithmetic facts, which serve as additional
+hypotheses. Non-arithmetic assumptions (state reads, machine-state relations,
+equations between list- or word-valued terms) are simply not used.
 {
-           A ?- t
-     =====================  MEMSAFE_ARITH_TAC
+         A ?- t
+     ==============  MEMSAFE_ARITH_TAC
+        (no goals)
 }
-\noindent Assumptions that are not arithmetic — memory reads, machine-state
-relations, list and bit-level facts, quantified statements — are ignored rather
-than used.
 
 \FAILURE
-Fails when the discharged arithmetic assumptions do not suffice for the
-decision procedure to establish the conclusion; in the observed traces this
-occurs when the conclusion mentions quantities for which {A} supplies no usable
-numeric bound, so that no linear contradiction is found, including conclusions
-involving non-linear or opaque subterms. The failure is reported from the
-underlying arithmetic rule the tactic invokes.
+Fails whenever the collected arithmetic assumptions, together with any
+antecedents of the conclusion, do not linearly entail the conclusion: the
+underlying arithmetic rule finds no contradiction and raises an exception
+instead of returning a proof. In these cases the conclusion depends on facts
+not expressible as linear arithmetic over the retained hypotheses — typically
+relations that only follow from the non-arithmetic assumptions, which this
+tactic does not draw on.
 
 \COMMENTS
-In the observed traces it only ever closes the goal or fails; no trace shows it
-transforming a goal.
+Every successful trace observed shows only this outcome, with goal conclusions
+that are linear inequalities, equalities or conjunctions of inequalities
+between natural-number expressions.
 
 \ENDDOC

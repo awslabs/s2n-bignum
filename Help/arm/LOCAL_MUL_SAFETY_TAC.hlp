@@ -1,0 +1,40 @@
+\DOC LOCAL_MUL_SAFETY_TAC
+
+\TYPE {LOCAL_MUL_SAFETY_TAC : string -> int -> tactic}
+
+\SYNOPSIS
+{LOCAL_MUL_SAFETY_TAC} advances an {eventually}-style symbolic-execution goal
+across one subroutine call, replacing the current state's facts with those of
+the successor state and adding fresh assumptions describing the call's event
+trace.
+
+\DESCRIBE
+The first argument, {assump_name : string}, names the assumption used for the
+step — a universally quantified {ensures} specification for the callee; it is
+removed from its position in the assumption list and re-added as the
+highest-numbered assumption. The second argument, {n : int}, is the index of
+the successor state: the conclusion, which mentions state {n-1}, is rewritten
+to mention state {n}, while the {eventually} postcondition itself is left
+untouched. All assumptions about the old state (program counter, register and
+memory reads, the accumulated-change relation, the event-trace equation) are
+discharged, and corresponding assumptions about the new state are added: the
+new program counter, a new event-trace equation whose head is a freshly named
+trace variable, and an extra pair of assumptions giving that variable's
+definition in terms of the callee's trace function together with an in-bounds
+property of its memory accesses. Pre-existing side conditions (alignment,
+non-overlap, earlier trace definitions and in-bounds facts) are preserved and
+renumbered.
+{
+       A, th ?- eventually ... s(n-1)
+    ===================================  LOCAL_MUL_SAFETY_TAC assump_name n
+       A, B, th ?- eventually ... s(n)
+}
+\noindent Here {th} is the assumption named by {assump_name}, and {B} consists
+of the new state's facts plus the two assumptions about the fresh trace
+variable.
+
+\COMMENTS
+The observed traces only ever show this one kind of transformation, on goals
+whose conclusion is a single {eventually} claim about a numbered state.
+
+\ENDDOC

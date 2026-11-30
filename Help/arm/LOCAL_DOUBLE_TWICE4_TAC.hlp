@@ -1,0 +1,39 @@
+\DOC LOCAL_DOUBLE_TWICE4_TAC
+
+\TYPE {LOCAL_DOUBLE_TWICE4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances the symbolic execution of an {eventually}-style machine-state goal
+across one inlined doubling-modulo-p subroutine, replacing the current state
+variable by its successor and adding an assumption characterising the newly
+written result buffer.
+
+\DESCRIBE
+The first argument is an {int} giving the numeric offset/index used to locate
+the code block being stepped over; the second is a {string list} of two names,
+naming the output value introduced for the doubled result and the input value
+it is doubled from. The conclusion keeps its shape — an {eventually} goal with
+unchanged postcondition — but the state term it is applied to becomes the next
+state variable. All assumptions mentioning the old state (register and memory
+reads, the loaded-code assumption, the program-counter assumption, and the
+accumulated {MAYCHANGE} frame) are discharged and re-asserted about the new
+state, with the program counter advanced and the {MAYCHANGE} frame extended by
+the memory region just written; some reads of the old state that are no longer
+needed are simply dropped. Two new assumptions appear: one stating that the
+designated memory region of the new state holds the fresh output value, and one
+(often guarded by a bound hypothesis) stating that this value is congruent to
+twice the input modulo the field prime. Pre-existing assumptions not about the
+state are retained, though their printed positions shift.
+{
+      A ?- eventually arm P s
+      ========================================  LOCAL_DOUBLE_TWICE4_TAC n [out; in]
+      A' ?- eventually arm P s'
+}
+\noindent where {A'} is {A} with the state-dependent assumptions re-expressed
+at {s'}, plus the two new assumptions.
+
+\COMMENTS
+In all observed traces, only this single-goal rewriting of one execution step
+appears; no other kind of outcome occurs.
+
+\ENDDOC

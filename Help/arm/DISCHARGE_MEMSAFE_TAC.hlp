@@ -1,0 +1,32 @@
+\DOC DISCHARGE_MEMSAFE_TAC
+
+\TYPE {DISCHARGE_MEMSAFE_TAC : tactic}
+
+\SYNOPSIS
+Closes an existentially quantified goal asserting that a concrete event trace
+splits as {APPEND} of some accumulated prefix with a fixed tail, together with
+a {memaccess_inbounds} claim about that prefix.
+
+\DESCRIBE
+The tactic takes no arguments. It applies to a goal whose conclusion has the
+form {?x1. t = APPEND x1 u /\ memaccess_inbounds x1 A1 A2}, where {t} is an
+explicitly built list of memory/jump events ending in the tail {u}, and may
+itself be an {APPEND} of an earlier prefix with {u}. The goal is discharged
+completely, and the assumption list is untouched since nothing remains to be
+proved:
+{
+   A ?- ?x1. t = APPEND x1 u /\ memaccess_inbounds x1 A1 A2
+   ========================================================  DISCHARGE_MEMSAFE_TAC
+   (no subgoals)
+}
+\noindent The assumptions in {A} typically include the machine-state readings
+and nonoverlapping/inbounds facts for the regions named in the
+{memaccess_inbounds} lists, and in some cases an inbounds assumption about the
+earlier prefix.
+
+\COMMENTS
+In all observed traces the inputs are uniformly goals of the existential
+trace-splitting shape described, and the goal is closed outright; no trace
+shows it transforming a goal into subgoals.
+
+\ENDDOC

@@ -1,0 +1,39 @@
+\DOC LOCAL_MUX_4_TAC
+
+\TYPE {LOCAL_MUX_4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Steps symbolic execution over a conditional-select ("mux") code block,
+advancing the {eventually} goal to a later state and recording the selected
+value as a new assumption.
+
+\DESCRIBE
+{LOCAL_MUX_4_TAC n [x1; x2; x3]} takes an {int} and a {string list}. The
+integer {n} selects which mux block (by offset/instance) is executed. The
+string list names three variables: {x1} is the fresh name bound to the selected
+result, while {x2} and {x3} name the two candidate source values that the
+selection chooses between. Applied to a goal whose conclusion is an
+{eventually} claim about a state variable, the tactic replaces that state
+variable by a later one, leaving the predicate body of the conclusion otherwise
+unchanged. All assumptions mentioning the old state — program-counter,
+loaded-code, register, flag and memory-contents readings, and the accumulated
+frame-condition assumption — are discharged and re-added at the new state, with
+the frame condition extended by the newly written memory location; the
+surrounding mathematical side conditions are retained, sometimes re-added in
+the same form at a new position in the assumption list. Two new assumptions are
+added: one equating {x1} to a conditional expression selecting between {x2} and
+{x3} according to a flag condition, and one stating that the written memory
+block holds {x1}.
+{
+   A, {facts about state s} ?- eventually ... s ... 
+   =========================================  LOCAL_MUX_4_TAC n [x1; x2; x3]
+   A', {facts about state s'}, x1 = (if <flag cond> then x2 else x3),
+       <written block holds x1> ?- eventually ... s' ...
+}
+
+\COMMENTS
+In all observed traces, the behaviour is this single-subgoal state advance, on
+goals whose conclusion is an {eventually} claim with a large assumption list of
+machine-state facts.
+
+\ENDDOC

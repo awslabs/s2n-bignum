@@ -1,0 +1,34 @@
+\DOC LOCAL_TOMONT_TAC
+
+\TYPE {LOCAL_TOMONT_TAC : int -> tactic}
+
+\SYNOPSIS
+Discharges a called subroutine inside an {eventually} goal, advancing the
+symbolic state variable past the call and replacing the pre-call state
+assumptions with the subroutine's post-conditions.
+
+\DESCRIBE
+The single {int} argument is the index {n} of the current symbolic state in the
+goal; the tactic produces assumptions and a conclusion about the state with the
+next higher index.
+{
+   A ?- eventually arm (\s'. ...) s_n
+   =============================================  LOCAL_TOMONT_TAC n
+   A' ?- eventually arm (\s'. ...) s_(n+1)
+}
+\noindent The body of the {eventually} predicate is unchanged; only the state
+argument becomes the successor state. In {A'}, all assumptions mentioning the
+old state are removed, while the invariants that refer to no state (the
+arithmetic and non-overlapping facts, which appear lowest-numbered) are kept
+untouched. The new assumptions about the new state are: the program-loaded
+fact, the program counter and link register at the return point, the register
+and memory contents that survive the call — including a fresh fact giving the
+subroutine's result in its output buffer — and a single accumulated
+{MAYCHANGE ... s0 s_(n+1)} frame extending the previous frame with the
+registers and memory locations the subroutine may clobber.
+
+\COMMENTS
+The observed traces show only this one kind of transformation, on goals of this
+shape with an accumulated frame assumption present.
+
+\ENDDOC

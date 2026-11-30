@@ -1,0 +1,39 @@
+\DOC LOCAL_SUB_P256K1_TAC
+
+\TYPE {LOCAL_SUB_P256K1_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Symbolically executes the inlined modular-subtraction subroutine in an
+{eventually}-style machine-code goal, advancing the symbolic state past the
+subroutine and recording the subtraction's result as a new assumption.
+
+\DESCRIBE
+The first argument, an {int}, selects the subroutine instance/offset within the
+enclosing code. The second, a {string list}, names the result variable followed
+by the two operand variables; these names determine which existing
+memory-content assumptions are read as inputs and under which name the output
+is recorded. Applied to a goal whose conclusion is an {eventually} statement
+about state {s_n}, the tactic produces one subgoal about a fresh successor
+state {s_{n+1}}, the conclusion being otherwise unchanged:
+{
+   A ?- eventually ... s_n
+   ============================================  LOCAL_SUB_P256K1_TAC n ["r"; "x"; "y"]
+   A' ?- eventually ... s_{n+1}
+}
+\noindent Here every assumption in {A} mentioning the old state — the
+program-counter equation, the {aligned_bytes_loaded} fact, the register and
+memory-content readings, and the accumulated {MAYCHANGE} frame — is discharged
+and replaced in {A'} by the corresponding assumption about the new state, with
+the program counter advanced past the subroutine, the frame extended by the
+written location, and the memory-content assumption for the destination now
+equating it to the named result. One further arithmetic assumption is appended
+near the end of {A'}: if both operand values are below the modulus then the
+(integer-cast) result equals the difference of the operands taken {rem} the
+modulus. Purely mathematical assumptions already present are kept, possibly
+reordered.
+
+\COMMENTS
+In all observed traces only this single kind of transformation occurs, always
+on goals of this {eventually} machine-code shape.
+
+\ENDDOC

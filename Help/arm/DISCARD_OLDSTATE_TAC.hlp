@@ -1,0 +1,33 @@
+\DOC DISCARD_OLDSTATE_TAC
+
+\TYPE {DISCARD_OLDSTATE_TAC : string -> tactic}
+
+\SYNOPSIS
+Deletes from the assumption list every assumption mentioning a state variable
+other than the named one.
+
+\DESCRIBE
+The argument {s : string} is the name of the machine-state variable to retain.
+The conclusion is untouched, and the surviving assumptions keep their original
+relative order, so the resulting list is a subsequence of the original: those
+free of state variables (arithmetic side conditions, nonoverlapping/alignment
+facts, equations between pure terms, quantified lemmas) and those referring to
+the named state are kept — even when interleaved with discarded ones — while
+every assumption whose statement mentions a different state variable is
+removed, including {read}-equations about registers, flags, memory and event
+lists of an earlier state, and equations whose left side is about the named
+state but whose right side still refers to an older state.
+{
+        A ?- t
+   =============== DISCARD_OLDSTATE_TAC s
+        A' ?- t
+}
+\noindent where {A'} is {A} with all assumptions mentioning state variables
+other than {s} deleted.
+
+\COMMENTS
+The observed traces show only this filtering of assumptions, on goals carrying
+at least one state-indexed assumption, and never more than one resulting
+subgoal.
+
+\ENDDOC

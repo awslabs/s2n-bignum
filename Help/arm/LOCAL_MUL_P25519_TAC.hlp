@@ -1,0 +1,41 @@
+\DOC LOCAL_MUL_P25519_TAC
+
+\TYPE {LOCAL_MUL_P25519_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Symbolically executes the inlined modular-multiplication subroutine in an
+{eventually} goal, advancing the goal's final state variable past the call and
+recording the product of two named quantities in a fresh result variable.
+
+\DESCRIBE
+The tactic takes an {int} offset/index selecting the code block to be stepped
+over (it determines how far the program counter and state counter advance) and
+a {string list} of three names: the first names the new variable holding the
+multiplication result, the other two name the operands whose product is
+recorded. The goal's conclusion is an {eventually} statement applied to a state
+variable; the tactic replaces that state variable with a later one, leaving the
+postcondition body unchanged. On the assumption side it discharges the block of
+assumptions describing the old state — program-counter value,
+{aligned_bytes_loaded}, register and memory reads, and the accumulated
+{MAYCHANGE} frame — and adds the corresponding assumptions about the new state:
+an updated program-counter value, a defining equation for the named result of
+the form {t = (u * u') MOD p_25519} (or, where the operands' definitions are
+already available, a form with those definitions substituted), re-stated reads
+at the new state including one giving the result variable at its destination
+address, and an extended {MAYCHANGE} frame covering the newly written location.
+Purely mathematical side-condition assumptions are retained, sometimes
+reordered earlier in the list.
+{
+   A ?- eventually arm P s
+   ========================  LOCAL_MUL_P25519_TAC n ["t"; "u"; "u'"]
+   A' ?- eventually arm P s'
+}
+\noindent where {A'} replaces the old state's description with the new state's
+and adds the defining equation for the result.
+
+\COMMENTS
+The observed traces show only this single kind of in-place transformation,
+always on {eventually} goals of this shape with a large assumption list
+describing an intermediate machine state.
+
+\ENDDOC

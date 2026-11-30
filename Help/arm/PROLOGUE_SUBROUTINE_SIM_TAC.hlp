@@ -1,0 +1,37 @@
+\DOC PROLOGUE_SUBROUTINE_SIM_TAC
+
+\TYPE {PROLOGUE_SUBROUTINE_SIM_TAC : thm -> term list -> term -> int -> string list -> tactic}
+
+\SYNOPSIS
+{PROLOGUE_SUBROUTINE_SIM_TAC} advances a machine-code {eventually} goal across
+one call to a verified subroutine, replacing the pre-call state assumptions by
+post-call ones and adding an assumption recording the subroutine's functional
+result.
+
+\DESCRIBE
+The arguments are: {corth : thm}, the correctness ({ensures}) specification of
+the called subroutine, whose precondition supplies the argument/result shape;
+{inargs : term list}, the terms, expressed as reads of the pre-call state {s},
+that instantiate the specification's input parameters (pointers, loaded operand
+values, code base, return address, and where applicable the stack pointer);
+{outarg : term}, the term, expressed as a read of the post-call state {s'},
+denoting the subroutine's output; {m : int}, a numeric offset parameter used in
+locating the call; and {inouts : string list}, the names used for the result
+value and for the input operand slots of this call. Each application turns the
+single goal into one new goal. The conclusion keeps the same {eventually}
+postcondition but is restated at a later state variable. Every assumption
+mentioning the old state — program counter, loaded code, register and memory
+reads, and the accumulated {MAYCHANGE} relation from the initial state — is
+discharged and re-added for the new state, with the {MAYCHANGE} relation
+extended by the components the call may clobber. A new assumption is introduced
+giving the subroutine's result, typically an implication from a side condition
+on the inputs to an equation for the output value, together with an assumption
+for the newly written memory location; the result assumption produced by the
+preceding step is retained among the older assumptions.
+
+\COMMENTS
+In all observed traces only this one kind of outcome occurs, always on goals
+whose conclusion is an {eventually} statement about a machine state together
+with assumptions describing that state.
+
+\ENDDOC

@@ -3,35 +3,33 @@
 \TYPE {CONTAINED_ASM_TAC : tactic}
 
 \SYNOPSIS
-Proves a {contained_modulo} containment goal outright from the numeric facts in
-the assumption list.
+{CONTAINED_ASM_TAC} proves a goal asserting containment of one address range in
+another, discharging it entirely by arithmetic reasoning from the goal's own
+arithmetic assumptions.
 
 \DESCRIBE
-Takes no arguments. Applied to a goal whose conclusion is a {contained_modulo}
-statement relating a (base, length) pair to an enclosing (base, length) pair,
-it closes the goal:
+Takes no arguments. Applied to a goal {A ?- t} whose conclusion is a
+containment claim between two address/length pairs, it reduces the containment
+to a numeric inequality and attempts that inequality as an arithmetic
+consequence of the arithmetic-shaped assumptions it selects from {A}; if this
+succeeds, the goal is closed.
 {
    A ?- t
-   ========  CONTAINED_ASM_TAC
-   (no subgoals)
+   =============  CONTAINED_ASM_TAC
 }
-\noindent Internally it reduces the containment to an arithmetic implication
-whose hypotheses are the arithmetic-shaped assumptions drawn from {A}, and
-succeeds only when that implication is provable by linear arithmetic.
 
 \FAILURE
-Fails when the arithmetic facts extracted from the assumptions do not linearly
-entail the required containment inequalities — for instance when the enclosing
-region named in the conclusion is a different region from the one the
-assumptions bound the address against, or when the bound depends on a
-nonlinear/{MIN}-shaped quantity not derivable from the extracted hypotheses.
-The failure surfaces as the arithmetic decision procedure reporting no
-contradiction for the generated implication, so it arises from the tactic's own
-arithmetic step rather than from any supplied argument.
+Fails when the numeric inequality derived from the conclusion does not follow
+by linear arithmetic from the arithmetic assumptions collected from the goal;
+the error comes from the arithmetic decision procedure invoked on the assembled
+implication, reporting no contradiction. Such failing goals have the same
+containment shape as the successful ones, so the distinction lies not in the
+goal's form but in whether the assumptions present entail the required bounds —
+typically failing when the two ranges are addressed by unrelated base variables
+with no hypothesis relating them.
 
 \COMMENTS
-All observed traces show only this all-or-nothing behaviour, on conclusions of
-this single containment form, with large assumption lists mixing arithmetic and
-machine-state facts.
+In all observed traces, the only successful outcome is this one, always on
+goals of this containment form carrying a large assumption list.
 
 \ENDDOC

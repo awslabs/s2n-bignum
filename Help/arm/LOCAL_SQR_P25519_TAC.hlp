@@ -1,0 +1,38 @@
+\DOC LOCAL_SQR_P25519_TAC
+
+\TYPE {LOCAL_SQR_P25519_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style symbolic execution goal across an inlined
+modular-squaring subroutine, replacing the current machine-state assumptions
+with ones about a successor state in which the squared result has been written
+to memory.
+
+\DESCRIBE
+The first argument is an {int} selecting the offset/instance of the subroutine
+call being discharged. The second is a {string list} naming the result and the
+input operand: the first name becomes the new variable holding the squared
+value (possibly primed to avoid clashing with an existing variable), and the
+second names the operand whose square is asserted.
+{
+             A ?- eventually arm P s
+      ======================================  LOCAL_SQR_P25519_TAC n [result; operand]
+             A' ?- eventually arm P s'
+}
+\noindent Here {s'} is a fresh successor state and the postcondition {P} is
+unchanged. All assumptions describing the old state — program-counter value,
+code-loaded assertion, register and memory {read} equations, and the
+accumulated {MAYCHANGE} frame from the initial state — are removed and
+re-asserted for {s'}, with an advanced program-counter value, with the memory
+cell that previously held one value now equated to a newly introduced result
+variable, and with an added arithmetic assumption that this variable equals the
+square of the named operand reduced modulo the field prime. Assumptions not
+mentioning machine states (nonoverlapping/alignment hypotheses and the purely
+arithmetic invariants) are kept, though their printed positions shift.
+
+\COMMENTS
+All observed traces show this single-subgoal state-advancing behaviour on goals
+whose conclusion is an {eventually} statement and whose assumptions include a
+full machine-state description.
+
+\ENDDOC

@@ -1,0 +1,38 @@
+\DOC LOCAL_MUXPAIR_4_TAC
+
+\TYPE {LOCAL_MUXPAIR_4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Symbolically executes a short block of machine code implementing a
+conditional-swap store of a pair of field elements, advancing the goal's state
+variable and recording the resulting memory contents under caller-chosen names.
+
+\DESCRIBE
+The first argument is an {int} selecting which of the pair/offset variants of
+the block to execute; it controls the program-counter range stepped over and
+which destination words are written. The second is a {string list} supplying
+the names of the new variables introduced for the stored results and for the
+source values they are built from. The conclusion keeps its form {A ?- t} but
+with the state variable replaced by a later one, and the assumption list is
+rebuilt: every assumption mentioning the old state (register and memory reads,
+the code-loaded assumption, flag readings, the accumulated {MAYCHANGE}
+relation) is discharged and re-added for the new state, the {MAYCHANGE}
+relation being extended by the newly written memory components. New equations
+are added giving the contents of the written destination words as conditional
+expressions, and defining fresh variables named from the string list to those
+values. Some purely arithmetic assumptions are also removed and re-added, which
+reorders the list.
+{
+   A ?- t
+   =============================  LOCAL_MUXPAIR_4_TAC n ["x1"; ...; "xn"]
+   A' ?- t'
+}
+\noindent where {A'} and {t'} are as described above; exactly one subgoal
+results.
+
+\COMMENTS
+In all observed traces, only this one kind of outcome occurs, on goals of the
+same shape: an {eventually} conclusion with a large assumption list describing
+the machine state.
+
+\ENDDOC

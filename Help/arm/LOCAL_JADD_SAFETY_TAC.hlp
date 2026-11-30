@@ -1,0 +1,43 @@
+\DOC LOCAL_JADD_SAFETY_TAC
+
+\TYPE {LOCAL_JADD_SAFETY_TAC : string -> int -> tactic}
+
+\SYNOPSIS
+Discharges one point-addition subroutine call inside an {eventually} goal,
+replacing the pre-call symbolic state with the post-call state obtained from a
+named assumed subroutine-safety specification.
+
+\DESCRIBE
+The argument {assump_name : string} is the label of the assumption in the goal
+holding the subroutine's safety/correctness specification; it is used and then
+re-added at the end of the assumption list, after the newly added facts, while
+all other assumptions keep their relative order. The argument {n : int} is the
+index of the symbolic state at the call site, and so fixes which state variable
+the resulting goal talks about.
+
+The conclusion remains an {eventually} goal with the same postcondition
+predicate {P}, but its state argument advances from the pre-call state to the
+next state (index one higher than the given one). On the assumptions, the
+tactic removes the entire pre-call state description — the program-loaded fact,
+the register/argument reads, the event-trace equation, the PC and link-register
+values, and the accumulated {MAYCHANGE} frame for that state — and adds the
+corresponding facts for the new state: a PC value at the return address, an
+extended event-trace equation introducing a freshly primed trace variable, two
+new assumptions characterising that variable (its value as a callee event
+function and a {memaccess_inbounds} fact about it), the preserved register and
+loaded-program facts, and an enlarged {MAYCHANGE} frame.
+{
+      A, th ?- eventually P s_k
+   ========================================  LOCAL_JADD_SAFETY_TAC assump_name n
+      A', th ?- eventually P s_(k+1)
+}
+\noindent Here {th} is the assumption named by {assump_name}, now last, and
+{A'} is {A} with the state-{k} facts replaced by the state-{(k+1)} facts plus
+the new trace assumptions.
+
+\COMMENTS
+All observed traces show this same single-goal state-advancing transformation
+on goals whose conclusion is an {eventually} statement about an assembly
+machine state.
+
+\ENDDOC

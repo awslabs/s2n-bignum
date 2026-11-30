@@ -1,0 +1,28 @@
+\DOC DISCARD_FLAGS_TAC
+
+\TYPE {DISCARD_FLAGS_TAC : tactic}
+
+\SYNOPSIS
+Deletes from the assumption list those assumptions that describe the value of a
+processor flag in a state, leaving the conclusion unchanged.
+
+\DESCRIBE
+Takes no arguments. Every assumption of the form {read F s <=> u}, where {F} is
+one of the condition-flag components and {s} a state variable, is discarded;
+the surviving assumptions keep their relative order, so their numbering shifts
+down.
+{
+             A ?- t
+   ===========================  DISCARD_FLAGS_TAC
+             A' ?- t
+}
+\noindent where {A'} is {A} with all such flag-reading equivalences removed.
+Depending on which are present, one, several, or all four of them may be
+dropped in a single application.
+
+\COMMENTS
+The observed traces show only this one kind of transformation, always on goals
+whose assumption lists contain flag-reading equivalences alongside other
+register, memory and arithmetic assumptions.
+
+\ENDDOC

@@ -1,0 +1,38 @@
+\DOC LOCAL_SQR_4_TAC
+
+\TYPE {LOCAL_SQR_4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances a symbolic-execution goal about an {eventually} machine-state
+predicate across one inlined modular-squaring subroutine call, replacing the
+current state variable with a successor state and installing the subroutine's
+result facts as assumptions.
+
+\DESCRIBE
+The first argument is an {int} selecting the instance/offset of the subroutine
+occurrence to step over; the second is a {string list} of two names identifying
+the output and input quantities (the destination buffer value and the value
+being squared), used to build the new assumptions. The conclusion's state
+variable is replaced by a fresh successor state variable, and every assumption
+mentioning the old state (program-counter value, {aligned_bytes_loaded},
+register and memory reads, and the accumulated {MAYCHANGE} frame relation) is
+discharged and re-added for the new state, with the program counter advanced,
+the {MAYCHANGE} frame extended by the registers and memory locations the
+subroutine clobbers, and the memory read of the destination buffer now yielding
+a new result variable. Two further assumptions about that result are added: a
+bound of the form {t < u} and a modular congruence equating it with the square
+of the squared input.
+{
+      A ?- eventually ... s
+   =========================================  LOCAL_SQR_4_TAC n ["out"; "in"]
+      A' ?- eventually ... s'
+}
+\noindent where {A'} is {A} with the state-dependent assumptions restated at
+{s'}, plus the bound and the congruence for the new result.
+
+\COMMENTS
+All observed traces show this single kind of transformation, on goals whose
+conclusion is an {eventually} predicate with a large body of state-describing
+assumptions.
+
+\ENDDOC
