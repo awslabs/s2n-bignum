@@ -1,0 +1,41 @@
+\DOC DECOMPOSE_R1_LOWER_TAC_88
+
+\TYPE {DECOMPOSE_R1_LOWER_TAC_88 : tactic}
+
+\SYNOPSIS
+A fully automatic terminal tactic that discharges a goal equating a numeral to
+the first component of a conditional pair built from integer/natural division
+and remainder subterms, by generalising the remainder into a fresh
+quotient–remainder decomposition and closing the result with arithmetic
+reasoning.
+
+\DESCRIBE
+The tactic takes no arguments. It applies to a goal {A ?- t} whose conclusion
+is such an equation and whose assumptions {A} are arithmetic facts about the
+same variable (bounds, divisibility-style {DIV}/{MOD} equalities, and a
+sign/parity condition on the remainder). Internally it reformulates all of {A}
+as the antecedents of a single implication, replacing the remainder term by
+fresh variables {x1 ... xn} constrained by the quotient–remainder equation, and
+then calls an arithmetic decision procedure on that implication.
+{
+       A ?- t
+     ============  DECOMPOSE_R1_LOWER_TAC_88
+      (no goals)
+}
+
+\FAILURE
+In the observed traces it fails when the conclusion's conditional pair is built
+from a shifted form of the remainder subterm rather than the plain one, with
+the assumption list correspondingly containing the negated form of the
+remainder side condition: the arithmetic decision procedure invoked on the
+assembled implication then cannot find a contradiction and raises a failure, so
+no goal is returned. That internal arithmetic call is the source of the
+observed failure, which does not rule out other sources of failure for inputs
+not shown.
+
+\COMMENTS
+The observed traces show only this one kind of successful outcome — closing the
+goal — and all inputs share the same conclusion shape with a large assumption
+list of linear and division facts about a single numeric variable.
+
+\ENDDOC

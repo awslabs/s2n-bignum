@@ -1,0 +1,30 @@
+\DOC ADK_48_TAC
+
+\TYPE {ADK_48_TAC : tactic}
+
+\SYNOPSIS
+{ADK_48_TAC} closes a goal whose conclusion is a real-number identity relating
+a product (or square, or a product plus an offset) of radix-{2 pow 64} digit
+expansions to an expansion of result digits, using the arithmetic facts among
+the assumptions.
+
+\DESCRIBE
+It takes no arguments. Applied to a goal {A ?- t} whose conclusion {t} is an
+equation between real-valued expressions built from {&(val ...)} digits, powers
+of {2 pow 64}, products and sums, it finishes the branch:
+{
+   A ?- t
+   =================  ADK_48_TAC
+                      (no subgoals)
+}
+\noindent The assumption list {A} is left untouched and no new assumption is
+introduced. In all observed traces {A} is a large machine-state context
+containing, among other things, equations expressing each partial product and
+each carry/sum word of the computation; these are what the equation {t} is
+reconciled against.
+
+\COMMENTS
+The observed traces show only this one outcome: goals of this digit-expansion
+equational shape, always discharged completely.
+
+\ENDDOC

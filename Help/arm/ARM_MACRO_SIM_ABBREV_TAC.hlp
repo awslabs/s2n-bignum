@@ -1,0 +1,39 @@
+\DOC ARM_MACRO_SIM_ABBREV_TAC
+
+\TYPE {ARM_MACRO_SIM_ABBREV_TAC : thm -> int -> (string * (term list)) list -> term -> tactic -> int -> string list -> tactic}
+
+\SYNOPSIS
+Simulates one inlined subroutine call in an {eventually}/{ensures} goal by
+specializing a generic specification template to the current state, advancing
+the symbolic machine state to a fresh successor, and abbreviating the call's
+result as a new variable.
+
+\DESCRIBE
+{ARM_MACRO_SIM_ABBREV_TAC mc codelen localvars template core_tac prep ilist}
+takes: {mc : thm}, the machine-code definition of the enclosing program, used
+to identify the loaded code; {codelen : int}, the number of instruction steps
+the call occupies; {localvars : (string * term list) list}, mapping
+local-variable names to their base pointer and offset data, used to resolve the
+call's operands; {template : term}, the generic correctness statement (a
+universally quantified {ensures} specification) of the called block,
+specialized to the current state; {core_tac : tactic}, which discharges the
+specialized specification; {prep : int}, the number of preparatory steps taken
+before the call; and {ilist : string list}, names given for the call's
+operands/result, from which the abbreviation variable is taken. It always
+produces exactly one goal. The conclusion retains the same {eventually}-form
+postcondition, but its final state argument becomes a fresh successor state
+variable. Among the assumptions, every fact mentioning the old state — program
+counter, register and memory reads, loadedness, the accumulated {MAYCHANGE}
+relation, flag facts — is dropped and replaced by the corresponding fact about
+the new state: the program counter is advanced, the {MAYCHANGE} relation is
+extended by the locations the call may write, and the memory location written
+by the call appears as an equation {read ... = x1} for a newly introduced
+variable {x1}. A derived property of {x1} (its specification, possibly guarded
+by hypotheses) is also added. Assumptions that do not refer to the machine
+state are kept unchanged.
+
+\COMMENTS
+The observed traces show only this single kind of transformation, on goals that
+are mid-simulation {eventually} statements about ARM states.
+
+\ENDDOC

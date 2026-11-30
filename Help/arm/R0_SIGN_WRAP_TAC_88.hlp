@@ -1,0 +1,33 @@
+\DOC R0_SIGN_WRAP_TAC_88
+
+\TYPE {R0_SIGN_WRAP_TAC_88 : tactic}
+
+\SYNOPSIS
+{R0_SIGN_WRAP_TAC_88} is a compound terminal tactic that discharges an
+integer-arithmetic equivalence goal outright, using the existing assumptions.
+
+\DESCRIBE
+It takes no arguments. Applied to a goal whose conclusion is an {<=>} between
+two integer inequality statements, it closes the goal using the assumptions
+{A}, which are left unchanged:
+{
+   A ?- t
+   ========== R0_SIGN_WRAP_TAC_88
+   (no goals)
+}
+
+\FAILURE
+Fails on one observed goal of this same shape whose assumption list lacks a
+certain equational assumption relating the variable to its remainder (that
+assumption appearing negated instead). The failure is a {tryfind} failure
+arising inside the tactic's search for a usable assumption: no candidate
+assumption lets the internal step succeed, so the whole tactic fails without
+producing a proof state.
+
+\COMMENTS
+The observed traces show only this single outcome — complete closure — on goals
+of this one shape, all carrying a fixed family of arithmetic assumptions about
+a bounded natural-number variable, its remainder, and a derived quotient
+expression.
+
+\ENDDOC

@@ -1,0 +1,56 @@
+\DOC ARM_BIGSTEP_TAC
+
+\TYPE {ARM_BIGSTEP_TAC : thm * (thm option array) -> string -> tactic}
+
+\SYNOPSIS
+Consumes a goal whose conclusion is of the form
+{ensures ... ==> eventually ...} by applying the supplied {ensures}
+specification as a big step, replacing the facts about the current state with
+the specification's postcondition instantiated at a fresh state name.
+
+\DESCRIBE
+{execth1 : thm} is a theorem (paired with an array of optional theorems) about
+the length of the machine-code list for the program being stepped through, used
+to discharge the code-loading side conditions; {sname : string} is the name to
+give the new state variable produced by the step. The goal's conclusion is an
+implication whose antecedent is an {ensures} triple (possibly itself guarded by
+extra hypotheses) and whose consequent is an {eventually} statement about a
+current state. The tactic rewrites the conclusion to the {eventually} statement
+at a new state named by {sname}. The assumptions describing the old state —
+program counter, register and memory reads, the accumulated {MAYCHANGE}
+relation — are discarded and replaced by the corresponding facts at the new
+state: the instantiated postcondition conjuncts, the still-valid frame facts
+carried over, and an extended {MAYCHANGE} relation from the initial state to
+the new state. Unchanged side assumptions (arithmetic bounds, nonoverlapping
+facts, abbreviations, hypothesis theorems) are retained. One goal results when
+every side condition of the step is discharged automatically:
+{
+   A ?- ensures ... ==> eventually ... t
+   ==================================================  ARM_BIGSTEP_TAC execth1 sname
+   A' ?- eventually ... u
+}
+\noindent where {A'} is {A} with the old-state assumptions replaced as
+described. Two goals result when one condition is left over; the extra goal
+comes first and is that condition stated over the old state (for example a
+code-loading equality at an offset program counter, or an equality between an
+event-trace expression and a pattern), with the old assumptions intact:
+{
+   A ?- ensures ... ==> eventually ... t
+   ==================================================  ARM_BIGSTEP_TAC execth1 sname
+   A ?- z1
+   A' ?- eventually ... u
+}
+
+\FAILURE
+In the observed traces it fails when the {ensures} antecedent of the goal's
+conclusion does not match the shape the tactic expects to apply as a step — in
+the failing cases the antecedent is itself an implication with extra guarding
+hypotheses in front of the {ensures} triple — so that the internal match of the
+specification against the goal finds no instance; the failure is reported as a
+matching failure from within the tactic.
+
+\COMMENTS
+The observed traces show only these two shapes, always on goals whose
+conclusion is such an implication.
+
+\ENDDOC

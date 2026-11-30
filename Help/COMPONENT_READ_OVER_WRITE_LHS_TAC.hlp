@@ -1,0 +1,35 @@
+\DOC COMPONENT_READ_OVER_WRITE_LHS_TAC
+
+\TYPE {COMPONENT_READ_OVER_WRITE_LHS_TAC : tactic}
+
+\SYNOPSIS
+Rewrites the left-hand side of an equational goal by simplifying one {read}
+applied to a {write}-wrapped state, leaving the assumptions untouched.
+
+\DESCRIBE
+Takes no arguments. Applied to a goal whose left side is a read of a state
+component from a state built by nested writes, it collapses the outermost write
+that does not affect the component being read; if instead the read becomes
+syntactically determined by the remaining write, the left side is replaced by
+the written value.
+{
+   A ?- t = u
+   ==========================  COMPONENT_READ_OVER_WRITE_LHS_TAC
+   A ?- t' = u
+}
+\noindent Here {t'} is the simplified read. In all observed traces the
+successful inputs are equations whose left side reads a register,
+program-counter, stack-pointer or similar single component through one or more
+writes, and no goal is closed.
+
+\FAILURE
+Fails when the conclusion is not an equation at all — for instance an
+existentially quantified or conjunctive goal — and when the left-hand read
+cannot be simplified against the enclosing write: either because the read
+component is not visibly independent of (or determined by) the written
+component, such as a memory-range read against a code/bytelist write, because
+the left side is a read of a state already free of any write, or because the
+left side is not a single read but a tuple of reads. Both kinds of failure
+arise from the tactic's own conversion step on the left-hand side.
+
+\ENDDOC

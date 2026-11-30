@@ -1,0 +1,35 @@
+\DOC TWEAK_TAC
+
+\TYPE {TWEAK_TAC : term -> term -> term -> tactic}
+
+\SYNOPSIS
+Replaces three assumptions describing a bit-shuffling expression over a tweak
+value by equivalent assumptions phrased directly in terms of the next tweak
+index, leaving one subgoal.
+
+\DESCRIBE
+{reg : term} names the state component whose read-assumption is rewritten;
+{ind : term} is the numeral/arithmetic term for the new tweak index used in the
+replacement assumptions; {indm1 : term} is the index term occurring in the
+assumptions being discharged. Three assumptions are deleted: the one giving the
+value of the component named by {reg} as a large word-insert expression built
+from the tweak at index {indm1}, and two assumptions giving two 64-bit
+general-purpose components as the corresponding low/high halves of that
+expression. Three replacement assumptions are appended at the end of the list:
+that those same two 64-bit components equal, respectively, the zero-extension
+and the high subword of the tweak at index {ind}, and that the {reg} component
+equals the tweak at index {ind}. The conclusion is unchanged.
+{
+             A ?- t
+     ======================  TWEAK_TAC reg ind indm1
+             A' ?- t
+}
+\noindent where {A'} is {A} with the three expression-shaped assumptions
+deleted and the three index-{ind} assumptions appended.
+
+\COMMENTS
+All observed traces show this same single-goal, three-for-three assumption
+replacement, always on goals whose conclusion is an {eventually} machine-state
+obligation.
+
+\ENDDOC

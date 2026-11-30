@@ -1,0 +1,36 @@
+\DOC R0_SIGN_LOWER_NOWRAP_TAC
+
+\TYPE {R0_SIGN_LOWER_NOWRAP_TAC : tactic}
+
+\SYNOPSIS
+{R0_SIGN_LOWER_NOWRAP_TAC} is a parameterless compound tactic that tries to
+prove outright, in one step, an arithmetic goal relating a real-valued sign
+condition to an expression built from natural-number division and remainder.
+
+\DESCRIBE
+It takes no arguments. Applied to a goal {A ?- t} whose conclusion is a real
+inequality equivalence and whose assumptions {A} are arithmetic facts about the
+integer variable, it either closes the goal or fails:
+{
+   A ?- t
+   =============  R0_SIGN_LOWER_NOWRAP_TAC
+}
+\noindent All inputs in the observed traces have the same shape: a fixed family
+of numeric arithmetic assumptions and a conclusion equating two real sign
+conditions.
+
+\FAILURE
+Fails on goals of this same family whose conclusions and assumptions differ in
+detail from the one it proves: either an internal discharging step finds
+nothing of the required form to move into the antecedent, or the internal
+arithmetic decision procedure cannot derive a contradiction from the
+assumptions together with the negated conclusion, i.e. the combined arithmetic
+statement is beyond the linear reasoning the tactic performs. Since the tactic
+takes no arguments, these failures arise from its own internal steps.
+
+\COMMENTS
+The observed traces show only this single kind of success — the goal is proved
+completely, never transformed or split — so nothing can be said about
+intermediate states it may produce.
+
+\ENDDOC

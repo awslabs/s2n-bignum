@@ -1,0 +1,43 @@
+\DOC ARM_SIM_TAC
+
+\TYPE {ARM_SIM_TAC : ?preprocess_tac:tactic -> ?canonicalize_pc_diff:bool -> thm * (thm option array) -> int list -> tactic}
+
+\SYNOPSIS
+Symbolically executes the listed machine instructions of an {ensures} goal for
+the ARM model, replacing the goal by the residual obligation that the resulting
+symbolic state satisfies the postcondition, or closing the goal when that
+obligation is discharged.
+
+\DESCRIBE
+The optional argument {preprocess_tac : tactic} is a tactic run on the goal
+before symbolic execution starts, and the optional
+{canonicalize_pc_diff : bool} is a flag controlling canonicalization of
+program-counter differences. {execth : thm * (thm option array)} supplies the
+execution/decoding data for the code being simulated: a theorem giving the
+length of the code list paired with an array of per-instruction theorems.
+{snums : int list} lists the numbers of the simulation steps to perform; these
+numbers also fix the names of the intermediate states. Applied to a goal whose
+conclusion is {ensures arm t u c} (precondition, postcondition and frame), the
+tactic introduces a final symbolic state named after the last step number and
+discharges the precondition into the assumptions as {read}-equations, flag
+facts, {aligned_bytes_loaded} and memory-content facts about that state,
+together with a {MAYCHANGE} relation between the initial and final state.
+Existentially quantified components of the precondition may be stripped and
+added as extra assumptions {z1 ... zp}, which then precede the new state
+assumptions. Some of the original assumptions {A} may be dropped and re-added,
+so their positions in the printed list change. The remaining goal is the
+postcondition instantiated at the final state with the computed register, flag
+and memory values substituted in:
+{
+      A ?- ensures arm t u c
+      ======================================  ARM_STEPS_TAC_like: ARM_SIM_TAC preprocess_tac canonicalize_pc_diff execth snums
+      A, z1, ..., zp, <state assumptions> ?- t'
+}
+\noindent Zero subgoals result instead when the residual obligation is proved
+automatically.
+
+\COMMENTS
+The observed traces show only these two outcomes, always on {ensures} goals for
+the ARM model.
+
+\ENDDOC

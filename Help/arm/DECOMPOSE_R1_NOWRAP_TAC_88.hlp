@@ -1,0 +1,26 @@
+\DOC DECOMPOSE_R1_NOWRAP_TAC_88
+
+\TYPE {DECOMPOSE_R1_NOWRAP_TAC_88 : tactic}
+
+\SYNOPSIS
+A no-argument tactic that closes goals stating a numeral equals the first
+component of a conditional pair expression built from integer and modular
+arithmetic on a numeric variable, under arithmetic bound assumptions.
+
+\DESCRIBE
+The tactic takes no arguments. It applies to a goal {A ?- t} whose conclusion
+equates a numeral with a projection out of a conditional pair of arithmetic
+terms, and whose assumption list {A} consists of numeric bounds, negated
+bounds, modular facts and division equalities about a single variable. It
+solves such a goal outright, leaving no residual assumptions:
+{
+       A ?- t
+   ============ DECOMPOSE_R1_NOWRAP_TAC_88
+}
+
+\COMMENTS
+In all observed traces, the only outcome is this goal-closing one, and only on
+goals of this single shape, with assumption lists of the same arithmetic form
+differing in how many bound assumptions they contain.
+
+\ENDDOC

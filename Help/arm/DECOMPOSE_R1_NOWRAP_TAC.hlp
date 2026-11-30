@@ -1,0 +1,28 @@
+\DOC DECOMPOSE_R1_NOWRAP_TAC
+
+\TYPE {DECOMPOSE_R1_NOWRAP_TAC : tactic}
+
+\SYNOPSIS
+Closes a goal stating that a numeral equals the {FST} of a
+conditionally-defined pair built from integer division and modulus terms, using
+arithmetic bounds from the assumptions.
+
+\DESCRIBE
+The tactic takes no arguments. Applied to a goal {A ?- t} whose conclusion
+equates a numeric literal with {FST} of a conditional pair whose components are
+a {num_of_int}-division term and a signed-representative term, it solves the
+goal outright:
+{
+   A ?- t
+   ======================  DECOMPOSE_R1_NOWRAP_TAC
+}
+\noindent Since no goal remains, the assumptions {A} are left untouched.
+
+\COMMENTS
+In all observed traces the assumptions are a chain of upper/lower bound facts
+on a single natural-number variable together with modulus bounds and two
+equations fixing the value of the quotient expressions, and the conclusion has
+the shape described above with only the literal differing; so the traces
+exhibit only this single closing behaviour on inputs of one fixed form.
+
+\ENDDOC

@@ -1,0 +1,34 @@
+\DOC BIGNUM_KSQR_32_64_LEMMA_TAC
+
+\TYPE {BIGNUM_KSQR_32_64_LEMMA_TAC : int -> tactic}
+
+\SYNOPSIS
+Advances a symbolic-execution goal across a subroutine call, replacing the
+current state's assumptions by assumptions about a successor state in which the
+callee's result has been established and the cumulative MAYCHANGE relation has
+been extended.
+
+\DESCRIBE
+The single argument {n : int} is the numeric index used to name the successor
+state introduced by the step: it names the new state variable and the state at
+which the conclusion is instantiated. The goal's conclusion is an {eventually}
+statement about a current state variable {s}. The tactic discards every
+assumption describing {s} — register and flag readings, memory contents, the
+code-loaded assumption and the accumulated MAYCHANGE relation — and in their
+place adds the corresponding assumptions re-expressed at the new successor
+state {s'}: an updated program-counter reading, the preserved register/memory
+facts, a new fact giving the callee's computed result in memory, and a
+MAYCHANGE relation from the initial state to {s'} extended with the components
+the callee may modify. Assumptions that do not mention {s} (side conditions,
+nonoverlapping and arithmetic hypotheses) are untouched.
+{
+   A, S(s) ?- eventually P s
+   =========================  BIGNUM_KSQR_32_64_LEMMA_TAC n
+   A, S'(s') ?- eventually P s'
+}
+
+\COMMENTS
+The observed traces show only this one kind of transformation, on goals of this
+shape.
+
+\ENDDOC

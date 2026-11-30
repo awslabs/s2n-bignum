@@ -1,0 +1,40 @@
+\DOC ARM_STEPS_TAC
+
+\TYPE {ARM_STEPS_TAC : thm * (thm option array) -> int list -> tactic}
+
+\SYNOPSIS
+Symbolically executes a range of machine instructions of an ARM program,
+replacing the state-dependent assumptions about the current state with
+assumptions about the state reached after those steps and retargeting the
+goal's {eventually} conclusion at the new state.
+
+\DESCRIBE
+{ARM_STEPS_TAC th snums} takes {th : thm * (thm option array)}, the execution
+package for the program being stepped (a theorem giving the length of the
+machine-code list, paired with a cache of per-instruction decoding theorems),
+and {snums : int list}, the list of step numbers to perform, which names the
+intermediate states {s<n>} that are created (in the observed traces it is
+supplied either as an explicit list or as a range expression). Applied to a
+goal whose conclusion is {eventually arm (\s'. ...) t}, with {t} the current
+state variable, it runs one instruction per element of {snums}, producing a
+single subgoal whose conclusion is the same {eventually} property applied to
+the final state {u} reached. Every assumption mentioning the old state — the
+{aligned_bytes_loaded} fact, the register/flag/memory {read ... t} facts, the
+accumulated {MAYCHANGE ... s0 t} frame condition, and any event-list fact — is
+discharged and replaced by corresponding assumptions about {u}: {read}
+equations, updated or newly introduced, for each component the instructions
+write, a new program-counter assumption, an extended {MAYCHANGE} frame relating
+{s0} to {u}, and an extended events equation when the goal tracks events.
+Assumptions not mentioning the state are retained, although their printed order
+may change. Occasionally the goal and assumptions are left unchanged.
+{
+      A, z1 ... zp (state-dependent), B (state-independent) ?- eventually arm (\s'. ...) t
+    ====================================================================================  ARM_STEPS_TAC th snums
+      A, z1' ... zq' (about u), B ?- eventually arm (\s'. ...) u
+}
+
+\COMMENTS
+The observed traces show only this single kind of transformation, always on
+goals of the above {eventually} form.
+
+\ENDDOC

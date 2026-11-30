@@ -1,0 +1,35 @@
+\DOC R0_SIGN_LOWER_NOWRAP_TAC_88
+
+\TYPE {R0_SIGN_LOWER_NOWRAP_TAC_88 : tactic}
+
+\SYNOPSIS
+A compound arithmetic tactic taking no arguments that discharges the goal's
+assumptions, adds a division/remainder identity, and closes the goal by an
+arithmetic decision procedure.
+
+\DESCRIBE
+Applied to a goal {A ?- t} whose assumptions are natural-number bounds and
+real-valued (in)equalities, it forms a single closed arithmetic statement: the
+assumptions in {A} discharged as hypotheses of {t}, together with an extra
+equation of the form quotient times divisor plus remainder. That implication is
+then proved by an arithmetic decision procedure.
+{
+          A ?- t
+     ================  R0_SIGN_LOWER_NOWRAP_TAC_88
+          (no goals)
+}
+
+\FAILURE
+Two failure modes were seen, both on goals of the same shape as the successful
+one but with differently signed or differently shaped assumptions and
+conclusion: the internal discharging step fails when the assumptions are not
+all in the form it expects to move into the conclusion, and the arithmetic
+decision step fails when the assembled implication is not provable by linear
+arithmetic (no contradiction found). Both arise inside the tactic's own
+internal steps rather than from any supplied argument.
+
+\COMMENTS
+In all observed traces the only successful outcome is the goal being closed; no
+trace shows it transforming a goal and leaving subgoals.
+
+\ENDDOC

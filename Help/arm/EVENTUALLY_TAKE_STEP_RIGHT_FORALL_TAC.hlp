@@ -1,0 +1,38 @@
+\DOC EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC
+
+\TYPE {EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC : thm * (thm option array) -> int -> tactic}
+
+\SYNOPSIS
+Advances the "right-hand" program by one machine step in a goal of the form
+{eventually ... s ==> steps ... n s s_final ==> ...}, replacing the current
+state variable by its successor, decrementing the step count, and re-deriving
+all state-dependent assumptions about the new state.
+
+\DESCRIBE
+{exec_decode : thm * (thm option array)} is the executable's code-length
+theorem paired with a decoding table, used to symbolically execute the single
+instruction; {k : int} is an integer index identifying the step being taken.
+The tactic acts as follows:
+{
+   A ?- eventually ... s_i ==> steps ... n s_i s_final ==> t
+   =========================================================  EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC exec_decode k
+   A' ?- eventually ... s_{i+1} ==> steps ... (n-1) s_{i+1} s_final ==> t
+}
+\noindent Here the conclusion's {eventually} and {steps} clauses refer to a
+fresh successor state variable and the step count is one smaller, while the
+final conjunct about {s_final} is unchanged. In {A'}, every assumption of {A}
+mentioning the old state (code/barrier loadedness, register and memory reads,
+including the program-counter equation) is discharged and replaced by the
+corresponding assumption about the new state, with the program counter advanced
+by one instruction and any register updated by the executed instruction
+reflected in its new value; assumptions not mentioning the state (alignment,
+non-overlap) are kept unchanged. The re-added state assumptions appear in the
+assumption list in reversed order relative to the removed ones, with the
+program-counter equation highest-numbered.
+
+\COMMENTS
+In all observed traces, only this single-subgoal, one-step-advance behaviour
+occurs, on goals of this {eventually}/{steps} implication shape with assumption
+sets describing a loaded machine state.
+
+\ENDDOC

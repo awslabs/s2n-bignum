@@ -1,0 +1,32 @@
+\DOC BYTE_LIST_AT_ADD_ASSUM_TAC
+
+\TYPE {BYTE_LIST_AT_ADD_ASSUM_TAC : term -> term -> tactic}
+
+\SYNOPSIS
+Adds a new byte-level memory-read equation, indexed by a given position term,
+as an extra antecedent in front of the goal's conclusion, leaving the
+assumptions unchanged.
+
+\DESCRIBE
+The first argument {new_pos} is a term: the index expression at which the new
+byte read is formed, used both for the memory offset and for the list-element
+selector. The second argument {bound} is a term: a numeral bound matching the
+range constraint already present among the assumptions; it does not appear in
+the resulting goal. The tactic produces one subgoal in which the assumptions
+{A} are untouched and the conclusion acquires one new outermost implication
+antecedent {u}, the byte-read equation at index {new_pos}:
+{
+         A ?- t
+   =============================  BYTE_LIST_AT_ADD_ASSUM_TAC new_pos bound
+      A ?- u ==> t
+}
+\noindent Here {t} is the previous conclusion, which may itself already be a
+chain of such antecedents ending in the original goal. Nothing is discharged
+and no case split occurs.
+
+\COMMENTS
+The observed traces show only this single kind of transformation, always on
+goals whose assumptions include a pointwise byte-read hypothesis, a length
+equation, and a range bound of the shape matching the {bound} argument.
+
+\ENDDOC

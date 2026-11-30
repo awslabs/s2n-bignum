@@ -1,0 +1,37 @@
+\DOC LOCAL_AMONTMUL_TAC
+
+\TYPE {LOCAL_AMONTMUL_TAC : string -> int -> tactic}
+
+\SYNOPSIS
+Discharges a call to an inner Montgomery-multiplication subroutine inside an
+{eventually} goal, advancing the symbolic machine state by one step and
+recording the subroutine's result under a user-chosen name.
+
+\DESCRIBE
+{LOCAL_AMONTMUL_TAC s n} takes {s : string}, the name for the fresh variable
+standing for the value the subroutine writes into memory, and {n : int}, the
+index of the new symbolic state the goal is advanced to (the state subscript
+used in the generated assumptions). The conclusion keeps the shape
+{eventually arm (\s'. ...) t}, with the postcondition predicate unchanged and
+the state term {t} replaced by the next symbolic state named by {n}.
+Assumptions about the old state — program loading, register and memory reads,
+the program-counter value, and the accumulated {MAYCHANGE} relation — are
+discarded and replaced by the corresponding facts about the new state: the
+restored program counter and link register, the preserved register and memory
+contents, a {MAYCHANGE} relation extended with the components the subroutine
+may clobber, a new equation reading the destination memory block as the fresh
+variable named by {s}, and a congruence assumption characterising that variable
+as the Montgomery product of the relevant inputs. Assumptions not mentioning
+the machine state keep their positions, with the new state assumptions appended
+after them.
+{
+   A, old-state-assumptions ?- eventually arm (\s'. ...) t
+   ========================================================  LOCAL_AMONTMUL_TAC s n
+   A, new-state-assumptions ?- eventually arm (\s'. ...) t_n
+}
+
+\COMMENTS
+In all observed traces, only this one kind of transformation occurs, on goals
+of this {eventually} form with a machine-state context.
+
+\ENDDOC

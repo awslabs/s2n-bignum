@@ -1,0 +1,33 @@
+\DOC LOCAL_KSQR_16_32_SAFETY_TAC
+
+\TYPE {LOCAL_KSQR_16_32_SAFETY_TAC : string -> int -> tactic}
+
+\SYNOPSIS
+Uses a named subroutine-specification assumption to discharge one callee
+invocation in an {eventually} goal, advancing the symbolic state index by one
+and replacing the pre-call state facts by post-call ones.
+
+\DESCRIBE
+{assump_name : string} names the labelled assumption holding the universally
+quantified {ensures} specification of the callee to be used; {n : int} is the
+index of the current symbolic state, from which the tactic forms the next
+state, index {n+1}, in the rewritten goal. The conclusion, an {eventually}
+statement about the current state, becomes the same statement about a fresh
+state one index higher, yielding exactly one subgoal. The assumptions
+describing the current state — program-image loadedness, register and {PC}
+readings, the accumulated event trace, and the accumulated {MAYCHANGE} relation
+from the initial state — are discarded and replaced by corresponding
+assumptions about the new state, where the {MAYCHANGE} relation is extended by
+the frame of the called routine and the trace assumption is restated as a
+prefix appended to the previous trace. Further assumptions are added
+characterising the fresh event-list variable produced by the call: its equality
+to the callee's trace function, and a {memaccess_inbounds} claim about it. The
+static side conditions (alignment, non-overlapping facts) and the named
+specification assumption are retained, the latter as the highest-numbered
+assumption of the resulting goal.
+
+\COMMENTS
+In all observed traces, only this single kind of transformation occurs, on
+goals of this one shape.
+
+\ENDDOC

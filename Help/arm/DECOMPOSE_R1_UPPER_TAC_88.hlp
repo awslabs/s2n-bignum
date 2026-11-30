@@ -1,0 +1,26 @@
+\DOC DECOMPOSE_R1_UPPER_TAC_88
+
+\TYPE {DECOMPOSE_R1_UPPER_TAC_88 : tactic}
+
+\SYNOPSIS
+Closes a goal asserting that a numeral equals the {FST} of a conditional pair
+built from integer arithmetic on a natural-number variable, using the
+arithmetic bounds in the assumptions.
+
+\DESCRIBE
+Takes no arguments. It applies to a goal {A ?- t = u} whose conclusion equates
+a numeral with the {FST} of an {if}-expression over integer division and
+subtraction terms, and whose assumption list {A} holds numeric bounds together
+with divisibility/modulus facts about the variable concerned. The goal is
+discharged outright:
+{
+   A ?- t = u
+   ==========  DECOMPOSE_R1_UPPER_TAC_88
+   (no subgoals)
+}
+
+\COMMENTS
+In all observed traces only this single outcome appears, on goals of this one
+shape, varying only in the particular numeral and in the range bounds assumed.
+
+\ENDDOC

@@ -1,0 +1,40 @@
+\DOC LINEARIZE_DIV_MOD_TAC
+
+\TYPE {LINEARIZE_DIV_MOD_TAC : tactic}
+
+\SYNOPSIS
+A no-argument tactic that discharges arithmetic goals containing
+integer/natural division and remainder subterms by replacing them with fresh
+quotient/remainder variables constrained by linear equations and bounds, then
+closing the goal with a linear arithmetic decision procedure.
+
+\DESCRIBE
+The tactic takes no arguments. Applied to a goal {A ?- t} whose conclusion and
+assumptions mention {DIV}/{MOD} subterms, it abstracts each such subterm into a
+quotient and a remainder variable, adds the defining linear relations and range
+bounds for these variables as extra hypotheses, and then calls a linear
+arithmetic prover on the implication formed from the assumptions {A} and the
+conclusion {t}. On success the goal is closed:
+{
+         A ?- t
+   ==============  LINEARIZE_DIV_MOD_TAC
+      (no goals)
+}
+
+\FAILURE
+In the observed traces it fails when, after the division/remainder subterms
+have been linearized, the resulting purely linear problem is not contradictory
+enough for the decision procedure to settle it: the inner arithmetic prover
+reports that no contradiction can be derived, and the whole tactic then fails.
+The failing goals differ from the succeeding ones in that their conclusions
+require reasoning beyond the linear facts obtained from the abstraction, in
+particular conclusions built from conditional expressions and pair projections
+over the abstracted quantities. Other sources of failure are not ruled out for
+inputs not covered by the traces.
+
+\COMMENTS
+The observed traces show only this all-or-nothing behaviour — either the goal
+is fully closed or the tactic raises an exception — on goals carrying many
+numeric bound and division assumptions.
+
+\ENDDOC

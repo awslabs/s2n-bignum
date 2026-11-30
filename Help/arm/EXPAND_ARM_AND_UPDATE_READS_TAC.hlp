@@ -1,0 +1,38 @@
+\DOC EXPAND_ARM_AND_UPDATE_READS_TAC
+
+\TYPE {EXPAND_ARM_AND_UPDATE_READS_TAC : string -> thm option array -> thm -> tactic}
+
+\SYNOPSIS
+Consumes a labelled assumption stating that one machine state steps to the
+next, replacing it with explicit equations describing every component read of
+the successor state, leaving the conclusion unchanged.
+
+\DESCRIBE
+The first argument {h_arm_hyp : string} is the label of the assumption
+recording the single-step transition to be eliminated; {exec_decode_th : thm
+option array} holds the per-offset instruction decoding theorems used to
+produce the successor-state equations; {exec_decode_len : thm} gives the length
+of the program's byte list, which selects the applicable offset in that array.
+The labelled step assumption is discharged and removed, along with the
+loaded-program assumptions about the predecessor state. In their place the goal
+gains the corresponding loaded-program assumptions re-expressed for the
+successor state, copies of the predecessor state's register/memory read facts
+transferred to the successor state, equations for the state components the
+executed instruction writes (registers, flags, memory, event trace), and
+finally the successor's program-counter equation, all appended above the
+surviving assumptions.
+{
+      A, th ?- t
+   =================================  EXPAND_ARM_AND_UPDATE_READS_TAC h_arm_hyp exec_decode_th exec_decode_len
+      A', x1 ... xn ?- t
+}
+\noindent Here {A'} is {A} minus the step and predecessor loaded-program
+assumptions, and {x1 ... xn} are the new successor-state facts; n varies with
+the instruction, and the program-counter equation is always highest-numbered.
+
+\COMMENTS
+In all observed traces only this single kind of transformation occurs, always
+on goals carrying such a labelled step assumption together with loaded-program
+and register-read assumptions about the predecessor state.
+
+\ENDDOC

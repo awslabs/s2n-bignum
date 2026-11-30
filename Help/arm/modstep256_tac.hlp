@@ -1,0 +1,36 @@
+\DOC modstep256_tac
+
+\TYPE {modstep256_tac : term -> term -> int -> tactic}
+
+\SYNOPSIS
+Steps an {eventually}-style symbolic-execution goal forward through one
+modular-doubling/reduction block, advancing the symbolic state and stripping
+one outer modular-multiplication layer from the goal's conclusion.
+
+\DESCRIBE
+The tactic takes {regs : term}, a HOL list of registers naming the working
+registers of the block (digit registers followed by scratch registers);
+{topw : term}, an {int64} term for the current top word of the running value;
+and {n : int}, the index of the symbolic state at which the step begins.
+Applied to a goal whose conclusion is {eventually arm P_k s_n}, it advances the
+state to a later symbolic state {s_m} and rewrites the postcondition by
+removing one outermost {2 EXP 64 * ... MOD ...} wrapper from the target value,
+giving {P_{k-1}}. The assumptions describing the old state — the code-loaded
+assumption, the program-counter value, the register-content equations, the
+accumulated {MAYCHANGE} relation and the equation expressing the running value
+as a {bignum_of_wordlist} — are discharged and replaced by the corresponding
+assumptions about {s_m}, using freshly generated word variables for the new
+digits and a new program-counter offset; the remaining side assumptions
+(nonoverlapping, bounds on the input) are left untouched.
+{
+       A ?- eventually arm P_k s_n
+    ================================  modstep256_tac regs topw n
+       A' ?- eventually arm P_{k-1} s_m
+}
+\noindent where {A'} is {A} with the state assumptions updated as described.
+
+\COMMENTS
+The observed traces show only this single kind of forward step on goals of this
+shape, always producing one subgoal.
+
+\ENDDOC

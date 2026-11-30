@@ -1,0 +1,34 @@
+\DOC R0_SIGN_UPPER_NOWRAP_TAC
+
+\TYPE {R0_SIGN_UPPER_NOWRAP_TAC : tactic}
+
+\SYNOPSIS
+A compound tactic that fully discharges certain integer/real arithmetic
+equivalence goals about a modular remainder expression, closing the goal
+outright.
+
+\DESCRIBE
+It takes no arguments. Applied to a goal {A ?- t} whose conclusion is an
+equivalence between two strict inequalities derived from the assumptions in
+{A}, it closes the goal:
+{
+   A ?- t
+   ======  R0_SIGN_UPPER_NOWRAP_TAC
+}
+\noindent Since no goal remains, the assumptions are left untouched.
+
+\FAILURE
+Fails on goals of the same general shape when the assumption set differs in the
+case-split conditions it records: if the arithmetic facts available in {A} are
+not those the tactic's internal discharging step expects, an inner step that
+moves a hypothesis into the assumptions has nothing to work on and the whole
+tactic fails. The failure arises inside the tactic's own scripted sequence, not
+from any supplied argument, since it takes none.
+
+\COMMENTS
+The observed traces show only this single outcome — the goal being closed — and
+only for goals of one shape, carrying the same family of arithmetic side
+conditions as assumptions, so they give no evidence of any goal-transforming
+behaviour.
+
+\ENDDOC

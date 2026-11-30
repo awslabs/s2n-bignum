@@ -1,0 +1,32 @@
+\DOC TAIL_SWAP_ASM_CASES_TAC
+
+\TYPE {TAIL_SWAP_ASM_CASES_TAC : term -> tactic}
+
+\SYNOPSIS
+Given a numeral term, adds three disequality/inequality assumptions about that
+numeral and simplifies a corresponding equality test in the conclusion,
+producing one subgoal.
+
+\DESCRIBE
+The argument {case} is a {term}, the numeral against which the comparison is
+made; it occurs in the added assumptions and selects which equality in the
+conclusion is discharged. Writing {t} for that numeral, {x1} for the variable
+being compared with it, {u} for the numeral's successor, and {t'} for {t} with
+the embedded equality test on {x1} rewritten away:
+{
+               A ?- t
+   ========================================  TAIL_SWAP_ASM_CASES_TAC case
+   A, ~(x1 = t), t < x1, u <= x1 ?- t'
+}
+\noindent In the observed traces, a conclusion subterm asserting that a flag is
+equivalent to such an equality becomes the plain negation of the flag. The
+three new assumptions are appended at the end of the assumption list, and
+nothing is removed, so repeated applications with successive numerals
+accumulate.
+
+\COMMENTS
+The observed traces show only this single-subgoal outcome, applied to goals of
+the same shape whose conclusion contains one equality test on the compared
+variable.
+
+\ENDDOC

@@ -1,0 +1,40 @@
+\DOC ARM_REWRITE_ASSUM_AND_ACCSTEPS_TAC
+
+\TYPE {ARM_REWRITE_ASSUM_AND_ACCSTEPS_TAC : thm * (thm option array) -> int list -> thm list -> int list -> int list -> tactic}
+
+\SYNOPSIS
+Symbolically executes a range of machine instructions on an {eventually}-style
+goal, advancing the goal's state variable and replacing the old state's
+register/memory assumptions with ones about the new state, while recording
+accumulated arithmetic (multiply/add/carry) facts as extra assumptions.
+
+\DESCRIBE
+{ARM_REWRITE_ASSUM_AND_ACCSTEPS_TAC execth acc_rewrite_states_list
+acc_rewrite_rules acc_states_list states_list} takes {execth : thm * (thm
+option array)}, the program's execution/decoding data for the code being
+stepped (a length theorem plus per-instruction information);
+{acc_rewrite_states_list : int list}, the step indices whose accumulator
+results are to be normalised using the supplied rewrite rules;
+{acc_rewrite_rules : thm list}, the equational theorems used when rewriting
+those accumulator results; {acc_states_list : int list}, the step indices to be
+treated as accumulation steps, for which arithmetic summary assumptions are
+generated; and {states_list : int list}, the full range of step indices to
+execute. Each application leaves exactly one goal, whose conclusion keeps the
+same {eventually} body with the final state argument replaced by the state
+reached after the last executed step. Assumptions describing the previous state
+(program loadedness, program counter, register, flag and memory reads, and the
+accumulated {MAYCHANGE} relation) are removed and corresponding assumptions
+about the new state are added, including an updated {MAYCHANGE} chain from the
+initial state to the new state and the new program counter value. In addition,
+for the accumulation steps a block of arithmetic equations relating the newly
+introduced result variables to products, high/low halves and carry sums is
+added, placed before the state-description assumptions; other assumptions not
+mentioning the old state (such as side conditions and earlier derived
+arithmetic facts) are retained, though their positions shift.
+
+\COMMENTS
+The observed traces show only this one kind of transformation, always on goals
+whose conclusion is an {eventually} statement about a machine state and whose
+assumptions describe that state.
+
+\ENDDOC

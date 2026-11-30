@@ -1,0 +1,34 @@
+\DOC ARM_BASIC_STEP_TAC
+
+\TYPE {ARM_BASIC_STEP_TAC : thm option array -> string -> term ref option -> tactic}
+
+\SYNOPSIS
+Takes one symbolic machine step, replacing an {eventually}/{eventually_n}
+conclusion about the current state by an implication whose antecedent equates
+an explicit state-update expression with a freshly named successor state and
+whose consequent restates the property at that successor.
+
+\DESCRIBE
+{decode_ths : thm option array} supplies the pre-decoded instruction theorems
+from which the state-update expression for the instruction at the current
+program counter is obtained; {sname : string} names the new successor state
+variable that appears in both the antecedent and the consequent;
+{store_inst_term_to : term ref option} is an optional reference into which the
+instruction term for the step is recorded. Applied to a goal whose conclusion
+asserts an eventuality of a predicate at the current state term {t}:
+{
+   A ?- P t
+   =================================  ARM_BASIC_STEP_TAC decode_ths sname store_inst_term_to
+   A ?- u = u' ==> P u'
+}
+\noindent Here {u} is a nest of {write}-applications to {t} describing the
+effect of the next instruction (register, flag, memory and event-trace updates,
+including conditional branch targets), and {u'} is the new state variable named
+by {sname}. When the conclusion is a step-counted eventuality, the step count
+in the consequent is decremented by one.
+
+\COMMENTS
+The observed traces show only this single transformation, applied to goals
+whose conclusion is an eventuality about a machine state.
+
+\ENDDOC

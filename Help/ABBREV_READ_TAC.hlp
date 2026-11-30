@@ -1,0 +1,32 @@
+\DOC ABBREV_READ_TAC
+
+\TYPE {ABBREV_READ_TAC : thm -> thm list ref -> tactic}
+
+\SYNOPSIS
+Adds the equation carried by a theorem argument as a new assumption, with its
+right-hand side replaced by a freshly generated abbreviation variable unless
+the right-hand side is already in a simple form, which is kept as is.
+
+\DESCRIBE
+{eqth : thm} is a theorem whose conclusion is an equation (or boolean
+equivalence) about reading a component of a machine state; its right-hand side
+is the part that gets abbreviated. {append_to : thm list ref} is a reference
+cell the tactic appends to as a side effect; this has no visible effect on the
+goal. The goal's conclusion is untouched, and the assumption list {A} is
+extended at the end with one new assumption {t = u} (or {t <=> u} for boolean
+reads), where {t} is the left-hand side of {eqth}'s conclusion and {u} is
+either a newly introduced variable standing for the right-hand side, or the
+right-hand side itself when it is already simple. All existing assumptions are
+kept unchanged and none are discharged.
+{
+       A ?- t'
+     ===========================  ABBREV_READ_TAC eqth append_to
+       A, t = u ?- t'
+}
+
+\COMMENTS
+The observed traces show only this single kind of outcome, always on goals
+whose conclusion is a nested {eventually_n} statement with a large assumption
+list of state-read equations.
+
+\ENDDOC

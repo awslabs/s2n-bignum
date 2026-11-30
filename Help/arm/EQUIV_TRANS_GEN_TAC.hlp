@@ -1,0 +1,38 @@
+\DOC EQUIV_TRANS_GEN_TAC
+
+\TYPE {EQUIV_TRANS_GEN_TAC : thm * thm -> thm * thm * thm -> thm -> (thm * 'a) * (thm * 'b) * (thm * 'c) -> tactic}
+
+\SYNOPSIS
+Proves a two-program {ensures2} equivalence goal outright by transitively
+composing two given component equivalence theorems.
+
+\DESCRIBE
+The arguments are: {(equiv1_th,equiv2_th) : thm * thm}, the two equivalence
+theorems to be chained; {(eq1_in_state_th,eq2_in_state_th,eq_main_in_state_th)
+: thm * thm * thm}, the input-state relation definitions for the first
+component, the second component and the overall (composed) equivalence;
+{eq_out_state_trans_th : thm}, a theorem stating that the two components'
+output relations, together with an extra register-equivalence condition, imply
+the composed output relation; and {((P1_EXEC,_),(P2_EXEC,_),(P3_EXEC,_)) : (thm
+* 'a) * (thm * 'b) * (thm * 'c)}, the execution/code data for the first,
+intermediate and second programs, each including a machine-code length theorem.
+It is applied to a goal whose conclusion is an {ensures2} statement relating
+two loaded programs via input and output state relations, with maychange frames
+and step-count bounds, and whose assumptions are nonoverlapping, alignment,
+divisibility and size side conditions about the three programs and the
+intermediate program counter; these assumptions are left untouched and are used
+in the proof.
+{
+   A ?- t
+   ======================================================  EQUIV_TRANS_GEN_TAC (equiv1_th,equiv2_th)
+                                                             (eq1_in_state_th,eq2_in_state_th,eq_main_in_state_th)
+                                                             eq_out_state_trans_th
+                                                             ((P1_EXEC,_),(P2_EXEC,_),(P3_EXEC,_))
+   (no goals)
+}
+
+\COMMENTS
+The observed traces show only this single outcome, on goals of this {ensures2}
+form with such side-condition assumption lists.
+
+\ENDDOC

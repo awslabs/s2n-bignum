@@ -1,0 +1,38 @@
+\DOC LOCAL_CMSUB41_P521_SAFETY_TAC
+
+\TYPE {LOCAL_CMSUB41_P521_SAFETY_TAC : tactic}
+
+\SYNOPSIS
+Symbolically executes a block of straight-line machine instructions in an
+{eventually}-style goal, advancing the current state variable to a later one
+and updating the facts recorded about it.
+
+\DESCRIBE
+Takes no arguments. It applies to a goal whose conclusion is
+{eventually arm (\s'. ...) s} for a state variable {s}, and produces a single
+goal in which the conclusion is {eventually arm (\s'. ...) s''} for a new state
+variable {s''} further along the execution, the body of the {eventually}
+postcondition being unchanged:
+{
+   A ?- eventually arm (\s'. ...) s
+   ========================================  LOCAL_CMSUB41_P521_SAFETY_TAC
+   A' ?- eventually arm (\s'. ...) s''
+}
+\noindent The assumptions {A} describing the old state — the program-counter
+value, the loaded program, the register and stack-pointer reads, the
+accumulated event list, and the {MAYCHANGE} relation from the initial state —
+are discharged, and {A'} instead contains corresponding assumptions about the
+new state: a new program-counter value, a {MAYCHANGE} term extended with the
+frame components written by the executed block, and an event-list equation
+extended at the front with the memory-access and jump events produced by those
+instructions. Some register-read assumptions about the old state are dropped
+with no replacement for the new state. All other assumptions (non-overlapping
+and alignment hypotheses, earlier event-trace equations, and the quantified
+callee specifications) are carried over unchanged.
+
+\COMMENTS
+In all observed traces only this one kind of transformation occurs, always on
+goals of this shape with a large assumption list containing state facts about a
+single current state variable.
+
+\ENDDOC

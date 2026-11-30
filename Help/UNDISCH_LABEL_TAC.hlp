@@ -1,0 +1,24 @@
+\DOC UNDISCH_LABEL_TAC
+
+\TYPE {UNDISCH_LABEL_TAC : string -> tactic}
+
+\SYNOPSIS
+Removes the assumption stored under a given label and re-introduces it as the
+antecedent of the goal's conclusion.
+
+\DESCRIBE
+Takes {label}, a string naming an assumption in the goal's assumption list. If
+that assumption has term {t}, it is deleted and the conclusion {u} becomes
+{t ==> u}; the remaining assumptions {A} are left unchanged and in their
+original order.
+{
+   A, label: t ?- u
+   ================== UNDISCH_LABEL_TAC label
+        A ?- t ==> u
+}
+
+\COMMENTS
+In all observed traces the labelled assumption is the highest-numbered one in
+the printed list, and only this single kind of transformation appears.
+
+\ENDDOC

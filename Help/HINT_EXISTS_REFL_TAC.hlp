@@ -1,0 +1,37 @@
+\DOC HINT_EXISTS_REFL_TAC
+
+\TYPE {HINT_EXISTS_REFL_TAC : tactic}
+
+\SYNOPSIS
+On a goal whose conclusion is existentially quantified, this tactic
+instantiates the outermost existential variable with a witness read off an
+equation in the body, discharging that existential and leaving the instantiated
+body as the single new goal.
+
+\DESCRIBE
+The tactic takes no arguments. It strips the leading existential quantifier and
+substitutes for the bound variable a term {u} found inside the body {t} — a
+term that {t} equates to that variable, in an equation appearing on either
+side:
+{
+   A ?- ?x1. t
+   ================  HINT_EXISTS_REFL_TAC
+   A ?- t[u/x1]
+}
+\noindent In the resulting goal that equation has become a reflexive instance
+and every other occurrence of the variable has been replaced by the witness;
+any further existential quantifiers nested inside the body remain in place.
+
+\FAILURE
+In the observed traces it fails whenever the goal's conclusion is not
+existentially quantified at the top level — for instance a plain equation, or a
+conjunction whose existential subterms are not the outermost connective. Such
+goals raise a failure from the tactic itself rather than being transformed.
+
+\COMMENTS
+The observed traces only ever show this single-quantifier transformation, never
+a closed goal, and the inputs are all goals whose conclusion is an existential
+over a conjunction of equations (sometimes preceded by other existentials or
+with nested ones inside).
+
+\ENDDOC

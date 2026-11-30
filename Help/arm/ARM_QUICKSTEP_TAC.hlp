@@ -1,0 +1,40 @@
+\DOC ARM_QUICKSTEP_TAC
+
+\TYPE {ARM_QUICKSTEP_TAC : thm * (thm option array) -> term list -> string -> tactic}
+
+\SYNOPSIS
+Advances a symbolic ARM execution goal by one instruction, replacing the
+current state variable throughout the goal and assumptions with a fresh state
+named by the string argument.
+
+\DESCRIBE
+The arguments are {th : thm * (thm option array)}, a pair of a theorem giving
+the length of the machine-code list for the program being executed together
+with an array of per-instruction decoding theorems; {pats : term list}, a list
+of term patterns controlling which state components are tracked/kept; and
+{s : string}, the name to use for the successor state variable. The tactic
+applies to a goal whose conclusion is an {eventually arm (\s'. ...) t}
+statement about the current state {t}, and whose assumptions {A} include the
+{aligned_bytes_loaded} fact, the accumulated {MAYCHANGE ... s0 t} frame, a
+{read PC t = ...} fact, and possibly further {read}-component facts about {t}.
+It replaces {t} everywhere by a new state variable {u} named by {s}: the
+program-postcondition part of the conclusion is unchanged, and the assumptions
+mentioning {t} are discharged and re-added as the corresponding facts about
+{u}, with the program counter advanced by one instruction and the {MAYCHANGE}
+frame extended with the components written by that instruction. Assumptions not
+mentioning the state (such as non-overlap side conditions) are left in place,
+while the re-added {read}-component assumptions may appear in a different order
+than before.
+{
+   A ?- eventually arm (\s'. P s') t
+   ================================== ARM_QUICKSTEP_TAC th pats s
+   A' ?- eventually arm (\s'. P s') u
+}
+\noindent Here {u} is the state variable named by {s}, and {A'} is {A} with the
+state-dependent assumptions restated for the successor state {u}.
+
+\COMMENTS
+The observed traces show only this single-step, single-subgoal behaviour,
+always on goals already in this symbolic-execution form.
+
+\ENDDOC

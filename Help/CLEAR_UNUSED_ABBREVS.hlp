@@ -1,0 +1,25 @@
+\DOC CLEAR_UNUSED_ABBREVS
+
+\TYPE {CLEAR_UNUSED_ABBREVS : tactic}
+
+\SYNOPSIS
+Applied to a goal, it returns that goal unchanged.
+
+\DESCRIBE
+Takes no arguments. It yields exactly one subgoal, identical to the input: the
+conclusion is untouched and the assumption list is the same, in the same order
+and with the same labels, with no assumption added, removed, relabelled or
+reordered.
+{
+             A ?- t
+   ==========================  CLEAR_UNUSED_ABBREVS
+             A ?- t
+}
+
+\COMMENTS
+In the observed traces the goals carry large assumption lists (machine-state
+facts, side conditions, and some labelled assumptions) and the tactic has no
+visible effect on any part of them; these traces show only this no-change
+outcome.
+
+\ENDDOC

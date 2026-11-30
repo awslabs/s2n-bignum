@@ -1,0 +1,34 @@
+\DOC LOCAL_CMSUB38_P521_SAFETY_TAC
+
+\TYPE {LOCAL_CMSUB38_P521_SAFETY_TAC : tactic}
+
+\SYNOPSIS
+Symbolically executes a block of machine instructions from the current state,
+replacing the state-describing assumptions and the goal's final state variable
+with those of a new, later state.
+
+\DESCRIBE
+Takes no arguments. Applied to a goal whose conclusion has the form
+{eventually arm (\s'. ...) t} for a state variable {t}, it produces a single
+subgoal in which {t} is replaced by a fresh later state variable {u}:
+{
+   A ?- eventually arm (\s'. ...) t
+   ========================================  LOCAL_CMSUB38_P521_SAFETY_TAC
+   A' ?- eventually arm (\s'. ...) u
+}
+\noindent Here every assumption mentioning the old state {t} — program-code
+loadedness, register and stack-pointer reads, the program-counter read, the
+accumulated event-trace equation, and the {MAYCHANGE} frame relation from the
+initial state — is discharged and replaced in {A'} by the corresponding
+assumption about {u}, with updated program-counter value, extended event list
+and extended {MAYCHANGE} frame. Assumptions not mentioning the state
+(nonoverlapping and alignment hypotheses, callee event/memory-access facts, and
+the quantified callee correctness theorems) are left untouched and keep their
+positions.
+
+\COMMENTS
+The observed traces show only this single kind of outcome, always on goals of
+the above {eventually} form carrying a full set of state-describing
+assumptions.
+
+\ENDDOC

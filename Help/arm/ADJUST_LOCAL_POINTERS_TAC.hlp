@@ -1,0 +1,29 @@
+\DOC ADJUST_LOCAL_POINTERS_TAC
+
+\TYPE {ADJUST_LOCAL_POINTERS_TAC : tactic}
+
+\SYNOPSIS
+Rewrites register-value assumptions describing pointers as a base plus a
+shifted word offset into the equivalent base plus an explicit
+multiplied-constant offset, leaving the conclusion untouched.
+
+\DESCRIBE
+Takes no arguments. In each assumption of the goal whose right-hand side is a
+word addition of a base pointer with a shift of a word by a literal amount, the
+offset is rewritten as a word of a product; the rewritten assumption keeps its
+position in the assumption list, and all other assumptions and the conclusion
+are unchanged. One or more assumptions may be rewritten in a single
+application.
+{
+         A ?- t
+   ==================  ADJUST_LOCAL_POINTERS_TAC
+         A' ?- t
+}
+\noindent where {A'} is the normalised assumption list.
+
+\COMMENTS
+In all observed traces, only this transformation occurs, always on goals whose
+assumptions include several such register-pointer equations alongside an
+{eventually}-style conclusion.
+
+\ENDDOC

@@ -1,0 +1,47 @@
+\DOC ARM_ADD_RETURN_NOSTACK_TAC
+
+\TYPE {ARM_ADD_RETURN_NOSTACK_TAC : thm * (thm option array) -> thm -> tactic}
+
+\SYNOPSIS
+Given an execution theorem and a core correctness theorem for a subroutine,
+this tactic discharges a top-level {ensures} specification stated in terms of a
+return address, either closing the goal outright or leaving one residual
+subgoal for the part of the postcondition not supplied by the core theorem.
+
+\DESCRIBE
+{execth : thm * (thm option array)} is the pair of a code-length/decoding
+execution record for the machine-code block, used to relate the full program to
+the core specification; {coreth : thm} is the correctness theorem for the core
+of the routine, whose precondition, postcondition and frame are matched against
+the goal. In all observed traces the goal is assumption-free and universally
+quantified (possibly under an outer existential), of the form
+{!x1 ... xn. t ==> u} where {t} are the hypotheses, the precondition inside {u}
+reads the link register as a return address, and the postcondition asserts that
+the program counter equals it. In most applications the whole goal is solved;
+in the remaining ones a single subgoal is left in which the outer quantifiers
+are stripped, the hypotheses {t} are split into separate assumptions in
+expanded (e.g. unfolded overlap/list) form, and assumptions about the final
+state are added: code loaded, the link register and program counter holding the
+return address, the register/flag/memory frame relation between the initial and
+final states, and the state-dependent facts carried over from the precondition
+and from the core theorem's postcondition. The conclusion becomes {u'}, the
+leftover conjunct of {u} that the core theorem did not already supply,
+instantiated at the final state.
+{
+           ?- !x1 ... xn. t ==> u
+       ================================  ARM_ADD_RETURN_NOSTACK_TAC execth coreth
+               (no goals)
+}
+{
+           ?- !x1 ... xn. t ==> u
+       ================================  ARM_ADD_RETURN_NOSTACK_TAC execth coreth
+                 A ?- u'
+}
+\noindent where {A} collects the split hypotheses together with the state
+assumptions above.
+
+\COMMENTS
+The observed traces show only these two outcomes, on goals of this single
+{ensures}-with-return-address shape.
+
+\ENDDOC

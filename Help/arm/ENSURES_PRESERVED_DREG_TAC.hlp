@@ -1,0 +1,32 @@
+\DOC ENSURES_PRESERVED_DREG_TAC
+
+\TYPE {ENSURES_PRESERVED_DREG_TAC : string -> term -> tactic}
+
+\SYNOPSIS
+Strengthens an {ensures} goal by adding, to both the precondition and the
+postcondition, a clause recording that the reading of a given register
+component equals a fresh named variable, and appending a corresponding
+{MAYCHANGE} component to the frame.
+
+\DESCRIBE
+{pname : string} supplies the name of the fresh variable standing for the
+component's initial value, and {ctm : term} is the state component (a
+register-like constant) whose preservation is asserted. Applied to a goal whose
+conclusion is {ensures ... P Q R}, with {P} and {Q} state predicates and {R} a
+{,,}-composed frame, it yields
+{
+   A ?- ensures ... P Q R
+   =============================  ENSURES_PRESERVED_DREG_TAC pname ctm
+   A ?- ensures ... P' Q' R'
+}
+\noindent where {P'} and {Q'} are {P} and {Q} each conjoined with an extra
+equation stating that reading the component named by {ctm} in the state equals
+a new variable named by {pname} (this equation may be phrased through a
+coercion of the read value), and {R'} is {R} with one further {MAYCHANGE} block
+for that component appended at the end.
+
+\COMMENTS
+The observed traces show only this one kind of transformation, always on
+{ensures} goals whose frame is a {,,}-chain of {MAYCHANGE} blocks.
+
+\ENDDOC

@@ -1,0 +1,28 @@
+\DOC DECOMPOSE_R1_UPPER_TAC
+
+\TYPE {DECOMPOSE_R1_UPPER_TAC : tactic}
+
+\SYNOPSIS
+Closes goals equating a numeral to the {FST} of a conditional pair of
+integer-of-natural arithmetic expressions, using arithmetic bounds among the
+assumptions.
+
+\DESCRIBE
+Takes no arguments. Applied to a goal {A ?- t = u} where {t} is a numeral and
+{u} is {FST} of an {if}-expression whose branches are pairs of integer
+expressions, it solves the goal outright:
+{
+   A ?- t = u
+   ==========  DECOMPOSE_R1_UPPER_TAC
+}
+\noindent The assumptions {A} — numeric bounds, negated bounds, modulus facts
+and division equations about the same variable — are used but, with no goal
+remaining, are left untouched.
+
+\COMMENTS
+In all observed traces only this single outcome appears: goals of this one
+shape, each carrying a similar body of arithmetic assumptions about one
+natural-number variable, so nothing beyond goal-closing on such goals is
+demonstrated.
+
+\ENDDOC

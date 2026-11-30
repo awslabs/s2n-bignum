@@ -1,0 +1,29 @@
+\DOC ADK_36_TAC
+
+\TYPE {ADK_36_TAC : tactic}
+
+\SYNOPSIS
+A terminal, argument-free tactic that closes an arithmetic identity equating a
+positional expansion of machine words to a product (optionally plus an addend),
+using the surrounding assumptions about word multiplications and carry sums.
+
+\DESCRIBE
+The tactic takes no arguments. It applies to a goal {A ?- t} whose conclusion
+is an integer/real-arithmetic equation over {&(val ...)} terms and powers of
+two, where the assumption list {A} contains the equations relating the high and
+low multiply results and the carry-propagating sums for the words occurring in
+{t}. It proves such a goal outright:
+{
+   A ?- t
+   ========  ADK_36_TAC
+   (no subgoals)
+}
+\noindent Since no subgoal remains, no later goal carries the assumptions.
+
+\COMMENTS
+In all observed traces the tactic has exactly this one outcome — complete proof
+of the goal — on goals of this single shape, each accompanied by a large
+assumption list of word-arithmetic and machine-state facts; nothing can be said
+about other inputs.
+
+\ENDDOC

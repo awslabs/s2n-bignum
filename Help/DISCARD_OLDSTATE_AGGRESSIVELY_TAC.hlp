@@ -1,0 +1,35 @@
+\DOC DISCARD_OLDSTATE_AGGRESSIVELY_TAC
+
+\TYPE {DISCARD_OLDSTATE_AGGRESSIVELY_TAC : string list -> bool -> tactic}
+
+\SYNOPSIS
+Deletes from the assumption list every assumption that mentions a program state
+other than the ones named, leaving the conclusion unchanged.
+
+\DESCRIBE
+{DISCARD_OLDSTATE_AGGRESSIVELY_TAC ss clean_old_abbrevs} takes
+{ss : string list}, the names of the state variables to keep — assumptions
+referring to any other state variable are removed — and the flag
+{clean_old_abbrevs : bool}, which when true also drops abbreviation assumptions
+for values no longer referred to; the observed traces show the same kind of
+pruning in either setting. The assumptions retained are those mentioning no
+state at all (side conditions such as nonoverlapping/alignment hypotheses) and
+those mentioning only a state named in {ss}; all others are discarded —
+typically the {read ...} facts about earlier states and, where applicable,
+derived facts whose bound names are no longer needed. Surviving assumptions
+keep their relative order, so their positions in the printed list shift down.
+{
+           A ?- t
+   ======================================  DISCARD_OLDSTATE_AGGRESSIVELY_TAC ss clean_old_abbrevs
+           A' ?- t
+}
+{
+     where A' is the sublist of A with the state-dependent
+     assumptions about unnamed states removed
+}
+
+\COMMENTS
+The observed traces show only this one kind of outcome, always on goals whose
+conclusion is left untouched.
+
+\ENDDOC

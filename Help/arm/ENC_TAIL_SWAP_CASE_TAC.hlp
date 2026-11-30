@@ -1,0 +1,27 @@
+\DOC ENC_TAIL_SWAP_CASE_TAC
+
+\TYPE {ENC_TAIL_SWAP_CASE_TAC : term -> tactic}
+
+\SYNOPSIS
+Given a term fixing the loop index to a concrete value, this tactic closes the
+symbolic-execution goal for that case outright.
+
+\DESCRIBE
+The argument {case} is a term giving the concrete value of the loop counter for
+which the goal is being closed; it selects the instance of the index variable
+to which the proof is specialised. The tactic applies to a goal {A ?- t} whose
+conclusion {t} is an {eventually} statement asserting a post-state property
+together with a frame condition, and whose assumptions {A} include the
+machine-state readings, memory-content facts, and the arithmetic facts pinning
+the index down to a single value.
+{
+      A ?- t
+   =============== ENC_TAIL_SWAP_CASE_TAC case
+}
+
+\COMMENTS
+In all observed traces, this is the only outcome, and it occurs on goals of
+this single shape, differing just in which concrete index value the assumptions
+and the supplied term fix.
+
+\ENDDOC

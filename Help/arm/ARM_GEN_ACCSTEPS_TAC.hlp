@@ -1,0 +1,40 @@
+\DOC ARM_GEN_ACCSTEPS_TAC
+
+\TYPE {ARM_GEN_ACCSTEPS_TAC : (string -> tactic) -> thm * (thm option array) -> int list -> int list -> tactic}
+
+\SYNOPSIS
+Symbolically executes a block of machine instructions from the current state in
+an {eventually} goal, replacing the old state's assumptions by ones describing
+the new state and adding accumulated arithmetic (carry/product) equations for
+the designated steps.
+
+\DESCRIBE
+{acc_preproc : string -> tactic} maps a state name to a tactic used as
+preprocessing for that step (in the observed traces, a rule rewriting the
+assumptions with one set of lemmas for selected state names and another set
+otherwise). {th : thm * (thm option array)} is the execution/decoding data for
+the program, including a theorem about the program's byte length.
+{anums : int list} lists the step numbers for which accumulated arithmetic
+equations are produced, and {snums : int list} the step numbers to execute. The
+conclusion's state argument {t} is replaced by the state {u} reached after
+executing the listed steps, the predicate {P} being unchanged. Among the
+assumptions, all facts mentioning the previous state (register/memory/flag
+reads, the {aligned_bytes_loaded} fact, the accumulated {MAYCHANGE} relation,
+and the {PC} fact) are discharged and replaced by the corresponding facts about
+the new state, including an extended {MAYCHANGE} relation from the initial
+state and a new {read PC} fact; for the accumulation steps, new equations
+relating word values, carries and products are added; unrelated side conditions
+(nonoverlapping, the input decomposition, previously derived bignum equalities)
+are retained. Writing {A'} for the state-independent part of {A} together with
+the new arithmetic equations and the state facts for {u}:
+{
+        A ?- eventually arm P t
+     ========================================  ARM_GEN_ACCSTEPS_TAC acc_preproc th anums snums
+        A' ?- eventually arm P u
+}
+
+\COMMENTS
+The observed traces show only this single kind of transformation, always on
+goals of this {eventually} shape.
+
+\ENDDOC

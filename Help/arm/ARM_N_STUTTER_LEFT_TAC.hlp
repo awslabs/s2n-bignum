@@ -1,0 +1,41 @@
+\DOC ARM_N_STUTTER_LEFT_TAC
+
+\TYPE {ARM_N_STUTTER_LEFT_TAC : thm * (thm option array) -> int list -> term list array option -> tactic}
+
+\SYNOPSIS
+Symbolically executes a number of instruction steps of the left-hand program in
+a nested {eventually_n} equivalence goal, decrementing the left step count and
+replacing the left state's assumptions with those of the reached state.
+
+\DESCRIBE
+The tactic takes {exec_th : thm * (thm option array)}, the executable/decoding
+data for the program being stepped (whose statement gives the machine code
+length); {snames : int list}, the list of step indices to execute, which fixes
+both how many steps are taken and the names of the intermediate states
+introduced; and {dead_value_info : term list array option}, optional per-step
+information about values that need not be carried forward, controlling which
+assumptions about the new state are retained ({None} keeps everything
+derivable). It applies to a goal whose conclusion is a nested {eventually_n}
+equivalence, with {t} naming the current left state:
+{
+   A ?- eventually_n ... n (\x1. eventually_n ... m (\x2. ...) u) t
+   ========================================================================  ARM_N_STUTTER_LEFT_TAC exec_th snames dead_value_info
+   A' ?- eventually_n ... n' (\x1. eventually_n ... m (\x2. ...) u) t'
+}
+\noindent Here {t'} is a fresh later state and {n'} is {n} reduced by the
+number of steps executed. In {A'}, all assumptions describing the old left
+state {t} (its loaded code, register and memory readings, and its accumulated
+{MAYCHANGE} relation) are discharged and replaced by the corresponding
+assumptions about {t'}, with the {MAYCHANGE} relation extended by the
+components written during the executed steps. Assumptions about the right-hand
+state and the side conditions are kept, though their printed positions shift:
+the right-state assumptions move to the front of the list, followed by the side
+conditions and then the new left-state assumptions. Added register/flag
+assumptions may be conditional expressions when a step's effect depends on a
+flag or guard.
+
+\COMMENTS
+All observed traces show this single kind of transformation on nested
+{eventually_n} equivalence goals; none show the goal being closed or split.
+
+\ENDDOC

@@ -1,0 +1,29 @@
+\DOC ARM_QUICKSIM_TAC
+
+\TYPE {ARM_QUICKSIM_TAC : thm * (thm option array) -> term list -> int list -> tactic}
+
+\SYNOPSIS
+{ARM_QUICKSIM_TAC} symbolically executes a range of ARM instructions through an
+{ensures} goal and discharges it completely.
+
+\DESCRIBE
+{execth : thm * (thm option array)} is the execution data for the machine code
+being simulated: a theorem giving the length of the code (possibly a
+{TRIM_LIST} of it) paired with an array of per-instruction decode theorems.
+{pats : term list} lists the state-component read patterns, of the form
+{read ... s = t}, to be tracked during the simulation. {snums : int list} gives
+the simulation step numbers to run; in the observed traces this is a contiguous
+range. The goal has the form {A ?- ensures arm P Q C}, where {A} records
+bounds, nonoverlapping conditions and a negated side condition matching the
+hypothesis guarding the postcondition; the tactic proves it outright.
+{
+      A ?- ensures arm P Q C
+   ========================== ARM_QUICKSIM_TAC execth pats snums
+}
+
+\COMMENTS
+All observed traces show only this outcome: closing {ensures} goals for ARM
+code whose postcondition is an implication whose antecedent is negated among
+the assumptions. No other behaviour appears.
+
+\ENDDOC

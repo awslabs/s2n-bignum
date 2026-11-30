@@ -1,0 +1,40 @@
+\DOC LINEARIZE_DIV_MOD_TAC_88
+
+\TYPE {LINEARIZE_DIV_MOD_TAC_88 : tactic}
+
+\SYNOPSIS
+A goal-closing arithmetic decision tactic that abstracts the division and
+modulus subterms of a goal into fresh linear variables constrained by their
+defining equations, then discharges the resulting purely linear arithmetic
+goal.
+
+\DESCRIBE
+Takes no arguments. Applied to a goal {A ?- t} whose conclusion and assumptions
+mention integer/natural division and remainder operations, it replaces each
+such subterm by a fresh variable, adding for it the quotient–remainder relation
+and range bound, conjoins the assumptions {A} as antecedents, and proves the
+resulting implication by linear arithmetic over the reals:
+{
+       A ?- t
+       ==========  LINEARIZE_DIV_MOD_TAC_88
+}
+\noindent In all observed traces this is the only, all-or-nothing, behaviour:
+either the goal is closed outright or an exception is raised. The inputs
+observed are all goals with many numeric-inequality assumptions about a single
+natural-number variable, with conclusions that are equations or disequations
+involving its quotient and remainder by a fixed modulus.
+
+\FAILURE
+Observed to fail when the conclusion is not a plain (dis)equation between
+arithmetic terms but carries extra structure that linearization does not
+eliminate — here a conditional expression and a pair projection, with integer
+division and {num_of_int} inside it — so that the generated implication is not
+a consequence of the linear constraints and the underlying linear-arithmetic
+decision procedure reports that it can derive no contradiction. The failure
+comes from the arithmetic rule the tactic invokes rather than from any supplied
+argument; other causes are not excluded for inputs not observed.
+
+\COMMENTS
+The observed traces show only this behaviour.
+
+\ENDDOC

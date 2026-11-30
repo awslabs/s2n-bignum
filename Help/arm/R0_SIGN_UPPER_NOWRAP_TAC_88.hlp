@@ -1,0 +1,36 @@
+\DOC R0_SIGN_UPPER_NOWRAP_TAC_88
+
+\TYPE {R0_SIGN_UPPER_NOWRAP_TAC_88 : tactic}
+
+\SYNOPSIS
+{R0_SIGN_UPPER_NOWRAP_TAC_88} is an argument-free compound tactic that closes
+certain integer/real arithmetic goals asserting the equivalence of two
+strict-positivity inequalities.
+
+\DESCRIBE
+It takes no arguments. Applied to a goal whose two sides are strict {> &0}
+comparisons built from arithmetic over the assumptions in {A}, it solves the
+goal outright:
+{
+   A ?- t <=> u
+   ============  R0_SIGN_UPPER_NOWRAP_TAC_88
+      (no goals)
+}
+\noindent {A} is left untouched.
+
+\FAILURE
+On goals of the same general shape the tactic is also observed to fail, with an
+internal discharge step reporting failure, so it is only a partial decision
+procedure for such goals. The failing inputs differ from the successful ones in
+the particular arithmetic case recorded in the assumptions (for instance which
+assumptions are negated) and in whether the sides of the conclusion carry extra
+additive correction terms; the failure arises inside the tactic's own scripted
+steps rather than from any supplied argument.
+
+\COMMENTS
+In all observed traces, success takes only this one form — full closure of
+goals of this shape, all carrying the same kind of arithmetic side conditions
+in the assumption list — so nothing more general about intermediate
+transformations can be drawn from them.
+
+\ENDDOC

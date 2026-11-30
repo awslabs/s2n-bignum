@@ -1,0 +1,44 @@
+\DOC ARM_CASEWISE_SUBROUTINE_SIM_ABBREV_TAC
+
+\TYPE {ARM_CASEWISE_SUBROUTINE_SIM_ABBREV_TAC : thm * (thm * (thm option array)) * int * thm * thm -> term list -> term -> string -> int -> tactic}
+
+\SYNOPSIS
+Simulates a call to a separately verified subroutine inside an
+{eventually arm ... s_i} goal, advancing the symbolic state to a fresh
+successor and abbreviating the subroutine's result by a new variable.
+
+\DESCRIBE
+The first argument is a tuple {(mc,ex,d,smc,cth) : thm * (thm * thm option
+array) * int * thm * thm}, giving the caller's machine-code theorem, its
+execution/decoding data, the byte offset of the call site within the caller,
+and the callee's machine code paired with its subroutine correctness theorem.
+{ins : term list} lists the callee's inputs (argument registers, memory
+contents at argument pointers, the callee entry address and the return
+address), written in a state variable named by {s}, in the order of the
+correctness theorem's universally quantified variables. {outs : term} is the
+output term, written in a post-state variable, whose value is abbreviated by a
+fresh variable. {s : string} is the base name of the state variables occurring
+in {ins}, and {n : int} is the index used to name the new state variable.
+{
+            A ?- eventually arm (\s'. P s') s_i
+     ====================================================  ARM_CASEWISE_SUBROUTINE_SIM_ABBREV_TAC (mc,ex,d,smc,cth) ins outs s n
+            A' ?- eventually arm (\s'. P s') s_j
+}
+\noindent Here {s_j} is the fresh successor state. In {A'}, every assumption
+mentioning the old state is discharged and replaced by the corresponding
+assumption about {s_j} (register and memory reads, code-loaded and
+link-register facts, and the accumulated {MAYCHANGE ... s0 s_j} relation,
+extended with the components the callee may clobber); the program-counter
+assumption now names the return address rather than the call-site address. Two
+further assumptions are added: one equating a freshly named variable with the
+callee's specified result (sometimes under a hypothesis carried over from the
+correctness theorem's postcondition), and one stating that the output location
+of {s_j} reads as that variable. Assumptions not mentioning the state, such as
+side conditions and congruence facts, are kept unchanged.
+
+\COMMENTS
+The observed traces show only this single kind of transformation, always on
+goals of the above {eventually arm} shape with a large state-describing
+assumption list.
+
+\ENDDOC

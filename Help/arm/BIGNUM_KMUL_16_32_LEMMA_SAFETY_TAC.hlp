@@ -1,0 +1,37 @@
+\DOC BIGNUM_KMUL_16_32_LEMMA_SAFETY_TAC
+
+\TYPE {BIGNUM_KMUL_16_32_LEMMA_SAFETY_TAC : string -> int -> tactic}
+
+\SYNOPSIS
+Discharges a subroutine call inside an {eventually} symbolic-execution goal by
+applying a named {ensures} assumption, advancing the goal's state variable and
+replacing the pre-call state facts with the corresponding post-call facts.
+
+\DESCRIBE
+{assump_name : string} is the label of the assumption used to step over the
+call: a universally quantified {ensures} specification. {n : int} is the index
+of the current symbolic state; it determines the state variable at which the
+resulting goal is stated, the new goal using the successor index.
+{
+   A ?- eventually arm P s_n
+   ================================  BIGNUM_KMUL_16_32_LEMMA_SAFETY_TAC assump_name n
+   A' ?- eventually arm P s_(n+1)
+}
+\noindent In forming {A'}, all assumptions mentioning the old state variable
+are removed: program counter, link register, event trace, register reads, the
+accumulated {MAYCHANGE} frame relation, and the loaded-code assumption.
+Corresponding assumptions about the new state variable are added: the new
+program counter; an event-trace equation of the form {read events s_(n+1) =
+APPEND t u} with a fresh trace variable; the defining equation for that fresh
+variable together with a {memaccess_inbounds} fact about it; the surviving
+register reads; the code-loaded fact; and an extended
+{MAYCHANGE ... s0 s_(n+1)} frame with the called routine's footprint appended.
+Unrelated side-condition assumptions, such as non-overlap facts and previously
+introduced trace equations, are kept, and the named assumption that was used is
+retained but moved to the end of the assumption list.
+
+\COMMENTS
+Only this single kind of transformation, on goals of this {eventually} form,
+appears in the observed traces.
+
+\ENDDOC

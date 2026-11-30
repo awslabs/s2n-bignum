@@ -1,0 +1,38 @@
+\DOC LOCAL_MUL_8_16_SAFETY_TAC
+
+\TYPE {LOCAL_MUL_8_16_SAFETY_TAC : string -> int -> tactic}
+
+\SYNOPSIS
+LOCAL_MUL_8_16_SAFETY_TAC discharges a subroutine-call step in an {eventually}
+safety goal by instantiating a named universally quantified {ensures} lemma
+from the assumptions, advancing the symbolic state to its successor and adding
+the callee's post-state facts as assumptions.
+
+\DESCRIBE
+{assump_name : string} is the label of the assumption holding the callee
+{ensures} specification that gets instantiated and used; {n : int} is the index
+of the current symbolic state, from which the state variable the {eventually}
+is advanced to is formed (index {n+1}).
+{
+   A ?- eventually arm P s<n>
+   ========================================  LOCAL_MUL_8_16_SAFETY_TAC assump_name n
+   A' ?- eventually arm P s<n+1>
+}
+\noindent Here {A'} is {A} with every fact about the old state {s<n>} — its PC,
+link register, loaded code, register reads, the accumulated
+{MAYCHANGE ... s0 s<n>} relation and the event-list equation — replaced by the
+corresponding fact about {s<n+1>}: the new PC is the stored return address, the
+{MAYCHANGE} relation is extended with the callee's modified components, and the
+event trace is rewritten into {APPEND} form with a fresh
+existentially-witnessed event segment variable {x1} (primed afresh at each
+application), together with its defining equation and its {memaccess_inbounds}
+property. The named specification assumption is retained, moved to the end of
+the assumption list. The postcondition in the conclusion is unchanged apart
+from the state argument.
+
+\COMMENTS
+The observed traces show only this kind of step, always on goals whose
+conclusion is an {eventually} statement about a state and whose assumptions
+include the callee specification under the given label.
+
+\ENDDOC

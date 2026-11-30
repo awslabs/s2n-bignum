@@ -1,0 +1,35 @@
+\DOC EVENTUALLY_STEPS_EXISTS_STEP_TAC
+
+\TYPE {EVENTUALLY_STEPS_EXISTS_STEP_TAC : thm * (thm option array) -> int -> tactic}
+
+\SYNOPSIS
+Advances a goal of the form {A ?- steps arm (1 + n) s t ==> (exists u. arm t
+u)} by one machine step, producing the corresponding goal for {n} steps from
+the successor state with the state-describing assumptions updated.
+
+\DESCRIBE
+The first argument {exec_decode : thm * (thm option array)} is the pair of a
+code-length theorem and the array of per-instruction decoding theorems for the
+program being symbolically executed; the second, {k : int}, is an integer index
+identifying which step/instruction position is being taken. A single subgoal
+results, with a fresh state variable {s'} for the state after one step:
+{
+   A ?- steps arm (1 + n) s t ==> (exists u. arm t u)
+   =========================================================  EVENTUALLY_STEPS_EXISTS_STEP_TAC exec_decode k
+   A' ?- steps arm n s' t ==> (exists u. arm t u)
+}
+\noindent In {A'}, every assumption about the old state (the code and barrier
+{aligned_bytes_loaded} facts, and the register/PC reads) is discharged and
+replaced by the corresponding assumption about the new state, with the program
+counter read advanced by one instruction and the other reads carried over
+unchanged; the reads may be re-ordered relative to how they were listed before.
+Assumptions not mentioning the state (such as the step-bound inequality, the
+{eventually} hypothesis and the nonoverlapping/alignment side conditions) are
+kept, though their printed positions shift.
+
+\COMMENTS
+The observed traces show only this single kind of transformation, always on
+goals of the above {steps ... ==> exists ...} shape with a bound of the form
+{1 + n}.
+
+\ENDDOC
