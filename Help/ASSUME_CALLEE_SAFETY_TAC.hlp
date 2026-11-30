@@ -3,29 +3,30 @@
 \TYPE {ASSUME_CALLEE_SAFETY_TAC : thm -> string -> tactic}
 
 \SYNOPSIS
-Adds the body of an existentially quantified safety theorem to the goal's
-assumptions, with the existential witness replaced by a freshly named constant,
-leaving the conclusion untouched.
+Adds the body of an existentially-quantified safety theorem to the assumptions,
+with its leading existential witness replaced by a freshly generated
+constant-like variable, leaving the goal's conclusion untouched.
 
 \DESCRIBE
-The tactic takes {callee_safety_proof : thm}, a theorem of the form
-{|- ?f_events. t}, and {asmname : string}, the label to attach to the new
-assumption (if the string is empty, the assumption is added unlabelled). It
-strips the leading existential quantifier of the theorem and substitutes a
-fresh distinct name for the quantified variable, yielding {u}, the instantiated
-body of {th}; {u} is a universally quantified implication over the remaining
-bound variables {x1 ... xn}. The conclusion is left exactly as it was, and
-existing assumptions are kept, so repeated applications accumulate several such
-assumptions.
+{callee_safety_proof : thm} is the theorem whose outermost existential
+quantifier is stripped; its remaining body (a universally quantified
+implicational {ensures} statement) becomes the new assumption, with the
+existentially bound function replaced throughout by a fresh generated name, so
+that the added assumption mentions that name rather than the bound variable.
+{asmname : string} is the label attached to the new assumption; if it is the
+empty string the assumption is added unlabelled. All pre-existing assumptions
+are kept in place with their labels, and the new entry goes at the
+highest-numbered position.
 {
-           A ?- t
-   ======================================  ASSUME_CALLEE_SAFETY_TAC (|- ?f_events. t') asmname
-         A, u ?- t
+             A ?- t
+   ===================================  ASSUME_CALLEE_SAFETY_TAC th asmname
+      A, asmname: th' ?- t
 }
+\noindent where {th'} is the witness-instantiated body of {th}.
 
 \COMMENTS
-In all observed traces only this single kind of outcome occurs, with goals
-whose conclusion is an existentially quantified statement of the same shape as
-the theorem argument.
+The observed traces show only this single kind of outcome, always with a
+theorem whose statement is an existential over an {ensures}-style safety
+specification and a goal whose conclusion is a similar existential.
 
 \ENDDOC

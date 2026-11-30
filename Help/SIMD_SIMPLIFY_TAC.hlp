@@ -3,31 +3,32 @@
 \TYPE {SIMD_SIMPLIFY_TAC : thm list -> tactic}
 
 \SYNOPSIS
-{SIMD_SIMPLIFY_TAC} rewrites a goal's assumptions, normalising nested
-word-level SIMD expressions (joins, subwords, shifts) into simpler equivalent
-forms, leaving the conclusion unchanged.
+Simplifies the SIMD/vector-word expression in the highest-numbered assumption
+of the goal, leaving the conclusion untouched.
 
 \DESCRIBE
-The argument {unfold_defs : thm list} supplies extra equational theorems
-(typically definitions) that are expanded during the simplification, so that
-terms built from the defined constants can be simplified too; it may be the
-empty list. Assumptions whose bodies contain reducible word-level SIMD terms
-are discharged and re-added in simplified form — often collapsing a large
-{word_subword}/{word_join} nest into a compact expression, or evaluating a term
-to a literal — which also moves them to the end of the assumption list;
-assumptions already in normal form are left untouched, and in some applications
-no assumption changes at all.
+The argument {unfold_defs : thm list} supplies extra equations (possibly empty)
+used as additional rewrites while simplifying the assumption; in the observed
+traces these are definitional equations for word-level operations, sometimes
+supplied reversed. The tactic acts only on the assumption with the highest
+number: that assumption is discharged and a (possibly simplified) version of it
+is added back, so it again ends up as the highest-numbered assumption while the
+assumption printed just below it moves up by one position; all other
+assumptions keep their statements.
 {
-            A ?- t
-   =================  SIMD_SIMPLIFY_TAC unfold_defs
-           A' ?- t
+          A, t ?- u
+   =========================  SIMD_SIMPLIFY_TAC unfold_defs
+          A, t' ?- u
 }
-\noindent where {A'} is {A} with zero or more assumptions replaced by
-simplified versions.
+\noindent Here {t'} is {t} simplified and may equal {t}. In many applications
+the simplified form is syntactically identical to the original, so the only
+visible effect is this reordering; in the rest, the assumption's right-hand
+side is rewritten into a smaller equivalent word expression, with nested
+bit-field extractions and joins collapsed.
 
 \COMMENTS
-All observed traces show the same shape of behaviour on goals arising from
-machine-state reasoning, with large assumption lists and an unchanged
-conclusion.
+The observed traces show only this one kind of transformation, always on
+assumptions that state the value read from a vector register in a machine
+state.
 
 \ENDDOC

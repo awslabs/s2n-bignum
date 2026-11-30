@@ -3,31 +3,28 @@
 \TYPE {ENSURES_FINAL_STATE_TAC : tactic}
 
 \SYNOPSIS
-Reduces a goal whose conclusion is an {eventually} statement with a
-postcondition that conjoins a state predicate and a frame relation to the state
-predicate alone, instantiated at the given final state.
+Discharges the trailing step of an {eventually}/{eventually_n} goal about a
+concrete final state, reducing the goal to the postcondition's non-frame
+component instantiated at that state.
 
 \DESCRIBE
-Takes no arguments. It applies to a goal whose conclusion is an {eventually}
-statement about a concrete final state {s}, where the postcondition is a
-lambda-abstraction of a conjunction of a state predicate and a
-{MAYCHANGE}-style frame relation. It discards the {eventually} wrapper and the
-frame conjunct, leaving the state predicate beta-reduced at {s}, i.e. with the
-bound state variable replaced by {s} throughout.
+Takes no arguments. Applied to a goal whose conclusion is an {eventually}-style
+predicate applied to a particular state term, it instantiates the bound state
+variable of the postcondition abstraction with that concrete state and keeps
+only the body's non-frame component, dropping the frame/{MAYCHANGE} conjunct
+relating the initial and final states:
 {
-      A ?- eventually step (\s'. P s' /\ frame s0 s') s
-   ================================================== ENSURES_FINAL_STATE_TAC
-      A ?- P s
+   A ?- eventually ... (\x1. t x1 /\ u x1) s
+   =============================================  ENSURES_FINAL_STATE_TAC
+   A ?- t s
 }
-\noindent Extra parenthesisation around the state predicate is flattened, so a
-conclusion grouped as a single conjunct {(p1 /\ ... /\ pn)} becomes a flat
-conjunction at {s}; conjuncts that are themselves implications, disjunctions or
-quantified statements are carried over unchanged apart from the state
-substitution. The assumption list is untouched: nothing is added, removed, or
-rewritten.
+\noindent When the conclusion is a nested {eventually_n} over two states, only
+the outer layer is stripped: the outer bound state is instantiated and the
+inner {eventually_n} goal remains, with the frame conjuncts for both states
+retained.
 
 \COMMENTS
-All observed traces show only this single transformation, on goals whose
-conclusion has this {eventually}/postcondition-plus-frame shape.
+In all observed traces, only this kind of transformation occurs, always on
+goals of this shape with a concrete final state supplied.
 
 \ENDDOC

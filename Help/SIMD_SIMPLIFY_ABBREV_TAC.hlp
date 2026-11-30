@@ -3,31 +3,32 @@
 \TYPE {SIMD_SIMPLIFY_ABBREV_TAC : thm list -> thm list -> tactic}
 
 \SYNOPSIS
-Simplifies the most recently added assumption of the goal — a word-level
-equation describing a SIMD register or memory value — leaving the conclusion
-and all other assumptions unchanged.
+Simplifies the highest-numbered assumption of the goal — a SIMD-style equation
+describing a register or memory value — rewriting it in place and leaving it as
+the last assumption, with the conclusion unchanged.
 
 \DESCRIBE
-The two arguments are theorem lists: {unfold_defs}, definitional equations each
-stating that a defined word operation equals its word-level expansion, and
-{unfold_aux}, auxiliary rewrite equations relating those same defined
-operations combined with word addition/subtraction to equivalent word-level
-forms. Both are used to simplify the last assumption. The tactic normalises the
-right-hand side of that equation, in particular collapsing nested
-{word_join}/{word_subword} lane-extraction patterns down to the individual lane
-terms. The rewritten assumption is placed at the end of the assumption list, so
-the assumption order shifts even when the simplified form is syntactically
-identical to the original.
+The first argument {unfold_defs : thm list} supplies definitional equations,
+each of the form {f ... = t}, used in simplifying the assumption; the second,
+{unfold_aux : thm list}, supplies auxiliary rewrite equations for compound
+forms built from those definitions. Either list may be empty. Applied to
+{A ?- t}, the tactic selects the highest-numbered assumption {u} of {A},
+simplifies it, and returns one subgoal:
 {
-         A, t ?- u
-   =================  SIMD_SIMPLIFY_ABBREV_TAC unfold_defs unfold_aux
-         A, t' ?- u
+   A, u ?- t
+   ========================================  SIMD_SIMPLIFY_ABBREV_TAC unfold_defs unfold_aux
+   A', u' ?- t
 }
-\noindent where {t'} is the simplification of {t} and may equal {t}.
+\noindent Here {u'} is the simplified {u}, placed last, and {A'} is {A}
+possibly permuted among its final entries. In the observed traces the
+simplification collapses nested bit-field extractions of packed vector values
+into the corresponding component terms; in many applications the assumption is
+already in simplified form, so the only visible change is the reordering of the
+last assumptions.
 
 \COMMENTS
-All observed traces show this single-subgoal, single-assumption-rewriting
-behaviour, with uniformly large machine-state goals whose last assumption is an
-equation reading a vector register or memory location.
+The observed traces show only this single kind of transformation, always on
+goals whose conclusion is a machine-state {eventually} statement with a large
+assumption list, and never more or fewer than one resulting goal.
 
 \ENDDOC

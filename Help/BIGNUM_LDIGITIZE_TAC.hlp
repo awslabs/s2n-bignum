@@ -3,42 +3,42 @@
 \TYPE {BIGNUM_LDIGITIZE_TAC : string -> term -> tactic}
 
 \SYNOPSIS
-Given a string prefix and a term denoting a multi-word memory read of a bignum,
-it splits that bignum into individual 64-bit digit variables, replacing
-occurrences of the whole-bignum read in the assumptions with a
-{bignum_of_wordlist} of fresh digit variables and adding one assumption per
-digit.
+Given a term denoting a multi-word memory read of a fixed number of 64-bit
+digits, introduces fresh word variables for the digits, rewrites the read
+everywhere into a {bignum_of_wordlist} of those variables, and adds one
+assumption per digit recording its single-word read.
 
 \DESCRIBE
-{s : string} is the name prefix from which the fresh digit variables are
-generated, by appending the index numbers {0 ... n-1} to it. {tm : term} is the
-term designating the bignum read from memory — a read of a byte range of a
-given word length, in one observed trace written via {bignum_from_memory} —
-that is to be digitized. Writing {t} for this read term and {n} for the word
-length appearing in it, every assumption containing {t} is rewritten with {t}
-replaced by {bignum_of_wordlist [x1; ...; xn]} over the fresh variables
-{x1 ... xn}, and {n} new assumptions are appended, each equating a single-word
-read at the corresponding byte offset from the base address with the matching
-digit variable:
+{s : string} is the prefix for the new digit variable names, created as
+{s^"0"}, {s^"1"}, ... up to the digit count of the memory block. {tm : term} is
+the term to digitize: a read of a block of consecutive 64-bit words from a
+state, from which the base address, word count and state are extracted. From
+these the tactic invents variables {x1 ... xn}, one per 64-bit digit with the
+given prefix, replaces {tm} by {bignum_of_wordlist [x1; ...; xn]} throughout
+the conclusion and in every assumption mentioning it (so an assumption equating
+{tm} with a value becomes an equation on the wordlist, and other assumptions
+containing {tm} are rewritten likewise), and appends {n} assumptions, in digit
+order, each stating that the single-word read at the corresponding offset from
+the base address in that state equals the matching new variable. If {tm} occurs
+nowhere, only the digit-read assumptions are added.
 {
-   A ?- u
-   ================================================  BIGNUM_LDIGITIZE_TAC s t
-   A[bignum_of_wordlist [x1;...;xn]/t], <n digit-read equations> ?- u
+           A ?- t
+   ======================================  BIGNUM_LDIGITIZE_TAC s tm
+     A', (digit reads for x1 ... xn) ?- t'
 }
-\noindent Several applications in sequence accumulate digit assumptions for
-different bignums.
+\noindent where {A'} and {t'} are {A} and {t} with {tm} replaced by the
+wordlist.
 
 \FAILURE
-Fails when {tm} is not of the expected shape of a memory read of a byte range
-with an explicit numeral word count; observed failures are for {tm} a read of a
-single 64-bit word, a bare state variable, or a {bignum_of_wordlist}
-application. These failures arise inside the tactic's own decomposition of {tm}
-(destructing its applications and reading off a numeral length), not from
-anything supplied as a tactic.
+Fails when the term argument is not of the expected memory-block-read shape:
+when it is just a state variable, when it is a single 64-bit word read rather
+than a block of several digits, or when it is already a {bignum_of_wordlist}
+application. In these cases failure occurs while destructuring the term —
+either because the term has no further subterm structure to take apart, or
+because the length component it expects is not a numeral.
 
 \COMMENTS
-The observed traces show only this transformation, always on goals whose
-conclusion is an {eventually} machine-step goal and whose assumptions mention
-the read term.
+All observed traces are goals of this assembly-verification shape, about a
+block read from memory.
 
 \ENDDOC

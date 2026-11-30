@@ -3,21 +3,24 @@
 \TYPE {SPEC1_TAC : term -> tactic}
 
 \SYNOPSIS
-Generalises a free variable of the goal's conclusion, adding it as a new
-outermost universal quantifier.
+Generalises a free variable in the goal's conclusion, adding a leading
+universal quantifier over it.
 
 \DESCRIBE
-The single argument is a {term}: a variable {t} occurring free in the goal's
-conclusion, which becomes the new outermost bound variable.
+Takes one argument of type {term}: the variable {t} to generalise, which must
+occur free in the conclusion and to which the new binder is bound.
 {
-   A ?- u
-   ================  SPEC1_TAC `t`
-   A ?- !t. u
+      A ?- u
+   ======================  SPEC1_TAC `t`
+      A ?- !t. u
 }
-\noindent If {u} already begins with universal quantifiers {!x1 ... xn.} (with
-n possibly zero), the new binder is placed outermost, before them.
+\noindent If the conclusion is already of the form {!x1 ... xn. ...} (n may be
+zero), the new binder for {t} is placed outermost, in front of those
+quantifiers.
 
 \COMMENTS
-In all observed traces, only this one transformation occurs.
+In all observed traces, this is the only transformation seen, always producing
+exactly one subgoal, with the argument always an ordinary variable occurring in
+the conclusion but not in the assumptions.
 
 \ENDDOC

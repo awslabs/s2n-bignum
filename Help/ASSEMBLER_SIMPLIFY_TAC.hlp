@@ -3,26 +3,33 @@
 \TYPE {ASSEMBLER_SIMPLIFY_TAC : tactic}
 
 \SYNOPSIS
-Simplifies the conclusion of the goal in place, rewriting with the assumptions
-and evaluating arithmetic/word subterms, leaving the assumption list untouched.
+Rewrites the goal's conclusion in place, simplifying the freshly generated
+instruction-effect antecedent by substituting values already recorded in the
+assumptions and normalising arithmetic and boolean subterms.
 
 \DESCRIBE
-Takes no arguments.
+The tactic takes no arguments.
 {
    A ?- t
-   =========================  ASSEMBLER_SIMPLIFY_TAC
+   ========  ASSEMBLER_SIMPLIFY_TAC
    A ?- u
 }
-\noindent Here {u} is {t} with subterms simplified: component reads mentioned
-in {A} are replaced by the values those assumptions give them, nested address
-and offset arithmetic is folded, numeric literals are normalised, boolean
-equivalences with a constant truth value are collapsed into plain or negated
-atoms, and other arithmetic/word subexpressions are reduced. No assumption is
-added or removed.
+\noindent The assumption list {A} is untouched; only the conclusion changes,
+and in many applications it is left unchanged. The rewriting acts on the
+hypothesis part of the conclusion's implication (typically an equational
+description of newly computed state components followed by a continuation):
+reads of state components are replaced by the terms the assumptions equate them
+with, address and offset expressions are collapsed to simpler closed forms,
+large decimal literals are rendered as power-of-two expressions, comparison and
+flag conditions are re-oriented or simplified, and trivially true or false
+boolean conjuncts are absorbed (for instance, an equivalence with a constant
+becomes a bare or negated literal). Occasionally a subterm in the goal is also
+expanded, as when an abbreviating assumption's left-hand side is unfolded into
+its full definition.
 
 \COMMENTS
-In all observed traces the conclusion was an implication whose antecedent
-(describing one machine step) is what gets simplified, while the rest of the
-conclusion is largely unchanged; no trace shows the goal being closed or split.
+In all observed traces, the behaviour is only this single-subgoal,
+conclusion-only rewriting, on goals whose conclusions are implications about
+machine-state reads following an instruction step.
 
 \ENDDOC

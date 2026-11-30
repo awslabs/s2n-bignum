@@ -9,21 +9,22 @@ Proves goals of the form {ASSIGNS t subsumed ASSIGNS u} outright.
 Takes no arguments. Applied to a goal whose conclusion is a subsumption between
 two {ASSIGNS} components, it closes the goal:
 {
-   ?- ASSIGNS t subsumed ASSIGNS u
-   ========================================  SUBSUMED_ASSIGNS_TAC
+   A ?- ASSIGNS t subsumed ASSIGNS u
+   ==================================  SUBSUMED_ASSIGNS_TAC
 }
-\noindent In the observed traces it succeeds when the two components are
-identical, or when the first denotes a part of the region denoted by the
-second.
+\noindent It succeeds both when the two components are syntactically identical
+and when the left component denotes a sub-part of the right, such as a narrower
+memory or register slice contained in a larger one. The assumptions are left
+untouched; none of the observed goals had assumptions.
 
 \FAILURE
-In the observed traces it fails, with a matching error raised by an internal
-rule application, when the two {ASSIGNS} components are unrelated — neither
-identical nor one a part of the other — so no applicable subsumption rule
-matches the conclusion.
+In the observed traces it fails when the left-hand component is not a part of
+the right-hand one, i.e. unrelated components with no containment relation
+between them; the failure arises inside the tactic, from an internal
+match-modus-ponens step that finds no matching instance for such a goal.
 
 \COMMENTS
-All observed inputs are goals with no assumptions and of this subsumption
-shape, and the only successful outcome seen is the goal being closed.
+The observed traces show only this one kind of outcome — closing the goal — and
+only for conclusions of this {subsumed} shape with no assumptions.
 
 \ENDDOC

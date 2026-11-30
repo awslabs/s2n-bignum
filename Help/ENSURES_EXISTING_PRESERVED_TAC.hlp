@@ -3,29 +3,31 @@
 \TYPE {ENSURES_EXISTING_PRESERVED_TAC : term -> tactic}
 
 \SYNOPSIS
-Given a state component, transforms an {ensures} goal so that its postcondition
-additionally asserts that the component still holds the value given to it in
-the precondition, and its frame is widened by a {MAYCHANGE} for that component.
+Given a state component {ctm}, strengthens an {ensures} goal so that the
+postcondition additionally asserts that {ctm} holds the same value as in the
+precondition, and extends the frame to allow {ctm} to change.
 
 \DESCRIBE
-The argument {ctm : term} is the state component (as read by {read}) whose
-value is to be carried from the precondition into the postcondition and added
-to the frame relation. The goal's precondition must fix {read ctm} to some term
-{t}. The resulting conclusion has the precondition and postcondition
-conjunctions re-associated/flattened — parenthesised groups of conjuncts are
-merged into a single right-nested conjunction, so the conjuncts themselves are
-unchanged apart from bracketing, giving {P'} and {Q'} from {P} and {Q} — the
-equation {read ctm s = t} taken from the precondition appended as a new final
-conjunct of the postcondition, and {MAYCHANGE [ctm]} composed with {,,} onto
-the end of the frame relation.
+The argument {ctm : term} is the state component whose value is to be recorded
+as preserved; it must be read in the precondition, and its recorded value is
+copied into the postcondition. Applied to a goal whose conclusion is an
+{ensures} triple, the tactic locates the conjunct of the precondition that
+reads {ctm}, appends an identical reading conjunct to the end of the
+postcondition, and appends {MAYCHANGE [ctm]} as a new rightmost component of
+the frame relation. Along the way the precondition and postcondition are
+normalised, with nested conjunction groupings flattened into right-associated
+form, and the parenthesised grouping of the {,,}-composed frame is likewise
+flattened; primes below denote these flattened forms, and {u} is the value {P}
+assigns to {t}.
 {
-      A ?- ensures m P Q R
-   =============================================================  ENSURES_EXISTING_PRESERVED_TAC ctm
-      A ?- ensures m P' (Q' /\ read ctm s = t) (R ,, MAYCHANGE [ctm])
+   A ?- ensures m P Q F
+   ========================================================  ENSURES_EXISTING_PRESERVED_TAC t
+   A ?- ensures m P' (Q' /\ read t s = u) (F' ,, MAYCHANGE [t])
 }
 
 \COMMENTS
-The observed traces show only this one kind of transformation, always on
-{ensures} goals for the x86 model.
+All observed traces show this single transformation, always on goals whose
+conclusion is an {ensures} triple with the named component already read in the
+precondition.
 
 \ENDDOC

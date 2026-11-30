@@ -3,28 +3,30 @@
 \TYPE {ORTHOGONAL_COMPONENTS_TAC : tactic}
 
 \SYNOPSIS
-Proves that two state components are orthogonal, closing the goal.
+Proves goals whose conclusion is an {orthogonal_components} claim about two
+state components, closing them outright.
 
 \DESCRIBE
-Takes no arguments. Applied to a goal whose conclusion asserts orthogonality of
-two state-component expressions {t} and {u} (registers, flags, or memory
-components built with {:>}, byte/bytelist/sized-word views at computed
-addresses), it closes the goal:
+Takes no arguments. Applied to a goal whose conclusion is an application of
+{orthogonal_components} to two component expressions, it closes the goal in one
+step:
 {
    A ?- orthogonal_components t u
-   ========================================  ORTHOGONAL_COMPONENTS_TAC
+   =============================== ORTHOGONAL_COMPONENTS_TAC
 }
-\noindent The assumptions {A} play no visible role and are not altered.
+\noindent The assumptions {A} are neither used nor altered; in the observed
+successful traces they range from a handful to over a hundred entries and play
+no role.
 
 \FAILURE
-Observed to fail on an orthogonality goal whose two components are a
-sized-memory view and a byte-sized memory view at addresses not in the shapes
-the tactic can decompose; the failure is a term-destruction error raised inside
-the tactic while taking apart the component terms, not an argument error.
+Fails on goals whose conclusion is likewise an {orthogonal_components} claim
+but whose component arguments have a shape the tactic cannot decompose; the
+failure is a term-destruction error raised inside the tactic rather than a
+tactic-application failure. Such goals differ from the successful ones only in
+the form of the two component terms, not in the assumptions.
 
 \COMMENTS
-In all observed traces only this behaviour appears: either the orthogonality
-goal is closed or an exception is raised; no trace shows the tactic returning a
-transformed goal.
+All successful observed traces show exactly this single outcome: a goal of the
+above form closed in one step.
 
 \ENDDOC

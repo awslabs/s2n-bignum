@@ -3,37 +3,38 @@
 \TYPE {BOUNDER_TAC : thm list -> tactic}
 
 \SYNOPSIS
-{BOUNDER_TAC} closes a goal asserting numeric bounds by automatic interval
-reasoning.
+{BOUNDER_TAC} closes an arithmetic bound goal outright by automatic interval
+reasoning over its subterms.
 
 \DESCRIBE
-Takes one argument of type {thm list}, a list of theorems supplied alongside
-the goal; in all observed successes this list is empty, while failures occur
-both with an empty list and with a long list of theorems drawn from the ambient
-context. The goal's conclusion {t} is a bound assertion ({u < v}, {u <= v}, or
-a conjunction of two such, with either side an arithmetic expression) over
-naturals, integers or reals built from word values, bignum expressions,
-arithmetic and numerals. The assumptions {A} are left untouched and are not
-needed, however large and heterogeneous they are.
+The tactic takes one argument of type {thm list}; in the observed traces it is
+called both with an empty list and with a long list of assumption-derived
+theorems, but every success used the empty list. On success it closes the goal:
 {
-          A ?- t
-     ====================  BOUNDER_TAC [] 
-         (no subgoals)
+       A ?- t
+   ======================  BOUNDER_TAC thl
+      (no subgoals)
 }
+\noindent The goals it closes are bound/range claims about machine-word and
+bignum expressions — typically a conjunction {&0 <= u /\ u < t}, a single
+strict or non-strict inequality, or a negated inequality — stated over
+naturals, integers or reals built from {val}, {bitval}, {bignum_of_wordlist},
+powers of two, sums, products and rational coefficients. Assumptions are
+present in every trace and are left unchanged.
 
 \FAILURE
-Fails when the conclusion is not a bound assertion that its interval analysis
-can verify: observed failures are on an equation between opaque terms and on a
-negated equation, raising a rewriting-level error, and on a conjunction of
-inequalities over integer-division expressions whose bounds it cannot
-establish, reporting that no tactic applied. Since these failures arise with
-both an empty and a populated theorem-list argument, they stem from the
-tactic's own inability to handle the conclusion rather than from the supplied
-theorems.
+Two kinds of failure appear. It fails with a "no tactic applies" style error on
+inequality goals whose conclusion it cannot bound, for example ones where the
+bound depends on arithmetic facts in the assumptions (such as integer division
+or modular subtraction) rather than on ranges of the leaves alone. It also
+fails with a rewriting error when the conclusion is not of a form its internal
+normalisation accepts — for instance an equation between non-arithmetic terms,
+a congruence modulo a term, or a goal involving {MOD}/negation of a modular
+inequality. Both the empty and the non-empty theorem list occur among the
+failures, so supplying theorems does not avoid these conditions.
 
 \COMMENTS
-In the observed traces, every goal with a bound-assertion conclusion was
-closed, and no trace shows the tactic transforming a goal rather than closing
-it.
+The observed traces show only this single successful outcome; they never show
+the tactic transforming a goal into a smaller one.
 
 \ENDDOC

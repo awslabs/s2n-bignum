@@ -3,33 +3,33 @@
 \TYPE {READ_OVER_WRITE_ORTHOGONAL_TAC : tactic}
 
 \SYNOPSIS
-{READ_OVER_WRITE_ORTHOGONAL_TAC} proves, and thereby closes, a goal asserting
-that reading a state component after a stack of {write}s to components
-orthogonal to it equals reading that component in the unwritten state.
+Closes a goal asserting that reading a state component after a sequence of
+{write}s equals the corresponding read of the original state.
 
 \DESCRIBE
-The tactic takes no arguments. It applies to a goal {A ?- t = u} where both
-sides are a {read} of some component: on the left the component is read from a
-term built by nesting one or more {write}s (possibly many, of registers, flags,
-event lists or memory components) around a state, and on the right from that
-same bare state. The tactic discharges the equality outright:
+The tactic takes no arguments. It applies to a goal whose conclusion is an
+equation (in either orientation) between a {read} of a component in a state
+built by nested {write}s and the same {read} of the unwritten state, and
+discharges it completely using the assumptions in {A} — separation/non-overlap
+facts and facts about the states involved — leaving nothing behind.
 {
-   A ?- read c (write ... (write ... s)) = read c s
-   ================================================  READ_OVER_WRITE_ORTHOGONAL_TAC
+   A ?- read c (write c1 v1 (... (write cn vn s))) = read c s
+   ========================================================== READ_OVER_WRITE_ORTHOGONAL_TAC
 }
-\noindent The assumptions {A} are left untouched and are not used; in the
-observed traces the assumption lists range from a handful to over a hundred
-hypotheses, and the goal is closed regardless.
+\noindent In all observed traces the outcome is this single one, the goal fully
+closed, and the equations involved always relate a {read} of a memory or code
+region in a written state to the same {read} in the unwritten state.
 
 \FAILURE
-Fails when the state underneath the {write} stack is not a plain state variable
-but an application of a function to several arguments, i.e. when the inner
-state term has a shape the tactic cannot decompose; the failure is raised
-inside the tactic itself as a term-destructuring error, and no goal is
-returned.
-
-\COMMENTS
-Every successful observed trace shows only this behaviour — closing a
-read-over-write equation — so nothing can be said about transformed goals.
+Observed to fail when the conclusion is not a bare equation of that shape but
+is wrapped in an existential quantifier over the read value, and when the two
+sides are not literally the same component read in a pre- and post-write state
+— for instance when a function is applied around one {read}, when the region
+descriptors (address/length expressions) on the two sides are written in
+different but equal forms, or when one side reads a different component or a
+differently-derived state. The failures appear either as a matching failure of
+an internally applied implication or as a term-destructuring error, and arise
+from the tactic itself rather than from any supplied argument, since it takes
+none.
 
 \ENDDOC

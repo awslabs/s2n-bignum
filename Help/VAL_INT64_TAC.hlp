@@ -3,25 +3,26 @@
 \TYPE {VAL_INT64_TAC : term -> tactic}
 
 \SYNOPSIS
-Given a numeral-valued term {t}, adds the assumption {val (word t) = t} to the
-goal, leaving the conclusion unchanged.
+Given a numeric term {t}, adds the assumption {val (word t) = t} to the goal
+without changing its conclusion.
 
 \DESCRIBE
-The argument {t : term} is the natural-number term whose 64-bit word encoding
-is asserted to round-trip through {val}; the new assumption is built from
-exactly this term. The conclusion is untouched and all existing assumptions are
-kept, with the new assumption appended at the end of the assumption list:
+The argument {t : term} is the natural-number term whose word-injection fact is
+asserted; the new assumption equates {val (word t)} with {t} itself. The new
+assumption is appended at the end of the assumption list, becoming the
+highest-numbered one; all previous assumptions are kept and none are
+discharged. In traces where an assumption of exactly that form for the same {t}
+is already present, the content of the list is nonetheless unchanged (no
+duplicate is registered as added).
 {
-           A ?- u
-   =============================  VAL_INT64_TAC t
-      A, val (word t) = t ?- u
+          A ?- u
+   ================  VAL_INT64_TAC t
+   A, val (word t) = t ?- u
 }
-\noindent The tactic discharges the justification of the new assumption itself,
-so no extra subgoal is produced for it. The term {t} may be a variable or a
-compound arithmetic expression.
 
 \COMMENTS
-The observed traces show only this single kind of outcome, always on goals that
-already carry assumptions bounding the relevant quantities.
+The observed traces show only this one kind of outcome, always on goals that
+already carry a substantial assumption list, with {t} ranging over numeric
+variables and simple arithmetic expressions over them.
 
 \ENDDOC

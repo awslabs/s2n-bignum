@@ -3,23 +3,22 @@
 \TYPE {ASSERT_CONCL_TAC : term -> tactic}
 
 \SYNOPSIS
-Checks that the goal's conclusion is the supplied term, leaving the goal
+Checks the goal's conclusion against a supplied term and leaves the goal
 unchanged.
 
 \DESCRIBE
-Takes a term {t : term} to be compared against the goal's conclusion. It yields
-exactly one subgoal identical to the input goal, the conclusion returned
-unaltered and no assumptions added or removed; it is thus an identity step
-whose only role in a proof script is to assert that the conclusion is {t}.
+The argument {t : term} is compared with the goal's conclusion; in every
+observed trace it coincides with the conclusion already present. The tactic
+yields a single subgoal identical to the input, with the conclusion unaltered
+and no assumption added or removed.
 {
         A ?- t
-     ============  ASSERT_CONCL_TAC t
+     ============ ASSERT_CONCL_TAC t
         A ?- t
 }
 
 \COMMENTS
-In all observed traces only this single outcome occurs, and only on goals with
-no assumptions whose conclusions are existentially quantified specification
-statements.
+The observed traces show only this single kind of outcome, always on goals with
+no assumptions and with the argument term equal to the existing conclusion.
 
 \ENDDOC

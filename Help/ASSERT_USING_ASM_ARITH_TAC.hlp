@@ -3,24 +3,25 @@
 \TYPE {ASSERT_USING_ASM_ARITH_TAC : term -> tactic}
 
 \SYNOPSIS
-Adds a supplied arithmetic term to the goal's assumptions as a new assumption,
-leaving a single subgoal.
+Adds a supplied arithmetic term to the goal as a new assumption, leaving the
+conclusion unchanged.
 
 \DESCRIBE
-The argument {t : term} is the proposition to be asserted; it is a
-(linear/numeric) arithmetic statement over terms available in the goal. The
-conclusion is untouched, the new assumption is appended at the end of the
-assumption list (with any type annotations in {t} dropped from the printed
-assumption), and no proof obligation for {t} is left to the user.
+The argument {t : term} is the proposition to be assumed — an arithmetic
+statement over naturals, such as an inequality, strict inequality, negation of
+a comparison, or equality bound. The conclusion is untouched and the existing
+assumptions all keep their original positions, with {t} appended as the new
+highest-numbered assumption; in the printed form of the added assumption, any
+type annotations on its variables are stripped.
 {
-        A ?- u
-   ================ ASSERT_USING_ASM_ARITH_TAC t
-      A, t ?- u
+           A ?- u
+   =================== ASSERT_USING_ASM_ARITH_TAC t
+         A, t ?- u
 }
 
 \COMMENTS
-In all observed traces only this one kind of outcome occurs, on goals that
-already carry a sizeable list of arithmetic and separation assumptions, with
-asserted terms that follow arithmetically from them.
+In all observed traces the outcome is this single subgoal with one assumption
+added, and the argument is an arithmetic proposition over natural-number
+expressions.
 
 \ENDDOC

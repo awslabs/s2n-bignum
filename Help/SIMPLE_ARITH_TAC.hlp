@@ -3,35 +3,39 @@
 \TYPE {SIMPLE_ARITH_TAC : tactic}
 
 \SYNOPSIS
-{SIMPLE_ARITH_TAC} proves the goal's conclusion by linear arithmetic from the
-goal's own assumptions, closing it outright on success.
+A no-argument tactic that discharges the goal's assumptions into the conclusion
+and attempts to prove the resulting implication by linear arithmetic, closing
+the goal when it succeeds.
 
 \DESCRIBE
-It takes no arguments. Applied to {A ?- t}, it either closes the goal or fails;
-the observed traces show no case where it transforms the goal or leaves
-subgoals.
+Takes no arguments. Applied to {A ?- t}, it runs a single arithmetic decision
+procedure on an implication built from (a subset of) the assumptions {A} and
+the conclusion {t}; on success the goal is closed outright:
 {
-           A ?- t
-   =============== SIMPLE_ARITH_TAC
+   A ?- t
+   =============  SIMPLE_ARITH_TAC
+     (no goals)
 }
-\noindent It uses the assumptions in {A} as well as the conclusion: {t} may be
-a plain numeric inequality or equation, a conjunction or disjunction of such, a
-universally quantified or conditional statement, or an equation between
-word/address terms, and is proved from arithmetic facts present among the
-assumptions. Irrelevant assumptions (register reads, memory reads, {MAYCHANGE}
-relations, nonoverlapping conditions, large event traces) are tolerated and
-left untouched. Successful traces include both goals with no assumptions and
-goals with large assumption lists.
+\noindent Goals closed in the observed traces are arithmetic facts over natural
+numbers (orderings, subtraction/division identities, bounds, and conjunctions
+and conditionals of these), including cases where the required hypotheses come
+from a large assumption list, cases where the conclusion contains
+non-arithmetic subterms (word operations, memory reads) treated as atoms, and
+goals with no assumptions at all.
 
 \FAILURE
-Fails with an arithmetic-decision-procedure exception reporting that no
-contradiction could be derived, when the conclusion is not a consequence of the
-assumptions by linear arithmetic over the naturals/integers: for instance when
-it is simply false as stated, when the needed facts are nonlinear or involve
-congruences, divisibility or other non-arithmetic predicates that the procedure
-abstracts away, or when the conclusion contains terms (such as memory/word
-reads) treated as opaque atoms so that no arithmetic reasoning can establish
-it. The failure comes from the underlying arithmetic decision procedure invoked
-by the tactic.
+Fails when the implication formed from the assumptions and the conclusion is
+not provable by the underlying linear arithmetic procedure — either because the
+needed fact is genuinely not a linear consequence of the assumptions (nonlinear
+or modular reasoning, facts about opaque non-arithmetic atoms), or because the
+available assumptions do not pin down the goal (free variables with no bounding
+hypothesis). The failure is reported by the arithmetic rule the tactic invokes,
+which reduces to a real linear-inequality refutation and reports that no
+contradiction was found; since there are no arguments, it never arises from a
+supplied argument.
+
+\COMMENTS
+The observed traces show only this closing behaviour and failures; they never
+show the goal transformed or split.
 
 \ENDDOC

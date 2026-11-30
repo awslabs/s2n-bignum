@@ -3,36 +3,40 @@
 \TYPE {ENSURES_WHILE_PUP_TAC : term -> term -> term -> term -> tactic}
 
 \SYNOPSIS
-Reduces a single {ensures} goal about a machine program containing a counted
-loop to one conjunctive goal packaging a nonzero-trip-count side condition
-together with four {ensures} subgoals (setup, loop body, back-edge, and exit)
-expressed in terms of a supplied loop invariant.
+Replaces an {ensures} goal describing a counted loop by a single conjunctive
+goal packaging a nonzero-trip-count side condition together with four {ensures}
+subspecifications (setup, loop body, back-edge, and postamble) built from a
+supplied loop invariant.
 
 \DESCRIBE
-The tactic takes four terms: a {:num} trip count {t} bounding the loop
-variable; two program-counter terms {pctop} and {pcbot} (given either as
-explicit {pc}-offsets or as offset descriptors) naming the loop's top and
-bottom code points; and an invariant of the form {\i s. ...} relating the loop
-index to the machine state.
+The tactic takes four term arguments: a {num} bound {t} giving the number of
+iterations; two program-counter terms {u1}, {u2} naming the loop's top and
+back-edge addresses (each given either as an address expression or as a code
+offset); and a term of the form {\i s. ...} giving the invariant as a function
+of the iteration counter and the machine state. Applied to an {ensures} goal it
+produces one subgoal whose conclusion is a five-part conjunction: {~(t = 0)};
+an {ensures} from the original precondition to the invariant instantiated at
+{0} at program point {u1}; a universally quantified {ensures} of the form
+{forall x1. x1 < t /\ ... ==> ensures ...} carrying the invariant at {x1} at
+{u1} to the invariant at {x1 + 1} (together with the invariant's trailing
+conjunct) at {u2}; a second universally quantified {ensures} over {x1}, with
+the extra hypotheses {0 < x1} and {~(x1 = 0)}, going from {u2} back to {u1} at
+the same index; and a final {ensures} from the invariant at {t} at {u2} to the
+original postcondition. The frame ({MAYCHANGE ...}) of the original goal is
+reused in each part, and the program-image/loaded-code conjunct of the original
+precondition is carried into the intermediate pre- and postconditions.
 {
    A ?- ensures ...
-   ========================================================  ENSURES_WHILE_PUP_TAC t pctop pcbot (\i s. ...)
+   ========================================================  ENSURES_WHILE_PUP_TAC t u1 u2 `\i s. ...`
    A ?- ~(t = 0) /\
-        (ensures from the original precondition to the invariant at 0 at pctop) /\
-        (!i. <guards: i < t, ~(i = t), t nonzero/positive>
-             ==> ensures from the invariant at i at pctop
-                         to the invariant at (i+1) at pcbot,
-                         with the invariant's trailing flag component attached) /\
-        (!i. <guards: i < t, ~(i = t), t nonzero/positive, i positive, ~(i = 0)>
-             ==> ensures from pcbot back to pctop at the same index i) /\
-        (ensures from the invariant at t at pcbot to the original postcondition)
+        ensures ... (* precondition --> invariant at 0 at u1 *) /\
+        (forall x1. x1 < t /\ ... ==> ensures ...) /\
+        (forall x1. 0 < x1 /\ ~(x1 = 0) /\ ... ==> ensures ...) /\
+        ensures ... (* invariant at t at u2 --> postcondition *)
 }
-\noindent In each intermediate pre/postcondition the program-loading condition
-and the current program counter are inserted, and the original frame
-({MAYCHANGE ...}) is reused unchanged in every conjunct.
 
 \COMMENTS
-All observed traces show exactly this single-goal transformation, on goals
-whose conclusion is an {ensures} for a machine model.
+In all observed traces, only this single transformation of {ensures} goals for
+machine-code loops occurs.
 
 \ENDDOC

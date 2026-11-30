@@ -3,41 +3,42 @@
 \TYPE {BIGNUM_DIGITIZE_TAC : string -> term -> tactic}
 
 \SYNOPSIS
-Given a multi-word memory read term, splits that bignum into individual 64-bit
-digit variables, adding one assumption per digit and rewriting the bignum's
-value as a weighted sum of those digits.
+Splits a multi-word bignum read from memory into a list of fresh per-digit word
+variables, adding one assumption per 64-bit digit and rewriting the bulk read
+in terms of those digits.
 
 \DESCRIBE
-{s : string} is the prefix used to name the new digit variables, formed by
-appending an index ({0}, {1}, ...) to it; {tm : term} is the multi-word
-memory-read term to digitize, specifying both the base address and the number
-{n} of 64-bit digits. For a goal {A ?- t} where {tm} reads {n} words from some
-base address in some state, the tactic introduces fresh variables named from
-the prefix with indices {0 ... n-1} and adds one equation per digit, each
-stating that the corresponding single-word read at the base address offset by a
-multiple of 8 equals that variable. If an assumption of {A} (or a subterm of
-the conclusion) states that {tm} equals some term, that assumption is replaced
-by (or that occurrence rewritten to) the equation that the weighted sum of the
-digits' values with powers of two to the 64 equals that term; when {tm} is not
-mentioned in this way, only the digit assumptions appear and the rest of {A}
-and {t} are unchanged.
+{s : string} is the prefix used to name the generated digit variables, numbered
+from zero upwards ({s}0, {s}1, …); {tm : term} is the bignum-valued term to
+digitize, a read of a contiguous block of memory of some number of 64-bit words
+in a given state. The tactic locates this bulk read, determines its digit count
+from the size in the term, and adds one equation per digit, of the form "read
+of a single 64-bit memory location in that state = {x1}", …, "= {xn}", where
+the {xi} are new variables named from {s}. If an assumption of {A} equates the
+bulk read with some value, that assumption is replaced by an equation
+expressing the same value as the weighted sum of the {val} of the new digit
+variables, and the digit equations are appended after the remaining
+assumptions; otherwise only the digit equations are added and the rest of {A}
+is unchanged. Where the conclusion mentions the bulk read, it too is rewritten
+into weighted-sum form.
 {
-             A ?- t
-   ===========================================  BIGNUM_DIGITIZE_TAC s tm
-   A', x1 = d_0, ..., xn = d_n-1 ?- t'
+           A ?- t
+     ======================  BIGNUM_DIGITIZE_TAC s tm
+      A', digit equations ?- t'
 }
-\noindent Here {A'} and {t'} differ from {A} and {t} only by the above
-substitution, possibly nowhere.
+\noindent where {A'} is {A} with any equation on the bulk read turned into
+weighted-sum form, and {t'} is {t} with the bulk read rewritten likewise.
 
 \FAILURE
-In the observed traces, failure occurs when the term argument is not a
-multi-word read of the expected shape: a bare state variable (not a combination
-at all), or a single-word read whose size cannot be read off as a numeral. In
-both cases the failure arises inside the tactic while decomposing the term
-argument.
+Fails when the term argument is not a memory-block read of the expected shape:
+a bare state variable, a single 64-bit memory read, or an already-digitized
+weighted sum of {val}s. In these cases it fails while decomposing the term,
+either because it is not a combination, or because the word count it expects to
+find as a numeral is not there.
 
 \COMMENTS
-The observed traces only ever show this one kind of transformation, always on
-goals about machine-state reads.
+In the observed traces the number of digits ranges from a few to a hundred, and
+the term argument is always a read of a memory block (sometimes expressed with
+a {bignum_from_memory} or a sum-of-{val} assumption already present).
 
 \ENDDOC

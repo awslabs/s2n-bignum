@@ -3,32 +3,29 @@
 \TYPE {ASSUMPTION_STATE_UPDATE_TAC : tactic}
 
 \SYNOPSIS
-On a goal whose conclusion is an implication from a state-update equation to a
-property, it adds, for each assumption describing a component of the pre-update
-state, the corresponding assumption about the post-update state.
+On a goal whose conclusion is an implication whose antecedent equates a nest of
+state writes applied to one state with another state variable, this tactic adds
+copies of the existing assumptions about the earlier state, restated for the
+later state.
 
 \DESCRIBE
-The tactic takes no arguments. It applies to a goal {A ?- u = s ==> t}, where
-{u} is a nest of component writes applied to an earlier state and {s} is the
-resulting state:
+The tactic takes no arguments. For each existing assumption that mentions the
+earlier state of the write-equation and whose component is untouched by the
+writes in that equation, the same statement with the later state substituted is
+appended at the end of the assumption list (so the new assumptions have the
+highest numbers). The facts transferred this way include register, flag, memory
+and event-trace readings as well as compound statements: lists of readings,
+quantified statements over readings, and negated flag readings. The number
+added ranges from a few to many, and when nothing survives transfer the new
+part {A'} may be empty.
 {
-   A ?- u = s ==> t
-   ================== ASSUMPTION_STATE_UPDATE_TAC
-   A, A' ?- u = s ==> t
+   A ?- t = u ==> v
+   ================  ASSUMPTION_STATE_UPDATE_TAC
+   A, A' ?- t = u ==> v
 }
-\noindent Here {A'} is a (possibly empty) list of new assumptions obtained by
-restating assumptions of {A} with the earlier state replaced by {s}. The
-assumptions restated are those whose components are untouched by the writes in
-{u}; they may be equations reading registers, flags, or memory
-locations/ranges, negated or boolean-valued flag statements, universally
-quantified families of such reads, or implications and arithmetic facts whose
-subterms mention the state. Assumptions not of this form (side conditions,
-non-overlapping facts, {bytes_loaded}, {MAYCHANGE} facts) are left unchanged
-and contribute nothing to {A'}.
 
 \COMMENTS
-In all observed traces, the tactic was applied only to goals of this
-implication-from-state-equation shape, transformed the assumption list only in
-the way described, and always yielded a single subgoal.
+All observed traces show this one kind of transformation, and only on goals of
+that implication-with-state-equation shape.
 
 \ENDDOC

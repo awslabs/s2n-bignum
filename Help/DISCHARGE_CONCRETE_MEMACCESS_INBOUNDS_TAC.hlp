@@ -3,36 +3,32 @@
 \TYPE {DISCHARGE_CONCRETE_MEMACCESS_INBOUNDS_TAC : tactic}
 
 \SYNOPSIS
-Discharges a memory-access-in-bounds goal about a concrete event trace, either
-proving it outright or reducing it to a residual {ALL}-over-events condition.
+Attempts to discharge a {memaccess_inbounds} goal (or a conjunction of
+{ALL}/{EX} containment claims) about a concrete list of memory-access events
+against given readable- and writable-region lists, either closing the goal or
+reducing it to an {ALL}-over-the-event-list form.
 
 \DESCRIBE
-Takes no arguments. It acts on the conclusion only, leaving the assumptions {A}
-untouched. In most applications it closes the goal outright, producing no
-subgoals; this happens both for conclusions of the form
-{memaccess_inbounds t u1 u2} whose trace argument is a fully concrete list of
-load/store/jump events, and for conclusions already stated as a conjunction of
-{ALL}/{EX} containment conditions over read and write region lists. In the
-remaining applications, where the trace contains opaque sub-traces (named trace
-functions, {APPEND}s of them, or {ENUMERATEL} bodies) that cannot be fully
-enumerated, it rewrites the goal in place into a single residual subgoal: an
-explicit per-event containment predicate applied to the same (possibly slightly
-normalised, e.g. {CONS}/{APPEND}-expanded) trace, with the region bounds from
-the original goal inlined as {contained_modulo} disjuncts.
+Takes no arguments. Applied to a goal {A ?- t} whose conclusion is either a
+{memaccess_inbounds} claim about an event trace together with a readable-region
+list and a writable-region list, or a conjunction of {ALL (\r. EX ...) ...}
+containment claims over such lists, it either closes the goal outright, or
+leaves a single subgoal:
 {
-       A ?- memaccess_inbounds t u1 u2
-     ==================================  DISCHARGE_CONCRETE_MEMACCESS_INBOUNDS_TAC
-       (no goals)
+   A ?- t
+   ========== DISCHARGE_CONCRETE_MEMACCESS_INBOUNDS_TAC
+   A ?- u
 }
-\noindent or
-{
-       A ?- memaccess_inbounds t u1 u2
-     =============================================================================  DISCHARGE_CONCRETE_MEMACCESS_INBOUNDS_TAC
-       A ?- ALL (\e. match e with EventLoad ... | EventStore ... | _ -> true) t
-}
+\noindent Here {u} is an {ALL} predicate applied to the event list, the
+predicate being a {match} on each event that sends load events to a disjunction
+of {contained_modulo} claims over the readable regions, store events to a
+disjunction over the writable regions, and all other events to {true}. The
+event list in {u} is the original list with some leading events (and some
+{APPEND}/{CONS} structure) simplified away, so {u} can constrain a proper tail
+of the original trace.
 
 \COMMENTS
-The observed traces show only these two outcomes, and all inputs are goals
-about memory-access-in-bounds properties of x86 event traces.
+In all observed traces only these two outcomes occur, and the assumptions {A}
+are never changed.
 
 \ENDDOC

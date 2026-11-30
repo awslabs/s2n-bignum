@@ -3,34 +3,36 @@
 \TYPE {ENSURES_WHILE_PDOWN_TAC : term -> term -> term -> term -> tactic}
 
 \SYNOPSIS
-Replaces an {ensures} goal for a downward-counting loop by a single conjunctive
-goal packaging the loop's non-triviality, setup, body, back-edge, and exit
-obligations.
+Replaces an {ensures} goal about a countdown loop by a single conjunctive goal
+packaging a nonzeroness side condition together with four {ensures} subgoals:
+setup, loop body, loop back-edge, and exit.
 
 \DESCRIBE
-The tactic takes four terms: a loop trip count {t}; two program-point terms
-giving the code addresses at the top of the loop body and at the
-end-of-iteration test; and an invariant term, a function of the loop counter
-and the machine state, whose body in the observed traces is a conjunction of a
-state predicate with a flag condition expressing {i = 0}. Applied to an
-{ensures} goal, it produces one subgoal with the same assumptions, whose
-conclusion is a four-or-five-way conjunction built from the arguments:
+The tactic takes four terms: a numeric loop trip count; two program-counter
+expressions, one for the loop entry point and one for the back-edge/test point;
+and an invariant of the form {\i s. ...} relating the loop counter to the
+machine state. Applied to a goal whose conclusion is an {ensures} triple with
+precondition {t}, postcondition {u} and a frame, it rewrites that conclusion in
+place into a single conjunction, leaving the assumptions {A} unchanged:
 {
-         A ?- ensures ...
-   ==================================================  ENSURES_WHILE_PDOWN_TAC t pc_body pc_test invariant
-         A ?- ~(t = 0) /\
-              ensures ... (original precondition) (invariant t pc_body) (MAYCHANGE ...) /\
-              (!x1. (arithmetic guards relating x1 and t)
-                    ==> ensures ... (invariant (x1 + 1) pc_body) (invariant x1 pc_test) (MAYCHANGE ...)) /\
-              (!x1. (strengthened guards, including 0 < x1)
-                    ==> ensures ... (invariant x1 pc_test) (invariant x1 pc_body) (MAYCHANGE ...)) /\
-              ensures ... (invariant 0 pc_test) (original postcondition) (MAYCHANGE ...)
+   A ?- ensures ... t u frame
+   ================================================  ENSURES_WHILE_PDOWN_TAC count pc_entry pc_test (\i s. ...)
+   A ?- ~(count = 0) /\ ensures ... /\ (forall x1. ... ==> ensures ...) /\ (forall x1. ... ==> ensures ...) /\ ensures ...
 }
-\noindent Here the original frame {MAYCHANGE ...} is reused unchanged in every
-conjunct, and no assumption is added or discharged.
+\noindent The conjuncts are: the count being nonzero; an {ensures} from the
+original precondition {t} to the invariant instantiated at the count, at the
+loop entry pc; a universally quantified {ensures} over the counter, guarded by
+hypotheses bounding it below the count and asserting the count is nonzero,
+running the body from the entry pc at counter+1 to the test pc at the counter;
+a second quantified {ensures} with the extra guard that the counter is nonzero,
+running back from the test pc to the entry pc at the same counter; and an
+{ensures} from the invariant at zero at the test pc to the original
+postcondition {u}. Every conjunct carries the original frame, and the
+invariant's two components appear grouped as the observed traces show, with the
+counter-zero flag component dropped in the states reached at the entry pc.
 
 \COMMENTS
-All observed traces show this single-subgoal transformation of an {ensures}
-goal.
+The observed traces show only this single-subgoal transformation, applied to
+goals whose conclusion is an {ensures} triple.
 
 \ENDDOC

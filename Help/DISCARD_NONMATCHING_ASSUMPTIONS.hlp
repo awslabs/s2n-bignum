@@ -3,25 +3,26 @@
 \TYPE {DISCARD_NONMATCHING_ASSUMPTIONS : term list -> tactic}
 
 \SYNOPSIS
-Deletes from the goal's assumption list every assumption that does not match
-any of the supplied term patterns, leaving the conclusion unchanged.
+Deletes from the assumption list every assumption that does not match any of
+the supplied term patterns, leaving the conclusion unchanged.
 
 \DESCRIBE
-The argument {pats : term list} is the list of patterns to keep: an assumption
-survives only if it matches one of them, and all others are discarded. The
-retained assumptions {A'} form a sublist of {A} in their original order (and
-are renumbered accordingly).
+The argument {pats : term list} lists the patterns to keep: an assumption
+survives only if it matches at least one of them, and all others are discarded.
 {
-            A ?- t
-     ====================  DISCARD_NONMATCHING_ASSUMPTIONS pats
-           A' ?- t
+          A ?- t
+     ==================  DISCARD_NONMATCHING_ASSUMPTIONS pats
+         A' ?- t
 }
-\noindent The number of assumptions removed varies from one to several,
-depending on how many fail to match.
+\noindent Here {A'} is the sublist of {A} consisting of those assumptions
+matching some pattern in {pats}, in their original relative order; duplicate
+surviving assumptions are retained as separate entries. The conclusion {t} is
+untouched, nothing is added, and no case split occurs. Depending on the
+patterns given, the amount discarded ranges from a handful of assumptions to
+nearly the whole list.
 
 \COMMENTS
-In all observed traces the filtering is nontrivial, each application removing
-at least one assumption and leaving a single goal with an unchanged conclusion;
-all inputs are goals with sizeable assumption lists about machine-state reads.
+The observed traces show only this single kind of transformation, always
+yielding one goal.
 
 \ENDDOC

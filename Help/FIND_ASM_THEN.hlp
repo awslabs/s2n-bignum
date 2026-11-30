@@ -3,31 +3,27 @@
 \TYPE {FIND_ASM_THEN : (term -> 'a) -> 'a -> (thm -> tactic) -> tactic}
 
 \SYNOPSIS
-Searches the assumption list for the (unique) assumption whose selected part
-matches a given pattern value, applies a given theorem-tactic to that
-assumption, and removes it from the assumption list.
+Searches the assumption list for an assumption whose selected part equals a
+given pattern value, then applies a theorem-tactic to that assumption.
 
 \DESCRIBE
-{FIND_ASM_THEN part pat ttac} takes a selector {part : term -> 'a}, applied to
-each assumption's conclusion to extract the part to be compared (in the
-observed traces, extraction of a subterm of the conclusion); a value {pat : 'a}
-that the extracted part must equal for an assumption to be chosen; and a
-theorem-tactic {ttac : thm -> tactic} applied to the chosen assumption (in the
-observed traces, one that discharges the assumption back into the goal as an
-antecedent). The matching assumption is deleted from the assumption list, all
-other assumptions being kept in their original order, and {ttac} is run on it.
-With the discharging theorem-tactic used in the observed traces, where {t} is
-the assumption selected by {part} and {pat}:
+{part : term -> 'a} extracts the part of an assumption's conclusion used for
+comparison (here, the left-hand side of an equation); {pat : 'a} is the value
+the extracted part must equal for an assumption to be selected;
+{ttac : thm -> tactic} is applied to the selected assumption. The tactic finds
+the assumption in {A} whose extracted part equals {pat} and runs {ttac} on it.
+In the observed traces {ttac} discharges the chosen assumption:
 {
-       A, t ?- u
-   ================  FIND_ASM_THEN part pat ttac
-     A ?- t ==> u
+   A ∪ {t} ?- u
+   ============================  FIND_ASM_THEN part pat ttac
+   A ?- t ==> u
 }
+\noindent The remaining assumptions keep their order and are otherwise
+untouched.
 
 \COMMENTS
-The observed traces only show this one combination of a subterm selector and a
-discharging theorem-tactic, always on goals where a single highest-numbered
-assumption matches, so they do not show behaviour for other selectors or
-theorem-tactics.
+The observed traces show only this one combination of extraction function,
+pattern and theorem-tactic, with the matching assumption being the
+highest-numbered one, so no other kind of outcome is demonstrated.
 
 \ENDDOC

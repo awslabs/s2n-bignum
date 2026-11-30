@@ -3,25 +3,23 @@
 \TYPE {ENSURES_POSTCONDITION_TAC : term -> tactic}
 
 \SYNOPSIS
-Replaces the postcondition of an {ensures} goal by a supplied alternative,
-leaving a conjunction of a strengthening implication and the {ensures}
-statement for the new postcondition.
+Replaces the postcondition of an {ensures} goal by a supplied stronger one,
+leaving a single conjunctive goal pairing the implication between the two
+postconditions with the restated {ensures}.
 
 \DESCRIBE
 The argument {q'} is a {term}: the replacement postcondition, a predicate on
-states, used both in the strengthening side condition and in the rewritten
-{ensures} conclusion. The precondition and frame are unchanged, the assumptions
-{A} are left untouched, and the two postcondition predicates appear unexpanded
-as applied lambda terms under the new universally quantified state variable.
+states of the same type as the original postcondition. Applied to a goal whose
+conclusion is an {ensures} statement, it yields one subgoal, with {q'}
+appearing applied in unreduced beta-redex form:
 {
-          A ?- ensures step pre post frame
-   ==================================================  ENSURES_POSTCONDITION_TAC q'
-    A ?- (forall x1. q' x1 ==> post x1) /\ ensures step pre q' frame
+   A ?- ensures ... pre post frame
+   ================================================  ENSURES_POSTCONDITION_TAC q'
+   A ?- (forall x1. q' x1 ==> post x1) /\ ensures ... pre q' frame
 }
 
 \COMMENTS
-The observed traces show only this single-goal transformation, applied to
-{ensures} goals whose conclusion is left in conjunctive form for later
-splitting.
+In all observed traces, only this single-subgoal behaviour appears, on goals
+whose conclusion is an {ensures} statement for machine-level programs.
 
 \ENDDOC

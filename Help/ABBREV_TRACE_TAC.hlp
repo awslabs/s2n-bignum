@@ -3,32 +3,33 @@
 \TYPE {ABBREV_TRACE_TAC : thm list ref -> tactic}
 
 \SYNOPSIS
-Replaces the assumption describing a state's current event trace by one stating
-that the trace equals a freshly abbreviated trace term applied to the goal's
-parameters, swaps in the corresponding bounds assumption for the new
-abbreviation, and leaves the conclusion unchanged.
+Replaces the assumption describing the current event trace, together with the
+matching side condition about it, by versions stated in terms of a freshly
+abbreviated trace constant.
 
 \DESCRIBE
-The single argument {stored_abbrevs : thm list ref} is a mutable reference cell
-in which the tactic records the abbreviation theorems it creates; it is not
-part of the goal and nothing of it appears in the resulting goals. Applied to
-{A ?- t}, the tactic locates in {A} the assumption equating a state's event
-list {u} with an explicit prefix of concrete event constructors applied to an
-older abbreviated trace (or to the trailing trace variable), removes it, and
-adds instead an assumption equating {u} with a new trace constant applied to
-the goal's address/pc/stackpointer parameters. The bounds assumption for the
-old trace abbreviation is likewise removed, and the analogous bounds assumption
-for the new abbreviation is added at the end of the assumption list, so the
-remaining assumptions are merely renumbered.
+The argument {stored_abbrevs : thm list ref} is a reference cell of theorems
+that the tactic consults and updates as it introduces the new trace
+abbreviation. The tactic always produces exactly one goal whose conclusion is
+unchanged. If the assumptions contain an equation saying that the trace read in
+the current state is a sequence of explicit event constructors appended onto a
+previously abbreviated trace term, together with a side-condition assumption
+about that same abbreviated trace, then both are deleted and two replacements
+are appended at the end of the assumption list: the same equation with the
+whole combined trace folded into a single new abbreviation term, and the
+corresponding side condition restated for that new term. The remaining
+assumptions keep their relative order, so their printed numbering shifts.
 {
-       A, u = oldprefix, bounds oldtrace ?- t
-       ====================================== ABBREV_TRACE_TAC stored_abbrevs
-       A, u = newtrace..., bounds newtrace ?- t
+      A ?- t
+   ================================ ABBREV_TRACE_TAC stored_abbrevs
+      A' ?- t
 }
+\noindent where {A'} is {A} with those two assumptions removed and their
+re-abbreviated forms appended. When no such pair of assumptions is present, the
+goal and its assumptions come back completely unchanged.
 
 \COMMENTS
-The observed traces show only this single-subgoal rewriting of trace
-assumptions in machine-state goals about eventual execution, always with such a
-pair of trace assumptions present.
+The observed traces show only these two outcomes, always on goals whose
+conclusion is an {eventually} statement about a machine state.
 
 \ENDDOC

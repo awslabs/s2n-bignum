@@ -3,39 +3,44 @@
 \TYPE {ACCUMULATEX_ARITH_TAC : term list -> string -> tactic}
 
 \SYNOPSIS
-{ACCUMULATEX_ARITH_TAC excls s} rewrites the goal's assumptions describing
-low-level word arithmetic for the state named {s}, replacing them by abstract
-named summands/products plus an arithmetic equation relating them.
+Rewrites one machine-state assumption describing a freshly computed word value
+into a named abbreviation plus an arithmetic characterisation of that value,
+adding the new facts as assumptions and leaving the goal's conclusion
+unchanged.
 
 \DESCRIBE
-{excls : term list} lists terms to be excluded from consideration (often
-empty); {s : string} names the state whose assumptions are processed. The
-conclusion is left untouched and only the assumption list changes: assumptions
-whose right-hand sides are concrete word expressions (products split into
-low/high halves, sums with carry, differences with borrow) are deleted, and in
-their place are appended assumptions of the form {t = u}, where each {u} is a
-fresh abstract constant named after {s}, together with one new real-arithmetic
-assumption equating a power-of-two-weighted combination of the fresh constants
-to the arithmetic expression they stand for; flag assumptions mentioning the
-same expression are rewritten to mention the fresh carry constant. Typically
-two or three assumptions are removed and two or three added at the end of the
-list.
+{ACCUMULATEX_ARITH_TAC excls s} takes {excls : term list}, a list of state
+components (register/flag terms) to be excluded from consideration so that
+assumptions about them are not rewritten (in the observed traces {excls} is
+sometimes empty, sometimes a list of register terms), and {s : string}, the
+name of the state whose read-assumptions are examined. The tactic picks one
+assumption of the form {read <component> s = <compound word expression>} (for
+the state named by {s}, skipping the excluded components), replaces the
+compound right-hand side by a fresh abbreviating variable, and adds one or two
+new assumptions characterising it arithmetically (an equation expressing the
+value, e.g. a sum/product decomposition into a high part, low part and carry
+bit). Where the same computation also appears in a flag assumption, that flag
+assumption is rewritten to mention the new carry variable, and any
+now-redundant assumption mentioning the old compound expression is dropped.
 {
-   A ?- t
-   ========================  ACCUMULATEX_ARITH_TAC excls s
-   A' ?- t
+      A ?- t
+   =============== ACCUMULATEX_ARITH_TAC excls s
+      A' ?- t
 }
-\noindent where {A'} is {A} with the matched assumptions replaced as described.
+\noindent Here {A'} is {A} with one or two read-assumptions replaced and one or
+two new abbreviation/arithmetic assumptions appended, and {t} is untouched.
 
 \FAILURE
-Fails with a search failure ({tryfind}) when no assumption matches any of the
-arithmetic patterns sought under the given state name and exclusion list, i.e.
-the chosen state's assumptions contain no word expression of the kinds it can
-abstract; this is seen for both empty and non-empty exclusion lists.
+Fails with a search failure ("tryfind") when no assumption about the named
+state matches the patterns it looks for — for instance when the state's
+read-assumptions contain no suitable freshly computed compound word value
+outside the excluded components. This failure comes from the tactic's own
+candidate search; both empty and non-empty exclusion lists occur among the
+failing inputs.
 
 \COMMENTS
-In all observed traces this one-goal, assumption-rewriting behaviour is the
-only behaviour, always on goals whose conclusion is an {eventually}
-machine-step statement with the given state name.
+All successful observed traces show this single-goal rewriting of one
+assumption, and the inputs are all machine-state goals whose conclusion is a
+program-execution statement.
 
 \ENDDOC

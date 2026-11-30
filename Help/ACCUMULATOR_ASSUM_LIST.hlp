@@ -3,31 +3,34 @@
 \TYPE {ACCUMULATOR_ASSUM_LIST : ((thm list) -> tactic) -> tactic}
 
 \SYNOPSIS
-{ACCUMULATOR_ASSUM_LIST ttac} applies the tactic-producing function {ttac} to a
-selected sublist of the goal's assumptions, supplied as theorems, leaving the
-assumption list itself untouched.
+{ACCUMULATOR_ASSUM_LIST ttac} collects the goal's assumptions that have the
+shape of accumulated word-arithmetic equations and applies {ttac} to that list
+of assumption theorems.
 
 \DESCRIBE
-The argument {ttac : (thm list) -> tactic} receives the chosen assumptions as
-theorems, and the tactic it returns is what acts on the goal. The assumptions
-handed to {ttac} are not all of {A} but a subset of them (in the observed
-traces, equations relating word values, carries and sums), and they remain in
-the assumption list afterwards. Every observed trace yields a single subgoal
-with {A} unchanged, only the conclusion being altered, in whatever way the
-tactic built by {ttac} dictates. Typically {ttac} was a function that conjoins
-the supplied theorems (after transforming them with a derived rule) and
-discharges the result with {MP_TAC}:
+The argument {ttac : (thm list) -> tactic} is handed the filtered list of
+assumption theorems, and the tactic it returns is what acts on the goal. In the
+observed traces {ttac} is typically a composition that turns the list into a
+single conjunction and adds it as an antecedent, or one that rewrites with the
+derived equations. In the first case the selected assumptions become a derived
+theorem {th} which is discharged onto the conclusion:
 {
-       A ?- t
-   ============== ACCUMULATOR_ASSUM_LIST ttac
-    A ?- u ==> t
+          A ?- t
+     ==================  ACCUMULATOR_ASSUM_LIST ttac
+        A ?- th ==> t
 }
-\noindent where {u} is a conjunction derived from the selected assumptions. One
-trace instead used a {ttac} that rewrites, so the conclusion {t} was replaced
-by a rewritten {t}.
+\noindent If the goal was already an implication, the new antecedent is added
+in front of it. With a rewriting argument the derived equations are instead
+used to rewrite inside {t}:
+{
+         A ?- t
+     ==============  ACCUMULATOR_ASSUM_LIST ttac
+         A ?- u
+}
 
 \COMMENTS
-The observed traces show only this single-subgoal, conclusion-only behaviour,
-always with the chosen assumptions still present.
+The observed traces show only these two kinds of outcome, always with a single
+resulting subgoal and with the assumption list {A} untouched; every observed
+goal carries a long list of assumptions of the accumulator form.
 
 \ENDDOC

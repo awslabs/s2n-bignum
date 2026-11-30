@@ -3,30 +3,30 @@
 \TYPE {SUBSUMED_ID_MAYCHANGE_TAC : tactic}
 
 \SYNOPSIS
-Closes goals stating that the identity relation is subsumed by a relation built
-from {ASSIGNS} components, possibly combined with the sequencing operator.
+Proves goals of the form {(=) subsumed t}, where {t} is a state-relation built
+from {ASSIGNS} components combined with {,,}, closing the goal outright.
 
 \DESCRIBE
-Takes no arguments. The goal must have the form {A ?- (=) subsumed t}, where
-{t} is either a single {ASSIGNS} applied to a state component (including
-composed components such as a register sub-field or a memory region), or a
-chain of such {ASSIGNS} terms joined by the relation-composition operator. The
-assumptions {A} are untouched and play no role; they may be absent or an
-arbitrarily large context.
+Takes no arguments.
 {
    A ?- (=) subsumed t
    =================== SUBSUMED_ID_MAYCHANGE_TAC
+                               (no subgoals)
 }
+\noindent The assumptions {A} are left untouched and play no role (they may be
+empty or large).
 
 \FAILURE
-Fails when the right-hand side of {subsumed} is not of the {ASSIGNS}-based form
-handled — in particular when it is a differently shaped change relation — the
-failure arising inside the tactic as an unsuccessful match of its implication
-theorem against the conclusion; this occurs both with and without assumptions
-present.
+Fails with a match failure arising from an internal {MATCH_MP_TAC} step when
+the right-hand side of {subsumed} is not of the supported component form — in
+the observed traces, when it is built from a different relation constructor
+rather than from {ASSIGNS} components — regardless of whether the goal has
+assumptions.
 
 \COMMENTS
-The observed traces show only this closing behaviour, never a transformed or
-split goal.
+In all successful observed traces the conclusion's right-hand side is a single
+{ASSIGNS} component or a {,,}-composition of such components, with no other
+relation constructors appearing, so the traces show only this one kind of
+outcome: closing such a goal.
 
 \ENDDOC

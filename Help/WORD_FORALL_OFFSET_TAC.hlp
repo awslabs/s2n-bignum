@@ -3,27 +3,30 @@
 \TYPE {WORD_FORALL_OFFSET_TAC : int -> tactic}
 
 \SYNOPSIS
-Rewrites a universally quantified goal so that a quantified pointer variable is
-shifted by a fixed offset: occurrences of the variable minus the offset become
-the bare variable, and bare occurrences gain the offset.
+Rewrites a universally quantified goal about a stack pointer so that the
+quantified variable is re-based by a fixed offset {n}, collapsing every
+{word_sub x1 (word n)} to {x1} and turning every bare {x1} into
+{word_add x1 (word n)}.
 
 \DESCRIBE
-The argument {n : int} is the byte offset by which the quantified pointer is
-shifted; it may be supplied as a literal or as a bound integer expression. The
-goal must have a universally quantified word-valued variable occurring in the
-body both bare and offset downwards by {n}. The conclusion {t} is re-expressed
-relative to the shifted pointer: downward-offset occurrences become bare, bare
-occurrences become offset upwards by {n}, and further additive offsets
-accumulate accordingly.
+The argument {n : int} is the byte offset by which the quantified stack-pointer
+variable is re-based; it must match the offset subtracted from that variable in
+the goal. The goal must be universally quantified over a variable occurring in
+the conclusion both on its own and inside a subtraction of {word n}. That
+variable is replaced by the shifted one throughout: subterms
+{word_sub x1 (word n)} collapse to {x1}, standalone occurrences of {x1} become
+{word_add x1 (word n)}, and {word_add x1 (word t)} becomes
+{word_add x1 (word (n + t))}. All quantifiers and the remaining structure of
+the conclusion are preserved.
 {
-      A ?- !x1 ... xn. t
-      ==================  WORD_FORALL_OFFSET_TAC n
-      A ?- !x1 ... xn. u
+       A ?- !x1 ... xn. t
+     ========================  WORD_FORALL_OFFSET_TAC n
+       A ?- !x1 ... xn. u
 }
+\noindent where {u} is the re-based form of {t}.
 
 \COMMENTS
-The observed traces show only this one kind of transformation, applied to goals
-whose conclusion is a universally quantified implication about a machine-level
-specification.
+The observed traces show only this single kind of in-place transformation, on
+goals of this quantified stack-pointer shape.
 
 \ENDDOC

@@ -3,42 +3,42 @@
 \TYPE {ACCUMULATE_ARITH_TAC : string -> tactic}
 
 \SYNOPSIS
-Given a state-name string, rewrites one assumption describing a machine-word
-arithmetic result for that state into a named abstract summand/carry form,
-adding the corresponding arithmetic equation as a new assumption and leaving
-the conclusion unchanged.
+Searches the assumptions for one holding a word-arithmetic expression (a
+product, sum, difference, or carry/borrow condition) built from existing
+variables, abstracts it into freshly named result variables derived from the
+supplied string, and rewrites the assumptions accordingly, adding an algebraic
+equation characterising the new variables.
 
 \DESCRIBE
-The single unnamed argument is a {string} naming the state whose assumptions
-are to be processed; in the observed traces it is supplied either as a plain
-identifier or as an expression computing the name. The tactic selects one
-assumption of {A} that expresses a register/flag/location value as a composite
-word-arithmetic term for the named state and deletes it, and in some
-applications also deletes a second assumption mentioning the same composite
-term (typically a flag equivalence). It then appends new assumptions: an
-arithmetic equation over {&}-injected values relating a fresh summand and carry
-constant to the operands, together with reformulated readings of the affected
-locations and flag in terms of those fresh constants. So, writing {z1 ... zp}
-for the appended assumptions:
+The single argument is a {string} (unnamed in the observed traces), given
+either as a literal or as the value of a string-valued expression; it is the
+base name from which the fresh variables for the abstracted low/high product
+halves, sum, and carry/borrow bit are formed. The conclusion is untouched and
+all change happens in the assumptions: one or two assumptions mentioning the
+concrete word expression (typically a register-read assumption, sometimes
+together with a flag assumption) are deleted and replaced by assumptions
+stating the read or flag in terms of the new variables, plus one new assumption
+giving the arithmetic identity relating those variables to the operands.
+Writing the fresh names as {x1 ... xn}:
 {
-            A ?- t
-   =============================  ACCUMULATE_ARITH_TAC s
-           A' ?- t
+   A ?- t
+   =============================  ACCUMULATE_ARITH_TAC "name"
+   A' ?- t
 }
-\noindent where {A'} is {A} with one or two assumptions removed and one to
-three replacement assumptions {z1 ... zp} appended; the conclusion {t} is
-untouched and no case split occurs.
+\noindent where {A'} differs from {A} by removing those one or two assumptions
+and adding two or three stated in terms of {x1 ... xn}.
 
 \FAILURE
-Fails with a search exception, arising inside the tactic's own search over
-candidate assumptions, when no assumption of the goal matches the pattern it
-looks for under the supplied state name — e.g. when the assumptions for that
-state contain no as-yet-unprocessed composite word-arithmetic result, or when
-the state named by the argument is not the one described by the assumptions.
+Fails with a search exhaustion error when no assumption contains a word
+expression of a shape it can abstract — for example when all the candidate
+state assumptions already have their arithmetic in abstracted form, or contain
+only opaque values. The failure arises from the tactic's own internal search
+over the assumptions, which succeeds on none of them; nothing in the observed
+traces points to the string argument as the cause.
 
 \COMMENTS
-All observed traces show this single kind of transformation, always on goals
-whose assumptions mention the supplied state name and whose conclusion is an
-{eventually} machine-semantics statement.
+The observed traces show only this single-subgoal, conclusion-preserving
+behaviour, and all inputs are goals carrying a large block of machine-state
+assumptions.
 
 \ENDDOC

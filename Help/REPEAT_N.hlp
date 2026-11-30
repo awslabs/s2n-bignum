@@ -3,30 +3,36 @@
 \TYPE {REPEAT_N : int -> tactic -> tactic}
 
 \SYNOPSIS
-{REPEAT_N n t} applies the tactic {t} exactly {n} times in sequence to the
-goal.
+{REPEAT_N n t} applies the tactic {t} exactly {n} times in sequence, leaving
+one goal.
 
 \DESCRIBE
-{n : int} is the number of applications and {t : tactic} is the tactic to be
-iterated; the result is the goal obtained by running {t} on the goal {n} times
-in succession, and in all observed traces a single subgoal comes out,
-equivalent to {t THEN t THEN ... THEN t} with {n} copies. The cumulative effect
-on conclusion and assumptions is just that of the {n} successive applications:
+{n : int} is the number of applications (both integer literals and
+integer-valued expressions are used), and {t : tactic} is the tactic iterated.
+The result is the composition of {n} successive applications of {t}, each
+acting on the goal left by the previous one, so the net effect is whatever
+{n}-fold iteration of {t} produces: for example stripping {n} leading universal
+quantifiers or implications from the conclusion (adding the stripped
+antecedents as new assumptions, highest-numbered first in the order stripped),
+discharging {n} leading antecedents of the conclusion, splitting {n}
+conjunctions or existentials out of an assumption (removing the original and
+adding its components), eliminating {n} nested conditionals in the conclusion
+(adding the corresponding negated branch conditions as assumptions), replacing
+{n} assumptions by derived ones, or rewriting the conclusion in place with the
+assumptions unchanged. Where {t} itself removes assumptions, the composed
+effect removes all of them; where {t} is a compound tactic that proves side
+conditions, only the surviving branch appears in the result. The observed shape
+is
 {
-         A ?- t
-   =============== REPEAT_N n t
-         A' ?- t'
+             A ?- t
+   ===========================  REPEAT_N n t
+             A' ?- u
 }
-\noindent Here the conclusion may have {n} leading universal quantifiers
-stripped, {n} disjuncts or antecedent layers removed, or be left unchanged
-while the assumption list is rewritten; and the assumption list may gain
-assumptions (for example implication antecedents moved in, or conjunctions
-replaced by their components), lose assumptions ({n} of them discarded), or be
-wholly replaced by an updated set. The iteration count appears both as a
-literal integer and as a variable.
+\noindent where {A'} may be {A} extended by assumptions {t} introduces, reduced
+by assumptions it discharges, or unchanged.
 
 \COMMENTS
-Since {t} is an arbitrary tactic, the observed traces show only that {t}'s
-effect is iterated {n} times with one resulting goal each time.
+Only single-goal outcomes appear in the observed traces; no application closes
+a goal or splits it into cases.
 
 \ENDDOC

@@ -3,23 +3,22 @@
 \TYPE {SPECL_TAC : term list -> tactic}
 
 \SYNOPSIS
-Generalises the goal's conclusion by universally quantifying over the given
-list of variables, in the order supplied.
+Universally quantifies the goal's conclusion over a given list of variables.
 
 \DESCRIBE
-The single argument is a {term list} of variables {x1 ... xn}, which become new
-leading universal quantifiers on the goal's conclusion; the assumptions are
-unchanged, the conclusion is otherwise untouched, and other free variables are
-left free.
+Takes one argument of type {term list}: the variables (each with its type) to
+be quantified, in the order they should appear in the resulting quantifier
+prefix.
 {
-   A ?- t
-   ========================  SPECL_TAC [x1; ...; xn]
-   A ?- !x1 ... xn. t
+         A ?- t
+     ======================  SPECL_TAC [x1; ...; xn]
+      A ?- !x1 ... xn. t
 }
+\noindent The conclusion is otherwise unchanged and not restructured, and the
+assumptions are untouched.
 
 \COMMENTS
-In all observed traces only this generalising behaviour appears, always on
-goals with no assumptions and with argument lists of variables already
-occurring free in the conclusion.
+In all observed traces only this one transformation occurs, applied to goals
+with no assumptions whose conclusions contain the listed variables free.
 
 \ENDDOC

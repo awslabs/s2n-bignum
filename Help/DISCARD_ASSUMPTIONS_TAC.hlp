@@ -3,27 +3,28 @@
 \TYPE {DISCARD_ASSUMPTIONS_TAC : (thm -> bool) -> tactic}
 
 \SYNOPSIS
-Deletes from the goal's assumption list every assumption whose theorem
+Deletes from the goal's assumption list every assumption whose theorem form
 satisfies the supplied predicate, leaving the conclusion unchanged.
 
 \DESCRIBE
-The argument {P : thm -> bool} is applied to each assumption viewed as a
-theorem; every assumption for which it holds is removed. In the observed traces
-the predicates test the conclusion's free variables, its shape, or match it
-against a list of patterns.
+The argument {P : thm -> bool} is applied to each assumption presented as a
+theorem; assumptions for which it returns true are dropped and all others kept,
+in their original relative order. The predicates observed test the assumption's
+conclusion in various ways: free variables it mentions, term-matching against
+patterns, string form, shape.
 {
           A ?- t
-     ===============  DISCARD_ASSUMPTIONS_TAC P
+   =================  DISCARD_ASSUMPTIONS_TAC P
           A' ?- t
 }
-\noindent Here {A'} is {A} minus the assumptions satisfying {P}, with the
-survivors in their original relative order. The removed set may be empty, in
-which case the goal is returned unchanged; it may equally range from a single
-assumption up to most of a large assumption list. Nothing is ever added, and
-the conclusion is never touched.
+\noindent where {A'} is {A} minus the assumptions satisfying {P}, and {t} is
+untouched. The number of assumptions removed ranges from none (the goal is then
+returned unchanged) to all but a few, and the removed assumptions may sit at
+any positions in the printed list, scattered or contiguous.
 
 \COMMENTS
-Across all observed traces, the only behaviour shown is this in-place filtering
-of assumptions yielding one subgoal.
+The observed traces show only this single kind of outcome — selective deletion
+of assumptions with the conclusion preserved, always yielding exactly one
+subgoal — and in all of them the goal carries a non-empty assumption list.
 
 \ENDDOC

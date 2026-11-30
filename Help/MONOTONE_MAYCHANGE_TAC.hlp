@@ -3,31 +3,34 @@
 \TYPE {MONOTONE_MAYCHANGE_TAC : tactic}
 
 \SYNOPSIS
-Closes a goal whose conclusion asserts a composite {MAYCHANGE} relation between
-two states, using an assumption asserting a smaller {MAYCHANGE} relation
-between the same two states.
+Closes a goal asserting that a composed {MAYCHANGE} relation holds between two
+states, deriving it from an assumption that states a differently composed
+{MAYCHANGE} relation between the same two states.
 
 \DESCRIBE
-The tactic takes no arguments. On a goal {A ?- t} where {t} is a
-{MAYCHANGE}-composition (built with {,,}) applied to two state variables, it
-discharges the goal using an assumption in {A} of the same shape relating the
-same two states, provided the assumed set of changed components is subsumed by
-the one in the conclusion. The assumption list is otherwise left untouched.
+The tactic takes no arguments. It applies to goals whose conclusion {t} is a
+{,,}-composition of {MAYCHANGE} component lists applied to two state terms, and
+works from the assumptions {A}, which contain a {MAYCHANGE} relation on the
+same pair of states whose component sets differ from the conclusion's in
+grouping, ordering, or granularity (including the degenerate case of an empty
+component list when the two states are the same term).
 {
-       A ?- t
-     ==========  MONOTONE_MAYCHANGE_TAC
+      A ?- t
+   =============  MONOTONE_MAYCHANGE_TAC
+                  (no subgoals)
 }
 
 \FAILURE
-Fails when the conclusion is not a {MAYCHANGE} relation between two states at
-all (for instance an existentially quantified conclusion about something else),
-and when the conclusion is such a relation but no assumption supplies a
-matching relation between the same two states that it subsumes — including when
-the conclusion mentions component sets not covered by any available assumption.
-These failures arise from the matching step inside the tactic.
+Fails when the assumptions contain no {MAYCHANGE} relation on the relevant
+states from which the conclusion's components can be obtained, reported as a
+search over the assumptions finding no candidate. Fails with a conversion error
+when the goal's conclusion is not of the expected applied-relation shape (for
+instance an existential or an {eventually_n} statement), and in some cases
+where the conclusion has that shape but the available {MAYCHANGE} assumption
+cannot be processed; other inputs not observed may fail for further reasons.
 
 \COMMENTS
-In all observed traces, the only successful outcome is this complete closing of
-the goal.
+The observed traces show only this one kind of successful outcome, and only for
+conclusions of that applied-{MAYCHANGE}-relation shape.
 
 \ENDDOC

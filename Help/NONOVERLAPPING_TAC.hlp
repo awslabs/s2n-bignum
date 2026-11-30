@@ -3,35 +3,35 @@
 \TYPE {NONOVERLAPPING_TAC : tactic}
 
 \SYNOPSIS
-{NONOVERLAPPING_TAC} proves a goal asserting that memory regions do not
-overlap, deriving it from the non-overlap facts already in the assumption list.
+A no-argument tactic that proves a memory-separation side condition from the
+separation facts in the goal's assumptions.
 
 \DESCRIBE
-The tactic takes no arguments. It applies to a goal whose conclusion is a
-memory non-overlap claim, in either the modular form or the abbreviated form,
-and possibly a conjunction of several such claims; it uses the non-overlap
-assumptions in the goal's assumption list, which may also contain many
-unrelated assumptions about machine states, arithmetic bounds and quantified
-lemmas. The target regions may be described by base pointers offset by word
-arithmetic and by sizes involving symbolic arithmetic, and need not match any
-assumption literally; claims about code regions given by a program counter and
-length are also handled.
+It takes no arguments. Applied to a goal {A ?- t} whose conclusion {t} is a
+separation claim about address/length region pairs — a
+{nonoverlapping}/{nonoverlapping_modulo} statement, a conjunction of several
+such, or a disjunction of a pointer equation with such a statement — it proves
+the conclusion outright, closing that branch:
 {
-       A ?- t
-     ============  NONOVERLAPPING_TAC
-       (no goals)
+   A ?- t
+   ======================  NONOVERLAPPING_TAC
 }
+\noindent The assumptions are left untouched and nothing is introduced. In all
+observed traces the inputs are goals of the separation-claim shape above, with
+assumption lists containing separation hypotheses about the regions involved.
 
 \FAILURE
-Fails when the conclusion is not of a non-overlap form it can handle: a plain
-equation between two pointer terms fails in the internal conversion step, and a
-disjunction of such an equation with a non-overlap claim fails because none of
-the alternatives searched can be established. Both failing shapes were seen
-with assumption lists that do contain non-overlap facts, so failure is driven
-by the shape of the conclusion rather than by missing assumptions.
+Fails when the conclusion is not a separation claim it can decompose: a bare
+equation between two address terms, an existentially quantified conjunction, or
+a disjunction one side of which is such an address equation. Also fails on
+separation claims whose regions cannot be justified from the assumptions
+present, for instance when the needed separation fact about the particular pair
+of regions is absent. These failures arise inside the tactic's own search over
+the assumptions and its decomposition of the conclusion, and are reported as a
+plain search/destructuring failure.
 
 \COMMENTS
-In all observed successful traces the tactic closes the goal, leaving zero
-subgoals, so no transformed goal state is observed.
+Every successful observed trace shows this single all-or-nothing outcome, with
+no case where the goal was merely transformed.
 
 \ENDDOC

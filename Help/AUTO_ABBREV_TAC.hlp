@@ -3,26 +3,27 @@
 \TYPE {AUTO_ABBREV_TAC : term -> tactic}
 
 \SYNOPSIS
-Replaces every occurrence of a given term in the goal's conclusion by a freshly
-generated variable and adds the defining equation for that variable as a new
+{AUTO_ABBREV_TAC tm} abstracts the term {t} out of the goal's conclusion,
+replacing it by a fresh variable and recording the defining equation as an
 assumption.
 
 \DESCRIBE
-The argument {tm : term} is the subterm to abbreviate: all of its occurrences
-in the conclusion are rewritten to a new variable {v}, whose name is not
-previously in use. The existing assumptions {A} are left untouched — including
-earlier abbreviation equations of the same shape produced by prior applications
-— and the new equation is appended last.
+The argument {tm : term} is the subterm {t} to be abbreviated; the variable {v}
+standing for it is invented by the tactic, not supplied by the caller, and
+carries a machine-generated name. All occurrences of {t} in the conclusion are
+rewritten to {v}, and the equation {t = v} is appended to the assumption list,
+so it becomes the highest-numbered assumption; all pre-existing assumptions,
+including abbreviation equations added by earlier applications, are left
+unchanged.
 {
-         A ?- t
-   =============================  AUTO_ABBREV_TAC tm
-     A, (tm = v) ?- t'
+         A ?- p[t]
+    ====================  AUTO_ABBREV_TAC t
+     A, t = v ?- p[v]
 }
-\noindent where {t'} is {t} with each occurrence of {tm} replaced by {v}.
 
 \COMMENTS
-In all observed traces, this abbreviation step is applied only to goals whose
-conclusion is a large implication containing several copies of the argument
-term, so no other kind of outcome is exercised.
+In all observed traces the argument is a subterm occurring only in the
+conclusion, and the only outcome shown is this in-place abbreviation of the
+conclusion together with the single added assumption.
 
 \ENDDOC

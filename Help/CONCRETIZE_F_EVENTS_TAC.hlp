@@ -3,30 +3,29 @@
 \TYPE {CONCRETIZE_F_EVENTS_TAC : term -> tactic}
 
 \SYNOPSIS
-Refines a single existentially quantified function unknown in the goal's
-conclusion by substituting a supplied skeleton term for it, leaving the
-skeleton's free function symbols as the new existential variables.
+Replaces the single existentially quantified function variable at the head of a
+goal by a supplied concrete lambda-term, beta-reducing its applied occurrences
+and re-quantifying existentially over the free variables of the supplied term.
 
 \DESCRIBE
-The argument {concrete_f_events : term} is a lambda abstraction giving the
-concrete shape to use for the existentially quantified witness; its free
-(unbound) function variables become the new existential variables of the
-resulting goal. Applied to a goal whose conclusion is {?f. t}, where the body
-applies {f} to some arguments, the tactic replaces every application of {f} in
-{t} by the skeleton applied to the same arguments and beta-reduced, giving {u},
-and binds existentially the free function variables {x1 ... xn} of the
-skeleton, in the order they appear:
+The argument {concrete_f_events : term} is a lambda abstraction, of the same
+arity as the applications of the existential variable in the goal, whose body
+is built from free variables. The goal must have the form {A ?- ?f. t}, where
+{t} contains applications of {f} to arguments. Each application of {f} is
+replaced by the beta-reduced instance of {concrete_f_events} at those
+arguments, giving {t'}, and the goal is re-quantified existentially over
+{x1 ... xn}, the free variables of the supplied term in order of appearance.
+All other structure of the conclusion, including the inner universal
+quantifiers, is unchanged.
 {
        A ?- ?f. t
-       ================================  CONCRETIZE_F_EVENTS_TAC concrete_f_events
-       A ?- ?x1 ... xn. u
+     ================================  CONCRETIZE_F_EVENTS_TAC (\... . ...)
+       A ?- ?x1 ... xn. t'
 }
-\noindent The rest of the conclusion, including the universal quantifiers and
-hypotheses inside it, is unchanged.
 
 \COMMENTS
-In all observed traces only this one transformation occurs, always on goals
-whose conclusion is a single existential over a function later applied inside
-the body.
+In all observed traces, only this one transformation occurs, always on goals
+whose conclusion begins with a single existential over a function variable that
+is applied to arguments inside the body.
 
 \ENDDOC

@@ -3,29 +3,28 @@
 \TYPE {ENSURES_SEQUENCE_TAC : term -> term -> tactic}
 
 \SYNOPSIS
-Splits an {ensures} goal at an intermediate program point by inserting a
-user-supplied midpoint state predicate, yielding the conjunction of the two
-sub-executions as a single new goal.
+Splits a goal {A ?- ensures step P Q C} into a conjunction of two {ensures}
+statements meeting at an intermediate program point given by a supplied state
+predicate.
 
 \DESCRIBE
-The first argument {n : term} is the program location of the cut point, given
-as an address expression (or an offset form), and is used to build the
-midpoint's program-counter condition. The second argument {q : term} is a state
-predicate {\s. ...} describing what holds at that point; it serves as the
-postcondition of the first segment and the precondition of the second. The
-intermediate predicate {R} is built from {q} by conjoining the program-loading
-condition carried over from the precondition {P} together with a
-program-counter condition fixed by {n}; the same frame {C} is used in both
-halves. Where {q} has leading existential variables {x1 ... xn} (with {n}
-possibly zero), these appear as explicit existential quantifiers inside {R}.
+Takes {n : term}, the program-counter value of the intermediate point (given
+either as an address expression or via an offset function), and {q : term}, a
+state predicate (a lambda over the state) giving the assertion to hold there.
+From these it builds the intermediate predicate {R}: a lambda over the state
+asserting that the code is loaded at the base address (the code-loadedness
+conjunct taken from the original precondition), that the program counter equals
+{n}, and the conjuncts of {q}. Thus {q} is strengthened by loadedness and by
+constraining the program counter to {n}. The same frame {C} is reused in both
+conjuncts, and {P} and {Q} are untouched.
 {
-          A ?- ensures model P Q C
-   ====================================  ENSURES_SEQUENCE_TAC n q
-   A ?- ensures model P R C /\ ensures model R Q C
+   A ?- ensures step P Q C
+   =========================================  ENSURES_SEQUENCE_TAC n q
+   A ?- ensures step P R C /\ ensures step R Q C
 }
 
 \COMMENTS
-All observed traces show this single transformation on {ensures} goals for one
-machine model.
+The observed traces show only this single transformation, always on goals whose
+conclusion is one {ensures} for a machine-code step relation.
 
 \ENDDOC

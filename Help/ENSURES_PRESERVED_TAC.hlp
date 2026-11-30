@@ -3,30 +3,29 @@
 \TYPE {ENSURES_PRESERVED_TAC : string -> term -> tactic}
 
 \SYNOPSIS
-Strengthens an {ensures} goal by conjoining to both pre- and postcondition the
-claim that the state component {ctm} reads as a fresh variable {pname}, and
-adding a {MAYCHANGE} clause for {ctm} to the frame.
+Strengthens an {ensures} goal by adding, for a given state component, a
+conjunct fixing its value to a fresh variable in both pre- and postcondition,
+and appending that component to the frame.
 
 \DESCRIBE
-{pname : string} names the new variable standing for the component's initial
-value, which appears in the added conjuncts; {ctm : term} is the state
-component (a readable state field, or a composition of such) whose preservation
-is asserted and which is appended to the {MAYCHANGE} frame. Applied to an
-{ensures} goal it yields one subgoal, with assumptions unchanged:
+Takes {pname : string}, the name for the fresh variable standing for the
+component's initial value, and {ctm : term}, the state component (a register or
+a component-composition term) whose value is to be recorded and preserved. With
+{v} a new variable named by {pname}:
 {
-   A ?- ensures ... P Q R
-   =============================== ENSURES_PRESERVED_TAC pname ctm
-   A ?- ensures ... P' Q' R'
+   A ?- ensures ... P Q F
+   ================================================ ENSURES_PRESERVED_TAC pname ctm
+   A ?- ensures ... (P /\ read ctm s = v) (Q /\ read ctm s = v) (F ,, MAYCHANGE [ctm])
 }
-\noindent where {P'} is {P} with {read ctm s = pname} conjoined at the end,
-{Q'} is {Q} with the same conjunct added at the end, and {R'} is {R} with
-{MAYCHANGE [ctm]} appended as a further {,,} component. In the process the
-{,,}-composed frame and the pre/postcondition conjunctions are
-re-associated/flattened, so bracketed subgroups of {MAYCHANGE} clauses and of
-precondition conjuncts come out as a flat right-nested chain.
+\noindent where, if the existing precondition states the value through another
+reading form, the added conjunct takes that matching form instead. As a side
+effect the frame and precondition are reassociated/flattened: nested
+parenthesised groups of {MAYCHANGE ... ,, ...} in the frame and bracketed
+conjunctions in the precondition are rewritten to a flat right-nested form.
 
 \COMMENTS
-In all observed traces only this single kind of transformation occurs, always
-on {ensures} goals for machine-code programs.
+The observed traces show only this single kind of transformation, applied to
+goals whose conclusion is an {ensures} statement for a machine semantics; the
+goal is never split or closed.
 
 \ENDDOC

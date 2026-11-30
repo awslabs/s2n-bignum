@@ -3,31 +3,27 @@
 \TYPE {ENSURES_OR_ENSURES_N_TAC : (goal -> goalstate) -> (goal -> goalstate) -> tactic}
 
 \SYNOPSIS
-A dispatcher that applies one of two supplied tactics to the current goal
-according to the form of the goal's conclusion, leaving the assumptions
-untouched.
+Applies one of two supplied tactics to the goal, selected by the form of the
+goal's conclusion, and returns its result unchanged.
 
 \DESCRIBE
 The arguments {tac_for_ensures : goal -> goalstate} and {tac_for_ensures_n :
-goal -> goalstate} are two alternative tactics, one of which is selected and
-run on the goal. The assumption list {A} is left exactly as it was; only the
-conclusion changes, in whatever way the selected tactic changes it. In the
-observed traces this yields either one subgoal
-{
-          A ?- t
-   ================= ENSURES_OR_ENSURES_N_TAC tac_for_ensures tac_for_ensures_n
-          A ?- u
-}
-\noindent where {u} is an equivalent reassociated or unfolded form of {t}, or
-an existentially quantified or implicational restatement: {u} may begin with
-new quantifiers {x1 ... xn} (n possibly zero), or with a new antecedent
-discharged from {t}. Alternatively it yields zero subgoals, the goal being
-closed outright. No assumptions are added or removed in any observed trace.
+goal -> goalstate} are two alternative tactics; exactly one is applied, so the
+resulting goals are entirely those produced by the selected tactic. The
+assumption list {A} is never altered; only the conclusion changes, in whatever
+way the chosen tactic changes it: unfolding the top-level predicate into its
+quantified/{eventually} form, beta-reducing or rewriting the conclusion in
+place, moving a conjunct of a precondition out as an antecedent to give
+{A ?- t ==> u}, prefixing an auxiliary implication hypothesis to give
+{A ?- th ==> t}, or replacing the conclusion by an existentially quantified
+reformulation {A ?- ?x1 ... xn. ...}. The observed outcomes are exactly one
+subgoal, when the selected tactic transforms the conclusion, or zero subgoals,
+when its rewriting discharges the goal completely.
 
 \COMMENTS
-The observed traces only show goals whose conclusion is a Hoare-triple-style
-predicate or an {eventually}-style predicate about machine execution, and in
-each case the first of the two argument tactics appears to be the one taking
-effect.
+In all observed traces the goal's conclusion is a program-correctness or
+{eventually}-style statement, and the two arguments are variants of the same
+tactic differing only in which constant they target, so the observed behaviour
+is limited to that setting.
 
 \ENDDOC

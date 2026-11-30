@@ -3,34 +3,32 @@
 \TYPE {DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC : tactic}
 
 \SYNOPSIS
-Closes a {memaccess_inbounds} goal by deriving it from a matching
-{memaccess_inbounds} assumption in the goal's assumption list.
+Closes a {memaccess_inbounds} goal by matching it against a
+{memaccess_inbounds} assumption.
 
 \DESCRIBE
-Takes no arguments. It applies to goals whose conclusion is a
-{memaccess_inbounds} claim about an event trace together with a list of
-readable regions and a list of writable regions, and discharges such a goal
+The tactic takes no arguments. It applies only to goals whose conclusion is a
+{memaccess_inbounds} claim about an event trace and two lists of address/size
+regions. It searches the assumptions for an existing {memaccess_inbounds} fact
+about a trace and region lists and uses it, together with the remaining
+assumptions (such as the {nonoverlapping} facts), to discharge the goal
 outright:
 {
    A ?- memaccess_inbounds t u1 u2
    ================================  DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC
 }
-\noindent In the successful observed traces, A always contains a
-{memaccess_inbounds} fact whose trace is the same as, or a sub-trace of, the
-trace in the conclusion, and whose region lists are covered by those in the
-conclusion.
 
 \FAILURE
-Fails with a no-match error from an internal {MATCH_MP_TAC} step when the
-conclusion's trace cannot be aligned with the available {memaccess_inbounds}
-assumption — for instance when the conclusion's trace is an append or cons
-wrapping of the assumption's trace in a shape the tactic cannot reduce, or when
-the conclusion's region lists do not correspond in the required way to those of
-any such assumption. The failure arises inside the tactic itself rather than
-from any supplied argument.
+Fails if the goal's conclusion is a {memaccess_inbounds} claim but no
+assumption is a {memaccess_inbounds} fact, reporting the absence of such an
+assumption. Fails with a matching failure from its internal match-modus-ponens
+step if such assumptions exist but none matches the goal's conclusion — for
+instance when the goal's trace is built from a trace mentioned in an assumption
+rather than being in the form the matching step expects.
 
 \COMMENTS
-The observed traces show only this one behaviour — closing such goals — and no
-case where the goal is transformed or split.
+In all observed traces, every input is a goal of this one shape with at least
+one {memaccess_inbounds} assumption present, and every success exhibits only
+this goal-closing behaviour.
 
 \ENDDOC
