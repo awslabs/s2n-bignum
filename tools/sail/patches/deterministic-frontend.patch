@@ -1,0 +1,236 @@
+diff --git a/src/lib/type_check.ml b/src/lib/type_check.ml
+--- a/src/lib/type_check.ml
++++ b/src/lib/type_check.ml
+@@ -418,7 +418,7 @@
+           false
+     )
+
+-let solve_unique env (Nexp_aux (_, l) as nexp) =
++let default_solve_unique env (Nexp_aux (_, l) as nexp) =
+   typ_print
+     ( lazy
+       (Util.("Solve " |> red |> clear)
+@@ -436,6 +436,12 @@
+       let constr = List.fold_left nc_and (nc_eq (nvar (mk_kid "solve#")) nexp) (Env.get_constraints env) in
+       Constraint.solve_unique_smt l abstract constr (mk_kid "solve#")
+
++let optional_unique_solver : (Env.t -> nexp -> Big_int.num option) option ref = ref None
++let solve_unique env nexp =
++  match !optional_unique_solver with
++  | Some solve -> solve env nexp
++  | None -> default_solve_unique env nexp
++
+ let debug_pos (file, line, _, _) = "(" ^ file ^ "/" ^ string_of_int line ^ ") "
+
+ let prove pos env nc =
+@@ -457,6 +463,16 @@ let prove pos env nc =
+       );
+   match nc_aux with NC_true -> true | _ -> prove_smt ~abstract:(Env.get_abstract_typs env) ~assumptions:ncs nc
+
++(* Targets may make optional elaboration choices deterministically.
++   Required type checks continue to use prove; a target-supplied decision
++   must not use a solver failure to choose different elaborated code. *)
++let optional_prover : (Env.t -> n_constraint -> bool) option ref = ref None
++let opt_preserve_patterns = ref false
++let optional_prove pos env nc =
++  match !optional_prover with
++  | Some decide -> decide env nc
++  | None -> prove pos env nc
++
+ (**************************************************************************)
+ (* 3. Unification                                                         *)
+ (**************************************************************************)
+@@ -689,7 +705,7 @@
+            to solve for 'n.
+         *)
+         let valid n c =
+-          prove __POS__ env (nc_eq (napp (mk_id "mod") [n; c]) (nint 0)) && prove __POS__ env (nc_neq c (nint 0))
++          optional_prove __POS__ env (nc_eq (napp (mk_id "mod") [n; c]) (nint 0)) && optional_prove __POS__ env (nc_neq c (nint 0))
+         in
+         (*if KidSet.is_empty (tyvars_of_nexp n1b) && valid nexp2 n1b then
+             unify_nexp l env goals n1a (napp (mk_id "div") [nexp2; n1b])
+@@ -697,7 +713,7 @@
+             unify_nexp l env goals n1b (napp (mk_id "div") [nexp2; n1a]) *)
+         if KidSet.is_empty (tyvars_of_nexp n1a) then (
+           match nexp_aux2 with
+-          | Nexp_times (n2a, n2b) when prove __POS__ env (nc_eq n1a n2a) -> unify_nexp l env goals n1b n2b
++          | Nexp_times (n2a, n2b) when optional_prove __POS__ env (nc_eq n1a n2a) -> unify_nexp l env goals n1b n2b
+           | Nexp_constant c2 -> (
+               match n1a with
+               | Nexp_aux (Nexp_constant c1, _)
+@@ -712,7 +728,7 @@
+         )
+         else if KidSet.is_empty (tyvars_of_nexp n1b) then (
+           match nexp_aux2 with
+-          | Nexp_times (n2a, n2b) when prove __POS__ env (nc_eq n1b n2b) -> unify_nexp l env goals n1a n2a
++          | Nexp_times (n2a, n2b) when optional_prove __POS__ env (nc_eq n1b n2b) -> unify_nexp l env goals n1a n2a
+           | Nexp_var kid when (not (KidSet.mem kid goals)) && valid nexp2 n1b ->
+               unify_nexp l env goals n1a (napp (mk_id "div") [nexp2; n1b])
+           | _ -> unify_error l ("Cannot unify Int expression " ^ string_of_nexp nexp1 ^ " with " ^ string_of_nexp nexp2)
+@@ -1180,7 +1189,7 @@ let rec rewrite_sizeof' l env (Nexp_aux (aux, _) as nexp) =
+         | Typ_app (id, [A_aux (A_nexp (Nexp_aux (Nexp_var v', _)), _)])
+           when string_of_id id = "atom" && Kid.compare v v' = 0 ->
+             true
+-        | Typ_app (id, [A_aux (A_nexp n, _)]) when string_of_id id = "atom" -> prove __POS__ env (nc_eq (nvar v) n)
++        | Typ_app (id, [A_aux (A_nexp n, _)]) when string_of_id id = "atom" -> optional_prove __POS__ env (nc_eq (nvar v) n)
+         | Typ_app (id, [A_aux (A_nexp (Nexp_aux (Nexp_var v', _)), _)]) when string_of_id id = "bitvector" ->
+             Kid.compare v v' = 0
+         | Typ_app (id, [A_aux (A_nexp (Nexp_aux (Nexp_var v', _)), _); _]) when string_of_id id = "vector" ->
+@@ -1271,7 +1280,7 @@ and rewrite_sizeof l env nexp =
+     let locals = Env.get_locals env |> Bindings.bindings in
+     let same_size (_, (_, Typ_aux (aux, _))) =
+       match aux with
+-      | Typ_app (id, [A_aux (A_nexp n, _)]) when string_of_id id = "atom" -> prove __POS__ env (nc_eq nexp n)
++      | Typ_app (id, [A_aux (A_nexp n, _)]) when string_of_id id = "atom" -> optional_prove __POS__ env (nc_eq nexp n)
+       | _ -> false
+     in
+     match List.find_opt same_size locals with
+@@ -2194,7 +2210,7 @@
+       let inferred_typ = typ_of inferred_exp in
+       let checked_cases = List.filter_map (fun case -> check_case env inferred_typ case typ) cases in
+       let checked_cases, attr_update =
+-        if Option.is_some (get_attribute "complete" uannot) || Option.is_some (get_attribute "incomplete" uannot) then
++        if !opt_preserve_patterns || Option.is_some (get_attribute "complete" uannot) || Option.is_some (get_attribute "incomplete" uannot) then
+           (checked_cases, fun attrs -> attrs)
+         else (
+           let completeness_typ, env = bind_existential (exp_loc exp) None inferred_typ env in
+@@ -2569,7 +2585,7 @@ and check_or_infer_sequence ~at:l env xs tyvars nc typ_opt =
+   in
+   match typ_opt with
+   | Some typ ->
+-      if KidSet.is_empty tyvars && prove __POS__ env nc then
++      if KidSet.is_empty tyvars && optional_prove __POS__ env nc then
+         Some (List.rev_map (function Ok x -> x | Error x -> crule check_exp env x typ) xs, typ)
+       else None
+   | None -> None
+@@ -2664,7 +2673,7 @@ and check_block' f_p env exps ret_typ =
+              is dead. In this inconsistent typing environment we can
+              do some broken things, so we eliminate this dead code
+              here *)
+-          if added_constraint && List.compare_length_with exps 1 >= 0 && prove __POS__ env nc_false then (
++          if added_constraint && List.compare_length_with exps 1 >= 0 && optional_prove __POS__ env nc_false then (
+             let ret_typ = List.rev checked_exps |> List.hd |> typ_of in
+             (s_p, texp :: [crule check_exp env (mk_exp ~loc:assert_l (E_exit (mk_lit_exp L_unit))) ret_typ])
+           )
+@@ -2695,7 +2704,7 @@ and check_case env pat_typ pexp typ =
+   let env = bind_pattern_vector_subranges pat env in
+   match bind_pat env pat pat_typ with
+   | tpat, env, guards ->
+-      if prove __POS__ env nc_false then None
++      if optional_prove __POS__ env nc_false then None
+       else (
+         let hint_loc l =
+           match guard with
+@@ -3905,7 +3914,7 @@ and infer_exp env (E_aux (exp_aux, (l, uannot)) as exp) =
+       let checked_items = List.map (fun i -> crule check_exp env i (typ_of inferred_item)) items in
+       match typ_of inferred_item with
+       | Typ_aux (Typ_app (id, [A_aux (A_nexp n, _)]), _)
+-        when string_of_id id = "bitvector" && prove __POS__ env (nc_eq n (nint 1)) ->
++        when string_of_id id = "bitvector" && optional_prove __POS__ env (nc_eq n (nint 1)) ->
+           let bitvec_typ = bitvector_typ (nint (List.length vec)) in
+           annot_exp (E_vector (inferred_item :: checked_items)) bitvec_typ
+       | _ ->
+@@ -4735,6 +4751,7 @@
+   DEF_aux (DEF_measure (id, tpat, texp), def_annot)
+
+ let check_funcls_complete ?global_env ?(allow_redundant = false) l env funcls typ =
++  if !opt_preserve_patterns then (funcls, fun annot -> annot) else
+   let typ_arg, _, env = bind_funcl_arg_typ l env typ in
+   let ctx =
+     match global_env with
+diff --git a/src/lib/type_check.mli b/src/lib/type_check.mli
+--- a/src/lib/type_check.mli
++++ b/src/lib/type_check.mli
+@@ -372,6 +372,17 @@ val check_funcls_complete :
+     constraint solver is somewhat untrustworthy. *)
+ val prove : string * int * int * int -> Env.t -> n_constraint -> bool
+
++(** Optional elaboration decisions, independently of solver availability.
++    None preserves the default behaviour of other compiler targets. *)
++val optional_prover : (Env.t -> n_constraint -> bool) option ref
++
++(** Preserve source patterns instead of solver-assisted wildcard insertion. *)
++val opt_preserve_patterns : bool ref
++
++(** Deterministic constant selection for elaboration. *)
++val optional_unique_solver : (Env.t -> nexp -> Big_int.num option) option ref
++val optional_prove : string * int * int * int -> Env.t -> n_constraint -> bool
++
+ (** Returns Some c if there is a unique c such that nexp = c *)
+ val solve_unique : Env.t -> nexp -> Big_int.num option
+
+diff --git a/src/lib/constraint.ml b/src/lib/constraint.ml
+--- a/src/lib/constraint.ml
++++ b/src/lib/constraint.ml
+@@ -53,6 +53,12 @@ open Util
+ module ParUnix = Parmap.ParUnix
+
+ let opt_smt_verbose = ref false
++let opt_fail_on_unknown = ref false
++exception Indeterminate_constraint of l
++let failed_constraint = ref None
++let ensure_determinate () =
++  if !opt_fail_on_unknown then
++    Option.iter raise !failed_constraint
+
+ type solver = {
+   command : string;
+@@ -453,14 +459,21 @@ and call_smt_uninterpret_power ~bound solver l abstract constraints =
+   | _ -> Unknown
+
+ let call_smt l abstract constraints =
+-  let t = Profile.start_smt () in
+-  let solver = !opt_solver in
+-  let result =
+-    if solver.uninterpret_power then call_smt_uninterpret_power ~bound:64 solver l abstract constraints
+-    else fst (call_smt' solver l abstract [] constraints)
+-  in
+-  Profile.finish_smt t;
+-  result
++  ensure_determinate ();
++  try
++    let t = Profile.start_smt () in
++    let solver = !opt_solver in
++    let result =
++      if solver.uninterpret_power then call_smt_uninterpret_power ~bound:64 solver l abstract constraints
++      else fst (call_smt' solver l abstract [] constraints)
++    in
++    Profile.finish_smt t;
++    match result with
++    | Unknown when !opt_fail_on_unknown -> raise (Indeterminate_constraint l)
++    | _ -> result
++  with problem ->
++    if !opt_fail_on_unknown then failed_constraint := Some problem;
++    raise problem
+
+ let solve_smt_file solver l abstract extra constraints =
+   let vars =
+diff --git a/src/lib/constraint.mli b/src/lib/constraint.mli
+--- a/src/lib/constraint.mli
++++ b/src/lib/constraint.mli
+@@ -54,6 +54,13 @@ open Ast_util
+ (** Print generated SMT problems (for debugging) *)
+ val opt_smt_verbose : bool ref
+
++(** Fail rather than let an unknown solver result affect elaboration. *)
++val opt_fail_on_unknown : bool ref
++exception Indeterminate_constraint of l
++
++(** Re-raise a failed check even if an elaboration fallback caught it. *)
++val ensure_determinate : unit -> unit
++
+ val set_solver : string -> unit
+
+ type smt_result = Unknown | Sat | Unsat
+diff --git a/src/lib/rewriter.ml b/src/lib/rewriter.ml
+--- a/src/lib/rewriter.ml
++++ b/src/lib/rewriter.ml
+@@ -112,7 +112,7 @@
+     | A_typ typ -> Option.map (fun t -> A_aux (A_typ t, l)) (aux_typ typ)
+     | A_bool _ -> None
+     | A_nexp nexp ->
+-        let v = List.find_opt (fun k -> prove __POS__ env (nc_eq (nvar k) nexp)) nexp_vars in
++        let v = List.find_opt (fun k -> optional_prove __POS__ env (nc_eq (nvar k) nexp)) nexp_vars in
+         Option.map (fun v -> A_aux (A_nexp (nvar v), l)) v
+   in
+   Option.value (aux_typ typ) ~default:typ
