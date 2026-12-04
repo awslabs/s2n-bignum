@@ -1,0 +1,17 @@
+# Tests
+
+Tests of the plugin and the tooling. They check the translator, not the
+instruction models.
+
+```text
+tests/
+├── test_backend.py           runs the plugin on small Sail programs
+├── unit_frontend.ml          Sail driver that test_backend.py uses
+├── test_entry_catalogue.py   checks the entry tables against Sail sources
+├── test_selection.py         checks which functions a root keeps
+├── typed_ast_selection.ml    program that test_selection.py runs
+├── test_simplify.py          checks binding simplification on random terms
+├── simplify_check.ml         program that test_simplify.py runs
+├── test_x86_forms.py         checks the x86 form lists
+└── _project.py               locates tools/sail for the tests
+```
