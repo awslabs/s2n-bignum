@@ -171,8 +171,8 @@ to be nonnegative (which decides between `word_shl` and an unknown word)
 and the widths at which a helper is specialized. They appear only in the
 untracked translation log (below). The same fixed-decision,
 required-validation policy applies to them. Required Sail type checks
-also use z3; unresolved checks are fatal. CI pins z3 for reproducible
-validation, not to select output
+also use z3; unresolved checks are fatal. CI uses an unpinned solver
+and logs its version
 ([What it rests on](../README.md#what-it-rests-on)).
 
 The translator refuses to write a model if an interpretation that it

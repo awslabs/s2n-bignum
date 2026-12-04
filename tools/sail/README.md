@@ -221,11 +221,10 @@ proved](#what-is-not-proved) lists what is not claimed at all.
    z3 validates a selected fact with the expected answer already fixed.
    A failed or unresolved validation stops export; it cannot retain a
    guard or try a different helper representation. Sail's required type
-   checks still use z3. Its version and the official Linux
-   archive checksums are pinned in `ci/versions.env`; the generation
-   controller rejects another version. Neither the pin nor byte comparison
-   proves the answers correct. A slow machine or different solver can
-   fail a check, but cannot select different successfully emitted code.
+   checks still use z3. CI uses Ubuntu's unpinned `z3` package and logs
+   its version before generation. Byte comparison does not prove the
+   answers correct. A slow machine or different solver can fail a check,
+   but cannot select different successfully emitted code.
    The numeric rules and the compiler's elaboration remain part of the
    trusted translation, not HOL theorems. A model's header lists removed
    branches and assertions; other numeric choices appear in the untracked
@@ -301,7 +300,7 @@ example is Arm; RV32 and x86 follow.
    whole list: other numeric choices, such as helper
    preconditions, the sign of a REMS shift amount and specialization
    widths, are only in the untracked translation log. Each selected fact
-   must pass z3 validation; failure stops export. CI pins its version.
+   must pass z3 validation; failure stops export.
 
 ### RV32: `SAIL_HL_RV32_ADD_EQ`
 
@@ -535,7 +534,7 @@ Each check needs its own toolchain, which `ci/setup.sh` builds at the
 pinned revisions. Prerequisites on Ubuntu: `build-essential git opam m4
 pkg-config libgmp-dev`, plus `libpcre2-dev` and `xdot` (a system
 dependency that opam needs to build camlp5) for the proof check and
-`curl unzip` for generation; Python 3.9 or later. Use a new shell for
+`curl z3` for generation; Python 3.9 or later. Use a new shell for
 each toolchain.
 
 The generated models and the statements are in the tree, so you can
