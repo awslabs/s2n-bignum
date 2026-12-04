@@ -13,5 +13,6 @@ tests/
 ├── test_simplify.py          checks binding simplification on random terms
 ├── simplify_check.ml         program that test_simplify.py runs
 ├── test_x86_forms.py         checks the x86 form lists
+├── test_coverage.py          checks the Arm and RV32 lists and log audit
 └── _project.py               locates tools/sail for the tests
 ```

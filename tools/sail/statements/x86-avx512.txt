@@ -1,0 +1,445 @@
+SAIL_HL_X86_VPXORQ512_RRR_EQ
+|- forall d n m a z s t.
+     sail_hl_X86_5fVPXORQ512_5fRRR d n m a z s t <=>
+     x86_VPXORQ
+       (SIMD512 (Simdreg d Full_512)) (SIMD512 (Simdreg n Full_512))
+       (SIMD512 (Simdreg m Full_512))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPXORQ256_RRR_EQ
+|- forall d n m a z s t.
+     sail_hl_X86_5fVPXORQ256_5fRRR d n m a z s t <=>
+     x86_VPXORQ
+       (SIMD256 (Simdreg d Lower_256)) (SIMD256 (Simdreg n Lower_256))
+       (SIMD256 (Simdreg m Lower_256))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPXORQ128_RRR_EQ
+|- forall d n m a z s t.
+     sail_hl_X86_5fVPXORQ128_5fRRR d n m a z s t <=>
+     x86_VPXORQ
+       (SIMD128 (Simdreg d Lower_128)) (SIMD128 (Simdreg n Lower_128))
+       (SIMD128 (Simdreg m Lower_128))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPTERNLOGQ512_RRRI_EQ
+|- forall d n m imm a z s t.
+     sail_hl_X86_5fVPTERNLOGQ512_5fRRRI d n m imm a z s t <=>
+     x86_VPTERNLOGQ
+       (SIMD512 (Simdreg d Full_512)) (SIMD512 (Simdreg n Full_512))
+       (SIMD512 (Simdreg m Full_512)) (rvalue imm)
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPTERNLOGQ256_RRRI_EQ
+|- forall d n m imm a z s t.
+     sail_hl_X86_5fVPTERNLOGQ256_5fRRRI d n m imm a z s t <=>
+     x86_VPTERNLOGQ
+       (SIMD256 (Simdreg d Lower_256)) (SIMD256 (Simdreg n Lower_256))
+       (SIMD256 (Simdreg m Lower_256)) (rvalue imm)
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPTERNLOGQ128_RRRI_EQ
+|- forall d n m imm a z s t.
+     sail_hl_X86_5fVPTERNLOGQ128_5fRRRI d n m imm a z s t <=>
+     x86_VPTERNLOGQ
+       (SIMD128 (Simdreg d Lower_128)) (SIMD128 (Simdreg n Lower_128))
+       (SIMD128 (Simdreg m Lower_128)) (rvalue imm)
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPTERNLOGD512_RRRI_EQ
+|- forall d n m imm a z s t.
+     sail_hl_X86_5fVPTERNLOGD512_5fRRRI d n m imm a z s t <=>
+     x86_VPTERNLOGD
+       (SIMD512 (Simdreg d Full_512)) (SIMD512 (Simdreg n Full_512))
+       (SIMD512 (Simdreg m Full_512)) (rvalue imm)
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPTERNLOGD256_RRRI_EQ
+|- forall d n m imm a z s t.
+     sail_hl_X86_5fVPTERNLOGD256_5fRRRI d n m imm a z s t <=>
+     x86_VPTERNLOGD
+       (SIMD256 (Simdreg d Lower_256)) (SIMD256 (Simdreg n Lower_256))
+       (SIMD256 (Simdreg m Lower_256)) (rvalue imm)
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPTERNLOGD128_RRRI_EQ
+|- forall d n m imm a z s t.
+     sail_hl_X86_5fVPTERNLOGD128_5fRRRI d n m imm a z s t <=>
+     x86_VPTERNLOGD
+       (SIMD128 (Simdreg d Lower_128)) (SIMD128 (Simdreg n Lower_128))
+       (SIMD128 (Simdreg m Lower_128)) (rvalue imm)
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPROLQ512_RRI_EQ
+|- forall d m imm a z s t.
+     sail_hl_X86_5fVPROLQ512_5fRRI d m imm a z s t <=>
+     x86_VPROLQ
+       (SIMD512 (Simdreg d Full_512)) (SIMD512 (Simdreg m Full_512))
+       (rvalue imm)
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPROLQ256_RRI_EQ
+|- forall d m imm a z s t.
+     sail_hl_X86_5fVPROLQ256_5fRRI d m imm a z s t <=>
+     x86_VPROLQ
+       (SIMD256 (Simdreg d Lower_256)) (SIMD256 (Simdreg m Lower_256))
+       (rvalue imm)
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPROLQ128_RRI_EQ
+|- forall d m imm a z s t.
+     sail_hl_X86_5fVPROLQ128_5fRRI d m imm a z s t <=>
+     x86_VPROLQ
+       (SIMD128 (Simdreg d Lower_128)) (SIMD128 (Simdreg m Lower_128))
+       (rvalue imm)
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPROLVQ512_RRR_EQ
+|- forall d n m a z s t.
+     sail_hl_X86_5fVPROLVQ512_5fRRR d n m a z s t <=>
+     x86_VPROLVQ
+       (SIMD512 (Simdreg d Full_512)) (SIMD512 (Simdreg n Full_512))
+       (SIMD512 (Simdreg m Full_512))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPROLVQ256_RRR_EQ
+|- forall d n m a z s t.
+     sail_hl_X86_5fVPROLVQ256_5fRRR d n m a z s t <=>
+     x86_VPROLVQ
+       (SIMD256 (Simdreg d Lower_256)) (SIMD256 (Simdreg n Lower_256))
+       (SIMD256 (Simdreg m Lower_256))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPROLVQ128_RRR_EQ
+|- forall d n m a z s t.
+     sail_hl_X86_5fVPROLVQ128_5fRRR d n m a z s t <=>
+     x86_VPROLVQ
+       (SIMD128 (Simdreg d Lower_128)) (SIMD128 (Simdreg n Lower_128))
+       (SIMD128 (Simdreg m Lower_128))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPBLENDMQ512_RRR_EQ
+|- forall d n m a z s t.
+     sail_hl_X86_5fVPBLENDMQ512_5fRRR d n m a z s t <=>
+     x86_VPBLENDMQ
+       (SIMD512 (Simdreg d Full_512)) (SIMD512 (Simdreg n Full_512))
+       (SIMD512 (Simdreg m Full_512))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPBLENDMQ256_RRR_EQ
+|- forall d n m a z s t.
+     sail_hl_X86_5fVPBLENDMQ256_5fRRR d n m a z s t <=>
+     x86_VPBLENDMQ
+       (SIMD256 (Simdreg d Lower_256)) (SIMD256 (Simdreg n Lower_256))
+       (SIMD256 (Simdreg m Lower_256))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPBLENDMQ128_RRR_EQ
+|- forall d n m a z s t.
+     sail_hl_X86_5fVPBLENDMQ128_5fRRR d n m a z s t <=>
+     x86_VPBLENDMQ
+       (SIMD128 (Simdreg d Lower_128)) (SIMD128 (Simdreg n Lower_128))
+       (SIMD128 (Simdreg m Lower_128))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPERMQV512_RRR_EQ
+|- forall d n m a z s t.
+     sail_hl_X86_5fVPERMQV512_5fRRR d n m a z s t <=>
+     x86_VPERMQV
+       (SIMD512 (Simdreg d Full_512)) (SIMD512 (Simdreg n Full_512))
+       (SIMD512 (Simdreg m Full_512))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VPERMQV256_RRR_EQ
+|- forall d n m a z s t.
+     sail_hl_X86_5fVPERMQV256_5fRRR d n m a z s t <=>
+     x86_VPERMQV
+       (SIMD256 (Simdreg d Lower_256)) (SIMD256 (Simdreg n Lower_256))
+       (SIMD256 (Simdreg m Lower_256))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VMOVDQA64512_RR_EQ
+|- forall d m a z s t.
+     sail_hl_X86_5fVMOVDQA64512_5fRR d m a z s t <=>
+     x86_VMOVDQ64
+       (SIMD512 (Simdreg d Full_512)) (SIMD512 (Simdreg m Full_512))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VMOVDQA64256_RR_EQ
+|- forall d m a z s t.
+     sail_hl_X86_5fVMOVDQA64256_5fRR d m a z s t <=>
+     x86_VMOVDQ64
+       (SIMD256 (Simdreg d Lower_256)) (SIMD256 (Simdreg m Lower_256))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VMOVDQA64128_RR_EQ
+|- forall d m a z s t.
+     sail_hl_X86_5fVMOVDQA64128_5fRR d m a z s t <=>
+     x86_VMOVDQ64
+       (SIMD128 (Simdreg d Lower_128)) (SIMD128 (Simdreg m Lower_128))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VMOVDQA64512_STORE_RR_EQ
+|- forall m x a z s t.
+     sail_hl_X86_5fVMOVDQA64512_5fSTORE_5fRR m x a z s t <=>
+     x86_VMOVDQ64
+       (SIMD512 (Simdreg m Full_512)) (SIMD512 (Simdreg x Full_512))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VMOVDQA64256_STORE_RR_EQ
+|- forall m x a z s t.
+     sail_hl_X86_5fVMOVDQA64256_5fSTORE_5fRR m x a z s t <=>
+     x86_VMOVDQ64
+       (SIMD256 (Simdreg m Lower_256)) (SIMD256 (Simdreg x Lower_256))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VMOVDQA64128_STORE_RR_EQ
+|- forall m x a z s t.
+     sail_hl_X86_5fVMOVDQA64128_5fSTORE_5fRR m x a z s t <=>
+     x86_VMOVDQ64
+       (SIMD128 (Simdreg m Lower_128)) (SIMD128 (Simdreg x Lower_128))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VMOVDQU64512_RR_EQ
+|- forall d m a z s t.
+     sail_hl_X86_5fVMOVDQU64512_5fRR d m a z s t <=>
+     x86_VMOVDQ64
+       (SIMD512 (Simdreg d Full_512)) (SIMD512 (Simdreg m Full_512))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VMOVDQU64256_RR_EQ
+|- forall d m a z s t.
+     sail_hl_X86_5fVMOVDQU64256_5fRR d m a z s t <=>
+     x86_VMOVDQ64
+       (SIMD256 (Simdreg d Lower_256)) (SIMD256 (Simdreg m Lower_256))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VMOVDQU64128_RR_EQ
+|- forall d m a z s t.
+     sail_hl_X86_5fVMOVDQU64128_5fRR d m a z s t <=>
+     x86_VMOVDQ64
+       (SIMD128 (Simdreg d Lower_128)) (SIMD128 (Simdreg m Lower_128))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VMOVDQU64512_STORE_RR_EQ
+|- forall m x a z s t.
+     sail_hl_X86_5fVMOVDQU64512_5fSTORE_5fRR m x a z s t <=>
+     x86_VMOVDQ64
+       (SIMD512 (Simdreg m Full_512)) (SIMD512 (Simdreg x Full_512))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VMOVDQU64256_STORE_RR_EQ
+|- forall m x a z s t.
+     sail_hl_X86_5fVMOVDQU64256_5fSTORE_5fRR m x a z s t <=>
+     x86_VMOVDQ64
+       (SIMD256 (Simdreg m Lower_256)) (SIMD256 (Simdreg x Lower_256))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VMOVDQU64128_STORE_RR_EQ
+|- forall m x a z s t.
+     sail_hl_X86_5fVMOVDQU64128_5fSTORE_5fRR m x a z s t <=>
+     x86_VMOVDQ64
+       (SIMD128 (Simdreg m Lower_128)) (SIMD128 (Simdreg x Lower_128))
+       (if a = word 0 then Unmasked
+        else if z = word 1 then Zero_mask a else Merge_mask a)
+       s t
+
+SAIL_HL_X86_VSHUFI64X2512_RRRI_EQ
+|- forall d n m imm s t.
+     sail_hl_X86_5fVSHUFI64X2512_5fRRRI d n m imm s t <=>
+     x86_VSHUFI64X2
+       (SIMD512 (Simdreg d Full_512)) (SIMD512 (Simdreg n Full_512))
+       (SIMD512 (Simdreg m Full_512)) (rvalue imm) s t
+
+SAIL_HL_X86_VSHUFI64X2256_RRRI_EQ
+|- forall d n m imm s t.
+     sail_hl_X86_5fVSHUFI64X2256_5fRRRI d n m imm s t <=>
+     x86_VSHUFI64X2
+       (SIMD256 (Simdreg d Lower_256)) (SIMD256 (Simdreg n Lower_256))
+       (SIMD256 (Simdreg m Lower_256)) (rvalue imm) s t
+
+SAIL_HL_X86_VINSERTI32X4512_RRRI_EQ
+|- forall d n m imm s t.
+     sail_hl_X86_5fVINSERTI32X4512_5fRRRI d n m imm s t <=>
+     x86_VINSERTI32X4
+       (SIMD512 (Simdreg d Full_512)) (SIMD512 (Simdreg n Full_512))
+       (SIMD128 (Simdreg m Lower_128)) (rvalue imm) s t
+
+SAIL_HL_X86_VINSERTI32X4256_RRRI_EQ
+|- forall d n m imm s t.
+     sail_hl_X86_5fVINSERTI32X4256_5fRRRI d n m imm s t <=>
+     x86_VINSERTI32X4
+       (SIMD256 (Simdreg d Lower_256)) (SIMD256 (Simdreg n Lower_256))
+       (SIMD128 (Simdreg m Lower_128)) (rvalue imm) s t
+
+SAIL_HL_X86_VEXTRACTI32X4512_RRI_EQ
+|- forall m x imm s t.
+     sail_hl_X86_5fVEXTRACTI32X4512_5fRRI m x imm s t <=>
+     x86_VEXTRACTI32X4
+       (SIMD128 (Simdreg m Lower_128)) (SIMD512 (Simdreg x Full_512))
+       (rvalue imm) s t
+
+SAIL_HL_X86_VEXTRACTI32X4256_RRI_EQ
+|- forall m x imm s t.
+     sail_hl_X86_5fVEXTRACTI32X4256_5fRRI m x imm s t <=>
+     x86_VEXTRACTI32X4
+       (SIMD128 (Simdreg m Lower_128)) (SIMD256 (Simdreg x Lower_256))
+       (rvalue imm) s t
+
+SAIL_HL_X86_VPUNPCKLQDQ512_EVEX_RRR_EQ
+|- forall d n m s t.
+     sail_hl_X86_5fVPUNPCKLQDQ512_5fEVEX_5fRRR d n m s t <=>
+     x86_VPUNPCKLQDQ
+       (SIMD512 (Simdreg d Full_512)) (SIMD512 (Simdreg n Full_512))
+       (SIMD512 (Simdreg m Full_512)) s t
+
+SAIL_HL_X86_VPUNPCKLQDQ256_EVEX_RRR_EQ
+|- forall d n m s t.
+     sail_hl_X86_5fVPUNPCKLQDQ256_5fEVEX_5fRRR d n m s t <=>
+     x86_VPUNPCKLQDQ
+       (SIMD256 (Simdreg d Lower_256)) (SIMD256 (Simdreg n Lower_256))
+       (SIMD256 (Simdreg m Lower_256)) s t
+
+SAIL_HL_X86_VPUNPCKLQDQ128_EVEX_RRR_EQ
+|- forall d n m s t.
+     sail_hl_X86_5fVPUNPCKLQDQ128_5fEVEX_5fRRR d n m s t <=>
+     x86_VPUNPCKLQDQ
+       (SIMD128 (Simdreg d Lower_128)) (SIMD128 (Simdreg n Lower_128))
+       (SIMD128 (Simdreg m Lower_128)) s t
+
+SAIL_HL_X86_VPUNPCKHQDQ512_EVEX_RRR_EQ
+|- forall d n m s t.
+     sail_hl_X86_5fVPUNPCKHQDQ512_5fEVEX_5fRRR d n m s t <=>
+     x86_VPUNPCKHQDQ
+       (SIMD512 (Simdreg d Full_512)) (SIMD512 (Simdreg n Full_512))
+       (SIMD512 (Simdreg m Full_512)) s t
+
+SAIL_HL_X86_VPUNPCKHQDQ256_EVEX_RRR_EQ
+|- forall d n m s t.
+     sail_hl_X86_5fVPUNPCKHQDQ256_5fEVEX_5fRRR d n m s t <=>
+     x86_VPUNPCKHQDQ
+       (SIMD256 (Simdreg d Lower_256)) (SIMD256 (Simdreg n Lower_256))
+       (SIMD256 (Simdreg m Lower_256)) s t
+
+SAIL_HL_X86_VPUNPCKHQDQ128_EVEX_RRR_EQ
+|- forall d n m s t.
+     sail_hl_X86_5fVPUNPCKHQDQ128_5fEVEX_5fRRR d n m s t <=>
+     x86_VPUNPCKHQDQ
+       (SIMD128 (Simdreg d Lower_128)) (SIMD128 (Simdreg n Lower_128))
+       (SIMD128 (Simdreg m Lower_128)) s t
+
+SAIL_HL_X86_VPBROADCASTQ512_EVEX_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fVPBROADCASTQ512_5fEVEX_5fRR d m s t <=>
+     x86_VPBROADCASTQ
+       (SIMD512 (Simdreg d Full_512)) (SIMD128 (Simdreg m Lower_128)) s t
+
+SAIL_HL_X86_VPBROADCASTQ256_EVEX_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fVPBROADCASTQ256_5fEVEX_5fRR d m s t <=>
+     x86_VPBROADCASTQ
+       (SIMD256 (Simdreg d Lower_256)) (SIMD128 (Simdreg m Lower_128)) s t
+
+SAIL_HL_X86_VPBROADCASTQ128_EVEX_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fVPBROADCASTQ128_5fEVEX_5fRR d m s t <=>
+     x86_VPBROADCASTQ
+       (SIMD128 (Simdreg d Lower_128)) (SIMD128 (Simdreg m Lower_128)) s t
+
+SAIL_HL_X86_VMOVQ128_EVEX_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fVMOVQ128_5fEVEX_5fRR d m s t <=>
+     x86_VMOVQ (SIMD128 (Simdreg d Lower_128)) (GPR64 (Gpr m Full_64)) s t
+
+SAIL_HL_X86_VMOVQ128_EVEX_STORE_RR_EQ
+|- forall m x s t.
+     sail_hl_X86_5fVMOVQ128_5fEVEX_5fSTORE_5fRR m x s t <=>
+     x86_VMOVQ (GPR64 (Gpr m Full_64)) (SIMD128 (Simdreg x Lower_128)) s t
+
+SAIL_HL_X86_VPINSRQ128_EVEX_RRRI_EQ
+|- forall d n m imm s t.
+     sail_hl_X86_5fVPINSRQ128_5fEVEX_5fRRRI d n m imm s t <=>
+     x86_VPINSRQ
+       (SIMD128 (Simdreg d Lower_128)) (SIMD128 (Simdreg n Lower_128))
+       (GPR64 (Gpr m Full_64)) (rvalue imm) s t
+
+SAIL_HL_X86_VPEXTRQ128_EVEX_RRI_EQ
+|- forall m x imm s t.
+     sail_hl_X86_5fVPEXTRQ128_5fEVEX_5fRRI m x imm s t <=>
+     x86_VPEXTRQ
+       (GPR64 (Gpr m Full_64)) (SIMD128 (Simdreg x Lower_128)) (rvalue imm) s t
+
+SAIL_HL_X86_KXNORW_KKK_EQ
+|- forall d n m s t.
+     sail_hl_X86_5fKXNORW_5fKKK d n m s t <=> x86_KXNORW d n m s t
+
+SAIL_HL_X86_KSHIFTRW_KKI_EQ
+|- forall d m imm s t.
+     sail_hl_X86_5fKSHIFTRW_5fKKI d m imm s t <=> x86_KSHIFTRW d m imm s t
+
+SAIL_HL_X86_KSHIFTLW_KKI_EQ
+|- forall d m imm s t.
+     sail_hl_X86_5fKSHIFTLW_5fKKI d m imm s t <=> x86_KSHIFTLW d m imm s t
+

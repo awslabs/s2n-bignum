@@ -1,0 +1,51 @@
+SAIL_HL_X86_LEA64_RM_EQ
+|- forall d ea s t.
+     sail_hl_X86_5fLEA64_5fRM d ea s t <=>
+     x86_LEA (registers :> element d) ea s t
+
+SAIL_HL_X86_LEA32_RM_EQ
+|- forall d ea s t.
+     sail_hl_X86_5fLEA32_5fRM d ea s t <=>
+     x86_LEA (GPR32_Z (Gpr d Lower_32)) (word_zx ea) s t
+
+SAIL_HL_X86_LEA16_RM_EQ
+|- forall d ea s t.
+     sail_hl_X86_5fLEA16_5fRM d ea s t <=>
+     x86_LEA (GPR16 (Gpr d Lower_16)) (word_zx ea) s t
+
+SAIL_HL_X86_MOVSB_DIFF
+|- forall cr4 pos disp s.
+     ~x86_sail_canonical cr4 (read RSI s) s ==>
+     (exists t. x86_MOVSB false RDI RSI (rvalue (word 1)) s t) /\
+     forall t.
+       ~sail_hl_X86_5fMOVSB cr4 pos disp sail_hl_x86_rip_rel_inactive s t
+
+SAIL_HL_X86_MOVSB_EXACT
+|- forall cr4 pos disp s t.
+     sail_hl_without_events
+       events (sail_hl_X86_5fMOVSB cr4 pos disp sail_hl_x86_rip_rel_inactive)
+       s t <=>
+     x86_sail_canonical cr4 (read RSI s) s /\
+     x86_sail_canonical cr4 (read RDI s) s /\
+     sail_hl_without_events
+       events (x86_MOVSB false RDI RSI (rvalue (word 1))) s t
+
+SAIL_HL_X86_VMOVHPD_MR_DIFF
+|- forall cr4 pos disp x ea s.
+     ~x86_sail_canonical cr4 ea s ==>
+     (exists t.
+        x86_VMOVHPD
+          (memory :> bytes64 ea) (SIMD128 (Simdreg (word_zx x) Lower_128))
+          s t) /\
+     forall t.
+       ~sail_hl_X86_5fVMOVHPD_5fMR
+          cr4 pos disp sail_hl_x86_rip_rel_inactive x ea s t
+
+SAIL_HL_X86_VMOVHPD_MR_EXACT
+|- forall cr4 pos disp x ea s t.
+     sail_hl_X86_5fVMOVHPD_5fMR
+       cr4 pos disp sail_hl_x86_rip_rel_inactive x ea s t <=>
+     x86_sail_canonical cr4 ea s /\
+     x86_VMOVHPD
+       (memory :> bytes64 ea) (SIMD128 (Simdreg (word_zx x) Lower_128)) s t
+
