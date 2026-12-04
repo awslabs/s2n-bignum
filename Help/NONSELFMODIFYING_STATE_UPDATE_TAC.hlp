@@ -1,0 +1,32 @@
+\DOC NONSELFMODIFYING_STATE_UPDATE_TAC
+
+\TYPE {NONSELFMODIFYING_STATE_UPDATE_TAC : thm -> tactic}
+
+\SYNOPSIS
+Replaces an assumption saying that a code block is loaded at an address in one
+state by the corresponding assumption about the successor state named in the
+goal's leading state-update equation.
+
+\DESCRIBE
+The argument {bth : thm} is a theorem of the form "code loaded in state {s} at
+{pc} implies it is still loaded in any state {s'} whose code region reads the
+same"; it selects which loaded-code assumption is matched and transported. The
+goal's conclusion is unchanged; the single assumption asserting that the code
+block mentioned by {th} is loaded at an address in some state {t} is removed,
+and the analogous assumption for the successor state {u} — the state on the
+right-hand side of the state-update equation in the goal's conclusion — is
+added as the highest-numbered assumption, the remaining assumptions keeping
+their relative order and being renumbered accordingly.
+{
+   A, loaded(t) ?- g
+   ================== NONSELFMODIFYING_STATE_UPDATE_TAC bth
+   A, loaded(u) ?- g
+}
+\noindent If several loaded-code assumptions about different code blocks are
+present, only the one matching {th} is affected.
+
+\COMMENTS
+In all observed traces, this is the only kind of transformation performed, and
+always on goals whose conclusion begins with a state-update equation.
+
+\ENDDOC

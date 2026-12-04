@@ -1,0 +1,31 @@
+\DOC ENSURES_FORGET_COMPONENTS_TAC
+
+\TYPE {ENSURES_FORGET_COMPONENTS_TAC : term list -> tactic}
+
+\SYNOPSIS
+Given a list of state components, drops from the precondition and postcondition
+of an {ensures}/{ensures_n} goal those conjuncts that read the listed
+components, leaving the rest of the goal unchanged.
+
+\DESCRIBE
+The argument {ctm : term list} lists the state components (for example
+memory-region expressions) whose {read} conjuncts are to be removed from both
+the pre- and postcondition. Applied to a goal whose conclusion is an
+{ensures}-style specification (possibly with a trailing step-count argument, as
+for {ensures_n}), the tactic deletes from {P} and from {Q} every top-level
+conjunct that is a read of one of the listed components, producing {P'} and
+{Q'}; all other conjuncts are kept, as are the frame/{MAYCHANGE} argument and
+any step-count argument. A conjunct that mentions such a read inside a larger
+arithmetic statement is retained.
+{
+   A ?- ensures ... P Q C
+   ================================  ENSURES_FORGET_COMPONENTS_TAC ctm
+   A ?- ensures ... P' Q' C
+}
+
+\COMMENTS
+In all observed traces this is the only transformation seen, always on goals
+whose conclusion is such a specification, with component lists naming memory
+regions.
+
+\ENDDOC

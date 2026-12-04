@@ -1,0 +1,38 @@
+\DOC LOCAL_SUB_SM2_TAC
+
+\TYPE {LOCAL_SUB_SM2_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances a symbolic-execution goal across one inlined modular-subtraction
+subroutine call, stepping the machine state to its successor and adding an
+assumption characterising the computed difference modulo the field prime.
+
+\DESCRIBE
+LOCAL_SUB_SM2_TAC takes an {int}, selecting which of the available correctness
+lemmas/occurrence to use for the call, and a {string list} of three names: the
+destination of the result followed by the two operands of the subtraction. The
+goal keeps its {eventually ... s_k} conclusion shape, but with the state
+variable advanced to the next one. Every assumption mentioning the old state —
+the program-counter value, {aligned_bytes_loaded}, register and memory
+contents, and the accumulated {MAYCHANGE} relation — is discharged and
+re-added, re-stated about the successor state: the program counter is advanced,
+the {MAYCHANGE} relation is possibly extended by the memory component written,
+and the memory assumption for the destination now records the new value. One
+extra mathematical assumption is added, of the form {t < p /\ u < p ==> ... =
+(t - u) rem p}, relating the named result to the difference of the two named
+operands modulo the prime. Assumptions about earlier intermediate values are
+preserved, so the arithmetic facts accumulate.
+{
+      A ?- eventually ... s_k
+      ======================================  LOCAL_SUB_SM2_TAC n ["dest"; "op1"; "op2"]
+      A' ?- eventually ... s_(k+1)
+}
+\noindent where {A'} is {A} with the state-dependent assumptions re-stated
+about the successor state as described, plus the new assumption {t < p /\ u < p
+==> ... = (t - u) rem p}.
+
+\COMMENTS
+In all observed traces, this same single kind of transformation occurs, on
+goals of this symbolic-execution shape.
+
+\ENDDOC

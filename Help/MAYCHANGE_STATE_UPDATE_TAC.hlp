@@ -1,0 +1,34 @@
+\DOC MAYCHANGE_STATE_UPDATE_TAC
+
+\TYPE {MAYCHANGE_STATE_UPDATE_TAC : tactic}
+
+\SYNOPSIS
+Replaces the assumption recording which state components may have changed
+between the base state and an earlier state by an assumption about the later
+state introduced by the state-update equation in the goal's antecedent,
+extending the recorded set of changed components with those written by that
+update.
+
+\DESCRIBE
+The tactic takes no arguments and applies to a goal {A ?- t ==> u} whose
+antecedent {t} equates a nest of component writes applied to one state with a
+later state. It deletes from {A} the single assumption asserting a (possibly
+empty) accumulated frame relation between the base state and the earlier state,
+and adds in its place, as the highest-numbered assumption, a frame relation
+between the base state and the later state whose component list is the old one
+extended with one entry for each component written by the update equation. The
+conclusion is unchanged, and the remaining assumptions keep their relative
+order:
+{
+   A ?- t ==> u
+   =============================  MAYCHANGE_STATE_UPDATE_TAC
+   A', frame(base, later) ?- t ==> u
+}
+\noindent where {A'} is {A} minus the old frame assumption.
+
+\COMMENTS
+In all observed traces only this one kind of transformation occurs, always on
+goals whose antecedent is such a state-update equation and which carry exactly
+one such frame assumption.
+
+\ENDDOC

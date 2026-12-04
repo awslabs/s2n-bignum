@@ -1,0 +1,24 @@
+\DOC ASSERT_CONCL_TAC
+
+\TYPE {ASSERT_CONCL_TAC : term -> tactic}
+
+\SYNOPSIS
+Checks the goal's conclusion against a supplied term and leaves the goal
+unchanged.
+
+\DESCRIBE
+The argument {t : term} is compared with the goal's conclusion; in every
+observed trace it coincides with the conclusion already present. The tactic
+yields a single subgoal identical to the input, with the conclusion unaltered
+and no assumption added or removed.
+{
+        A ?- t
+     ============ ASSERT_CONCL_TAC t
+        A ?- t
+}
+
+\COMMENTS
+The observed traces show only this single kind of outcome, always on goals with
+no assumptions and with the argument term equal to the existing conclusion.
+
+\ENDDOC

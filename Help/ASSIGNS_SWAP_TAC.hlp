@@ -1,0 +1,32 @@
+\DOC ASSIGNS_SWAP_TAC
+
+\TYPE {ASSIGNS_SWAP_TAC : tactic}
+
+\SYNOPSIS
+Proves that the sequential composition of two {ASSIGNS} relations on state
+components commutes, closing the goal outright.
+
+\DESCRIBE
+Takes no arguments. Applied to a goal whose conclusion equates
+{ASSIGNS t ,, ASSIGNS u} with {ASSIGNS u ,, ASSIGNS t}, it discharges it
+completely:
+{
+   ?- ASSIGNS t ,, ASSIGNS u = ASSIGNS u ,, ASSIGNS t
+   =================================================  ASSIGNS_SWAP_TAC
+}
+\noindent The components {t} and {u} may be plain state components or
+components built by composition with accessors such as subword or memory
+selectors.
+
+\FAILURE
+Fails when the orthogonality of the two components being swapped cannot be
+decided by the internal component-analysis it performs, reported as an
+unknown-term failure from that analysis, so no result state is returned; in the
+failing traces the two components are overlapping views of the same underlying
+register, whereas the successful ones swap components it can resolve.
+
+\COMMENTS
+The observed traces show only this one kind of successful outcome, on goals
+with no assumptions.
+
+\ENDDOC

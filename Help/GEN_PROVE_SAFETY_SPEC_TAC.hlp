@@ -1,0 +1,33 @@
+\DOC GEN_PROVE_SAFETY_SPEC_TAC
+
+\TYPE {GEN_PROVE_SAFETY_SPEC_TAC : term list -> tactic -> thm * (thm option array) -> thm list -> ((thm * (thm option array)) -> string -> tactic) -> tactic}
+
+\SYNOPSIS
+{GEN_PROVE_SAFETY_SPEC_TAC} proves an existentially quantified event-trace
+safety specification goal outright, leaving no subgoals.
+
+\DESCRIBE
+It takes five arguments: a {term list} of the variables treated as public; a
+{tactic} (or an optional extra tactic wrapped in {Some}) used for auxiliary
+processing; a {thm * (thm option array)} pair consisting of the program's
+length theorem and its per-instruction decoding table; a {thm list} of rewrite
+theorems about program/byte loading and about expansions of register and flag
+frame abbreviations; and a stepping function of type {(thm * (thm option
+array)) -> string -> tactic} that single-steps the machine of the relevant
+architecture. The goal it consumes has no assumptions, and its conclusion
+existentially quantifies a trace-producing function, universally quantifies an
+initial event list together with the program's address and pointer parameters
+{x1 ... xn}, possibly under non-overlapping/alignment preconditions, and
+asserts an {ensures} triple whose postcondition states that the events appended
+during execution equal the witness applied to those parameters and stay within
+given memory bounds.
+{
+         ?- t
+   ===================  GEN_PROVE_SAFETY_SPEC_TAC pubs tac (len_th, decode_tbl) rewrites step_fn
+}
+
+\COMMENTS
+In all observed traces this is the only outcome, always on goals of that shape
+with an empty assumption list.
+
+\ENDDOC

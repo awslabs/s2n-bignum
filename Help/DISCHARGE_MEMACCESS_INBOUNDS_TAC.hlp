@@ -1,0 +1,29 @@
+\DOC DISCHARGE_MEMACCESS_INBOUNDS_TAC
+
+\TYPE {DISCHARGE_MEMACCESS_INBOUNDS_TAC : tactic}
+
+\SYNOPSIS
+Closes a goal whose conclusion is a {memaccess_inbounds} claim about an event
+trace together with lists of readable and writable memory regions.
+
+\DESCRIBE
+The tactic takes no arguments. Applied to a goal whose conclusion asserts that
+some event-trace term lies within the given bounds, it proves the goal
+outright:
+{
+   A ?- t
+   ========================  DISCHARGE_MEMACCESS_INBOUNDS_TAC
+}
+\noindent The trace appearing in the conclusion may be a literal list of
+events, nested {APPEND}/{CONS} combinations, applications of abstract
+trace-generating functions, or an {ENUMERATEL} over a loop body, and may
+contain conditional branches; the assumptions {A} typically include previously
+established {memaccess_inbounds} facts about sub-traces along with
+nonoverlapping and machine-state hypotheses.
+
+\COMMENTS
+In all observed traces the outcome is this single one: no trace shows the
+tactic transforming or splitting a goal, and every input goal has a conclusion
+of this one shape.
+
+\ENDDOC

@@ -1,0 +1,46 @@
+\DOC ACCUMULATEX_ARITH_TAC
+
+\TYPE {ACCUMULATEX_ARITH_TAC : term list -> string -> tactic}
+
+\SYNOPSIS
+Rewrites one machine-state assumption describing a freshly computed word value
+into a named abbreviation plus an arithmetic characterisation of that value,
+adding the new facts as assumptions and leaving the goal's conclusion
+unchanged.
+
+\DESCRIBE
+{ACCUMULATEX_ARITH_TAC excls s} takes {excls : term list}, a list of state
+components (register/flag terms) to be excluded from consideration so that
+assumptions about them are not rewritten (in the observed traces {excls} is
+sometimes empty, sometimes a list of register terms), and {s : string}, the
+name of the state whose read-assumptions are examined. The tactic picks one
+assumption of the form {read <component> s = <compound word expression>} (for
+the state named by {s}, skipping the excluded components), replaces the
+compound right-hand side by a fresh abbreviating variable, and adds one or two
+new assumptions characterising it arithmetically (an equation expressing the
+value, e.g. a sum/product decomposition into a high part, low part and carry
+bit). Where the same computation also appears in a flag assumption, that flag
+assumption is rewritten to mention the new carry variable, and any
+now-redundant assumption mentioning the old compound expression is dropped.
+{
+      A ?- t
+   =============== ACCUMULATEX_ARITH_TAC excls s
+      A' ?- t
+}
+\noindent Here {A'} is {A} with one or two read-assumptions replaced and one or
+two new abbreviation/arithmetic assumptions appended, and {t} is untouched.
+
+\FAILURE
+Fails with a search failure ("tryfind") when no assumption about the named
+state matches the patterns it looks for — for instance when the state's
+read-assumptions contain no suitable freshly computed compound word value
+outside the excluded components. This failure comes from the tactic's own
+candidate search; both empty and non-empty exclusion lists occur among the
+failing inputs.
+
+\COMMENTS
+All successful observed traces show this single-goal rewriting of one
+assumption, and the inputs are all machine-state goals whose conclusion is a
+program-execution statement.
+
+\ENDDOC

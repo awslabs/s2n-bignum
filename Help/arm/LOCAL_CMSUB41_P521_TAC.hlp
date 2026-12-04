@@ -1,0 +1,32 @@
+\DOC LOCAL_CMSUB41_P521_TAC
+
+\TYPE {LOCAL_CMSUB41_P521_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances a symbolic-execution goal over one inlined modular combination
+subroutine, replacing the current machine state by a successor state and adding
+an assumption characterising the newly computed result.
+
+\DESCRIBE
+{LOCAL_CMSUB41_P521_TAC n [r; i1; ...; ik]} takes an {int} {n} selecting which
+instance/offset of the block is being handled, and a {string list} whose first
+element names the result variable and whose remaining elements name the input
+operand variables of the combination; together these determine the arithmetic
+assumption introduced and the memory locations whose contents are tracked. The
+{eventually} conclusion of the goal is re-stated about a fresh successor state
+variable, and every assumption mentioning the old state — the program-counter
+reading, the code-loaded assumption, the register and memory-content readings,
+and the accumulated {MAYCHANGE} relation from the initial state — is discharged
+and replaced by the corresponding assumption about the new state. The
+{MAYCHANGE} assumption gains an extra component for the memory block written; a
+new memory-content assumption equating that block with the named result
+variable is added; and an implication assumption bounding the inputs and giving
+the result as a modular linear combination of them is added. Other assumptions,
+such as the alignment, non-overlap and earlier arithmetic implications, are
+retained, possibly reordered. Exactly one subgoal results.
+
+\COMMENTS
+In all observed traces, only this single kind of transformation occurs, on
+goals of this one symbolic-execution shape and with the same argument pattern.
+
+\ENDDOC

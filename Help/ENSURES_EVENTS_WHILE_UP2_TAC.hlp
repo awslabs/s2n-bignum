@@ -1,0 +1,40 @@
+\DOC ENSURES_EVENTS_WHILE_UP2_TAC
+
+\TYPE {ENSURES_EVENTS_WHILE_UP2_TAC : term -> term -> term -> term -> tactic}
+
+\SYNOPSIS
+Reduces an {ensures} goal about a counted loop to a single subgoal that is a
+four-way conjunction: a nonzero-trip-count condition, an entry {ensures}, a
+universally quantified per-iteration {ensures}, and an exit {ensures}, all
+phrased with a supplied loop invariant.
+
+\DESCRIBE
+The arguments are {k:term}, the loop trip count; {pc1:term}, the address at
+which each iteration body begins; {pc2:term}, the address reached on loop exit;
+and {loop_inv:term}, a function {\i s. ...} giving the invariant on the state
+at iteration index {i}. The invariant is combined with the loading/{pc}
+conditions and with an event-trace component built from the goal's original
+event postcondition, instantiated at {0}, at {i} and {i+1}, and at {k}. The
+frame/{MAYCHANGE} (or trivial relation) component of the original {ensures} is
+reused in each conjunct.
+{
+             A ?- ensures ...
+   ================================================  ENSURES_EVENTS_WHILE_UP2_TAC k pc1 pc2 loop_inv
+   A ?- ~(k = 0) /\
+        ensures ... /\
+        (!x1. x1 < k /\ ~(x1 = k) /\ ~(k = 0) /\ 0 < k ==> ensures ...) /\
+        ensures ...
+}
+\noindent Here the first {ensures} goes from the original precondition to the
+invariant at {0} with program counter {pc1}; the quantified one goes from the
+invariant at {x1} to the invariant at {x1 + 1}, with program counter {pc1} on
+entry and the conditional address ({pc1} if {x1 + 1 < k}, else {pc2}) on exit;
+and the last goes from the invariant at {k} with program counter {pc2} to the
+original postcondition.
+
+\COMMENTS
+The observed traces show only this one kind of transformation, applied to
+{ensures} goals for machine-code programs whose postconditions carry an
+existentially quantified event trace.
+
+\ENDDOC

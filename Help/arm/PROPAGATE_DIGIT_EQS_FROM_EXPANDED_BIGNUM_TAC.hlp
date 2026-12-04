@@ -1,0 +1,33 @@
+\DOC PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC
+
+\TYPE {PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC : thm -> tactic}
+
+\SYNOPSIS
+Given a theorem equating two digit-expanded bignum sums, this tactic derives
+the corresponding digit-by-digit equalities and rewrites them throughout the
+goal's conclusion and assumptions, replacing each digit variable of one side by
+the matching digit variable of the other.
+
+\DESCRIBE
+The single argument {th : thm} has as conclusion an equation between two sums
+of weighted digit values; it may be built on the fly, for instance by matching
+a lemma against two hypotheses. Its two sides determine which digit variables
+are identified and in which direction the replacement is made. Every occurrence
+of a digit variable from one side is rewritten to the corresponding variable of
+the other side, in both the conclusion and the assumptions: assumptions
+mentioning the replaced variables are removed and their rewritten counterparts
+added in the same positions, while all other assumptions are untouched.
+{
+             A ?- t
+     ======================  PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC th
+             A' ?- t'
+}
+\noindent where {A'} and {t'} are {A} and {t} with the digit variables
+substituted. If the conclusion is itself a (conjunction of) digit equality, it
+becomes a trivial reflexive equation rather than being discharged.
+
+\COMMENTS
+The observed traces show only this single kind of rewriting outcome, always on
+goals whose digit data comes from paired expanded bignum word reads.
+
+\ENDDOC

@@ -1,0 +1,27 @@
+\DOC TAIL_SWAP_CASE_TAC
+
+\TYPE {TAIL_SWAP_CASE_TAC : term -> tactic}
+
+\SYNOPSIS
+{TAIL_SWAP_CASE_TAC case} closes a symbolic-execution goal of the form
+{A ?- eventually arm P s} outright.
+
+\DESCRIBE
+The argument {case : term} is the concrete numeric value of the loop/index
+variable to which the current branch has been specialised; it selects the case
+the tactic solves. Applied to a goal whose conclusion is an {eventually}-style
+postcondition assertion about a machine state, it leaves the assumptions {A}
+untouched (nothing added or removed) and produces no subgoals:
+{
+   A ?- eventually arm P s
+   =========================  TAIL_SWAP_CASE_TAC case
+}
+\noindent In all observed traces the assumptions already pin the index variable
+to the same concrete value passed as {case}, alongside the precondition and the
+register/memory assumptions about the starting state.
+
+\COMMENTS
+The observed traces show only this one outcome — closing such goals — on inputs
+that all share this shape, so no other behaviour is demonstrated.
+
+\ENDDOC

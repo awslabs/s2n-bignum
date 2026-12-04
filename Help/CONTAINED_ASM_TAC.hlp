@@ -1,0 +1,35 @@
+\DOC CONTAINED_ASM_TAC
+
+\TYPE {CONTAINED_ASM_TAC : tactic}
+
+\SYNOPSIS
+{CONTAINED_ASM_TAC} proves a goal asserting containment of one address range in
+another, discharging it entirely by arithmetic reasoning from the goal's own
+arithmetic assumptions.
+
+\DESCRIBE
+Takes no arguments. Applied to a goal {A ?- t} whose conclusion is a
+containment claim between two address/length pairs, it reduces the containment
+to a numeric inequality and attempts that inequality as an arithmetic
+consequence of the arithmetic-shaped assumptions it selects from {A}; if this
+succeeds, the goal is closed.
+{
+   A ?- t
+   =============  CONTAINED_ASM_TAC
+}
+
+\FAILURE
+Fails when the numeric inequality derived from the conclusion does not follow
+by linear arithmetic from the arithmetic assumptions collected from the goal;
+the error comes from the arithmetic decision procedure invoked on the assembled
+implication, reporting no contradiction. Such failing goals have the same
+containment shape as the successful ones, so the distinction lies not in the
+goal's form but in whether the assumptions present entail the required bounds —
+typically failing when the two ranges are addressed by unrelated base variables
+with no hypothesis relating them.
+
+\COMMENTS
+In all observed traces, the only successful outcome is this one, always on
+goals of this containment form carrying a large assumption list.
+
+\ENDDOC

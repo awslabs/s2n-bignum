@@ -1,0 +1,33 @@
+\DOC ENSURES_N_SEQUENCE_TAC
+
+\TYPE {ENSURES_N_SEQUENCE_TAC : term -> term -> term -> term -> tactic}
+
+\SYNOPSIS
+Splits a step-counted {ensures_n} goal at a specified intermediate program
+point and state predicate, replacing it with a conjunction of two {ensures_n}
+goals plus an arithmetic side condition on the step counts.
+
+\DESCRIBE
+The arguments are {pc : term}, the code address at which execution is cut, used
+as the postcondition PC of the first part and the precondition PC of the
+second; {q : term}, a state predicate (a lambda over the state) giving the
+intermediate assertion, conjoined with the program-counter and code-loaded
+conditions; and {n1 : term}, {n2 : term}, the step counts attributed to the
+first and second parts respectively. Applied to a goal
+{ensures_n P Q R (\s. n)}, with precondition, postcondition, frame and
+step-count function given, it builds the intermediate predicate {M} from {pc}
+and {q} and yields a three-way conjunction: an {ensures_n} from {P} to {M} with
+step count {n1}, an {ensures_n} from {M} to {Q} with step count {n2}, both
+keeping the original frame {R}, and a numeric equation relating the original
+step count to {n1 + n2}.
+{
+      A ?- ensures_n P Q R (\s. n)
+     ============================================  ENSURES_N_SEQUENCE_TAC pc q n1 n2
+      A ?- ensures_n P M R (\s. n1) /\ ensures_n M Q R (\s. n2) /\ n = n1 + n2
+}
+
+\COMMENTS
+In all observed traces only this one kind of transformation occurs, on
+step-counted machine-code {ensures_n} goals.
+
+\ENDDOC

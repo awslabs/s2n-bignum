@@ -1,0 +1,36 @@
+\DOC CONTAINED_ASM_TAC
+
+\TYPE {CONTAINED_ASM_TAC : tactic}
+
+\SYNOPSIS
+{CONTAINED_ASM_TAC} discharges a {contained_modulo}-style containment goal
+outright by arithmetic reasoning from the goal's own assumptions.
+
+\DESCRIBE
+The tactic takes no arguments. Applied to a goal {A ?- t} whose conclusion
+states that one address/length region is contained modulo a word modulus in
+another, it gathers the arithmetic facts in {A} together with bounds it derives
+for subterms of the conclusion (as the trace of its internal arithmetic call
+shows), and if the resulting implication is arithmetically valid it closes the
+goal:
+{
+          A ?- t
+   =============== CONTAINED_ASM_TAC
+      (no goals)
+}
+
+\FAILURE
+Fails when the containment asserted by the conclusion does not follow
+arithmetically from the available assumptions: the arithmetic decision
+procedure it invokes reports no contradiction and raises a failure, leaving the
+goal unproved. In the observed failing cases the containing region of the
+conclusion is a different region from the one the offset address is built from,
+while in the successful cases the two regions share the same base; these traces
+do not rule out other causes of failure.
+
+\COMMENTS
+The observed traces show only this single kind of successful outcome, on goals
+of that containment form carrying a large assumption list of word/arithmetic
+bounds and memory-read equations.
+
+\ENDDOC

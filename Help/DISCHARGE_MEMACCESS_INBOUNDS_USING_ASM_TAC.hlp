@@ -1,0 +1,34 @@
+\DOC DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC
+
+\TYPE {DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC : tactic}
+
+\SYNOPSIS
+Closes a {memaccess_inbounds} goal by matching it against a
+{memaccess_inbounds} assumption.
+
+\DESCRIBE
+The tactic takes no arguments. It applies only to goals whose conclusion is a
+{memaccess_inbounds} claim about an event trace and two lists of address/size
+regions. It searches the assumptions for an existing {memaccess_inbounds} fact
+about a trace and region lists and uses it, together with the remaining
+assumptions (such as the {nonoverlapping} facts), to discharge the goal
+outright:
+{
+   A ?- memaccess_inbounds t u1 u2
+   ================================  DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC
+}
+
+\FAILURE
+Fails if the goal's conclusion is a {memaccess_inbounds} claim but no
+assumption is a {memaccess_inbounds} fact, reporting the absence of such an
+assumption. Fails with a matching failure from its internal match-modus-ponens
+step if such assumptions exist but none matches the goal's conclusion — for
+instance when the goal's trace is built from a trace mentioned in an assumption
+rather than being in the form the matching step expects.
+
+\COMMENTS
+In all observed traces, every input is a goal of this one shape with at least
+one {memaccess_inbounds} assumption present, and every success exhibits only
+this goal-closing behaviour.
+
+\ENDDOC

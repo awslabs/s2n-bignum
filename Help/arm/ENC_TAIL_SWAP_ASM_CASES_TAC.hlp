@@ -1,0 +1,28 @@
+\DOC ENC_TAIL_SWAP_ASM_CASES_TAC
+
+\TYPE {ENC_TAIL_SWAP_ASM_CASES_TAC : term -> tactic}
+
+\SYNOPSIS
+Given a numeral, adds three arithmetic facts constraining the goal's numeric
+variable relative to that numeral to the assumption list, leaving the
+conclusion unchanged.
+
+\DESCRIBE
+The argument {case : term} is a numeral; all three added assumptions are stated
+with respect to it: a disequality with it, a strict inequality above it, and a
+non-strict bound at its successor. Where {u} is the goal's numeric variable
+being constrained, the existing assumptions {A} are kept in place and in order,
+and the three new assumptions are appended at the end of the list, so they
+become the three highest-numbered assumptions, printed in the order shown.
+{
+             A ?- t
+   ===========================  ENC_TAIL_SWAP_ASM_CASES_TAC case
+   A, ~(u = case), case < u, (case+1) <= u ?- t
+}
+
+\COMMENTS
+The observed traces show only this one kind of outcome, with the tactic applied
+repeatedly using successive numerals to a goal that already carries the
+analogous facts for all smaller numerals.
+
+\ENDDOC

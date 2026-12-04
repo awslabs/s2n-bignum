@@ -1,0 +1,27 @@
+\DOC KECCAK_BITBLAST_TAC
+
+\TYPE {KECCAK_BITBLAST_TAC : tactic}
+
+\SYNOPSIS
+Proves a goal equating two bitwise word expressions, closing it with no
+subgoals.
+
+\DESCRIBE
+Takes no arguments. Applied to a goal {A ?- t = u} whose conclusion equates two
+word-valued terms built from bitwise operations (XOR, AND, complement,
+rotations, subfield/joining and width-changing operations on fixed-width
+words), it closes the goal:
+{
+       A ?- t = u
+    ==================  KECCAK_BITBLAST_TAC
+}
+\noindent The assumptions {A} are left untouched and play no part in the
+result; they may be large collections of machine-state and non-overlap
+hypotheses, or may not figure in the reasoning at all.
+
+\COMMENTS
+In all observed traces, the only outcome is this one — the goal being closed —
+and always on conclusions that are equations between bitvector expressions over
+fixed-width word variables.
+
+\ENDDOC

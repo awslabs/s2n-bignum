@@ -1,0 +1,32 @@
+\DOC ARM_VERBOSE_STEP_TAC
+
+\TYPE {ARM_VERBOSE_STEP_TAC : thm * (thm option array) -> string -> tactic}
+
+\SYNOPSIS
+Symbolically executes one ARM instruction of an {eventually arm P s} goal,
+replacing the current state by a freshly named successor state and recording
+the instruction's effects as new assumptions.
+
+\DESCRIBE
+The first argument {(exth1,exth2) : thm * (thm option array)} is the executable
+description of the machine code being stepped through, supplying the code
+length and the per-instruction decoding data; {sname : string} is the name to
+give the new state variable introduced by this step. Applied to a goal whose
+conclusion is {eventually arm P t} for a state term {t}, it yields a single
+subgoal whose conclusion has the state replaced by a new state named by
+{sname}, with {P} unchanged. Among the assumptions, the {aligned_bytes_loaded}
+fact and the accumulated {MAYCHANGE}/state-relation fact about the old state
+are removed and reasserted about the new state, the {MAYCHANGE} fact being
+extended with the components the instruction writes; the remaining assumptions
+about the old state are kept. New assumptions are added describing the new
+state: the preserved {read}-equations carried over from the old state,
+equations for each register, flag, memory location or event list the
+instruction modifies, and finally the updated program counter as the
+highest-numbered assumption. The assumptions are reordered so that the
+carried-over facts about the new state appear after those about the old state.
+
+\COMMENTS
+In all observed traces, the behaviour is this single-subgoal, one-instruction
+step on goals of the {eventually arm} form.
+
+\ENDDOC

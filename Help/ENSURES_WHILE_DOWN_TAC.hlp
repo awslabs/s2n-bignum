@@ -1,0 +1,42 @@
+\DOC ENSURES_WHILE_DOWN_TAC
+
+\TYPE {ENSURES_WHILE_DOWN_TAC : term -> term -> term -> term -> tactic}
+
+\SYNOPSIS
+Reduces an {ensures} goal about a downward-counting loop to a single
+conjunctive goal containing a non-triviality condition, an entry step, a
+loop-body step, a back-branch step and an exit step.
+
+\DESCRIBE
+{ENSURES_WHILE_DOWN_TAC} takes four term arguments: a numeric trip count {t}
+bounding the loop counter; two program-point terms {u1} and {u2}, used
+respectively as the body entry point and the back-branch point; and a term
+{\i s. ...} giving the loop invariant, a predicate on the counter and the
+machine state. Applied to a goal {A ?- ensures ...} with precondition,
+postcondition and frame, it yields one subgoal whose conclusion conjoins:
+
+- {~(t = 0)}; - an {ensures} from the original precondition to the invariant
+instantiated at {t} at the first supplied program point; - an {ensures}
+universally quantified over the counter {x1}, guarded by conditions placing
+{x1} strictly below {t} together with {~(x1 = t)}, {~(t = 0)} and {0 < t},
+going from the invariant at {x1 + 1} at the first program point to the
+invariant at {x1} at the second; - a second {ensures} universally quantified
+over {x1}, guarded additionally by {0 < x1} and {~(x1 = 0)}, going from the
+invariant at {x1} at the second program point back to the invariant at {x1} at
+the first; - an {ensures} from the invariant at zero at the second program
+point to the original postcondition.
+
+In each case the invariant bodies are substituted with the program counter set
+to the relevant supplied address, and the loaded-code and frame components are
+carried over from the original goal.
+{
+      A ?- ensures ...
+   ======================================  ENSURES_WHILE_DOWN_TAC t u1 u2 (\i s. ...)
+      A ?- ~(t = 0) /\ <entry step> /\ <body step> /\ <back-branch step> /\ <exit step>
+}
+
+\COMMENTS
+The observed traces show only this single-subgoal transformation, applied to
+{ensures} goals of this shape.
+
+\ENDDOC

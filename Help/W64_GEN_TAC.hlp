@@ -1,0 +1,34 @@
+\DOC W64_GEN_TAC
+
+\TYPE {W64_GEN_TAC : term -> tactic}
+
+\SYNOPSIS
+Strips the outermost universal quantifier of the goal, which ranges over a
+64-bit word, replacing it by a numeric variable named by the argument, adding
+assumptions bounding that variable and relating it to its {word} image, and
+simplifying {val (word u)} to {u} in the conclusion.
+
+\DESCRIBE
+The argument {w : term} is the {num}-typed variable name to use for the
+introduced numeric quantity; in the observed traces it is supplied either as a
+source term or as an already-evaluated term value. Applied to a goal whose
+leading bound variable {x1} has 64-bit word type, the tactic yields a single
+goal in which the body {t} becomes {t'}: the bound variable is replaced by
+{word u} (where {u} is the variable given by the argument) and every
+{val (word u)} is collapsed to {u}. Any remaining quantifiers of the original
+body are left in place.
+{
+      A ?- !x1. t
+   =============================  W64_GEN_TAC `u`
+      A, val (word u) = u, u < 2 EXP 64 ?- t'
+}
+\noindent The two new assumptions are appended as the two highest-numbered
+assumptions, with the bound {u < 2 EXP 64} below the equation
+{val (word u) = u}; existing assumptions are kept unchanged, so repeated use
+accumulates such pairs.
+
+\COMMENTS
+The observed traces show only this single-subgoal behaviour, always on goals
+whose conclusion is a universally quantified program-correctness statement.
+
+\ENDDOC

@@ -1,0 +1,26 @@
+\DOC EXISTS_E2_TAC
+
+\TYPE {EXISTS_E2_TAC : term list ref -> tactic}
+
+\SYNOPSIS
+Closes a goal whose conclusion equates a concrete event-list expression with
+{APPEND v u} for a variable {v}, by solving for {v}.
+
+\DESCRIBE
+The argument {allowed_vars_e : term list ref} is a mutable reference holding a
+list of terms (typically the free variables of the surrounding specification);
+it constrains which variables may appear in the solution the tactic constructs
+for the unknown list. The tactic applies to a goal whose left side is a
+concrete list expression (built from {CONS}, {APPEND}, literal lists and
+defined event-generating functions), {u} is a trailing list term and {v} is a
+variable not otherwise constrained:
+{
+   A ?- t = APPEND v u
+   ========================  EXISTS_E2_TAC allowed_vars_e
+}
+\noindent In all observed traces the conclusion has exactly this equational
+shape, the assumption list carries the machine-state and event hypotheses but
+plays no visible role in the result, and the tactic always closes the goal
+rather than transforming it.
+
+\ENDDOC

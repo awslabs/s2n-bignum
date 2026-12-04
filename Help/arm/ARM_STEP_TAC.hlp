@@ -1,0 +1,42 @@
+\DOC ARM_STEP_TAC
+
+\TYPE {ARM_STEP_TAC : thm * (thm option array) -> thm list -> string -> term ref option -> thm_tactic -> tactic}
+
+\SYNOPSIS
+Advances a machine-state goal by one instruction, replacing the current state
+variable in the conclusion by a freshly named successor state and adding
+assumptions describing that state's components.
+
+\DESCRIBE
+The first argument {(mc_length_th,decode_ths) : thm * (thm option array)} pairs
+a theorem giving the length of the machine-code constant with an array of
+per-offset instruction decoding theorems; {subths : thm list} supplies extra
+theorems for simplifying the step; {sname : string} is the base name from which
+the new state variable is formed; {store_inst_term_to : term ref option} is an
+optional reference cell into which the stepped instruction term is placed
+instead of being left in the goal; {strip_component_tac : thm_tactic} is
+applied to the derived state-update theorem and determines whether the
+resulting component equations become assumptions or are stored away.
+
+In the conclusion, the state argument {s} of the stepping predicate is replaced
+by a new state variable {s'} carrying the next index in the {sname} series;
+where the conclusion has a step counter, that counter is decremented by one.
+The two assumptions mentioning the old state — the code-loaded assumption and
+the accumulated frame/{MAYCHANGE} assumption — are discharged, and assumptions
+about {s'} take their place: a code-loaded assumption for {s'}, a frame
+assumption relating the initial state to {s'} (possibly extended with the
+components written by this instruction), carried-over readings of registers,
+flags and memory at {s'}, the new program-counter value at {s'}, and equations
+for the components the instruction updates. All other assumptions are kept,
+though their printed positions shift.
+{
+   A, loaded(s), frame(s) ?- P s
+   ================================================================  ARM_STEP_TAC (mc_length_th,decode_ths) subths sname store_inst_term_to strip_component_tac
+   A, loaded(s'), frame(s'), reads(s'), ... ?- P s'
+}
+
+\COMMENTS
+In all observed traces only this single kind of transformation occurs, always
+on goals already in this stepping form.
+
+\ENDDOC

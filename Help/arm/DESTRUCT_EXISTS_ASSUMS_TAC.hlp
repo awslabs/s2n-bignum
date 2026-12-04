@@ -1,0 +1,32 @@
+\DOC DESTRUCT_EXISTS_ASSUMS_TAC
+
+\TYPE {DESTRUCT_EXISTS_ASSUMS_TAC : tactic}
+
+\SYNOPSIS
+Eliminates every existentially quantified assumption, replacing each by its
+body with the witnesses instantiated to fresh variables, and splits the
+resulting conjunctions into separate assumptions.
+
+\DESCRIBE
+Takes no arguments. Each assumption of the form {?x1 ... xn. t1 /\ ... /\ tm}
+is removed, and the conjuncts {t1}, ..., {tm} are added as individual
+assumptions with the bound variables replaced by fresh variables (named after
+the bound variable, primed as needed to avoid clashes). The new assumptions are
+appended after the surviving ones, so the non-existential assumptions keep
+their relative order while the destructed ones move to the end of the list, in
+reverse of their original order. The conclusion is unchanged. All such
+assumptions are processed, and both the number of quantifiers and the number of
+conjuncts may be one or more. If no assumption is existentially quantified, the
+goal comes back unchanged.
+{
+   A, (?x1 ... xn. t1 /\ ... /\ tm) ?- u
+   =====================================  DESTRUCT_EXISTS_ASSUMS_TAC
+   A, t1[y1/x1,...], ..., tm[y1/x1,...] ?- u
+}
+
+\COMMENTS
+In the observed traces, only existentials whose body is a conjunction (or a
+single atom) of equations appear, and the tactic is only seen transforming the
+assumptions of a goal in place.
+
+\ENDDOC

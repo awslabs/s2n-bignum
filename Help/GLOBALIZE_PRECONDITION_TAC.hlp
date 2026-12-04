@@ -1,0 +1,28 @@
+\DOC GLOBALIZE_PRECONDITION_TAC
+
+\TYPE {GLOBALIZE_PRECONDITION_TAC : tactic}
+
+\SYNOPSIS
+Moves state-independent conjuncts out of the precondition of an {ensures} goal
+into the goal's assumption list.
+
+\DESCRIBE
+Takes no arguments. The goal must be an {ensures} statement. The tactic scans
+the conjuncts of the precondition predicate; each conjunct whose truth does not
+depend on the quantified machine state is deleted from the precondition and
+added as a new assumption at the end of the assumption list. The conjuncts left
+in the precondition are the state-dependent ones, though the
+parenthesisation/associativity of their conjunction may be reshaped; the
+postcondition and frame are unchanged. The list {q1 ... qm} of moved conjuncts
+may be empty, in which case the goal and assumptions come back unaltered.
+{
+        A ?- ensures ... (\s. p1 /\ ... /\ pn /\ q1 /\ ... /\ qm) P F
+   ================================================================== GLOBALIZE_PRECONDITION_TAC
+        A, q1, ..., qm ?- ensures ... (\s. p1 /\ ... /\ pn) P F
+}
+
+\COMMENTS
+The observed traces show only this one kind of transformation, always on
+{ensures} goals.
+
+\ENDDOC

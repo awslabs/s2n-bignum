@@ -1,0 +1,34 @@
+\DOC simplify_128bit_words_and_accumulate
+
+\TYPE {simplify_128bit_words_and_accumulate : string -> tactic}
+
+\SYNOPSIS
+Replaces one assumption describing a register as a subword extracted from a
+128-bit join of products by a simplified equation naming a fresh word constant,
+and adds accumulated facts about that constant, leaving the conclusion
+unchanged.
+
+\DESCRIBE
+The argument {state_name : string} is the name of the machine state variable
+whose register-read assumption is rewritten; the fresh constants introduced are
+named after this state. The tactic locates the assumption of the form
+{read r s = t}, where {t} is a lane extraction from a packed 128-bit term and
+{s} is the state named by the argument, deletes it, and puts in its place four
+assumptions: a simplified {read r s = u'} with {u'} a fresh constant named from
+the state, two definitional equations {d1}, {d2} giving the low and high halves
+of the corresponding product as fresh constants, and one arithmetic equation
+{e} relating those two constants to the product over the reals. The remaining
+assumptions keep their order and numbering, with the new assumptions appended
+at the highest positions.
+{
+   A, read r s = t ?- u
+   =====================================  simplify_128bit_words_and_accumulate state_name
+   A, read r s = u', d1, d2, e ?- u
+}
+
+\COMMENTS
+The observed traces show only this single kind of transformation, always on
+goals whose assumptions already contain such a packed-lane register read for
+the named state.
+
+\ENDDOC

@@ -1,0 +1,34 @@
+\DOC SIMD_SIMPLIFY_TAC
+
+\TYPE {SIMD_SIMPLIFY_TAC : thm list -> tactic}
+
+\SYNOPSIS
+Simplifies the SIMD/vector-word expression in the highest-numbered assumption
+of the goal, leaving the conclusion untouched.
+
+\DESCRIBE
+The argument {unfold_defs : thm list} supplies extra equations (possibly empty)
+used as additional rewrites while simplifying the assumption; in the observed
+traces these are definitional equations for word-level operations, sometimes
+supplied reversed. The tactic acts only on the assumption with the highest
+number: that assumption is discharged and a (possibly simplified) version of it
+is added back, so it again ends up as the highest-numbered assumption while the
+assumption printed just below it moves up by one position; all other
+assumptions keep their statements.
+{
+          A, t ?- u
+   =========================  SIMD_SIMPLIFY_TAC unfold_defs
+          A, t' ?- u
+}
+\noindent Here {t'} is {t} simplified and may equal {t}. In many applications
+the simplified form is syntactically identical to the original, so the only
+visible effect is this reordering; in the rest, the assumption's right-hand
+side is rewritten into a smaller equivalent word expression, with nested
+bit-field extractions and joins collapsed.
+
+\COMMENTS
+The observed traces show only this one kind of transformation, always on
+assumptions that state the value read from a vector register in a machine
+state.
+
+\ENDDOC

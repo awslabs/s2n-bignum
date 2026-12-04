@@ -1,0 +1,25 @@
+\DOC BIGNUM_TERMRANGE_TAC
+
+\TYPE {BIGNUM_TERMRANGE_TAC : term -> term -> tactic}
+
+\SYNOPSIS
+Adds a range bound assumption {u < 2 EXP (64 * t)} to a goal, leaving its
+conclusion unchanged.
+
+\DESCRIBE
+Takes two term arguments: {k}, a numeral or numeric expression serving as the
+digit count in the bound, and {m}, the numeric term being bounded; together
+they give the added assumption {m < 2 EXP (64 * k)}. The new assumption is
+appended at the end of the assumption list, so it becomes the highest-numbered
+assumption.
+{
+             A ?- t
+   ===========================  BIGNUM_TERMRANGE_TAC k m
+   A, m < 2 EXP (64 * k) ?- t
+}
+
+\COMMENTS
+In all observed traces this is the only behaviour shown, and the tactic is
+always applied to goals whose conclusion is a machine-code {ensures} statement.
+
+\ENDDOC

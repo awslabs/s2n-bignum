@@ -1,0 +1,28 @@
+\DOC ASSERT_USING_UNDISCH_AND_ARITH_TAC
+
+\TYPE {ASSERT_USING_UNDISCH_AND_ARITH_TAC : term -> term -> tactic}
+
+\SYNOPSIS
+Adds a new arithmetic fact as an extra assumption of the current goal,
+justified from a named existing assumption, leaving the conclusion unchanged.
+
+\DESCRIBE
+The first argument {t : term} is the new fact to be added as an assumption; the
+second argument {t' : term} matches an assumption already present in the goal
+and supplies the premise from which {t} is justified. All existing assumptions,
+including the one selected by {t'}, are kept in place, and {t} is appended at
+the end of the assumption list, so it becomes the highest-numbered assumption.
+{
+          A ?- u
+   ========================= ASSERT_USING_UNDISCH_AND_ARITH_TAC t t'
+       A, t ?- u
+}
+\noindent In all observed traces, {t} is an arithmetic proposition over
+naturals (an inequality, a negated inequality or equality, or a bound) and {t'}
+names an arithmetic assumption from which it follows.
+
+\COMMENTS
+The observed traces show only this single kind of outcome: one subgoal with one
+arithmetic assumption appended, never a goal closed or split.
+
+\ENDDOC

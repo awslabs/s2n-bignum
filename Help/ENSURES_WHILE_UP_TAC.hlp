@@ -1,0 +1,38 @@
+\DOC ENSURES_WHILE_UP_TAC
+
+\TYPE {ENSURES_WHILE_UP_TAC : term -> term -> term -> term -> tactic}
+
+\SYNOPSIS
+Replaces an {ensures} goal about a counted loop by a single conjunctive goal
+containing a non-triviality condition for the trip count plus four {ensures}
+subproperties (loop entry, body, backedge, exit) built from a supplied loop
+invariant.
+
+\DESCRIBE
+The tactic takes four term arguments: a numeral-valued term {u} giving the loop
+trip count; two program-counter terms marking the loop-body start and the
+backedge/test point; and a term of the form {\i s. ...} giving the invariant as
+a function of the iteration counter and the machine state. Applied to a goal
+whose conclusion {t} is an {ensures} statement with precondition, postcondition
+and frame, it produces one goal, leaving the assumptions unchanged:
+{
+       A ?- ensures t
+       ========================================================================  ENSURES_WHILE_UP_TAC `u` pc1 pc2 `\i s. ...`
+       A ?- ~(u = 0) /\ ensures ... /\ (!x1. ... ==> ensures ...) /\
+            (!x1. ... ==> ensures ...) /\ ensures ...
+}
+\noindent All four {ensures} conjuncts carry the original frame. The first goes
+from the original precondition to the invariant instantiated at zero, with the
+program counter set from the first pc argument. The second is a universally
+quantified body step from the invariant at the bound variable to the invariant
+at its successor, guarded by hypotheses bounding the variable below the trip
+count and asserting the trip count nonzero. The third is a universally
+quantified backedge step returning from the second pc to the first at an
+unchanged index, guarded additionally by the index being nonzero. The last goes
+from the invariant at the trip count to the original postcondition.
+
+\COMMENTS
+The observed traces show only this one kind of transformation, always on
+{ensures} goals for machine-code loops.
+
+\ENDDOC

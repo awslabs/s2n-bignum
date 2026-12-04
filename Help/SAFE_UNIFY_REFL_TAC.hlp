@@ -1,0 +1,30 @@
+\DOC SAFE_UNIFY_REFL_TAC
+
+\TYPE {SAFE_UNIFY_REFL_TAC : term list ref -> string list ref -> tactic}
+
+\SYNOPSIS
+Closes an equational goal {A ?- t = u} by instantiating metavariables/free
+variables on one side so that both sides become identical, subject to
+restrictions given by its two reference arguments.
+
+\DESCRIBE
+The first argument, {allowed_vars_ref : term list ref}, holds the list of terms
+(variables) the tactic may instantiate; in the observed traces this is either a
+named reference or an empty one. The second, {allowed_var_prefixes_ref : string
+list ref}, holds name prefixes whose variables are additionally permitted to be
+instantiated. Applied to a goal whose conclusion is an equation, the tactic
+discharges it completely:
+{
+       A ?- t = u
+       ==========================================  SAFE_UNIFY_REFL_TAC allowed_vars_ref allowed_var_prefixes_ref
+}
+\noindent In the observed traces the goals carry large assumption lists that
+play no visible role in the outcome; the right-hand side of the equation is a
+variable, or an applied constant whose arguments contain variables, while the
+left-hand side is a concrete term; and every application closes its goal.
+
+\COMMENTS
+The observed traces show only this single outcome, always on equational
+conclusions of that shape.
+
+\ENDDOC

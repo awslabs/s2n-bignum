@@ -1,0 +1,31 @@
+\DOC ASSUMPTION_STATE_UPDATE_TAC
+
+\TYPE {ASSUMPTION_STATE_UPDATE_TAC : tactic}
+
+\SYNOPSIS
+On a goal whose conclusion is an implication whose antecedent equates a nest of
+state writes applied to one state with another state variable, this tactic adds
+copies of the existing assumptions about the earlier state, restated for the
+later state.
+
+\DESCRIBE
+The tactic takes no arguments. For each existing assumption that mentions the
+earlier state of the write-equation and whose component is untouched by the
+writes in that equation, the same statement with the later state substituted is
+appended at the end of the assumption list (so the new assumptions have the
+highest numbers). The facts transferred this way include register, flag, memory
+and event-trace readings as well as compound statements: lists of readings,
+quantified statements over readings, and negated flag readings. The number
+added ranges from a few to many, and when nothing survives transfer the new
+part {A'} may be empty.
+{
+   A ?- t = u ==> v
+   ================  ASSUMPTION_STATE_UPDATE_TAC
+   A, A' ?- t = u ==> v
+}
+
+\COMMENTS
+All observed traces show this one kind of transformation, and only on goals of
+that implication-with-state-equation shape.
+
+\ENDDOC

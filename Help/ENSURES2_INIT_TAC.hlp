@@ -1,0 +1,39 @@
+\DOC ENSURES2_INIT_TAC
+
+\TYPE {ENSURES2_INIT_TAC : string -> string -> tactic}
+
+\SYNOPSIS
+Turns a two-program {ensures2} goal into a nested {eventually_n} goal about two
+named initial states, moving the precondition into the assumptions.
+
+\DESCRIBE
+The arguments {sname : string} and {sname2 : string} are the names given to the
+initial state variables of the first and second program respectively; these
+names appear in the new assumptions and as the states to which the resulting
+{eventually_n} statements are applied. Applied to a goal whose conclusion is
+{ensures2 ...} with a precondition, a postcondition, two frame relations and
+two step-count functions, the tactic yields a single subgoal. Its conclusion is
+a nested {eventually_n} over the two step counts: the outer one is applied to
+the state named by {sname} and binds the final state of the first program, the
+inner one is applied to the state named by {sname2} and binds the final state
+of the second program, and the body is the postcondition instantiated at those
+two final states, conjoined with the two frame relations, each linking one
+initial state to its corresponding final state. The precondition is
+instantiated at the pair of newly named initial states and split along its
+top-level conjunctions, each conjunct being appended to {A} as a separate
+assumption; existentially quantified conjuncts are kept whole rather than
+broken up further. Two reflexivity-style assumptions {MAYCHANGE [] t t} and
+{MAYCHANGE [] u u}, one per named state, are appended last.
+{
+       A ?- ensures2 ...
+       ========================================  ENSURES2_INIT_TAC sname sname2
+       A, p1(sname,sname2), ..., pn(sname,sname2),
+       MAYCHANGE [] t t, MAYCHANGE [] u u
+         ?- eventually_n ... sname (\z1. eventually_n ... sname2 (\z2. post z1 z2 /\ frame1 /\ frame2))
+}
+
+\COMMENTS
+In all observed traces, the tactic performs only this single transformation on
+{ensures2} goals.
+
+\ENDDOC

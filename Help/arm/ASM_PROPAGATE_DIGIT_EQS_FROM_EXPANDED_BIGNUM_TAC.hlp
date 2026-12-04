@@ -1,0 +1,33 @@
+\DOC ASM_PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC
+
+\TYPE {ASM_PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC : tactic}
+
+\SYNOPSIS
+Identifies pairs of assumptions stating that the same value has two different
+base-2^64 digit expansions, derives the componentwise equalities of the digit
+variables, uses them to rewrite one family of digit variables into the other
+throughout goal and assumptions, and discards the two expansion equations.
+
+\DESCRIBE
+The tactic takes no arguments. It looks for pairs of assumptions of the form
+{val d1 + 2 EXP 64 * val d2 + ... = t} and {val e1 + 2 EXP 64 * val e2 + ... =
+t} with a common right-hand side {t}, concludes {d1 = e1, ..., dn = en}, and
+uses these to replace one family of digit variables by the other: each
+remaining assumption mentioning the replaced variables is removed and re-added
+in rewritten form, mentioning the retained variables instead, and the
+conclusion is rewritten in the same way, possibly becoming a trivial reflexive
+equation once its digit variables are identified.
+{
+      A ?- t
+      ==================  ASM_PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC
+      A' ?- t'
+}
+\noindent Here {A'} is {A} with the two expansion equations dropped and the
+digit-mentioning assumptions substituted, and {t'} is {t} under the same
+substitution.
+
+\COMMENTS
+The observed traces show only this one kind of transformation, always on goals
+carrying at least one such matching pair of digit-expansion assumptions.
+
+\ENDDOC

@@ -1,0 +1,36 @@
+\DOC BYTELIST_DIGITIZE_TAC
+
+\TYPE {BYTELIST_DIGITIZE_TAC : string -> term -> tactic}
+
+\SYNOPSIS
+Given a bytelist-read term, replaces the assumption equating it with a list
+variable by an equation on an explicit list of freshly named byte variables,
+and adds one single-byte read assumption per element.
+
+\DESCRIBE
+{s : string} is the prefix used to name the new byte variables, which are
+numbered consecutively from 0 by appending the index to the prefix; {tm : term}
+is the bytelist read expression (a read of a byte-list component of a memory
+state at a base address and byte length) whose assumption is to be split. The
+tactic locates the assumption of the form {t = u}, where {t} is the given
+bytelist read and {u} a variable, and replaces it, at the same position in the
+assumption list, by an assumption stating that the explicit list of the n new
+variables named from the prefix equals {u}, where n is the byte length
+appearing in {t}. It then appends, after all existing assumptions, n further
+assumptions, one per index, each equating the single-byte read at the base
+address offset by that index in the same state with the corresponding new
+variable.
+{
+   A, t = u, A' ?- c
+   ================================  BYTELIST_DIGITIZE_TAC s tm
+   A, [s0; ...; s(n-1)] = u, A',
+     b0 = s0, ..., b(n-1) = s(n-1) ?- c
+}
+\noindent where {b0 ... b(n-1)} are the single-byte reads at the successive
+offsets.
+
+\COMMENTS
+In all observed traces, only this one kind of transformation occurs, always on
+goals carrying such a bytelist-read equation among their assumptions.
+
+\ENDDOC

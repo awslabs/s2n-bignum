@@ -1,0 +1,27 @@
+\DOC ASSERT_USING_ASM_ARITH_TAC
+
+\TYPE {ASSERT_USING_ASM_ARITH_TAC : term -> tactic}
+
+\SYNOPSIS
+Adds a supplied arithmetic term to the goal as a new assumption, leaving the
+conclusion unchanged.
+
+\DESCRIBE
+The argument {t : term} is the proposition to be assumed — an arithmetic
+statement over naturals, such as an inequality, strict inequality, negation of
+a comparison, or equality bound. The conclusion is untouched and the existing
+assumptions all keep their original positions, with {t} appended as the new
+highest-numbered assumption; in the printed form of the added assumption, any
+type annotations on its variables are stripped.
+{
+           A ?- u
+   =================== ASSERT_USING_ASM_ARITH_TAC t
+         A, t ?- u
+}
+
+\COMMENTS
+In all observed traces the outcome is this single subgoal with one assumption
+added, and the argument is an arithmetic proposition over natural-number
+expressions.
+
+\ENDDOC

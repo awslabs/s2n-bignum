@@ -1,0 +1,31 @@
+\DOC ENSURES_PRESERVED_TAC
+
+\TYPE {ENSURES_PRESERVED_TAC : string -> term -> tactic}
+
+\SYNOPSIS
+Strengthens an {ensures} goal by adding, for a given state component, a
+conjunct fixing its value to a fresh variable in both pre- and postcondition,
+and appending that component to the frame.
+
+\DESCRIBE
+Takes {pname : string}, the name for the fresh variable standing for the
+component's initial value, and {ctm : term}, the state component (a register or
+a component-composition term) whose value is to be recorded and preserved. With
+{v} a new variable named by {pname}:
+{
+   A ?- ensures ... P Q F
+   ================================================ ENSURES_PRESERVED_TAC pname ctm
+   A ?- ensures ... (P /\ read ctm s = v) (Q /\ read ctm s = v) (F ,, MAYCHANGE [ctm])
+}
+\noindent where, if the existing precondition states the value through another
+reading form, the added conjunct takes that matching form instead. As a side
+effect the frame and precondition are reassociated/flattened: nested
+parenthesised groups of {MAYCHANGE ... ,, ...} in the frame and bracketed
+conjunctions in the precondition are rewritten to a flat right-nested form.
+
+\COMMENTS
+The observed traces show only this single kind of transformation, applied to
+goals whose conclusion is an {ensures} statement for a machine semantics; the
+goal is never split or closed.
+
+\ENDDOC

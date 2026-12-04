@@ -1,0 +1,35 @@
+\DOC LOCAL_SUB_P384_TAC
+
+\TYPE {LOCAL_SUB_P384_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Symbolically executes an inlined modular-subtraction subroutine inside an
+{eventually} machine-state goal, advancing the state variable and replacing the
+old state's assumptions with ones about the new state, including a
+characterisation of the computed difference.
+
+\DESCRIBE
+The first argument is an {int} offset/index used to locate the subroutine block
+to be stepped over; the second is a {string list} naming the result and the two
+operands of the subtraction — the first name is the destination value, the
+other two the minuend and the subtrahend — and these names are the ones that
+appear in the new assumption about the result. The goal is an {eventually}
+statement about a current state variable, and the tactic yields one subgoal in
+which that variable is replaced throughout the conclusion by a fresh, later
+state variable. Every assumption describing the old state — program counter,
+loaded code, register and memory reads, and the accumulated {MAYCHANGE}
+relation — is discharged and replaced by the corresponding assumption about the
+new state, with {MAYCHANGE} extended to cover the newly written locations, plus
+an added assumption recording the register arguments and memory contents at the
+new state. A further arithmetic assumption is added stating that, on the
+hypothesis that both operands are below the modulus, the named result equals
+the difference of the two named operands reduced modulo it.
+Arithmetic/congruence assumptions about previously computed quantities are
+kept, reordered ahead of the new state assumptions.
+
+\COMMENTS
+In all observed traces only this single kind of transformation occurs, always
+on goals of this {eventually} form carrying a large state-describing assumption
+list.
+
+\ENDDOC

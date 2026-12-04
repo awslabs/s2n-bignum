@@ -1,0 +1,30 @@
+\DOC DISCARD_REGS_WITH_DEAD_VALUE_TAC
+
+\TYPE {DISCARD_REGS_WITH_DEAD_VALUE_TAC : term list -> tactic}
+
+\SYNOPSIS
+Removes those assumptions of a goal that record the value of a state component
+listed in a given term list, leaving the conclusion unchanged and yielding one
+subgoal.
+
+\DESCRIBE
+The argument {dead_regs : term list} lists the state components (registers,
+flags) whose value assumptions are eligible for deletion; assumptions about
+components outside this list are retained. The conclusion is untouched: the
+tactic only shrinks the assumption list, dropping zero or more assumptions
+stating the value of a component of {dead_regs} for the relevant state, and
+renumbering those that remain. In many applications nothing is removed and the
+goal comes back verbatim; in others a few assumptions disappear.
+{
+          A ?- t
+   =====================  DISCARD_REGS_WITH_DEAD_VALUE_TAC dead_regs
+         A' ?- t
+}
+\noindent where {A'} is {A} with those assumptions deleted (possibly none).
+
+\COMMENTS
+The observed traces show only this behaviour, always on goals whose assumptions
+are large sets of machine-state value equations together with aliasing and
+{MAYCHANGE} hypotheses.
+
+\ENDDOC

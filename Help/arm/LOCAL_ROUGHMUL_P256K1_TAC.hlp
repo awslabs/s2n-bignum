@@ -1,0 +1,37 @@
+\DOC LOCAL_ROUGHMUL_P256K1_TAC
+
+\TYPE {LOCAL_ROUGHMUL_P256K1_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances a machine-state {eventually} goal across an inlined multiplication
+subroutine, replacing the assumptions describing the current state by ones for
+the successor state and adding size and congruence facts about the result.
+
+\DESCRIBE
+The tactic takes an {int}, an offset/index selecting the code block to step
+over, and a {string list} naming the variables involved: the name of the result
+value and the names of the two input operands. Applied to a goal whose
+assumptions {A} describe a symbolic state {s}, it yields a single subgoal
+stating the same {eventually} property of a fresh successor state {s'}. Every
+assumption mentioning the old state — its program counter, the loaded-code
+assumption, register and memory reads, and the accumulated {MAYCHANGE} relation
+— is discharged and re-added in the same form about {s'}, with the program
+counter moved forward and the {MAYCHANGE} relation extended by one further
+memory region; assumptions that are purely arithmetic and mention no state are
+kept as they are. In addition, three assumptions about the named result are
+added: an upper bound on it, a modular congruence relating it to the product of
+the named operands, and an assumption reading the result out of the newly
+written memory region.
+{
+   A ?- eventually arm (\s'. ...) s
+   ========================================  LOCAL_ROUGHMUL_P256K1_TAC n ["res"; "op1"; "op2"]
+   A' ?- eventually arm (\s'. ...) s'
+}
+\noindent where {A'} is {A} rewritten as described, together with the new
+result facts.
+
+\COMMENTS
+In all observed traces only this single kind of transformation occurs, always
+on goals of this shape carrying a full set of state assumptions.
+
+\ENDDOC

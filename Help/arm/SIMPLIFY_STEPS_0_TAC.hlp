@@ -1,0 +1,24 @@
+\DOC SIMPLIFY_STEPS_0_TAC
+
+\TYPE {SIMPLIFY_STEPS_0_TAC : tactic}
+
+\SYNOPSIS
+Rewrites a goal whose conclusion is a zero-step {steps} implication into the
+corresponding instance at the starting state.
+
+\DESCRIBE
+The tactic takes no arguments. It acts only on the conclusion: the implication
+whose antecedent asserts a zero-length step relation between a concrete state
+{t} and a variable state {u} is removed, and {u} is replaced by {t} throughout
+the consequent.
+{
+   A ?- steps ... 0 t u ==> P u
+   ============================  SIMPLIFY_STEPS_0_TAC
+   A ?- P t
+}
+
+\COMMENTS
+In all observed traces, only this single kind of transformation occurs, always
+on goals of this zero-step implication shape over machine-state assumptions.
+
+\ENDDOC

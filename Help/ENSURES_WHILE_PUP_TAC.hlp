@@ -1,0 +1,42 @@
+\DOC ENSURES_WHILE_PUP_TAC
+
+\TYPE {ENSURES_WHILE_PUP_TAC : term -> term -> term -> term -> tactic}
+
+\SYNOPSIS
+Replaces an {ensures} goal describing a counted loop by a single conjunctive
+goal packaging a nonzero-trip-count side condition together with four {ensures}
+subspecifications (setup, loop body, back-edge, and postamble) built from a
+supplied loop invariant.
+
+\DESCRIBE
+The tactic takes four term arguments: a {num} bound {t} giving the number of
+iterations; two program-counter terms {u1}, {u2} naming the loop's top and
+back-edge addresses (each given either as an address expression or as a code
+offset); and a term of the form {\i s. ...} giving the invariant as a function
+of the iteration counter and the machine state. Applied to an {ensures} goal it
+produces one subgoal whose conclusion is a five-part conjunction: {~(t = 0)};
+an {ensures} from the original precondition to the invariant instantiated at
+{0} at program point {u1}; a universally quantified {ensures} of the form
+{forall x1. x1 < t /\ ... ==> ensures ...} carrying the invariant at {x1} at
+{u1} to the invariant at {x1 + 1} (together with the invariant's trailing
+conjunct) at {u2}; a second universally quantified {ensures} over {x1}, with
+the extra hypotheses {0 < x1} and {~(x1 = 0)}, going from {u2} back to {u1} at
+the same index; and a final {ensures} from the invariant at {t} at {u2} to the
+original postcondition. The frame ({MAYCHANGE ...}) of the original goal is
+reused in each part, and the program-image/loaded-code conjunct of the original
+precondition is carried into the intermediate pre- and postconditions.
+{
+   A ?- ensures ...
+   ========================================================  ENSURES_WHILE_PUP_TAC t u1 u2 `\i s. ...`
+   A ?- ~(t = 0) /\
+        ensures ... (* precondition --> invariant at 0 at u1 *) /\
+        (forall x1. x1 < t /\ ... ==> ensures ...) /\
+        (forall x1. 0 < x1 /\ ~(x1 = 0) /\ ... ==> ensures ...) /\
+        ensures ... (* invariant at t at u2 --> postcondition *)
+}
+
+\COMMENTS
+In all observed traces, only this single transformation of {ensures} goals for
+machine-code loops occurs.
+
+\ENDDOC

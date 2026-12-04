@@ -1,0 +1,32 @@
+\DOC PROVE_SAFETY_SPEC_TAC
+
+\TYPE {PROVE_SAFETY_SPEC_TAC : ?public_vars:term list -> thm * (thm option array) -> tactic}
+
+\SYNOPSIS
+{PROVE_SAFETY_SPEC_TAC} completely discharges a constant-time/safety
+specification goal that existentially quantifies an event-trace function over
+an {ensures} triple, leaving no subgoals.
+
+\DESCRIBE
+The tactic takes an optional argument {public_vars : term list}, the terms
+treated as the publicly visible inputs of the specification, and {exec : thm *
+(thm option array)}, the execution context for the machine-code program,
+pairing a theorem giving the length of the code (possibly after trimming) with
+an array of per-instruction decoding theorems. It applies to a goal whose
+conclusion has the form {??f_events. !x1 ... xn. t ==> ensures ...}, where the
+antecedent of the implication may be absent and the universally quantified
+variables range over the state/event and address parameters; the goal is proved
+outright.
+{
+      A ?- ??f_events. !x1 ... xn. t ==> ensures ...
+      ============================================  PROVE_SAFETY_SPEC_TAC public_vars exec
+}
+
+\COMMENTS
+In all observed traces this is the only outcome, always on goals with no
+assumptions whose conclusion is an existentially quantified {ensures} safety
+specification asserting that the produced event trace is an extension of the
+initial one and satisfies a memory-access-in-bounds condition; there is no
+evidence of any goal-transforming behaviour.
+
+\ENDDOC

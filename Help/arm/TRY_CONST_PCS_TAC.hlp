@@ -1,0 +1,28 @@
+\DOC TRY_CONST_PCS_TAC
+
+\TYPE {TRY_CONST_PCS_TAC : int list -> term list -> tactic}
+
+\SYNOPSIS
+{TRY_CONST_PCS_TAC} closes an existentially quantified goal asking for a
+program-counter value satisfying nonoverlapping and alignment conditions, by
+trying a supplied list of candidate constants.
+
+\DESCRIBE
+{TRY_CONST_PCS_TAC} takes {pcs : int list}, the candidate integer values to try
+for the existentially bound variable, and {val_word_ptrs : term list}, the
+pointer-value terms (the {val}-of-word quantities constrained by the
+assumptions) occurring in the nonoverlapping conditions. It applies to a goal
+{A ?- ?x. t} in which {A} consists of range bounds on the pointer values and
+{t} is a conjunction of nonoverlapping conditions together with a divisibility
+(alignment) condition on {x}, and it discharges the goal completely:
+{
+       A ?- ?x. t
+       ================================  TRY_CONST_PCS_TAC pcs val_word_ptrs
+}
+
+\COMMENTS
+In all observed traces, only this outcome occurs, and only on goals of this one
+shape: existential statements about a pc constrained by nonoverlapping and
+alignment conjuncts under numeric bound assumptions.
+
+\ENDDOC

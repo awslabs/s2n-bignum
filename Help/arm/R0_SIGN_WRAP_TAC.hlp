@@ -1,0 +1,36 @@
+\DOC R0_SIGN_WRAP_TAC
+
+\TYPE {R0_SIGN_WRAP_TAC : tactic}
+
+\SYNOPSIS
+{R0_SIGN_WRAP_TAC} is an argument-free tactic that closes an integer/real
+sign-comparison equivalence goal outright, using an equational assumption from
+the hypotheses.
+
+\DESCRIBE
+It takes no arguments. Applied to a goal {A ?- t} whose conclusion is an
+equivalence between two strict sign comparisons, it either closes the goal or
+fails; no observed trace shows an intermediate state in which {t} or the
+assumptions {A} are left transformed.
+{
+         A ?- t
+     ==============  R0_SIGN_WRAP_TAC
+      (no subgoals)
+}
+\noindent In every successful trace the assumption list contains an equation
+relating the subject term to a constant, which the tactic uses to finish the
+proof.
+
+\FAILURE
+Fails with a search/{tryfind} failure when the assumptions contain no suitable
+equation of the required form — in the failing trace the corresponding
+assumption appears negated rather than as an equality — so that none of the
+candidate assumptions could close the goal; the failure comes from the tactic's
+own internal search over the assumptions.
+
+\COMMENTS
+The observed traces show only this all-or-nothing behaviour, and all inputs
+share the same shape: a two-sided comparison equivalence accompanied by a fixed
+family of arithmetic bound assumptions.
+
+\ENDDOC

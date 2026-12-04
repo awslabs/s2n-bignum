@@ -1,0 +1,39 @@
+\DOC ENSURES_WHILE_UP2_TAC
+
+\TYPE {ENSURES_WHILE_UP2_TAC : term -> term -> term -> term -> tactic}
+
+\SYNOPSIS
+Reduces an {ensures} goal about a counted loop to a single conjunctive subgoal
+combining a nonzero-trip-count side condition, a prologue {ensures}, a
+universally quantified body {ensures}, and an epilogue {ensures}, all expressed
+with a supplied loop invariant.
+
+\DESCRIBE
+The tactic takes four term arguments: the loop trip count {u} (a numeral or
+numeric expression), the program-counter value at the loop body entry, the
+program-counter value reached when the loop exits, and the loop invariant, a
+function of the iteration index and the machine state. It applies to a goal
+whose conclusion is a single {ensures} statement with a precondition, a
+postcondition and a frame.
+{
+   A ?- ensures t
+   =================================================================  ENSURES_WHILE_UP2_TAC u pc_body pc_exit invariant
+   A ?- ~(u = 0) /\ ensures ... /\ (forall x1. ...) /\ ensures ...
+}
+\noindent The first {ensures} conjunct runs from the original precondition to
+the invariant instantiated at index zero, at the body-entry program counter.
+The quantified conjunct is over a fresh index variable {x1}, guarded by
+hypotheses stating that the index is below the count, differs from it, and that
+the count is nonzero and positive; it asserts an {ensures} from the invariant
+at that index to the invariant at the index plus one, the resulting program
+counter being a conditional choosing body-entry or loop-exit according to
+whether the incremented index is still below the count. The final {ensures}
+conjunct runs from the invariant at the count, at the loop-exit program
+counter, to the original postcondition. Each conjunct carries the original
+frame, where the original goal has one.
+
+\COMMENTS
+All observed traces show this single-subgoal transformation on goals whose
+conclusion is one {ensures} assertion.
+
+\ENDDOC

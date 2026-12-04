@@ -1,0 +1,58 @@
+\DOC ARM_SUBROUTINE_SIM_TAC
+
+\TYPE {ARM_SUBROUTINE_SIM_TAC : ?is_safety_thm:bool -> thm * (thm * (thm option array)) * int * thm * thm -> term list -> int -> tactic}
+
+\SYNOPSIS
+Steps an {eventually arm} goal across a subroutine call by instantiating a
+previously proved {ensures} specification for the callee, replacing the
+pre-call state's facts in the assumptions with the callee's post-state facts.
+
+\DESCRIBE
+The optional first argument {is_safety_thm : bool} selects the safety-style
+form of the supplied specification, in which the post-state is described by an
+event-trace equation rather than only by value/register facts. The tuple
+{(machinecode,execth,offset,submachinecode,subth) : thm * (thm * (thm option
+array)) * int * thm * thm} supplies the machine-code definition of the
+enclosing program, its execution/decoding data (a length theorem together with
+an array of decoded instructions), the byte offset at which the callee sits
+inside the enclosing program, the callee's own machine-code definition, and
+{subth}, the callee's {ensures} specification, which is matched against the
+current goal. {ilist0 : term list} gives the terms, written in the pre-state
+variable, used to instantiate the universally quantified parameters of {subth}
+(arguments, input contents, program counter, return address, …). {n : int} is
+the index used to name the freshly introduced post-call state variable.
+
+The assumptions of the incoming goal record the pre-call machine state. Those
+describing it (program counter, registers, memory contents, the {MAYCHANGE}
+relation, and any event-trace equation) are discharged and re-asserted about
+the new state variable, extended with the callee's guaranteed post-state facts
+and a widened {MAYCHANGE} relation; the conclusion's post-condition {P} is
+unchanged.
+{
+   A ?- eventually arm P sn
+   =========================================  ARM_SUBROUTINE_SIM_TAC (machinecode,execth,offset,submachinecode,subth) ilist0 n
+   A' ?- eventually arm P s(n+1)
+}
+\noindent With the optional boolean argument present it may instead produce two
+goals, the stepped {eventually} goal preceded by a side condition requiring the
+current event trace to be exhibited as an append of a tail onto the base trace:
+{
+   A ?- eventually arm P sn
+   =========================================  ARM_SUBROUTINE_SIM_TAC is_safety_thm (machinecode,execth,offset,submachinecode,subth) ilist0 n
+   A ?- trace = APPEND z1 base_trace
+   A' ?- eventually arm P s(n+1)
+}
+
+\FAILURE
+Fails when {subth}'s precondition cannot be matched against the goal's assumed
+pre-call state — the hypotheses of the supplied specification (for example its
+aliasing/nonoverlapping side conditions on the argument terms given in
+{ilist0}) do not line up with the current goal — reported as a match failure
+from the implication-matching step inside the tactic; failures with other
+arguments could arise elsewhere.
+
+\COMMENTS
+All observed traces show this one kind of stepping behaviour, always on goals
+whose conclusion is an {eventually arm} statement about a state variable.
+
+\ENDDOC

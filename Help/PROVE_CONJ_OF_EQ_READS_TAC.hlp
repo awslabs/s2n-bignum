@@ -1,0 +1,34 @@
+\DOC PROVE_CONJ_OF_EQ_READS_TAC
+
+\TYPE {PROVE_CONJ_OF_EQ_READS_TAC : thm * 'a -> tactic}
+
+\SYNOPSIS
+Given a goal whose conclusion is a (possibly nested) conjunction of equations
+about state reads, it discharges the conjuncts it can settle automatically and
+leaves the remaining ones as separate subgoals.
+
+\DESCRIBE
+The argument {execth : thm * 'a} is a pair whose theorem component states the
+byte length of a machine-code list; this length fact is used while simplifying
+the read/write expressions in the goal. The tactic splits the conclusion at its
+conjunctions, including nested ones, and attempts to prove each resulting
+conjunct — typically those relating a read of a freshly written state to a read
+of the original state, or reflexivity-shaped equations. Proved conjuncts
+disappear, and each unproved conjunct becomes a goal of its own:
+{
+        A ?- t1 /\ ... /\ tn
+     ======================== PROVE_CONJ_OF_EQ_READS_TAC execth
+        A ?- ti   (for each surviving conjunct ti)
+}
+\noindent So the branch is closed when all conjuncts are discharged, one goal
+remains when a single conjunct survives, and several remain when several
+survive. A surviving conjunct may still contain inner conjunctions or
+existentials, for example {A ?- ?x1 ... xn. u}, where n may be zero. A
+non-conjunctive conclusion is either closed or left unchanged.
+
+\COMMENTS
+The observed traces only ever show this splitting-and-discharging behaviour, on
+goals whose conclusions are equations about reads of states built by writing a
+code bytelist and a program counter into a state.
+
+\ENDDOC

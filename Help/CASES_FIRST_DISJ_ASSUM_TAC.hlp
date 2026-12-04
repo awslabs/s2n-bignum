@@ -1,0 +1,33 @@
+\DOC CASES_FIRST_DISJ_ASSUM_TAC
+
+\TYPE {CASES_FIRST_DISJ_ASSUM_TAC : tactic}
+
+\SYNOPSIS
+Splits the goal into two cases on a disjunctive assumption found in the
+assumption list.
+
+\DESCRIBE
+Takes no arguments. It scans the assumptions for one of the form {u1 \/ u2},
+removes it, and produces two subgoals with the same conclusion:
+{
+   A, u1 \/ u2 ?- t
+   ========================  CASES_FIRST_DISJ_ASSUM_TAC
+   A, u1 ?- t     A, u2 ?- t
+}
+\noindent The new assumption is appended at the end of the assumption list, so
+the remaining assumptions keep their relative order but are renumbered from the
+position of the removed one. Only the outermost disjunction is broken: a
+right-nested disjunction gives one subgoal with the leftmost disjunct and one
+retaining the rest of the disjunction, which can be split again.
+
+\FAILURE
+Fails when no assumption of the goal is a disjunction — in particular when
+every assumption is a conjunction, equation or other non-disjunctive formula,
+even if the conclusion itself is a disjunction; the failure is a search failure
+raised by the tactic's own scan over the assumptions.
+
+\COMMENTS
+The observed traces show only this two-way split, never a closed or single
+goal.
+
+\ENDDOC

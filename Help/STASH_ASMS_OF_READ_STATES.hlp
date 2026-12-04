@@ -1,0 +1,31 @@
+\DOC STASH_ASMS_OF_READ_STATES
+
+\TYPE {STASH_ASMS_OF_READ_STATES : string list -> tactic}
+
+\SYNOPSIS
+Deletes from a goal's assumption list every assumption mentioning one of the
+named machine states, leaving the conclusion unchanged.
+
+\DESCRIBE
+The argument {stnames : string list} gives the names of the state variables
+whose assumptions are to be discharged: an assumption is dropped exactly when
+it refers to one of these states. The dropped assumptions are those
+constraining the listed states — register and memory reads, code-loaded facts,
+event-trace facts, and frame/{MAYCHANGE} relations ending in such a state — and
+they may occur anywhere in the list, so the surviving assumptions, which keep
+their original relative order, are renumbered. If no assumption mentions the
+named states, the goal is unchanged.
+{
+          A ?- t
+     ====================  STASH_ASMS_OF_READ_STATES stnames
+          A' ?- t
+}
+\noindent where {A'} is {A} with all assumptions referring to the listed state
+names deleted.
+
+\COMMENTS
+In all observed traces only this assumption-pruning behaviour occurs, always on
+goals whose assumptions are machine-state facts about two parallel execution
+traces.
+
+\ENDDOC

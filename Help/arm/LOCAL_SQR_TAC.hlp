@@ -1,0 +1,35 @@
+\DOC LOCAL_SQR_TAC
+
+\TYPE {LOCAL_SQR_TAC : int -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style machine-state goal across one called subroutine,
+replacing the current state variable by the next one and adding assumptions
+describing the subroutine's effect, including a conditional equation for its
+output memory buffer.
+
+\DESCRIBE
+The single {int} argument {n} names the index of the new state variable in
+which the goal and the derived assumptions are expressed after the step.
+Writing {s'} for the state named by {n}:
+{
+   A ?- eventually arm P s
+   ========================  LOCAL_SQR_TAC n
+   A' ?- eventually arm P s'
+}
+\noindent In the new assumption set {A'}, the invariant/side-condition
+assumptions of {A} that do not mention the state are kept unchanged, while
+every assumption about the old state — code loadedness, register and memory
+reads, flag values, and the accumulated {MAYCHANGE} relation — is discharged
+and re-added in terms of {s'}. In doing so, the register holding the return
+address becomes the new program counter; the input-pointer and flag assumptions
+are dropped; the {MAYCHANGE} relation is extended by the registers, vector
+registers, flags and output memory region the subroutine may modify; and a new
+implication assumption is inserted, of the form bounding-hypothesis {==>}
+output-buffer-value equation.
+
+\COMMENTS
+All observed traces show only this single-subgoal state-stepping transformation
+on {eventually arm} goals carrying a large assumption context.
+
+\ENDDOC

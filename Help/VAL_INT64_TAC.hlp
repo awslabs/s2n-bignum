@@ -1,0 +1,28 @@
+\DOC VAL_INT64_TAC
+
+\TYPE {VAL_INT64_TAC : term -> tactic}
+
+\SYNOPSIS
+Given a numeric term {t}, adds the assumption {val (word t) = t} to the goal
+without changing its conclusion.
+
+\DESCRIBE
+The argument {t : term} is the natural-number term whose word-injection fact is
+asserted; the new assumption equates {val (word t)} with {t} itself. The new
+assumption is appended at the end of the assumption list, becoming the
+highest-numbered one; all previous assumptions are kept and none are
+discharged. In traces where an assumption of exactly that form for the same {t}
+is already present, the content of the list is nonetheless unchanged (no
+duplicate is registered as added).
+{
+          A ?- u
+   ================  VAL_INT64_TAC t
+   A, val (word t) = t ?- u
+}
+
+\COMMENTS
+The observed traces show only this one kind of outcome, always on goals that
+already carry a substantial assumption list, with {t} ranging over numeric
+variables and simple arithmetic expressions over them.
+
+\ENDDOC

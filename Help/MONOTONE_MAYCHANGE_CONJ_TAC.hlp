@@ -1,0 +1,32 @@
+\DOC MONOTONE_MAYCHANGE_CONJ_TAC
+
+\TYPE {MONOTONE_MAYCHANGE_CONJ_TAC : tactic}
+
+\SYNOPSIS
+Closes a goal whose conclusion is a conjunction of two {MAYCHANGE}-style
+state-relation claims, each asserting that a pair of states is related by a
+composite of {MAYCHANGE} components.
+
+\DESCRIBE
+The tactic takes no arguments. It applies to a goal {A ?- t /\ u} in which {t}
+and {u} are each a {,,}-composition of {MAYCHANGE} blocks applied to two
+states, and closes it:
+{
+   A ?- t /\ u
+   ===========  MONOTONE_MAYCHANGE_CONJ_TAC
+               (no subgoals)
+}
+\noindent The assumptions {A} are left untouched. In the observed traces the
+two conjuncts relate either a state to itself or an initial state to a later
+state, and the composite on the left of each conjunct is generally a coarser or
+differently grouped collection of {MAYCHANGE} components than those appearing
+in the assumptions; the assumption list ranges from a handful of side
+conditions to very long lists of register/memory readings including {MAYCHANGE}
+facts about the same state pairs, and in some traces it is irrelevant to the
+conclusion.
+
+\COMMENTS
+Every observed trace shows only this single outcome: the goal is closed, with
+the conclusion always of the above conjunctive {MAYCHANGE} shape.
+
+\ENDDOC

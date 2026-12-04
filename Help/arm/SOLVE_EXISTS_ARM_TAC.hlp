@@ -1,0 +1,28 @@
+\DOC SOLVE_EXISTS_ARM_TAC
+
+\TYPE {SOLVE_EXISTS_ARM_TAC : thm option array -> tactic}
+
+\SYNOPSIS
+Closes an existential goal asserting the existence of a successor state for the
+current ARM state, using a precomputed instruction-decoding table.
+
+\DESCRIBE
+The argument {exec_decode_th : thm option array} is an array of optional
+decoding theorems for the program's instructions (in the observed traces always
+taken as the second component of an execution-theorem pair); it supplies the
+decoded instruction at the current program counter. The tactic applies to a
+goal whose conclusion is an existential statement about a successor state and
+whose assumption list {A} contains facts recording that the code and a barrier
+are loaded at the relevant addresses for the state {t}, the current
+program-counter value, register contents, and nonoverlapping/alignment side
+conditions. It discharges the goal completely:
+{
+   A ?- exists u. arm t u
+   ========================  SOLVE_EXISTS_ARM_TAC exec_decode_th
+}
+
+\COMMENTS
+The observed traces show only this one outcome, on goals of this single
+existential shape with assumption lists of that form.
+
+\ENDDOC

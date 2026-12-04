@@ -1,0 +1,36 @@
+\DOC MONOTONE_MAYCHANGE_TAC
+
+\TYPE {MONOTONE_MAYCHANGE_TAC : tactic}
+
+\SYNOPSIS
+Closes a goal asserting that a composed {MAYCHANGE} relation holds between two
+states, deriving it from an assumption that states a differently composed
+{MAYCHANGE} relation between the same two states.
+
+\DESCRIBE
+The tactic takes no arguments. It applies to goals whose conclusion {t} is a
+{,,}-composition of {MAYCHANGE} component lists applied to two state terms, and
+works from the assumptions {A}, which contain a {MAYCHANGE} relation on the
+same pair of states whose component sets differ from the conclusion's in
+grouping, ordering, or granularity (including the degenerate case of an empty
+component list when the two states are the same term).
+{
+      A ?- t
+   =============  MONOTONE_MAYCHANGE_TAC
+                  (no subgoals)
+}
+
+\FAILURE
+Fails when the assumptions contain no {MAYCHANGE} relation on the relevant
+states from which the conclusion's components can be obtained, reported as a
+search over the assumptions finding no candidate. Fails with a conversion error
+when the goal's conclusion is not of the expected applied-relation shape (for
+instance an existential or an {eventually_n} statement), and in some cases
+where the conclusion has that shape but the available {MAYCHANGE} assumption
+cannot be processed; other inputs not observed may fail for further reasons.
+
+\COMMENTS
+The observed traces show only this one kind of successful outcome, and only for
+conclusions of that applied-{MAYCHANGE}-relation shape.
+
+\ENDDOC

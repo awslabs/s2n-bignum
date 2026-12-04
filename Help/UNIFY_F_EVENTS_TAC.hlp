@@ -1,0 +1,28 @@
+\DOC UNIFY_F_EVENTS_TAC
+
+\TYPE {UNIFY_F_EVENTS_TAC : tactic}
+
+\SYNOPSIS
+Closes a goal whose conclusion equates an explicitly built event-list
+expression with an application of an event-sequence function.
+
+\DESCRIBE
+The tactic takes no arguments. It applies to a goal whose conclusion is an
+equation {t = u} between list-valued expressions built from list constructors,
+{APPEND}, {ENUMERATEL} and other event-producing functions, and solves it
+outright:
+{
+   A ?- t = u
+   ==========  UNIFY_F_EVENTS_TAC
+}
+\noindent In all observed traces the proof state carries a large assumption
+list describing a machine state and an event trace, and the conclusion has the
+form "concrete event-list expression {=} applied event-sequence function",
+where the left-hand side ranges from the empty list to deeply nested {APPEND}
+structures.
+
+\COMMENTS
+The observed traces show only this one outcome — the goal being closed — and
+only goals of that equational shape.
+
+\ENDDOC

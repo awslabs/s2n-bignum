@@ -1,0 +1,30 @@
+\DOC ELEM_TAC
+
+\TYPE {ELEM_TAC : term -> tactic}
+
+\SYNOPSIS
+Peels one leading element off an equation between an explicit list of
+byte-extractions and a {bytelist_of_num} term, leaving the equation for the
+remaining elements.
+
+\DESCRIBE
+The argument {i : term} is a numeral identifying the list position being
+stripped; it determines which leading element is matched and discharged. The
+goal's conclusion must equate a literal list with {bytelist_of_num} applied to
+a length numeral and a numeric value. The head element is removed from the
+left-hand list, the length numeral is decremented by one, and the right-hand
+value is extended by a further division by the byte base {b}; the head equality
+itself is discharged, leaving one subgoal of the same shape, ready for a
+further application at the next position.
+{
+   ?- [t; u1; ...; un] = bytelist_of_num (k+1) v
+   ==================================================  ELEM_TAC i
+   ?- [u1; ...; un] = bytelist_of_num k (v DIV b)
+}
+
+\COMMENTS
+In all observed traces there are no assumptions in any goal, and only this
+single kind of in-place transformation on goals of this one
+list/{bytelist_of_num} form is shown.
+
+\ENDDOC

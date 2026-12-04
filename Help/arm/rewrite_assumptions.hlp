@@ -1,0 +1,31 @@
+\DOC rewrite_assumptions
+
+\TYPE {rewrite_assumptions : term -> tactic -> tactic}
+
+\SYNOPSIS
+Given an equation {t = u} and a tactic that proves it, rewrites {t} to {u}
+throughout the assumption list, leaving the conclusion unchanged, and produces
+one subgoal.
+
+\DESCRIBE
+The first argument is a term {t} which is an equation; its left-hand side is
+replaced by its right-hand side in the assumptions. The second argument {tac}
+is the tactic used to discharge the auxiliary proof obligation for that
+equation, so no extra subgoal for it is left behind. Every assumption
+containing the left-hand side of the supplied equation is removed and replaced
+by the corresponding assumption with the right-hand side substituted in; all
+other assumptions and the conclusion are untouched. In all observed traces the
+rewriting affected a single assumption — the highest-numbered one, which
+mentioned the left-hand term — and the new assumption takes the same position
+in the printed list:
+{
+      A, P[t] ?- t'
+   =================  rewrite_assumptions `t = u` tac
+      A, P[u] ?- t'
+}
+
+\COMMENTS
+The observed traces show only this one kind of outcome, with equations whose
+left side is a variable occurring in exactly one assumption.
+
+\ENDDOC

@@ -1,0 +1,24 @@
+\DOC SPECL_TAC
+
+\TYPE {SPECL_TAC : term list -> tactic}
+
+\SYNOPSIS
+Universally quantifies the goal's conclusion over a given list of variables.
+
+\DESCRIBE
+Takes one argument of type {term list}: the variables (each with its type) to
+be quantified, in the order they should appear in the resulting quantifier
+prefix.
+{
+         A ?- t
+     ======================  SPECL_TAC [x1; ...; xn]
+      A ?- !x1 ... xn. t
+}
+\noindent The conclusion is otherwise unchanged and not restructured, and the
+assumptions are untouched.
+
+\COMMENTS
+In all observed traces only this one transformation occurs, applied to goals
+with no assumptions whose conclusions contain the listed variables free.
+
+\ENDDOC

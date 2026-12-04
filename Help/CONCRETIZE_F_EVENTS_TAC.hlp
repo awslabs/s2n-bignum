@@ -1,0 +1,31 @@
+\DOC CONCRETIZE_F_EVENTS_TAC
+
+\TYPE {CONCRETIZE_F_EVENTS_TAC : term -> tactic}
+
+\SYNOPSIS
+Replaces the single existentially quantified function variable at the head of a
+goal by a supplied concrete lambda-term, beta-reducing its applied occurrences
+and re-quantifying existentially over the free variables of the supplied term.
+
+\DESCRIBE
+The argument {concrete_f_events : term} is a lambda abstraction, of the same
+arity as the applications of the existential variable in the goal, whose body
+is built from free variables. The goal must have the form {A ?- ?f. t}, where
+{t} contains applications of {f} to arguments. Each application of {f} is
+replaced by the beta-reduced instance of {concrete_f_events} at those
+arguments, giving {t'}, and the goal is re-quantified existentially over
+{x1 ... xn}, the free variables of the supplied term in order of appearance.
+All other structure of the conclusion, including the inner universal
+quantifiers, is unchanged.
+{
+       A ?- ?f. t
+     ================================  CONCRETIZE_F_EVENTS_TAC (\... . ...)
+       A ?- ?x1 ... xn. t'
+}
+
+\COMMENTS
+In all observed traces, only this one transformation occurs, always on goals
+whose conclusion begins with a single existential over a function variable that
+is applied to arguments inside the body.
+
+\ENDDOC

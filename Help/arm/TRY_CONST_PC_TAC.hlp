@@ -1,0 +1,27 @@
+\DOC TRY_CONST_PC_TAC
+
+\TYPE {TRY_CONST_PC_TAC : term -> tactic}
+
+\SYNOPSIS
+Given a numeral term, solves an existentially quantified goal asserting
+nonoverlapping and alignment conditions on a program-counter variable by
+instantiating the witness with that term and discharging the remaining
+conditions.
+
+\DESCRIBE
+The argument {pc} is a {term}, a numeral, used as the witness for the
+existentially bound program-counter variable in the goal's conclusion. The goal
+has the form {A ?- ?x1. t}, where the body {t} is a conjunction of
+nonoverlapping/divisibility conditions on {x1}, and the assumptions {A} are
+bounds and size facts about the addresses involved. The tactic closes such a
+goal:
+{
+   A ?- ?x1. t
+   =============================  TRY_CONST_PC_TAC pc
+}
+
+\COMMENTS
+In all observed traces, this single outcome occurs, always on goals of this
+existential form with a numeral argument.
+
+\ENDDOC

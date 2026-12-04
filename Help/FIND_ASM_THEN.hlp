@@ -1,0 +1,29 @@
+\DOC FIND_ASM_THEN
+
+\TYPE {FIND_ASM_THEN : (term -> 'a) -> 'a -> (thm -> tactic) -> tactic}
+
+\SYNOPSIS
+Searches the assumption list for an assumption whose selected part equals a
+given pattern value, then applies a theorem-tactic to that assumption.
+
+\DESCRIBE
+{part : term -> 'a} extracts the part of an assumption's conclusion used for
+comparison (here, the left-hand side of an equation); {pat : 'a} is the value
+the extracted part must equal for an assumption to be selected;
+{ttac : thm -> tactic} is applied to the selected assumption. The tactic finds
+the assumption in {A} whose extracted part equals {pat} and runs {ttac} on it.
+In the observed traces {ttac} discharges the chosen assumption:
+{
+   A ∪ {t} ?- u
+   ============================  FIND_ASM_THEN part pat ttac
+   A ?- t ==> u
+}
+\noindent The remaining assumptions keep their order and are otherwise
+untouched.
+
+\COMMENTS
+The observed traces show only this one combination of extraction function,
+pattern and theorem-tactic, with the matching assumption being the
+highest-numbered one, so no other kind of outcome is demonstrated.
+
+\ENDDOC

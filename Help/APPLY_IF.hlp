@@ -1,0 +1,27 @@
+\DOC APPLY_IF
+
+\TYPE {APPLY_IF : (term -> bool) -> tactic -> tactic}
+
+\SYNOPSIS
+Applies the given tactic to the goal only when the goal's conclusion satisfies
+the given predicate.
+
+\DESCRIBE
+The arguments are {checker : term -> bool}, a predicate tested against the
+goal's conclusion, and {t : tactic}, the tactic run when the predicate holds.
+The conclusion of the goal is passed to {checker}, and when it succeeds {t} is
+run on the unchanged goal. In all observed traces the conclusion is an
+implication whose antecedent is itself an implication {t ==> u}, and the
+applied tactic discharges the inner antecedent {t}:
+{
+   A ?- (t ==> u) ==> v
+   ===================== APPLY_IF checker t
+   A ?- u ==> v
+}
+
+\COMMENTS
+The observed traces show only this single kind of outcome, with the predicate
+always holding and the inner antecedent always being fully discharged by the
+supplied tactic.
+
+\ENDDOC

@@ -1,0 +1,22 @@
+\DOC SIMPLE_ORTHOGONAL_COMPONENTS_TAC
+
+\TYPE {SIMPLE_ORTHOGONAL_COMPONENTS_TAC : tactic}
+
+\SYNOPSIS
+Proves that two state components are orthogonal, closing the goal outright.
+
+\DESCRIBE
+Takes no arguments. Applied to a goal whose conclusion is
+{orthogonal_components t u}, where {t} and {u} are state components (registers,
+flags, subfield views such as halves of a register, {rvalue} expressions, or
+memory viewed through byte/bytelist/bytes accessors), it solves the goal:
+{
+   A ?- orthogonal_components t u
+   ========================================  SIMPLE_ORTHOGONAL_COMPONENTS_TAC
+}
+
+\COMMENTS
+In all observed traces the tactic was applied only to goals of this single
+form, with no assumptions present, and always with this outcome.
+
+\ENDDOC

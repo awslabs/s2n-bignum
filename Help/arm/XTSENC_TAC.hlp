@@ -1,0 +1,34 @@
+\DOC XTSENC_TAC
+
+\TYPE {XTSENC_TAC : term -> term -> term -> tactic}
+
+\SYNOPSIS
+Replaces one assumption describing a register's contents as a large explicit
+expression by an equivalent assumption stated with a single compact
+abbreviation, leaving the conclusion untouched.
+
+\DESCRIBE
+The tactic takes three term arguments: {reg}, the state component whose
+assumption is rewritten; {ind}, the byte offset appearing in the data selector
+of the rewritten right-hand side; and {ind_tweak}, the block index appearing in
+that right-hand side's auxiliary argument. All three must match the assumption
+being replaced. Given a goal, the tactic finds the single assumption of {A}
+that gives the value of the component named by {reg} as a long nested
+expression, drops it, and adds instead an assumption asserting that the same
+read of {reg} equals a compact folded term built from {ind} and {ind_tweak};
+both the removed assumption {u} and the added {u'} constrain the same
+component.
+{
+   A, u ?- t
+   ========================================  XTSENC_TAC reg ind ind_tweak
+   A, u' ?- t
+}
+\noindent The new assumption is the highest-numbered one in the printed
+assumption list, so the surrounding assumptions shift position.
+
+\COMMENTS
+The observed traces show only this one kind of transformation, always on goals
+whose conclusion is an {eventually}-style statement containing many register
+and memory assumptions.
+
+\ENDDOC

@@ -1,0 +1,43 @@
+\DOC ARM_ADD_RETURN_STACK_TAC
+
+\TYPE {ARM_ADD_RETURN_STACK_TAC : ?pre_post_nsteps:(int * int) -> thm * (thm option array) -> thm -> term -> int -> tactic}
+
+\SYNOPSIS
+Given a correctness/safety theorem for a subroutine body, this tactic proves,
+or reduces to a single residual subgoal, an {ensures} goal for a wrapper that
+allocates a stack frame, saves callee-save registers, and returns to the return
+address.
+
+\DESCRIBE
+The arguments are: {pre_post_nsteps : int * int} (optional), the numbers of
+instruction steps to symbolically execute in the prologue and the epilogue;
+{execth : thm * (thm option array)}, the execution/decoding data for the
+machine code, whose first component supplies the code length; {coreth : thm},
+the theorem about the core body being wrapped; {reglist : term}, a HOL list
+(possibly empty) of the callee-save register components the wrapper saves and
+restores; and {stackoff : int}, the size in bytes of the stack frame subtracted
+from the stack pointer. The goal is a universally quantified specification
+(sometimes under an outer existential) of the form {... ==> ensures arm ...}
+for such a stack-allocating wrapper. In many observed traces the goal is
+discharged completely; otherwise exactly one subgoal remains, in which the
+outer quantifiers are stripped, the implication's hypotheses become separate
+assumptions in normalised form (alignment, {nonoverlapping_modulo} conjuncts,
+and side conditions), and a large block {A'} of further assumptions is added
+describing the state after symbolic execution of the prologue and epilogue: the
+loaded code, the restored stack pointer and callee-save registers, the saved
+slots in the stack frame, the accumulated event list, the program counter equal
+to the return address, and a {MAYCHANGE} frame relation between the initial and
+final states. The conclusion becomes the postcondition's remaining obligation
+{u} instantiated at the final state — typically an existentially quantified
+event-list equation together with a memory-access bound.
+{
+           A ?- t
+   ======================================================  ARM_ADD_RETURN_STACK_TAC pre_post_nsteps execth coreth reglist stackoff
+      (no subgoals)        or        A, A' ?- u
+}
+
+\COMMENTS
+The observed traces show only these two outcomes, always on goals of this
+wrapper-specification shape.
+
+\ENDDOC

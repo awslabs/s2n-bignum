@@ -1,0 +1,37 @@
+\DOC REPEAT_I_N
+
+\TYPE {REPEAT_I_N : int -> int -> (int -> tactic) -> tactic}
+
+\SYNOPSIS
+Applies a tactic-valued function to each integer in a range, running the
+resulting tactics in sequence on the goal.
+
+\DESCRIBE
+The arguments are {i : int}, the starting index; {n : int}, the number of
+iterations, so that the indices used run from {i} up to but not including
+{i + n}; and {t : int -> tactic}, the function producing, for each index, the
+tactic applied at that step. The tactics generated for the successive indices
+are applied one after another to a single goal, as if chained with {THEN}, and
+the outcome is one goal recording the cumulative effect of the whole sequence.
+In the observed traces the conclusion is rewritten by the sequence — for
+instance stepping a machine-execution predicate forward, lowering a step count,
+or leaving it unchanged while only assumptions change — and the assumption list
+is reshaped: new assumptions are added and, in many cases, assumptions
+superseded by the iteration are removed, so the printed numbering of surviving
+assumptions can change. In the degenerate case where {n} is zero, or where the
+generated tactics do nothing to the goal, the goal comes back unchanged apart
+from added assumptions.
+{
+        A ?- t
+   ========================  REPEAT_I_N i n t
+        A' ?- u
+}
+\noindent Here {A'} is {A} with assumptions added and possibly some removed,
+and {u} is the conclusion after the whole sequence, possibly equal to {t}.
+
+\COMMENTS
+The observed traces show only this single-goal outcome; every one is a loop
+whose body is a chain of state-stepping tactics over machine-code execution
+goals.
+
+\ENDDOC

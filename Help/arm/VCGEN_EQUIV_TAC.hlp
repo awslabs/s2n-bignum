@@ -1,0 +1,38 @@
+\DOC VCGEN_EQUIV_TAC
+
+\TYPE {VCGEN_EQUIV_TAC : thm -> thm -> thm list -> tactic}
+
+\SYNOPSIS
+Reduces an {ensures} goal about one program to a single goal consisting of a
+three-part conjunction of side conditions relating it to a supplied
+program-equivalence theorem and a step-counting {ensures_n} theorem for the
+other program.
+
+\DESCRIBE
+{VCGEN_EQUIV_TAC equiv_th ensures_n_th mc_length_ths} takes: {equiv_th}, the
+equivalence theorem between the two programs, whose input/output state
+relations and program entry/exit points appear in the resulting conjuncts;
+{ensures_n_th}, the {ensures_n} correctness theorem for the first program,
+whose pre- and postcondition and frame are matched against the goal's; and
+{mc_length_ths}, a list of theorems giving the lengths of the machine-code
+lists, used to put program-counter offsets in the resulting goal into numeric
+form. Applied to a goal whose conclusion is an {ensures} statement:
+{
+         A ?- t
+   =============================  VCGEN_EQUIV_TAC equiv_th ensures_n_th mc_length_ths
+         A ?- u
+}
+\noindent Here {u} is the conjunction of three parts: a universally quantified
+implication saying the goal's precondition on one state yields an existentially
+quantified matching state satisfying the equivalence relation's input condition
+and {ensures_n_th}'s precondition; a universally quantified implication saying
+the equivalence relation's output condition together with {ensures_n_th}'s
+postcondition implies the goal's postcondition; and an existentially quantified
+claim that the two frame ({MAYCHANGE}) relations can be related by some extra
+component.
+
+\COMMENTS
+The observed traces show only this single kind of transformation, always
+applied to goals whose conclusion is an {ensures} statement.
+
+\ENDDOC

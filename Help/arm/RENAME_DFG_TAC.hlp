@@ -1,0 +1,36 @@
+\DOC RENAME_DFG_TAC
+
+\TYPE {RENAME_DFG_TAC : term -> term -> term -> tactic}
+
+\SYNOPSIS
+Renames the goal's three distinguished integer variables to three supplied
+names and reintroduces the original names as abbreviations for three derived
+terms, adding the defining equations as assumptions.
+
+\DESCRIBE
+The arguments {d0}, {f0}, {g0}, all of type {term}, are the three variables
+(here integer-valued) to which the existing triple of variables in the goal is
+renamed, in that order. Every occurrence of the three old variables, in all
+assumptions and in the conclusion, is replaced by these three argument terms;
+the renamed assumptions are reinserted at the positions the originals occupied,
+so the numbering of the assumption list is preserved. In addition, three
+specific compound subterms of the assumptions — those holding the next-stage
+{d}, {f}, {g} values — are abbreviated back to the three original variable
+names, so those assumptions become simple equations between the old variables
+and word/iword expressions; one existing bound assumption is likewise restated
+in terms of the abbreviating variable. For each abbreviated term {t} and old
+name {x}, a new assumption {t = x} is appended at the end of the list.
+{
+   A[x1,x2,x3] ?- t[x1,x2,x3]
+   =========================================  RENAME_DFG_TAC d0 f0 g0
+   A'[d0,f0,g0,x1,x2,x3], z1 = x1, z2 = x2, z3 = x3 ?- t[d0,f0,g0]
+}
+\noindent where {x1}, {x2}, {x3} are the three old variables and {z1}, {z2},
+{z3} the three compound subterms abbreviated by them.
+
+\COMMENTS
+The observed traces show only this kind of transformation, always on goals
+carrying a large assumption list in which the three variables occur in many
+assumptions and in the conclusion.
+
+\ENDDOC

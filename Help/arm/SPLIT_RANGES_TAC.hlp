@@ -1,0 +1,30 @@
+\DOC SPLIT_RANGES_TAC
+
+\TYPE {SPLIT_RANGES_TAC : term -> int list -> tactic}
+
+\SYNOPSIS
+Performs a case split on which of a given ascending list of numeric bounds the
+term {v} falls between, producing one subgoal per interval with the
+corresponding range constraints added as assumptions.
+
+\DESCRIBE
+Takes {v : term}, the numeric expression whose range is split, and
+{ts : int list}, the ascending list of integer cut points delimiting the
+segments. For {ts = [c1; ...; cn]} of length n, the goal is replaced by n+1
+subgoals, all with the same conclusion and all of the original assumptions kept
+unchanged, each extended with bounds locating {v}: the first gets {v < c1},
+each middle subgoal gets {ci <= v} and {v < c(i+1)} as two separate assumptions
+appended at the end of the assumption list, and the last gets only {cn <= v}.
+{
+                                     A ?- t
+     ==========================================================================  SPLIT_RANGES_TAC v [c1; ...; cn]
+      A, v < c1 ?- t    ...    A, ci <= v, v < c(i+1) ?- t    ...    A, cn <= v ?- t
+}
+
+\COMMENTS
+The observed traces show only this splitting behaviour, always on goals whose
+conclusion is an existential left untouched, with {v} a numeric term already
+constrained by assumptions and with cut points that are equally spaced
+multiples of a fixed step.
+
+\ENDDOC

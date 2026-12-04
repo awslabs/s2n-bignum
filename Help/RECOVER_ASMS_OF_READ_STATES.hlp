@@ -1,0 +1,30 @@
+\DOC RECOVER_ASMS_OF_READ_STATES
+
+\TYPE {RECOVER_ASMS_OF_READ_STATES : tactic}
+
+\SYNOPSIS
+Re-derives the state facts for a machine state named in the goal's conclusion
+and inserts them in front of the existing assumptions.
+
+\DESCRIBE
+Takes no arguments. Applied to a goal {A ?- t} whose conclusion mentions
+machine state variables, it leaves the conclusion untouched and prefixes a
+block {A'} of newly derived assumptions to {A}:
+{
+   A ?- t
+   =================  RECOVER_ASMS_OF_READ_STATES
+   A', A ?- t
+}
+\noindent {A'} may be empty, in which case the goal comes back unchanged. When
+non-empty, {A'} consists of facts about a single state variable occurring in
+the conclusion: an {aligned_bytes_loaded} fact for it, equations giving the
+values read from its program counter, registers, flags, event list and memory
+locations, and a {MAYCHANGE ...} relation ending at that state. Nothing is
+removed.
+
+\COMMENTS
+The observed traces show only this one kind of transformation, always on goals
+whose conclusions are nested {eventually_n} statements about pairs of machine
+states.
+
+\ENDDOC

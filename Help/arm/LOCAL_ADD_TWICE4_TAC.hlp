@@ -1,0 +1,42 @@
+\DOC LOCAL_ADD_TWICE4_TAC
+
+\TYPE {LOCAL_ADD_TWICE4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Symbolically executes the inlined 4-word modular addition subroutine from the
+current machine state, replacing the state-dependent assumptions by those of
+the successor state and adding the result's defining congruence and memory
+assumption.
+
+\DESCRIBE
+The first argument is an {int} offset/index selecting which code block is
+executed, i.e. which instance of the addition in the program is stepped over.
+The second is a {string list} giving the name of the result variable followed
+by the two summand variables whose stored values are the operands; these names
+occur in the newly introduced arithmetic assumption and in the memory-read
+assumption for the result. The conclusion, an {eventually} statement about a
+current state variable, becomes the same statement about a fresh successor
+state variable. Every assumption mentioning the old state — program-counter
+value, {aligned_bytes_loaded}, register and memory reads, and the accumulated
+{MAYCHANGE} relation from the initial state — is discharged and re-added for
+the new state, the {MAYCHANGE} relation being extended by the components the
+block writes; purely mathematical assumptions are retained, though their
+position in the list may change. Two assumptions are added: a congruence
+(sometimes guarded by bound hypotheses on the operands, e.g. an implication
+from range conditions) relating the named result to the sum of the two named
+operands modulo the field modulus, and a memory-read assumption giving the
+result at the destination address in the new state.
+{
+          A ?- eventually t u
+   =============================================  LOCAL_ADD_TWICE4_TAC n [res; op1; op2]
+          A' ?- eventually t u'
+}
+\noindent where {A'} restates {A} at the successor state and adds the sum
+congruence and the destination memory read.
+
+\COMMENTS
+The observed traces show only this single kind of transformation, always on
+goals whose conclusion is such an {eventually} statement about an assembly
+state.
+
+\ENDDOC

@@ -1,0 +1,34 @@
+\DOC SIMD_SIMPLIFY_ABBREV_TAC
+
+\TYPE {SIMD_SIMPLIFY_ABBREV_TAC : thm list -> thm list -> tactic}
+
+\SYNOPSIS
+Simplifies the highest-numbered assumption of the goal — a SIMD-style equation
+describing a register or memory value — rewriting it in place and leaving it as
+the last assumption, with the conclusion unchanged.
+
+\DESCRIBE
+The first argument {unfold_defs : thm list} supplies definitional equations,
+each of the form {f ... = t}, used in simplifying the assumption; the second,
+{unfold_aux : thm list}, supplies auxiliary rewrite equations for compound
+forms built from those definitions. Either list may be empty. Applied to
+{A ?- t}, the tactic selects the highest-numbered assumption {u} of {A},
+simplifies it, and returns one subgoal:
+{
+   A, u ?- t
+   ========================================  SIMD_SIMPLIFY_ABBREV_TAC unfold_defs unfold_aux
+   A', u' ?- t
+}
+\noindent Here {u'} is the simplified {u}, placed last, and {A'} is {A}
+possibly permuted among its final entries. In the observed traces the
+simplification collapses nested bit-field extractions of packed vector values
+into the corresponding component terms; in many applications the assumption is
+already in simplified form, so the only visible change is the reordering of the
+last assumptions.
+
+\COMMENTS
+The observed traces show only this single kind of transformation, always on
+goals whose conclusion is a machine-state {eventually} statement with a large
+assumption list, and never more or fewer than one resulting goal.
+
+\ENDDOC

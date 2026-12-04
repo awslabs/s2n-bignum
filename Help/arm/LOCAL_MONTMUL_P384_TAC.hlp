@@ -1,0 +1,34 @@
+\DOC LOCAL_MONTMUL_P384_TAC
+
+\TYPE {LOCAL_MONTMUL_P384_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-form machine-code goal past one inlined
+Montgomery-multiplication subroutine call, replacing the current symbolic state
+with a successor state and adding assumptions describing it, including a
+conditional specification of the newly written result.
+
+\DESCRIBE
+The first argument is an {int} offset/index used to locate the call site; the
+second is a {string list} giving the name of the result variable followed by
+the names of the two operands of the multiplication. Together they determine
+which state components are read and which is written. The tactic produces
+exactly one subgoal, whose conclusion keeps the same {eventually} body with its
+final state argument replaced by a fresh, later state variable. The assumptions
+describing the previous state — the program counter, the loaded code, the
+register and memory contents, and the accumulated {MAYCHANGE} relation from the
+initial state — are all discharged and replaced by the corresponding
+assumptions about the new state, with an enlarged {MAYCHANGE} relation
+reflecting the components the call may have altered, plus new read-assumptions
+for the destination buffer and for the register holding its address. One
+further assumption is added: an implication whose antecedent is a bound on the
+product of the two named operands and whose conclusion equates the named result
+with the Montgomery product of those operands modulo the field prime; the
+analogous implication added for the preceding step is retained (re-added) among
+the assumptions.
+
+\COMMENTS
+In all observed traces the behaviour is uniformly of this one kind, always on
+goals of this {eventually} shape carrying a full symbolic machine state.
+
+\ENDDOC

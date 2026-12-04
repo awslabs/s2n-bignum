@@ -1,0 +1,24 @@
+\DOC DISCARD_MATCHING_ASSUMPTIONS
+
+\TYPE {DISCARD_MATCHING_ASSUMPTIONS : term list -> tactic}
+
+\SYNOPSIS
+Deletes from the assumption list every assumption matching one of the given
+term patterns, leaving the conclusion untouched.
+
+\DESCRIBE
+The argument {pats : term list} is a list of term patterns whose free variables
+act as wildcards: an assumption is removed if it is an instance of some pattern
+in the list, so several patterns may be given at once and assumptions matching
+any of them go, and a single pattern may remove many assumptions. The surviving
+assumptions keep their original relative order, so their printed numbering
+shifts down. If no assumption matches any pattern the goal is unchanged.
+{
+         A ?- t
+    ================== DISCARD_MATCHING_ASSUMPTIONS pats
+         A' ?- t
+}
+\noindent where {A'} is {A} with all pattern-matching assumptions deleted
+(possibly none).
+
+\ENDDOC

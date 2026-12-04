@@ -1,0 +1,37 @@
+\DOC LOCAL_CMSUBC9_P521_TAC
+
+\TYPE {LOCAL_CMSUBC9_P521_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Steps a symbolic {eventually} goal forward over one called subroutine block,
+advancing the state variable and replacing the state-dependent assumptions with
+ones about the new state, including a characterisation of the subroutine's
+output value.
+
+\DESCRIBE
+The first argument is an {int} offset used to locate the block to step over;
+the second is a {string list} of variable names, whose head names the new
+result value introduced as a fresh assumption and whose tail names the input
+values in terms of which that result is specified.
+{
+         A ?- eventually arm P s
+   ==================================================  LOCAL_CMSUBC9_P521_TAC n ["r"; "i1"; ...; "ik"]
+         A' ?- eventually arm P s'
+}
+\noindent Here {s'} is a successor state variable. Every assumption in {A}
+mentioning the old state — program-counter and code-loaded facts, register and
+memory reads, and the accumulated {MAYCHANGE} relation from the initial state —
+is discharged and re-added for {s'}: the {MAYCHANGE} relation is extended by
+any further components the block may modify, the program counter is advanced,
+and register/memory facts that are no longer needed are dropped. {A'}
+additionally contains two new assumptions: a memory read at the output buffer
+equal to the freshly named result term, and a conditional arithmetic
+specification relating that result to the named inputs. The pure side
+conditions (alignment, nonoverlapping, and earlier arithmetic implications) are
+carried through unchanged, though their numbering may shift.
+
+\COMMENTS
+The observed traces show only this single kind of forward step, applied to
+goals of this symbolic-execution shape.
+
+\ENDDOC

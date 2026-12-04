@@ -1,0 +1,37 @@
+\DOC BIGNUM_KSQR_16_32_LEMMA_SAFETY_TAC
+
+\TYPE {BIGNUM_KSQR_16_32_LEMMA_SAFETY_TAC : string -> int -> tactic}
+
+\SYNOPSIS
+Applies a named subroutine-correctness assumption to step the symbolic
+execution across a call, replacing the current state variable by a successor
+one and recording the callee's effects as new assumptions.
+
+\DESCRIBE
+{BIGNUM_KSQR_16_32_LEMMA_SAFETY_TAC assump_name n} takes
+{assump_name : string}, the label of the assumption in the goal's assumption
+list holding the universally quantified {ensures} specification of the called
+routine, and {n : int}, the index of the current symbolic state variable, used
+to name the successor state (the resulting goal talks about state number
+{n+1}). The goal is an {eventually}-style conclusion about state number {n},
+and the tactic yields exactly one subgoal whose conclusion is the same
+proposition about state number {n+1}, with the final {MAYCHANGE} component of
+the conclusion possibly expanded into its component register/flag/event frames.
+All assumptions mentioning the old state — program counter, link register,
+other register reads, the loaded-code assumption, the event trace, and the
+accumulated {MAYCHANGE ... s0 sn} frame — are removed, and corresponding
+assumptions about the new state are added, with the frame extended by the
+registers and memory regions the callee may change and the event trace
+rewritten as an {APPEND} of a freshly named event list in front of the previous
+trace. Two further assumptions characterising that fresh event list are added:
+its value as the callee's event function, and a memory-access-inbounds
+property. The named specification assumption is retained, moved to the
+highest-numbered position, and unrelated assumptions such as the nonoverlapping
+hypotheses are kept.
+
+\COMMENTS
+The observed traces show only this single-subgoal transformation, on goals
+already carrying the named specification assumption and a symbolic state at a
+call site.
+
+\ENDDOC

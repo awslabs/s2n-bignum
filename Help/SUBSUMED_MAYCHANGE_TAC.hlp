@@ -1,0 +1,36 @@
+\DOC SUBSUMED_MAYCHANGE_TAC
+
+\TYPE {SUBSUMED_MAYCHANGE_TAC : tactic}
+
+\SYNOPSIS
+Proves a goal whose conclusion is a {subsumed} statement between two
+{MAYCHANGE}-built state relations, closing it outright.
+
+\DESCRIBE
+Takes no arguments. Applied to a goal {A ?- t subsumed u}, where {t} and {u}
+are relations over machine states, it closes the goal:
+{
+   A ?- t subsumed u
+   ==================  SUBSUMED_MAYCHANGE_TAC
+}
+\noindent The assumptions {A} are untouched and play no role in the successful
+cases: goals with no assumptions and goals with large assumption lists are both
+closed. The relations handled include flat {,,}-chains of {MAYCHANGE} lists,
+nested or parenthesised chains, and relations written as lambda abstractions
+over a single state or over a pair of states; the conclusion is established by
+containment of the left-hand frame in the right-hand one.
+
+\FAILURE
+Fails when the right-hand side of {subsumed} is not itself a relation of the
+same {MAYCHANGE}-frame form — for example a lambda abstraction whose body is a
+stronger property rather than a frame condition — in which case the underlying
+matching or rewriting step raises a plain {Failure}. Fails also when the left
+and right frames do not stand in the containment relation the tactic can
+establish, so the final matching step finds no match. Both exceptions arise
+inside the tactic's own machinery.
+
+\COMMENTS
+In all observed traces only this closing behaviour appears, never a transformed
+or split goal.
+
+\ENDDOC

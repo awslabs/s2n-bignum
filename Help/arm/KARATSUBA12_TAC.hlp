@@ -1,0 +1,30 @@
+\DOC KARATSUBA12_TAC
+
+\TYPE {KARATSUBA12_TAC : tactic}
+
+\SYNOPSIS
+Closes a goal asserting, over the reals, the equality of a two-limb-by-two-limb
+product with its four-limb (or shifted-pair) accumulated form, using the
+surrounding assumptions about the intermediate word-level products, sums and
+carries.
+
+\DESCRIBE
+The tactic takes no arguments. It applies to a goal {A ?- t = u} whose two
+sides are real-number expressions built from {&(val ...)} limbs and powers of
+{&2 pow 64}, one side being a product of two two-limb values and the other a
+positional sum of limbs (possibly with a leading shifted pair of limbs). It
+discharges such a goal outright, the assumptions {A} being left untouched and
+driving the discharge by supplying the equations that relate the limb products,
+partial sums and carry bits occurring in the conclusion.
+{
+   A ?- t = u
+   ==========   KARATSUBA12_TAC
+}
+
+\COMMENTS
+In all observed traces the tactic closes the goal with no subgoals, and the
+inputs seen are all of this single shape: a real-arithmetic limb identity
+sitting under a large context of machine-state and carry-propagation
+assumptions.
+
+\ENDDOC

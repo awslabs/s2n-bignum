@@ -1,0 +1,31 @@
+\DOC DISCARD_STATE_TAC
+
+\TYPE {DISCARD_STATE_TAC : string -> tactic}
+
+\SYNOPSIS
+{DISCARD_STATE_TAC s} deletes from the assumption list every hypothesis that
+mentions the state variable named by the string {s}, leaving the conclusion
+unchanged.
+
+\DESCRIBE
+The argument {s : string} is the name of the state variable whose assumptions
+are to be discarded; assumptions referring to any other state variable are
+kept.
+{
+          A ?- t
+   ================ DISCARD_STATE_TAC s
+         A' ?- t
+}
+\noindent Here {A'} is {A} with all assumptions containing the named state
+variable removed — typically the register/flag/memory {read ... s} facts, the
+{aligned_bytes_loaded} fact for that state, and the {MAYCHANGE ... s0 s} frame
+assumption — while assumptions that do not mention it (arithmetic facts,
+non-overlapping conditions, bounds) are retained in their original relative
+order. If no assumption mentions the named variable, the goal is returned
+unchanged.
+
+\COMMENTS
+The observed traces show only this one kind of outcome: a single subgoal with
+an unchanged conclusion and a possibly shrunken assumption list.
+
+\ENDDOC

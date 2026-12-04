@@ -1,0 +1,34 @@
+\DOC LOCAL_MOD_P521_TAC
+
+\TYPE {LOCAL_MOD_P521_TAC : int -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style machine-state goal across a called subroutine,
+moving the goal and its accumulated state assumptions from the current state
+variable to the next one.
+
+\DESCRIBE
+The single {int} argument is the index of the new state variable in which the
+goal and the state assumptions are rephrased (the previous state having index
+one less). The non-state hypotheses {A} are left untouched, and the conclusion
+is unchanged apart from the state variable at which it is evaluated, which
+becomes the new one named by the argument. Every assumption describing the old
+state — the loaded-code assumption, the register and memory reads, and the
+accumulated {MAYCHANGE ... s0 sOld} frame — is discharged and re-asserted for
+the new state, giving {S'}: the input-pointer registers consumed by the call
+disappear, the program counter and link register assumptions are updated to the
+return address, a new assumption giving the contents of the written destination
+buffer in the new state is added, and the frame assumption is extended with a
+{MAYCHANGE} component for that buffer.
+{
+      A, S(sOld) ?- eventually ... sOld
+   =================================== LOCAL_MOD_P521_TAC n
+      A, S'(sNew) ?- eventually ... sNew
+}
+
+\COMMENTS
+The observed traces show only this single kind of transformation, always on
+goals of this {eventually} form carrying a full set of state-read and
+{MAYCHANGE} assumptions.
+
+\ENDDOC

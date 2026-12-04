@@ -1,0 +1,28 @@
+\DOC ALIGNED_WORD_TAC
+
+\TYPE {ALIGNED_WORD_TAC : tactic}
+
+\SYNOPSIS
+Discharges alignment claims in the goal's conclusion, either closing the goal
+outright or stripping a leading alignment conjunct and leaving the remaining
+conclusion.
+
+\DESCRIBE
+The tactic takes no arguments and never alters the assumptions. If the entire
+conclusion is an alignment assertion that follows from the assumptions, the
+goal is closed with no subgoals. If the conclusion is a conjunction whose
+leftmost conjunct is such an alignment assertion, that conjunct is discharged:
+{
+   A ?- t /\ u
+   ===========  ALIGNED_WORD_TAC
+   A ?- u
+}
+\noindent If the conclusion has no such dischargeable alignment component, one
+subgoal results that is identical to the input goal.
+
+\COMMENTS
+The observed traces show only these three outcomes, on goals whose conclusions
+are alignment assertions, non-overlapping/range side conditions, or
+conjunctions of these.
+
+\ENDDOC

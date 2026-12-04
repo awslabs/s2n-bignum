@@ -1,0 +1,37 @@
+\DOC NONOVERLAPPING_TAC
+
+\TYPE {NONOVERLAPPING_TAC : tactic}
+
+\SYNOPSIS
+A no-argument tactic that proves a memory-separation side condition from the
+separation facts in the goal's assumptions.
+
+\DESCRIBE
+It takes no arguments. Applied to a goal {A ?- t} whose conclusion {t} is a
+separation claim about address/length region pairs — a
+{nonoverlapping}/{nonoverlapping_modulo} statement, a conjunction of several
+such, or a disjunction of a pointer equation with such a statement — it proves
+the conclusion outright, closing that branch:
+{
+   A ?- t
+   ======================  NONOVERLAPPING_TAC
+}
+\noindent The assumptions are left untouched and nothing is introduced. In all
+observed traces the inputs are goals of the separation-claim shape above, with
+assumption lists containing separation hypotheses about the regions involved.
+
+\FAILURE
+Fails when the conclusion is not a separation claim it can decompose: a bare
+equation between two address terms, an existentially quantified conjunction, or
+a disjunction one side of which is such an address equation. Also fails on
+separation claims whose regions cannot be justified from the assumptions
+present, for instance when the needed separation fact about the particular pair
+of regions is absent. These failures arise inside the tactic's own search over
+the assumptions and its decomposition of the conclusion, and are reported as a
+plain search/destructuring failure.
+
+\COMMENTS
+Every successful observed trace shows this single all-or-nothing outcome, with
+no case where the goal was merely transformed.
+
+\ENDDOC

@@ -1,0 +1,38 @@
+\DOC LOCAL_NSQR_TAC
+
+\TYPE {LOCAL_NSQR_TAC : int -> tactic}
+
+\SYNOPSIS
+Discharges one inlined subroutine call in an {eventually}-style machine-state
+goal, replacing the pre-call state assumptions by post-call ones recording the
+subroutine's effect on the output buffer and the accumulated frame condition,
+and advancing the state variable in the conclusion.
+
+\DESCRIBE
+Takes one {int} argument, the index of the state variable at which the
+subroutine call begins; the resulting goal is stated in terms of the next
+index. Applied to a goal whose conclusion is an {eventually} property about the
+state at that index, it yields a single subgoal:
+{
+   A ?- t
+   ========================= LOCAL_NSQR_TAC n
+   A' ?- u
+}
+\noindent where {u} is {t} with the state variable replaced by the next-indexed
+one. In {A'}, the structural and numeric hypotheses (alignment, non-overlap,
+bounds and previously established arithmetic facts) are kept unchanged, while
+the block of assumptions describing the pre-call state is removed and replaced
+by a corresponding block about the successor state: the program counter is set
+to the post-call location; the registers and memory regions not written by the
+call are restated at the new state; a new assumption records the contents of
+the call's output buffer in terms of its inputs and the loop-count argument;
+and the accumulated frame/{MAYCHANGE} assumption is restated at the new state,
+extended with the components the call may modify. Assumptions pertaining only
+to the call setup (the argument registers, flags, and intermediate register
+values) are dropped.
+
+\COMMENTS
+All observed traces show this single-subgoal transformation on goals whose
+conclusion is an {eventually} property about an ARM machine state.
+
+\ENDDOC

@@ -1,0 +1,45 @@
+\DOC ARM_N_STEPS_TAC
+
+\TYPE {ARM_N_STEPS_TAC : thm * (thm option array) -> int list -> string -> string list -> term list array option -> tactic}
+
+\SYNOPSIS
+Symbolically executes a given number of machine instructions of an
+{eventually_n} goal, advancing the state variable and rewriting all
+state-dependent assumptions to the new state.
+
+\DESCRIBE
+The arguments are: {th : thm * (thm option array)}, the executable/decoding
+data for the program being stepped (its length theorem is shown alongside each
+trace); {snums : int list}, the list of step numbers to perform, which fixes
+how many instructions are executed and the numeric suffixes of the intermediate
+state names; {stname_suffix : string}, a string appended to the generated state
+variable names (empty, or a suffix used to distinguish the states of a second
+program); {stnames_no_discard : string list}, the names of states whose
+assumptions are to be kept rather than discarded; and {dead_value_info : term
+list array option}, optional per-step information about values that are dead
+and may be dropped. Applied to a goal whose conclusion is an {eventually_n}
+claim with step count {n} and a current state, it decrements the step count by
+the number {k} of steps performed and replaces the state argument by a later
+state:
+{
+   A, S(s_i) ?- eventually_n arm n P s_i
+   ========================================  ARM_N_STEPS_TAC th snums stname_suffix stnames_no_discard dead_value_info
+   A, S'(s_j) ?- eventually_n arm (n - k) P s_j
+}
+\noindent Here all assumptions mentioning the old state (register and memory
+reads, flag values, {aligned_bytes_loaded}, and the accumulated {MAYCHANGE}
+relation) are removed and replaced by the rewritten set {S'} of corresponding
+assumptions about the new state, in which the values of the registers written
+by the executed instructions are updated to their symbolic results, a new
+program-counter assumption is present, and the {MAYCHANGE} conjunct is
+extended; some stale state assumptions (for example event-list or
+overwritten-register facts) are dropped rather than carried over. Assumptions
+{A} that do not refer to the state (side conditions such as non-overlapping and
+size hypotheses) are retained, though their positions in the assumption list
+may change.
+
+\COMMENTS
+The observed traces show only this single kind of transformation, always on
+goals whose conclusion is an {eventually_n} claim about a machine state.
+
+\ENDDOC

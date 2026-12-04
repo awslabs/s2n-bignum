@@ -1,0 +1,37 @@
+\DOC BIGNUM_KSQR_16_32_LEMMA_TAC
+
+\TYPE {BIGNUM_KSQR_16_32_LEMMA_TAC : int -> tactic}
+
+\SYNOPSIS
+Advances a symbolic-execution goal across a subroutine call by instantiating a
+pre-proved squaring lemma, producing one subgoal whose {eventually} conclusion
+speaks of a fresh successor state.
+
+\DESCRIBE
+The tactic takes one {int} argument, the index n of the state the step starts
+from; the resulting goal is phrased in terms of the next state number n+1.
+{
+   A, old-state facts ?- eventually ... s_n
+   ============================================  BIGNUM_KSQR_16_32_LEMMA_TAC n
+   A, new-state facts ?- eventually ... s_(n+1)
+}
+\noindent The {eventually} conclusion is unchanged except that its state
+argument becomes the successor state, and a single subgoal results. The pure,
+state-independent assumptions at the low-numbered positions (nonoverlapping and
+arithmetic facts about the data), written A above, are preserved untouched. All
+assumptions mentioning the old state — register and memory reads, flag
+descriptions, the program-image assumption, the program-counter value and the
+accumulated {MAYCHANGE} relation — are discharged and replaced by counterparts
+about the new state: the preserved reads are restated at the new state; the
+program counter is set to the return address previously held in the link
+register; a new equation is added saying that a block of memory now holds the
+square of another block read at the new state; and the {MAYCHANGE} relation is
+extended with extra components (including the written memory block) and relates
+the initial state to the new one. Flag assumptions and register reads that are
+not carried through simply disappear.
+
+\COMMENTS
+The observed traces show only this one kind of transformation, on goals of this
+single shape.
+
+\ENDDOC

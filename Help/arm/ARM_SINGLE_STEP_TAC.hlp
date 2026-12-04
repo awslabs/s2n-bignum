@@ -1,0 +1,41 @@
+\DOC ARM_SINGLE_STEP_TAC
+
+\TYPE {ARM_SINGLE_STEP_TAC : thm * (thm option array) -> string -> tactic}
+
+\SYNOPSIS
+Symbolically executes one machine instruction of an ARM program in an
+{eventually arm}-form goal, advancing the goal's state variable to a freshly
+named successor state and rewriting all state-describing assumptions to refer
+to it.
+
+\DESCRIBE
+The argument {th : thm * (thm option array)} pairs the code-length theorem for
+the program being executed with the array of decoded instruction theorems used
+to step it; {s : string} is the name to give the new post-instruction state
+variable. Applied to a goal whose conclusion is {eventually arm P t} for a
+state term {t}, it yields one subgoal whose conclusion mentions instead a new
+state variable {u} named by {s}. Each assumption describing the old state — the
+{aligned_bytes_loaded} assumption, all {read ...} assumptions for registers,
+flags, memory components and the event list, and the accumulated
+{MAYCHANGE ... s0 t} frame assumption — is discharged and replaced by the
+corresponding assumption about {u}, with component values updated to reflect
+the executed instruction (notably a new program-counter value and new values
+for the registers and flags it writes); the {MAYCHANGE} assumption is extended
+with the newly modified components. Assumptions not mentioning the state, such
+as arithmetic side conditions, are kept, though possibly re-ordered; some
+traces also show newly derived arithmetic facts about the freshly introduced
+result values added to the assumption list.
+{
+       A, A_t ?- eventually arm P t
+     ====================================  ARM_SINGLE_STEP_TAC th s
+       A, A_u, x1 ... xn ?- eventually arm P u
+}
+\noindent Here {A_t} are the state assumptions about {t}, {A_u} the
+corresponding ones about {u}, and {x1 ... xn} the extra derived arithmetic
+assumptions, where n may be zero.
+
+\COMMENTS
+The observed traces show only this single-subgoal, one-step behaviour, always
+on goals of this {eventually arm} shape.
+
+\ENDDOC

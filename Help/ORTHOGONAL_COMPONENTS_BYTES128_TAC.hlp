@@ -1,0 +1,34 @@
+\DOC ORTHOGONAL_COMPONENTS_BYTES128_TAC
+
+\TYPE {ORTHOGONAL_COMPONENTS_BYTES128_TAC : tactic}
+
+\SYNOPSIS
+Proves, and thereby closes, goals asserting that two 128-bit byte-sized memory
+components at offsets from a common base pointer are orthogonal
+(non-overlapping).
+
+\DESCRIBE
+Takes no arguments. Applied to a goal {A ?- orthogonal_components t u} in which
+{t} and {u} are both 128-bit byte components addressed from the same base word
+— possibly with a word-addition offset, including a zero or absent offset — it
+discharges the goal:
+{
+   A ?- orthogonal_components t u
+   ==============================  ORTHOGONAL_COMPONENTS_BYTES128_TAC
+     (no subgoals)
+}
+
+\FAILURE
+Fails, reported as a matching failure inside an underlying match-a-theorem
+step, when the conclusion is not of the shape matched: when the two components
+have a byte width other than the one handled, when they are not both of the
+expected byte-component form, or when the two addresses rest on distinct,
+unrelated base pointers rather than a common base. Other causes are not ruled
+out for inputs not observed.
+
+\COMMENTS
+In all observed traces, only this closing behaviour appears, and only on
+assumption-free goals whose conclusion is a single orthogonality claim of that
+shape.
+
+\ENDDOC

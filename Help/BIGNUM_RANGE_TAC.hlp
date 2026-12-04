@@ -1,0 +1,30 @@
+\DOC BIGNUM_RANGE_TAC
+
+\TYPE {BIGNUM_RANGE_TAC : string -> string -> tactic}
+
+\SYNOPSIS
+Adds to the assumption list a bound stating that the number named by one string
+argument is below {2 EXP (64 * k)}, where {k} is the digit-count variable named
+by the other string argument; the conclusion is unchanged.
+
+\DESCRIBE
+The first argument {k : string} names the variable giving the number of 64-bit
+digits, which appears in the exponent of the added bound; the second argument
+{m : string} names the numeric variable being bounded (in some observed traces
+the second argument's source expression was not captured, only the string value
+it had). Writing {u} for the variable named by {m} and {k} for the variable
+named by the first argument, the new assumption is appended as the
+highest-numbered one, and neither the conclusion nor the existing assumptions
+change:
+{
+            A ?- t
+   =============================== BIGNUM_RANGE_TAC k m
+     A, u < 2 EXP (64 * k) ?- t
+}
+
+\COMMENTS
+All observed traces show this single kind of outcome, with conclusions that are
+{ensures} statements about machine code and assumption lists already containing
+bounds on the digit-count variables.
+
+\ENDDOC

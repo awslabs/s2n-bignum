@@ -1,0 +1,29 @@
+\DOC ENSURES_OR_ENSURES_N_TAC
+
+\TYPE {ENSURES_OR_ENSURES_N_TAC : (goal -> goalstate) -> (goal -> goalstate) -> tactic}
+
+\SYNOPSIS
+Applies one of two supplied tactics to the goal, selected by the form of the
+goal's conclusion, and returns its result unchanged.
+
+\DESCRIBE
+The arguments {tac_for_ensures : goal -> goalstate} and {tac_for_ensures_n :
+goal -> goalstate} are two alternative tactics; exactly one is applied, so the
+resulting goals are entirely those produced by the selected tactic. The
+assumption list {A} is never altered; only the conclusion changes, in whatever
+way the chosen tactic changes it: unfolding the top-level predicate into its
+quantified/{eventually} form, beta-reducing or rewriting the conclusion in
+place, moving a conjunct of a precondition out as an antecedent to give
+{A ?- t ==> u}, prefixing an auxiliary implication hypothesis to give
+{A ?- th ==> t}, or replacing the conclusion by an existentially quantified
+reformulation {A ?- ?x1 ... xn. ...}. The observed outcomes are exactly one
+subgoal, when the selected tactic transforms the conclusion, or zero subgoals,
+when its rewriting discharges the goal completely.
+
+\COMMENTS
+In all observed traces the goal's conclusion is a program-correctness or
+{eventually}-style statement, and the two arguments are variants of the same
+tactic differing only in which constant they target, so the observed behaviour
+is limited to that setting.
+
+\ENDDOC

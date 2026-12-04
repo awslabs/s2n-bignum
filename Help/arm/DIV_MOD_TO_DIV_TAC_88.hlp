@@ -1,0 +1,29 @@
+\DOC DIV_MOD_TO_DIV_TAC_88
+
+\TYPE {DIV_MOD_TO_DIV_TAC_88 : tactic}
+
+\SYNOPSIS
+Rewrites the goal's conclusion, turning a division of a
+subtraction-of-remainder into a plain division wherever that pattern occurs,
+and leaving the conclusion unchanged otherwise.
+
+\DESCRIBE
+The tactic takes no arguments. It acts only on the conclusion, leaving the
+assumption list {A} untouched, and always produces exactly one subgoal. Any
+subterm of the form {(t - t MOD u) DIV u} is replaced by {t DIV u}:
+{
+   A ?- t
+   ========== DIV_MOD_TO_DIV_TAC_88
+   A ?- t'
+}
+\noindent where {t'} is the rewritten conclusion. If no such subterm is
+present, the resulting goal is identical to the original, in both assumptions
+and conclusion.
+
+\COMMENTS
+In all observed traces only these two outcomes occur, on goals that all carry a
+large list of arithmetic assumptions about a single natural-number variable and
+whose conclusions equate a numeral with either such a division or a conditional
+expression over integer division.
+
+\ENDDOC

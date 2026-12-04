@@ -1,0 +1,37 @@
+\DOC MEMSAFE_ARITH_TAC
+
+\TYPE {MEMSAFE_ARITH_TAC : tactic}
+
+\SYNOPSIS
+{MEMSAFE_ARITH_TAC} tries to close the current goal outright by
+linear-arithmetic reasoning over the natural-number facts in the assumption
+list.
+
+\DESCRIBE
+Takes no arguments. Applied to {A ?- t}, it gathers the arithmetic assumptions
+of {A}, builds a single implication from them to {t}, and attempts to prove
+that by an arithmetic decision procedure; {t} may itself be an implication
+chain whose antecedents are further arithmetic facts, which serve as additional
+hypotheses. Non-arithmetic assumptions (state reads, machine-state relations,
+equations between list- or word-valued terms) are simply not used.
+{
+         A ?- t
+     ==============  MEMSAFE_ARITH_TAC
+        (no goals)
+}
+
+\FAILURE
+Fails whenever the collected arithmetic assumptions, together with any
+antecedents of the conclusion, do not linearly entail the conclusion: the
+underlying arithmetic rule finds no contradiction and raises an exception
+instead of returning a proof. In these cases the conclusion depends on facts
+not expressible as linear arithmetic over the retained hypotheses — typically
+relations that only follow from the non-arithmetic assumptions, which this
+tactic does not draw on.
+
+\COMMENTS
+Every successful trace observed shows only this outcome, with goal conclusions
+that are linear inequalities, equalities or conjunctions of inequalities
+between natural-number expressions.
+
+\ENDDOC

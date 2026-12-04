@@ -1,0 +1,28 @@
+\DOC X_CHOOSE_LABEL_TAC
+
+\TYPE {X_CHOOSE_LABEL_TAC : term -> string -> tactic}
+
+\SYNOPSIS
+Eliminates an existentially quantified labelled assumption, replacing it in
+place, under the same label, by its body instantiated at a supplied witness
+variable.
+
+\DESCRIBE
+{existvar : term} is the variable used as the witness for the existential being
+eliminated; {label : string} names the assumption to eliminate and is also the
+label attached to the resulting assumption. Applied to a goal whose assumption
+list contains an assumption labelled {label} of the form {?y. t[y]}, the tactic
+removes it and inserts {t[existvar]} at the same position in the printed list,
+keeping the label; all other assumptions and the conclusion are unchanged.
+{
+   A, label: ?y. t[y] ?- u
+   ======================== X_CHOOSE_LABEL_TAC existvar label
+   A, label: t[existvar] ?- u
+}
+
+\COMMENTS
+In all observed traces this is the only outcome, and the assumption acted on is
+always the highest-numbered one in the printed list and singly existentially
+quantified.
+
+\ENDDOC

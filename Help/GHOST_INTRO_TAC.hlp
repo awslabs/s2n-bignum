@@ -1,0 +1,30 @@
+\DOC GHOST_INTRO_TAC
+
+\TYPE {GHOST_INTRO_TAC : term -> term -> tactic}
+
+\SYNOPSIS
+Rewrites an {ensures} goal's precondition so that every occurrence of a
+state-dependent component expression is replaced by a fresh variable, adding a
+conjunct that equates the component's value in the state to that variable.
+
+\DESCRIBE
+{t : term} is the variable (of the component's value type) that stands for the
+component's value in the precondition; {comp : term} is the component or
+state-reading function — such as a register read, a memory/bignum reader, or an
+explicit lambda over the state — whose value is abstracted. Applied to a goal
+whose conclusion is an {ensures} statement, the tactic finds in the
+precondition every subterm reading {comp} in the initial state, replaces each
+by {t}, and appends to the precondition conjunction a new conjunct saying that
+reading {comp} in the state equals {t}. The postcondition and the frame are
+unchanged.
+{
+   A ?- ensures step (precondition) (postcondition) (frame)
+   =============================================================  GHOST_INTRO_TAC t comp
+   A ?- ensures step (precondition[t/comp-read] /\ comp-read = t) (postcondition) (frame)
+}
+
+\COMMENTS
+All observed traces show this single kind of transformation, applied only to
+{ensures} goals.
+
+\ENDDOC

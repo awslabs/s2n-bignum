@@ -1,0 +1,26 @@
+\DOC DIV_MOD_TO_DIV_TAC
+
+\TYPE {DIV_MOD_TO_DIV_TAC : tactic}
+
+\SYNOPSIS
+Rewrites occurrences of {(t - t MOD u) DIV u} in the goal's conclusion to
+{t DIV u}, leaving the conclusion unchanged if no such subterm occurs.
+
+\DESCRIBE
+Takes no arguments. It acts on the conclusion only, leaving the assumption list
+{A} untouched, and always produces exactly one subgoal:
+{
+   A ?- t'
+   ========================  DIV_MOD_TO_DIV_TAC
+   A ?- t''
+}
+\noindent where {t''} is {t'} with each occurrence of {(t - t MOD u) DIV u}
+replaced by {t DIV u}; if the conclusion contains no such subterm, the
+resulting goal is identical to the original.
+
+\COMMENTS
+The observed traces show only these two kinds of outcome, on goals whose
+conclusions are numeric equations with a nonempty assumption list of arithmetic
+facts.
+
+\ENDDOC

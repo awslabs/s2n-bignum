@@ -1,0 +1,32 @@
+\DOC PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC
+
+\TYPE {PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC : thm -> thm -> (thm * 'a) * (thm * 'b) -> thm * thm -> tactic}
+
+\SYNOPSIS
+Discharges an {ensures} goal about one program outright, deriving it from a
+program-equivalence theorem together with a step-counted {ensures_n} theorem
+for the other program.
+
+\DESCRIBE
+The arguments are {equiv_th : thm}, the equivalence theorem relating the two
+programs; {ensures_n_th : thm}, a step-counted correctness theorem (an
+{ensures_n} statement, under side conditions) for the first program;
+{(P1_EXEC,P2_EXEC) : (thm * 'a) * (thm * 'b)}, the execution/decoding data for
+the two programs, each paired with its code-length theorem; and
+{(eqin_th,eqout_th) : thm * thm}, the defining equations of the input and
+output state relations used by {equiv_th}. Applied to a goal {A ?- t} whose
+conclusion is an {ensures} triple, with {A} supplying the nonoverlapping,
+alignment and alignment-of-pc side conditions needed by the supplied theorems,
+it closes the goal completely:
+{
+                A ?- t
+   ======================================  PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC equiv_th ensures_n_th (P1_EXEC,P2_EXEC) (eqin_th,eqout_th)
+}
+
+\COMMENTS
+In all observed traces this single outcome is the only behaviour, always on
+goals whose conclusion is an {ensures} triple for a machine-code program
+accompanied by assumptions supplying the memory-separation and alignment side
+conditions of the supplied theorems.
+
+\ENDDOC

@@ -1,0 +1,36 @@
+\DOC ARM_VSTEPS_TAC
+
+\TYPE {ARM_VSTEPS_TAC : thm * (thm option array) -> int list -> tactic}
+
+\SYNOPSIS
+{ARM_VSTEPS_TAC} symbolically executes a consecutive block of ARM instructions
+through an {eventually}-form goal, advancing the goal's state variable and
+recording the resulting state components as new assumptions.
+
+\DESCRIBE
+The first argument, {th : thm * (thm option array)}, is the execution/decoding
+data for the code being stepped: a code-length theorem paired with an array of
+per-instruction decode theorems. The second, {snums : int list}, is the list of
+step numbers to execute, given as a range; it fixes how many instructions are
+run and the names of the intermediate state variables introduced. One step is
+run per entry of {snums}, each producing a fresh state variable, and the final
+state {u} is the one reached after the last step:
+{
+   A ?- eventually arm (\s'. P s') t
+   =================================  ARM_VSTEPS_TAC th snums
+   A' ?- eventually arm (\s'. P s') u
+}
+\noindent Here {A} contains assumptions describing the current state {t}. For
+every intermediate and final state, {A'} gains assumptions giving the program
+counter, register, flag and memory-region reads in that state; for the final
+state it also gains the code-loaded assumption and an accumulated {MAYCHANGE}
+relation linking the initial state to it, extending the one already present,
+and derived flag facts about the final state may be added too. The previous
+state's code-loaded assumption and its {MAYCHANGE} relation are removed, while
+the earlier state's read assumptions are kept.
+
+\COMMENTS
+The observed traces show only this one kind of transformation, always on
+{eventually}-form goals with a block of several steps.
+
+\ENDDOC

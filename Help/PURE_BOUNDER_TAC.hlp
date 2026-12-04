@@ -1,0 +1,29 @@
+\DOC PURE_BOUNDER_TAC
+
+\TYPE {PURE_BOUNDER_TAC : thm list -> tactic}
+
+\SYNOPSIS
+Proves a real-arithmetic inequality goal outright from a supplied list of
+bounding theorems, closing the goal.
+
+\DESCRIBE
+The argument is a {thm list} giving bounds and equations about the variables
+occurring in the goal's conclusion; in the observed traces this is a list of
+hypotheses mirroring the goal's assumptions, including upper/lower bounds on
+terms and defining equations. Applied to a goal {A ?- t} where {t} is an
+inequality ({<} or {<=}) between real-valued arithmetic expressions built from
+variables, numerals, {+}, {-}, {*}, {/}, {pow} and {inv}, it closes the goal;
+the assumptions {A} play no part, the justification coming entirely from the
+theorem list.
+{
+       A ?- t
+     ==========  PURE_BOUNDER_TAC [th1; ...; thn]
+       (no subgoals)
+}
+
+\COMMENTS
+The observed traces show only this outcome — goals closed, always on inequality
+conclusions over the reals with a large list of bound theorems — so nothing
+else can be concluded about other goal shapes.
+
+\ENDDOC

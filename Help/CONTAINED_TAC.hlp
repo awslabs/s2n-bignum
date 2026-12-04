@@ -1,0 +1,35 @@
+\DOC CONTAINED_TAC
+
+\TYPE {CONTAINED_TAC : tactic}
+
+\SYNOPSIS
+{CONTAINED_TAC} discharges a goal whose conclusion asserts that one
+address/length block is contained, modulo a word size, within another.
+
+\DESCRIBE
+The tactic takes no arguments. Applied to a goal {A ?- t} whose conclusion is a
+containment-modulo statement between a pair (address value, size) and an
+enclosing pair, it closes the goal:
+{
+   A ?- t
+   =================  CONTAINED_TAC
+}
+\noindent The assumption list {A} plays no role and is left untouched; observed
+goals range from having no assumptions to having large assumption lists,
+including unrelated machine-state hypotheses.
+
+\FAILURE
+Fails when the containment claimed in the conclusion does not in fact follow
+from the shapes of the two blocks — for example when the inner block's offset
+or extent is not provably inside the outer one — in which case the decision
+procedure it invokes reports an arithmetic/linear-arithmetic failure. Fails
+also when the conclusion is not itself a containment statement but a
+universally-quantified "all events in this trace satisfy a containment
+predicate" statement over an event list, where the tactic's rewriting step
+fails to apply.
+
+\COMMENTS
+In all observed successful traces, only this behaviour occurs: the goal is
+closed, never transformed or split.
+
+\ENDDOC

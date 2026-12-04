@@ -1,0 +1,45 @@
+\DOC ARM_N_STEP_TAC
+
+\TYPE {ARM_N_STEP_TAC : thm * (thm option array) -> thm list -> string -> ((thm list) * (thm list)) ref option -> term ref option -> tactic}
+
+\SYNOPSIS
+Symbolically executes a single ARM instruction in a goal whose conclusion is
+{eventually_n arm n P s}, decrementing the step count and replacing the current
+state variable by a freshly named successor state whose component values are
+recorded as new assumptions.
+
+\DESCRIBE
+The first argument {(mc_length_th,decode_th) : thm * (thm option array)} pairs
+the machine-code length theorem with the per-instruction decoding theorems for
+the program being stepped; {subths : thm list} supplies extra theorems to the
+step; {sname : string} is the base name from which the new state variable is
+formed; {store_update_to : ((thm list) * (thm list)) ref option} is an optional
+reference into which the step's update equations are stored;
+{store_inst_term_to : term ref option} is an optional reference into which the
+executed instruction term is stored. Exactly one subgoal results: the
+conclusion's step count is decremented, the state variable is replaced by a new
+one {s'} derived from {sname}, and {P} is unchanged. Among the assumptions, the
+{aligned_bytes_loaded} assumption and the {MAYCHANGE ... s0 s} frame assumption
+about the old state are discharged; appended at the end of the assumption list
+are the corresponding {aligned_bytes_loaded} fact for {s'}, a transcription to
+{s'} of each component-value equation previously known about {s}, possibly
+further equations describing the components the instruction writes (including
+register, flag, memory and event-trace reads), and a frame assumption relating
+{s0} to {s'} whose {MAYCHANGE} list may be extended with the newly written
+components. Assumptions unrelated to the state, such as non-overlap side
+conditions and arithmetic facts, are carried through unchanged, although their
+positions shift.
+{
+   A, aligned_bytes_loaded ... s, MAYCHANGE ... s0 s ?- eventually_n arm n P s
+   ========================================================================== ARM_N_STEP_TAC (mc_length_th,decode_th) subths sname store_update_to store_inst_term_to
+   A, aligned_bytes_loaded ... s', z1, ..., zp, MAYCHANGE ... s0 s' ?- eventually_n arm (n-1) P s'
+}
+\noindent Here {z1 ... zp} are the transcribed and newly written component
+equations.
+
+\COMMENTS
+The observed traces show only this single kind of outcome, always on goals
+whose conclusion is an {eventually_n arm n ...} term with a nonzero step count,
+and always with an empty list of extra theorems {subths}.
+
+\ENDDOC

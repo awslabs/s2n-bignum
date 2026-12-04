@@ -1,0 +1,28 @@
+\DOC WORD_JOIN_BOUND_TAC
+
+\TYPE {WORD_JOIN_BOUND_TAC : term -> term -> tactic}
+
+\SYNOPSIS
+Closes a goal asserting that the numeric value of a {word_join} of two given
+words equals the value of the low word plus a power-of-two multiple of the
+value of the high word.
+
+\DESCRIBE
+Takes two term arguments {x} and {y}, the word-valued terms occurring as the
+high and low arguments, respectively, of the {word_join} in the goal's
+conclusion; their word types fix the instance that is proved. The conclusion
+must equate a sum of the form {val y + k * val x} with {val (word_join x y)},
+and the tactic proves it outright:
+{
+      A ?- val y + k * val x = val (word_join x y)
+   =========================================================  WORD_JOIN_BOUND_TAC x y
+}
+\noindent The assumptions {A} are left untouched and play no part in the
+result.
+
+\COMMENTS
+In all observed traces the behaviour is uniform: every application discharges
+the goal completely, and the conclusions are always of this one shape, with the
+low argument a byte and the high argument a word of growing width.
+
+\ENDDOC

@@ -1,0 +1,34 @@
+\DOC LOCAL_INV_TAC
+
+\TYPE {LOCAL_INV_TAC : int -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style machine-state goal over a called subroutine,
+replacing the current state variable by the next-numbered one and rebuilding
+the state assumptions for it.
+
+\DESCRIBE
+The single {int} argument N is the index of the current state variable in the
+goal; the new state is the successor index N+1. The goal has conclusion
+{eventually P sN}, and its assumptions include the machine-state facts about
+{sN}: program loaded, program counter, link register, register and memory
+contents, and an accumulated {MAYCHANGE ... s0 sN} frame.
+{
+   A, state facts about sN ?- eventually P sN
+   ========================================== LOCAL_INV_TAC N
+   A, new state facts about s(N+1) ?- eventually P s(N+1)
+}
+\noindent The {sN} facts are discharged and replaced by corresponding facts
+about the successor state: the program-counter assumption becomes the
+subroutine's return address; the carried-over register and memory assumptions
+are restated at the new state; one memory location is given the subroutine's
+computed result in place of its old value; some input-pointer assumptions are
+dropped; and the {MAYCHANGE} frame is extended with a further memory region and
+now relates {s0} to the new state. The purely mathematical and nonoverlapping
+assumptions preceding the state facts are left untouched.
+
+\COMMENTS
+All observed traces show this same single transformation, on goals of this one
+shape.
+
+\ENDDOC

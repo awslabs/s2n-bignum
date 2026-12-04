@@ -1,0 +1,48 @@
+\DOC ARM_GEN_ACCSTEP_TAC
+
+\TYPE {ARM_GEN_ACCSTEP_TAC : tactic -> thm * (thm option array) -> bool -> string -> tactic}
+
+\SYNOPSIS
+Symbolically executes one machine instruction of an ARM program, replacing the
+state-component assumptions about the current state by their counterparts for
+the successor state and advancing the goal's {eventually} conclusion to that
+successor state.
+
+\DESCRIBE
+{acc_preproc : tactic} is run as preprocessing on the derived facts before they
+are added. {th : thm * (thm option array)} pairs the code-length theorem for
+the program under execution with an array of instruction-decoding theorems,
+used to find the instruction at the current program counter. {aflag : bool}
+selects whether the step additionally records an accumulator-style arithmetic
+equation (and, where applicable, an {rvalue}-indexed reading equation) for the
+value computed by the instruction. {s : string} is the base name from which the
+new state variable's name (and the names of any new result/carry variables
+introduced for it) are formed.
+{
+   A ?- eventually arm P t
+   ========================================  ARM_GEN_ACCSTEP_TAC acc_preproc th aflag s
+   A' ?- eventually arm P u
+}
+\noindent Here {u} is the freshly named successor state variable. Every
+assumption mentioning the current state variable is removed — the
+{aligned_bytes_loaded} fact, all {read ...} component equations including the
+flags, the {MAYCHANGE} frame fact and the program-counter equation — and the
+corresponding assumptions about {u} are added: the same loading fact,
+re-derived {read} equations for every component (unchanged ones carried over,
+the written component given its new value), a {MAYCHANGE} frame extended with
+the newly written components, and a new program-counter equation. Assumptions
+not mentioning the state (side conditions, nonoverlapping facts, accumulated
+arithmetic equations) are retained at the front of the list in {A'}. When
+{aflag} is true for the instruction, extra assumptions are added relating the
+new result variable to an arithmetic expression over previously introduced
+variables (for example a product or a sum-with-carry equation), and sometimes a
+further equation reading an {rvalue} term in the new state; these extra
+equations are placed among the state-free assumptions and at the end of the
+list.
+
+\COMMENTS
+The observed traces show only this single kind of step-and-advance
+transformation, always on goals whose conclusion is an {eventually} statement
+about an ARM state.
+
+\ENDDOC

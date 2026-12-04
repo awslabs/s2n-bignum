@@ -1,0 +1,32 @@
+\DOC SUBSUMED_ID_MAYCHANGE_TAC
+
+\TYPE {SUBSUMED_ID_MAYCHANGE_TAC : tactic}
+
+\SYNOPSIS
+Proves goals of the form {(=) subsumed t}, where {t} is a state-relation built
+from {ASSIGNS} components combined with {,,}, closing the goal outright.
+
+\DESCRIBE
+Takes no arguments.
+{
+   A ?- (=) subsumed t
+   =================== SUBSUMED_ID_MAYCHANGE_TAC
+                               (no subgoals)
+}
+\noindent The assumptions {A} are left untouched and play no role (they may be
+empty or large).
+
+\FAILURE
+Fails with a match failure arising from an internal {MATCH_MP_TAC} step when
+the right-hand side of {subsumed} is not of the supported component form — in
+the observed traces, when it is built from a different relation constructor
+rather than from {ASSIGNS} components — regardless of whether the goal has
+assumptions.
+
+\COMMENTS
+In all successful observed traces the conclusion's right-hand side is a single
+{ASSIGNS} component or a {,,}-composition of such components, with no other
+relation constructors appearing, so the traces show only this one kind of
+outcome: closing such a goal.
+
+\ENDDOC

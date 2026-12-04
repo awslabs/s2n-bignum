@@ -1,0 +1,31 @@
+\DOC LOCAL_ADD_P521_TAC
+
+\TYPE {LOCAL_ADD_P521_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances a symbolic execution past an inlined modular-addition subroutine call,
+replacing the current state variable by a successor one and adding a
+conditional specification assumption for the result value.
+
+\DESCRIBE
+{LOCAL_ADD_P521_TAC n [dest; u1; u2]} takes an {int} index/offset selecting
+which call instance is stepped over, and a {string list} of local variable
+names: the destination and the two operands whose modular sum is asserted. The
+{eventually} conclusion of the goal is left structurally unchanged apart from
+replacing the current state variable throughout by a fresh successor state.
+Every assumption mentioning the old state — the program-counter value,
+code-loaded, register and memory contents, and the accumulated {MAYCHANGE}
+relation — is discharged and re-added restated for the new state, with the
+program counter moved to the instruction after the call and the {MAYCHANGE}
+relation extended by the newly written memory region. Two assumptions are new:
+one recording the contents of the destination memory block as a fresh value
+{t}, and one of the form {u1 < p /\ u2 < p ==> t = (u1 + u2) MOD p} for the
+named operands {u1}, {u2}. The resulting assumption list is reordered relative
+to the input, and exactly one subgoal results.
+
+\COMMENTS
+In all observed traces only this single kind of transformation occurs, always
+on goals whose conclusion is an {eventually} statement about an assembly
+machine state carrying a full set of such state assumptions.
+
+\ENDDOC

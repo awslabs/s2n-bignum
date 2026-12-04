@@ -1,0 +1,39 @@
+\DOC LOCAL_KMUL_16_32_SAFETY_TAC
+
+\TYPE {LOCAL_KMUL_16_32_SAFETY_TAC : string -> int -> tactic}
+
+\SYNOPSIS
+Discharges one subroutine call in a symbolic-execution goal by instantiating a
+named universally quantified {ensures} lemma from the assumptions, advancing
+the goal's state variable to the next index and replacing the pre-call state
+facts with the post-call ones.
+
+\DESCRIBE
+{assump_name : string} names the labelled assumption holding the quantified
+{ensures} lemma to be applied, and {n : int} is the state index of the
+resulting state, which replaces the current state variable in the {eventually}
+conclusion.
+{
+   A ?- eventually arm P s(n-1)
+   ======================================  LOCAL_KMUL_16_32_SAFETY_TAC assump_name n
+   A' ?- eventually arm P sn
+}
+\noindent Passing from {A} to {A'}, the assumptions about the pre-call state
+are removed: the program-counter value, the event trace, the argument and
+callee-saved register reads, and the loaded-code and {MAYCHANGE} frame facts
+for the earlier state. Corresponding assumptions about the new state are added:
+the new program counter (the return address), a new event-trace equation in
+{APPEND} form introducing a fresh existentially quantified trace variable,
+together with that variable's defining equation and a {memaccess_inbounds} fact
+for it, the loaded-code and register reads re-stated at the new state, and an
+extended {MAYCHANGE} frame relating the initial state to the new one.
+Nonoverlapping/alignment side conditions and the trace facts of previous calls
+are kept; the named lemma assumption is retained, moved to the highest-numbered
+position.
+
+\COMMENTS
+The observed traces show only this single-subgoal transformation, on goals
+whose conclusion is an {eventually arm} statement about a state sitting at the
+entry of a callee.
+
+\ENDDOC

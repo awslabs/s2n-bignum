@@ -1,0 +1,37 @@
+\DOC WHILE_TAC
+
+\TYPE {WHILE_TAC : bool ref -> tactic -> tactic}
+
+\SYNOPSIS
+Repeatedly applies a tactic to the goal while a supplied boolean reference
+remains set, yielding a single transformed goal.
+
+\DESCRIBE
+{WHILE_TAC flag tac} takes {flag : bool ref}, consulted between iterations —
+the loop keeps applying {tac} as long as it holds, and the body may clear it to
+stop — and {tac : tactic}, run on each iteration. Each iteration rewrites the
+goal in place, so the outcome is always one subgoal. In the observed traces the
+conclusion is a state-machine predicate {P} applied to a state term {t}, and
+the iterations advance that state term to a later one {u}, sometimes
+simplifying the body of the conclusion (a trailing trivial conjunct can be
+dropped), giving {P'}. The assumption list is rebuilt: assumptions mentioning
+the old state are discharged and replaced by corresponding facts about the new
+state, and accumulated new facts {z1 ... zp} are added (a combined
+cumulative-change assumption relating the original and final states, an
+abbreviated-trace equation, and a derived side condition), while assumptions
+not mentioning the state are retained, though they may be re-added in a new
+position.
+{
+   A ?- P t
+   ================================  WHILE_TAC flag tac
+   A' ?- P' u
+}
+\noindent where {A'} keeps the state-independent part of {A}, restates the
+state-dependent part at {u}, and adds {z1 ... zp}.
+
+\COMMENTS
+The observed traces show only this single kind of outcome, always on goals
+whose conclusion is such a state-machine predicate and whose assumptions
+describe an initial state.
+
+\ENDDOC

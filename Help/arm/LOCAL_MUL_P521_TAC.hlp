@@ -1,0 +1,38 @@
+\DOC LOCAL_MUL_P521_TAC
+
+\TYPE {LOCAL_MUL_P521_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Symbolically executes one inlined field-multiplication subroutine call inside
+an {eventually}-style machine-code goal, advancing the symbolic state variable
+and recording the multiplication's result as a new assumption.
+
+\DESCRIBE
+The first argument is an {int} selecting the variant/offset of the call site
+being stepped over. The second is a {string list} naming the locations involved
+in the multiplication — conventionally the destination name followed by the two
+operand names — which determines the memory-read and result assumptions
+produced. Applied to an {eventually} goal whose assumptions describe the
+machine state at {s}, it steps to a fresh later state variable {s'}:
+{
+   A ?- eventually ... s
+   ================================  LOCAL_MUL_P521_TAC n ["dest"; "op1"; "op2"]
+   A' ?- eventually ... s'
+}
+\noindent The conclusion is unchanged apart from the state it is applied to.
+The assumption list {A'} is rebuilt from {A}: the state-at-{s} assumptions
+(program counter, loaded code, register and memory reads, the accumulated
+{MAYCHANGE} frame) are dropped and replaced by their counterparts at {s'}, with
+an updated program-counter value, a {MAYCHANGE} frame extended to cover the
+newly written destination block, a memory-read assumption giving the
+destination's new contents, and a new arithmetic assumption stating that, under
+range hypotheses on the operands, the destination value is the product of the
+operands reduced modulo the field prime. Previously derived arithmetic
+assumptions are retained, possibly reordered.
+
+\COMMENTS
+In all observed traces, the tactic performs exactly this single-goal
+transformation on an assembly-level {eventually} goal with a large
+state-describing assumption list.
+
+\ENDDOC

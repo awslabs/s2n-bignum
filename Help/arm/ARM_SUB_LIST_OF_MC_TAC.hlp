@@ -1,0 +1,36 @@
+\DOC ARM_SUB_LIST_OF_MC_TAC
+
+\TYPE {ARM_SUB_LIST_OF_MC_TAC : thm -> thm -> thm list -> tactic}
+
+\SYNOPSIS
+Proves a whole-program correctness/safety goal by transferring a given
+{ensures} theorem about a sub-list (core) of that program's machine code,
+closing the goal outright.
+
+\DESCRIBE
+The arguments are {core_th : thm}, the already-proved {ensures} theorem stated
+for the core (sub-list) machine code, with its own program name, its own
+program counter variable and its own nonoverlapping hypothesis;
+{program_sub_mc_def : thm}, an equation stating that the core code equals a
+{SUB_LIST} of the enclosing program's code, giving the offset and length of the
+embedded region; and {length_ths : thm list}, code-length theorems (typically
+for both the core and the enclosing program) used to discharge the arithmetic
+side conditions relating the two lengths and offsets. It applies to a goal
+whose conclusion is universally quantified over the program parameters (and, in
+one observed trace, additionally existentially quantified over an events
+function) and asserts an {ensures} property of the enclosing program, with the
+program counter offset into the embedded region and the postcondition's exit
+address expressed as that offset plus the core length; the goal is discharged
+completely:
+{
+   A ?- t
+   =====================================================  ARM_SUB_LIST_OF_MC_TAC core_th program_sub_mc_def length_ths
+   (no subgoals)
+}
+\noindent {A} is left untouched.
+
+\COMMENTS
+In all observed traces this is the only outcome, and only for goals of the
+shape above with no assumptions.
+
+\ENDDOC

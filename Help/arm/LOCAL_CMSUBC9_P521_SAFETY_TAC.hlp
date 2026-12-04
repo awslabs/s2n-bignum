@@ -1,0 +1,37 @@
+\DOC LOCAL_CMSUBC9_P521_SAFETY_TAC
+
+\TYPE {LOCAL_CMSUBC9_P521_SAFETY_TAC : tactic}
+
+\SYNOPSIS
+Symbolically executes a fixed block of machine instructions in the current
+{eventually} goal, advancing the symbolic state variable and replacing the
+state-describing assumptions with their counterparts for the new state.
+
+\DESCRIBE
+Takes no arguments. Applied to a goal whose conclusion is an {eventually} claim
+about a symbolic state variable, it yields exactly one subgoal in which that
+variable is replaced throughout the conclusion by a later one, the
+postcondition and frame of the {eventually} being untouched:
+{
+   A ?- eventually arm P t
+   ======================== LOCAL_CMSUBC9_P521_SAFETY_TAC
+   A' ?- eventually arm P u
+}
+\noindent Here {A'} is {A} with the old state's facts replaced by updated ones
+for {u}: every assumption mentioning the old state — the code-loaded fact, the
+register and stack-pointer reads, the accumulated event-trace equation, and the
+{MAYCHANGE} relation from the initial state — is discharged and re-asserted
+about the new state, with register reads updated to the values reached, the
+event trace extended by the newly executed memory and control-flow events, the
+{MAYCHANGE} relation widened by the extra registers and memory locations
+touched, and possibly an extra register-read assumption added. These new
+assumptions are appended at the end of the list, so the surviving hypotheses
+(non-overlapping and alignment facts, the event/{memaccess_inbounds} equations
+for earlier calls, and the quantified callee safety lemmas) are renumbered.
+
+\COMMENTS
+The observed traces show only this single-subgoal state-advancing behaviour, on
+goals of this one shape arising from closely related elliptic-curve safety
+proofs.
+
+\ENDDOC

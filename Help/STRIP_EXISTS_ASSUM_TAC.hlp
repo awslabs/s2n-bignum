@@ -1,0 +1,36 @@
+\DOC STRIP_EXISTS_ASSUM_TAC
+
+\TYPE {STRIP_EXISTS_ASSUM_TAC : tactic}
+
+\SYNOPSIS
+Finds an existentially quantified assumption, strips its quantifiers, and
+splits the resulting body's conjuncts into separate assumptions, leaving one
+subgoal.
+
+\DESCRIBE
+Takes no arguments. The tactic searches the assumption list for an assumption
+of the form {?x1 ... xn. t1 /\ ... /\ tk}, removes it, and appends the separate
+conjuncts {t1}, ..., {tk}, in their original order, at the end of the
+assumption list; the other assumptions keep their relative order and the
+conclusion is unchanged. In the observed traces the witness variables keep
+their original names, so they occur free in the new assumptions. The stripped
+body may be a single conjunct, in which case one assumption replaces the
+existential.
+{
+   A, ?x1 ... xn. t1 /\ ... /\ tk ?- u
+   =================================== STRIP_EXISTS_ASSUM_TAC
+   A, t1, ..., tk ?- u
+}
+
+\FAILURE
+Fails (as a {tryfind} failure, i.e. no candidate assumption was usable) exactly
+when no assumption of the goal is an existentially quantified statement of the
+required shape; in the failing traces every assumption is a plain, unquantified
+or universally quantified fact.
+
+\COMMENTS
+In all observed traces the tactic was applied to goals whose conclusion was an
+{eventually}-style machine-state property and whose assumption list was large,
+and the only change ever shown is this one replacement.
+
+\ENDDOC
