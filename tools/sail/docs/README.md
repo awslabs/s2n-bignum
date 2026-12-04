@@ -11,6 +11,7 @@ docs/
 ├── MODELS.md                how to read a generated model
 ├── PROOFS.md                proof drivers, shared files and loaders
 ├── STATEMENTS.md            theorem kinds, names, counts and notation
+├── CI.md                    the two checks: commands, inputs and logs
 ├── ARM-COVERAGE-MAP.md      Arm definitions and the forms they need
 ├── ARM-DISCREPANCIES.md     differences between the Arm models
 ├── ARM-MEMORY-CONTRACTS.md  what the Arm load and store theorems say
