@@ -3,35 +3,35 @@
 \TYPE {NONOVERLAPPING_TAC : tactic}
 
 \SYNOPSIS
-A no-argument tactic that proves a memory-separation side condition from the
-separation facts in the goal's assumptions.
+{NONOVERLAPPING_TAC} proves a memory-disjointness goal outright, leaving no
+subgoals.
 
 \DESCRIBE
-It takes no arguments. Applied to a goal {A ?- t} whose conclusion {t} is a
-separation claim about address/length region pairs — a
-{nonoverlapping}/{nonoverlapping_modulo} statement, a conjunction of several
-such, or a disjunction of a pointer equation with such a statement — it proves
-the conclusion outright, closing that branch:
+{NONOVERLAPPING_TAC} takes no arguments. Applied to a goal whose conclusion is
+a non-overlap claim about address/size pairs — stated with the
+{nonoverlapping_modulo} predicate, its abbreviated form, or a conjunction of
+several such claims — it proves the conclusion:
 {
-   A ?- t
-   ======================  NONOVERLAPPING_TAC
+      A ?- t
+   =============  NONOVERLAPPING_TAC
+     (no goals)
 }
-\noindent The assumptions are left untouched and nothing is introduced. In all
-observed traces the inputs are goals of the separation-claim shape above, with
-assumption lists containing separation hypotheses about the regions involved.
+\noindent The assumptions are unchanged, and no transformed goal is ever
+returned.
 
 \FAILURE
-Fails when the conclusion is not a separation claim it can decompose: a bare
-equation between two address terms, an existentially quantified conjunction, or
-a disjunction one side of which is such an address equation. Also fails on
-separation claims whose regions cannot be justified from the assumptions
-present, for instance when the needed separation fact about the particular pair
-of regions is absent. These failures arise inside the tactic's own search over
-the assumptions and its decomposition of the conclusion, and are reported as a
-plain search/destructuring failure.
+{NONOVERLAPPING_TAC} fails when the conclusion is not a disjointness claim of
+that form: when it is a plain equation between two address terms, a disjunction
+of an address equation with a disjointness claim, or an existentially
+quantified statement about lists or event traces. The failure arises inside the
+tactic's own processing of the conclusion — reported either as a search over
+candidates finding nothing or as a term-decomposition failure — and not from
+any supplied argument, since the tactic takes none.
 
 \COMMENTS
-Every successful observed trace shows this single all-or-nothing outcome, with
-no case where the goal was merely transformed.
+Only this one kind of successful outcome is described here, on goals whose
+conclusion is one or more disjointness claims between address ranges, with the
+needed disjointness facts typically present among the assumptions.
+{NONOVERLAPPING_TAC} may behave differently on other goals.
 
 \ENDDOC

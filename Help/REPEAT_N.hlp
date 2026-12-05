@@ -3,36 +3,35 @@
 \TYPE {REPEAT_N : int -> tactic -> tactic}
 
 \SYNOPSIS
-{REPEAT_N n t} applies the tactic {t} exactly {n} times in sequence, leaving
-one goal.
+{REPEAT_N n t} applies the tactic {t} exactly {n} times in sequence to the
+goal.
 
 \DESCRIBE
-{n : int} is the number of applications (both integer literals and
-integer-valued expressions are used), and {t : tactic} is the tactic iterated.
-The result is the composition of {n} successive applications of {t}, each
-acting on the goal left by the previous one, so the net effect is whatever
-{n}-fold iteration of {t} produces: for example stripping {n} leading universal
-quantifiers or implications from the conclusion (adding the stripped
-antecedents as new assumptions, highest-numbered first in the order stripped),
-discharging {n} leading antecedents of the conclusion, splitting {n}
-conjunctions or existentials out of an assumption (removing the original and
-adding its components), eliminating {n} nested conditionals in the conclusion
-(adding the corresponding negated branch conditions as assumptions), replacing
-{n} assumptions by derived ones, or rewriting the conclusion in place with the
-assumptions unchanged. Where {t} itself removes assumptions, the composed
-effect removes all of them; where {t} is a compound tactic that proves side
-conditions, only the surviving branch appears in the result. The observed shape
-is
+The argument {n : int} is the number of times {t} is run, given either as a
+literal count or as a variable bound to one; {t : tactic} is the tactic applied
+repeatedly, and may be a simple tactic (stripping, generalisation, case
+splitting, assumption manipulation) or a compound tactic built with {THEN},
+{THENL} or {W}. Each application yields exactly one goal, so the net effect is
+the composition of {n} single-step transformations:
 {
              A ?- t
-   ===========================  REPEAT_N n t
+     ======================  REPEAT_N n t
              A' ?- u
 }
-\noindent where {A'} may be {A} extended by assumptions {t} introduces, reduced
-by assumptions it discharges, or unchanged.
+\noindent Here {x1 ... xn} quantifiers are removed from the conclusion where
+present ({n} may be zero), and {A'} is obtained from {A} by the additions and
+removals that {t} makes on each of its {n} runs. What the conclusion and
+assumptions become is whatever {t} does {n} times over: peeling {n} leading
+universal quantifiers or {n} antecedents (the latter moving them into {A} as
+new assumptions), discharging {n} leading implications whose antecedents are
+provable from {A}, splitting {n} case conditions (adding the negated conditions
+to {A} and simplifying the conclusion), eliminating or decomposing {n}
+assumptions (removing them and possibly adding their components), or running
+{n} symbolic-execution steps that replace a block of state assumptions with
+updated ones.
 
 \COMMENTS
-Only single-goal outcomes appear in the observed traces; no application closes
-a goal or splits it into cases.
+Only applications leaving a single goal are described here; {t} producing more
+than one subgoal, branching, or closing a goal is not covered.
 
 \ENDDOC

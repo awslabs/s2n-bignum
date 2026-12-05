@@ -3,32 +3,34 @@
 \TYPE {W64_GEN_TAC : term -> tactic}
 
 \SYNOPSIS
-Strips the outermost universal quantifier of the goal, which ranges over a
-64-bit word, replacing it by a numeric variable named by the argument, adding
-assumptions bounding that variable and relating it to its {word} image, and
-simplifying {val (word u)} to {u} in the conclusion.
+Specialises the outermost universally quantified 64-bit word variable of the
+goal to {word w} for a user-supplied numeric variable name {w}, simplifying
+away the resulting {val (word w)} applications and adding two side facts about
+{w}.
 
 \DESCRIBE
-The argument {w : term} is the {num}-typed variable name to use for the
-introduced numeric quantity; in the observed traces it is supplied either as a
-source term or as an already-evaluated term value. Applied to a goal whose
-leading bound variable {x1} has 64-bit word type, the tactic yields a single
-goal in which the body {t} becomes {t'}: the bound variable is replaced by
-{word u} (where {u} is the variable given by the argument) and every
-{val (word u)} is collapsed to {u}. Any remaining quantifiers of the original
-body are left in place.
+The argument {w : term} is the numeric variable name to introduce in place of
+the stripped word-typed quantifier; the new conclusion and the added
+assumptions are phrased in terms of this name. Applied to a goal whose
+conclusion begins with a universal quantifier over a 64-bit word variable {x1},
+the tactic removes that quantifier, replaces every occurrence of {x1} in the
+body by {word w}, and simplifies every subterm of the form {val (word w)}
+arising from the substitution to {w}, so that numeric positions such as sizes,
+loop bounds and arithmetic mention the plain number while genuinely word-typed
+positions keep {word w}. Two assumptions are appended at the end of the
+assumption list, stating that {w} is below {2 EXP 64} and that
+{val (word w) = w}; existing assumptions are kept unchanged with their
+numbering. Any remaining leading quantifiers {x2 ... xn} stay in place; {n} may
+be 1.
 {
-      A ?- !x1. t
-   =============================  W64_GEN_TAC `u`
-      A, val (word u) = u, u < 2 EXP 64 ?- t'
+      A ?- !x1 x2 ... xn. t
+    ================================================================  W64_GEN_TAC w
+      A, w < 2 EXP 64, val (word w) = w ?- !x2 ... xn. t[word w/x1]
 }
-\noindent The two new assumptions are appended as the two highest-numbered
-assumptions, with the bound {u < 2 EXP 64} below the equation
-{val (word u) = u}; existing assumptions are kept unchanged, so repeated use
-accumulates such pairs.
 
 \COMMENTS
-The observed traces show only this single-subgoal behaviour, always on goals
-whose conclusion is a universally quantified program-correctness statement.
+Only this single-subgoal transformation is described here, on goals whose
+conclusion begins with a word-typed universal quantifier inside a machine-code
+{ensures} specification. {W64_GEN_TAC} may behave differently on other goals.
 
 \ENDDOC

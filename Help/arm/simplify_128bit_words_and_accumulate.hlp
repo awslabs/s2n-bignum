@@ -3,32 +3,32 @@
 \TYPE {simplify_128bit_words_and_accumulate : string -> tactic}
 
 \SYNOPSIS
-Replaces one assumption describing a register as a subword extracted from a
-128-bit join of products by a simplified equation naming a fresh word constant,
-and adds accumulated facts about that constant, leaving the conclusion
-unchanged.
+Replaces one assumption whose right-hand side is a nested 128-bit word
+expression by a simplified register-read equation, and adds derived equations
+naming the corresponding low and high halves of a product.
 
 \DESCRIBE
-The argument {state_name : string} is the name of the machine state variable
-whose register-read assumption is rewritten; the fresh constants introduced are
-named after this state. The tactic locates the assumption of the form
-{read r s = t}, where {t} is a lane extraction from a packed 128-bit term and
-{s} is the state named by the argument, deletes it, and puts in its place four
-assumptions: a simplified {read r s = u'} with {u'} a fresh constant named from
-the state, two definitional equations {d1}, {d2} giving the low and high halves
-of the corresponding product as fresh constants, and one arithmetic equation
-{e} relating those two constants to the product over the reals. The remaining
-assumptions keep their order and numbering, with the new assumptions appended
-at the highest positions.
+The argument {state_name : string} is the name of the machine state whose
+register-read assumption is rewritten; the new variables introduced are named
+after this state. The conclusion is unchanged. An assumption of the form
+{read r s = t}, where {t} is a bit-extraction from a composed 128-bit word, is
+deleted, and four new assumptions are appended at the highest positions: a
+simplified {read r s = u} equation in which the extracted half is named by a
+fresh variable, two equations defining that variable and a companion high-half
+variable as {word}-applications of the underlying product expression, and one
+arithmetic identity relating the two variables to the product over the reals.
 {
-   A, read r s = t ?- u
-   =====================================  simplify_128bit_words_and_accumulate state_name
-   A, read r s = u', d1, d2, e ?- u
+          A ?- t
+     ======================  simplify_128bit_words_and_accumulate state_name
+          A' ?- t
 }
+\noindent where {A'} is {A} with the one 128-bit-word assumption dropped and
+the four new assumptions added at the end.
 
 \COMMENTS
-The observed traces show only this single kind of transformation, always on
-goals whose assumptions already contain such a packed-lane register read for
-the named state.
+Only this one kind of transformation is described here, on goals carrying a
+large list of machine-state assumptions including exactly one such 128-bit
+extraction equation. {simplify_128bit_words_and_accumulate} may behave
+differently on other goals.
 
 \ENDDOC

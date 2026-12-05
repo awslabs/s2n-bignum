@@ -3,38 +3,37 @@
 \TYPE {BOUNDER_TAC : thm list -> tactic}
 
 \SYNOPSIS
-{BOUNDER_TAC} closes an arithmetic bound goal outright by automatic interval
-reasoning over its subterms.
+{BOUNDER_TAC} attempts to discharge a goal asserting numeric bounds (upper
+bounds, lower bounds, or a conjunction of them) on an arithmetic expression,
+closing it outright.
 
 \DESCRIBE
-The tactic takes one argument of type {thm list}; in the observed traces it is
-called both with an empty list and with a long list of assumption-derived
-theorems, but every success used the empty list. On success it closes the goal:
+{BOUNDER_TAC} takes one argument of type {thm list}, either empty or a list of
+theorems. On success it proves the conclusion from the goal's own structure,
+leaving no subgoals and the assumptions {A} untouched and unconsulted:
 {
        A ?- t
-   ======================  BOUNDER_TAC thl
-      (no subgoals)
+     ==========  BOUNDER_TAC []
 }
-\noindent The goals it closes are bound/range claims about machine-word and
-bignum expressions — typically a conjunction {&0 <= u /\ u < t}, a single
-strict or non-strict inequality, or a negated inequality — stated over
-naturals, integers or reals built from {val}, {bitval}, {bignum_of_wordlist},
-powers of two, sums, products and rational coefficients. Assumptions are
-present in every trace and are left unchanged.
+\noindent The conclusions it closes are bound statements about natural-number,
+integer or real arithmetic expressions built from arithmetic operators,
+numerals, powers and word-level functions such as {val}, {bitval} and
+{bignum_of_wordlist}, written as a single inequality or as a conjunction of a
+lower and an upper bound.
 
 \FAILURE
-Two kinds of failure appear. It fails with a "no tactic applies" style error on
-inequality goals whose conclusion it cannot bound, for example ones where the
-bound depends on arithmetic facts in the assumptions (such as integer division
-or modular subtraction) rather than on ranges of the leaves alone. It also
-fails with a rewriting error when the conclusion is not of a form its internal
-normalisation accepts — for instance an equation between non-arithmetic terms,
-a congruence modulo a term, or a goal involving {MOD}/negation of a modular
-inequality. Both the empty and the non-empty theorem list occur among the
-failures, so supplying theorems does not avoid these conditions.
+{BOUNDER_TAC} fails with a plain "no tactic applies" error on a goal whose
+conclusion is a bound statement of the same general shape as those it closes
+but whose bound its arithmetic reasoning cannot establish. It fails inside its
+rewriting stage on a goal whose conclusion is not of the bounding form it
+handles — for example an equation between non-arithmetic objects, a
+modular-congruence statement, or a negated relation on a modulus expression —
+and this happens both with an empty theorem list and with a supplied list of
+theorems.
 
 \COMMENTS
-The observed traces show only this single successful outcome; they never show
-the tactic transforming a goal into a smaller one.
+Only this one kind of successful outcome is described here, and only with an
+empty theorem list. {BOUNDER_TAC} may behave differently on other goals or with
+a non-empty theorem list.
 
 \ENDDOC

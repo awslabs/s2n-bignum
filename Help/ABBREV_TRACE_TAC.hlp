@@ -3,33 +3,32 @@
 \TYPE {ABBREV_TRACE_TAC : thm list ref -> tactic}
 
 \SYNOPSIS
-Replaces the assumption describing the current event trace, together with the
-matching side condition about it, by versions stated in terms of a freshly
-abbreviated trace constant.
+Replaces the assumption describing the accumulated event trace by a new
+abbreviated constant, updating the accompanying trace-side assumption to match,
+and leaving the conclusion unchanged.
 
 \DESCRIBE
-The argument {stored_abbrevs : thm list ref} is a reference cell of theorems
-that the tactic consults and updates as it introduces the new trace
-abbreviation. The tactic always produces exactly one goal whose conclusion is
-unchanged. If the assumptions contain an equation saying that the trace read in
-the current state is a sequence of explicit event constructors appended onto a
-previously abbreviated trace term, together with a side-condition assumption
-about that same abbreviated trace, then both are deleted and two replacements
-are appended at the end of the assumption list: the same equation with the
-whole combined trace folded into a single new abbreviation term, and the
-corresponding side condition restated for that new term. The remaining
-assumptions keep their relative order, so their printed numbering shifts.
+The argument {stored_abbrevs : thm list ref} is a mutable reference holding the
+abbreviation theorems; the tactic consults it and extends it so that the newly
+introduced trace abbreviation is recorded there. It produces exactly one
+subgoal with the same conclusion. It removes the assumption equating the trace
+read of the current state with a list of event constructors prepended to a
+previously abbreviated trace applied to the goal's parameters, together with
+the assumption stating the in-bounds property of that old abbreviation, and
+puts in their place an equation of the same read against a freshly named
+abbreviation applied to the same parameters, where the old equation stood, plus
+the corresponding in-bounds assumption for the new abbreviation, appended as
+the highest-numbered assumption. All other assumptions are kept in order.
 {
-      A ?- t
-   ================================ ABBREV_TRACE_TAC stored_abbrevs
-      A' ?- t
+      A, read-trace = <events prepended to old-abbrev>, inbounds(old-abbrev) ?- t
+    ============================================================================  ABBREV_TRACE_TAC stored_abbrevs
+      A, read-trace = new-abbrev, inbounds(new-abbrev) ?- t
 }
-\noindent where {A'} is {A} with those two assumptions removed and their
-re-abbreviated forms appended. When no such pair of assumptions is present, the
-goal and its assumptions come back completely unchanged.
+\noindent When no assumption of that shape is present, the goal and its
+assumptions come back unchanged.
 
 \COMMENTS
-The observed traces show only these two outcomes, always on goals whose
-conclusion is an {eventually} statement about a machine state.
+Only these two outcomes are described here, on goals about machine execution
+whose conclusion is an {eventually} statement.
 
 \ENDDOC

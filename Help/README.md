@@ -54,7 +54,8 @@ refactorings that keep the behaviour (the x86 and ARM step tactics now call
 shared versions in `common/execution.ml`; the ARM `LOCAL_..._TAC` helpers now
 pass an execution theorem to `ARM_MACRO_SIM_ABBREV_TAC`) or generalizations
 that keep the result on the goals the old definition handled (other word sizes
-and event types). Those entries are kept.
+and event types). Those entries are kept, except `SIMD_SIMPLIFY_ABBREV_TAC`,
+which is left out because of an error (see below).
 
 The entries for the following 10 tactics are left out, because the change
 alters the arguments, the resulting goals or the failure cases. They will be
@@ -76,6 +77,33 @@ added after they are generated again from traces of the current code.
 A tactic whose own definition did not change can still behave differently when
 a definition it uses changed, so the entries describe the code of commit
 7948ca1. The RISC-V proofs added after that commit are not covered.
+
+## Entries left out because of errors
+
+A check of the entries against the definitions of the tactics and the traces
+found errors in the following 17 entries, in the positions of assumptions or in
+the failure conditions. They are left out of this version and will be added
+once they are correct.
+
+| Tactic | Folder | Error in |
+|---|---|---|
+| `SIMD_SIMPLIFY_TAC` | `Help/` | assumption positions |
+| `SIMD_SIMPLIFY_ABBREV_TAC` | `Help/` | assumption positions |
+| `SPLIT_FIRST_CONJ_ASSUM_TAC` | `Help/` | assumption positions |
+| `X_CHOOSE_LABEL_TAC` | `Help/` | assumption positions |
+| `ACCUMULATEX_ARITH_TAC` | `Help/` | assumption positions |
+| `ACCUMULATE_ARITH_TAC` | `Help/` | assumption positions |
+| `STRIP_EXISTS_ASSUM_TAC` | `Help/` | assumption positions |
+| `STRIP_EXISTS_ASSUM_TAC` | `Help/arm/` | assumption positions |
+| `LOCAL_JDOUBLE_SAFETY_TAC` | `Help/arm/` | assumption positions |
+| `ORTHOGONAL_COMPONENTS_TAC` | `Help/` | failure conditions |
+| `MEMSAFE_ARITH_TAC` | `Help/` | failure conditions |
+| `DEMODULATE_TAC` | `Help/arm/` | failure conditions |
+| `GEN_DEMODULATE_TAC` | `Help/arm/` | failure conditions |
+| `DECOMPOSE_R1_LOWER_TAC` | `Help/arm/` | failure conditions |
+| `ARM_SUBROUTINE_SIM_TAC` | `Help/arm/` | failure conditions (generalized from one call) |
+| `ARM_SUBROUTINE_SIM_ABBREV_TAC` | `Help/arm/` | failure conditions (generalized from one call) |
+| `X86_SUBROUTINE_SIM_TAC` | `Help/x86/` | failure conditions (generalized from one call) |
 
 The entries have not yet been reviewed by a person. Feedback is welcome in
 https://github.com/awslabs/s2n-bignum/issues/496 and

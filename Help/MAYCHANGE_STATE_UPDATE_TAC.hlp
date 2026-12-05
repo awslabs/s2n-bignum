@@ -3,32 +3,30 @@
 \TYPE {MAYCHANGE_STATE_UPDATE_TAC : tactic}
 
 \SYNOPSIS
-Replaces the assumption recording which state components may have changed
-between the base state and an earlier state by an assumption about the later
-state introduced by the state-update equation in the goal's antecedent,
-extending the recorded set of changed components with those written by that
-update.
+Replaces the goal's single {MAYCHANGE} assumption about the initial state and
+{t} by an extended one relating the initial state to the newer state {u} named
+in the conclusion's antecedent equation, leaving the conclusion unchanged.
 
 \DESCRIBE
-The tactic takes no arguments and applies to a goal {A ?- t ==> u} whose
-antecedent {t} equates a nest of component writes applied to one state with a
-later state. It deletes from {A} the single assumption asserting a (possibly
-empty) accumulated frame relation between the base state and the earlier state,
-and adds in its place, as the highest-numbered assumption, a frame relation
-between the base state and the later state whose component list is the old one
-extended with one entry for each component written by the update equation. The
-conclusion is unchanged, and the remaining assumptions keep their relative
-order:
+MAYCHANGE_STATE_UPDATE_TAC takes no arguments. It requires the goal's
+conclusion to be an implication whose antecedent equates a nest of {write}
+updates applied to one state {t} with a later state {u}, and the assumptions to
+contain one assumption of the form {MAYCHANGE L s0 t}, where {L} is a possibly
+empty list of {MAYCHANGE} components composed with {,,} relating the initial
+state {s0} to {t}. That assumption is removed and a new assumption of the same
+shape, relating {s0} to {u}, is added at the highest-numbered position, i.e. at
+the end of the assumption list; its component list is {L} extended with a
+{MAYCHANGE [c]} entry for each state component {c} written in the antecedent
+equation that is not already present.
 {
-   A ?- t ==> u
-   =============================  MAYCHANGE_STATE_UPDATE_TAC
-   A', frame(base, later) ?- t ==> u
+      A, MAYCHANGE L s0 t ?- (writes t = u ==> P)
+     ============================================  MAYCHANGE_STATE_UPDATE_TAC
+      A, MAYCHANGE (L ,, extra) s0 u ?- (writes t = u ==> P)
 }
-\noindent where {A'} is {A} minus the old frame assumption.
 
 \COMMENTS
-In all observed traces only this one kind of transformation occurs, always on
-goals whose antecedent is such a state-update equation and which carry exactly
-one such frame assumption.
+Only this one kind of transformation is described here, on goals carrying
+exactly one such {MAYCHANGE} assumption and a conclusion of the above form.
+MAYCHANGE_STATE_UPDATE_TAC may behave differently on other goals.
 
 \ENDDOC

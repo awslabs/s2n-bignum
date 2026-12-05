@@ -3,34 +3,38 @@
 \TYPE {MONOTONE_MAYCHANGE_TAC : tactic}
 
 \SYNOPSIS
-Closes a goal asserting that a composed {MAYCHANGE} relation holds between two
-states, deriving it from an assumption that states a differently composed
-{MAYCHANGE} relation between the same two states.
+Discharges a goal whose conclusion is a {MAYCHANGE} state relation between two
+states, using a {MAYCHANGE} relation already present among the assumptions.
 
 \DESCRIBE
-The tactic takes no arguments. It applies to goals whose conclusion {t} is a
-{,,}-composition of {MAYCHANGE} component lists applied to two state terms, and
-works from the assumptions {A}, which contain a {MAYCHANGE} relation on the
-same pair of states whose component sets differ from the conclusion's in
-grouping, ordering, or granularity (including the degenerate case of an empty
-component list when the two states are the same term).
+MONOTONE_MAYCHANGE_TAC takes no arguments. The conclusions it discharges have
+the form of a composition (via {,,}) of {MAYCHANGE} components applied to a
+pair of state terms, where the pair may be two distinct states or the same
+state twice; the assumptions typically contain another such {MAYCHANGE}
+composition applied to the same pair of states, listing components in a
+different order, differently grouped, or covering fewer locations than the
+goal's. The goal is closed outright:
 {
-      A ?- t
-   =============  MONOTONE_MAYCHANGE_TAC
-                  (no subgoals)
+   A ?- MAYCHANGE-composition applied to two states
+   ========================================  MONOTONE_MAYCHANGE_TAC
 }
 
 \FAILURE
-Fails when the assumptions contain no {MAYCHANGE} relation on the relevant
-states from which the conclusion's components can be obtained, reported as a
-search over the assumptions finding no candidate. Fails with a conversion error
-when the goal's conclusion is not of the expected applied-relation shape (for
-instance an existential or an {eventually_n} statement), and in some cases
-where the conclusion has that shape but the available {MAYCHANGE} assumption
-cannot be processed; other inputs not observed may fail for further reasons.
+MONOTONE_MAYCHANGE_TAC fails when it finds no assumption usable for the
+conclusion at hand, reported either as a failed search over candidates or as a
+failure inside the conversion it applies to the selected candidate. This
+includes goals whose conclusion is not a {MAYCHANGE} composition applied to two
+states (for instance an existential or an {eventually_n} statement), and goals
+whose assumptions contain no {MAYCHANGE} relation between the same pair of
+states as the conclusion. It can also fail on goals that do contain a
+{MAYCHANGE} assumption on the right pair of states, with no indication of why
+such calls fail; the reported source is then its own search or the conversion
+it uses on the chosen assumption.
 
 \COMMENTS
-The observed traces show only this one kind of successful outcome, and only for
-conclusions of that applied-{MAYCHANGE}-relation shape.
+Only this one kind of successful outcome is described here, so nothing is said
+about partial progress; the goals covered are assembly-verification states with
+large assumption lists. MONOTONE_MAYCHANGE_TAC may behave differently on other
+goals.
 
 \ENDDOC

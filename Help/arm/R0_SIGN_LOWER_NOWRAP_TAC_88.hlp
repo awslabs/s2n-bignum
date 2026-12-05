@@ -3,33 +3,32 @@
 \TYPE {R0_SIGN_LOWER_NOWRAP_TAC_88 : tactic}
 
 \SYNOPSIS
-A compound arithmetic tactic taking no arguments that discharges the goal's
-assumptions, adds a division/remainder identity, and closes the goal by an
-arithmetic decision procedure.
+{R0_SIGN_LOWER_NOWRAP_TAC_88} is a compound arithmetic decision tactic that
+attempts to discharge the whole goal outright from its assumptions.
 
 \DESCRIBE
-Applied to a goal {A ?- t} whose assumptions are natural-number bounds and
-real-valued (in)equalities, it forms a single closed arithmetic statement: the
-assumptions in {A} discharged as hypotheses of {t}, together with an extra
-equation of the form quotient times divisor plus remainder. That implication is
-then proved by an arithmetic decision procedure.
+{R0_SIGN_LOWER_NOWRAP_TAC_88} takes no arguments. It applies to a goal {A ?- t}
+whose conclusion is an equivalence between two sign comparisons of
+integer/real-valued arithmetic expressions, with {A} containing bounds and case
+hypotheses on the variables involved, and solves it completely.
 {
-          A ?- t
-     ================  R0_SIGN_LOWER_NOWRAP_TAC_88
-          (no goals)
+      A ?- t
+   =============  R0_SIGN_LOWER_NOWRAP_TAC_88
 }
 
 \FAILURE
-Two failure modes were seen, both on goals of the same shape as the successful
-one but with differently signed or differently shaped assumptions and
-conclusion: the internal discharging step fails when the assumptions are not
-all in the form it expects to move into the conclusion, and the arithmetic
-decision step fails when the assembled implication is not provable by linear
-arithmetic (no contradiction found). Both arise inside the tactic's own
-internal steps rather than from any supplied argument.
+{R0_SIGN_LOWER_NOWRAP_TAC_88} fails on goals of this shape when the assumptions
+differ in the case splits they record, or the conclusion's comparison terms
+differ from a provable instance: either the internal discharging step has
+nothing left to discharge (a {DISCH_TAC} failure), or the internal arithmetic
+decision procedure cannot derive a contradiction from the assumptions combined
+with the negated conclusion, so the supplied arithmetic rule fails to prove its
+implication. In both cases the failure arises inside the tactic's own
+sub-steps.
 
 \COMMENTS
-In all observed traces the only successful outcome is the goal being closed; no
-trace shows it transforming a goal and leaving subgoals.
+Only this one kind of success is described here, on goals of the above shape
+with that assumption pattern, and the failure causes listed above.
+{R0_SIGN_LOWER_NOWRAP_TAC_88} may behave differently on other goals.
 
 \ENDDOC

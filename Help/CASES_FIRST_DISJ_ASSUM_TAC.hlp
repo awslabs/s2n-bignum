@@ -3,31 +3,33 @@
 \TYPE {CASES_FIRST_DISJ_ASSUM_TAC : tactic}
 
 \SYNOPSIS
-Splits the goal into two cases on a disjunctive assumption found in the
-assumption list.
+Finds a disjunctive assumption and splits the goal into the two cases of its
+top-level disjunction, leaving the conclusion unchanged.
 
 \DESCRIBE
-Takes no arguments. It scans the assumptions for one of the form {u1 \/ u2},
-removes it, and produces two subgoals with the same conclusion:
+{CASES_FIRST_DISJ_ASSUM_TAC} takes no arguments. Applied to a goal {A ?- t} in
+which some assumption has the form {u1 \/ u2}, it removes that assumption and
+produces two subgoals:
 {
    A, u1 \/ u2 ?- t
-   ========================  CASES_FIRST_DISJ_ASSUM_TAC
-   A, u1 ?- t     A, u2 ?- t
+   =========================  CASES_FIRST_DISJ_ASSUM_TAC
+      A, u1 ?- t       A, u2 ?- t
 }
-\noindent The new assumption is appended at the end of the assumption list, so
-the remaining assumptions keep their relative order but are renumbered from the
-position of the removed one. Only the outermost disjunction is broken: a
-right-nested disjunction gives one subgoal with the leftmost disjunct and one
-retaining the rest of the disjunction, which can be split again.
+\noindent In each subgoal the new assumption is appended at the end of the
+assumption list (so it carries the highest number), while the remaining
+assumptions keep their relative order and shift down to fill the gap left by
+the removed one. For a right-nested disjunction only the leading disjunct is
+peeled off, the second subgoal keeping the rest of the disjunction as a single
+assumption, so repeated applications walk through the cases.
 
 \FAILURE
-Fails when no assumption of the goal is a disjunction — in particular when
-every assumption is a conjunction, equation or other non-disjunctive formula,
-even if the conclusion itself is a disjunction; the failure is a search failure
-raised by the tactic's own scan over the assumptions.
+Fails on goals whose assumptions contain no top-level disjunction, even when
+the conclusion itself is a disjunction; the failure is a search failure raised
+by the tactic itself when no assumption qualifies.
 
 \COMMENTS
-The observed traces show only this two-way split, never a closed or single
-goal.
+Only this one kind of outcome is described here, on goals carrying a long
+assumption list. {CASES_FIRST_DISJ_ASSUM_TAC} may behave differently on other
+goals.
 
 \ENDDOC

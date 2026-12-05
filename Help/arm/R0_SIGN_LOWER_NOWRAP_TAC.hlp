@@ -3,34 +3,34 @@
 \TYPE {R0_SIGN_LOWER_NOWRAP_TAC : tactic}
 
 \SYNOPSIS
-{R0_SIGN_LOWER_NOWRAP_TAC} is a parameterless compound tactic that tries to
-prove outright, in one step, an arithmetic goal relating a real-valued sign
-condition to an expression built from natural-number division and remainder.
+A compound arithmetic-decision tactic that closes a goal whose conclusion is an
+integer/real-valued sign equivalence over {MOD}/{DIV} expressions, discharging
+the assumptions.
 
 \DESCRIBE
-It takes no arguments. Applied to a goal {A ?- t} whose conclusion is a real
-inequality equivalence and whose assumptions {A} are arithmetic facts about the
-integer variable, it either closes the goal or fails:
+R0_SIGN_LOWER_NOWRAP_TAC takes no arguments. Applied to a goal {A ?- t} where
+{t} is an integer/real-valued equivalence between two sign comparisons built
+from natural-number division and remainder subterms, and {A} consists of
+arithmetic bounds and case hypotheses, it consumes the assumptions and proves
+the conclusion:
 {
-   A ?- t
-   =============  R0_SIGN_LOWER_NOWRAP_TAC
+       A ?- t
+    ====================  R0_SIGN_LOWER_NOWRAP_TAC
 }
-\noindent All inputs in the observed traces have the same shape: a fixed family
-of numeric arithmetic assumptions and a conclusion equating two real sign
-conditions.
 
 \FAILURE
-Fails on goals of this same family whose conclusions and assumptions differ in
-detail from the one it proves: either an internal discharging step finds
-nothing of the required form to move into the antecedent, or the internal
-arithmetic decision procedure cannot derive a contradiction from the
-assumptions together with the negated conclusion, i.e. the combined arithmetic
-statement is beyond the linear reasoning the tactic performs. Since the tactic
-takes no arguments, these failures arise from its own internal steps.
+R0_SIGN_LOWER_NOWRAP_TAC fails on goals of the same general shape but with
+different combinations of the case-split assumptions and different arrangements
+of the compared terms; the failure arises either inside its own discharging
+step, which finds nothing to discharge, or from the arithmetic decision
+procedure invoked on the assembled implication, which cannot derive the
+required contradiction and so cannot establish the conclusion from the given
+assumptions.
 
 \COMMENTS
-The observed traces show only this single kind of success — the goal is proved
-completely, never transformed or split — so nothing can be said about
-intermediate states it may produce.
+Only this one kind of successful outcome is described here, on goals of this
+one shape with a fixed set of arithmetic assumptions; this is too narrow to
+generalise from, and R0_SIGN_LOWER_NOWRAP_TAC may behave differently on other
+goals.
 
 \ENDDOC
