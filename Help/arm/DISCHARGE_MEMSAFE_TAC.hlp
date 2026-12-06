@@ -8,25 +8,45 @@ splits as {APPEND} of some accumulated prefix with a fixed tail, together with
 a {memaccess_inbounds} claim about that prefix.
 
 \DESCRIBE
-The tactic takes no arguments. It applies to a goal whose conclusion has the
-form {?x1. t = APPEND x1 u /\ memaccess_inbounds x1 A1 A2}, where {t} is an
-explicitly built list of memory/jump events ending in the tail {u}, and may
-itself be an {APPEND} of an earlier prefix with {u}. The goal is discharged
-completely, and the assumption list is untouched since nothing remains to be
-proved:
+DISCHARGE_MEMSAFE_TAC takes no arguments. It applies to a goal whose conclusion
+has the form {?x1. t = APPEND x1 u /\ memaccess_inbounds x1 A1 A2}, where {t}
+is an explicitly built list of memory/jump events ending in the tail {u},
+possibly itself of the form {APPEND} of an earlier prefix with {u}. The
+assumptions typically include machine-state readings and
+nonoverlapping/inbounds facts for the regions named in the {memaccess_inbounds}
+lists, and in some cases an inbounds assumption about the earlier prefix; they
+are left untouched.
 {
    A ?- ?x1. t = APPEND x1 u /\ memaccess_inbounds x1 A1 A2
    ========================================================  DISCHARGE_MEMSAFE_TAC
-   (no subgoals)
+                         (no subgoals)
 }
-\noindent The assumptions in {A} typically include the machine-state readings
-and nonoverlapping/inbounds facts for the regions named in the
-{memaccess_inbounds} lists, and in some cases an inbounds assumption about the
-earlier prefix.
+
+\EXAMPLE
+{
+  ...
+
+  `exists e2'.
+       CONS (EventJump (word (pc + 596),returnaddress)) (APPEND e2 e) =
+       APPEND e2' e /\
+       memaccess_inbounds e2' [buf,val buflen; table,4096; stackpointer,576]
+       [stackpointer,576; res,512]`
+
+  =========================  DISCHARGE_MEMSAFE_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to discharge, in one step, the existential trace-splitting goal with its
+accompanying {memaccess_inbounds} conjunct.
 
 \COMMENTS
-In all observed traces the inputs are uniformly goals of the existential
-trace-splitting shape described, and the goal is closed outright; no trace
-shows it transforming a goal into subgoals.
+Only this one outcome — outright closure of the goal — is described here, on
+goals of the existential trace-splitting shape above. DISCHARGE_MEMSAFE_TAC may
+behave differently on other goals.
+
+In the s2n-bignum proofs it is written 12 times in 4 files, 5 of them right
+after {REWRITE_TAC}.
 
 \ENDDOC

@@ -11,20 +11,41 @@ discharging the resulting side conditions.
 The argument {i : term} is a numeral giving the index at which the goal's
 equation is to be justified; it matches the index occurring in the goal's
 conclusion. Applied to a goal {A ?- t = u} whose conclusion equates two
-element-selection terms at a fixed index, it proves the goal outright, with no
-visible change to any assumption:
+element-selection terms at a fixed index, the tactic proves the goal outright:
 {
-           A ?- t = u
-   ========================  CIPHER_STEALING_INV_SIMP_TAC i
+   A ?- t = u
+   ==========  CIPHER_STEALING_INV_SIMP_TAC i
 }
-\noindent The assumption list {A} always contains a universally quantified
-implication whose instance at the given index yields the conclusion, together
-with arithmetic and machine-state facts; the tactic consumes these rather than
-adding anything.
+\noindent The assumption list {A} contains a universally quantified implication
+whose instance at the given index yields the conclusion, together with
+arithmetic and machine-state facts; {CIPHER_STEALING_INV_SIMP_TAC} consumes
+these rather than adding anything, and makes no visible change to any
+assumption.
+
+\EXAMPLE
+{
+  ...
+
+  `EL 4 (int128_to_bytes (cipher_stealing_inv 2 curr_len (val tail_len) PP ct)) =
+   EL 4 (int128_to_bytes (cipher_stealing_inv 1 curr_len (val tail_len) PP ct))`
+
+  ==========================  CIPHER_STEALING_INV_SIMP_TAC (mk_numeral (num i))
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use on an equality between two indexed list-element terms, with a large
+assumption list of the above shape, to discharge the goal in one step at the
+index supplied.
 
 \COMMENTS
-In all observed traces only this outcome appears: the goal is closed, the
-argument numeral agrees with the index in the conclusion, and the goals always
-carry a large assumption list of this shape.
+Only this one outcome is described here: the goal is closed, with the argument
+numeral agreeing with the index in the conclusion, on goals carrying a large
+assumption list of this shape. {CIPHER_STEALING_INV_SIMP_TAC} may behave
+differently on other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{ENC_TAIL_SWAP_CASE_0_TAC}, {ENC_TAIL_SWAP_CASE_TAC} and {TAIL_SWAP_CASE_TAC}.
 
 \ENDDOC

@@ -9,32 +9,42 @@ successor one and recording the doubling result as a new assumption.
 
 \DESCRIBE
 The first argument, an {int}, selects which register/offset convention (code
-variant) of the doubling block is stepped over; the second, a {string list},
+variant) of the doubling block is stepped over. The second, a {string list},
 names the output and input quantities of the doubling (the result name and the
-name of the value being doubled), and thereby fixes the names used in the
-generated correctness assumption. The conclusion keeps its shape — an
-{eventually} claim about a postcondition — but its final state argument becomes
-a fresh later state variable. All state-dependent assumptions (program-counter
-value, code-loaded fact, register contents, memory-contents equations, and the
-accumulated {MAYCHANGE} relation from the initial state) are discharged and
-re-added with the new state variable: the program-counter value is advanced,
-the {MAYCHANGE} relation is extended by the components the block writes, and
-extra register and memory-contents assumptions are added for the newly written
-buffer. A new assumption of the form {t < u ==> ...}, stating that the computed
-result equals twice the input under a bound hypothesis on the input, is also
-introduced. Purely state-independent assumptions (nonoverlapping and arithmetic
-facts) are left untouched.
+name of the value being doubled), determining the names used in the generated
+correctness assumption.
+
+The conclusion keeps its shape — an {eventually} claim about a postcondition —
+but its final state argument is replaced by a fresh later state variable. All
+state-dependent assumptions (program-counter value, code-loaded fact, register
+contents, memory-contents equations, and the accumulated {MAYCHANGE} relation
+from the initial state) are discharged and re-added with the new state
+variable, with the program-counter value advanced, the {MAYCHANGE} relation
+extended by the components the block writes, and extra register and
+memory-contents assumptions added for the newly written buffer. A new
+assumption of the form {t < u ==> ...}, stating the computed result equals
+twice the input under a bound hypothesis on the input, is also introduced.
+Purely state-independent assumptions (nonoverlapping and arithmetic facts) are
+left untouched.
 {
-   A ?- t
-   =============================  LOCAL_DOUBLE_4_TAC n ["result"; "input"]
-   A' ?- t'
+             A ?- t
+     ======================  LOCAL_DOUBLE_4_TAC n ["result"; "input"]
+            A' ?- t'
 }
 \noindent where the state variable in {t} and in the state-dependent part of
-{A} is advanced, giving {t'} and {A'}, and {A'} additionally contains the
-doubling fact and the new buffer-contents assumption.
+{A} is advanced to give {t'}, and {A'} additionally contains the doubling fact
+and the new buffer-contents assumption.
+
+\USES
+Stepping an assembly-verification {eventually} goal forward over an inlined
+modular-doubling block while retaining its result as a usable assumption.
 
 \COMMENTS
-The observed traces show only this single kind of forward step, on goals of
-this one assembly-verification form.
+Only this single kind of forward step is described here, on goals of this one
+assembly-verification form. {LOCAL_DOUBLE_4_TAC} may behave differently on
+other goals.
+
+In the s2n-bignum proofs it is written 4 times in 4 files, 2 of them right
+after {ENSURES_INIT_TAC}.
 
 \ENDDOC

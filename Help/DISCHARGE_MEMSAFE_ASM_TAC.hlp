@@ -9,38 +9,55 @@ accumulator equal to the current event trace and satisfying
 witness and proving the resulting conditions.
 
 \DESCRIBE
-Takes no arguments. It applies to a goal whose conclusion has the form {?v. t =
-APPEND v u /\ memaccess_inbounds v ...}, where {t} is the current event trace
-(typically the tail of the accumulator {u} extended with newly recorded
-accesses). It supplies the witness, then splits and discharges both the list
-equation and the in-bounds property, using assumptions in {A} about the
-previous accumulator, address bounds and non-overlap. In most observed traces
-the goal is closed outright; in some, exactly one subgoal remains, with {A}
-unchanged, whose conclusion is a disjunction stating that one accessed region
-is contained in one of the permitted regions — the part of the in-bounds check
-not settled from {A}:
+DISCHARGE_MEMSAFE_ASM_TAC takes no arguments. It applies to a goal of the form
+{A ?- ?v. t = APPEND v u /\ memaccess_inbounds v ...}, where {t} is the current
+event trace (typically the tail of the accumulator {u} extended with newly
+recorded accesses). It supplies the witness, then splits and discharges both
+the list equation and the in-bounds property, using assumptions in {A} about
+the previous accumulator, address bounds and non-overlap. In most cases it
+closes the goal outright; in some it leaves exactly one residual subgoal whose
+conclusion is a disjunction stating that one accessed region is contained in
+one of the permitted regions — the part of the in-bounds check it could not
+settle from {A}.
 {
-       A ?- ?v. t = APPEND v u /\ memaccess_inbounds v ...
-       ==================================================  DISCHARGE_MEMSAFE_ASM_TAC
-                           (no goals)
-}
-{
-       A ?- ?v. t = APPEND v u /\ memaccess_inbounds v ...
-       ==================================================  DISCHARGE_MEMSAFE_ASM_TAC
-                 A ?- containment disjunction
+      A ?- ?v. t = APPEND v u /\ memaccess_inbounds v ...
+   ======================================================= DISCHARGE_MEMSAFE_ASM_TAC
+              (no goals)   or   A ?- ...containment disjunction...
 }
 
 \FAILURE
-Fails when, after the initial handling of the goal, the remaining conclusion is
-not a conjunction it can split. In the observed traces this happens both for
-goals whose existential body is a differently shaped multi-conjunct property
-rather than the event-equation/in-bounds pair, and for goals where the event
-trace is already literally the existing accumulator applied to the tail, with
-no newly recorded accesses prepended. The failure is reported from the
+DISCHARGE_MEMSAFE_ASM_TAC fails when, after its initial handling of the goal,
+the remaining conclusion is not a conjunction it can split: this occurs both
+for goals whose existential body is a differently shaped multi-conjunct
+property rather than the event-equation/in-bounds pair, and for goals where the
+event trace is already literally the existing accumulator applied to the tail,
+with no newly recorded accesses prepended. The failure is reported from the
 conjunction-splitting step inside the tactic.
 
+\EXAMPLE
+{
+  ...
+
+  `exists e2.
+       CONS (EventJump (word (pc + 188),word (pc + 242))) (APPEND e_acc e) =
+       APPEND e2 e /\
+       memaccess_inbounds e2 [buf,840; table,2048] [res,1024]`
+
+  =============================  DISCHARGE_MEMSAFE_ASM_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Closing, or reducing to a single containment condition, the existential
+event-accumulator memory-safety side goals.
+
 \COMMENTS
-The observed traces show only these two successful outcomes, and only on goals
-of this existential event-accumulator shape.
+Only these two outcomes are described here, and only on goals of this
+existential event-accumulator shape. DISCHARGE_MEMSAFE_ASM_TAC may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 52 times in 6 files, 19 of them inside
+TRY.
 
 \ENDDOC

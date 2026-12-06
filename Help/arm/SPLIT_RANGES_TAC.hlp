@@ -8,23 +8,34 @@ term {v} falls between, producing one subgoal per interval with the
 corresponding range constraints added as assumptions.
 
 \DESCRIBE
-Takes {v : term}, the numeric expression whose range is split, and
-{ts : int list}, the ascending list of integer cut points delimiting the
-segments. For {ts = [c1; ...; cn]} of length n, the goal is replaced by n+1
-subgoals, all with the same conclusion and all of the original assumptions kept
-unchanged, each extended with bounds locating {v}: the first gets {v < c1},
-each middle subgoal gets {ci <= v} and {v < c(i+1)} as two separate assumptions
-appended at the end of the assumption list, and the last gets only {cn <= v}.
+{SPLIT_RANGES_TAC v ts} takes a term {v}, the numeric expression whose range is
+split, and an {int list} {ts} of ascending integer cut points {c1 ... cn}
+delimiting the segments. The goal is replaced by n+1 subgoals, all with the
+original conclusion and all the original assumptions kept unchanged, each
+extended with bounds locating {v}: the first gets {v < c1}, each middle subgoal
+gets the pair {ci <= v} and {v < c(i+1)} as two separate assumptions appended
+at the end of the assumption list, and the last gets only {cn <= v}.
 {
-                                     A ?- t
-     ==========================================================================  SPLIT_RANGES_TAC v [c1; ...; cn]
-      A, v < c1 ?- t    ...    A, ci <= v, v < c(i+1) ?- t    ...    A, cn <= v ?- t
+                A ?- t
+   ======================================  SPLIT_RANGES_TAC v [c1; ...; cn]
+      A, v < c1 ?- t
+      A, c1 <= v, v < c2 ?- t
+      ...
+      A, cn <= v ?- t
 }
 
+\USES
+Case-splitting a numeric term already constrained by assumptions into ranges,
+so that each range can be handled separately.
+
 \COMMENTS
-The observed traces show only this splitting behaviour, always on goals whose
-conclusion is an existential left untouched, with {v} a numeric term already
+Only this splitting behaviour is described here, on goals whose conclusion is
+an existential that is left untouched, with {v} a numeric term already
 constrained by assumptions and with cut points that are equally spaced
-multiples of a fixed step.
+multiples of a fixed step. {SPLIT_RANGES_TAC} may behave differently on other
+goals or arguments.
+
+It is not written in any proof script; it is used only in the definition of
+{FIND_HOLE_TAC}.
 
 \ENDDOC

@@ -8,23 +8,29 @@ destination buffer at a given byte offset in a named state, leaving the
 conclusion unchanged.
 
 \DESCRIBE
-{name : string} names the fresh variable abbreviating the read value,
-{stname : string} names the state variable the read is taken in, and
+{name : string} is the name of the fresh variable abbreviating the read value,
+{stname : string} names the state variable in which the read is taken, and
 {ofs : int} is the byte offset added to the base address of the destination
-pointer inside the {bytes128} component. The new assumption equates the read of
-the {memory :> bytes128} component at the destination base address shifted by
-{ofs}, in state {stname}, with the freshly introduced variable; it is appended
-at the end of the assumption list, so it is the highest-numbered assumption,
-and no existing assumption is removed or altered.
+pointer inside the {bytes128} component. The equation stating that reading the
+{memory :> bytes128} component at the destination base address shifted by the
+given offset in the named state equals the freshly introduced variable is
+appended at the end of the assumption list, as the highest-numbered assumption;
+no existing assumption is removed or altered.
 {
-           A ?- t
-   ======================================  ABBREV_Z_READ_128BITS_TAC name stname ofs
-   A, (read (memory :> bytes128 u) stname = name) ?- t
+          A ?- t
+     ======================================  ABBREV_Z_READ_128BITS_TAC name stname ofs
+      A, (read (memory :> bytes128 u) stname = name) ?- t
 }
 
+\USES
+Applied to a goal whose assumptions already supply the register and memory
+readings for the state and whose conclusion is an {eventually} statement, to
+introduce a name for a 128-bit destination-buffer read.
+
 \COMMENTS
-The observed traces show only this one kind of outcome, on goals whose
-assumptions already supply the register and memory readings for the state and
-whose conclusion is an {eventually} statement.
+Only this one kind of outcome is described here, on goals of that form.
+{ABBREV_Z_READ_128BITS_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written once in 1 file.
 
 \ENDDOC

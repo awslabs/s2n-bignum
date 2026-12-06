@@ -3,29 +3,38 @@
 \TYPE {STRIP_EXISTS_ASSUM_TAC : tactic}
 
 \SYNOPSIS
-{STRIP_EXISTS_ASSUM_TAC} finds an existentially quantified assumption, removes
-it, and replaces it with the conjuncts of its body as separate assumptions,
-keeping the existential variables as free variables.
+{STRIP_EXISTS_ASSUM_TAC} replaces an existentially quantified assumption by the
+conjuncts of its body, keeping the existential variables as free variables.
 
 \DESCRIBE
 The tactic takes no arguments. Applied to a goal {A ?- t}, it searches the
-assumptions for one of the form {?x1 ... xn. u1 /\ ... /\ uk} (with n one and k
-two or three), discharges it, and adds {u1}, ..., {uk} as separate assumptions,
-with {x1 ... xn} now free variables of the goal.
+assumptions for one of the form {?x1 ... xn. u1 /\ ... /\ uk}, removes it, and
+adds {u1}, ..., {uk} as separate assumptions, with {x1 ... xn} free in the
+resulting goal; the conclusion is unchanged.
 {
       A, ?x1 ... xn. u1 /\ ... /\ uk ?- t
-      ===================================  STRIP_EXISTS_ASSUM_TAC
+    ======================================  STRIP_EXISTS_ASSUM_TAC
       A, u1, ..., uk ?- t
 }
 
 \FAILURE
-{STRIP_EXISTS_ASSUM_TAC} fails when no assumption is an existential statement
-of the form it strips; the failure is a search failure raised by the tactic
-itself when none of the assumptions can be processed.
+{STRIP_EXISTS_ASSUM_TAC} fails, with a search failure raised by the tactic
+itself, when none of the assumptions is an existential statement of the form it
+strips.
+
+\USES
+Use it on a goal having an existentially quantified, conjunctive assumption to
+expose the witnesses as free variables and the conjuncts as individual
+assumptions.
 
 \COMMENTS
-In each successful case covered here the chosen assumption is the only
-existentially quantified one, so how a candidate is selected among several is
-not described.
+This entry covers the case where {n} is one and {k} is two or three, and where
+the chosen assumption is the only existentially quantified one; how a candidate
+is selected among several such assumptions is not described here.
+{STRIP_EXISTS_ASSUM_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 221 times in 61 files, 80 of them inside
+TRY and 137 of them right after {ENSURES_INIT_TAC}. It is also used in the
+definition of {X86_ADD_RETURN_NOSTACK_TAC}.
 
 \ENDDOC

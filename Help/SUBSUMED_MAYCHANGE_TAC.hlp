@@ -3,34 +3,56 @@
 \TYPE {SUBSUMED_MAYCHANGE_TAC : tactic}
 
 \SYNOPSIS
-Proves a goal whose conclusion is a {subsumed} statement between two
-{MAYCHANGE}-built state relations, closing it outright.
+Proves goals whose conclusion is a {subsumed} statement between two
+state-relations built from {MAYCHANGE} components, closing the goal outright.
 
 \DESCRIBE
-Takes no arguments. Applied to a goal {A ?- t subsumed u}, where {t} and {u}
-are relations over machine states, it closes the goal:
+SUBSUMED_MAYCHANGE_TAC takes no arguments. Applied to a goal
+{A ?- t subsumed u}, where {t} and {u} are relations over machine states, it
+proves the goal by establishing containment of the left-hand frame in the
+right-hand one:
 {
-   A ?- t subsumed u
-   ==================  SUBSUMED_MAYCHANGE_TAC
+      A ?- t subsumed u
+   =====================  SUBSUMED_MAYCHANGE_TAC
 }
-\noindent The assumptions {A} are untouched and play no role in the successful
-cases: goals with no assumptions and goals with large assumption lists are both
-closed. The relations handled include flat {,,}-chains of {MAYCHANGE} lists,
-nested or parenthesised chains, and relations written as lambda abstractions
-over a single state or over a pair of states; the conclusion is established by
-containment of the left-hand frame in the right-hand one.
+\noindent The assumptions {A} play no role: goals with no assumptions and goals
+with large assumption lists are closed alike. The relations handled include
+flat {,,}-chains of {MAYCHANGE} lists, nested or parenthesised chains, and
+relations presented as lambda abstractions over single states or over pairs of
+states.
 
 \FAILURE
-Fails when the right-hand side of {subsumed} is not itself a relation of the
-same {MAYCHANGE}-frame form — for example a lambda abstraction whose body is a
-stronger property rather than a frame condition — in which case the underlying
-matching or rewriting step raises a plain {Failure}. Fails also when the left
-and right frames do not stand in the containment relation the tactic can
-establish, so the final matching step finds no match. Both exceptions arise
-inside the tactic's own machinery.
+SUBSUMED_MAYCHANGE_TAC fails when the right-hand side of {subsumed} is not
+itself a relation of the same {MAYCHANGE}-frame form — for instance a lambda
+abstraction whose body is a stronger property rather than a frame condition —
+in which case the underlying matching or rewriting step raises a plain
+{Failure}. It also fails when the left and right frames do not stand in the
+containment relation it can establish, so that the final matching step finds no
+match. Both exceptions arise from inside the tactic's own machinery.
+
+\EXAMPLE
+{
+  ...
+
+  `MAYCHANGE [memory :> bytes128 (word_add pt_ptr (word (80 * val5blocks)))] subsumed
+   MAYCHANGE [memory :> bytes (pt_ptr,vallen)]`
+
+  ==========================  SUBSUMED_MAYCHANGE_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging {subsumed} side conditions between {MAYCHANGE} frame relations
+arising in machine-state reasoning.
 
 \COMMENTS
-In all observed traces only this closing behaviour appears, never a transformed
-or split goal.
+Only this closing behaviour is described here; SUBSUMED_MAYCHANGE_TAC never
+yields a transformed or split goal in what this entry covers.
+
+In the s2n-bignum proofs it is written 58 times in 19 files, 30 of them right
+after {ABBREV_TAC}. It is also used in the definitions of
+{ARM_SUB_LIST_OF_MC_TAC}, {ENSURES2_FRAME_SUBSUMED_TAC} and
+{ENSURES_PRESERVED_DREG_TAC}, among others.
 
 \ENDDOC

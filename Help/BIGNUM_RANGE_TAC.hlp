@@ -3,28 +3,68 @@
 \TYPE {BIGNUM_RANGE_TAC : string -> string -> tactic}
 
 \SYNOPSIS
-Adds to the assumption list a bound stating that the number named by one string
-argument is below {2 EXP (64 * k)}, where {k} is the digit-count variable named
-by the other string argument; the conclusion is unchanged.
+Adds to the assumption list a size bound stating that the number named by one
+string argument is below {2 EXP (64 * k)} for the digit-count variable named by
+the other string argument, leaving the conclusion unchanged.
 
 \DESCRIBE
-The first argument {k : string} names the variable giving the number of 64-bit
-digits, which appears in the exponent of the added bound; the second argument
-{m : string} names the numeric variable being bounded (in some observed traces
-the second argument's source expression was not captured, only the string value
-it had). Writing {u} for the variable named by {m} and {k} for the variable
-named by the first argument, the new assumption is appended as the
-highest-numbered one, and neither the conclusion nor the existing assumptions
-change:
+The first argument {k : string} is the name of the variable giving the number
+of 64-bit digits, which appears in the exponent of the added bound; the second
+argument {m : string} is the name of the numeric variable that is bounded, and
+in some cases the second argument's source expression is not captured, only the
+string value it had being shown. One subgoal results, with the new assumption
+appended as the highest-numbered one, where {u} is the variable named by {m}:
 {
-            A ?- t
-   =============================== BIGNUM_RANGE_TAC k m
+           A ?- t
+   ======================  BIGNUM_RANGE_TAC k m
      A, u < 2 EXP (64 * k) ?- t
 }
+\noindent The conclusion and the existing assumptions are unchanged.
+
+\EXAMPLE
+{
+    0 [`k < 2 EXP 64`]
+    1 [`val (word k) = k`]
+
+  `ensures arm
+   (\s.
+        aligned_bytes_loaded s (word pc) bignum_bitsize_mc /\
+        read PC s = word pc /\
+        (read X0 s = word k /\ read X1 s = a) /\
+        bignum_from_memory (a,k) s = x)
+   (\s'. read PC s' = word (pc + 56) /\ read X0 s' = word (bitsize x))
+   (MAYCHANGE [PC; X0; X2; X3; X4; X5] ,,
+    MAYCHANGE [NF; ZF; CF; VF] ,,
+    MAYCHANGE [events])`
+
+  ============================  BIGNUM_RANGE_TAC "k" "x"
+
+    0 [`k < 2 EXP 64`]
+    1 [`val (word k) = k`]
+    2 [`x < 2 EXP (64 * k)`]
+
+  `ensures arm
+   (\s.
+        aligned_bytes_loaded s (word pc) bignum_bitsize_mc /\
+        read PC s = word pc /\
+        (read X0 s = word k /\ read X1 s = a) /\
+        bignum_from_memory (a,k) s = x)
+   (\s'. read PC s' = word (pc + 56) /\ read X0 s' = word (bitsize x))
+   (MAYCHANGE [PC; X0; X2; X3; X4; X5] ,,
+    MAYCHANGE [NF; ZF; CF; VF] ,,
+    MAYCHANGE [events])`
+}
+
+\USES
+Applied to goals whose conclusion is an {ensures} statement about machine code,
+with assumptions already bounding the digit-count variables, to make available
+a bound on a further numeric variable.
 
 \COMMENTS
-All observed traces show this single kind of outcome, with conclusions that are
-{ensures} statements about machine code and assumption lists already containing
-bounds on the digit-count variables.
+Only this one kind of outcome is described here. {BIGNUM_RANGE_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 72 times in 48 files, 26 of them right
+after {REWRITE_TAC}.
 
 \ENDDOC

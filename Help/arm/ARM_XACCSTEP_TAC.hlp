@@ -8,39 +8,44 @@ replacing the current-state assumptions by assumptions about the successor
 state and advancing the state term in the goal's conclusion.
 
 \DESCRIBE
-The arguments are: {th : thm * (thm option array)}, a pair of the code-length
-theorem for the program being executed together with an array of
-per-instruction decoding theorems, used to determine the instruction at the
-current program counter; {excs : term list}, a list of terms controlling
-exception/edge-case handling for the step; {aflag : bool}, a flag selecting
-whether the step is taken in the "accumulating" mode (in the observed traces it
-is computed by testing membership of the step number in a list of step
-indices); and {s : string}, the name used to build the identifier of the new
-state and of the new intermediate variables (sums, carries, products)
-introduced for this instruction. Applied to a goal whose conclusion is an
-{eventually} statement mentioning a current state term, the tactic yields the
-same {eventually} statement applied to a fresh successor state. All assumptions
-describing the current state — program loading, register and memory reads, flag
-values, and the {MAYCHANGE} frame relation — are discharged and replaced by the
-corresponding assumptions about the successor state, with register/memory/flag
-values updated according to the executed instruction and the program counter
-advanced; the {MAYCHANGE} term may gain extra components for newly written
-locations. Arithmetic facts about the new instruction's result (equations
-relating powers of two, carries, sums, high/low product words, and word-level
-rewritings of them) are added, while pre-existing arithmetic facts about
-earlier states are kept, often moved earlier in the list so that the
-state-specific assumptions sit at the end.
+{ARM_XACCSTEP_TAC} takes four arguments. {th : thm * (thm option array)} pairs
+the code-length theorem for the program being executed with an array of
+per-instruction decoding theorems; together they determine the instruction at
+the current program counter. {excs : term list} controls exception/edge-case
+handling for the step. {aflag : bool} selects whether the step is taken in the
+"accumulating" mode; it is computed by testing membership of the step number in
+a list of step indices. {s : string} is the name used to build the identifier
+of the new state and of the new intermediate variables (sums, carries,
+products) introduced for this instruction. Applied to a goal whose conclusion
+is an {eventually} statement mentioning a current state term, the tactic
+produces one subgoal whose conclusion is the same {eventually} statement
+applied to a fresh successor state:
 {
-            A ?- t
-   =================== ARM_XACCSTEP_TAC th excs aflag s
-           A' ?- u
+      A ?- t
+      ======================================  ARM_XACCSTEP_TAC th excs aflag s
+      A' ?- u
 }
-\noindent where {u} is the {eventually} conclusion with the successor state,
-and {A'} is {A} with the old-state assumptions replaced by the new-state ones
-plus the new arithmetic facts.
+\noindent Here {A'} is {A} with all assumptions describing the current state —
+program loading, register and memory reads, flag values, and the {MAYCHANGE}
+frame relation — discharged and replaced by the corresponding assumptions about
+the successor state, with register/memory/flag values updated according to the
+executed instruction and the program counter advanced; the {MAYCHANGE} term may
+gain extra components for newly written locations. Arithmetic facts about the
+new instruction's result (equations relating powers of two, carries, sums,
+high/low product words, and word-level rewritings of them) are added.
+Pre-existing arithmetic facts about earlier states are kept, often moved
+earlier in the list so that the state-specific assumptions sit at the end.
+
+\USES
+Advancing a machine-code {eventually} goal by one instruction during symbolic
+execution of a program.
 
 \COMMENTS
-The observed traces show only this single-subgoal, step-advancing behaviour,
-always on goals of this {eventually} form with a full set of state assumptions.
+Only this single-subgoal, step-advancing outcome is described here, on goals of
+the {eventually} form carrying a full set of state assumptions.
+{ARM_XACCSTEP_TAC} may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{ARM_XACCSTEPS_TAC}.
 
 \ENDDOC

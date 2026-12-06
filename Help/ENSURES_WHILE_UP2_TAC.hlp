@@ -4,36 +4,45 @@
 
 \SYNOPSIS
 Reduces an {ensures} goal about a counted loop to a single conjunctive subgoal
-combining a nonzero-trip-count side condition, a prologue {ensures}, a
-universally quantified body {ensures}, and an epilogue {ensures}, all expressed
-with a supplied loop invariant.
+combining a nonzero-trip-count condition, a prologue {ensures}, a universally
+quantified body {ensures}, and an epilogue {ensures}, all expressed with a
+supplied loop invariant.
 
 \DESCRIBE
-The tactic takes four term arguments: the loop trip count {u} (a numeral or
-numeric expression), the program-counter value at the loop body entry, the
-program-counter value reached when the loop exits, and the loop invariant, a
+{ENSURES_WHILE_UP2_TAC} takes four terms: {u}, the loop trip count (a numeral
+or numeric expression); the program-counter value at the loop body entry; the
+program-counter value reached when the loop exits; and the loop invariant, a
 function of the iteration index and the machine state. It applies to a goal
-whose conclusion is a single {ensures} statement with a precondition, a
-postcondition and a frame.
+whose conclusion is a single {ensures} statement with precondition,
+postcondition and frame.
 {
-   A ?- ensures t
-   =================================================================  ENSURES_WHILE_UP2_TAC u pc_body pc_exit invariant
-   A ?- ~(u = 0) /\ ensures ... /\ (forall x1. ...) /\ ensures ...
+       A ?- ensures t
+     ======================================= ENSURES_WHILE_UP2_TAC u pc_body pc_exit invariant
+       A ?- ~(u = 0) /\ ensures ... /\ (!x1. ...) /\ ensures ...
 }
-\noindent The first {ensures} conjunct runs from the original precondition to
+\noindent The first {ensures} conjunct goes from the original precondition to
 the invariant instantiated at index zero, at the body-entry program counter.
 The quantified conjunct is over a fresh index variable {x1}, guarded by
-hypotheses stating that the index is below the count, differs from it, and that
-the count is nonzero and positive; it asserts an {ensures} from the invariant
-at that index to the invariant at the index plus one, the resulting program
-counter being a conditional choosing body-entry or loop-exit according to
-whether the incremented index is still below the count. The final {ensures}
-conjunct runs from the invariant at the count, at the loop-exit program
-counter, to the original postcondition. Each conjunct carries the original
-frame, where the original goal has one.
+hypotheses saying that the index is below the count, differs from it, and that
+the count is nonzero and positive; its body is an {ensures} from the invariant
+at {x1} to the invariant at {x1 + 1}, with resulting program counter given by a
+conditional choosing body-entry or loop-exit according to whether the
+incremented index is still below the count. The final {ensures} goes from the
+invariant at the count, at the loop-exit program counter, to the original
+postcondition. Every conjunct carries the original frame, where the original
+goal has one.
+
+\USES
+For verifying a counted loop stated as a single {ensures} assertion, splitting
+it into trip-count, prologue, body-step and epilogue obligations relative to a
+chosen invariant.
 
 \COMMENTS
-All observed traces show this single-subgoal transformation on goals whose
-conclusion is one {ensures} assertion.
+Only this single-subgoal transformation is described here, on goals whose
+conclusion is one {ensures} assertion. {ENSURES_WHILE_UP2_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 6 times in 2 files. It is also used in
+the definition of {ENSURES_EVENTS_WHILE_UP2_TAC}.
 
 \ENDDOC

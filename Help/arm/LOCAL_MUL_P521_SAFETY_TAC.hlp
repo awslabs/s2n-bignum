@@ -3,16 +3,16 @@
 \TYPE {LOCAL_MUL_P521_SAFETY_TAC : string -> tactic}
 
 \SYNOPSIS
-Discharges one subroutine-call step in an {eventually} safety goal, replacing
-the assumptions describing the pre-call machine state by those describing the
-state after the call returns, using a named assumption as the callee's safety
-specification.
+{LOCAL_MUL_P521_SAFETY_TAC assump_name} discharges one subroutine-call step in
+an {eventually} safety goal, replacing the assumptions describing the pre-call
+machine state by those describing the state after the call returns, using the
+named assumption as the callee's safety specification.
 
 \DESCRIBE
-The argument {assump_name : string} labels a hypothesis already present in the
-goal's assumption list — a universally quantified {ensures} safety lemma for
-the called subroutine — which is the specification applied to discharge the
-call. Exactly one goal results. The conclusion keeps the same {eventually}-form
+The argument {assump_name} is a string labelling a hypothesis already present
+in the goal's assumption list, namely a universally quantified {ensures} safety
+lemma for the called subroutine; this is the specification applied to discharge
+the call. The resulting conclusion keeps the same {eventually}-form
 postcondition and {MAYCHANGE} frame, but re-attached to a new, later state
 variable. Among the assumptions, the block describing the old state — its
 program-counter reading, its event-trace equation, its register and
@@ -23,17 +23,26 @@ generated event list produced by the call and a {memaccess_inbounds} fact
 bounding its memory accesses; the event-trace equation for the new state
 exhibits the previous trace as a suffix. The quantified safety lemmas carried
 in the assumptions are retained, though their positions in the printed list
-shift (the one named by the argument typically ends up as the highest-numbered
-assumption). Schematically:
+shift, the one named by the argument typically ending up as the
+highest-numbered assumption. Schematically:
 {
-   A, pre(s) ?- eventually ... s
-   ================================================  LOCAL_MUL_P521_SAFETY_TAC assump_name
-   A, post(s'), trace-eqns ?- eventually ... s'
+       A, pre(s) ?- eventually ... s
+       ===========================================  LOCAL_MUL_P521_SAFETY_TAC assump_name
+       A, post(s'), trace-eqns ?- eventually ... s'
 }
 
+\USES
+Stepping over a subroutine call in an ARM machine-state {eventually} safety
+goal whose assumptions already contain the callee's specification, advancing
+the goal to the state after the call returns.
+
 \COMMENTS
-The observed traces show only this single kind of transformation, always on
-goals whose conclusion is an {eventually} statement about an ARM machine state
-and whose assumptions already contain the named specification.
+Only this one kind of transformation is described here, on goals whose
+conclusion is an {eventually} statement about an ARM machine state and whose
+assumptions already contain the named specification.
+{LOCAL_MUL_P521_SAFETY_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 33 times in 3 files, 16 of them right
+after another call of it.
 
 \ENDDOC

@@ -8,29 +8,38 @@ block of machine steps, replacing the current state variable with a later one
 and re-deriving the assumptions that mention it.
 
 \DESCRIBE
-The tactic takes no arguments. It applies to a goal whose conclusion is an
-{eventually} statement about a machine state and yields exactly one subgoal in
-which the state variable is replaced by a fresh, later one and the
-postcondition is unchanged:
+LOCAL_SUB_P521_SAFETY_TAC takes no arguments. Applied to a goal whose
+conclusion is {eventually arm P s}, it yields exactly one subgoal in which {s}
+is replaced by a fresh, later state variable {s'} and the postcondition {P} is
+unchanged:
 {
    A ?- eventually arm P s
-   ======================= LOCAL_SUB_P521_SAFETY_TAC
+   ========================  LOCAL_SUB_P521_SAFETY_TAC
    A' ?- eventually arm P s'
 }
-\noindent In the assumptions, every hypothesis mentioning the old state
-variable {s} — the program counter reading, the readings of other state
-components, the accumulated-change relation, and the event-trace equation — is
-discharged, and a corresponding hypothesis about {s'} is added, with the trace
-equation and the change relation extended by the effects of the executed block;
-where the incoming trace was stated via an abstract event variable, the new one
-is given in expanded form. Assumptions not mentioning the state — the alignment
+\noindent In the assumptions {A'}, every hypothesis mentioning the old state
+variable — the program counter reading, the readings of other state components,
+the accumulated-change relation, and the event-trace equation — is discharged
+and replaced by a corresponding hypothesis about {s'}, with the trace equation
+and the change relation extended by the effects of the executed block; where
+the incoming trace was stated via an abstract event variable, the new one is
+given in expanded form. Assumptions not mentioning the state — the alignment
 and non-overlap facts, the equations defining abstract event lists together
 with their memory-access-bounds facts, and the quantified callee specifications
 — are kept, though their printed positions may shift; occasionally such an
 equation and its bounds fact are also re-presented in expanded, reordered form.
 
+\USES
+Use it to step a machine-state {eventually} goal forward through the next block
+of instructions, carrying the state-dependent assumptions over to the new
+state.
+
 \COMMENTS
-The observed traces show only this single-subgoal advance, always on goals
-whose conclusion is an {eventually} statement about a machine state.
+Only this single-subgoal advance is described here, on goals whose conclusion
+is an {eventually} statement about a machine state. LOCAL_SUB_P521_SAFETY_TAC
+may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 9 times in 3 files, 3 of them right
+after {LOCAL_CMSUBC9_P521_SAFETY_TAC}.
 
 \ENDDOC

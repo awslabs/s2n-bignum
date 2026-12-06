@@ -3,27 +3,45 @@
 \TYPE {WITH_GOAL : (term -> tactic) -> tactic}
 
 \SYNOPSIS
-{WITH_GOAL tac} runs the tactic that {tac} computes from the current goal's
-conclusion, so the tactic applied is selected by the conclusion itself.
+{WITH_GOAL tac} applies the tactic that {tac} computes from the current goal's
+conclusion, so the tactic used is chosen from the conclusion itself.
 
 \DESCRIBE
-The argument {tac : term -> tactic} maps the goal's conclusion to a tactic.
-Given a goal with conclusion {t}, the conclusion is passed to {tac} and the
-resulting tactic is applied to that same goal, yielding whatever that tactic
-yields. In the observed traces the outcome is one of: the goal is closed (zero
-subgoals); the conclusion is replaced by a rewritten or beta-reduced one, i.e.
+The argument {tac : term -> tactic} is a function from the goal's conclusion
+term to a tactic. The conclusion {t} of the goal is passed to {tac}, and the
+resulting tactic is run on that same goal; the outcome is whatever that tactic
+produces. This may be closing the goal outright (zero subgoals), replacing {t}
+by a rewritten or beta-reduced conclusion,
 {
-   ?- t
-   ========================  WITH_GOAL tac
-   ?- u
+       ?- t
+     ==================  WITH_GOAL tac
+       ?- u
 }
-\noindent or the goal is split into two subgoals whose conclusions are branches
-extracted from {t}. No observed trace has any assumptions present, so only the
-conclusion is seen to change.
+\noindent or splitting into two subgoals whose conclusions are branches
+extracted from {t}.
+
+\EXAMPLE
+{
+  `list_linear_f
+   ((\dst l. let src = operand_of_RM Lower_32 rm in SOME (VMOVD dst src,l))
+   dst)`
+
+  ============  WITH_GOAL (function | Comb(Comb(Const("/\\",_),_),_) -> CONJ_TAC | Comb(Const("!",_),_) -> GEN_TAC | Comb(Const("list_linear_f",_),Abs(l,tm)) -> FIRST (lookup tm !net) | Comb(Const("list_linear_f",_),Comb(_,_)) -> CHANGED_TAC (REWRITE_TAC []) | _ -> failwith "LL_TAC")
+
+  `list_linear_f
+   (\l. let src = operand_of_RM Lower_32 rm in SOME (VMOVD dst src,l))`
+}
+
+\USES
+Useful when the tactic to apply must be selected by dispatching on the
+syntactic form of the goal's conclusion.
 
 \COMMENTS
-The observed inputs are all goals with no assumptions whose conclusions have
-one similar shape, and the argument functions dispatch on the syntactic form of
-the conclusion.
+Only these outcomes are described here, on goals with no assumptions whose
+conclusions have one similar shape, where only the conclusion is seen to
+change. {WITH_GOAL} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written once in 1 file. It is also used in the
+definition of {add_ll_tac}.
 
 \ENDDOC

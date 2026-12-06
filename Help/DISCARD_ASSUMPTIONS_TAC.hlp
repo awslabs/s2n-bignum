@@ -7,24 +7,66 @@ Deletes from the goal's assumption list every assumption whose theorem form
 satisfies the supplied predicate, leaving the conclusion unchanged.
 
 \DESCRIBE
-The argument {P : thm -> bool} is applied to each assumption presented as a
-theorem; assumptions for which it returns true are dropped and all others kept,
-in their original relative order. The predicates observed test the assumption's
-conclusion in various ways: free variables it mentions, term-matching against
-patterns, string form, shape.
+The argument {P : thm -> bool} is applied to each assumption as a theorem;
+assumptions for which it returns true are dropped and all others are kept, in
+their original relative order. Such predicates test the assumption's conclusion
+in various ways: free variables it mentions, term-matching against patterns,
+string form, shape.
 {
-          A ?- t
-   =================  DISCARD_ASSUMPTIONS_TAC P
-          A' ?- t
+      A ?- t
+   =============  DISCARD_TAC_LIKE P
+      A' ?- t
 }
-\noindent where {A'} is {A} minus the assumptions satisfying {P}, and {t} is
-untouched. The number of assumptions removed ranges from none (the goal is then
-returned unchanged) to all but a few, and the removed assumptions may sit at
-any positions in the printed list, scattered or contiguous.
+\noindent where {A'} is {A} with all assumptions satisfying {P} removed.
+Exactly one subgoal always results; the number of assumptions removed ranges
+from none, in which case the goal is returned unchanged, to all but a few, and
+the removed assumptions may be at any positions in the printed list, scattered
+or contiguous.
+
+\EXAMPLE
+{
+  ...
+   19 [`(MAYCHANGE [PC] ,, MAYCHANGE [events]) s0 s1`]
+  ...
+
+  `(MAYCHANGE
+    [X2; X26; X3; X1; X16; X17; X19; X20; X23; X24; X25; X21; X22; X13; X14;
+     X15; X12; X30; X27] ,,
+    MAYCHANGE [Q22; Q23; Q24; Q25; Q4; Q6; Q16; Q7; Q0; Q2; Q26; Q27] ,,
+    MAYCHANGE [VF; CF; ZF; NF] ,,
+    MAYCHANGE [memory :> bytes (z,8 * (k + 4))] ,,
+    MAYCHANGE [PC] ,,
+    MAYCHANGE [events])
+   s0'
+   s1'`
+
+  ==================  DISCARD_ASSUMPTIONS_TAC (fun th -> free_in s0 (concl th))
+
+  ...
+
+  `(MAYCHANGE
+    [X2; X26; X3; X1; X16; X17; X19; X20; X23; X24; X25; X21; X22; X13; X14;
+     X15; X12; X30; X27] ,,
+    MAYCHANGE [Q22; Q23; Q24; Q25; Q4; Q6; Q16; Q7; Q0; Q2; Q26; Q27] ,,
+    MAYCHANGE [VF; CF; ZF; NF] ,,
+    MAYCHANGE [memory :> bytes (z,8 * (k + 4))] ,,
+    MAYCHANGE [PC] ,,
+    MAYCHANGE [events])
+   s0'
+   s1'`
+}
+
+\USES
+Applied to a goal with a non-empty assumption list to prune away assumptions
+characterised by a predicate while preserving the conclusion.
 
 \COMMENTS
-The observed traces show only this single kind of outcome — selective deletion
-of assumptions with the conclusion preserved, always yielding exactly one
-subgoal — and in all of them the goal carries a non-empty assumption list.
+Only this one kind of outcome is described here — selective deletion of
+assumptions with the conclusion preserved — on goals carrying a non-empty
+assumption list. The tactic may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 9 times in 4 files. It is also used in
+the definitions of {DISCARD_OLDSTATE_AGGRESSIVELY_TAC}, {DISCARD_OLDSTATE_TAC}
+and {DISCARD_STATE_TAC}, among others.
 
 \ENDDOC

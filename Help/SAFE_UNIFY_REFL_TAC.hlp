@@ -4,27 +4,46 @@
 
 \SYNOPSIS
 Closes an equational goal {A ?- t = u} by instantiating metavariables/free
-variables on one side so that both sides become identical, subject to
+variables occurring on one side so that both sides become identical, subject to
 restrictions given by its two reference arguments.
 
 \DESCRIBE
 The first argument, {allowed_vars_ref : term list ref}, holds the list of terms
-(variables) the tactic may instantiate; in the observed traces this is either a
-named reference or an empty one. The second, {allowed_var_prefixes_ref : string
-list ref}, holds name prefixes whose variables are additionally permitted to be
-instantiated. Applied to a goal whose conclusion is an equation, the tactic
-discharges it completely:
+(variables) the tactic is permitted to instantiate; it may be a named reference
+or an empty one. The second, {allowed_var_prefixes_ref : string list ref},
+holds name prefixes whose variables are additionally permitted to be
+instantiated. Applied to a goal whose conclusion is an equation between two
+terms, the tactic discharges it entirely:
 {
        A ?- t = u
-       ==========================================  SAFE_UNIFY_REFL_TAC allowed_vars_ref allowed_var_prefixes_ref
+       ==========================================================  SAFE_UNIFY_REFL_TAC allowed_vars_ref allowed_var_prefixes_ref
 }
-\noindent In the observed traces the goals carry large assumption lists that
-play no visible role in the outcome; the right-hand side of the equation is a
-variable, or an applied constant whose arguments contain variables, while the
-left-hand side is a concrete term; and every application closes its goal.
+\noindent The goals carry large assumption lists that play no visible role in
+the outcome. The right-hand side of the equation is a variable or an applied
+constant whose arguments contain variables, while the left-hand side is a
+concrete term.
+
+\EXAMPLE
+{
+  ...
+
+  `[] = e2`
+
+  ============  SAFE_UNIFY_REFL_TAC allowed_vars_e (ref ["f_events_callee"(* allow callee's f_events *)])
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Finishing an equational goal whose one side contains instantiable variables, by
+letting the tactic choose the instantiation within the permitted variables and
+prefixes.
 
 \COMMENTS
-The observed traces show only this single outcome, always on equational
-conclusions of that shape.
+Only this one kind of outcome is described here, on equational conclusions of
+that shape. {SAFE_UNIFY_REFL_TAC} may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{EXISTS_E2_TAC} and {UNIFY_F_EVENTS_TAC}.
 
 \ENDDOC

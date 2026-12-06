@@ -3,32 +3,40 @@
 \TYPE {XTSENC_TAC : term -> term -> term -> tactic}
 
 \SYNOPSIS
-Replaces one assumption describing a register's contents as a large explicit
-expression by an equivalent assumption stated with a single compact
+XTSENC_TAC replaces one assumption describing a register's contents as a large
+explicit expression by an equivalent assumption stated with a single compact
 abbreviation, leaving the conclusion untouched.
 
 \DESCRIBE
 The tactic takes three term arguments: {reg}, the state component whose
-assumption is rewritten; {ind}, the byte offset appearing in the data selector
-of the rewritten right-hand side; and {ind_tweak}, the block index appearing in
-that right-hand side's auxiliary argument. All three must match the assumption
-being replaced. Given a goal, the tactic finds the single assumption of {A}
-that gives the value of the component named by {reg} as a long nested
-expression, drops it, and adds instead an assumption asserting that the same
+assumption is rewritten; {ind}, the byte offset used in the rewritten
+right-hand side's data selector; and {ind_tweak}, the block index used in the
+rewritten right-hand side's auxiliary argument. All three must match the
+assumption being replaced. The tactic locates the single assumption of the goal
+giving the value of the component named by {reg} as a long nested expression,
+discards it, and adds in its place one new assumption asserting that the same
 read of {reg} equals a compact folded term built from {ind} and {ind_tweak};
-both the removed assumption {u} and the added {u'} constrain the same
+the removed assumption {u} and the added {u'} both constrain the same
 component.
 {
-   A, u ?- t
-   ========================================  XTSENC_TAC reg ind ind_tweak
-   A, u' ?- t
+      A, u ?- t
+      ==================  XTSENC_TAC reg ind ind_tweak
+      A, u' ?- t
 }
-\noindent The new assumption is the highest-numbered one in the printed
-assumption list, so the surrounding assumptions shift position.
+\noindent All other assumptions and the conclusion {t} are unchanged. The
+replacement assumption appears as the highest-numbered one in the printed list,
+so the surrounding assumptions shift position.
+
+\USES
+Applied to goals whose conclusion is an {eventually}-style statement containing
+many register and memory assumptions, to abbreviate an unwieldy
+register-contents assumption.
 
 \COMMENTS
-The observed traces show only this one kind of transformation, always on goals
-whose conclusion is an {eventually}-style statement containing many register
-and memory assumptions.
+Only this one kind of transformation is described here, on goals of that
+{eventually}-style form. XTSENC_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 25 times in 1 file, 13 of them right
+after {ARM_ACCSTEPS_TAC}.
 
 \ENDDOC

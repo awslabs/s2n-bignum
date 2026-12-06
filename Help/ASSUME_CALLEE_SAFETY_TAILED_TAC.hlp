@@ -3,31 +3,40 @@
 \TYPE {ASSUME_CALLEE_SAFETY_TAILED_TAC : thm -> string -> tactic}
 
 \SYNOPSIS
-Adds a new labelled assumption obtained from a supplied
-existentially-quantified safety theorem by stripping its leading existential
-witness, generalising over an extra event-tail variable and threading that tail
-through the event pre- and postconditions, leaving the conclusion untouched.
+Adds a new labelled assumption to the goal, obtained from a supplied
+existentially-quantified safety theorem by replacing its leading existential
+witness with a freshly numbered constant, generalising over an extra event-tail
+variable, and threading that tail through the event pre- and postconditions,
+leaving the conclusion unchanged.
 
 \DESCRIBE
-{ASSUME_CALLEE_SAFETY_TAILED_TAC safety_th name} takes {safety_th : thm}, the
-safety specification whose body becomes the new assumption, and
-{name : string}, the label attached to that assumption in the goal's assumption
-list. The new assumption {u} is the body of {safety_th} in which the outer
-existential event-function witness is replaced by a freshly numbered constant,
-an extra variable is universally quantified at the end of the quantifier
-prefix, and every occurrence of the initial event list is replaced by that list
-extended with the new tail variable, in both the pre-state and post-state
-predicates. Existing assumptions are kept in place and {u} is appended as the
-highest-numbered entry under the given label.
+{ASSUME_CALLEE_SAFETY_TAILED_TAC} takes {safety_th : thm}, the safety
+specification whose body becomes the new assumption, and {name : string}, the
+label attached to that assumption in the goal's assumption list. The new
+assumption {u} is the body of {safety_th} in which the outer existential
+event-function witness is instantiated to a fresh constant, one extra variable
+is universally quantified at the end of the quantifier prefix, and every
+occurrence of the initial event list is replaced by that list extended with the
+new tail variable, in both the pre-state and post-state predicates. Existing
+assumptions are kept in place and {u} is appended as the highest-numbered entry
+under the given label.
 {
-           A ?- t
-     ====================  ASSUME_CALLEE_SAFETY_TAILED_TAC safety_th name
-      A, name: u ?- t
+             A ?- t
+     ======================  ASSUME_CALLEE_SAFETY_TAILED_TAC safety_th name
+         A, name: u ?- t
 }
 
+\USES
+Applied to goals whose conclusions are existentially quantified safety
+specifications of the same shape as the theorem argument, to make available a
+tail-extended form of a known safety specification as a labelled assumption.
+
 \COMMENTS
-In all observed traces, only this single-subgoal, assumption-adding behaviour
-occurs, applied to goals whose conclusions are existentially quantified safety
-specifications of the same shape as the theorem argument.
+Only this single-subgoal, assumption-adding behaviour is described here, on
+goals of the stated form. {ASSUME_CALLEE_SAFETY_TAILED_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 112 times in 45 files, 47 of them right
+after another call of it.
 
 \ENDDOC

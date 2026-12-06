@@ -9,29 +9,39 @@ post-call ones and adding an assumption recording the subroutine's functional
 result.
 
 \DESCRIBE
-The arguments are: {corth : thm}, the correctness ({ensures}) specification of
-the called subroutine, whose precondition supplies the argument/result shape;
-{inargs : term list}, the terms, expressed as reads of the pre-call state {s},
-that instantiate the specification's input parameters (pointers, loaded operand
-values, code base, return address, and where applicable the stack pointer);
-{outarg : term}, the term, expressed as a read of the post-call state {s'},
-denoting the subroutine's output; {m : int}, a numeric offset parameter used in
-locating the call; and {inouts : string list}, the names used for the result
-value and for the input operand slots of this call. Each application turns the
-single goal into one new goal. The conclusion keeps the same {eventually}
-postcondition but is restated at a later state variable. Every assumption
+{PROLOGUE_SUBROUTINE_SIM_TAC} takes a correctness theorem {corth} — an
+{ensures} specification of the called subroutine, whose precondition supplies
+the argument/result shape; a term list {inargs} of terms, expressed as reads of
+the pre-call state {s}, instantiating the specification's input parameters
+(pointers, loaded operand values, code base, return address, and where
+applicable the stack pointer); a term {outarg}, expressed as a read of the
+post-call state {s'}, denoting the subroutine's output; a numeric offset
+parameter {m : int} used in locating the call; and a string list {inouts} of
+names used for the result value and for the input operand slots of this call.
+It produces a single new goal whose conclusion keeps the same {eventually}
+postcondition but states it at a later state variable. All assumptions
 mentioning the old state — program counter, loaded code, register and memory
-reads, and the accumulated {MAYCHANGE} relation from the initial state — is
+reads, and the accumulated {MAYCHANGE} relation from the initial state — are
 discharged and re-added for the new state, with the {MAYCHANGE} relation
 extended by the components the call may clobber. A new assumption is introduced
 giving the subroutine's result, typically an implication from a side condition
 on the inputs to an equation for the output value, together with an assumption
-for the newly written memory location; the result assumption produced by the
-preceding step is retained among the older assumptions.
+for the newly written memory location; the result assumption from the preceding
+step is retained among the older assumptions.
+
+\USES
+Use it on a goal whose conclusion is an {eventually} statement about a machine
+state, with assumptions describing that state, to step the proof past a
+subroutine call while recording the call's functional effect.
 
 \COMMENTS
-In all observed traces only this one kind of outcome occurs, always on goals
-whose conclusion is an {eventually} statement about a machine state together
-with assumptions describing that state.
+Only this one kind of outcome is described here, on goals whose conclusion is
+an {eventually} statement about a machine state together with assumptions
+describing that state. {PROLOGUE_SUBROUTINE_SIM_TAC} may behave differently on
+other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{LOCAL_MUL_P521_TAC}, {LOCAL_SQR_P521_TAC} and {LOCAL_SUB_P521_TAC}, among
+others.
 
 \ENDDOC

@@ -3,29 +3,36 @@
 \TYPE {ENSURES_FORGET_COMPONENTS_TAC : term list -> tactic}
 
 \SYNOPSIS
-Given a list of state components, drops from the precondition and postcondition
-of an {ensures}/{ensures_n} goal those conjuncts that read the listed
-components, leaving the rest of the goal unchanged.
+ENSURES_FORGET_COMPONENTS_TAC removes from the precondition and postcondition
+of an {ensures}/{ensures_n} goal those top-level conjuncts that read the listed
+state components, leaving the rest of the goal unchanged.
 
 \DESCRIBE
 The argument {ctm : term list} lists the state components (for example
-memory-region expressions) whose {read} conjuncts are to be removed from both
-the pre- and postcondition. Applied to a goal whose conclusion is an
-{ensures}-style specification (possibly with a trailing step-count argument, as
-for {ensures_n}), the tactic deletes from {P} and from {Q} every top-level
-conjunct that is a read of one of the listed components, producing {P'} and
-{Q'}; all other conjuncts are kept, as are the frame/{MAYCHANGE} argument and
-any step-count argument. A conjunct that mentions such a read inside a larger
-arithmetic statement is retained.
+memory-region expressions) whose {read} conjuncts are to be dropped. Applied to
+a goal whose conclusion is an {ensures}-style specification
+{ensures ... P Q C}, possibly with a trailing step-count argument as in
+{ensures_n}, ENSURES_FORGET_COMPONENTS_TAC deletes from {P} and from {Q} every
+top-level conjunct that is a read of one of the listed components. All other
+conjuncts, the frame/{MAYCHANGE} argument and any step-count argument are kept
+as they are; a conjunct that mentions such a read inside a larger arithmetic
+statement is retained.
 {
-   A ?- ensures ... P Q C
-   ================================  ENSURES_FORGET_COMPONENTS_TAC ctm
-   A ?- ensures ... P' Q' C
+      A ?- ensures ... P Q C
+     =========================  ENSURES_FORGET_COMPONENTS_TAC ctm
+      A ?- ensures ... P' Q' C
 }
 
+\USES
+Used on an {ensures}/{ensures_n} goal to strip the pre- and postcondition
+conjuncts that read given state components, such as particular memory regions.
+
 \COMMENTS
-In all observed traces this is the only transformation seen, always on goals
-whose conclusion is such a specification, with component lists naming memory
-regions.
+Only this one kind of transformation is described here, on goals whose
+conclusion is such a specification and with component lists naming memory
+regions. ENSURES_FORGET_COMPONENTS_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 5 times in 5 files, all of them right
+after {REWRITE_TAC}.
 
 \ENDDOC

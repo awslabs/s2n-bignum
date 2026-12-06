@@ -4,8 +4,8 @@
 
 \SYNOPSIS
 Rewrites a universally quantified goal about a stack pointer so that the
-quantified variable is re-based by a fixed offset {n}, collapsing every
-{word_sub x1 (word n)} to {x1} and turning every bare {x1} into
+quantified variable is shifted by a fixed offset {n}, turning every occurrence
+of {word_sub x1 (word n)} into {x1} and every bare occurrence of {x1} into
 {word_add x1 (word n)}.
 
 \DESCRIBE
@@ -14,19 +14,30 @@ variable is re-based; it must match the offset subtracted from that variable in
 the goal. The goal must be universally quantified over a variable occurring in
 the conclusion both on its own and inside a subtraction of {word n}. That
 variable is replaced by the shifted one throughout: subterms
-{word_sub x1 (word n)} collapse to {x1}, standalone occurrences of {x1} become
-{word_add x1 (word n)}, and {word_add x1 (word t)} becomes
+{word_sub x1 (word n)} collapse to {x1}, while standalone occurrences of {x1}
+become {word_add x1 (word n)}, and {word_add x1 (word t)} becomes
 {word_add x1 (word (n + t))}. All quantifiers and the remaining structure of
 the conclusion are preserved.
 {
        A ?- !x1 ... xn. t
-     ========================  WORD_FORALL_OFFSET_TAC n
+      ====================  WORD_FORALL_OFFSET_TAC n
        A ?- !x1 ... xn. u
 }
 \noindent where {u} is the re-based form of {t}.
 
+\USES
+Applied to a universally quantified goal about a stack pointer, to re-base the
+quantified variable by a fixed offset so that subtractions of {word n}
+disappear.
+
 \COMMENTS
-The observed traces show only this single kind of in-place transformation, on
-goals of this quantified stack-pointer shape.
+Only this single kind of in-place transformation is described here, on goals of
+this quantified stack-pointer shape. {WORD_FORALL_OFFSET_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 89 times in 56 files, 66 of them right
+after {REPLICATE_TAC}. It is also used in the definitions of
+{ARM_ADD_RETURN_STACK_TAC}, {GEN_X86_ADD_RETURN_STACK_TAC} and
+{WINDOWS_X86_WRAP_STACK_TAC}, among others.
 
 \ENDDOC

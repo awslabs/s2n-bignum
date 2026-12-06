@@ -8,27 +8,37 @@ expression by a simplified register-read equation, and adds derived equations
 naming the corresponding low and high halves of a product.
 
 \DESCRIBE
-The argument {state_name : string} is the name of the machine state whose
-register-read assumption is rewritten; the new variables introduced are named
-after this state. The conclusion is unchanged. An assumption of the form
-{read r s = t}, where {t} is a bit-extraction from a composed 128-bit word, is
-deleted, and four new assumptions are appended at the highest positions: a
-simplified {read r s = u} equation in which the extracted half is named by a
-fresh variable, two equations defining that variable and a companion high-half
-variable as {word}-applications of the underlying product expression, and one
-arithmetic identity relating the two variables to the product over the reals.
+{simplify_128bit_words_and_accumulate} takes one argument,
+{state_name : string}, the name of the machine state whose register-read
+assumption is rewritten; the fresh variables it introduces are named after this
+state. It deletes one assumption of the form {read r s = t}, where {t} is a
+bit-extraction from a composed 128-bit word, and appends four new assumptions
+at the highest positions of the assumption list: a simplified equation
+{read r s = u} naming the extracted half by a fresh variable, two equations
+defining that variable and a companion high-half variable as
+{word}-applications of the underlying product expression, and one arithmetic
+identity relating the two variables to the product over the reals. The
+conclusion is unchanged.
 {
-          A ?- t
+             A ?- t
      ======================  simplify_128bit_words_and_accumulate state_name
-          A' ?- t
+             A' ?- t
 }
-\noindent where {A'} is {A} with the one 128-bit-word assumption dropped and
-the four new assumptions added at the end.
+\noindent where {A'} is {A} with the single 128-bit-word extraction assumption
+dropped and the four new assumptions added at the end.
+
+\USES
+Applied to goals carrying a large list of machine-state assumptions that
+includes exactly one such 128-bit extraction equation, to replace it by a
+simplified register-read equation together with named low and high halves of
+the product.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals carrying a
-large list of machine-state assumptions including exactly one such 128-bit
-extraction equation. {simplify_128bit_words_and_accumulate} may behave
-differently on other goals.
+Only this one kind of transformation is described here, on goals of the form
+just described. {simplify_128bit_words_and_accumulate} may behave differently
+on other goals.
+
+In the s2n-bignum proofs it is written 16 times in 2 files, all of them right
+after {ARM_ACCSTEPS_TAC}.
 
 \ENDDOC

@@ -9,24 +9,32 @@ component equals a fresh named variable, and appending a corresponding
 {MAYCHANGE} component to the frame.
 
 \DESCRIBE
-{pname : string} supplies the name of the fresh variable standing for the
-component's initial value, and {ctm : term} is the state component (a
+The argument {pname : string} is the name used for the fresh variable standing
+for the component's initial value, and {ctm : term} is the state component (a
 register-like constant) whose preservation is asserted. Applied to a goal whose
 conclusion is {ensures ... P Q R}, with {P} and {Q} state predicates and {R} a
-{,,}-composed frame, it yields
+{,,}-composed frame, the tactic yields:
 {
    A ?- ensures ... P Q R
-   =============================  ENSURES_PRESERVED_DREG_TAC pname ctm
-   A ?- ensures ... P' Q' R'
+   ======================================== ENSURES_PRESERVED_DREG_TAC pname ctm
+   A ?- ensures ... P' Q' (R ,, MAYCHANGE [ctm])
 }
-\noindent where {P'} and {Q'} are {P} and {Q} each conjoined with an extra
+\noindent Here {P'} and {Q'} are {P} and {Q} each conjoined with an extra
 equation stating that reading the component named by {ctm} in the state equals
-a new variable named by {pname} (this equation may be phrased through a
-coercion of the read value), and {R'} is {R} with one further {MAYCHANGE} block
-for that component appended at the end.
+a new variable named by {pname}; this equation may be phrased through a
+coercion of the read value. The additional {MAYCHANGE} block for that component
+is appended at the end of the frame.
+
+\USES
+Use on an {ensures} goal to record that a given register component retains its
+initial value, naming that value for later reference.
 
 \COMMENTS
-The observed traces show only this one kind of transformation, always on
-{ensures} goals whose frame is a {,,}-chain of {MAYCHANGE} blocks.
+Only this one kind of transformation is described here, on {ensures} goals
+whose frame is a {,,}-chain of {MAYCHANGE} blocks. {ENSURES_PRESERVED_DREG_TAC}
+may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{ARM_ADD_RETURN_STACK_TAC}.
 
 \ENDDOC

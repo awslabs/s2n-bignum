@@ -4,33 +4,41 @@
 
 \SYNOPSIS
 Advances an {eventually} machine-state goal across a called subroutine block,
-replacing the current state variable by its successor and adding an assumption
-specifying the subroutine's effect.
+replacing the current state variable by its successor and installing a
+specification of the subroutine's effect as a new assumption.
 
 \DESCRIBE
-The single argument is an {int} giving the index {n} of the current state, i.e.
-the numeric suffix of the state variable {sn} occurring in the goal's
-assumptions and conclusion; the tactic forms the next state by incrementing
-that index to {n+1}. The conclusion retains the same {eventually} postcondition
-but is asserted of {s(n+1)} rather than {sn}. Assumptions mentioning the old
-state are discarded and re-asserted about the new state, with these exceptions:
-the flag-reading assumptions are dropped; the program-counter assumption is
-replaced by one giving a new code address; and the accumulated "may change"
-frame assumption is re-stated for the new state with extra components appended.
-One further assumption is introduced, universally quantified, relating the
-inputs of the called block to the memory contents it writes in the new state.
-Assumptions not mentioning the state variable are left in place.
+The single argument is an {int} n, the index identifying the current state,
+i.e. the numeric suffix of the state variable {sn} appearing in the goal's
+assumptions and conclusion; the tactic produces the next state, whose index is
+n+1. The conclusion keeps the same {eventually} postcondition but is asserted
+of {s(n+1)} instead of {sn}. Assumptions mentioning the old state are discarded
+and re-asserted about the new state, with these exceptions: the flag-reading
+assumptions are dropped, the program-counter assumption is replaced by one
+giving a new code address, and the accumulated "may change" frame assumption is
+re-stated for the new state with extra components appended. One new universally
+quantified assumption is introduced, relating the inputs of the called block to
+the memory contents it writes in the new state. Assumptions not mentioning the
+state variable stay in place unchanged.
 {
-   A ?- t
-   =============================  LOCAL_EPADD_TAC n
-   A' ?- t'
+         A ?- t
+     ========================  LOCAL_EPADD_TAC n
+         A' ?- t'
 }
 \noindent where {A'} and {t'} are {A} and {t} with the state variable advanced
-as described, and {A'} additionally contains the new universally quantified
-subroutine-effect assumption {!z1 ... zp. ...}.
+as described, and {A'} additionally contains the new subroutine-effect
+assumption {!z1 ... zp. ...}.
+
+\USES
+Use on an {eventually} goal about state {sn} to step the proof past a
+subroutine call, obtaining the goal at state {s(n+1)} together with a
+specification of what the called block writes.
 
 \COMMENTS
-All observed traces show this same single-subgoal transformation on goals of
-this {eventually} shape.
+Only this one kind of outcome is described here, on goals of this {eventually}
+shape. {LOCAL_EPADD_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 8 times in 2 files, all of them right
+after {X86_STEPS_TAC}.
 
 \ENDDOC

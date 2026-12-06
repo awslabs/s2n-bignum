@@ -4,37 +4,45 @@
 
 \SYNOPSIS
 {LOCAL_MUL_SAFETY_TAC} advances an {eventually}-style symbolic-execution goal
-across one subroutine call, replacing the current state's facts with those of
-the successor state and adding fresh assumptions describing the call's event
-trace.
+across one subroutine call, replacing the current state's facts by those of the
+successor state and adding fresh assumptions describing the call's event trace.
 
 \DESCRIBE
 The first argument, {assump_name : string}, names the assumption used for the
 step — a universally quantified {ensures} specification for the callee; it is
-removed from its position in the assumption list and re-added as the
+removed from its current position in the assumption list and re-added as the
 highest-numbered assumption. The second argument, {n : int}, is the index of
 the successor state: the conclusion, which mentions state {n-1}, is rewritten
-to mention state {n}, while the {eventually} postcondition itself is left
-untouched. All assumptions about the old state (program counter, register and
-memory reads, the accumulated-change relation, the event-trace equation) are
-discharged, and corresponding assumptions about the new state are added: the
-new program counter, a new event-trace equation whose head is a freshly named
-trace variable, and an extra pair of assumptions giving that variable's
-definition in terms of the callee's trace function together with an in-bounds
-property of its memory accesses. Pre-existing side conditions (alignment,
-non-overlap, earlier trace definitions and in-bounds facts) are preserved and
-renumbered.
+to mention state {n}, the {eventually} postcondition itself being untouched.
+All assumptions about the old state (program counter, register and memory
+reads, the accumulated-change relation, the event-trace equation) are
+discharged and corresponding assumptions about the new state are added,
+including the new program counter, a new event-trace equation whose head is a
+freshly named trace variable, and an extra pair of assumptions giving that
+variable's definition in terms of the callee's trace function together with an
+in-bounds property of its memory accesses. Pre-existing side conditions
+(alignment, non-overlap, earlier trace definitions and in-bounds facts) are
+preserved and renumbered.
 {
-       A, th ?- eventually ... s(n-1)
-    ===================================  LOCAL_MUL_SAFETY_TAC assump_name n
-       A, B, th ?- eventually ... s(n)
+         A, th ?- eventually ... s(n-1)
+      ====================================  LOCAL_MUL_SAFETY_TAC assump_name n
+         A, B, th ?- eventually ... s(n)
 }
-\noindent Here {th} is the assumption named by {assump_name}, and {B} consists
-of the new state's facts plus the two assumptions about the fresh trace
-variable.
+\noindent Here {th} is the assumption named {assump_name}, which ends up last,
+and {B} consists of the new state's facts plus the two assumptions about the
+fresh trace variable.
+
+\USES
+Stepping a symbolic-execution goal whose conclusion is an {eventually} claim
+about a numbered state over a call to a subroutine that has an {ensures}
+specification among the assumptions.
 
 \COMMENTS
-The observed traces only ever show this one kind of transformation, on goals
-whose conclusion is a single {eventually} claim about a numbered state.
+Only this one kind of transformation is described here, on goals whose
+conclusion is a single {eventually} claim about a numbered state.
+{LOCAL_MUL_SAFETY_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 32 times in 2 files, all of them right
+after {ARM_STEPS_TAC}.
 
 \ENDDOC

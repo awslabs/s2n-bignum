@@ -3,30 +3,65 @@
 \TYPE {NONSELFMODIFYING_STATE_UPDATE_TAC : thm -> tactic}
 
 \SYNOPSIS
-Replaces an assumption saying that a code block is loaded at an address in one
-state by the corresponding assumption about the successor state named in the
-goal's leading state-update equation.
+NONSELFMODIFYING_STATE_UPDATE_TAC replaces an assumption stating that a code
+block is loaded at an address in one state by the corresponding statement about
+the successor state named in the goal's leading state-update equation.
 
 \DESCRIBE
 The argument {bth : thm} is a theorem of the form "code loaded in state {s} at
 {pc} implies it is still loaded in any state {s'} whose code region reads the
 same"; it selects which loaded-code assumption is matched and transported. The
-goal's conclusion is unchanged; the single assumption asserting that the code
-block mentioned by {th} is loaded at an address in some state {t} is removed,
-and the analogous assumption for the successor state {u} — the state on the
-right-hand side of the state-update equation in the goal's conclusion — is
-added as the highest-numbered assumption, the remaining assumptions keeping
-their relative order and being renumbered accordingly.
+conclusion of the goal is unchanged. The single assumption asserting that the
+code block mentioned by {th} is loaded at an address in some state {t} is
+deleted, and the analogous assumption for the successor state {u} — the state
+on the right-hand side of the state-update equation in the goal's conclusion —
+is added as the highest-numbered assumption; all other assumptions retain their
+relative order and are renumbered accordingly. When several loaded-code
+assumptions about different code blocks are present, only the one matching {th}
+is affected.
 {
-   A, loaded(t) ?- g
-   ================== NONSELFMODIFYING_STATE_UPDATE_TAC bth
-   A, loaded(u) ?- g
+      A, loaded(t) ?- g
+   ======================= NONSELFMODIFYING_STATE_UPDATE_TAC bth
+      A, loaded(u) ?- g
 }
-\noindent If several loaded-code assumptions about different code blocks are
-present, only the one matching {th} is affected.
+
+\EXAMPLE
+{
+  ...
+    3 [`bytes_loaded s (word pc) bignum_littleendian_6_tmc`]
+  ...
+
+  `write (memory :> bytes (z,8 * 6)) y'''
+   (write events y'' (write RAX y' (write RIP y s))) =
+   s'
+   ==> bytes_loaded s' (word pc) bignum_littleendian_6_tmc /\
+       read RSP s' = stackpointer /\
+       read (memory :> bytes64 stackpointer) s' = returnaddress`
+
+  ============  NONSELFMODIFYING_STATE_UPDATE_TAC (MATCH_MP bytes_loaded_update (fst execth))
+
+  ...
+   11 [`bytes_loaded s' (word pc) bignum_littleendian_6_tmc`]
+
+  `write (memory :> bytes (z,8 * 6)) y'''
+   (write events y'' (write RAX y' (write RIP y s))) =
+   s'
+   ==> bytes_loaded s' (word pc) bignum_littleendian_6_tmc /\
+       read RSP s' = stackpointer /\
+       read (memory :> bytes64 stackpointer) s' = returnaddress`
+}
+
+\USES
+Applied to goals whose conclusion begins with a state-update equation, to carry
+a loaded-code hypothesis forward from the current state to the successor state.
 
 \COMMENTS
-In all observed traces, this is the only kind of transformation performed, and
-always on goals whose conclusion begins with a state-update equation.
+Only this one kind of transformation is described here, on goals whose
+conclusion begins with a state-update equation.
+NONSELFMODIFYING_STATE_UPDATE_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 2 times in 2 files, all of them right
+after {GEN_TAC}. It is also used in the definitions of {ARM_STEP_TAC},
+{ENSURES_SUBSUBLEMMA_TAC} and {EXPAND_ARM_AND_UPDATE_READS_TAC}, among others.
 
 \ENDDOC

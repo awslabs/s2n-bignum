@@ -8,31 +8,37 @@ conditional-swap store of a pair of field elements, advancing the goal's state
 variable and recording the resulting memory contents under caller-chosen names.
 
 \DESCRIBE
-The first argument is an {int} selecting which of the pair/offset variants of
-the block to execute; it controls the program-counter range stepped over and
-which destination words are written. The second is a {string list} supplying
-the names of the new variables introduced for the stored results and for the
-source values they are built from. The conclusion keeps its form {A ?- t} but
-with the state variable replaced by a later one, and the assumption list is
-rebuilt: every assumption mentioning the old state (register and memory reads,
-the code-loaded assumption, flag readings, the accumulated {MAYCHANGE}
-relation) is discharged and re-added for the new state, the {MAYCHANGE}
-relation being extended by the newly written memory components. New equations
-are added giving the contents of the written destination words as conditional
-expressions, and defining fresh variables named from the string list to those
-values. Some purely arithmetic assumptions are also removed and re-added, which
-reorders the list.
+Takes an {int} selecting which of the pair/offset variants of the block to
+execute, which controls the program-counter range stepped over and which
+destination words are written, and a {string list} of names used for the new
+variables introduced for the stored results and for the source values they are
+built from. The conclusion {t} is kept with the state variable replaced by a
+later one, and the assumption list is rebuilt: all assumptions mentioning the
+old state (register and memory reads, the code-loaded assumption, flag
+readings, the accumulated {MAYCHANGE} relation) are discharged and re-added for
+the new state, with the {MAYCHANGE} relation extended by the newly written
+memory components. New equations are added giving the contents of the written
+destination words as conditional expressions and defining fresh variables,
+named from the string list, to those values. Some purely arithmetic assumptions
+are also removed and re-added, which reorders the list.
 {
-   A ?- t
-   =============================  LOCAL_MUXPAIR_4_TAC n ["x1"; ...; "xn"]
-   A' ?- t'
+      A ?- t
+      ======================================  LOCAL_MUXPAIR_4_TAC n ["x1"; ...; "xn"]
+      A' ?- t'
 }
-\noindent where {A'} and {t'} are as described above; exactly one subgoal
-results.
+\noindent where {A'} is the rebuilt assumption list and {t'} the conclusion
+with the advanced state variable.
+
+\USES
+Applied to a goal whose conclusion is an {eventually} statement with a large
+assumption list describing the machine state, to step past the conditional-swap
+store block and name its results.
 
 \COMMENTS
-In all observed traces, only this one kind of outcome occurs, on goals of the
-same shape: an {eventually} conclusion with a large assumption list describing
-the machine state.
+Only this one kind of outcome is described here, on goals of that shape.
+{LOCAL_MUXPAIR_4_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 4 times in 2 files, 2 of them right
+after {ABBREV_TAC}.
 
 \ENDDOC

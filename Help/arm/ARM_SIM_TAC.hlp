@@ -5,39 +5,75 @@
 \SYNOPSIS
 Symbolically executes the listed machine instructions of an {ensures} goal for
 the ARM model, replacing the goal by the residual obligation that the resulting
-symbolic state satisfies the postcondition, or closing the goal when that
-obligation is discharged.
+symbolic state satisfies the postcondition, or closing the goal outright when
+that obligation is discharged.
 
 \DESCRIBE
-The optional argument {preprocess_tac : tactic} is a tactic run on the goal
-before symbolic execution starts, and the optional
-{canonicalize_pc_diff : bool} is a flag controlling canonicalization of
-program-counter differences. {execth : thm * (thm option array)} supplies the
-execution/decoding data for the code being simulated: a theorem giving the
-length of the code list paired with an array of per-instruction theorems.
-{snums : int list} lists the numbers of the simulation steps to perform; these
-numbers also fix the names of the intermediate states. Applied to a goal whose
-conclusion is {ensures arm t u c} (precondition, postcondition and frame), the
-tactic introduces a final symbolic state named after the last step number and
-discharges the precondition into the assumptions as {read}-equations, flag
-facts, {aligned_bytes_loaded} and memory-content facts about that state,
-together with a {MAYCHANGE} relation between the initial and final state.
-Existentially quantified components of the precondition may be stripped and
-added as extra assumptions {z1 ... zp}, which then precede the new state
-assumptions. Some of the original assumptions {A} may be dropped and re-added,
-so their positions in the printed list change. The remaining goal is the
-postcondition instantiated at the final state with the computed register, flag
-and memory values substituted in:
+{ARM_SIM_TAC} takes an optional {preprocess_tac : tactic}, run on the goal
+before symbolic execution begins; an optional {canonicalize_pc_diff : bool}
+flag controlling canonicalization of program-counter differences; {execth : thm
+* (thm option array)}, the execution/decoding data for the code being
+simulated, namely a theorem giving the length of the code list together with an
+array of per-instruction theorems; and {snums : int list}, the numbers of the
+simulation steps to perform, which also fix the names of the intermediate
+states. Applied to a goal whose conclusion is {ensures arm t u c}
+(precondition, postcondition and frame), it introduces a final symbolic state
+named after the last step number and discharges the precondition into the
+assumptions as a collection of {read}-equations, flag facts,
+{aligned_bytes_loaded} and memory-content facts about that state, together with
+a {MAYCHANGE} relation between the initial and final state; here {z1 ... zp}
+are existentially quantified components of the precondition, which may be
+stripped and added as extra assumptions preceding the new state assumptions.
+The remaining goal is the postcondition instantiated at the final state with
+the computed register, flag and memory values substituted in. Alongside the
+added assumptions, some of the original assumptions may be dropped and
+re-added, so their positions in the printed list change.
 {
-      A ?- ensures arm t u c
-      ======================================  ARM_STEPS_TAC_like: ARM_SIM_TAC preprocess_tac canonicalize_pc_diff execth snums
-      A, z1, ..., zp, <state assumptions> ?- t'
+       A ?- ensures arm t u c
+     ========================================  ARM_SIM_TAC preprocess_tac canonicalize_pc_diff execth snums
+       A, z1, ..., zp, state-assumptions ?- t'
 }
-\noindent Zero subgoals result instead when the residual obligation is proved
-automatically.
+\noindent The result is this single subgoal, or zero subgoals when the residual
+obligation is proved automatically.
+
+\EXAMPLE
+{
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,416) (val z,8 * 4)`]
+    1 [`~(a EXP 2 <= 2 EXP 256 * p_256k1)`]
+
+  `ensures arm
+   (\s.
+        aligned_bytes_loaded s (word pc) bignum_montsqr_p256k1_mc /\
+        read PC s = word pc /\
+        (read X0 s = z /\ read X1 s = x) /\
+        bignum_from_memory (x,4) s = a)
+   (\s.
+        read PC s = word (pc + 412) /\
+        (a EXP 2 <= 2 EXP 256 * p_256k1
+         ==> bignum_from_memory (z,4) s =
+             (inverse_mod p_256k1 (2 EXP 256) * a EXP 2) MOD p_256k1))
+   (MAYCHANGE
+    [PC; X2; X3; X4; X5; X6; X7; X8; X9; X10; X11; X12; X13; X14; X15; X16] ,,
+    MAYCHANGE [memory :> bytes (z,8 * 4)] ,,
+    MAYCHANGE [NF; ZF; CF; VF] ,,
+    MAYCHANGE [events])`
+
+  ============  ARM_SIM_TAC BIGNUM_MONTSQR_P256K1_EXEC (1--103) (unknown) (unknown)
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging an {ensures} goal for ARM machine code by simulating a chosen
+sequence of instruction steps and reducing the goal to the postcondition at the
+final symbolic state.
 
 \COMMENTS
-The observed traces show only these two outcomes, always on {ensures} goals for
-the ARM model.
+Only these two outcomes are described here, on {ensures} goals for the ARM
+model. {ARM_SIM_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 598 times in 142 files. It is also used
+in the definitions of {LOCAL_MONTMUL_SM2_TAC}, {LOCAL_MONTSQR_SM2_TAC} and
+{LOCAL_ADD_P521_TAC}, among others.
 
 \ENDDOC

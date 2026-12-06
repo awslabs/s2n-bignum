@@ -9,30 +9,66 @@ state variable by its successor, decrementing the step count, and re-deriving
 all state-dependent assumptions about the new state.
 
 \DESCRIBE
-{exec_decode : thm * (thm option array)} is the executable's code-length
-theorem paired with a decoding table, used to symbolically execute the single
-instruction; {k : int} is an integer index identifying the step being taken.
-The tactic acts as follows:
+{EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC} takes {exec_decode : thm * (thm option
+array)}, the executable's code-length theorem paired with a decoding table,
+which is used to symbolically execute the single instruction, and {k : int}, an
+integer index identifying the step being taken. It yields exactly one subgoal:
 {
    A ?- eventually ... s_i ==> steps ... n s_i s_final ==> t
    =========================================================  EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC exec_decode k
    A' ?- eventually ... s_{i+1} ==> steps ... (n-1) s_{i+1} s_final ==> t
 }
-\noindent Here the conclusion's {eventually} and {steps} clauses refer to a
-fresh successor state variable and the step count is one smaller, while the
-final conjunct about {s_final} is unchanged. In {A'}, every assumption of {A}
-mentioning the old state (code/barrier loadedness, register and memory reads,
-including the program-counter equation) is discharged and replaced by the
-corresponding assumption about the new state, with the program counter advanced
-by one instruction and any register updated by the executed instruction
-reflected in its new value; assumptions not mentioning the state (alignment,
-non-overlap) are kept unchanged. The re-added state assumptions appear in the
-assumption list in reversed order relative to the removed ones, with the
-program-counter equation highest-numbered.
+\noindent In the conclusion, the {eventually} and {steps} clauses now refer to
+a fresh successor state variable and the step count is one smaller, while the
+final conjunct about {s_final} is unchanged. In the assumptions {A'}, every
+assumption of {A} mentioning the old state (code/barrier loadedness, register
+and memory reads, including the program-counter equation) is discharged and
+replaced by the corresponding assumption about the new state, with the program
+counter advanced by one instruction and any register updated by the executed
+instruction reflected in its new value; assumptions not mentioning the state
+(alignment, non-overlap) are kept unchanged. The re-added state assumptions
+appear in the assumption list in reversed order relative to the removed ones,
+with the program-counter equation highest-numbered.
+
+\EXAMPLE
+{
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,496 + 4) (val z,8 * 4)`]
+    1 [`aligned_bytes_loaded s77 (word pc) bignum_montsqr_p256_unopt_core_mc`]
+    2 [`aligned_bytes_loaded s77 (word_add (word pc) (word 496))
+        barrier_inst_bytes`]
+    3 [`read X0 s77 = z`]
+    4 [`read PC s77 = word (pc + 308)`]
+
+  `eventually arm (\s'. read PC s' = word (pc + 496) /\ P s0 s') s77
+   ==> steps arm 47 s77 s_final
+   ==> read PC s_final = word (pc + 496) /\ P s0 s_final`
+
+  =============================  EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC execth i
+
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,496 + 4) (val z,8 * 4)`]
+    1 [`aligned_bytes_loaded s78 (word pc) bignum_montsqr_p256_unopt_core_mc`]
+    2 [`aligned_bytes_loaded s78 (word_add (word pc) (word 496))
+        barrier_inst_bytes`]
+    3 [`read X0 s78 = z`]
+    4 [`read PC s78 = word (pc + 312)`]
+
+  `eventually arm (\s'. read PC s' = word (pc + 496) /\ P s0 s') s78
+   ==> steps arm 46 s78 s_final
+   ==> read PC s_final = word (pc + 496) /\ P s0 s_final`
+}
+
+\USES
+Use it to step a symbolic machine execution forward by one instruction in goals
+of this {eventually}/{steps} implication shape, keeping the assumptions
+describing the loaded machine state up to date.
 
 \COMMENTS
-In all observed traces, only this single-subgoal, one-step-advance behaviour
-occurs, on goals of this {eventually}/{steps} implication shape with assumption
-sets describing a loaded machine state.
+Only this single-subgoal, one-step-advance behaviour is described here, on
+goals of this {eventually}/{steps} implication shape with assumption sets
+describing a loaded machine state. {EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC} may
+behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC}.
 
 \ENDDOC

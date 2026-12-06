@@ -3,15 +3,17 @@
 \TYPE {X86_UNDEFINED_CHOOSE_TAC : tactic}
 
 \SYNOPSIS
-Strips one leading existential quantifier from the antecedent of an implication
-goal, replacing the bound variable by a freshly generated constant-like name.
+X86_UNDEFINED_CHOOSE_TAC strips one leading existential quantifier from the
+antecedent of an implication goal, replacing the bound variable by a freshly
+generated constant-like name.
 
 \DESCRIBE
-The tactic takes no arguments. The goal's conclusion must be an implication
-whose antecedent is an existentially quantified equation between a state
-expression and a state variable. The outermost existential binder is removed
-and its variable instantiated by a new freshly named term inside the body; the
-rest of the conclusion and all assumptions are unchanged.
+X86_UNDEFINED_CHOOSE_TAC takes no arguments. It applies to a goal whose
+conclusion is an implication whose antecedent is an existentially quantified
+equation between a state expression and a state variable. It removes the
+outermost existential binder and instantiates its variable with a freshly named
+term inside the body, leaving the remainder of the conclusion and the
+assumptions unchanged.
 {
        A ?- (?x1 ... xn. t) ==> u
      ============================  X86_UNDEFINED_CHOOSE_TAC
@@ -22,12 +24,23 @@ binder was present (n = 1) the antecedent is left quantifier-free as a plain
 equation.
 
 \FAILURE
-Fails when the implication's antecedent is a plain equation with no leading
-existential quantifier, so that there is no existential binder available to
-strip; the failure arises inside the tactic's own rewriting step.
+X86_UNDEFINED_CHOOSE_TAC fails when the implication's antecedent is a plain
+equation with no leading existential quantifier, so that there is no
+existential binder available to strip; the failure arises inside the tactic's
+own rewriting step.
+
+\USES
+Use X86_UNDEFINED_CHOOSE_TAC on an implication goal whose antecedent is an
+existentially quantified equation between a state expression and a state
+variable, to replace the bound variable by a fresh name and work with the body
+directly.
 
 \COMMENTS
-The observed traces show only this single-binder-stripping behaviour, always on
-goals whose antecedent begins with an existential quantifier.
+Only this single-binder-stripping behaviour is described here, on goals whose
+antecedent begins with an existential quantifier. X86_UNDEFINED_CHOOSE_TAC may
+behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{X86_BASIC_STEP_TAC}.
 
 \ENDDOC

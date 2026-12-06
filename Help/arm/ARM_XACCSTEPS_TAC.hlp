@@ -3,40 +3,51 @@
 \TYPE {ARM_XACCSTEPS_TAC : thm * (thm option array) -> term list -> int list -> int list -> tactic}
 
 \SYNOPSIS
-Symbolically executes a block of ARM instructions from the current symbolic
-state in an {eventually} goal, advancing the goal's state variable and
-replacing the state-dependent assumptions with ones about the new state, while
-recording accumulated effects.
+{ARM_XACCSTEPS_TAC} symbolically executes a block of ARM instructions from the
+current symbolic state in an {eventually} goal, advancing the goal's state
+variable and replacing the state-dependent assumptions with ones about the new
+state, while recording accumulated effects.
 
 \DESCRIBE
-The arguments are {th : thm * (thm option array)}, the machine-code/execution
-record for the program being stepped through (its length theorem plus a
-per-instruction decoding cache); {excs : term list}, the state components
+{th : thm * (thm option array)} is the machine-code/execution record for the
+program being stepped through (its length theorem together with a
+per-instruction decoding cache); {excs : term list} lists state components
 excluded from the automatic rewriting/normalisation of reads;
-{anums : int list}, the step numbers whose derived arithmetic facts (carry/sum,
-multiply high/low, etc.) are kept as new assumptions; and {snums : int list},
-the step numbers to execute symbolically. Applied to a goal whose conclusion is
-{eventually arm P s}, with {s} the current state variable, it yields a single
-subgoal about a fresh later state {s'}, keeping the same postcondition {P}:
+{anums : int list} gives the step numbers whose derived arithmetic facts
+(carry/sum, multiply high/low, etc.) are kept as new assumptions;
+{snums : int list} gives the step numbers to execute symbolically. Applied to a
+goal whose conclusion is {eventually arm P s}, where {s} is the current state
+variable, it yields one subgoal about a fresh later state {s'} with the same
+postcondition {P}:
 {
    A ?- eventually arm P s
-   ========================  ARM_XACCSTEPS_TAC th excs anums snums
+   ========================================  ARM_XACCSTEPS_TAC th excs anums snums
    A' ?- eventually arm P s'
 }
-\noindent Here every assumption of {A} mentioning the old state (register and
+\noindent Here every assumption of {A} mentioning the old state — register and
 memory reads, flag values, {aligned_bytes_loaded}, and the accumulated
-{MAYCHANGE} relation) is removed and replaced in {A'} by the corresponding
+{MAYCHANGE} relation — is removed and replaced in {A'} by the corresponding
 assumption about {s'}, including a new {read PC s' = ...} giving the reached
 address and an extended {MAYCHANGE ... s0 s'} recording the components possibly
-written since the initial state. Purely state-independent assumptions are
-retained, sometimes reordered or re-added. {A'} also gains assumptions for the
-arithmetic facts selected by {anums} (such as equations relating carries and
-sums, or high/low parts of products, expressed in terms of fresh value
+written since the initial state; purely state-independent assumptions are
+retained, sometimes reordered or re-added. {A'} also contains new assumptions
+for the arithmetic facts selected by {anums} (such as equations relating
+carries and sums, or high/low parts of products, expressed with fresh value
 variables like intermediate sums and carries), and the register/memory
 assumptions are rewritten to use those fresh variables.
 
+\USES
+Stepping forward through a block of ARM instructions in an {eventually} goal,
+obtaining a goal in the post-block state with the arithmetic facts needed later
+retained as assumptions.
+
 \COMMENTS
-In all observed traces the tactic transforms the goal in place into a single
-subgoal of this shape, never splitting or closing it.
+Only this one kind of outcome is described here: the goal is always transformed
+in place into a single subgoal of this shape, never split or closed.
+{ARM_XACCSTEPS_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 3 times in 1 file, 2 of them right after
+{CLARIFY_TAC}. It is also used in the definitions of {LOCAL_CMSUB38_P384_TAC},
+{LOCAL_CMSUB38_P521_TAC} and {LOCAL_CMSUB41_P521_TAC}, among others.
 
 \ENDDOC

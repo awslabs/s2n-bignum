@@ -4,23 +4,53 @@
 
 \SYNOPSIS
 Rewrites occurrences of {(t - t MOD u) DIV u} in the goal's conclusion to
-{t DIV u}, leaving the conclusion unchanged if no such subterm occurs.
+{t DIV u}.
 
 \DESCRIBE
-Takes no arguments. It acts on the conclusion only, leaving the assumption list
-{A} untouched, and always produces exactly one subgoal:
+DIV_MOD_TO_DIV_TAC takes no arguments. It acts only on the conclusion, leaving
+the assumption list unchanged, and always produces exactly one subgoal:
 {
    A ?- t'
-   ========================  DIV_MOD_TO_DIV_TAC
+   ========  DIV_MOD_TO_DIV_TAC
    A ?- t''
 }
 \noindent where {t''} is {t'} with each occurrence of {(t - t MOD u) DIV u}
-replaced by {t DIV u}; if the conclusion contains no such subterm, the
+replaced by {t DIV u}. If the conclusion contains no such subterm, the
 resulting goal is identical to the original.
 
+\EXAMPLE
+{
+  ...
+
+  `14 =
+   FST
+   (if &r - (&(r MOD 523776) - &523776) = &8380416
+    then 0,&(r MOD 523776) - &523776 - &1
+    else num_of_int ((&r - (&(r MOD 523776) - &523776)) div &523776),
+         &(r MOD 523776) - &523776)`
+
+  ======================  DIV_MOD_TO_DIV_TAC
+
+  ...
+
+  `14 =
+   FST
+   (if &r - (&(r MOD 523776) - &523776) = &8380416
+    then 0,&(r MOD 523776) - &523776 - &1
+    else num_of_int ((&r - (&(r MOD 523776) - &523776)) div &523776),
+         &(r MOD 523776) - &523776)`
+}
+
+\USES
+Applied to goals stating numeric equations, to normalise quotients written as a
+subtraction of a remainder into plain division.
+
 \COMMENTS
-The observed traces show only these two kinds of outcome, on goals whose
-conclusions are numeric equations with a nonempty assumption list of arithmetic
-facts.
+Only these two kinds of outcome are described here, on goals whose conclusions
+are numeric equations with a nonempty assumption list of arithmetic facts.
+DIV_MOD_TO_DIV_TAC may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{DECOMPOSE_R1_LOWER_TAC}.
 
 \ENDDOC

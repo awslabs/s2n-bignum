@@ -9,34 +9,71 @@ leaving only the residual arithmetic/memory side conditions of the
 postcondition.
 
 \DESCRIBE
-{X86_SIM_TAC} takes {preprocess_tac : tactic}, an optional tactic run on the
-goal before symbolic execution starts; {canonicalize_pc_diff : bool}, an
-optional flag controlling normalisation of program-counter differences; {execth
-: thm * (thm option array)}, the execution/decoding data for the program being
-simulated paired with a theorem giving the byte length of the program (its
-statement appears in the observed traces); and {snums : int list}, the step
-numbers to simulate, given as a range or an explicit list, which fixes how many
-instructions are executed and the names of the intermediate states. Applied to
-a goal whose conclusion is an {ensures} statement, it introduces an initial
-state and a final state after the requested number of steps, turning the
-precondition conjuncts into new assumptions {A'} about that final state
-(register and flag reads, {bytes_loaded}, memory contents) together with one
-{MAYCHANGE ... s0 sn} assumption recording the frame, and replaces the
-conclusion by the leftover conjuncts {u} of the postcondition that symbolic
-execution could not settle:
+{X86_SIM_TAC} takes an optional tactic {preprocess_tac}, run on the goal before
+symbolic execution begins; an optional boolean flag {canonicalize_pc_diff},
+controlling normalisation of program-counter differences; {execth : thm * (thm
+option array)}, the execution/decoding data for the program being simulated,
+paired with a theorem giving the byte length of the program; and
+{snums : int list}, the step numbers to simulate, given as a range or explicit
+list, which determine how many instructions are executed and the names of the
+intermediate states. Applied to a goal whose conclusion is an {ensures}
+statement, it introduces an initial state and a final state after the requested
+number of steps, turning the precondition conjuncts into new assumptions {A'}
+about that final state (register and flag reads, {bytes_loaded}, memory
+contents) together with one {MAYCHANGE ... s0 sn} assumption recording the
+frame, and replaces the conclusion by the leftover conjuncts {u} of the
+postcondition that symbolic execution could not settle:
 {
-           A ?- t
-     ================================  X86_SIM_TAC preprocess_tac canonicalize_pc_diff execth snums
-           A, A' ?- u
+       A ?- t
+     ======================================================================  X86_SIM_TAC preprocess_tac canonicalize_pc_diff execth snums
+       A, A' ?- u
 }
 \noindent In some applications a few of the original assumptions are also
 deleted and re-added, reordered or re-instantiated, and in some cases the
 final-state {RIP} assumption is left as a conditional branch target. When
-symbolic execution settles the whole postcondition it produces no subgoals,
+symbolic execution settles the whole postcondition, it produces zero subgoals,
 closing the goal.
 
+\EXAMPLE
+{
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,5314) (val p3,32)`]
+    1 [`~(n < p_sm2)`]
+
+  `ensures x86
+   (\s.
+        bytes_loaded s (word pc) (BUTLAST sm2_montjdouble_tmc) /\
+        read RIP s = word (pc + 4874) /\
+        read RSP s = stackpointer /\
+        read RDI s = p3 /\
+        read RSI s = p1 /\
+        read (memory :> bytes (word_add stackpointer (word 128),8 * 4)) s = m /\
+        read (memory :> bytes (word_add stackpointer (word 160),8 * 4)) s = n)
+   (\s.
+        read RIP s = word (pc + 5052) /\
+        (n < p_sm2
+         ==> &(read (memory :> bytes (p3,8 * 4)) s) = (&4 * &m - &n) rem &p_sm2))
+   (MAYCHANGE [RIP; RAX; RCX; RDX; R8; R9; R10; R11; R12] ,,
+    MAYCHANGE [memory :> bytes (p3,8 * 4)] ,,
+    MAYCHANGE [CF; PF; AF; ZF; SF; OF] ,,
+    MAYCHANGE [events])`
+
+  ===============  X86_SIM_TAC SM2_MONTJDOUBLE_EXEC (1--38) (unknown) (unknown)
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging an {ensures} goal for an x86 program by simulation, either closing
+it outright or reducing it to the residual arithmetic and memory side
+conditions.
+
 \COMMENTS
-The observed traces show only these two outcomes, always on goals whose
-conclusion is an {ensures} statement for an x86 program.
+Only these two outcomes are described here, on goals whose conclusion is an
+{ensures} statement for an x86 program. {X86_SIM_TAC} may behave differently on
+other goals.
+
+In the s2n-bignum proofs it is written 522 times in 136 files. It is also used
+in the definitions of {LOCAL_ADD5_4_TAC}, {LOCAL_MONTMUL_P256_TAC} and
+{LOCAL_MONTMUL_P384_TAC}, among others.
 
 \ENDDOC

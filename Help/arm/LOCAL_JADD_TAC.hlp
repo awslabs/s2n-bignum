@@ -9,30 +9,40 @@ state-dependent assumptions with their successor-state versions plus a new
 specification assumption for the called routine.
 
 \DESCRIBE
-The single {int} argument is the index of the current symbolic state in the
-execution: it selects the state variable appearing in the goal before the step
-and determines the successor state variable used afterwards. The conclusion
-keeps its {eventually} form and postcondition unchanged, with only the final
-state argument replaced by the next state variable. On the assumption side,
-every assumption mentioning the old state (register and memory reads, the
-loaded-code predicate, the accumulated frame/{MAYCHANGE} assumption) is removed
-and re-asserted for the successor state, the frame assumption gaining extra
-components for the memory region written by the call; assumptions that do not
-mention the state are kept in place. Two further assumptions are added for the
-successor state: a program-counter equation, and a universally quantified
-specification of the called routine relating its inputs to the memory contents
-it produces, phrased with {read} applied to the new state.
+LOCAL_JADD_TAC takes one {int} argument, the index of the current symbolic
+state in the execution; this index selects the state variable appearing in the
+goal before the step and determines the successor state variable used
+afterwards. The conclusion retains its {eventually} form and its postcondition
+unchanged, with the final state argument replaced by the next state variable.
+In the assumptions, every assumption mentioning the old state — register and
+memory reads, the loaded-code predicate, and the accumulated frame/{MAYCHANGE}
+assumption — is removed and re-asserted for the successor state, the frame
+assumption gaining extra components for the memory region written by the call;
+assumptions not mentioning the state are left in place. Two further assumptions
+are added for the successor state: a program-counter equation, and a
+universally quantified specification of the called routine relating its inputs
+to the memory contents it produces, phrased with {read} applied to the new
+state.
 {
-   A ∪ {state-dependent facts about the old state} ?- t
-   ====================================================  LOCAL_JADD_TAC n
-   A ∪ {state-dependent facts about the new state, a new PC equation,
-        a quantified result specification `!x1 ... xn. ...`} ?- u
+       A ∪ {state-dependent facts about the old state} ?- t
+      ================================================================  LOCAL_JADD_TAC n
+       A ∪ {state-dependent facts about the new state,
+            a new PC equation,
+            !x1 ... xn. result specification}                   ?- u
 }
 \noindent where {u} is {t} with the trailing state replaced.
 
+\USES
+Stepping a symbolic execution past an inlined subroutine call in an
+{eventually} goal, obtaining the successor state together with a specification
+of the routine's result.
+
 \COMMENTS
-In all observed traces only this single kind of transformation occurs, always
-on goals of this {eventually} shape with a large block of state-read
-assumptions.
+Only this single kind of transformation is described here, on goals of this
+{eventually} shape carrying a large block of state-read assumptions.
+LOCAL_JADD_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 50 times in 10 files, all of them right
+after {ARM_STEPS_TAC}.
 
 \ENDDOC

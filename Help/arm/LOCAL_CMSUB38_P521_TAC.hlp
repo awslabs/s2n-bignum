@@ -3,35 +3,45 @@
 \TYPE {LOCAL_CMSUB38_P521_TAC : int -> string list -> tactic}
 
 \SYNOPSIS
-Advances an {eventually}-style machine-state goal over a subroutine-like block
-that computes a modular linear-combination subtraction, re-stating the goal at
-the successor state and adding a specification assumption for the newly written
-value.
+LOCAL_CMSUB38_P521_TAC advances an {eventually}-style machine-state goal over a
+subroutine-like block that computes a modular linear-combination subtraction,
+replacing the state-dependent assumptions by ones about the successor state and
+adding a specification assumption for the newly written value.
 
 \DESCRIBE
-The tactic takes an {int} giving the offset/index that locates the block to be
-stepped over, and a {string list} naming the result variable and the two input
-variables; these names appear in the added specification assumption and in the
-new memory-content assumption. The conclusion keeps its {eventually} form but
-is re-stated about a fresh successor state. The assumptions that mention the
-old state — program counter, code-loaded predicate, register reads,
-memory-content reads, and the accumulated {MAYCHANGE} relation — are discharged
-and replaced by the corresponding assumptions about the new state, with the new
-program-counter value, an extra {MAYCHANGE} component for the memory region
-written, and an extra memory-read assumption equating that region with the
-first named variable. One further implication assumption is added, bounding the
-named inputs and giving the named result as a modular combination of them.
+LOCAL_CMSUB38_P521_TAC takes an {int} giving the offset/index that locates the
+block being stepped over, and a {string list} naming the result variable and
+the two input variables; these names appear in the added specification
+assumption and in the new memory-content assumption. The conclusion keeps its
+{eventually} form but is re-stated about a fresh successor state. The
+assumptions mentioning the old state — program counter, code-loaded predicate,
+register reads, memory-content reads, and the accumulated {MAYCHANGE} relation
+— are discharged and replaced by the corresponding assumptions about the new
+state, with the new program-counter value, an extra {MAYCHANGE} component for
+the memory region written, and an extra memory-read assumption equating that
+region with the first named variable. One further implication assumption is
+added, bounding the named inputs and giving the named result as a modular
+combination of them.
 {
-            A ?- t
-   =============================== LOCAL_CMSUB38_P521_TAC n ["r"; "x"; "y"]
-            A' ?- u
+       A ?- t
+    ========================================  LOCAL_CMSUB38_P521_TAC n ["res"; "in1"; "in2"]
+       A' ?- u
 }
-\noindent Here {A'} is {A} with the old-state assumptions replaced by the
+\noindent where {A'} is {A} with the old-state assumptions replaced by the
 new-state ones together with the result's specification and memory-read
 assumptions, and {u} is {t} re-stated at the successor state.
 
+\USES
+Stepping an {eventually} machine-state goal past a modular linear-combination
+subtraction block, obtaining the successor-state goal with a specification for
+the value written.
+
 \COMMENTS
-The observed traces show only this single kind of transformation, on goals of
-this one shape in the P-521 point-doubling developments.
+Only this single kind of transformation is described here, on goals of this one
+shape arising in the P-521 point-doubling developments. LOCAL_CMSUB38_P521_TAC
+may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 4 times in 4 files, all of them right
+after {LOCAL_CMSUB41_P521_TAC}.
 
 \ENDDOC

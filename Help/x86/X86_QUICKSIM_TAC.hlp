@@ -4,27 +4,38 @@
 
 \SYNOPSIS
 Discharges an {ensures}-style x86 machine-code correctness goal by symbolically
-simulating a specified range of instruction steps, closing the goal outright.
+simulating a specified range of instruction steps, proving the goal outright.
 
 \DESCRIBE
-{execth : thm * (thm option array)} pairs the code-length theorem with the
-precomputed per-instruction decoding table for the program under verification;
-{pats : term list} lists state-component read patterns (with the state variable
-left schematic) to be tracked during the simulation; {snums : int list} gives,
-as a numeric range, the step numbers over which the simulation runs. The goal's
-conclusion must be an {ensures x86} triple with a precondition, a postcondition
-and a {MAYCHANGE} frame, with the bounds and non-overlap side conditions among
-the assumptions {A}.
+{X86_QUICKSIM_TAC execth pats snums} takes {execth : thm * (thm option array)},
+the pair of the code-length theorem and the precomputed per-instruction
+decoding table for the program under verification; {pats : term list}, a list
+of state-component read patterns (with the state variable left schematic)
+selected for tracking during the simulation; and {snums : int list}, the list
+of step numbers, given as a numeric range, over which the simulation is run. It
+applies to a goal whose conclusion is an {ensures x86} triple with a
+precondition, a postcondition and a {MAYCHANGE} frame, and whose assumptions
+supply the bounds and non-overlap side conditions; the goal is proved, leaving
+no subgoals.
 {
-   A ?- t
-   =================  X86_QUICKSIM_TAC execth pats snums
+        A ?- t
+     ============================  X86_QUICKSIM_TAC execth pats snums
+        (no subgoals)
 }
-\noindent In all observed traces the postcondition's main conjunction is
-guarded by a hypothesis contradicted by one of the assumptions in {A}, so the
-simulation only has to establish the final program-counter value.
+\noindent The postcondition's main conjunction is guarded by a hypothesis that
+one assumption in {A} contradicts, so the simulation only needs to establish
+the final program-counter value.
+
+\USES
+Closing an {ensures x86} correctness goal, stated with a precondition,
+postcondition and {MAYCHANGE} frame, by symbolic simulation of the given
+instruction steps.
 
 \COMMENTS
-The observed traces show only this one outcome, on goals of this single shape
-with the full assumption context present.
+Only this one outcome is described here, on goals of this single shape with the
+full assumption context present. {X86_QUICKSIM_TAC} may behave differently on
+other goals.
+
+In the s2n-bignum proofs it is written 9 times in 9 files.
 
 \ENDDOC

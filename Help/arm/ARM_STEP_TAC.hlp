@@ -8,35 +8,42 @@ variable in the conclusion by a freshly named successor state and adding
 assumptions describing that state's components.
 
 \DESCRIBE
-The first argument {(mc_length_th,decode_ths) : thm * (thm option array)} pairs
-a theorem giving the length of the machine-code constant with an array of
-per-offset instruction decoding theorems; {subths : thm list} supplies extra
-theorems for simplifying the step; {sname : string} is the base name from which
-the new state variable is formed; {store_inst_term_to : term ref option} is an
+{ARM_STEP_TAC} takes {(mc_length_th,decode_ths) : thm * (thm option array)}, a
+theorem giving the length of the machine-code constant together with an array
+of per-offset instruction decoding theorems; {subths : thm list}, extra
+theorems supplied for simplifying the step; {sname : string}, the base name
+used to form the new state variable; {store_inst_term_to : term ref option}, an
 optional reference cell into which the stepped instruction term is placed
-instead of being left in the goal; {strip_component_tac : thm_tactic} is
-applied to the derived state-update theorem and determines whether the
-resulting component equations become assumptions or are stored away.
+instead of being left in the goal; and {strip_component_tac : thm_tactic}, the
+tactic applied to the derived state-update theorem, which determines whether
+the resulting component equations become assumptions or are stored away.
 
 In the conclusion, the state argument {s} of the stepping predicate is replaced
 by a new state variable {s'} carrying the next index in the {sname} series;
 where the conclusion has a step counter, that counter is decremented by one.
-The two assumptions mentioning the old state — the code-loaded assumption and
-the accumulated frame/{MAYCHANGE} assumption — are discharged, and assumptions
-about {s'} take their place: a code-loaded assumption for {s'}, a frame
-assumption relating the initial state to {s'} (possibly extended with the
-components written by this instruction), carried-over readings of registers,
-flags and memory at {s'}, the new program-counter value at {s'}, and equations
-for the components the instruction updates. All other assumptions are kept,
-though their printed positions shift.
+The code-loaded assumption and the accumulated frame/{MAYCHANGE} assumption
+about the old state are discharged, and assumptions about {s'} are added: a
+code-loaded assumption for {s'}, a frame assumption relating the initial state
+to {s'} (possibly extended with the components written by this instruction),
+carried-over readings of registers, flags and memory at {s'}, the new
+program-counter value at {s'}, and equations for the components the instruction
+updates. All other assumptions are kept, though their printed positions shift.
 {
-   A, loaded(s), frame(s) ?- P s
-   ================================================================  ARM_STEP_TAC (mc_length_th,decode_ths) subths sname store_inst_term_to strip_component_tac
-   A, loaded(s'), frame(s'), reads(s'), ... ?- P s'
+      A, loaded(s), frame(s) ?- P s
+    ======================================================  ARM_STEP_TAC (mc_length_th,decode_ths) subths sname
+                                                              store_inst_term_to strip_component_tac
+      A, loaded(s'), frame(s'), reads(s'), ... ?- P s'
 }
 
+\USES
+Symbolic execution of a goal already in machine-code stepping form, carrying it
+forward one instruction at a time.
+
 \COMMENTS
-In all observed traces only this single kind of transformation occurs, always
-on goals already in this stepping form.
+Only this single kind of transformation is described here, on goals already in
+this stepping form. {ARM_STEP_TAC} may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{ARM_N_STEP_TAC}, {ARM_VERBOSE_STEP_TAC} and {ARM_VERBOSE_SUBSTEP_TAC}.
 
 \ENDDOC

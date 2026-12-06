@@ -6,36 +6,67 @@
 A fully automatic terminal tactic that discharges a goal equating a numeral to
 the first component of a conditional pair built from integer/natural division
 and remainder subterms, by generalising the remainder into a fresh
-quotient–remainder decomposition and closing the result with arithmetic
+quotient-remainder decomposition and closing the result with arithmetic
 reasoning.
 
 \DESCRIBE
-The tactic takes no arguments. It applies to a goal {A ?- t} whose conclusion
-is such an equation and whose assumptions {A} are arithmetic facts about the
-same variable (bounds, divisibility-style {DIV}/{MOD} equalities, and a
-sign/parity condition on the remainder). Internally it reformulates all of {A}
-as the antecedents of a single implication, replacing the remainder term by
-fresh variables {x1 ... xn} constrained by the quotient–remainder equation, and
-then calls an arithmetic decision procedure on that implication.
+DECOMPOSE_R1_LOWER_TAC_88 takes no arguments. It applies to a goal whose
+conclusion is such an equation and whose assumptions are arithmetic facts about
+the same variable: bounds, divisibility-style {DIV}/{MOD} equalities, and a
+sign/parity condition on the remainder. Internally it reformulates all of the
+assumptions as antecedents of a single implication, replacing the remainder
+term by fresh variables {x1 ... xn} constrained by the quotient-remainder
+equation, and then calls an arithmetic decision procedure on that implication,
+closing the goal outright:
 {
-       A ?- t
-     ============  DECOMPOSE_R1_LOWER_TAC_88
+         A ?- t
+     ==============  DECOMPOSE_R1_LOWER_TAC_88
       (no goals)
 }
 
 \FAILURE
-In the observed traces it fails when the conclusion's conditional pair is built
-from a shifted form of the remainder subterm rather than the plain one, with
-the assumption list correspondingly containing the negated form of the
-remainder side condition: the arithmetic decision procedure invoked on the
-assembled implication then cannot find a contradiction and raises a failure, so
-no goal is returned. That internal arithmetic call is the source of the
-observed failure, which does not rule out other sources of failure for inputs
-not shown.
+DECOMPOSE_R1_LOWER_TAC_88 fails when the conditional pair in the conclusion is
+built from a shifted form of the remainder subterm rather than the plain one,
+with the assumption list correspondingly containing the negated form of the
+remainder side condition; in such cases the internal arithmetic decision
+procedure applied to the assembled implication cannot find a contradiction and
+raises a failure, so no goal is returned. Other sources of failure are not
+ruled out.
+
+\EXAMPLE
+{
+    0 [`r < 8380417`]
+    1 [`r <= 8285184`]
+    2 [`((r + 127) DIV 128 * 11275 + 8388608) DIV 16777216 <= 43`]
+    3 [`r MOD 190464 <= r`]
+    4 [`r MOD 190464 < 190464`]
+    5 [`r <= 95232`]
+    6 [`((2 * r * 1477838209) DIV 4294967296 + 65536) DIV 131072 = 0`]
+    7 [`((r + 127) DIV 128 * 11275 + 8388608) DIV 16777216 = 0`]
+    8 [`r MOD 190464 * 2 <= 190464`]
+
+  `0 =
+   FST
+   (if &r - &(r MOD 190464) = &8380416
+    then 0,&(r MOD 190464) - &1
+    else num_of_int ((&r - &(r MOD 190464)) div &190464),&(r MOD 190464))`
+
+  =============================  DECOMPOSE_R1_LOWER_TAC_88
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Closing, in one step, a goal of this conditional-pair form accompanied by a
+large assumption list of linear and division facts about a single numeric
+variable.
 
 \COMMENTS
-The observed traces show only this one kind of successful outcome — closing the
-goal — and all inputs share the same conclusion shape with a large assumption
-list of linear and division facts about a single numeric variable.
+Only this one kind of successful outcome — closing the goal — is described
+here, on goals of the stated conclusion shape. DECOMPOSE_R1_LOWER_TAC_88 may
+behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{DECOMPOSE_R1_NOWRAP_TAC_88}.
 
 \ENDDOC

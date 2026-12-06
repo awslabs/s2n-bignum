@@ -3,34 +3,61 @@
 \TYPE {R0_SIGN_WRAP_TAC : tactic}
 
 \SYNOPSIS
-{R0_SIGN_WRAP_TAC} is an argument-free tactic that closes an integer/real
-sign-comparison equivalence goal outright, using an equational assumption from
-the hypotheses.
+{R0_SIGN_WRAP_TAC} closes a goal whose conclusion is an equivalence of two
+strict sign comparisons, using an equational assumption from the hypotheses.
 
 \DESCRIBE
-It takes no arguments. Applied to a goal {A ?- t} whose conclusion is an
-equivalence between two strict sign comparisons, it either closes the goal or
-fails; no observed trace shows an intermediate state in which {t} or the
-assumptions {A} are left transformed.
+{R0_SIGN_WRAP_TAC} takes no arguments. Applied to a goal {A ?- t} in which {t}
+is an equivalence between two strict sign comparisons (over the integers or
+reals), it either proves the goal outright or fails; it never leaves the goal
+or the assumptions {A} partly transformed. Success relies on {A} containing an
+equation relating the subject term to a constant, which the tactic finds and
+uses to finish the proof.
 {
-         A ?- t
-     ==============  R0_SIGN_WRAP_TAC
-      (no subgoals)
+      A ?- t
+      ======  R0_SIGN_WRAP_TAC
 }
-\noindent In every successful trace the assumption list contains an equation
-relating the subject term to a constant, which the tactic uses to finish the
-proof.
 
 \FAILURE
-Fails with a search/{tryfind} failure when the assumptions contain no suitable
-equation of the required form — in the failing trace the corresponding
-assumption appears negated rather than as an equality — so that none of the
-candidate assumptions could close the goal; the failure comes from the tactic's
-own internal search over the assumptions.
+{R0_SIGN_WRAP_TAC} fails with a search/{tryfind} failure, arising from its own
+internal search over the assumptions, when {A} contains no suitable equation of
+the required form — for instance when the relevant assumption appears negated
+rather than as an equality — so that no candidate assumption can close the
+goal.
+
+\EXAMPLE
+{
+    0 [`r < 8380417`]
+    1 [`r MOD 523776 <= r`]
+    2 [`r MOD 523776 < 523776`]
+    3 [`r MOD 523776 * 2 <= 523776`]
+    4 [`&r - &(r MOD 523776) = &8380416`]
+    5 [`&r -
+        &((((r + 127) DIV 128 * 1025 + 2097152) DIV 4194304) MOD 16) * &523776 >
+        &4190208`]
+
+  `&(r MOD 523776) - &1 > &0 <=>
+   &r -
+   &((((r + 127) DIV 128 * 1025 + 2097152) DIV 4194304) MOD 16) * &523776 -
+   &8380417 >
+   &0`
+
+  ====================  R0_SIGN_WRAP_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging in one step a two-sided sign-comparison equivalence that follows
+from an equation among the assumptions, in the presence of arithmetic bound
+assumptions.
 
 \COMMENTS
-The observed traces show only this all-or-nothing behaviour, and all inputs
-share the same shape: a two-sided comparison equivalence accompanied by a fixed
-family of arithmetic bound assumptions.
+Only this all-or-nothing outcome is described here, on goals of the above
+shape: a two-sided comparison equivalence accompanied by a fixed family of
+arithmetic bound assumptions. {R0_SIGN_WRAP_TAC} may behave differently on
+other goals.
+
+In the s2n-bignum proofs it is written once in 1 file.
 
 \ENDDOC

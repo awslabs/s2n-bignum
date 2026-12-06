@@ -3,25 +3,44 @@
 \TYPE {READ_YMM_SSE_TAC : thm -> thm -> tactic}
 
 \SYNOPSIS
-Given two component-definition theorems, proves outright a universally
-quantified goal equating the reads of two register components over all states.
+Given two component-definition theorems, READ_YMM_SSE_TAC proves outright a
+universally quantified goal equating the reads of two register components over
+all states.
 
 \DESCRIBE
-{SSE_fn : thm} is the defining equation for the first (SSE-style) component,
-which appears on the left of the read equation, and {fn : thm} is the defining
-equation for the second component, appearing on the right; both equations
-define their component in terms of a common underlying component composed with
-different sub-component selectors. With {t} and {u} the components defined by
-these two theorems:
+READ_YMM_SSE_TAC takes two theorem arguments: {SSE_fn}, the defining equation
+for the first (SSE-style) component, which appears on the left of the read
+equation, and {fn}, the defining equation for the second component, appearing
+on the right. Both are equations defining their component in terms of a common
+underlying component composed with different sub-component selectors. Applied
+to a goal whose conclusion equates the reads of these two components at a
+quantified state, it closes the goal, leaving the assumptions untouched:
 {
-   A ?- !x1. read t x1 = read u x1
-   =============================== READ_YMM_SSE_TAC SSE_fn fn
+      A ?- !x1. read t x1 = read u x1
+      ==================================  READ_YMM_SSE_TAC SSE_fn fn
 }
-\noindent The assumptions are left untouched.
+\noindent where {t} and {u} are the components defined by the two theorem
+arguments.
+
+\EXAMPLE
+{
+  `forall s. read YMM0_SSE s = read YMM0 s`
+
+  ===============================  READ_YMM_SSE_TAC ssereg reg
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging a state-quantified equality between two reads of components defined
+from the same underlying component.
 
 \COMMENTS
-In all observed traces only this closing behaviour appears, on goals with no
-assumptions whose conclusion is a state-quantified equality between two reads
-of components defined from the same underlying component.
+Only this one kind of outcome is described here, on goals with no assumptions
+whose conclusion is a state-quantified equality between two reads of components
+defined from the same underlying component. READ_YMM_SSE_TAC may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written once in 1 file.
 
 \ENDDOC

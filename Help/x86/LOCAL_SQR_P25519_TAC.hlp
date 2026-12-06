@@ -8,30 +8,39 @@ modular-squaring subroutine, replacing the current state variable by a
 successor state and recording the squaring result as a new named value.
 
 \DESCRIBE
-The first argument is an {int} selecting a variant of the step (one and the
-same value throughout the observed traces). The second is a {string list} of
-two names: the first is the base name for the fresh variable denoting the
-squaring result (a primed form may be used if that name is already taken), and
-the second names the existing input value whose square modulo the prime is
-taken.
+The first argument, an {int}, selects a variant of the step. The second
+argument is a {string list} of two names: the first is the base name of the
+fresh variable denoting the squaring result (a primed form may be used if the
+name is already taken), and the second names the existing input value whose
+square modulo the prime is taken.
 {
-   A ?- eventually ... t
-   =====================================  LOCAL_SQR_P25519_TAC n ["x1"; "x2"]
-   A' ?- eventually ... u
+      A ?- eventually ... t
+   =================================  LOCAL_SQR_P25519_TAC n [result; input]
+      A' ?- eventually ... u
 }
-\noindent Here the assumptions in {A} describe one state variable, and {u} is a
-fresh successor state variable. In {A'}, all state-indexed assumptions
-(program-counter value, {bytes_loaded}, register and memory reads, and the
-accumulated {MAYCHANGE} frame relation) are discharged and re-added for {u},
-with an updated program-counter offset and with the memory read at the
-destination location now giving the fresh result variable; a new purely
+\noindent Here {u} is a fresh successor state variable. All state-indexed
+assumptions — program-counter value, {bytes_loaded}, register and memory reads,
+and the accumulated {MAYCHANGE} frame relation — are discharged and re-added
+for {u}, with an updated program-counter offset and with the memory read at the
+destination location now giving the fresh result variable. A new purely
 arithmetic assumption equating that fresh variable with the square of the named
-input reduced modulo the prime is added; the non-state arithmetic and
-non-overlapping assumptions of {A} are retained, possibly reordered.
+input reduced modulo the prime is added. The non-state arithmetic and
+non-overlapping assumptions of {A} are retained, possibly reordered; {A'} is
+{A} with the state-dependent assumptions transferred to {u} plus the new
+squaring equation.
+
+\USES
+Applied to an {eventually} goal in assembly verification whose assumptions
+describe one state variable, to step the proof past a modular squaring and name
+its result.
 
 \COMMENTS
-The observed traces show only this single-subgoal state-advancing behaviour,
-always on goals of this assembly-verification shape, with the same integer
-argument and a two-name list.
+Only this single-subgoal state-advancing behaviour is described here, on goals
+of this assembly-verification shape, always with one and the same integer
+argument value and a two-name list. {LOCAL_SQR_P25519_TAC} may behave
+differently on other goals or arguments.
+
+In the s2n-bignum proofs it is written 4 times in 4 files, all of them right
+after {LOCAL_SUB_TWICE4_TAC}.
 
 \ENDDOC

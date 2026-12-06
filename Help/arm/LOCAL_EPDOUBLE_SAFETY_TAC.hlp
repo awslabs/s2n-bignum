@@ -3,37 +3,50 @@
 \TYPE {LOCAL_EPDOUBLE_SAFETY_TAC : string -> int -> tactic}
 
 \SYNOPSIS
-Applies a named subroutine specification assumption to discharge a subroutine
-call inside an {eventually} goal, advancing the symbolic machine state past the
-call and replacing the pre-call state facts with post-call ones.
+{LOCAL_EPDOUBLE_SAFETY_TAC} applies a named subroutine specification assumption
+to discharge a subroutine call inside an {eventually} goal, advancing the
+symbolic machine state past the call and replacing the pre-call state facts
+with post-call ones.
 
 \DESCRIBE
-{assump_name : string} is the label of the assumption in the goal that holds
-the universally quantified {ensures} specification to be instantiated and used
-for the call; {n : int} is the index of the symbolic state at which the call is
-taken, which determines the name of the successor state introduced in the
-resulting goal.
-{
-   A ?- eventually arm P s
-   ========================================  LOCAL_EPDOUBLE_SAFETY_TAC assump_name n
-   A' ?- eventually arm P s'
-}
-\noindent Here {s'} is a fresh successor state variable derived from {n}, and
-the postcondition predicate {P} is unchanged. In {A'}, all assumptions
-describing the pre-call state — program counter, stack pointer, register and
+The argument {assump_name : string} is the label of the assumption in the goal
+holding the universally quantified {ensures} specification to be instantiated
+and used for the call; {n : int} is the index of the symbolic state at which
+the call is taken, determining the name of the successor state introduced in
+the resulting goal. The conclusion keeps its {eventually} form with the same
+postcondition predicate, but is re-stated about a fresh successor state
+variable derived from {n} instead of the previous state. All assumptions
+describing the pre-call state (program counter, stack pointer, register and
 memory reads, the accumulated event list, and the {MAYCHANGE} relation from the
-initial state — are removed and replaced by corresponding assumptions about
-{s'}: the {MAYCHANGE} relation is extended by the frame of the called routine,
-and the event list is rewritten as an {APPEND} of a freshly introduced event
-variable {e} onto the previous trace. Two further assumptions are added,
-equating {e} with the callee's event function and asserting its memory-access
+initial state) are removed and replaced by corresponding assumptions about the
+new state, with the {MAYCHANGE} relation extended by the frame of the called
+routine, the event list rewritten as an {APPEND} of a freshly introduced event
+variable onto the previous trace, plus two new assumptions equating that event
+variable with the callee's event function and asserting its memory-access
 bounds. The labelled specification assumption named by {assump_name} is moved
 to the end of the assumption list, keeping its label; other labelled
 specifications and the standing side conditions (alignment, non-overlapping,
 address-bound facts) are preserved, though their printed positions shift.
+{
+               A ?- eventually arm P s
+      ====================================  LOCAL_EPDOUBLE_SAFETY_TAC assump_name n
+               A' ?- eventually arm P s'
+}
+\noindent Here {s'} is the successor state derived from {n}, and {A'} replaces
+the old state's facts by the new state's facts and adds the event-trace and
+in-bounds assumptions for a new existentially-derived event variable.
+
+\USES
+Stepping a symbolic execution proof over a subroutine call when the goal is in
+{eventually} form and the call's specification is available as a labelled
+assumption.
 
 \COMMENTS
-The observed traces show only this one kind of transformation, always on goals
-of this {eventually} shape carrying a labelled subroutine specification.
+Only this one kind of transformation is described here, on goals of this
+{eventually} shape carrying a labelled subroutine specification.
+{LOCAL_EPDOUBLE_SAFETY_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 10 times in 2 files, all of them right
+after {ARM_STEPS_TAC}.
 
 \ENDDOC

@@ -3,36 +3,44 @@
 \TYPE {LOCAL_SUB_4_TAC : int -> string list -> tactic}
 
 \SYNOPSIS
-Steps an {eventually}-style machine-code goal over one inlined
-modular-subtraction subroutine, advancing the symbolic state variable and
-recording the subroutine's arithmetic specification as a new assumption.
+{LOCAL_SUB_4_TAC} steps an {eventually}-style machine-code goal over one
+inlined modular-subtraction subroutine, advancing the symbolic state variable
+and recording the subroutine's arithmetic specification as a new assumption.
 
 \DESCRIBE
-The first argument is an {int} selecting which code block/offset of the
-subroutine body to execute; the second is a {string list} naming the variables
-whose values appear in the generated specification assumption — the result
-first, then the two operands. The conclusion keeps the same {eventually}
+{LOCAL_SUB_4_TAC} takes an {int} selecting which code block/offset of the
+subroutine body to execute, and a {string list} naming the result and the two
+operand variables whose values appear in the generated specification assumption
+(result first, then the two inputs). The conclusion keeps the same {eventually}
 postcondition, with its final state argument replaced by a fresh later state
-variable:
+variable. The assumptions about the old state — program-counter value, register
+and memory reads, the code-loaded fact, and the accumulated {MAYCHANGE}
+relation from the initial state — are discharged and re-added, restated for the
+new state and in a different printed order, with the {MAYCHANGE} relation
+extended by the registers, flags and memory region the step may alter. Two new
+facts are added: an equation giving the contents of the destination memory
+block in the new state as the named result variable, and an implication saying
+that, under bounds hypotheses on the two named operands, the result is bounded
+and congruent to their difference modulo the prime (in one case the destination
+is a fresh block not previously constrained).
 {
-   A ?- eventually ... s
-   =================================  LOCAL_SUB_4_TAC n ["res"; "op1"; "op2"]
-   A' ?- eventually ... s'
+      A ?- eventually ... s
+     ======================================  LOCAL_SUB_4_TAC n ["res"; "op1"; "op2"]
+      A' ?- eventually ... s'
 }
-\noindent Here {A'} is {A} restated at the new state {s'}, plus two new facts.
-The restating discharges and re-adds every assumption about the old state —
-program-counter value, register and memory reads, the code-loaded fact, and the
-accumulated {MAYCHANGE} relation from the initial state — in a different
-printed order, with the {MAYCHANGE} relation extended by the registers, flags
-and memory region the step may alter. The two added facts are: an equation
-giving the contents of the destination memory block in the new state as the
-named result variable (in one case the destination is a fresh block not
-previously constrained), and an implication saying that, under bounds
-hypotheses on the two named operands, the result is bounded and congruent to
-their difference modulo the prime.
+\noindent where {A'} is {A} restated at the new state {s'} together with the
+result-equation and the subtraction specification.
+
+\USES
+Use {LOCAL_SUB_4_TAC} to advance an {eventually} machine-code goal carrying a
+full symbolic-execution assumption set past an inlined modular subtraction,
+obtaining the result's specification as an assumption.
 
 \COMMENTS
-The observed traces show only this single kind of forward step, on {eventually}
-goals carrying a full symbolic-execution assumption set.
+Only this single kind of forward step is described here, on {eventually} goals
+carrying a full symbolic-execution assumption set. {LOCAL_SUB_4_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 14 times in 8 files.
 
 \ENDDOC

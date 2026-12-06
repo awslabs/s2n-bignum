@@ -8,36 +8,44 @@ goal, advancing the goal's starting state to a later state and recording the
 resulting state facts as assumptions.
 
 \DESCRIBE
-{ARM_QUICKSTEPS_TAC th pats snums} takes {th : thm * (thm option array)}, the
-execution data for the code being stepped (a code-length theorem paired with an
-array of per-instruction decoding theorems); {pats : term list}, patterns
-selecting which state components are read back and kept as assumptions after
-each step; and {snums : int list}, the instruction/step numbers to execute. The
-resulting conclusion {u} keeps the same {eventually arm} form and the same
-state-predicate body, except that the postcondition is simplified — conjuncts
-other than the program-counter condition and the {MAYCHANGE} condition are
-dropped — and the final state argument is replaced by a new state variable
-reached after the requested steps. Among the assumptions, those describing the
-original starting state (its {aligned_bytes_loaded}, {read}/memory-content and
-trivial {MAYCHANGE} facts) are discharged, as are hypotheses about data that
-the simplified conclusion no longer mentions; assumptions not about machine
-state, such as non-overlap conditions, are retained, giving {A'}. In their
-place come an {aligned_bytes_loaded} fact for the new state, a {MAYCHANGE}
-chain relating the original and new states, a program-counter equation for the
-new state, and {x1 ... xn} further {read}-value assumptions about the new
-state, where {n} may be zero (these are present when the chosen patterns match
-components whose values were tracked).
+{ARM_QUICKSTEPS_TAC} takes {th : thm * (thm option array)}, the execution data
+for the code being stepped (a code-length theorem paired with an array of
+per-instruction decoding theorems); {pats : term list}, patterns selecting
+which state components are read back and kept as assumptions after each step;
+and {snums : int list}, the instruction/step numbers to execute. It produces
+exactly one goal whose conclusion keeps the same {eventually arm} form and the
+same state-predicate body, except that the postcondition is simplified
+(conjuncts other than the program-counter condition and the {MAYCHANGE}
+condition are dropped) and the final state argument is replaced by a new state
+variable reached after the requested steps. The assumptions describing the
+original starting state — its {aligned_bytes_loaded}, {read}/memory-content and
+trivial {MAYCHANGE} facts — are discharged, as are hypotheses about data the
+simplified conclusion no longer mentions; assumptions not about machine state
+(such as non-overlap conditions) are retained. In their place it adds an
+{aligned_bytes_loaded} fact for the new state, a {MAYCHANGE} chain relating the
+original and new states, a program-counter equation for the new state, and
+{x1 ... xn} further {read}-value assumptions about the new state, where n may
+be zero (present when the chosen patterns match components whose values were
+tracked).
 {
-                   A ?- t
-   =============================================  ARM_QUICKSTEPS_TAC th pats snums
-      A', aligned_bytes_loaded(new state),
-      MAYCHANGE(original state, new state),
-      pc equation(new state), x1 ... xn ?- u
+      A ?- t
+   ================== ARM_QUICKSTEPS_TAC th pats snums
+      A' ?- u
 }
+\noindent Here {A'} is the retained part of {A} together with the new state
+assumptions, and {u} is the simplified conclusion about the new state.
+
+\USES
+Stepping a machine-code correctness goal in {eventually arm} form, with a full
+set of starting-state assumptions, forward over a chosen block of instructions
+while keeping the selected state-component values as assumptions.
 
 \COMMENTS
-The observed traces show only this single kind of transformation, always on
-goals of the {eventually arm} shape with a full set of starting-state
-assumptions.
+Only this one kind of transformation is described here, on goals of the
+{eventually arm} shape with a full set of starting-state assumptions.
+{ARM_QUICKSTEPS_TAC} may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{ARM_QUICKSIM_TAC}.
 
 \ENDDOC

@@ -8,27 +8,35 @@ symbolic state variable past the call and replacing the pre-call state
 assumptions with the subroutine's post-conditions.
 
 \DESCRIBE
-The single {int} argument is the index {n} of the current symbolic state in the
-goal; the tactic produces assumptions and a conclusion about the state with the
-next higher index.
+LOCAL_TOMONT_TAC takes one {int} argument, the index {n} of the current
+symbolic state in the goal; it produces assumptions and a conclusion about the
+state with index {n+1}.
 {
-   A ?- eventually arm (\s'. ...) s_n
-   =============================================  LOCAL_TOMONT_TAC n
-   A' ?- eventually arm (\s'. ...) s_(n+1)
+      A ?- eventually arm (\s'. ...) s_n
+   ========================================  LOCAL_TOMONT_TAC n
+      A' ?- eventually arm (\s'. ...) s_(n+1)
 }
-\noindent The body of the {eventually} predicate is unchanged; only the state
-argument becomes the successor state. In {A'}, all assumptions mentioning the
-old state are removed, while the invariants that refer to no state (the
+\noindent The body of the {eventually} predicate is unchanged and only the
+state argument becomes the successor state. In {A'}, all assumptions mentioning
+the old state are removed, while the invariants referring to no state (the
 arithmetic and non-overlapping facts, which appear lowest-numbered) are kept
-untouched. The new assumptions about the new state are: the program-loaded
+untouched. New assumptions about the new state are added: the program-loaded
 fact, the program counter and link register at the return point, the register
-and memory contents that survive the call — including a fresh fact giving the
-subroutine's result in its output buffer — and a single accumulated
+and memory contents that survive the call including a fresh fact giving the
+subroutine's result in its output buffer, and a single accumulated
 {MAYCHANGE ... s0 s_(n+1)} frame extending the previous frame with the
-registers and memory locations the subroutine may clobber.
+registers and memory locations the subroutine may have clobbered.
+
+\USES
+Use it to step a symbolic execution proof over a subroutine call, obtaining the
+callee's post-conditions on the next state.
 
 \COMMENTS
-The observed traces show only this one kind of transformation, on goals of this
-shape with an accumulated frame assumption present.
+Only this one kind of transformation is described here, on goals of the above
+shape with an accumulated frame assumption present. LOCAL_TOMONT_TAC may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 4 times in 2 files, all of them right
+after {ARM_STEPS_TAC}.
 
 \ENDDOC

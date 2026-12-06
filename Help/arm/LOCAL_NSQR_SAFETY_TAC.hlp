@@ -3,34 +3,46 @@
 \TYPE {LOCAL_NSQR_SAFETY_TAC : string -> int -> tactic}
 
 \SYNOPSIS
-Advances an {eventually} goal about a machine state over a subroutine call by
+Advances an {eventually} goal about a machine state across a subroutine call by
 instantiating a named universally-quantified {ensures} assumption, replacing
-the facts about the pre-call state with corresponding facts about the post-call
-state.
+the facts about the pre-call state by the corresponding facts about the
+post-call state.
 
 \DESCRIBE
-{LOCAL_NSQR_SAFETY_TAC assump_name n} takes a string {assump_name}, the label
-of the quantified {ensures} assumption in the goal's assumption list that
-describes the call, and an integer {n}, the index of the state variable before
-the call, from which the post-call state variable is named with the successor
-index {n+1}. The conclusion remains an {eventually} statement with the same
-postcondition predicate, but applied to the state variable of index {n+1}. On
-the assumption side, the facts mentioning the old state — the program-loaded
-fact, the register reads, the accumulated {MAYCHANGE} relation, the events
-trace and the program-counter value — are discharged and replaced by the
-corresponding facts about the new state: a new program-counter value, a
-rewritten events-trace equation whose head is a freshly primed existential
-witness variable, two new assumptions characterising that witness (its defining
-equation and its memory-access-bounds property), and a {MAYCHANGE} relation
-extended with the components the callee may write. The assumption named by
-{assump_name} is retained, moved to the end of the printed assumption list; the
-remaining context assumptions keep their relative order. Exactly one subgoal
-results.
+{LOCAL_NSQR_SAFETY_TAC} takes {assump_name : string}, the label of the
+quantified {ensures} assumption in the goal's assumption list that describes
+the call, and {n : int}, the index of the state variable before the call, from
+which the name of the state variable after the call (index {n+1}) is formed.
+The conclusion remains an {eventually} statement with the same postcondition
+predicate, but its state argument becomes the next state variable. Among the
+assumptions, those mentioning the old state — the program-loaded fact, the
+register reads, the accumulated {MAYCHANGE} relation, the events trace and the
+program-counter value — are discharged and replaced by the corresponding facts
+about the new state: a new program-counter value, a rewritten events-trace
+equation whose head is a freshly primed existential witness variable, two new
+assumptions characterising that witness (its defining equation and its
+memory-access-bounds property), and a {MAYCHANGE} relation extended with the
+components the callee may write. The assumption named by {assump_name} is
+retained but moved to the end of the printed assumption list; the remaining
+context assumptions keep their relative order.
+{
+   A, ensures-assumption(assump_name), pre-call facts about state n ?- eventually P (state n)
+   ======================================================================================== LOCAL_NSQR_SAFETY_TAC assump_name n
+   A, new facts about state (n+1), witness assumptions z1 ... zp, ensures-assumption(assump_name) ?- eventually P (state (n+1))
+}
+
+\USES
+Use it on an {eventually} goal whose assumptions include a quantified {ensures}
+theorem plus register and trace facts for the pre-call state, to step the proof
+past the corresponding subroutine call.
 
 \COMMENTS
-The observed traces show only this single kind of transformation, on goals
-whose conclusion is an {eventually} statement and whose assumptions include the
-named quantified {ensures} theorem together with register and trace facts for
-the pre-call state.
+Only this one kind of transformation is described here, on goals whose
+conclusion is an {eventually} statement and whose assumptions include the named
+quantified {ensures} theorem together with register and trace facts for the
+pre-call state. {LOCAL_NSQR_SAFETY_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 26 times in 2 files, all of them right
+after {ARM_STEPS_TAC}.
 
 \ENDDOC

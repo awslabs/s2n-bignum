@@ -9,35 +9,43 @@ replacing the two initial-state assumptions by assumptions describing the two
 reached states and decreasing the two step counts.
 
 \DESCRIBE
-{dead_value_info_left} and {dead_value_info_right} (optional,
-{term list array}) give, per step, the lists of values on the left/right side
-that need not be tracked. {actions} ({(string * int * int * int * int) list})
-is the step-matching script: each entry names an action (such as {"equal"},
-{"replace"} or {"delete"}) together with the start/end step indices in the left
-and the right program for that action. {execth1} and {execth2}
-({thm * (thm option array)}) supply the execution/decoding data for the left
-and the right program respectively, each a program-length theorem paired with
-an array of per-instruction theorems. The goal has the form {A ?- eventually_n
-... n1 (\s. eventually_n ... n2 (\s'. ...) ...) ...}, where {A} contains
-assumptions about the two initial states of the left and the right program.
+The optional arguments {dead_value_info_left} and {dead_value_info_right}
+({term list array}) give, per step, the lists of values on the left and right
+side that need not be tracked. The argument {actions} ({(string * int * int *
+int * int) list}) is the step-matching script: each entry names an action (such
+as {"equal"}, {"replace"} or {"delete"}) together with the start and end step
+indices in the left and right program for that action. The arguments {execth1}
+and {execth2} ({thm * (thm option array)}) are the execution/decoding data for
+the left and right program respectively, each a program-length theorem paired
+with an array of per-instruction theorems.
+
+The goal has the form {A ?- eventually_n ... n1 (\s. eventually_n ... n2 (\s'.
+...) ...) ...}, where {A} contains assumptions about the two initial states of
+the left and right program. The tactic produces one subgoal in which the two
+step counts are reduced by the number of steps covered by {actions} (often to
+zero) and the bound states in the conclusion are the newly reached states. The
+initial-state assumptions about reads and the trivial {MAYCHANGE} facts are
+discharged, and a large family of new assumptions {z1 ... zp} is added giving,
+for each program, the loaded-code fact, the new program counter, the values
+read from registers, flags, and memory locations at the new state, and a
+{MAYCHANGE} relation from the initial to the new state; the side conditions of
+{A} (nonoverlapping, alignment, arithmetic and named hypotheses) are retained.
 {
-   A ?- eventually_n ... n1 (\s. eventually_n ... n2 (\s'. ...) ...) ...
-   ================================================  EQUIV_STEPS_TAC dead_value_info_left dead_value_info_right actions execth1 execth2
-   A', z1, ..., zp ?- eventually_n ... n1' (\s. eventually_n ... n2' (\s'. ...) ...) ...
+      A ?- eventually_n ... n1 (\s. eventually_n ... n2 (\s'. ...) ...) ...
+     ========================================================================  EQUIV_STEPS_TAC dead_value_info_left dead_value_info_right actions execth1 execth2
+      A', z1, ..., zp ?- eventually_n ... n1' (\s. eventually_n ... n2' (\s'. ...) ...) ...
 }
-\noindent Here {n1'} and {n2'} are {n1} and {n2} reduced by the number of steps
-covered by {actions} (often to zero), the bound states {s}, {s'} in the
-conclusion are the newly reached states, and the assumptions change as follows:
-the initial-state assumptions about reads and the trivial {MAYCHANGE} facts are
-discharged, while {z1 ... zp} is a large family of new assumptions giving, for
-each program, the loaded-code fact, the new program counter, the values read
-from registers, flags, and memory locations at the new state, and a {MAYCHANGE}
-relation from the initial to the new state; {A'} retains the side conditions of
-{A} (nonoverlapping, alignment, arithmetic and named hypotheses).
+
+\USES
+Advancing both programs of a nested {eventually_n} goal through a matched
+sequence of steps, obtaining assumptions that describe the reached states.
 
 \COMMENTS
-Across all observed traces the outcome is of this single kind — one subgoal,
-with the goals always being nested {eventually_n} statements relating two
-programs.
+Only this one kind of outcome is described here — a single subgoal, on goals
+that are nested {eventually_n} statements relating two programs.
+{EQUIV_STEPS_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 33 times in 17 files, 14 of them right
+after {RULE_ASSUM_TAC}.
 
 \ENDDOC

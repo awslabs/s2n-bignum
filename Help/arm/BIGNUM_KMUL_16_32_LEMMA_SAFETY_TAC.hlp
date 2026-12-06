@@ -3,35 +3,46 @@
 \TYPE {BIGNUM_KMUL_16_32_LEMMA_SAFETY_TAC : string -> int -> tactic}
 
 \SYNOPSIS
-Discharges a subroutine call inside an {eventually} symbolic-execution goal by
-applying a named {ensures} assumption, advancing the goal's state variable and
-replacing the pre-call state facts with the corresponding post-call facts.
+{BIGNUM_KMUL_16_32_LEMMA_SAFETY_TAC} discharges a subroutine call inside an
+{eventually} symbolic-execution goal by applying a named {ensures} assumption,
+advancing the goal's state variable and replacing the pre-call state facts with
+the corresponding post-call facts.
 
 \DESCRIBE
-{assump_name : string} is the label of the assumption used to step over the
-call: a universally quantified {ensures} specification. {n : int} is the index
-of the current symbolic state; it determines the state variable at which the
-resulting goal is stated, the new goal using the successor index.
+The first argument, {assump_name : string}, is the label of an assumption
+holding a universally quantified {ensures} specification, used to step over the
+call; the second, {n : int}, is the index of the current symbolic state, which
+determines the state variable the resulting goal is stated at, the new goal
+being stated at the successor index.
 {
-   A ?- eventually arm P s_n
+      A ?- eventually arm P s_n
    ================================  BIGNUM_KMUL_16_32_LEMMA_SAFETY_TAC assump_name n
-   A' ?- eventually arm P s_(n+1)
+      A' ?- eventually arm P s_(n+1)
 }
 \noindent In forming {A'}, all assumptions mentioning the old state variable
-are removed: program counter, link register, event trace, register reads, the
-accumulated {MAYCHANGE} frame relation, and the loaded-code assumption.
-Corresponding assumptions about the new state variable are added: the new
-program counter; an event-trace equation of the form {read events s_(n+1) =
-APPEND t u} with a fresh trace variable; the defining equation for that fresh
-variable together with a {memaccess_inbounds} fact about it; the surviving
-register reads; the code-loaded fact; and an extended
+are removed — the program counter, the link register, the event trace, register
+reads, the accumulated {MAYCHANGE} frame relation, and the loaded-code
+assumption — and corresponding assumptions about the new state variable are
+added: the new program counter, an event-trace equation of the form {read
+events s_(n+1) = APPEND t u} with a fresh trace variable, the defining equation
+for that fresh variable together with a {memaccess_inbounds} fact about it, the
+surviving register reads, the code-loaded fact, and an extended
 {MAYCHANGE ... s0 s_(n+1)} frame with the called routine's footprint appended.
 Unrelated side-condition assumptions, such as non-overlap facts and previously
-introduced trace equations, are kept, and the named assumption that was used is
-retained but moved to the end of the assumption list.
+introduced trace equations, are kept, and the named assumption used is
+retained, moved to the end of the assumption list.
+
+\USES
+Stepping a symbolic {eventually} goal past a subroutine call whose behaviour is
+given by an {ensures} assumption, so that reasoning continues at the post-call
+state.
 
 \COMMENTS
-Only this single kind of transformation, on goals of this {eventually} form,
-appears in the observed traces.
+Only this single kind of transformation, on goals of this {eventually} form, is
+described here; {BIGNUM_KMUL_16_32_LEMMA_SAFETY_TAC} may behave differently on
+other goals.
+
+In the s2n-bignum proofs it is written 3 times in 1 file, all of them right
+after {ARM_STEPS_TAC}.
 
 \ENDDOC

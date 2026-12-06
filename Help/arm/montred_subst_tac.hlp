@@ -9,34 +9,44 @@ replacing the old state's assumptions with ones about the new state, plus new
 algebraic facts about the reduction step.
 
 \DESCRIBE
-{execth : thm * (thm option array)} is the pair of a code-length theorem and a
-per-instruction decoding table for the program being executed, used to step the
-symbolic machine state; {regs : term} is a term holding a list of register
-names (an ordered group of destination/temporary registers) selecting which
-registers the block uses; {n : int} is the index of the state at which the
-block starts, fixing the numbering of the state variables stepped over and of
-the new names introduced. In the conclusion only the state argument of
-{eventually} changes, from the current symbolic state to the state reached
-after the block, the predicate body being unchanged. Among the assumptions,
-those describing the previous state (its register and memory reads, flag
-values, program-loaded fact, the change relation and program-counter value) are
-discharged and replaced by the corresponding assumptions about the new state,
-with a change relation from the initial state to the new state and an updated
-program-counter value; in addition several algebraic assumptions about the new
-reduction step are added, and in some applications one earlier algebraic
-assumption is removed and replaced by a strengthened form mentioning the new
-state's words.
+{montred_subst_tac execth regs n} takes {execth : thm * (thm option array)},
+the pair of a code-length theorem and a per-instruction decoding table for the
+program being executed, used to step the symbolic machine state; {regs : term},
+a term holding a list of register names (an ordered group of
+destination/temporary registers) selecting which registers the block uses; and
+{n : int}, the index of the state at which the block starts, fixing the
+numbering of the state variables stepped over and of the new names introduced.
+It leaves exactly one goal, in which only the state argument of the
+{eventually} predicate changes, moving from the current symbolic state to the
+state reached after the block, the predicate body being unchanged. Among the
+assumptions, those describing the previous state (its register and memory
+reads, flag values, program-loaded fact, the change relation and
+program-counter value) are discharged and replaced by the corresponding
+assumptions about the new state, with a change relation from the initial state
+to the new state and an updated program-counter value; in addition several
+algebraic assumptions about the new reduction step are added, and in some
+applications one earlier algebraic assumption is removed and replaced by a
+strengthened form mentioning the new state's words.
 {
-       A ?- eventually ... s
-     ======================================  montred_subst_tac execth regs n
-       A' ?- eventually ... s'
+      A ?- eventually ... s
+      =====================  montred_subst_tac execth regs n
+      A' ?- eventually ... s'
 }
 \noindent where {A'} drops the old state's facts and adds the new state's facts
 together with the new algebraic equations.
 
+\USES
+Use it to advance the proof over one Montgomery-reduction block of a goal whose
+conclusion is an {eventually} statement about a machine program with a large
+assumption list.
+
 \COMMENTS
-The observed traces show only this single kind of transformation, always on
-goals whose conclusion is such an {eventually} statement about a machine
-program with a large assumption list.
+Only this one kind of transformation is described here, on goals whose
+conclusion is such an {eventually} statement with a large assumption list.
+{montred_subst_tac} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 26 times in 4 files, 16 of them right
+after another call of it. It is also used in the definitions of
+{LOCAL_MONTMUL_P384_TAC} and {LOCAL_MONTSQR_P384_TAC}.
 
 \ENDDOC

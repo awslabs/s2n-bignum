@@ -3,9 +3,9 @@
 \TYPE {PROVE_SAFETY_SPEC_TAC : ?public_vars:term list -> thm * (thm option array) -> tactic}
 
 \SYNOPSIS
-{PROVE_SAFETY_SPEC_TAC} completely discharges a constant-time/safety
-specification goal that existentially quantifies an event-trace function over
-an {ensures} triple, leaving no subgoals.
+{PROVE_SAFETY_SPEC_TAC} fully discharges a constant-time/safety specification
+goal that existentially quantifies an event-trace function over an {ensures}
+triple, leaving no subgoals.
 
 \DESCRIBE
 The tactic takes an optional argument {public_vars : term list}, the terms
@@ -14,19 +14,48 @@ treated as the publicly visible inputs of the specification, and {exec : thm *
 pairing a theorem giving the length of the code (possibly after trimming) with
 an array of per-instruction decoding theorems. It applies to a goal whose
 conclusion has the form {??f_events. !x1 ... xn. t ==> ensures ...}, where the
-antecedent of the implication may be absent and the universally quantified
-variables range over the state/event and address parameters; the goal is proved
-outright.
+implication's antecedent may be absent and the universally quantified variables
+range over the state/event and address parameters, and proves it outright:
 {
-      A ?- ??f_events. !x1 ... xn. t ==> ensures ...
-      ============================================  PROVE_SAFETY_SPEC_TAC public_vars exec
+       A ?- ??f_events. !x1 ... xn. t ==> ensures ...
+       ================================================  PROVE_SAFETY_SPEC_TAC public_vars exec
 }
 
+\EXAMPLE
+{
+  `exists f_events.
+       forall e x pc returnaddress.
+           ensures arm
+           (\s.
+                aligned_bytes_loaded s (word pc) bignum_nonzero_6_mc /\
+                read PC s = word pc /\
+                read X30 s = returnaddress /\
+                C_ARGUMENTS [x] s /\
+                read events s = e)
+           (\s.
+                read PC s = returnaddress /\
+                (exists e2.
+                     read events s = APPEND e2 e /\
+                     e2 = f_events x pc returnaddress /\
+                     memaccess_inbounds e2 [x,48] []))
+           (\s s'. true)`
+
+  ====================  PROVE_SAFETY_SPEC_TAC public_vars BIGNUM_NONZERO_6_EXEC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to close an existentially quantified {ensures} safety specification
+asserting that the produced event trace is an extension of the initial one and
+satisfies a memory-access-in-bounds condition.
+
 \COMMENTS
-In all observed traces this is the only outcome, always on goals with no
-assumptions whose conclusion is an existentially quantified {ensures} safety
-specification asserting that the produced event trace is an extension of the
-initial one and satisfies a memory-access-in-bounds condition; there is no
-evidence of any goal-transforming behaviour.
+Only this one kind of outcome is described here, on goals with no assumptions
+of the above form; {PROVE_SAFETY_SPEC_TAC} may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written 89 times in 81 files, 57 of them right
+after {ASSERT_CONCL_TAC}.
 
 \ENDDOC

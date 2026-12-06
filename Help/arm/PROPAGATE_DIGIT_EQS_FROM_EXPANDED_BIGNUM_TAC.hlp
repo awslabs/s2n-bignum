@@ -3,31 +3,41 @@
 \TYPE {PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC : thm -> tactic}
 
 \SYNOPSIS
-Given a theorem equating two digit-expanded bignum sums, this tactic derives
-the corresponding digit-by-digit equalities and rewrites them throughout the
-goal's conclusion and assumptions, replacing each digit variable of one side by
-the matching digit variable of the other.
+Given a theorem equating two digit-expanded bignum sums, derives the
+corresponding digit-by-digit equalities and rewrites them throughout the goal's
+conclusion and assumptions, replacing each digit variable of one side by the
+matching digit variable of the other.
 
 \DESCRIBE
-The single argument {th : thm} has as conclusion an equation between two sums
-of weighted digit values; it may be built on the fly, for instance by matching
-a lemma against two hypotheses. Its two sides determine which digit variables
-are identified and in which direction the replacement is made. Every occurrence
-of a digit variable from one side is rewritten to the corresponding variable of
-the other side, in both the conclusion and the assumptions: assumptions
-mentioning the replaced variables are removed and their rewritten counterparts
-added in the same positions, while all other assumptions are untouched.
+The single argument is a theorem whose conclusion is an equation between two
+sums of weighted digit values; it may be built on the fly, for example by
+matching a lemma against two hypotheses. The two sides of the equation
+determine which digit variables are identified and in which direction the
+replacement is made. Every occurrence of a digit variable from one side is
+rewritten to the corresponding variable from the other side, in both the
+conclusion and the assumptions: assumptions mentioning the replaced variables
+are removed and their rewritten counterparts added in the same positions, while
+all other assumptions are untouched.
 {
-             A ?- t
-     ======================  PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC th
-             A' ?- t'
+       A ?- t
+     ==================  PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC th
+       A' ?- t'
 }
-\noindent where {A'} and {t'} are {A} and {t} with the digit variables
-substituted. If the conclusion is itself a (conjunction of) digit equality, it
-becomes a trivial reflexive equation rather than being discharged.
+\noindent Here {A'} and {t'} are {A} and {t} with the digit variables
+substituted. When the conclusion is itself a (conjunction of) digit equality,
+it becomes a trivial reflexive equation rather than being discharged.
+
+\USES
+Use on goals whose digit data comes from paired expanded bignum word reads, to
+propagate the identification of corresponding digits through the whole goal.
 
 \COMMENTS
-The observed traces show only this single kind of rewriting outcome, always on
-goals whose digit data comes from paired expanded bignum word reads.
+Only this single kind of rewriting outcome is described here, on goals whose
+digit data comes from paired expanded bignum word reads.
+{PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC} may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written once in 1 file. It is also used in the
+definition of {ASM_PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC}.
 
 \ENDDOC

@@ -3,25 +3,34 @@
 \TYPE {TAIL_SWAP_CASE_TAC : term -> tactic}
 
 \SYNOPSIS
-{TAIL_SWAP_CASE_TAC case} closes a symbolic-execution goal of the form
-{A ?- eventually arm P s} outright.
+{TAIL_SWAP_CASE_TAC} solves a symbolic-execution goal of the form
+{A ?- eventually arm P s} outright, using the numeric case value supplied as
+its argument.
 
 \DESCRIBE
 The argument {case : term} is the concrete numeric value of the loop/index
 variable to which the current branch has been specialised; it selects the case
-the tactic solves. Applied to a goal whose conclusion is an {eventually}-style
-postcondition assertion about a machine state, it leaves the assumptions {A}
-untouched (nothing added or removed) and produces no subgoals:
+that the tactic solves. Applied to a goal whose conclusion is an
+{eventually}-style postcondition assertion about a machine state, it closes the
+goal, leaving the assumption list unchanged:
 {
    A ?- eventually arm P s
-   =========================  TAIL_SWAP_CASE_TAC case
+   ========================  TAIL_SWAP_CASE_TAC case
 }
-\noindent In all observed traces the assumptions already pin the index variable
-to the same concrete value passed as {case}, alongside the precondition and the
-register/memory assumptions about the starting state.
+\noindent The assumptions pin the index variable to the same concrete value
+passed as the argument, alongside the precondition and the register/memory
+assumptions about the starting state.
+
+\USES
+Use it to discharge a branch of an ARM symbolic execution once the index
+variable has been fixed to a concrete value and the goal has been reduced to an
+{eventually} postcondition assertion.
 
 \COMMENTS
-The observed traces show only this one outcome — closing such goals — on inputs
-that all share this shape, so no other behaviour is demonstrated.
+Only this one kind of outcome is described here — closing such goals, on inputs
+of this shape. {TAIL_SWAP_CASE_TAC} may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{TAIL_SWAP_ASM_CASES_TAC}.
 
 \ENDDOC

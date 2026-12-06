@@ -10,17 +10,40 @@ Closes a goal whose conclusion equates a concrete event-list expression with
 The argument {allowed_vars_e : term list ref} is a mutable reference holding a
 list of terms (typically the free variables of the surrounding specification);
 it constrains which variables may appear in the solution the tactic constructs
-for the unknown list. The tactic applies to a goal whose left side is a
-concrete list expression (built from {CONS}, {APPEND}, literal lists and
-defined event-generating functions), {u} is a trailing list term and {v} is a
-variable not otherwise constrained:
+for the unknown list. The tactic applies to a goal whose conclusion is an
+equation {t = APPEND v u}, where {t} is a concrete list expression (built from
+{CONS}, {APPEND}, literal lists and defined event-generating functions), {u} is
+a trailing list term and {v} is a variable not otherwise constrained. The goal
+is discharged outright.
 {
-   A ?- t = APPEND v u
-   ========================  EXISTS_E2_TAC allowed_vars_e
+      A ?- t = APPEND v u
+      =========================  EXISTS_E2_TAC allowed_vars_e
 }
-\noindent In all observed traces the conclusion has exactly this equational
-shape, the assumption list carries the machine-state and event hypotheses but
-plays no visible role in the result, and the tactic always closes the goal
-rather than transforming it.
+\noindent The assumptions {A} play no visible role in the result.
+
+\EXAMPLE
+{
+  ...
+
+  `CONS (EventJump (word (pc + 5096),word (pc + 9412))) e = APPEND e_tail e`
+
+  ============  EXISTS_E2_TAC (ref [`p1:int64`;`p2:int64`;`p3:int64`;`pc:num`;`stackpointer:int64`])
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Finishing goals that equate a concrete event list with {APPEND v u} for an
+unknown list {v}, where the assumptions carry machine-state and event
+hypotheses.
+
+\COMMENTS
+Only this one kind of outcome is described here, on conclusions of exactly this
+equational shape; the tactic always closes such a goal rather than transforming
+it. {EXISTS_E2_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 37 times in 28 files. It is also used in
+the definitions of {LOCAL_MODINV_SAFETY_TAC}, {LOCAL_JADD_SAFETY_TAC} and
+{LOCAL_JDOUBLE_SAFETY_TAC}, among others.
 
 \ENDDOC

@@ -9,33 +9,43 @@ named successor state and rewriting all state-describing assumptions to refer
 to it.
 
 \DESCRIBE
-The argument {th : thm * (thm option array)} pairs the code-length theorem for
-the program being executed with the array of decoded instruction theorems used
-to step it; {s : string} is the name to give the new post-instruction state
-variable. Applied to a goal whose conclusion is {eventually arm P t} for a
-state term {t}, it yields one subgoal whose conclusion mentions instead a new
-state variable {u} named by {s}. Each assumption describing the old state — the
-{aligned_bytes_loaded} assumption, all {read ...} assumptions for registers,
-flags, memory components and the event list, and the accumulated
-{MAYCHANGE ... s0 t} frame assumption — is discharged and replaced by the
-corresponding assumption about {u}, with component values updated to reflect
-the executed instruction (notably a new program-counter value and new values
-for the registers and flags it writes); the {MAYCHANGE} assumption is extended
-with the newly modified components. Assumptions not mentioning the state, such
-as arithmetic side conditions, are kept, though possibly re-ordered; some
-traces also show newly derived arithmetic facts about the freshly introduced
-result values added to the assumption list.
+The first argument {th : thm * (thm option array)} pairs the code-length
+theorem for the program being executed with the array of decoded instruction
+theorems used to step it; the second argument {s : string} is the name given to
+the new post-instruction state variable. Applied to a goal whose conclusion is
+{eventually arm P t} for a state term {t}, {ARM_SINGLE_STEP_TAC} yields exactly
+one subgoal whose conclusion has the state replaced by a new variable {u} named
+by {s}. Every assumption describing the old state — the {aligned_bytes_loaded}
+assumption, all {read ...} assumptions for registers, flags, memory components
+and the event list, and the accumulated {MAYCHANGE ... s0 t} frame assumption —
+is discharged and replaced by the corresponding assumption about {u}, with
+component values updated to reflect the executed instruction (notably a new
+program-counter value and new values for the registers and flags it writes);
+the {MAYCHANGE} assumption is extended with the newly modified components.
+Assumptions not mentioning the state, such as arithmetic side conditions, are
+kept, though they may be re-ordered, and newly derived arithmetic facts about
+the freshly introduced result values may be added to the assumption list.
 {
-       A, A_t ?- eventually arm P t
-     ====================================  ARM_SINGLE_STEP_TAC th s
-       A, A_u, x1 ... xn ?- eventually arm P u
+   A, A_t ?- eventually arm P t
+   ============================  ARM_SINGLE_STEP_TAC th s
+   A, A_u, x1 ... xn ?- eventually arm P u
 }
 \noindent Here {A_t} are the state assumptions about {t}, {A_u} the
-corresponding ones about {u}, and {x1 ... xn} the extra derived arithmetic
-assumptions, where n may be zero.
+corresponding ones about the new state {u}, and {x1 ... xn} the extra derived
+arithmetic assumptions, where n may be zero.
+
+\USES
+Use it to advance an ARM program verification goal in {eventually arm} form by
+one instruction, obtaining a goal about the successor state with all state
+assumptions updated.
 
 \COMMENTS
-The observed traces show only this single-subgoal, one-step behaviour, always
-on goals of this {eventually arm} shape.
+Only this single-subgoal, one-step behaviour on goals of this {eventually arm}
+shape is described here. {ARM_SINGLE_STEP_TAC} may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written 3 times in 3 files. It is also used in
+the definitions of {montred_tac}, {modstep256_tac} and {modstep384_tac}, among
+others.
 
 \ENDDOC

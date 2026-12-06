@@ -7,18 +7,40 @@ Rewrites a real-number non-strict inequality goal {t <= u} into the strict
 inequality {t < u + &1}.
 
 \DESCRIBE
-Takes no arguments. Applied to a goal whose conclusion is a non-strict ordering
-between two real terms, it replaces the conclusion by the corresponding strict
-inequality with {&1} added to the right-hand side, parenthesising the original
-right-hand side where needed.
+SHARPEN_INEQ_TAC takes no arguments. Applied to a goal whose conclusion is a
+non-strict ordering between two real terms, it replaces the conclusion by the
+corresponding strict inequality with {&1} added to the right-hand side,
+parenthesising the original right-hand side where needed.
 {
-       A ?- t <= u
-     ================  SHARPEN_INEQ_TAC
-       A ?- t < u + &1
+      A ?- t <= u
+   ========================  SHARPEN_INEQ_TAC
+      A ?- t < u + &1
 }
 
+\EXAMPLE
+{
+  ...
+
+  `&(val z1) <= &130945`
+
+  ====================  SHARPEN_INEQ_TAC
+
+  ...
+
+  `&(val z1) < &130945 + &1`
+}
+
+\USES
+Use on a goal stating a non-strict inequality between real-valued arithmetic
+expressions, to pass to the corresponding strict inequality with {&1} added on
+the right.
+
 \COMMENTS
-In all observed traces, only this single transformation occurs, always on
-conclusions that are {<=} comparisons of real-valued arithmetic expressions.
+Only this one kind of transformation is described here, always on conclusions
+that are {<=} comparisons of real-valued arithmetic expressions.
+SHARPEN_INEQ_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 33 times in 6 files, 27 of them right
+after {CONJ_TAC}.
 
 \ENDDOC

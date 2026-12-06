@@ -8,24 +8,34 @@ modular-inversion subroutine call, replacing the current state variable by the
 next one and installing the post-call state assumptions.
 
 \DESCRIBE
-The single {int} argument is the index of the new state: the goal's state
-variable is replaced by the state with that number, and the assumptions
-describing the pre-call state (indexed by the previous number) are discharged
-and replaced by assumptions about the new state. The conclusion keeps its
-shape, only the state term it is applied to being advanced to the newly
-numbered state. Among the assumptions, those mentioning the old state —
-register and memory reads, flag conditions, the program-image assumption and
-the accumulated {MAYCHANGE} frame — are removed, and corresponding assumptions
-about the new state are added: a new program counter value, an assumption
+LOCAL_MODINV_TAC takes one {int} argument, the index of the new state. The
+conclusion keeps its shape, with only the state term it is applied to advanced
+to the newly numbered state. Among the assumptions, those mentioning the old
+state — register and memory reads, flag conditions, the program-image
+assumption and the accumulated {MAYCHANGE} frame — are discharged and replaced
+by assumptions about the new state: a new program counter value, an assumption
 giving the memory contents at the output buffer as the modular inverse
 (conditionalised on divisibility), re-stated reads of the memory and registers
 that survive the call, and an extended {MAYCHANGE} frame covering the registers
 and stack region clobbered by the subroutine. Purely mathematical and
-nonoverlapping hypotheses are left untouched, and exactly one goal results.
+nonoverlapping hypotheses are left untouched.
+{
+       A, old-state assumptions ?- eventually ... (old state)
+     ====================================================  LOCAL_MODINV_TAC n
+       A, new-state assumptions ?- eventually ... (state n)
+}
+
+\USES
+Use on an {eventually} machine-execution goal carrying a full set of state
+assumptions, to step the proof past a modular-inversion subroutine call in one
+move.
 
 \COMMENTS
-In all observed traces, only this one kind of transformation occurs, always on
-goals of this {eventually} machine-execution form with a full set of state
-assumptions.
+Only this one kind of transformation is described here, on goals of this
+{eventually} machine-execution form with a full set of state assumptions.
+LOCAL_MODINV_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 8 times in 8 files, all of them right
+after {X86_STEPS_TAC}.
 
 \ENDDOC

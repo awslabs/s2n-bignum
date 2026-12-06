@@ -3,33 +3,60 @@
 \TYPE {READ_OVER_WRITE_ORTHOGONAL_TAC : tactic}
 
 \SYNOPSIS
-Closes a goal asserting that reading a state component after a sequence of
-{write}s equals the corresponding read of the original state.
+Proves a goal stating that a {read} of a state component after a sequence of
+{write}s to the state equals the corresponding {read} of the original state,
+discharging it completely using the available assumptions.
 
 \DESCRIBE
-The tactic takes no arguments. It applies to a goal whose conclusion is an
-equation (in either orientation) between a {read} of a component in a state
-built by nested {write}s and the same {read} of the unwritten state, and
-discharges it completely using the assumptions in {A} — separation/non-overlap
-facts and facts about the states involved — leaving nothing behind.
+READ_OVER_WRITE_ORTHOGONAL_TAC takes no arguments. Applied to a goal whose
+conclusion is an equation, in either orientation, between a {read} of a memory
+or code region in a written state and the same {read} in the unwritten state,
+it closes the goal using the assumptions in {A} (separation/non-overlap facts
+and facts about the states involved).
 {
-   A ?- read c (write c1 v1 (... (write cn vn s))) = read c s
-   ========================================================== READ_OVER_WRITE_ORTHOGONAL_TAC
+      A ?- read c (write c1 v1 (... (write cn vn s))) = read c s
+     ===========================================================  READ_OVER_WRITE_ORTHOGONAL_TAC
 }
-\noindent In all observed traces the outcome is this single one, the goal fully
-closed, and the equations involved always relate a {read} of a memory or code
-region in a written state to the same {read} in the unwritten state.
 
 \FAILURE
-Observed to fail when the conclusion is not a bare equation of that shape but
-is wrapped in an existential quantifier over the read value, and when the two
-sides are not literally the same component read in a pre- and post-write state
-— for instance when a function is applied around one {read}, when the region
-descriptors (address/length expressions) on the two sides are written in
-different but equal forms, or when one side reads a different component or a
-differently-derived state. The failures appear either as a matching failure of
-an internally applied implication or as a term-destructuring error, and arise
-from the tactic itself rather than from any supplied argument, since it takes
-none.
+READ_OVER_WRITE_ORTHOGONAL_TAC fails when the conclusion is not a bare such
+equation but is wrapped in an existential quantifier over the read value, and
+when the equation's two sides are not literally the same component read in a
+pre- and post-write state — for instance when a function is applied around one
+{read}, or the region descriptors (address/length expressions) on the two sides
+are written in different but equal forms, or one side reads a different
+component or a differently-derived state than the other. Such failures surface
+either as a matching failure of an internally applied implication or as a
+term-destructuring error, and arise from the tactic itself rather than from any
+supplied argument, since it takes none.
+
+\EXAMPLE
+{
+  ...
+
+  `read (memory :> bytes (m,8 * k))
+   (write (memory :> bytelist (word pc3,1340)) outerloop_step2_mc
+   (write PC (word pc3) s')) =
+   read (memory :> bytes (m,8 * k)) s'`
+
+  ==================================  READ_OVER_WRITE_ORTHOGONAL_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging goals that assert a {read} of a memory or code region is unaffected
+by a sequence of {write}s to the state, given separation facts in the
+assumptions.
+
+\COMMENTS
+Only this one successful outcome — the goal fully closed with no subgoals — is
+described here, on goals that are equations between a {read} in a written state
+and the same {read} in the unwritten state. READ_OVER_WRITE_ORTHOGONAL_TAC may
+behave differently on other goals.
+
+In the s2n-bignum proofs it is written 3 times in 2 files, 2 of them right
+after {DISCH_THEN}. It is also used in the definitions of
+{PROVE_CONJ_OF_EQ_READS_TAC} and {NONSELFMODIFYING_STATE_UPDATE_TAC}.
 
 \ENDDOC

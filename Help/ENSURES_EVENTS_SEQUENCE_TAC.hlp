@@ -8,25 +8,34 @@ conjunction of two sequential {ensures} goals meeting at a given intermediate
 program point with a given intermediate state invariant.
 
 \DESCRIBE
-{pc : term} is the address expression for the intermediate program point; it is
-reduced to a numeral and used as the value of the program counter in the
-midpoint assertion. {inv : term} is a state predicate {\s. ...} giving the
-register/state conditions holding at that midpoint. The midpoint predicate {M}
-is assembled from the code-loaded assertion carried over from {P}, the program
-counter set to the supplied intermediate address, the body of {inv}, and an
-event-trace clause of the same shape as the one in {Q} but with the trace
-equated to the innermost (last-appended) component of {Q}'s trace expression
-and with the same memory-access-bounds condition. The frame/relation argument
-{R} is reused unchanged in both conjuncts.
+The first argument {pc : term} is the address expression for the intermediate
+program point; it is reduced to a numeral and used as the value of the program
+counter in the midpoint assertion. The second argument {inv : term} is a state
+predicate {\s. ...} giving the register/state conditions holding at that
+midpoint. The midpoint predicate {M} is assembled from the code-loaded
+assertion carried over from {P}, the program counter set to the supplied
+intermediate address, the body of {inv}, and an event-trace clause of the same
+shape as the one in {Q} but with the trace equated to the innermost
+(last-appended) component of {Q}'s trace expression and with the same
+memory-access-bounds condition. The frame/relation argument {R} is reused
+unchanged in both conjuncts.
 {
-   A ?- ensures step P Q R
-   ========================================  ENSURES_EVENTS_SEQUENCE_TAC pc inv
-   A ?- ensures step P M R /\ ensures step M Q R
+      A ?- ensures step P Q R
+   ======================================= ENSURES_EVENTS_SEQUENCE_TAC pc (\s. ...)
+      A ?- ensures step P M R /\ ensures step M Q R
 }
 
+\USES
+Applied to an {ensures} goal whose postcondition states the event trace as an
+appended sequence, to break the specification into two consecutive stages at a
+chosen program point and state invariant.
+
 \COMMENTS
-The observed traces show only this single kind of transformation, always on
-{ensures} goals whose postcondition states the event trace as an appended
-sequence.
+Only this one kind of transformation is described here, on {ensures} goals
+whose postcondition states the event trace as an appended sequence.
+{ENSURES_EVENTS_SEQUENCE_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 22 times in 12 files, 12 of them right
+after {REWRITE_TAC}.
 
 \ENDDOC

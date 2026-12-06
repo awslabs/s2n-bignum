@@ -20,24 +20,34 @@ executed. The assumptions describing the machine state at the starting state —
 the code-loaded assertion, all {read}-of-component equations, the accumulated
 MAYCHANGE assertion and the program-counter equation — are discharged and
 replaced by the corresponding assumptions for the state reached after the
-block. Added to the assumptions are an abbreviation equating the current limb
-list to a fresh variable, two word/word-pair equations naming the reduction
-multiplier and intermediate sum, and a real-arithmetic identity about the
-partially reduced value; in some applications a previously proved arithmetic
-relation about the current limbs is also re-added (moved) among the
-assumptions. Writing {A'} for the resulting assumptions, {t'} for {t} with its
-state argument advanced to the new state, and {u} for the arithmetic identity
-relating the newly produced limbs to the abbreviated input and the modulus
-multiple:
+block. Also added are an abbreviation equating the current limb list to a fresh
+variable, two word/word-pair equations naming the reduction multiplier and
+intermediate sum, and a real-arithmetic identity about the partially reduced
+value; in some applications a previously proved arithmetic relation about the
+current limbs is also re-added (moved) among the assumptions. These assumptions
+make up {A'} below. The conclusion is turned into {u ==> t'}, where {u} is the
+arithmetic identity relating the newly produced limbs to the abbreviated input
+and the modulus multiple, and {t'} is {t} with its state argument advanced to
+the new state.
 {
-           A ?- t
-       ==================  montred_tac execth regs n
-         A' ?- u ==> t'
+             A ?- t
+      ====================  montred_tac execth regs n
+          A' ?- u ==> t'
 }
 
+\USES
+Stepping through a Montgomery-reduction block in a goal asserting an
+{eventually}-style machine-code specification at a symbolic state, advancing
+the state and exposing the arithmetic identity for the new limbs as an
+antecedent.
+
 \COMMENTS
-In all observed traces, only this single kind of transformation occurs, always
-on goals asserting an {eventually}-style machine-code specification at a
-symbolic state.
+Only this one kind of transformation is described here, on goals asserting an
+{eventually}-style machine-code specification at a symbolic state.
+{montred_tac} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 10 times in 4 files. It is also used in
+the definitions of {montred_subst_tac}, {LOCAL_MONTMUL_P384_TAC} and
+{LOCAL_MONTSQR_P384_TAC}.
 
 \ENDDOC

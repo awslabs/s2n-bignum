@@ -3,32 +3,42 @@
 \TYPE {BIGNUM_KSQR_32_64_LEMMA_TAC : int -> tactic}
 
 \SYNOPSIS
-Advances a symbolic-execution goal across a subroutine call, replacing the
-current state's assumptions by assumptions about a successor state in which the
-callee's result has been established and the cumulative MAYCHANGE relation has
-been extended.
+BIGNUM_KSQR_32_64_LEMMA_TAC advances a symbolic-execution goal across a
+subroutine call, replacing the current state's assumptions by assumptions about
+a successor state in which the callee's result has been established and the
+cumulative MAYCHANGE relation has been extended.
 
 \DESCRIBE
-The single argument {n : int} is the numeric index used to name the successor
-state introduced by the step: it names the new state variable and the state at
-which the conclusion is instantiated. The goal's conclusion is an {eventually}
-statement about a current state variable {s}. The tactic discards every
-assumption describing {s} — register and flag readings, memory contents, the
-code-loaded assumption and the accumulated MAYCHANGE relation — and in their
-place adds the corresponding assumptions re-expressed at the new successor
-state {s'}: an updated program-counter reading, the preserved register/memory
-facts, a new fact giving the callee's computed result in memory, and a
-MAYCHANGE relation from the initial state to {s'} extended with the components
-the callee may modify. Assumptions that do not mention {s} (side conditions,
-nonoverlapping and arithmetic hypotheses) are untouched.
+BIGNUM_KSQR_32_64_LEMMA_TAC takes one argument of type {int}, the numeric index
+used to name the successor state introduced by the step: this names the new
+state variable and the state at which the conclusion is instantiated. It
+applies to a goal whose conclusion is an {eventually} statement about a current
+state variable. It discards all assumptions describing that state — register
+and flag readings, memory contents, the code-loaded assumption and the
+accumulated MAYCHANGE relation — and adds the corresponding assumptions
+re-expressed at the new successor state: an updated program-counter reading,
+the preserved register/memory facts, a new fact giving the callee's computed
+result in memory, and a MAYCHANGE relation from the initial state to the new
+state extended with the components the callee may modify. Assumptions not
+mentioning the state variable (side conditions, nonoverlapping and arithmetic
+hypotheses) are left unchanged, and the conclusion is the same {eventually}
+formula instantiated at the new state.
 {
-   A, S(s) ?- eventually P s
-   =========================  BIGNUM_KSQR_32_64_LEMMA_TAC n
-   A, S'(s') ?- eventually P s'
+      A, S(s) ?- eventually P s
+      ========================= BIGNUM_KSQR_32_64_LEMMA_TAC n
+      A, S'(s') ?- eventually P s'
 }
 
+\USES
+Use on an {eventually} goal in a symbolic execution to step over a subroutine
+call, obtaining the callee's result and the extended MAYCHANGE relation at a
+fresh successor state.
+
 \COMMENTS
-The observed traces show only this one kind of transformation, on goals of this
-shape.
+Only this one kind of transformation is described here, on goals of the shape
+above. BIGNUM_KSQR_32_64_LEMMA_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 3 times in 1 file, all of them right
+after {ARM_STEPS_TAC}.
 
 \ENDDOC

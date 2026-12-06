@@ -3,25 +3,34 @@
 \TYPE {ENC_TAIL_SWAP_CASE_TAC : term -> tactic}
 
 \SYNOPSIS
-Given a term fixing the loop index to a concrete value, this tactic closes the
-symbolic-execution goal for that case outright.
+Given a term fixing the loop index to a particular concrete value,
+ENC_TAIL_SWAP_CASE_TAC discharges the symbolic-execution goal for that case
+outright, closing the branch.
 
 \DESCRIBE
 The argument {case} is a term giving the concrete value of the loop counter for
 which the goal is being closed; it selects the instance of the index variable
-to which the proof is specialised. The tactic applies to a goal {A ?- t} whose
-conclusion {t} is an {eventually} statement asserting a post-state property
-together with a frame condition, and whose assumptions {A} include the
-machine-state readings, memory-content facts, and the arithmetic facts pinning
-the index down to a single value.
+to specialise the proof to. ENC_TAIL_SWAP_CASE_TAC applies to a goal whose
+conclusion is an {eventually} statement asserting a post-state property
+together with a frame condition, and whose assumptions include the
+machine-state readings, memory-content facts and the arithmetic facts pinning
+the index down to one value.
 {
-      A ?- t
-   =============== ENC_TAIL_SWAP_CASE_TAC case
+       A ?- t
+      ========  ENC_TAIL_SWAP_CASE_TAC case
 }
 
+\USES
+Closing a symbolic-execution branch in which the assumptions and the supplied
+term fix the loop index to one concrete value.
+
 \COMMENTS
-In all observed traces, this is the only outcome, and it occurs on goals of
-this single shape, differing just in which concrete index value the assumptions
-and the supplied term fix.
+Only this one kind of outcome is described here, on goals of the single shape
+above, differing just in which concrete index value the assumptions and the
+supplied term fix. ENC_TAIL_SWAP_CASE_TAC may behave differently on other
+goals.
+
+It is not written in any proof script; it is used only in the definition of
+{ENC_TAIL_SWAP_ASM_CASES_TAC}.
 
 \ENDDOC

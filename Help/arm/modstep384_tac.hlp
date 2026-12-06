@@ -3,38 +3,43 @@
 \TYPE {modstep384_tac : term -> term -> int -> tactic}
 
 \SYNOPSIS
-A compound symbolic-execution tactic that advances an ARM {eventually} goal
-through one modular-reduction step of the code, replacing the current state's
-assumptions by those of a later state and stripping one layer of modular
-multiplication from the conclusion.
+A compound symbolic-execution tactic that advances an {eventually} goal through
+one modular-reduction step of the code, replacing the current state's
+assumptions with those of a later state and stripping one layer of the modular
+multiplication from the goal's conclusion.
 
 \DESCRIBE
-The arguments are {regs : term}, a list of register terms naming the registers
-holding the digits and the scratch registers used by the step, given in the
-rotated order current at this point of the code; {topw : term}, the 64-bit word
-term currently holding the top digit of the running value; and {n : int}, the
-index of the state the step starts from, used to name that state and the
-intermediate variables. The starting goal's assumptions {A} contain the state
-facts for {s_n}: code loaded, program counter, the register reads giving the
-digits, the accumulated {MAYCHANGE} from the initial state, and the digit-list
-equation for the value. All of these are discharged and replaced by freshly
-named assumptions about a later state {s_m}: a new program-counter value, new
+Takes {regs : term}, a list of register terms naming the registers holding the
+digits and the scratch registers used by the step, in the rotated order current
+at this point of the code; {topw : term}, the 64-bit word term currently
+holding the top digit of the running value; and {n : int}, the index of the
+state the step starts from, used to name the state and the intermediate
+variables. The assumptions {A} of the input goal contain the state facts for
+{s_n} (code loaded, program counter, the register reads giving the digits, the
+accumulated {MAYCHANGE} from the initial state, and the digit-list equation for
+the value); all of these are removed and replaced by corresponding freshly
+named assumptions about a later state {s_m} (new program-counter value, new
 register-read equations including a carry-bit register and an extra scratch
-register, a new {MAYCHANGE} to {s_m}, and a new digit-list equation; side
-conditions not mentioning the state (such as non-overlap and bound hypotheses)
-are kept unchanged. In the conclusion, the postcondition's desired memory value
-loses one outer modular-multiplication layer and the state argument of
-{eventually} becomes {s_m}.
+register, new {MAYCHANGE} to {s_m}, new digit-list equation), yielding {A'}.
+Side conditions not mentioning the state, such as the non-overlap and bound
+hypotheses, are kept unchanged. In the conclusion, the postcondition's desired
+memory value loses one outer modular-multiplication layer and the state
+argument of {eventually} becomes {s_m}.
 {
-   A ?- eventually arm (\s'. ...) s_n
-   ================================================  modstep384_tac regs topw n
-   A' ?- eventually arm (\s'. ...) s_m
+         A ?- eventually arm (\s'. ...) s_n
+     =========================================  modstep384_tac regs topw n
+         A' ?- eventually arm (\s'. ...) s_m
 }
-\noindent where {A'} consists of the state-independent side conditions of {A}
-together with the new assumptions {z1 ... zp} about {s_m}.
+
+\USES
+Applied to a goal of this shape in an ARM {eventually} symbolic execution, to
+carry the proof forward across one modular-reduction step of the code.
 
 \COMMENTS
-The observed traces show only this single kind of transformation, always on
-goals of this shape in an ARM {eventually} symbolic execution.
+Only this one kind of transformation is described here, on goals of this shape.
+{modstep384_tac} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 6 times in 1 file, 5 of them right after
+another call of it.
 
 \ENDDOC

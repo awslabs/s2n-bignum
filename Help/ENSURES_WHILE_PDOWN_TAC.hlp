@@ -8,31 +8,39 @@ packaging a nonzeroness side condition together with four {ensures} subgoals:
 setup, loop body, loop back-edge, and exit.
 
 \DESCRIBE
-The tactic takes four terms: a numeric loop trip count; two program-counter
-expressions, one for the loop entry point and one for the back-edge/test point;
-and an invariant of the form {\i s. ...} relating the loop counter to the
-machine state. Applied to a goal whose conclusion is an {ensures} triple with
-precondition {t}, postcondition {u} and a frame, it rewrites that conclusion in
-place into a single conjunction, leaving the assumptions {A} unchanged:
+{ENSURES_WHILE_PDOWN_TAC} takes four terms: a numeric loop trip count {count};
+two program-counter expressions, one giving the loop entry point and one the
+back-edge/test point; and an invariant of the form {\i s. ...} relating the
+loop counter to the machine state. Applied to a goal whose conclusion is an
+{ensures} triple with precondition {t}, postcondition {u} and a frame, it
+rewrites that conclusion in place into one conjunction, leaving the assumption
+list unchanged. The conjuncts are: {count} being nonzero; an {ensures} from {t}
+to the invariant instantiated at {count} at the loop entry pc; a universally
+quantified {ensures} over the counter, guarded by hypotheses bounding it below
+{count} and asserting {count} is nonzero, running the body from the entry pc at
+counter+1 to the test pc at the counter; a second quantified {ensures} with the
+extra guards that the counter is nonzero, running back from the test pc to the
+entry pc at the same counter; and an {ensures} from the invariant at zero at
+the test pc to {u}. Every conjunct carries the original frame, the invariant's
+two components appear grouped, and the counter-zero flag component is dropped
+in the states reached at the entry pc.
 {
-   A ?- ensures ... t u frame
-   ================================================  ENSURES_WHILE_PDOWN_TAC count pc_entry pc_test (\i s. ...)
-   A ?- ~(count = 0) /\ ensures ... /\ (forall x1. ... ==> ensures ...) /\ (forall x1. ... ==> ensures ...) /\ ensures ...
+      A ?- ensures ... t u frame
+     ================================  ENSURES_WHILE_PDOWN_TAC count entry_pc test_pc (\i s. ...)
+      A ?- ~(count = 0) /\ ensures ... /\ (!x1. ... ==> ensures ...) /\
+           (!x1. ... ==> ensures ...) /\ ensures ...
 }
-\noindent The conjuncts are: the count being nonzero; an {ensures} from the
-original precondition {t} to the invariant instantiated at the count, at the
-loop entry pc; a universally quantified {ensures} over the counter, guarded by
-hypotheses bounding it below the count and asserting the count is nonzero,
-running the body from the entry pc at counter+1 to the test pc at the counter;
-a second quantified {ensures} with the extra guard that the counter is nonzero,
-running back from the test pc to the entry pc at the same counter; and an
-{ensures} from the invariant at zero at the test pc to the original
-postcondition {u}. Every conjunct carries the original frame, and the
-invariant's two components appear grouped as the observed traces show, with the
-counter-zero flag component dropped in the states reached at the entry pc.
+
+\USES
+Applied to an {ensures} goal describing a countdown loop, to reduce it to the
+nonzeroness condition plus setup, body, back-edge and exit obligations.
 
 \COMMENTS
-The observed traces show only this single-subgoal transformation, applied to
-goals whose conclusion is an {ensures} triple.
+Only this one single-subgoal transformation is described here, on goals whose
+conclusion is an {ensures} triple. {ENSURES_WHILE_PDOWN_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 42 times in 37 files. It is also used in
+the definition of {ENSURES_WHILE_PUP_TAC}.
 
 \ENDDOC

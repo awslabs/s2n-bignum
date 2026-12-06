@@ -3,31 +3,38 @@
 \TYPE {REWRITE_ASSUMES_TAC : term -> tactic}
 
 \SYNOPSIS
-Given a boolean term {t} occurring among the goal's assumptions, rewrites all
-the other assumptions with it, leaving the conclusion unchanged.
+Rewrites all the other assumptions of a goal with an assumption given as a
+boolean term {t}, leaving the conclusion untouched.
 
 \DESCRIBE
-The argument {t : term} must already occur as an assumption; it serves as the
-rewrite rule applied to the remaining assumptions. Only the assumption list is
-transformed. Each other assumption is rewritten using {t} as a fact, so
-occurrences of {t} are replaced by truth, which simplifies conjuncts and
-disjuncts away, and negated forms {~u} likewise collapse branches; when {t} is
-an equation such as {u = v}, every assumption mentioning {u} has it replaced by
-{v}, including inside conditionals, which then resolve. Assumptions that are
-rewritten are removed and their rewritten forms re-added, so their positions
-shift: the changed assumptions tend to be re-added in place while {t} itself
-ends up at the highest-numbered position among the ones that moved. Assumptions
-left unchanged keep their text.
+The argument {t : term} must already occur as an assumption of the goal; it
+serves as the rewrite rule applied to the remaining assumptions. The conclusion
+is unchanged; only the assumption list is transformed. Each other assumption is
+rewritten using {t} as a fact, so occurrences of {t} are replaced by truth,
+which simplifies conjuncts and disjuncts away, and negated forms {~u} likewise
+collapse branches; when {t} is an equation such as {u = v}, every assumption
+mentioning {u} has it replaced by {v}, including inside conditionals, which
+then resolve. Assumptions that are rewritten are removed and their rewritten
+forms re-added, so their positions shift: the changed assumptions tend to be
+re-added in place while {t} itself ends up at the highest-numbered position
+among the ones that moved. Assumptions left unchanged keep their text.
 {
-           A ?- u
-      ================  REWRITE_ASSUMES_TAC t
-           A' ?- u
+         A ?- u
+   ================ REWRITE_ASSUMES_TAC t
+         A' ?- u
 }
 \noindent where {A'} is {A} with each assumption rewritten by {t}, and {t}
 retained.
 
+\USES
+Applied to a goal carrying many assumptions, one of which is {t}, to propagate
+{t} through the other assumptions and simplify them.
+
 \COMMENTS
-The observed traces show only this single kind of outcome, always with {t}
-already among the assumptions of goals carrying many assumptions.
+Only this one kind of outcome is described here, always with {t} already among
+the assumptions of a goal carrying many assumptions. {REWRITE_ASSUMES_TAC} may
+behave differently on other goals.
+
+In the s2n-bignum proofs it is written 32 times in 4 files.
 
 \ENDDOC

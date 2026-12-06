@@ -3,19 +3,21 @@
 \TYPE {LOCAL_MOD_P521_SAFETY_TAC : string -> int -> tactic}
 
 \SYNOPSIS
-Discharges a subroutine call inside an {eventually} goal by applying a named
-assumed safety specification, advancing the symbolic state from the call site
-to the state just after the call returns.
+LOCAL_MOD_P521_SAFETY_TAC discharges a subroutine call inside an {eventually}
+goal by applying a named assumed safety specification, advancing the symbolic
+state from the call site to the state just after the call returns.
 
 \DESCRIBE
-{assump_name : string} names the assumption in the goal's assumption list that
-holds the callee's {ensures} safety specification to be used; {n : int} is the
-index of the current symbolic state, from which the name of the successor state
-introduced for the post-call state is formed.
+The string argument {assump_name} names the assumption in the goal's assumption
+list holding the callee's {ensures} safety specification to be used; the
+integer argument {n} is the index of the current symbolic state, used to form
+the name of the successor state introduced for the post-call state. The
+resulting conclusion is the same {eventually} statement applied to the new
+state variable, of index {n+1} rather than {n}.
 {
-   A ?- eventually ... s_n
-   ========================================  LOCAL_MOD_P521_SAFETY_TAC assump_name n
-   A' ?- eventually ... s_{n+1}
+      A ?- eventually ... s_n
+      =========================================  LOCAL_MOD_P521_SAFETY_TAC assump_name n
+      A' ?- eventually ... s_(n+1)
 }
 \noindent Here {A'} is {A} with the assumptions describing the state at the
 call site — program-counter, stack-pointer, argument-register and
@@ -28,9 +30,17 @@ about it, the surviving register/memory reads, and a {MAYCHANGE} relation
 extended with the memory regions the callee may write. The named specification
 assumption is retained, though it may be reordered within the assumption list.
 
+\USES
+Stepping an {eventually} goal over a call site, when the callee's {ensures}
+specification is available as an assumption, to obtain the symbolic state
+following the call.
+
 \COMMENTS
-The observed traces show only this single kind of transformation, always on
-goals of this {eventually} shape with the callee specification present among
-the assumptions.
+Only this one kind of transformation is described here, on goals of this
+{eventually} shape with the callee specification present among the assumptions.
+LOCAL_MOD_P521_SAFETY_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 6 times in 2 files, all of them right
+after {X86_STEPS_TAC}.
 
 \ENDDOC

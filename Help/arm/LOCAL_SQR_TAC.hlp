@@ -9,27 +9,36 @@ describing the subroutine's effect, including a conditional equation for its
 output memory buffer.
 
 \DESCRIBE
-The single {int} argument {n} names the index of the new state variable in
-which the goal and the derived assumptions are expressed after the step.
-Writing {s'} for the state named by {n}:
+Takes one {int} argument, the index of the new state variable in which the goal
+and the derived assumptions are expressed after the step. Applied to a goal
+about {eventually arm}, it yields one subgoal in the state {s'} named by the
+integer argument:
 {
    A ?- eventually arm P s
    ========================  LOCAL_SQR_TAC n
    A' ?- eventually arm P s'
 }
-\noindent In the new assumption set {A'}, the invariant/side-condition
-assumptions of {A} that do not mention the state are kept unchanged, while
-every assumption about the old state — code loadedness, register and memory
-reads, flag values, and the accumulated {MAYCHANGE} relation — is discharged
-and re-added in terms of {s'}. In doing so, the register holding the return
-address becomes the new program counter; the input-pointer and flag assumptions
-are dropped; the {MAYCHANGE} relation is extended by the registers, vector
-registers, flags and output memory region the subroutine may modify; and a new
-implication assumption is inserted, of the form bounding-hypothesis {==>}
-output-buffer-value equation.
+\noindent In {A'}, the invariant/side-condition assumptions of {A} that do not
+mention the state are kept unchanged; every assumption about the old state —
+code loadedness, register and memory reads, flag values, and the accumulated
+{MAYCHANGE} relation — is discharged and re-added in terms of {s'}, with the
+register holding the return address becoming the new program counter, the
+input-pointer and flag assumptions dropped, the {MAYCHANGE} relation extended
+by the registers, vector registers, flags and output memory region the
+subroutine may modify, and a new assumption of the form bounding-hypothesis
+{==>} output-buffer-value equation inserted.
+
+\USES
+For stepping an {eventually arm} goal carrying a large assumption context past
+a subroutine call, obtaining the post-call state together with the facts
+describing the call's effect.
 
 \COMMENTS
-All observed traces show only this single-subgoal state-stepping transformation
-on {eventually arm} goals carrying a large assumption context.
+Only this single-subgoal state-stepping transformation is described here, on
+{eventually arm} goals with a large assumption context. {LOCAL_SQR_TAC} may
+behave differently on other goals.
+
+In the s2n-bignum proofs it is written 4 times in 4 files, all of them right
+after {ARM_STEPS_TAC}.
 
 \ENDDOC

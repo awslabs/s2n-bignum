@@ -3,36 +3,46 @@
 \TYPE {LOCAL_AMONTSQR_SM2_TAC : int -> string list -> tactic}
 
 \SYNOPSIS
-Steps an {eventually}-style machine-execution goal over one inlined
-Montgomery-squaring subroutine call, replacing the current symbolic state by a
-successor state and adding the subroutine's result specification to the
+Advances an {eventually}-style machine-execution goal past one inlined
+Montgomery-squaring subroutine call, replacing the current symbolic state with
+a successor state and adding the subroutine's result specification to the
 assumptions.
 
 \DESCRIBE
 The first argument, an {int}, selects which call site / offset variant of the
 squaring block is stepped over. The second, a {string list}, names the result
 and input variables for the block (the name given to the computed square and
-the name of the squared operand), fixing the variable names that appear in the
-newly added assumptions.
+the name of the squared operand), and so fixes the variable names appearing in
+the newly added assumptions.
 {
    A ?- eventually arm (\s'. P s') s
-   =================================================  LOCAL_AMONTSQR_SM2_TAC n ["result"; "input"]
+   ======================================== LOCAL_AMONTSQR_SM2_TAC n ["res"; "inp"]
    A' ?- eventually arm (\s'. P s') s_new
 }
-\noindent where the postcondition body is unchanged and only the final state
-argument becomes a new state variable. In {A'}, all facts about the old state —
-the program-counter value, the code-loaded fact, register and memory reads, and
+\noindent The postcondition body is unchanged; only the final state argument
+becomes a fresh state variable. In the assumptions, all facts about the old
+state — program-counter value, code-loaded fact, register and memory reads, and
 the accumulated {MAYCHANGE} frame from the initial state — are discharged and
-restated at the new state: a new {read PC} equation at the subroutine's exit
-offset, an updated {MAYCHANGE ... s0 s_new} frame extended with the component
-written by this block, a memory-read equation giving the new result variable at
-the destination buffer, and two arithmetic side conditions saying that the
-result is below the word bound and congruent modulo the field prime to the
-Montgomery-scaled square of the input. Pre-existing structural hypotheses
-(alignment, nonoverlapping, and earlier arithmetic facts) are retained.
+replaced by the corresponding facts restated at the new state: a new {read PC}
+equation at the subroutine's exit offset, an updated {MAYCHANGE ... s0 s_new}
+frame extended with the component written by this block, a memory-read equation
+giving the new result variable at the destination buffer, plus two arithmetic
+side conditions stating that the result is below the word bound and congruent
+modulo the field prime to the Montgomery-scaled square of the input.
+Pre-existing structural hypotheses (alignment, nonoverlapping, and earlier
+arithmetic facts) are retained.
+
+\USES
+Stepping an assembly-verification {eventually} goal over an inlined
+Montgomery-squaring block while keeping its result specification available as
+an assumption.
 
 \COMMENTS
-In all observed traces the tactic shows this same single-subgoal state-advance
-behaviour, on goals of this one assembly-verification shape.
+Only this single-subgoal state-advance outcome is described here, on goals of
+this one assembly-verification shape. {LOCAL_AMONTSQR_SM2_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 5 times in 2 files, 2 of them right
+after {ENSURES_INIT_TAC}.
 
 \ENDDOC

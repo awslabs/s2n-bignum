@@ -5,32 +5,43 @@
 \SYNOPSIS
 LOCAL_SQR_8_16_SAFETY_TAC discharges a called subroutine inside an {eventually}
 goal by applying a named {ensures} lemma from the assumptions, advancing the
-symbolic state index and replacing the state's assumptions by those for the
+symbolic state index and replacing the state's assumptions with those for the
 post-state of the call.
 
 \DESCRIBE
-{assump_name : string} is the label of the assumption holding the {ensures}
-specification of the callee to apply; {n : int} is the numeric index of the
-current symbolic state in the goal, used to name the successor state. The goal
-has the form {A ?- eventually arm (\s'. ...) s}, where {s} is the state
-numbered by {n}, and {A} contains the labelled {ensures} lemma together with
-register/event/{aligned_bytes_loaded}/{MAYCHANGE} assumptions about {s}.
+LOCAL_SQR_8_16_SAFETY_TAC takes {assump_name : string}, the label of the
+assumption holding the {ensures} specification of the callee to be applied, and
+{n : int}, the numeric index of the current symbolic state in the goal, used to
+name the successor state. It applies to a goal of the form
 {
-   A, assump_name: <ensures spec of callee>, <assumptions about s> ?- eventually arm (\s'. ...) s
-   ========================================================================================  LOCAL_SQR_8_16_SAFETY_TAC assump_name n
-   A, <assumptions about s'>, e1 = <callee's event function>, memaccess_inbounds e1,
-      assump_name: <ensures spec of callee> ?- eventually arm (\s'. ...) s'
+   A ?- eventually arm (\s'. ...) s
+   ========================================  LOCAL_SQR_8_16_SAFETY_TAC assump_name n
+   A' ?- eventually arm (\s'. ...) s_next
 }
-\noindent Here {s'} is the next-indexed state. All assumptions mentioning the
-old state are removed and corresponding ones about the new state are added: the
-program counter now holds the return address, the register readings are carried
-over, the {MAYCHANGE} relation is extended with further components covered by
-the callee's frame, and the event trace of the new state is stated as the
-callee's event list — named by a fresh variable {e1} — appended to the previous
-trace. The labelled lemma itself remains in the assumptions, printed last.
+\noindent where {s} is the state numbered by {n}, {s_next} is the next-indexed
+state, and {A} contains the labelled {ensures} lemma together with
+register/event/{aligned_bytes_loaded}/{MAYCHANGE} assumptions about {s}. The
+conclusion is unchanged apart from the state, and all assumptions mentioning
+the old state are removed and corresponding ones about the new state are added:
+the program counter now holds the return address, the register readings are
+carried over, the {MAYCHANGE} relation is extended with further components
+covered by the callee's frame, and the event trace of the new state is stated
+as the callee's event list, named by a fresh variable, appended to the previous
+trace, along with two new assumptions equating that fresh variable with the
+callee's event function and asserting its {memaccess_inbounds} property. The
+labelled lemma itself remains in the assumptions, printed last.
+
+\USES
+Use it to step past a pending subroutine call in an {eventually} goal whose
+callee already has a labelled {ensures} specification among the assumptions,
+obtaining the symbolic state after the call.
 
 \COMMENTS
-The observed traces show only this single kind of transformation, on goals of
-this {eventually}-with-pending-call shape and using the same labelled lemma.
+Only this single kind of transformation is described here, on goals of the
+{eventually}-with-pending-call shape using the same labelled lemma.
+LOCAL_SQR_8_16_SAFETY_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 3 times in 1 file, all of them right
+after {ARM_STEPS_TAC}.
 
 \ENDDOC

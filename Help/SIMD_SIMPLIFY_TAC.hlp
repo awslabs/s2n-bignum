@@ -11,25 +11,31 @@ leaving the conclusion untouched.
 The argument {unfold_defs : thm list} supplies equations — often definitions of
 word-level helper operations, or their reversed forms — used in simplifying the
 chosen assumption's right-hand side; if the list is empty, only the tactic's
-built-in simplification applies. {SIMD_SIMPLIFY_TAC} picks the assumption of
-the form {read <vector register> <state> = t} and normalises {t}, collapsing
-nested bit-field/word-concatenation combinations such as subword-of-join into
-the corresponding component expressions and unfolding or refolding occurrences
-matching the supplied theorems; that assumption is discharged and {read <vector
-register> <state> = t'} added in its place.
+built-in simplification applies. SIMD_SIMPLIFY_TAC picks the assumption of the
+form {read <vector register> <state> = t} and normalises {t}, collapsing nested
+bit-field/word-concatenation combinations such as subword-of-join into the
+corresponding component expressions, and unfolding or refolding occurrences
+matching the supplied theorems. It then discharges that assumption and adds the
+version with the simplified right-hand side; all other assumptions and the
+conclusion are unchanged. When the normalisation and the supplied theorems
+leave the term unchanged, the assumption is re-added in its original form, so
+the goal is logically the same.
 {
-      A ∪ {read r s = t} ?- u
-    ========================== SIMD_SIMPLIFY_TAC unfold_defs
-      A ∪ {read r s = t'} ?- u
+   A ∪ {read r s = t} ?- u
+   ======================================  SIMD_SIMPLIFY_TAC unfold_defs
+   A ∪ {read r s = t'} ?- u
 }
-\noindent Here {t'} may equal {t}: when the normalisation and the supplied
-theorems leave the term unchanged, the assumption is re-added in its original
-form, so the goal is logically the same. All other assumptions and the
-conclusion are unchanged.
+\noindent where {t'} may equal {t}.
+
+\USES
+Apply to a goal whose assumptions are machine-state facts of this shape, to put
+the recorded value of a vector register into a simplified, component-wise form.
 
 \COMMENTS
 Only this one kind of outcome is described here, on goals whose assumptions are
-machine-state facts of this shape. {SIMD_SIMPLIFY_TAC} may behave differently
-on other goals.
+machine-state facts of this shape. SIMD_SIMPLIFY_TAC may behave differently on
+other goals.
+
+In the s2n-bignum proofs it is written 29 times in 29 files.
 
 \ENDDOC

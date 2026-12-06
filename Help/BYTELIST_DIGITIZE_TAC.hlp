@@ -3,34 +3,40 @@
 \TYPE {BYTELIST_DIGITIZE_TAC : string -> term -> tactic}
 
 \SYNOPSIS
-Given a bytelist-read term, replaces the assumption equating it with a list
-variable by an equation on an explicit list of freshly named byte variables,
-and adds one single-byte read assumption per element.
+BYTELIST_DIGITIZE_TAC replaces an assumption equating a given bytelist-read
+term with a list variable by an equation on an explicit list of freshly named
+byte variables, and adds one single-byte read assumption per element.
 
 \DESCRIBE
 {s : string} is the prefix used to name the new byte variables, which are
-numbered consecutively from 0 by appending the index to the prefix; {tm : term}
-is the bytelist read expression (a read of a byte-list component of a memory
-state at a base address and byte length) whose assumption is to be split. The
-tactic locates the assumption of the form {t = u}, where {t} is the given
+numbered consecutively from 0 by appending the index to the prefix. {tm : term}
+is the bytelist read expression — a read of a byte-list component of a memory
+state at a base address and byte length — whose assumption is to be split.
+BYTELIST_DIGITIZE_TAC locates the assumption {t = u}, where {t} is the given
 bytelist read and {u} a variable, and replaces it, at the same position in the
 assumption list, by an assumption stating that the explicit list of the n new
 variables named from the prefix equals {u}, where n is the byte length
-appearing in {t}. It then appends, after all existing assumptions, n further
-assumptions, one per index, each equating the single-byte read at the base
+appearing in {t}. After all existing assumptions it then appends n new
+assumptions, one for each index, each equating the single-byte read at the base
 address offset by that index in the same state with the corresponding new
-variable.
+variable. The conclusion is unchanged.
 {
-   A, t = u, A' ?- c
-   ================================  BYTELIST_DIGITIZE_TAC s tm
-   A, [s0; ...; s(n-1)] = u, A',
-     b0 = s0, ..., b(n-1) = s(n-1) ?- c
+       A, t = u, B ?- g
+       ================================  BYTELIST_DIGITIZE_TAC s tm
+       A, [s0; ...; s(n-1)] = u, B, read (base + 0) state = s0, ..., read (base + (n-1)) state = s(n-1) ?- g
 }
-\noindent where {b0 ... b(n-1)} are the single-byte reads at the successive
-offsets.
+
+\USES
+Applied to a goal carrying a bytelist-read equation among its assumptions, to
+expose the individual bytes of the read as separately named variables with
+their own single-byte read assumptions.
 
 \COMMENTS
-In all observed traces, only this one kind of transformation occurs, always on
-goals carrying such a bytelist-read equation among their assumptions.
+Only this one kind of transformation is described here, on goals carrying such
+a bytelist-read equation among their assumptions. BYTELIST_DIGITIZE_TAC may
+behave differently on other goals.
+
+In the s2n-bignum proofs it is written 10 times in 10 files, all of them right
+after {ENSURES_INIT_TAC}.
 
 \ENDDOC

@@ -3,28 +3,38 @@
 \TYPE {simplify_128bit_words : tactic}
 
 \SYNOPSIS
-Rewrites the assumptions of the goal, collapsing nested 128-bit word-building
-operations (joins, subword extractions and the word arithmetic over them) into
-simpler equivalent word expressions.
+simplify_128bit_words rewrites the assumptions of the goal, collapsing nested
+128-bit word-building operations (joins, subword extractions and the word
+arithmetic over them) into simpler equivalent word expressions.
 
 \DESCRIBE
-Takes no arguments. Assumptions whose right-hand side is a large term built
-from 128-bit word combinators are discharged and re-added in reduced form; the
-remaining assumptions, their relative positions, and the conclusion are
-preserved. Assumptions containing no such reducible structure are left
-untouched. Depending on the goal, one or several assumptions are rewritten in a
-single application.
+simplify_128bit_words takes no arguments. It leaves the conclusion unchanged
+and replaces one or more assumptions by simplified versions: an assumption
+whose right-hand side is a large term built from 128-bit word combinators is
+discharged and re-added in reduced form, while the remaining assumptions and
+their relative positions are otherwise preserved. Depending on the goal, a
+single assumption or several assumptions are rewritten in one application;
+assumptions containing no such reducible structure are untouched.
 {
-           A ?- t
-      ====================  simplify_128bit_words
-           A' ?- t
+             A ?- t
+      =====================  simplify_128bit_words
+             A' ?- t
 }
 \noindent where {A'} is {A} with zero or more assumptions {u} replaced by their
 simplified forms.
 
+\USES
+Applied to large machine-state verification goals carrying many {read}-equation
+assumptions, to reduce nested 128-bit word constructions in those assumptions.
+
 \COMMENTS
-All observed traces show only this single kind of outcome — assumption-only
-simplification yielding one goal — on goals that are large machine-state
-verification states carrying many {read}-equation assumptions.
+Only this one kind of outcome is described here — assumption-only
+simplification yielding one goal, on goals that are large machine-state
+verification states with many {read}-equation assumptions.
+simplify_128bit_words may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 2 times in 2 files, all of them right
+after {ARM_ACCSTEPS_TAC}. It is also used in the definition of
+{simplify_128bit_words_and_accumulate}.
 
 \ENDDOC

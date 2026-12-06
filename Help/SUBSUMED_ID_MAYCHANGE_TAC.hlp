@@ -7,26 +7,40 @@ Proves goals of the form {(=) subsumed t}, where {t} is a state-relation built
 from {ASSIGNS} components combined with {,,}, closing the goal outright.
 
 \DESCRIBE
-Takes no arguments.
+SUBSUMED_ID_MAYCHANGE_TAC takes no arguments. It solves the goal completely,
+leaving the assumptions {A} to play no role (they may be empty or large).
 {
    A ?- (=) subsumed t
-   =================== SUBSUMED_ID_MAYCHANGE_TAC
-                               (no subgoals)
+   ================================  SUBSUMED_ID_MAYCHANGE_TAC
 }
-\noindent The assumptions {A} are left untouched and play no role (they may be
-empty or large).
+\noindent Here {t} is a single {ASSIGNS}-component or a {,,}-composition of
+such components, with no other relation constructors appearing.
 
 \FAILURE
-Fails with a match failure arising from an internal {MATCH_MP_TAC} step when
-the right-hand side of {subsumed} is not of the supported component form — in
-the observed traces, when it is built from a different relation constructor
-rather than from {ASSIGNS} components — regardless of whether the goal has
+Fails with a match failure from an internal {MATCH_MP_TAC} step when the
+right-hand side of {subsumed} is not of the supported component form, for
+instance when it is built from a different relation constructor rather than
+from {ASSIGNS} components; this is independent of whether the goal has
 assumptions.
 
+\EXAMPLE
+{
+  `(=) subsumed ASSIGNS ZMM6`
+
+  =============================  SUBSUMED_ID_MAYCHANGE_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging a subsumption goal {(=) subsumed t} for an {ASSIGNS}-based state
+relation in one step.
+
 \COMMENTS
-In all successful observed traces the conclusion's right-hand side is a single
-{ASSIGNS} component or a {,,}-composition of such components, with no other
-relation constructors appearing, so the traces show only this one kind of
-outcome: closing such a goal.
+Only this one kind of outcome, namely closing such a goal, is described here.
+SUBSUMED_ID_MAYCHANGE_TAC may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{SUBSUMED_MAYCHANGE_TAC}.
 
 \ENDDOC

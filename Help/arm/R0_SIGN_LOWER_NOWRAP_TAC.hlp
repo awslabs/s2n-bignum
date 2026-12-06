@@ -9,28 +9,57 @@ the assumptions.
 
 \DESCRIBE
 R0_SIGN_LOWER_NOWRAP_TAC takes no arguments. Applied to a goal {A ?- t} where
-{t} is an integer/real-valued equivalence between two sign comparisons built
-from natural-number division and remainder subterms, and {A} consists of
+{t} is an equivalence between two integer/real-valued sign comparisons built
+from natural-number division and remainder subterms, and {A} is a list of
 arithmetic bounds and case hypotheses, it consumes the assumptions and proves
 the conclusion:
 {
-       A ?- t
-    ====================  R0_SIGN_LOWER_NOWRAP_TAC
+      A ?- t
+   =============  R0_SIGN_LOWER_NOWRAP_TAC
+     (no goals)
 }
 
 \FAILURE
 R0_SIGN_LOWER_NOWRAP_TAC fails on goals of the same general shape but with
 different combinations of the case-split assumptions and different arrangements
-of the compared terms; the failure arises either inside its own discharging
-step, which finds nothing to discharge, or from the arithmetic decision
-procedure invoked on the assembled implication, which cannot derive the
-required contradiction and so cannot establish the conclusion from the given
-assumptions.
+of the compared terms. The failure may arise inside the tactic's own
+discharging step, when there is nothing to discharge, or from the arithmetic
+decision procedure invoked on the assembled implication, when it cannot derive
+the required contradiction and so cannot establish the conclusion from the
+given assumptions.
+
+\EXAMPLE
+{
+    0 [`r < 8380417`]
+    1 [`r MOD 523776 <= r`]
+    2 [`r MOD 523776 < 523776`]
+    3 [`r MOD 523776 * 2 <= 523776`]
+    4 [`~(&r - &(r MOD 523776) = &8380416)`]
+    5 [`~(&r -
+          &((((r + 127) DIV 128 * 1025 + 2097152) DIV 4194304) MOD 16) *
+          &523776 >
+          &4190208)`]
+
+  `&(r MOD 523776) > &0 <=>
+   &r - &((((r + 127) DIV 128 * 1025 + 2097152) DIV 4194304) MOD 16) * &523776 >
+   &0`
+
+  ============================  R0_SIGN_LOWER_NOWRAP_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Closing arithmetic goals stating an equivalence of integer/real-valued sign
+comparisons over natural-number division and remainder terms under arithmetic
+bound and case hypotheses.
 
 \COMMENTS
 Only this one kind of successful outcome is described here, on goals of this
 one shape with a fixed set of arithmetic assumptions; this is too narrow to
 generalise from, and R0_SIGN_LOWER_NOWRAP_TAC may behave differently on other
 goals.
+
+In the s2n-bignum proofs it is written once in 1 file.
 
 \ENDDOC

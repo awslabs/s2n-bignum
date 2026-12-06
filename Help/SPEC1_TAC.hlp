@@ -7,20 +7,40 @@ Generalises a free variable in the goal's conclusion, adding a leading
 universal quantifier over it.
 
 \DESCRIBE
-Takes one argument of type {term}: the variable {t} to generalise, which must
-occur free in the conclusion and to which the new binder is bound.
+The argument {t} is a term of type {term}: the variable to be generalised,
+which must occur free in the conclusion and to which the new quantifier is
+bound.
 {
       A ?- u
-   ======================  SPEC1_TAC `t`
+     ==================  SPEC1_TAC `t`
       A ?- !t. u
 }
-\noindent If the conclusion is already of the form {!x1 ... xn. ...} (n may be
-zero), the new binder for {t} is placed outermost, in front of those
-quantifiers.
+\noindent The assumptions {A} are left untouched. When the conclusion already
+begins with quantifiers {!x1 ... xn.} (n may be zero), the new binder for {t}
+is placed outermost, in front of them.
+
+\EXAMPLE
+{
+  `forall l n.
+       n <= m - q ==> SUB_LIST (q,n) (SUB_LIST (0,m) l) = SUB_LIST (q,n) l`
+
+  =======================  SPEC1_TAC (unknown)
+
+  `forall q l n.
+       n <= m - q ==> SUB_LIST (q,n) (SUB_LIST (0,m) l) = SUB_LIST (q,n) l`
+}
+
+\USES
+Apply to a goal whose conclusion contains a free variable to strengthen that
+conclusion into a universally quantified statement over the variable.
 
 \COMMENTS
-In all observed traces, this is the only transformation seen, always producing
-exactly one subgoal, with the argument always an ordinary variable occurring in
-the conclusion but not in the assumptions.
+Only this one kind of transformation, always yielding exactly one subgoal, is
+described here, with the argument an ordinary variable occurring in the
+conclusion but not in the assumptions. {SPEC1_TAC} may behave differently on
+other goals or arguments.
+
+In the s2n-bignum proofs it is written 10 times in 5 files. It is also used in
+the definition of {SPECL_TAC}.
 
 \ENDDOC

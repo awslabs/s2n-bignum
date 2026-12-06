@@ -3,32 +3,31 @@
 \TYPE {ACCUMULATOR_POP_ASSUM_LIST : ((thm list) -> tactic) -> tactic}
 
 \SYNOPSIS
-{ACCUMULATOR_POP_ASSUM_LIST ttac} strips from the goal all assumptions
-recording an arithmetic accumulation step and applies {ttac} to the list of
-theorems so obtained.
+{ACCUMULATOR_POP_ASSUM_LIST ttac} removes from the goal every assumption that
+records an arithmetic accumulation step (equations relating word values, carry
+bitvals and products), collects them into a theorem list, and applies {ttac} to
+that list.
 
 \DESCRIBE
-The argument {ttac : (thm list) -> tactic} is applied to the theorem list built
-from the selected assumptions, namely those that record an arithmetic
-accumulation step (equations relating word values, carry bitvals and products).
-These assumptions are deleted from the assumption list {A}, giving {A'}, in
-which the surviving assumptions keep their relative order and are renumbered;
-the conclusion is then changed by {ttac} applied to the extracted theorems.
-Observed instantiations of {ttac} range from {K ALL_TAC} (discarding the
-theorems entirely) through {MP_TAC o end_itlist CONJ ...}, optionally composed
-with list surgery ({rev}, {chop_list}) or derived rules, to a full compound
-tactic that discharges the resulting implication and closes the goal. With
-{K ALL_TAC}:
+The argument {ttac : (thm list) -> tactic} is applied to the list of theorems
+built from the selected assumptions; typical instantiations range from
+{K ALL_TAC} (discarding them entirely) through {MP_TAC o end_itlist CONJ ...},
+optionally composed with list surgery ({rev}, {chop_list}) or derived rules, to
+a full compound tactic that discharges the resulting implication and closes the
+goal. The matching assumptions are deleted from the assumption list {A},
+leaving {A'} in which the remaining assumptions keep their relative order and
+are renumbered; the conclusion is then changed by {ttac} applied to the
+extracted theorems. Thus with {K ALL_TAC}:
 {
           A ?- t
-   ================ ACCUMULATOR_POP_ASSUM_LIST (K ALL_TAC)
-         A' ?- t
+     ======================  ACCUMULATOR_POP_ASSUM_LIST (K ALL_TAC)
+          A' ?- t
 }
 \noindent With a conjoin-and-{MP_TAC} argument:
 {
-             A ?- t
-   ========================= ACCUMULATOR_POP_ASSUM_LIST ttac
-         A' ?- u ==> t
+          A ?- t
+     ======================  ACCUMULATOR_POP_ASSUM_LIST (MP_TAC o end_itlist CONJ ...)
+          A' ?- u ==> t
 }
 \noindent where {u} is the conjunction of the extracted facts, possibly
 transformed by a derived rule and in the order the argument imposes. With a
@@ -36,16 +35,50 @@ transformed by a derived rule and in the order the argument imposes. With a
 back as new assumptions at the end of {A'} instead of appearing in the
 conclusion:
 {
-               A ?- t
-   ========================== ACCUMULATOR_POP_ASSUM_LIST ttac
-      A', z1, ..., zp ?- t
+          A ?- t
+     ======================  ACCUMULATOR_POP_ASSUM_LIST STRIP_ASSUME_TAC
+       A', z1, ..., zp ?- t
 }
 \noindent With the compound argument that finishes by integer arithmetic the
 goal is closed, yielding zero subgoals. In all other cases exactly one subgoal
 results.
 
+\EXAMPLE
+{
+  ...
+
+  `integer
+   (((&2 pow 128 * (&(val sum_s24) + &2 pow 64 * &(val sum_s25)) +
+      &(val mullo_s3) +
+      &2 pow 64 * &(val sum_s22)) -
+     (&(val x_0) * &(val y_0) +
+      &2 pow 64 pow 2 * &(val x_1) * &(val y_1) +
+      &2 pow 64 *
+      (&(val x_0) * &(val y_0) +
+       &(val x_1) * &(val y_1) +
+       -- &1 pow bitval (val y_1 <= val y_0 <=> val x_1 < val x_0) *
+       abs (&(val x_1) - &(val x_0)) *
+       abs (&(val y_0) - &(val y_1))))) /
+    &2 pow 256 +
+    &0)`
+
+  ============  ACCUMULATOR_POP_ASSUM_LIST (fun thl -> MP_TAC(end_itlist CONJ(rev thl)) THEN REWRITE_TAC[WORD_XOR_MASK] THEN REWRITE_TAC[REAL_OF_NUM_LT; REAL_OF_NUM_LE; GSYM NOT_LE] THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[BITVAL_CLAUSES] THEN CONV_TAC(DEPTH_CONV WORD_NUM_RED_CONV) THEN REWRITE_TAC[REAL_VAL_WORD_NOT; DIMINDEX_64] THEN DISCH_THEN(MP_TAC o end_itlist CONJ o DESUM_RULE o CONJUNCTS) THEN DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN CONV_TAC(RAND_CONV REAL_POLY_CONV) THEN REWRITE_TAC(filter(is_ratconst o rand o concl) (DECARRY_RULE thl)) THEN REAL_INTEGER_TAC)
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Applied to goals whose assumptions include many accumulation equations, to
+clear those equations away and dispose of them as a theorem list however {ttac}
+dictates.
+
 \COMMENTS
-The observed traces show only these outcomes, all on goals whose assumptions
-include many such accumulation equations.
+Only these outcomes are described here, on goals whose assumptions include many
+such accumulation equations. {ACCUMULATOR_POP_ASSUM_LIST} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 2354 times in 408 files, 812 of them
+right after {REWRITE_TAC}. It is also used in the definitions of
+{LOCAL_MUL_P25519_TAC}, {LOCAL_MUL_4_TAC} and {LOCAL_SQR_4_TAC}, among others.
 
 \ENDDOC

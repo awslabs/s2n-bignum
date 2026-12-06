@@ -3,27 +3,54 @@
 \TYPE {ADK_36_TAC : tactic}
 
 \SYNOPSIS
-A terminal, argument-free tactic that closes an arithmetic identity equating a
-positional expansion of machine words to a product (optionally plus an addend),
-using the surrounding assumptions about word multiplications and carry sums.
+A no-argument terminal tactic that discharges an integer/real-arithmetic
+identity equating a positional expansion of machine words to a product,
+possibly plus an addend, using the surrounding assumptions about word
+multiplications and carry sums.
 
 \DESCRIBE
-The tactic takes no arguments. It applies to a goal {A ?- t} whose conclusion
-is an integer/real-arithmetic equation over {&(val ...)} terms and powers of
-two, where the assumption list {A} contains the equations relating the high and
-low multiply results and the carry-propagating sums for the words occurring in
-{t}. It proves such a goal outright:
+ADK_36_TAC takes no arguments. It applies to a goal {A ?- t} whose conclusion
+is an arithmetic equation over {&(val ...)} terms and powers of two, where the
+assumption list {A} contains the equations relating high/low multiply results
+and carry-propagating sums for the words occurring in {t}. It proves the goal
+outright:
 {
    A ?- t
-   ========  ADK_36_TAC
-   (no subgoals)
+   =============  ADK_36_TAC
 }
-\noindent Since no subgoal remains, no later goal carries the assumptions.
+\noindent Since no subgoal remains, the assumptions are not carried anywhere
+further.
+
+\EXAMPLE
+{
+  ...
+
+  `&2 pow 192 *
+   (&(val sum_s63) +
+    &2 pow 64 *
+    (&(val sum_s65) + &2 pow 64 * (&(val sum_s66) + &2 pow 64 * &0))) +
+   &(val mullo_s5) +
+   &2 pow 64 * (&(val sum_s32) + &2 pow 64 * (&(val sum_s48) + &2 pow 64 * &0)) =
+   (&(val x_0) +
+    &2 pow 64 * (&(val x_1) + &2 pow 64 * (&(val x_2) + &2 pow 64 * &0))) *
+   (&(val y_0) +
+    &2 pow 64 * (&(val y_1) + &2 pow 64 * (&(val y_2) + &2 pow 64 * &0)))`
+
+  ==============  ADK_36_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Finishing a word-arithmetic goal of this shape once the assumptions supply the
+relevant multiply and carry equations.
 
 \COMMENTS
-In all observed traces the tactic has exactly this one outcome — complete proof
-of the goal — on goals of this single shape, each accompanied by a large
-assumption list of word-arithmetic and machine-state facts; nothing can be said
-about other inputs.
+Only this one outcome, complete proof of the goal, is described here, on goals
+of this one shape, each with a large assumption list of word-arithmetic and
+machine-state facts. Nothing is said about ADK_36_TAC on other inputs.
+
+In the s2n-bignum proofs it is written 3 times in 1 file, all of them right
+after {REWRITE_TAC}.
 
 \ENDDOC

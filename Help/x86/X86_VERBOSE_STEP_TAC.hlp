@@ -8,33 +8,42 @@ Symbolically executes one x86 machine instruction from the current state in an
 named successor state and adding assumptions describing that successor.
 
 \DESCRIBE
-The first argument {(exth1,exth2) : thm * (thm option array)} pairs the
-code-length theorem for the program being executed with an array of per-offset
-decoding theorems; together they supply the instruction to step. The second
-argument {sname : string} names the new state variable introduced for the
-post-instruction state.
-
-The goal's conclusion must have the form {eventually x86 P t}, where {t} is the
-current state; it becomes {eventually x86 P u} with {u} a new state variable
-named by {sname}. Among the assumptions, the {bytes_loaded} fact and the
-accumulated {MAYCHANGE ... s0 t} fact about {t} are discharged and replaced by
-the corresponding facts about {u}, the {MAYCHANGE} term being extended with the
+X86_VERBOSE_STEP_TAC takes a pair {(exth1,exth2) : thm * (thm option array)},
+consisting of the code-length theorem for the program being executed together
+with an array of per-offset decoding theorems, which jointly supply the
+instruction to be stepped, and a string {sname} naming the new state variable
+introduced for the post-instruction state. The conclusion of the goal must have
+the form {eventually x86 P t}, where {t} is the current state; it is rewritten
+to {eventually x86 P u}, where {u} is a new state variable named by {sname}.
+Among the assumptions, the {bytes_loaded} fact and the accumulated
+{MAYCHANGE ... s0 t} fact about {t} are discharged and replaced by the
+corresponding facts about {u}, the {MAYCHANGE} term being extended with the
 components the instruction writes; the previously known component-read facts
 about {t} are re-asserted for {u}; and new assumptions are added giving the
-instruction's effects — the updated program counter, updated registers, vector
-registers, flags or memory locations, and where applicable the event-trace
-update. The assumptions about {t} itself are retained.
+instruction's effects, namely the updated program counter, updated registers,
+vector registers, flags or memory locations, and where applicable the
+event-trace update. The assumptions about {t} itself are retained.
 {
    A, bytes_loaded ... t, MAYCHANGE ... s0 t, reads(t) ?- eventually x86 P t
-   ================================================================  X86_VERBOSE_STEP_TAC (exth1,exth2) sname
+   ================================================================================  X86_STEPS_TAC (exth1,exth2) sname
    A, bytes_loaded ... t, MAYCHANGE ... s0 t, reads(t),
-      bytes_loaded ... u, MAYCHANGE ... s0 u, reads(u), effects(u)
-        ?- eventually x86 P u
+   bytes_loaded ... u, MAYCHANGE ... s0 u, reads(u), z1, ..., zp ?- eventually x86 P u
 }
+\noindent where {u} is the state variable named by {sname} and {z1 ... zp} are
+the new assumptions describing the instruction's effects.
+
+\USES
+Stepping forward through an {eventually x86} goal one instruction at a time,
+producing a single subgoal in a named successor state with its effects
+available as assumptions.
 
 \COMMENTS
-In all observed traces only this single kind of transformation occurs, always
-on goals whose conclusion is an {eventually x86} statement about a concrete
-state variable.
+Only this one kind of transformation is described here, on goals whose
+conclusion is an {eventually x86} statement about a concrete state variable.
+X86_VERBOSE_STEP_TAC may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{X86_QUICKSTEP_TAC}, {X86_SINGLE_STEP_TAC} and {X86_VACCSTEP_TAC}, among
+others.
 
 \ENDDOC

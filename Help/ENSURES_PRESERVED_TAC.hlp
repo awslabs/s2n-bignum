@@ -4,28 +4,42 @@
 
 \SYNOPSIS
 Strengthens an {ensures} goal by adding, for a given state component, a
-conjunct fixing its value to a fresh variable in both pre- and postcondition,
-and appending that component to the frame.
+conjunct asserting its value equals a fresh variable in both the precondition
+and the postcondition, and appending that component to the frame.
 
 \DESCRIBE
-Takes {pname : string}, the name for the fresh variable standing for the
-component's initial value, and {ctm : term}, the state component (a register or
-a component-composition term) whose value is to be recorded and preserved. With
-{v} a new variable named by {pname}:
+The argument {pname : string} is the name used for the fresh variable standing
+for the component's initial value, and {ctm : term} is the state component (a
+register or a component-composition term) whose value is to be recorded and
+preserved. The tactic acts as follows, where {v} is a new variable named by
+{pname}:
 {
-   A ?- ensures ... P Q F
-   ================================================ ENSURES_PRESERVED_TAC pname ctm
-   A ?- ensures ... (P /\ read ctm s = v) (Q /\ read ctm s = v) (F ,, MAYCHANGE [ctm])
+         A ?- ensures ... P Q F
+     ================================  ENSURES_PRESERVED_TAC pname ctm
+         A ?- ensures ... P' Q' F'
 }
-\noindent where, if the existing precondition states the value through another
-reading form, the added conjunct takes that matching form instead. As a side
-effect the frame and precondition are reassociated/flattened: nested
-parenthesised groups of {MAYCHANGE ... ,, ...} in the frame and bracketed
-conjunctions in the precondition are rewritten to a flat right-nested form.
+\noindent Here {P'} is {P} with a conjunct {read ctm s = v} appended (or, where
+the existing precondition states the value through another reading form, a
+conjunct of that matching form), {Q'} is {Q} with the same conjunct appended,
+and {F'} is {F} with a further {MAYCHANGE [ctm]} component composed on the
+right. As a side effect the frame and precondition are reassociated/flattened:
+nested parenthesised groups of {MAYCHANGE ... ,, ...} in the frame and
+bracketed conjunctions in the precondition are rewritten to a flat right-nested
+form.
+
+\USES
+Applied to a goal whose conclusion is an {ensures} statement for a machine
+semantics, to record a state component's initial value as a fresh variable in
+both pre- and postcondition while admitting that component to the frame.
 
 \COMMENTS
-The observed traces show only this single kind of transformation, applied to
-goals whose conclusion is an {ensures} statement for a machine semantics; the
-goal is never split or closed.
+Only this single kind of transformation is described here, on goals whose
+conclusion is an {ensures} statement for a machine semantics.
+{ENSURES_PRESERVED_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 435 times in 53 files, 353 of them right
+after another call of it. It is also used in the definitions of
+{ENSURES_PRESERVED_DREG_TAC}, {WINDOWS_X86_WRAP_NOSTACK_TAC} and
+{GEN_X86_ADD_RETURN_STACK_TAC}, among others.
 
 \ENDDOC

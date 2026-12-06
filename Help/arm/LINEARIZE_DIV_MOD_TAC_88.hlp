@@ -4,37 +4,69 @@
 
 \SYNOPSIS
 A goal-closing arithmetic decision tactic that abstracts the division and
-modulus subterms of a goal into fresh linear variables constrained by their
-defining equations, then discharges the resulting purely linear arithmetic
-goal.
+modulus subterms of a goal and its assumptions into fresh linear variables
+constrained by their defining equations, then discharges the resulting purely
+linear arithmetic goal.
 
 \DESCRIBE
-Takes no arguments. Applied to a goal {A ?- t} whose conclusion and assumptions
-mention integer/natural division and remainder operations, it replaces each
-such subterm by a fresh variable, adding for it the quotient–remainder relation
-and range bound, conjoins the assumptions {A} as antecedents, and proves the
-resulting implication by linear arithmetic over the reals:
+LINEARIZE_DIV_MOD_TAC_88 takes no arguments. Applied to a goal {A ?- t} whose
+conclusion and assumptions mention integer/natural division and remainder
+operations, it replaces each such subterm by a fresh variable together with the
+quotient–remainder relation and range bound for it, conjoins the assumptions
+{A} as antecedents, and proves the resulting implication by linear arithmetic
+over the reals, closing the goal.
 {
-       A ?- t
-       ==========  LINEARIZE_DIV_MOD_TAC_88
+          A ?- t
+     ================  LINEARIZE_DIV_MOD_TAC_88
+        (no subgoals)
 }
-\noindent In all observed traces this is the only, all-or-nothing, behaviour:
-either the goal is closed outright or an exception is raised. The inputs
-observed are all goals with many numeric-inequality assumptions about a single
-natural-number variable, with conclusions that are equations or disequations
-involving its quotient and remainder by a fixed modulus.
 
 \FAILURE
-Observed to fail when the conclusion is not a plain (dis)equation between
-arithmetic terms but carries extra structure that linearization does not
-eliminate — here a conditional expression and a pair projection, with integer
-division and {num_of_int} inside it — so that the generated implication is not
-a consequence of the linear constraints and the underlying linear-arithmetic
-decision procedure reports that it can derive no contradiction. The failure
-comes from the arithmetic rule the tactic invokes rather than from any supplied
-argument; other causes are not excluded for inputs not observed.
+LINEARIZE_DIV_MOD_TAC_88 fails when the conclusion is not a plain (dis)equation
+between arithmetic terms but contains additional structure that the
+linearization does not eliminate — such as a conditional expression and pair
+projection, with integer division and {num_of_int} inside it — so that after
+linearization the generated implication is not a consequence of the linear
+constraints and the underlying linear-arithmetic decision procedure reports
+that it can derive no contradiction. The failure surfaces from the arithmetic
+rule the tactic invokes rather than from any supplied argument; other causes
+are not excluded.
+
+\EXAMPLE
+{
+    0 [`r < 8380417`]
+    1 [`r <= 8285184`]
+    2 [`((r + 127) DIV 128 * 11275 + 8388608) DIV 16777216 <= 43`]
+    3 [`r MOD 190464 <= r`]
+    4 [`r MOD 190464 < 190464`]
+    5 [`~(r <= 95232)`]
+    6 [`~(r <= 285696)`]
+    7 [`~(r <= 476160)`]
+    8 [`r <= 666624`]
+    9 [`((2 * r * 1477838209) DIV 4294967296 + 65536) DIV 131072 = 3`]
+   10 [`((r + 127) DIV 128 * 11275 + 8388608) DIV 16777216 = 3`]
+   11 [`r MOD 190464 * 2 <= 190464`]
+
+  `~(r - r MOD 190464 = 8380416)`
+
+  ============================  LINEARIZE_DIV_MOD_TAC_88
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging in one step a goal whose conclusion is an equation or disequation
+involving quotients and remainders, given arithmetic assumptions.
 
 \COMMENTS
-The observed traces show only this behaviour.
+Only this all-or-nothing outcome is described here — either the goal is closed
+outright or the tactic raises an exception — on goals with many
+numeric-inequality assumptions about a single natural-number variable whose
+conclusions are equations or disequations involving its quotient and remainder
+by a fixed modulus. LINEARIZE_DIV_MOD_TAC_88 may behave differently on other
+goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{DECOMPOSE_R1_LOWER_TAC_88} and {DECOMPOSE_R1_UPPER_TAC_88}.
 
 \ENDDOC

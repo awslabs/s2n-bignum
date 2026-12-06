@@ -3,34 +3,62 @@
 \TYPE {MAYCHANGE_IDEMPOT_TAC : tactic}
 
 \SYNOPSIS
-Proves a goal whose conclusion states that the sequential composition ({,,}) of
-a state-relation with itself equals that relation, closing the goal outright.
+Proves goals whose conclusion states that the sequential composition ({,,}) of
+a state-relation with itself collapses to that same relation, closing the goal.
 
 \DESCRIBE
-Takes no arguments. It acts only on the goal's conclusion, which must be an
-equation whose left side is the {,,}-composition of a relation {t} with (a copy
-of) {t} and whose right side is {t}; it discharges that equation, leaving the
-assumptions {A} untouched and playing no role (they range from a single
-hypothesis to large machine-state contexts).
+MAYCHANGE_IDEMPOT_TAC takes no arguments. It acts only on the goal's
+conclusion, an equation whose left-hand side is the {,,}-composition of a
+relation {t} with a copy of {t} and whose right-hand side is {t}; the
+assumptions {A} play no role and are left untouched. They may range from a
+single hypothesis to large machine-state contexts. Successful inputs are always
+equations of this self-composition shape in which both sides are built from the
+same collection of frame components.
 {
       A ?- t ,, t = t
    =================== MAYCHANGE_IDEMPOT_TAC
+      (no subgoals)
 }
-\noindent In all observed traces the successful inputs are equations of that
-self-composition shape, where the two sides are built from the same collection
-of frame components.
 
 \FAILURE
-Fails, with an internal failure in the conversion the tactic relies on, when
-the two composed copies on the left are not of a form it can absorb into the
-right-hand side: for instance when the composed relations are
-lambda-abstractions over states (including ones whose bodies mention state
-predicates rather than being plain frame components), or when a frame component
-on either side is an abbreviation that is not expanded to a concrete component
-list.
+MAYCHANGE_IDEMPOT_TAC fails, with an internal conversion failure, when the two
+composed copies on the left are not of a form it can absorb into the right-hand
+side: for instance when the composed relations are lambda-abstractions over
+states (including ones whose bodies mention state predicates rather than being
+plain frame components), or when a frame component on either side is an
+abbreviation that is not expanded to a concrete component list. The failure
+arises inside the conversion the tactic relies on.
+
+\EXAMPLE
+{
+    0 [`m < 2 EXP 64`]
+    1 [`val (word m) = m`]
+    2 [`n < 2 EXP 64`]
+    3 [`val (word n) = n`]
+    4 [`val (word 1) = 1`]
+    5 [`~(n <= m)`]
+    6 [`m < n`]
+    7 [`~(n = m)`]
+    8 [`0 < n - m`]
+    9 [`n - m < 2 EXP 64`]
+
+  `(\s s'. true) ,, (\s s'. true) = (\s s'. true)`
+
+  =========================  MAYCHANGE_IDEMPOT_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging a goal that asserts the idempotence of a state-relation under {,,},
+where both sides are built from the same frame components.
 
 \COMMENTS
-The observed traces show only this one successful outcome — goals closed —
-never a transformed or split goal.
+Only this one outcome — the goal being closed — is described here.
+MAYCHANGE_IDEMPOT_TAC may behave differently on goals of other forms.
+
+In the s2n-bignum proofs it is written 8 times in 2 files. It is also used in
+the definitions of {ENSURES_N_WHILE_PUP_TAC}, {ENSURES_N_WHILE_UP_TAC} and
+{ENSURES_WHILE_PUP_TAC}, among others.
 
 \ENDDOC

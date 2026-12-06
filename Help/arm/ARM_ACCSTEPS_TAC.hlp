@@ -4,40 +4,50 @@
 
 \SYNOPSIS
 Symbolically executes a range of machine instructions in an {eventually}-style
-goal about a machine-code program, replacing the current symbolic state by the
-state reached after those instructions and adding assumptions recording the new
-register, flag and memory contents, with selected steps recorded as arithmetic
-accumulation equations.
+goal about a machine-code program, replacing the current symbolic state with
+the state reached after those instructions and adding assumptions recording the
+new register, flag and memory contents, with selected steps recorded as
+arithmetic accumulation equations.
 
 \DESCRIBE
-{th : thm * (thm option array)} is the execution/decoding data for the program
-being stepped: a theorem giving the code length paired with an array of
-per-instruction decode theorems. {anums : int list} lists the instruction
-numbers whose effects are to be recorded in "accumulated" arithmetic form — a
-list of carry/sum equations over {&2 pow 64}, products, etc. — rather than only
-as plain state reads. {snums : int list} lists, in order, the instruction
-numbers to execute. The conclusion keeps its shape, but the state term at which
-the {eventually} property is asserted is advanced from the old state {t} to the
-new state {u}, named after the last executed step. Assumptions describing the
-old state (program loaded, program counter, register and flag reads, memory
-reads, the accumulated {MAYCHANGE} relation) are discharged and replaced by the
-corresponding assumptions about the new state: a program-loaded assumption, a
-new program-counter value, reads of registers, flags and memory locations, and
-a {MAYCHANGE} relation extended from the initial state to the new one.
-Assumptions not mentioning the stepped state are retained, though some may be
-reordered or re-added. For the instruction numbers in {anums}, extra equational
-assumptions about the computed sums, carries and products are added in place of
-(or alongside) the plain register-read form. Writing {A'} for the resulting
-assumptions:
+{ARM_ACCSTEPS_TAC th anums snums} takes {th : thm * (thm option array)}, the
+execution/decoding data for the program being stepped (a theorem giving the
+code length paired with an array of per-instruction decode theorems);
+{anums : int list}, the instruction numbers whose effects are to be recorded in
+"accumulated" arithmetic form (a list of carry/sum equations over {&2 pow 64},
+products, etc.) rather than only as plain state reads; and {snums : int list},
+the instruction numbers to execute, in order.
 {
-   A ?- eventually ... t
-   ========================================  ARM_ACCSTEPS_TAC th anums snums
-   A' ?- eventually ... u
+       A ?- eventually ... t
+     ========================================  ARM_ACCSTEPS_TAC th anums snums
+       A' ?- eventually ... u
 }
+\noindent The conclusion keeps its shape, but the state term at which the
+{eventually} property is asserted is advanced from the old state {t} to the new
+state {u}, named after the last executed step. In {A'}, assumptions describing
+the old state (program loaded, program counter, register and flag reads, memory
+reads, the accumulated {MAYCHANGE} relation) are discharged and replaced by
+corresponding assumptions about {u}: a program-loaded assumption, a new
+program-counter value, reads of registers, flags and memory locations, and an
+extended {MAYCHANGE} relation from the initial state to {u}. Assumptions not
+mentioning the stepped state are retained, though some may be reordered or
+re-added. For the instruction numbers listed in {anums}, extra equational
+assumptions about the computed sums, carries and products are added in place of
+(or alongside) the plain register-read form.
+
+\USES
+Advancing the symbolic state in a goal whose conclusion is an {eventually}
+property about a symbolic machine state, obtaining assumptions that describe
+the state after the chosen instructions, with arithmetic accumulation equations
+for selected steps.
 
 \COMMENTS
-In all observed traces only this one kind of transformation occurs, always on
-goals whose conclusion is an {eventually} property about a symbolic machine
-state.
+Only this one kind of transformation is described here, on goals whose
+conclusion is an {eventually} property about a symbolic machine state.
+{ARM_ACCSTEPS_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 1066 times in 199 files. It is also used
+in the definitions of {LOCAL_MUL_P25519_TAC}, {LOCAL_MUL_4_TAC} and
+{LOCAL_SQR_4_TAC}, among others.
 
 \ENDDOC

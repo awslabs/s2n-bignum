@@ -3,29 +3,40 @@
 \TYPE {ABBREV_READS_TAC : thm * thm -> bool -> tactic}
 
 \SYNOPSIS
-Given a pair of theorems each equating a read of a state component to a value,
-adds two assumptions stating that the corresponding component of each of the
-two states equals one common term, leaving the conclusion unchanged.
+Given a pair of theorems each asserting that some state component read equals a
+value, ABBREV_READS_TAC appends two assumptions to the goal stating that the
+corresponding component in each of the two states equals one common term,
+leaving the conclusion unchanged.
 
 \DESCRIBE
-The tactic takes an unnamed {thm * thm} argument: two theorems, one about each
-of the two states being related, each concluding that a read of a state
-component equals a term (the theorems may have hypotheses, which play no
-visible role in the result). The flag {forget_expr : bool} controls the shared
-right-hand side {u} of the two new assumptions: in some applications {u} is the
-original value term from the theorems kept verbatim, in others it is a single
-freshly named variable used in both new assumptions. The two assumptions are
-appended at the end of the assumption list in the order of the two theorems,
-with existing assumptions kept in their original positions; {<=>} appears in
-place of {=} when the component is boolean-valued.
+ABBREV_READS_TAC takes an unnamed {thm * thm} argument: the two theorems, one
+about each of the two states being related, each of whose conclusion equates a
+read of a state component to a term; the theorems may carry hypotheses, which
+play no visible role in the result. The flag {forget_expr : bool} controls the
+shared right-hand side {u} used for the two new assumptions: in some
+applications the original value term is kept verbatim, in others it is replaced
+by a single freshly named variable used in both new assumptions. Exactly one
+subgoal results, with the conclusion untouched, all existing assumptions
+retained in their original positions, and two new assumptions added at the end
+in the order of the two theorems, each saying that the component read in that
+theorem's state equals {u} (with {<=>} in place of {=} when the component is
+boolean-valued).
 {
-             A ?- t
-   ================================ ABBREV_READS_TAC forget_expr (th1, th2)
-   A, read c1 s1 = u, read c2 s2 = u ?- t
+              A ?- t
+   =================================  ABBREV_READS_TAC (th1, th2)
+     A, read c1 s1 = u, read c2 s2 = u ?- t
 }
 
+\USES
+Applied to goals carrying a large list of component-equality assumptions about
+two states, to record that corresponding components of the two states share a
+common value.
+
 \COMMENTS
-The observed traces show only this one transformation, always on goals carrying
-a large list of such component-equality assumptions about two states.
+Only this one kind of transformation is described here, on goals of that form.
+ABBREV_READS_TAC may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{ARM_LOCKSTEP_TAC} and {X86_LOCKSTEP_TAC}.
 
 \ENDDOC

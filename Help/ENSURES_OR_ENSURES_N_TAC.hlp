@@ -3,27 +3,60 @@
 \TYPE {ENSURES_OR_ENSURES_N_TAC : (goal -> goalstate) -> (goal -> goalstate) -> tactic}
 
 \SYNOPSIS
-Applies one of two supplied tactics to the goal, selected by the form of the
-goal's conclusion, and returns its result unchanged.
+Applies one of two supplied tactics to the current goal, selecting between them
+according to the form of the goal's conclusion, and returns the selected
+tactic's result unchanged.
 
 \DESCRIBE
 The arguments {tac_for_ensures : goal -> goalstate} and {tac_for_ensures_n :
 goal -> goalstate} are two alternative tactics; exactly one is applied, so the
-resulting goals are entirely those produced by the selected tactic. The
-assumption list {A} is never altered; only the conclusion changes, in whatever
-way the chosen tactic changes it: unfolding the top-level predicate into its
-quantified/{eventually} form, beta-reducing or rewriting the conclusion in
-place, moving a conjunct of a precondition out as an antecedent to give
-{A ?- t ==> u}, prefixing an auxiliary implication hypothesis to give
-{A ?- th ==> t}, or replacing the conclusion by an existentially quantified
-reformulation {A ?- ?x1 ... xn. ...}. The observed outcomes are exactly one
-subgoal, when the selected tactic transforms the conclusion, or zero subgoals,
-when its rewriting discharges the goal completely.
+resulting goals are entirely those produced by whichever tactic was selected.
+The assumption list {A} is left untouched, and the conclusion is affected in
+the way the chosen tactic affects it: unfolding the top-level predicate into
+its quantified/{eventually} form, beta-reducing or rewriting the conclusion in
+place, moving a conjunct of a precondition out as an antecedent so the goal
+becomes {A ?- t ==> u}, prefixing an auxiliary implication hypothesis as in
+{A ?- th ==> t}, or replacing the conclusion with an existentially quantified
+reformulation {A ?- ?x1 ... xn. ...}. The result is either exactly one subgoal,
+when the selected tactic transforms the conclusion, or zero subgoals, when the
+selected tactic's rewriting discharges the goal completely.
+
+\EXAMPLE
+{
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,86) (val z,8 * 4)`]
+
+  `ensures x86
+   (\s.
+        bytes_loaded s (word pc) (BUTLAST bignum_mod_sm2_4_tmc) /\
+        read RIP s = word pc /\
+        (read RDI s = z /\ read RSI s = x) /\
+        bignum_from_memory (x,4) s = m)
+   (\s.
+        read RIP s = word (pc + 85) /\ bignum_from_memory (z,4) s = m MOD p_sm2)
+   (MAYCHANGE [RIP; RAX; RDX; RCX; R8; R9; R10; R11] ,,
+    MAYCHANGE [CF; PF; AF; ZF; SF; OF] ,,
+    MAYCHANGE [events] ,,
+    MAYCHANGE [memory :> bignum (z,4)])`
+
+  ============  ENSURES_OR_ENSURES_N_TAC (REWRITE_TAC[th; ENSURES_TRIVIAL]) (REWRITE_TAC[th; ENSURES_N_TRIVIAL])
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+For goals whose conclusion is a program-correctness or {eventually}-style
+statement, dispatching to whichever of two tactic variants matches the constant
+appearing in the conclusion.
 
 \COMMENTS
-In all observed traces the goal's conclusion is a program-correctness or
-{eventually}-style statement, and the two arguments are variants of the same
-tactic differing only in which constant they target, so the observed behaviour
-is limited to that setting.
+Only this setting is described here: goals with conclusions of
+program-correctness or {eventually} form, with the two arguments being variants
+of the same tactic differing only in which constant they target.
+ENSURES_OR_ENSURES_N_TAC may behave differently on other goals or with other
+arguments.
+
+In the s2n-bignum proofs it is written 2 times in 1 file. It is also used in
+the definitions of {GHOST_INTRO_TAC}, {BIGNUM_TERMRANGE_TAC} and
+{ENSURES_FINAL_STATE_TAC}, among others.
 
 \ENDDOC

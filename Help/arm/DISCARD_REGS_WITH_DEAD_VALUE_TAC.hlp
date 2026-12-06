@@ -3,28 +3,36 @@
 \TYPE {DISCARD_REGS_WITH_DEAD_VALUE_TAC : term list -> tactic}
 
 \SYNOPSIS
-Removes those assumptions of a goal that record the value of a state component
-listed in a given term list, leaving the conclusion unchanged and yielding one
-subgoal.
+Deletes those assumptions of the goal that record the value of a component
+listed in the given term list, leaving the conclusion unchanged and producing
+one subgoal.
 
 \DESCRIBE
 The argument {dead_regs : term list} lists the state components (registers,
-flags) whose value assumptions are eligible for deletion; assumptions about
-components outside this list are retained. The conclusion is untouched: the
-tactic only shrinks the assumption list, dropping zero or more assumptions
-stating the value of a component of {dead_regs} for the relevant state, and
-renumbering those that remain. In many applications nothing is removed and the
-goal comes back verbatim; in others a few assumptions disappear.
+flags) whose value assumptions are eligible for removal; assumptions about
+components outside this list are kept. DISCARD_REGS_WITH_DEAD_VALUE_TAC leaves
+the conclusion untouched and only shrinks the assumption list, dropping zero or
+more assumptions stating the value of a component in {dead_regs} for the
+relevant state, and renumbering the remaining ones. In many applications
+nothing is removed and the goal is returned verbatim; in others a few
+assumptions disappear.
 {
-          A ?- t
-   =====================  DISCARD_REGS_WITH_DEAD_VALUE_TAC dead_regs
-         A' ?- t
+            A ?- t
+      ======================  DISCARD_REGS_WITH_DEAD_VALUE_TAC dead_regs
+            A' ?- t
 }
 \noindent where {A'} is {A} with those assumptions deleted (possibly none).
 
+\USES
+Applied to goals whose assumptions are large sets of machine-state value
+equations alongside aliasing and {MAYCHANGE} hypotheses, to delete the value
+assumptions for the components listed in {dead_regs}.
+
 \COMMENTS
-The observed traces show only this behaviour, always on goals whose assumptions
-are large sets of machine-state value equations together with aliasing and
-{MAYCHANGE} hypotheses.
+Only this one kind of outcome is described here, on goals of that form.
+DISCARD_REGS_WITH_DEAD_VALUE_TAC may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{ARM_LOCKSTEP_TAC} and {ARM_N_STEPS_TAC}.
 
 \ENDDOC

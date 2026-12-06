@@ -3,8 +3,9 @@
 \TYPE {PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC : thm * (thm option array) -> tactic}
 
 \SYNOPSIS
-Closes a goal whose conclusion implies an {eventually_n} statement from the
-corresponding {eventually} statement, given execution data for the program.
+Closes a goal whose conclusion is an implication from an {eventually} statement
+to the corresponding {eventually_n} statement with a given step count, for a
+program described by the supplied execution data.
 
 \DESCRIBE
 The argument {execth : thm * (thm option array)} supplies the execution
@@ -12,19 +13,44 @@ information for the program under consideration: a theorem giving the length of
 the machine-code list, paired with an array of per-instruction decoding
 theorems. Applied to a goal whose conclusion is an implication whose antecedent
 {t} is an {eventually} claim and whose consequent {u} is the matching
-{eventually_n} claim — same transition relation, postcondition and initial
-state, with a given step count — the tactic discharges the goal completely:
+{eventually_n} claim about the same transition relation, postcondition and
+initial state, the tactic solves the goal outright.
 {
-   A ?- t ==> u
-   =============  PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC execth
+      A ?- t ==> u
+   ======================  PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC execth
 }
-\noindent In all observed traces, {A} contains the loading of the program code
-and of a barrier instruction at its end, non-overlapping and alignment side
-conditions, and equations reading the initial program counter and argument
-registers; these assumptions are left untouched, as nothing remains.
+\noindent The assumptions {A} contain the loading of the program code and of a
+barrier instruction at its end, non-overlapping and alignment side conditions,
+and equations reading the initial program counter and argument registers.
+
+\EXAMPLE
+{
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,1648 + 4) (val z,8 * 9)`]
+    1 [`aligned_bytes_loaded s0 (word pc) bignum_sqr_p521_unopt_core_mc`]
+    2 [`aligned_bytes_loaded s0 (word_add (word pc) (word 1648))
+        barrier_inst_bytes`]
+    3 [`read PC s0 = word pc`]
+    4 [`read X0 s0 = z`]
+    5 [`read X1 s0 = x`]
+
+  `eventually arm (\s'. read PC s' = word (pc + 1648) /\ P s0 s') s0
+   ==> eventually_n arm 412 (\s'. read PC s' = word (pc + 1648) /\ P s0 s') s0`
+
+  ============  PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC BIGNUM_SQR_P521_UNOPT_CORE_EXEC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging the step-counting refinement from an {eventually} specification to
+an {eventually_n} specification for a program given by its execution data.
 
 \COMMENTS
-The observed traces show only this one outcome, on goals of this single
-implication shape.
+Only this one kind of outcome is described here, on goals of this single
+implication shape. {PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 14 times in 14 files, all of them right
+after {STRIP_TAC}.
 
 \ENDDOC

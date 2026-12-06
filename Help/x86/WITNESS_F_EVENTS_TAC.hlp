@@ -4,30 +4,37 @@
 
 \SYNOPSIS
 Instantiates the leading existential of the goal with a witness function built
-from a supplied theorem, leaving one subgoal in which the existential variable
+from a supplied theorem, yielding one subgoal in which the existential variable
 is replaced by an explicit lambda-abstraction applied to the original
 arguments.
 
 \DESCRIBE
 The argument {th_noexists : thm} is the theorem from which the witness term for
-the existentially quantified function is constructed. Applied to a goal whose
-conclusion is {?f. t}, the tactic strips the outer existential and returns a
-single subgoal whose conclusion is {t} with {f} replaced by a beta-unreduced
-lambda term {\x1 ... xn. ...} derived from {th_noexists}; consequently the
-applications of {f} in the body appear as that abstraction applied to the
-original argument terms, with one argument position adjusted by an offset.
-Everything else in the conclusion — the surrounding universal quantifiers,
-implications and other structure — is unchanged, and the assumptions are
-untouched.
+the existentially quantified function is built. Applied to a goal whose
+conclusion is {?f. t}, {WITNESS_F_EVENTS_TAC} strips the outer existential and
+replaces {f} by a beta-unreduced lambda term {\x1 ... xn. ...} derived from
+{th_noexists}, so that each application of {f} in the body appears as this
+abstraction applied to the original argument terms, with one argument position
+adjusted by an offset. The remaining structure of the conclusion, including
+surrounding universal quantifiers, implications and anything else, is left
+unchanged.
 {
    A ?- ?f. t
    ================================  WITNESS_F_EVENTS_TAC th_noexists
    A ?- t[(\x1 ... xn. ...) / f]
 }
 
+\USES
+Use on a goal asserting the existence of a function, where a theorem already
+supplies the intended definition, to reduce the goal to a claim about that
+explicit function.
+
 \COMMENTS
-In all observed traces only this one kind of outcome occurs, always on goals
-with no assumptions whose conclusion is a single existential over a function
-used in event-list equations.
+Only this one kind of outcome is described here, on goals with no assumptions
+whose conclusion is a single existential over a function used in event-list
+equations. {WITNESS_F_EVENTS_TAC} may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{ADD_IBT_OPEN_EXISTS}.
 
 \ENDDOC

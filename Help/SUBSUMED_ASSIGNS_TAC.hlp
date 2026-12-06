@@ -3,28 +3,44 @@
 \TYPE {SUBSUMED_ASSIGNS_TAC : tactic}
 
 \SYNOPSIS
-Proves goals of the form {ASSIGNS t subsumed ASSIGNS u} outright.
+SUBSUMED_ASSIGNS_TAC proves goals of the form {ASSIGNS t subsumed ASSIGNS u}
+outright.
 
 \DESCRIBE
-Takes no arguments. Applied to a goal whose conclusion is a subsumption between
-two {ASSIGNS} components, it closes the goal:
+SUBSUMED_ASSIGNS_TAC takes no arguments. Applied to a goal whose conclusion is
+a subsumption between two {ASSIGNS} components, it closes the goal:
 {
    A ?- ASSIGNS t subsumed ASSIGNS u
-   ==================================  SUBSUMED_ASSIGNS_TAC
+   ========================================  SUBSUMED_ASSIGNS_TAC
 }
 \noindent It succeeds both when the two components are syntactically identical
 and when the left component denotes a sub-part of the right, such as a narrower
-memory or register slice contained in a larger one. The assumptions are left
-untouched; none of the observed goals had assumptions.
+memory or register slice contained in a larger one.
 
 \FAILURE
-In the observed traces it fails when the left-hand component is not a part of
-the right-hand one, i.e. unrelated components with no containment relation
-between them; the failure arises inside the tactic, from an internal
-match-modus-ponens step that finds no matching instance for such a goal.
+SUBSUMED_ASSIGNS_TAC fails when the left-hand component is not a part of the
+right-hand one, that is, for unrelated components with no containment relation
+between them; the failure arises from an internal match-modus-ponens step that
+finds no matching instance for such a goal.
+
+\EXAMPLE
+{
+  `ASSIGNS RAX subsumed ASSIGNS RAX`
+
+  ========================  SUBSUMED_ASSIGNS_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging {ASSIGNS}-subsumption side conditions in one step.
 
 \COMMENTS
-The observed traces show only this one kind of outcome — closing the goal — and
-only for conclusions of this {subsumed} shape with no assumptions.
+Only this one kind of outcome — closing the goal — is described here, for
+conclusions of this {subsumed} shape on goals with no assumptions.
+SUBSUMED_ASSIGNS_TAC may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{SUBSUMED_MAYCHANGE_TAC}.
 
 \ENDDOC

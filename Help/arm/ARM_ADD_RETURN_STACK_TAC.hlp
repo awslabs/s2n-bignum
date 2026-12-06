@@ -3,41 +3,93 @@
 \TYPE {ARM_ADD_RETURN_STACK_TAC : ?pre_post_nsteps:(int * int) -> thm * (thm option array) -> thm -> term -> int -> tactic}
 
 \SYNOPSIS
-Given a correctness/safety theorem for a subroutine body, this tactic proves,
-or reduces to a single residual subgoal, an {ensures} goal for a wrapper that
+Proves, or reduces to a residual subgoal, an {ensures} goal for a wrapper that
 allocates a stack frame, saves callee-save registers, and returns to the return
-address.
+address, given a correctness/safety theorem for the subroutine body it wraps.
 
 \DESCRIBE
 The arguments are: {pre_post_nsteps : int * int} (optional), the numbers of
-instruction steps to symbolically execute in the prologue and the epilogue;
+instruction steps to symbolically execute in the prologue and in the epilogue;
 {execth : thm * (thm option array)}, the execution/decoding data for the
-machine code, whose first component supplies the code length; {coreth : thm},
-the theorem about the core body being wrapped; {reglist : term}, a HOL list
-(possibly empty) of the callee-save register components the wrapper saves and
-restores; and {stackoff : int}, the size in bytes of the stack frame subtracted
-from the stack pointer. The goal is a universally quantified specification
-(sometimes under an outer existential) of the form {... ==> ensures arm ...}
-for such a stack-allocating wrapper. In many observed traces the goal is
-discharged completely; otherwise exactly one subgoal remains, in which the
-outer quantifiers are stripped, the implication's hypotheses become separate
-assumptions in normalised form (alignment, {nonoverlapping_modulo} conjuncts,
-and side conditions), and a large block {A'} of further assumptions is added
-describing the state after symbolic execution of the prologue and epilogue: the
-loaded code, the restored stack pointer and callee-save registers, the saved
-slots in the stack frame, the accumulated event list, the program counter equal
-to the return address, and a {MAYCHANGE} frame relation between the initial and
-final states. The conclusion becomes the postcondition's remaining obligation
-{u} instantiated at the final state — typically an existentially quantified
-event-list equation together with a memory-access bound.
+machine code, whose first component gives the code length; {coreth : thm}, the
+theorem about the core body being wrapped; {reglist : term}, a HOL list of the
+callee-save register components saved and restored by the wrapper, possibly
+empty; and {stackoff : int}, the size in bytes of the stack frame subtracted
+from the stack pointer.
+
+The goal is a universally quantified specification, sometimes under an outer
+existential, of the form {... ==> ensures arm ...} for such a stack-allocating
+wrapper. The tactic often discharges it completely; otherwise it leaves exactly
+one subgoal, in which the outer quantifiers are stripped, the hypotheses of the
+implication are split into separate assumptions in normalised form (alignment,
+{nonoverlapping_modulo} conjuncts, and side conditions), and a large block of
+further assumptions is added describing the state after symbolic execution of
+the prologue and epilogue: the loaded code, the restored stack pointer and
+callee-save registers, the saved slots in the stack frame, the accumulated
+event list, the program counter equal to the return address, and a {MAYCHANGE}
+frame relation between the initial and final states. The conclusion becomes the
+postcondition's remaining obligation instantiated at the final state, typically
+an existentially quantified event-list equation together with a memory-access
+bound.
 {
-           A ?- t
-   ======================================================  ARM_ADD_RETURN_STACK_TAC pre_post_nsteps execth coreth reglist stackoff
-      (no subgoals)        or        A, A' ?- u
+       A ?- t
+       ========================================  ARM_ADD_RETURN_STACK_TAC pre_post_nsteps execth coreth reglist stackoff
+}
+{
+                                                (no subgoals)
+}
+\noindent or
+{
+       A ?- t
+       ========================================  ARM_ADD_RETURN_STACK_TAC pre_post_nsteps execth coreth reglist stackoff
+}
+{
+       A, A' ?- u
+}
+\noindent where {A'} is the added hypothesis and final-state block and {u} the
+residual postcondition.
+
+\EXAMPLE
+{
+  `forall z x n pc stackpointer returnaddress.
+       aligned 16 stackpointer /\
+       ALL (nonoverlapping (word_sub stackpointer (word 208),208))
+       [word pc,4296; z,8 * 4; x,8 * 4] /\
+       nonoverlapping (word pc,4296) (z,8 * 4)
+       ==> ensures arm
+           (\s.
+                aligned_bytes_loaded s (word pc) bignum_montinv_sm2_mc /\
+                read PC s = word pc /\
+                read SP s = stackpointer /\
+                read X30 s = returnaddress /\
+                C_ARGUMENTS [z; x] s /\
+                bignum_from_memory (x,4) s = n)
+           (\s.
+                read PC s = returnaddress /\
+                bignum_from_memory (z,4) s =
+                (if p_sm2 divides n
+                 then 0
+                 else (2 EXP 512 * inverse_mod p_sm2 n) MOD p_sm2))
+           (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+            MAYCHANGE
+            [memory :> bytes (z,8 * 4);
+             memory :> bytes (word_sub stackpointer (word 208),208)])`
+
+  ============  ARM_ADD_RETURN_STACK_TAC BIGNUM_MONTINV_SM2_EXEC BIGNUM_MONTINV_SM2_CORRECT `[X19;X20;X21;X22;X23;X24]` 208 (unknown)
+
+  (the goal is closed: no subgoals remain)
 }
 
+\USES
+Use it on a wrapper-specification goal of the above shape to dispatch the
+stack-frame prologue and epilogue reasoning from a core body theorem, leaving
+at most the residual postcondition obligation.
+
 \COMMENTS
-The observed traces show only these two outcomes, always on goals of this
-wrapper-specification shape.
+Only these two outcomes are described here, and only on goals of this
+wrapper-specification shape; {ARM_ADD_RETURN_STACK_TAC} may behave differently
+on other goals.
+
+In the s2n-bignum proofs it is written 194 times in 129 files.
 
 \ENDDOC

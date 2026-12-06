@@ -5,32 +5,31 @@
 \SYNOPSIS
 Proves a Windows-ABI x86 correctness/safety specification of a wrapper function
 from the corresponding System V specification of the core routine, either
-closing the goal outright or leaving a single residual event-trace goal.
+closing the goal or leaving a single residual event-trace goal.
 
 \DESCRIBE
 {winmc : thm} is the machine-code definition of the Windows wrapper;
 {stdmc : thm} is the machine-code definition of the standard (System V)
 routine; {coreth : thm} is the already-proved specification of the core
 routine, a universally quantified {ensures} statement, possibly wrapped in an
-existential over an event-trace function; {reglist : term} is a list of the
+existential over an event-trace function; {reglist : term} is the list of
 callee-saved registers the wrapper saves and restores; {stdstackoff : int} is
-the stack offset used by the standard routine. It applies to a goal {A ?- t}
-with {A} empty and {t} a universally quantified implication whose conclusion is
-an {ensures} statement about the Windows wrapper, optionally wrapped in an
-outer existential over an event-trace function.
-
-If the event-trace existential is absent, the goal is closed:
+the stack offset used by the standard routine. The tactic applies to a goal
+{A ?- t} with {A} empty, where {t} is a universally quantified implication
+whose conclusion is an {ensures} statement about the Windows wrapper,
+optionally wrapped in an outer existential over an event-trace function. If the
+event-trace existential is absent, the goal is closed:
 {
-   ?- t
-   ========================================  WINDOWS_X86_WRAP_STACK_TAC winmc stdmc coreth reglist stdstackoff
+   A ?- t
+   =============================  WINDOWS_X86_WRAP_STACK_TAC winmc stdmc coreth reglist stdstackoff
 }
-\noindent If it is present, one subgoal remains, whose conclusion {u} is an
-existentially quantified equation identifying a concrete symbolic event trace
-with the witness function applied to the wrapper's arguments, conjoined with a
-memory-access-bounds condition:
+\noindent If it is present, exactly one subgoal remains, whose conclusion {u}
+is an existentially quantified equation identifying a concrete symbolic event
+trace with the witness function applied to the wrapper's arguments, conjoined
+with a memory-access-bounds condition:
 {
-   ?- t
-   ========================================  WINDOWS_X86_WRAP_STACK_TAC winmc stdmc coreth reglist stdstackoff
+   A ?- t
+   =============================  WINDOWS_X86_WRAP_STACK_TAC winmc stdmc coreth reglist stdstackoff
    A' ?- u
 }
 \noindent Here {A'} is a large set of newly added assumptions: instantiated
@@ -39,8 +38,45 @@ properties, and facts about the final symbolic state (loaded bytes, register,
 flag and stack-slot contents, the accumulated {MAYCHANGE} relation, and the
 final event list).
 
+\EXAMPLE
+{
+  `forall z x n pc stackpointer returnaddress.
+       nonoverlapping (word_sub stackpointer (word 24),32) (z,8 * 9) /\
+       ALL (nonoverlapping (word_sub stackpointer (word 24),24))
+       [word pc,LENGTH bignum_tomont_p521_windows_tmc; x,8 * 9] /\
+       nonoverlapping (word pc,LENGTH bignum_tomont_p521_windows_tmc) (z,8 * 9)
+       ==> ensures x86
+           (\s.
+                bytes_loaded s (word pc) bignum_tomont_p521_windows_tmc /\
+                read RIP s = word pc /\
+                read RSP s = stackpointer /\
+                read (memory :> bytes64 stackpointer) s = returnaddress /\
+                WINDOWS_C_ARGUMENTS [z; x] s /\
+                bignum_from_memory (x,9) s = n)
+           (\s.
+                read RIP s = returnaddress /\
+                read RSP s = word_add stackpointer (word 8) /\
+                bignum_from_memory (z,9) s = (2 EXP 576 * n) MOD p_521)
+           (MAYCHANGE [RSP] ,,
+            WINDOWS_MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+            MAYCHANGE
+            [memory :> bignum (z,9);
+             memory :> bytes (word_sub stackpointer (word 24),24)])`
+
+  ============  WINDOWS_X86_WRAP_STACK_TAC bignum_tomont_p521_windows_tmc bignum_tomont_p521_tmc BIGNUM_TOMONT_P521_CORRECT `[RBX]` 8
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Deriving the Windows-ABI correctness/safety specification of a wrapper function
+from the System V specification of the core routine it calls.
+
 \COMMENTS
-The observed traces show only these two outcomes, on goals of this single
-shape.
+Only these two outcomes are described here, on goals of this single shape with
+no assumptions. {WINDOWS_X86_WRAP_STACK_TAC} may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written 194 times in 143 files.
 
 \ENDDOC

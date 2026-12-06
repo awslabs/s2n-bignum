@@ -3,33 +3,41 @@
 \TYPE {DISCARD_OLDSTATE_AGGRESSIVELY_TAC : string list -> bool -> tactic}
 
 \SYNOPSIS
-Deletes from the assumption list every assumption that mentions a program state
-other than the ones named, leaving the conclusion unchanged.
+{DISCARD_OLDSTATE_AGGRESSIVELY_TAC} deletes from the assumption list every
+assumption that mentions a program state other than the ones named, leaving the
+conclusion unchanged.
 
 \DESCRIBE
-{DISCARD_OLDSTATE_AGGRESSIVELY_TAC ss clean_old_abbrevs} takes
-{ss : string list}, the names of the state variables to keep — assumptions
-referring to any other state variable are removed — and the flag
-{clean_old_abbrevs : bool}, which when true also drops abbreviation assumptions
-for values no longer referred to; the observed traces show the same kind of
-pruning in either setting. The assumptions retained are those mentioning no
-state at all (side conditions such as nonoverlapping/alignment hypotheses) and
-those mentioning only a state named in {ss}; all others are discarded —
-typically the {read ...} facts about earlier states and, where applicable,
-derived facts whose bound names are no longer needed. Surviving assumptions
-keep their relative order, so their positions in the printed list shift down.
+The argument {ss : string list} gives the names of the state variables to keep:
+assumptions referring to any other state variable are removed. The argument
+{clean_old_abbrevs : bool}, when true, additionally drops abbreviation
+assumptions for values no longer referred to; the same kind of pruning occurs
+under either setting. Of the assumptions, {DISCARD_OLDSTATE_AGGRESSIVELY_TAC}
+keeps those that mention no state at all (side conditions such as
+nonoverlapping/alignment hypotheses) and those that mention only a state named
+in {ss}, discarding all the rest — typically the {read ...} facts about earlier
+states and, where applicable, derived facts whose bound names are no longer
+needed. The surviving assumptions keep their relative order, so their positions
+in the printed list shift down.
 {
            A ?- t
-   ======================================  DISCARD_OLDSTATE_AGGRESSIVELY_TAC ss clean_old_abbrevs
+    ====================  DISCARD_OLDSTATE_AGGRESSIVELY_TAC ss clean_old_abbrevs
            A' ?- t
 }
-{
-     where A' is the sublist of A with the state-dependent
-     assumptions about unnamed states removed
-}
+\noindent where {A'} is the sublist of {A} with the state-dependent assumptions
+about unnamed states removed.
+
+\USES
+Applied to a goal carrying accumulated state-dependent assumptions, to prune
+those about states no longer of interest while preserving the conclusion.
 
 \COMMENTS
-The observed traces show only this one kind of outcome, always on goals whose
-conclusion is left untouched.
+Only this one kind of outcome is described here, always on goals whose
+conclusion is left untouched. {DISCARD_OLDSTATE_AGGRESSIVELY_TAC} may behave
+differently on other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{ARM_LOCKSTEP_TAC}, {X86_LOCKSTEP_TAC} and {ARM_N_STEPS_AND_REWRITE_TAC}, among
+others.
 
 \ENDDOC

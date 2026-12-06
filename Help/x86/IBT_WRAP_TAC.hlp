@@ -9,24 +9,62 @@ corresponding {ensures} property of the inner program starting four bytes later
 and discharging the residual side conditions with a supplied tactic.
 
 \DESCRIBE
-The argument {discharge_inner : tactic} finishes off the leftover subgoals of
-the reduction, typically by matching them against an available assumption about
-the inner program; in the observed traces this sometimes proceeds by
+{IBT_WRAP_TAC} takes one argument, {discharge_inner : tactic}, which is used to
+finish off the leftover subgoals of the reduction, typically by matching them
+against an available assumption about the inner program, and sometimes by
 instantiating a previously obtained inner {ensures} theorem and settling the
-remaining non-overlapping/offset conditions. Applied to a goal {A ?- t} whose
+remaining non-overlapping/offset conditions. It applies to a goal whose
 conclusion is an {ensures} specification for code of the form
-prefix-appended-to-inner-program at a program counter, it closes the goal
-outright, consuming the assumptions {A}, which in the observed traces are
-either an {ensures} statement for the inner program at the shifted program
-counter, or separation/bounds facts about the code, stack and output buffers.
+prefix-appended-to-inner-program at a program counter, where the assumptions
+{A} are either an {ensures} statement for the inner program at the shifted
+program counter, or separation/bounds facts about the code, stack and output
+buffers. The goal is closed outright, its assumptions being consumed:
 {
          A ?- t
-   =============== IBT_WRAP_TAC discharge_inner
+     ======================  IBT_WRAP_TAC discharge_inner
+         (no subgoals)
 }
 
+\EXAMPLE
+{
+  ...
+
+  `ensures x86
+   (\s.
+        bytes_loaded s (word pc)
+        (APPEND [word 243; word 15; word 30; word 250] word_clz_tmc) /\
+        read RIP s = word pc /\
+        read RSP s = stackpointer /\
+        read (memory :> bytes64 stackpointer) s = returnaddress /\
+        read RDI s = a)
+   (\s.
+        read RIP s = returnaddress /\
+        read RSP s = word_add stackpointer (word 8) /\
+        read RAX s = word (word_clz a))
+   (MAYCHANGE [RSP] ,,
+    MAYCHANGE [RIP] ,,
+    MAYCHANGE [RAX; RCX; RDX; RSI; RDI; R8; R9; R10; R11] ,,
+    MAYCHANGE
+    [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7; ZMM8; ZMM9; ZMM10; ZMM11;
+     ZMM12; ZMM13; ZMM14; ZMM15; ZMM16; ZMM17; ZMM18; ZMM19; ZMM20; ZMM21;
+     ZMM22; ZMM23; ZMM24; ZMM25; ZMM26; ZMM27; ZMM28; ZMM29; ZMM30; ZMM31] ,,
+    MAYCHANGE [CF; PF; AF; ZF; SF; OF] ,,
+    MAYCHANGE [events])`
+
+  ============  IBT_WRAP_TAC (FIRST_X_ASSUM ACCEPT_TAC ORELSE ((* When the goal contains LENGTH .._mc and LENGTH .._tmc . *) FIRST_X_ASSUM MP_TAC THEN REWRITE_TAC[LENGTH_APPEND] THEN CONV_TAC (ONCE_DEPTH_CONV LENGTH_CONV) THEN ASM_REWRITE_TAC[ADD_ASSOC] THEN NO_TAC))
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+For discharging an {ensures} goal about a four-byte-prefixed program by appeal
+to an {ensures} property of the inner program.
+
 \COMMENTS
-In every observed trace the inputs are {ensures} goals of this appended-prefix
-shape and the tactic closes the goal outright, so no other kind of outcome is
-exercised.
+Only this one kind of outcome is described here, on {ensures} goals of the
+appended-prefix shape. {IBT_WRAP_TAC} may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{ADD_IBT_TAC} and {ADD_IBT_TAC_PARAMETRIZED}.
 
 \ENDDOC

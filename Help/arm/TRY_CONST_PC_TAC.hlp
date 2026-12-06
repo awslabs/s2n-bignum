@@ -4,24 +4,50 @@
 
 \SYNOPSIS
 Given a numeral term, solves an existentially quantified goal asserting
-nonoverlapping and alignment conditions on a program-counter variable by
+nonoverlapping and alignment conditions for a program-counter variable by
 instantiating the witness with that term and discharging the remaining
 conditions.
 
 \DESCRIBE
-The argument {pc} is a {term}, a numeral, used as the witness for the
-existentially bound program-counter variable in the goal's conclusion. The goal
-has the form {A ?- ?x1. t}, where the body {t} is a conjunction of
-nonoverlapping/divisibility conditions on {x1}, and the assumptions {A} are
-bounds and size facts about the addresses involved. The tactic closes such a
-goal:
+The argument {pc} is a {term}, a numeral, supplied as the witness for the
+existentially bound program-counter variable of the goal's conclusion. Applied
+to a goal {A ?- ?x1. t} whose body {t} is a conjunction of
+nonoverlapping/divisibility conditions on {x1}, it closes the goal; the
+assumptions {A}, which are bounds and size facts about the addresses involved,
+are left untouched since no goal remains.
 {
-   A ?- ?x1. t
-   =============================  TRY_CONST_PC_TAC pc
+      A ?- ?x1. t
+   ================  TRY_CONST_PC_TAC pc
 }
 
+\EXAMPLE
+{
+    0 [`val x < 2 EXP 64`]
+    1 [`val z < 2 EXP 64`]
+    2 [`3680 <= val x`]
+    3 [`1840 <= val z`]
+    4 [`val z < 3680`]
+
+  `exists pc.
+       nonoverlapping_modulo (2 EXP 64) (pc,1696) (val z,72) /\
+       nonoverlapping_modulo (2 EXP 64) (pc,1696) (val x,72) /\
+       4 divides val (word pc)`
+
+  =====================  TRY_CONST_PC_TAC (mk_small_numeral (hd remaining_pcs))
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to discharge an existential goal that asks for a program-counter value
+satisfying nonoverlapping and alignment conditions, given a candidate numeral.
+
 \COMMENTS
-In all observed traces, this single outcome occurs, always on goals of this
-existential form with a numeral argument.
+Only this one outcome is described here, on goals of the above existential form
+with a numeral argument. {TRY_CONST_PC_TAC} may behave differently on other
+goals.
+
+It is not written in any proof script; it is used only in the definition of
+{TRY_CONST_PCS_TAC}.
 
 \ENDDOC

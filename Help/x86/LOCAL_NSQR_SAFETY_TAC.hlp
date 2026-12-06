@@ -3,16 +3,17 @@
 \TYPE {LOCAL_NSQR_SAFETY_TAC : string -> int -> tactic}
 
 \SYNOPSIS
-Discharges a called subroutine inside an {eventually} goal by instantiating a
-named specification assumption, replacing the pre-call state description by a
-post-call one and adding fresh existential witnesses about the event trace.
+{LOCAL_NSQR_SAFETY_TAC} discharges a called subroutine inside an {eventually}
+goal by instantiating a named specification assumption, replacing the pre-call
+state description by a post-call one and adding fresh existential witnesses
+about the event trace.
 
 \DESCRIBE
 {LOCAL_NSQR_SAFETY_TAC assump_name n} takes {assump_name : string}, the label
-of the assumption in the goal that holds the subroutine specification to apply,
+of the assumption in the goal holding the subroutine specification to apply,
 and {n : int}, the index used to form the name of the state variable that the
-new conclusion and the new assumptions are stated about (the successor of the
-pre-call state's index). The conclusion keeps its {eventually} form but is
+goal's conclusion and the new assumptions are stated about (the successor of
+the pre-call state's index). The conclusion keeps its {eventually} form but is
 restated about a new state variable whose index is one greater than that of the
 state it mentioned before. All assumptions describing the old state — program
 loaded, register and memory reads, flag values including any {undefined_*}
@@ -27,9 +28,16 @@ specification assumption is moved to the highest-numbered position, while the
 other retained assumptions, including previously accumulated witness facts,
 stay in order. Exactly one subgoal is produced.
 
+\USES
+Applied to a goal whose conclusion is an {eventually} statement about a machine
+state and whose assumptions include the named specification, to step the proof
+past a subroutine call to the post-call state.
+
 \COMMENTS
-Only this one kind of transformation is described here, on goals whose
-conclusion is an {eventually} statement about a machine state and whose
-assumptions include the named specification.
+Only this one kind of transformation is described here, on goals of that form.
+{LOCAL_NSQR_SAFETY_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 26 times in 2 files, all of them right
+after {X86_STEPS_TAC}.
 
 \ENDDOC

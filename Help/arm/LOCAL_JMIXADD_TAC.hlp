@@ -5,32 +5,42 @@
 \SYNOPSIS
 Discharges a call to an inlined point-addition subroutine during symbolic
 execution, advancing the machine state past the whole subroutine body and
-replacing the pre-call state assumptions with post-call ones, including a
+replacing the pre-call state assumptions by post-call ones, including a
 correctness property for the written result.
 
 \DESCRIBE
-The single argument is an integer, the index of the current symbolic state in
-the surrounding execution; it is used to name the state reached after the call,
-and the final state argument of the conclusion advances from the state with
-that index to the next one. The assumptions {A} contain the register, memory
-and frame-condition assumptions about the pre-call state together with earlier
-mathematical side conditions. The leading mathematical and arithmetic
-assumptions are kept unchanged; the assumptions describing the pre-call state
-(program loaded, register and memory contents, program counter, accumulated
-{MAYCHANGE} frame) are discarded and re-asserted about the successor state,
-with the program counter set to the call's return address, the frame extended
-by the components the subroutine may clobber, and the assumptions mentioning
-argument-passing registers dropped. One new universally quantified assumption
-is also introduced, stating the group-theoretic correctness of the result,
-phrased in terms of {read} of the output buffers in the successor state.
+{LOCAL_JMIXADD_TAC n} takes one integer {n}, the index of the current symbolic
+state in the surrounding execution, used to name the state reached after the
+call; the final state argument of the conclusion advances from the state with
+index {n} to its successor. Applied to a goal whose assumptions {A} hold the
+register, memory and frame-condition assumptions about the pre-call state
+together with earlier mathematical side conditions, it yields a single subgoal
+with the same {eventually} postcondition applied to the successor state {t'}:
 {
-        A ?- eventually arm (\s'. ...) (state n)
-     ============================================  LOCAL_JMIXADD_TAC n
-        A' ?- eventually arm (\s'. ...) (state (n+1))
+      A ?- eventually arm (\s'. ...) t
+     =============================================  LOCAL_JMIXADD_TAC n
+      A' ?- eventually arm (\s'. ...) t'
 }
-\noindent where {A'} consists of the retained mathematical and arithmetic
-assumptions, the re-asserted state assumptions about {state (n+1)}, and the new
-assumption {!z1 ... zp. <correctness of read of the output buffers in state
-(n+1)>}.
+\noindent Here {A'} keeps the leading mathematical and arithmetic assumptions
+unchanged; the assumptions describing the pre-call state (program loaded,
+register and memory contents, program counter, accumulated {MAYCHANGE} frame)
+are discarded and re-asserted about the successor state, with the program
+counter set to the call's return address, the frame extended by the components
+the subroutine may clobber, and the assumptions mentioning argument-passing
+registers dropped. {A'} also contains one new universally quantified assumption
+{!z1 ... zp. ...} stating the group-theoretic correctness of the result,
+phrased in terms of {read} of the output buffers in the successor state.
+
+\USES
+Use it on an {eventually} goal sitting at an inlined point-addition call site,
+to step over the subroutine body in one move and obtain post-call state
+assumptions together with the correctness of the computed point.
+
+\COMMENTS
+Only this one kind of outcome is described here, on {eventually} goals of the
+above form. {LOCAL_JMIXADD_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 8 times in 4 files, all of them right
+after {ARM_STEPS_TAC}.
 
 \ENDDOC

@@ -3,38 +3,64 @@
 \TYPE {LINEARIZE_DIV_MOD_TAC : tactic}
 
 \SYNOPSIS
-A no-argument tactic that discharges arithmetic goals containing
-integer/natural division and remainder subterms by replacing them with fresh
-quotient/remainder variables constrained by linear equations and bounds, then
-closing the goal with a linear arithmetic decision procedure.
+LINEARIZE_DIV_MOD_TAC closes arithmetic goals containing {DIV}/{MOD} subterms
+by abstracting them into fresh quotient and remainder variables constrained by
+linear equations and bounds, then discharging the result with a linear
+arithmetic decision procedure.
 
 \DESCRIBE
-The tactic takes no arguments. Applied to a goal {A ?- t} whose conclusion and
-assumptions mention {DIV}/{MOD} subterms, it abstracts each such subterm into a
-quotient and a remainder variable, adds the defining linear relations and range
-bounds for these variables as extra hypotheses, and then calls a linear
-arithmetic prover on the implication formed from the assumptions {A} and the
-conclusion {t}. On success the goal is closed:
+LINEARIZE_DIV_MOD_TAC takes no arguments. Applied to a goal {A ?- t} whose
+conclusion and assumptions mention {DIV}/{MOD} subterms, it abstracts each such
+subterm into a quotient variable and a remainder variable, adds the defining
+linear relations and range bounds for these variables as extra hypotheses, and
+calls a linear arithmetic prover on the implication formed from the assumptions
+{A} and the conclusion {t}. The behaviour is all-or-nothing: the goal is either
+closed completely or the tactic raises an exception.
 {
-         A ?- t
-   ==============  LINEARIZE_DIV_MOD_TAC
+      A ?- t
+      ====== LINEARIZE_DIV_MOD_TAC
       (no goals)
 }
 
 \FAILURE
-In the observed traces it fails when, after the division/remainder subterms
+LINEARIZE_DIV_MOD_TAC fails when, after the division and remainder subterms
 have been linearized, the resulting purely linear problem is not contradictory
-enough for the decision procedure to settle it: the inner arithmetic prover
-reports that no contradiction can be derived, and the whole tactic then fails.
-The failing goals differ from the succeeding ones in that their conclusions
-require reasoning beyond the linear facts obtained from the abstraction, in
-particular conclusions built from conditional expressions and pair projections
-over the abstracted quantities. Other sources of failure are not ruled out for
-inputs not covered by the traces.
+enough for the decision procedure to settle, the inner arithmetic prover
+reporting that no contradiction can be derived. This happens in particular when
+the conclusion requires reasoning beyond the linear facts obtained from the
+abstraction, such as conclusions built from conditional expressions and pair
+projections over the abstracted quantities. Other sources of failure are not
+ruled out.
+
+\EXAMPLE
+{
+    0 [`r < 8380417`]
+    1 [`r <= 8118528`]
+    2 [`r MOD 523776 <= r`]
+    3 [`r MOD 523776 < 523776`]
+    4 [`~(r <= 261888)`]
+    5 [`r <= 785664`]
+    6 [`((2 * r * 1074791425) DIV 4294967296 + 131072) DIV 262144 = 1`]
+    7 [`((r + 127) DIV 128 * 1025 + 2097152) DIV 4194304 = 1`]
+    8 [`r MOD 523776 * 2 <= 523776`]
+
+  `~(r - r MOD 523776 = 8380416)`
+
+  =========================  LINEARIZE_DIV_MOD_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging goals carrying many numeric bound and division assumptions, where
+the desired conclusion follows by linear arithmetic once {DIV} and {MOD}
+subterms are replaced by constrained quotient and remainder variables.
 
 \COMMENTS
-The observed traces show only this all-or-nothing behaviour — either the goal
-is fully closed or the tactic raises an exception — on goals carrying many
-numeric bound and division assumptions.
+Only this all-or-nothing outcome is described here; LINEARIZE_DIV_MOD_TAC may
+behave differently on inputs not of this kind.
+
+It is not written in any proof script; it is used only in the definitions of
+{DECOMPOSE_R1_LOWER_TAC} and {DECOMPOSE_R1_UPPER_TAC}.
 
 \ENDDOC

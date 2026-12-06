@@ -3,34 +3,43 @@
 \TYPE {LOCAL_SUB_P521_SUBR_SAFETY_TAC : string -> tactic}
 
 \SYNOPSIS
-Advances a symbolic-execution goal across one subroutine call, using the
+Advances a symbolic-execution goal across one subroutine call, consuming the
 assumption named by the argument and replacing the current state's assumptions
-by those for the post-call state.
+with those for the post-call state.
 
 \DESCRIBE
 The argument {assump_name : string} is the label of an assumption of the goal —
 a universally quantified {ensures} specification for the callee — which is used
-to discharge the call step. The goal's conclusion must be an {eventually}
-statement about a symbolic state variable; the tactic yields exactly one
-subgoal whose conclusion is the same {eventually} statement with a later state
-variable substituted for the current one:
+to discharge the call step. Applied to a goal whose conclusion is an
+{eventually} statement about a symbolic state variable,
+LOCAL_SUB_P521_SUBR_SAFETY_TAC yields one subgoal whose conclusion is the same
+{eventually} statement with a later state variable substituted for the current
+one:
 {
-   A ?- eventually ... x ...
-   ================================  LOCAL_SUB_P521_SUBR_SAFETY_TAC assump_name
-   A' ?- eventually ... x' ...
+          A ?- eventually ... s ...
+     ====================================  LOCAL_SUB_P521_SUBR_SAFETY_TAC assump_name
+          A' ?- eventually ... s' ...
 }
-\noindent Here {A'} is obtained from {A} by removing the facts describing the
-old state (its program counter, event trace, register and stack-pointer
-readings, the loaded-code fact, and the accumulated frame/{MAYCHANGE} relation
-from the initial state) and adding the corresponding facts for the new state,
-including a new equation naming the events produced by the call, a
-memory-access-in-bounds fact for it, and an extended frame relation. The facts
-recording previously completed calls are kept. The named assumption is deleted
-from its original position and re-added at the end of the assumption list, so
-the printed numbering of the remaining assumptions shifts accordingly.
+\noindent In the assumptions it removes the facts describing the old state —
+its program counter, event trace, register and stack-pointer readings, the
+loaded-code fact, and the accumulated frame/{MAYCHANGE} relation from the
+initial state — and adds the corresponding facts for the new state, including a
+new equation naming the events produced by the call, a memory-access-in-bounds
+fact for it, and an extended frame relation. The facts recording previously
+completed calls are retained. The named assumption is deleted from its original
+position and re-added at the end of the assumption list, so the printed
+numbering of the remaining assumptions shifts accordingly.
+
+\USES
+Stepping a symbolic-execution goal in {eventually} form over a subroutine call,
+given an {ensures} specification for the callee among the assumptions.
 
 \COMMENTS
-All observed traces show this single-subgoal, one-call-step behaviour on goals
-of this {eventually} form.
+Only this single-subgoal, one-call-step behaviour on goals of this {eventually}
+form is described here; LOCAL_SUB_P521_SUBR_SAFETY_TAC may behave differently
+on other goals.
+
+In the s2n-bignum proofs it is written 14 times in 2 files, 8 of them right
+after {LOCAL_MUL_P521_SAFETY_TAC}.
 
 \ENDDOC

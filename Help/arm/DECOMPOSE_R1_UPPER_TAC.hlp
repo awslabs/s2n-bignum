@@ -3,26 +3,55 @@
 \TYPE {DECOMPOSE_R1_UPPER_TAC : tactic}
 
 \SYNOPSIS
-Closes goals equating a numeral to the {FST} of a conditional pair of
-integer-of-natural arithmetic expressions, using arithmetic bounds among the
+Closes goals equating a numeral to the {FST} of a conditional pair built from
+integer-of-natural arithmetic, using the arithmetic bounds among the
 assumptions.
 
 \DESCRIBE
-Takes no arguments. Applied to a goal {A ?- t = u} where {t} is a numeral and
-{u} is {FST} of an {if}-expression whose branches are pairs of integer
-expressions, it solves the goal outright:
+Takes no arguments. Applied to a goal {A ?- t = u} whose left-hand side {t} is
+a numeral and whose right-hand side {u} is {FST} of an {if}-expression
+returning a pair of integer expressions, it discharges the goal completely,
+drawing on the assumptions {A}, which are numeric bounds, negated bounds,
+modulus facts and division equations about the same natural-number variable.
 {
-   A ?- t = u
-   ==========  DECOMPOSE_R1_UPPER_TAC
+      A ?- t = u
+      ==========  DECOMPOSE_R1_UPPER_TAC
 }
-\noindent The assumptions {A} — numeric bounds, negated bounds, modulus facts
-and division equations about the same variable — are used but, with no goal
-remaining, are left untouched.
+
+\EXAMPLE
+{
+    0 [`r < 8380417`]
+    1 [`r <= 8118528`]
+    2 [`r MOD 523776 <= r`]
+    3 [`r MOD 523776 < 523776`]
+    4 [`~(r <= 261888)`]
+    5 [`r <= 785664`]
+    6 [`((2 * r * 1074791425) DIV 4294967296 + 131072) DIV 262144 = 1`]
+    7 [`((r + 127) DIV 128 * 1025 + 2097152) DIV 4194304 = 1`]
+    8 [`~(r MOD 523776 * 2 <= 523776)`]
+
+  `1 =
+   FST
+   (if &r - (&(r MOD 523776) - &523776) = &8380416
+    then 0,&(r MOD 523776) - &523776 - &1
+    else num_of_int ((&r - (&(r MOD 523776) - &523776)) div &523776),
+         &(r MOD 523776) - &523776)`
+
+  ==========================  DECOMPOSE_R1_UPPER_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Finishing off a goal of this form once the relevant arithmetic bounds about the
+variable are available as assumptions.
 
 \COMMENTS
-In all observed traces only this single outcome appears: goals of this one
-shape, each carrying a similar body of arithmetic assumptions about one
-natural-number variable, so nothing beyond goal-closing on such goals is
-demonstrated.
+Only this one outcome — closing goals of this single shape, each carrying such
+a body of arithmetic assumptions about one natural-number variable — is
+described here. {DECOMPOSE_R1_UPPER_TAC} may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{DECOMPOSE_R1_NOWRAP_TAC}.
 
 \ENDDOC

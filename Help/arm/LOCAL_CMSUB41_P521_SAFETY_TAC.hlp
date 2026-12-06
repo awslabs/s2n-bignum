@@ -4,35 +4,43 @@
 
 \SYNOPSIS
 Symbolically executes a block of straight-line machine instructions in an
-{eventually}-style goal, advancing the current state variable to a later one
+{eventually}-style goal, replacing the current state variable with a later one
 and updating the facts recorded about it.
 
 \DESCRIBE
-Takes no arguments. It applies to a goal whose conclusion is
-{eventually arm (\s'. ...) s} for a state variable {s}, and produces a single
-goal in which the conclusion is {eventually arm (\s'. ...) s''} for a new state
-variable {s''} further along the execution, the body of the {eventually}
-postcondition being unchanged:
+LOCAL_CMSUB41_P521_SAFETY_TAC takes no arguments. It applies to a goal whose
+conclusion has the form {eventually arm (\s'. ...) s} for a state variable {s},
+and advances execution to a new state variable {s''} further along, leaving the
+body of the {eventually} postcondition unchanged:
 {
    A ?- eventually arm (\s'. ...) s
    ========================================  LOCAL_CMSUB41_P521_SAFETY_TAC
    A' ?- eventually arm (\s'. ...) s''
 }
-\noindent The assumptions {A} describing the old state — the program-counter
+\noindent The assumptions in {A} describing the old state — the program-counter
 value, the loaded program, the register and stack-pointer reads, the
 accumulated event list, and the {MAYCHANGE} relation from the initial state —
-are discharged, and {A'} instead contains corresponding assumptions about the
-new state: a new program-counter value, a {MAYCHANGE} term extended with the
-frame components written by the executed block, and an event-list equation
-extended at the front with the memory-access and jump events produced by those
+are discharged and replaced in {A'} by corresponding assumptions about the new
+state: a new program-counter value, a {MAYCHANGE} term extended with the frame
+components written by the executed block, and an event-list equation extended
+at the front with the memory-access and jump events produced by those
 instructions. Some register-read assumptions about the old state are dropped
-with no replacement for the new state. All other assumptions (non-overlapping
-and alignment hypotheses, earlier event-trace equations, and the quantified
-callee specifications) are carried over unchanged.
+without a replacement for the new state. All other assumptions (hypotheses
+about non-overlapping, alignment, earlier event-trace equations and the
+quantified callee specifications) are carried over unchanged.
+
+\USES
+Stepping an {eventually}-style machine-code goal forward over a block of
+straight-line instructions, so that reasoning continues from a later state with
+updated program-counter, {MAYCHANGE} and event-list facts.
 
 \COMMENTS
-In all observed traces only this one kind of transformation occurs, always on
-goals of this shape with a large assumption list containing state facts about a
-single current state variable.
+Only this one kind of transformation is described here, on goals of this shape
+with a large assumption list containing state facts about a single current
+state variable. LOCAL_CMSUB41_P521_SAFETY_TAC may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written 3 times in 3 files, 2 of them right
+after {LOCAL_SUB_P521_SAFETY_TAC}.
 
 \ENDDOC

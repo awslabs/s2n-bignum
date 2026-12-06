@@ -3,30 +3,38 @@
 \TYPE {DISCARD_OLDSTATE_TAC : string -> tactic}
 
 \SYNOPSIS
-Deletes from the assumption list every hypothesis that mentions a state
-variable other than the one named, leaving the conclusion untouched.
+{DISCARD_OLDSTATE_TAC} deletes from the assumption list every hypothesis
+mentioning a state variable other than the one named, leaving the conclusion
+untouched.
 
 \DESCRIBE
-The argument {s : string} names the state variable whose assumptions are to be
-kept. Applied to a goal {A ?- t}, the tactic discards those assumptions whose
-statement involves some state variable other than the named one — typically
-register/flag/memory reads, event-trace equations, and other state-indexed
-facts about earlier states, including facts about the named state whose
-right-hand side still refers to another state. Retained, in their original
-relative order, are assumptions mentioning no state variable at all (arithmetic
+The argument {s : string} is the name of the state variable whose assumptions
+are to be kept; assumptions referring to any other state variable are
+discarded. Discarded assumptions are typically register/flag/memory reads,
+event-trace equations, and other state-indexed facts about earlier states,
+including facts about the named state whose right-hand side still refers to
+another state. Assumptions that mention no state variable at all (arithmetic
 side conditions, non-overlapping hypotheses, pure implications), those about
-the named state only, and the accumulated {MAYCHANGE} assumption. Possibly
-nothing is discarded.
+the named state only, and the accumulated {MAYCHANGE} assumption are all
+retained, in their original relative order.
 {
-          A ?- t
-     ================  DISCARD_OLDSTATE_TAC s
-          A' ?- t
+      A ?- t
+    ================ DISCARD_OLDSTATE_TAC s
+      A' ?- t
 }
-\noindent where {A'} is {A} minus the discarded state-dependent assumptions.
+\noindent where {A'} is {A} minus the discarded state-dependent assumptions
+(possibly none).
+
+\USES
+Applied to a goal with an {eventually}-style conclusion about one state and a
+mixture of state-indexed and state-free assumptions, it prunes the assumptions
+down to those relevant to the named state.
 
 \COMMENTS
-The observed traces show only this single kind of outcome, always on goals of
-the same shape: an {eventually}-style conclusion about one state together with
-a mixture of state-indexed and state-free assumptions.
+Only this one kind of outcome is described here, always on goals of that shape.
+{DISCARD_OLDSTATE_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 4 times in 3 files. It is also used in
+the definitions of {X86_QUICKSTEP_TAC} and {X86_SINGLE_STEP_TAC}.
 
 \ENDDOC

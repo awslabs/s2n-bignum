@@ -3,38 +3,47 @@
 \TYPE {LOCAL_MUL_5_TAC : int -> string list -> tactic}
 
 \SYNOPSIS
-Applies a pre-proved subroutine-correctness lemma for a 5-word modular
-multiplication step, advancing the symbolic machine state in an {eventually}
-goal past that code block and recording the multiplication's result as new
-assumptions.
+{LOCAL_MUL_5_TAC} applies a pre-proved subroutine-correctness lemma for a
+5-word modular multiplication step, advancing the symbolic machine state in an
+{eventually} goal past that code block and recording the result of the
+multiplication as new assumptions.
 
 \DESCRIBE
-The first argument is an {int} ({0} in all observed traces) selecting an
-offset/variant within the lemma application; the second is a {string list}
-giving the name of the result variable followed by the names of the two
-operands of the multiplication, fixing the names used in the newly introduced
-assumptions and in the stated congruence. The goal's conclusion must be an
-{eventually} statement about a current state variable; it is replaced by the
-same statement about a fresh successor state variable, otherwise unchanged:
+The first argument is an {int} selecting an offset/variant within the lemma
+application; the second is a {string list} giving the name of the result
+variable followed by the names of the two operands of the multiplication,
+fixing the names used in the newly introduced assumptions and in the stated
+congruence. The goal's conclusion must be an {eventually} statement about a
+current state variable; {LOCAL_MUL_5_TAC} restates it about a fresh successor
+state variable, leaving the conclusion otherwise unchanged.
 {
-   A, pc-at-old-offset, preserved-reads-at-s, MAYCHANGE frame, flag-reads-at-s ?- eventually ... s ...
-   ========================================================================================  LOCAL_MUL_5_TAC 0 ["res"; "op1"; "op2"]
-   A, pc-at-new-offset, preserved-reads-at-s', extended MAYCHANGE frame,
-   read dest-buffer s' = res, bound on res, res == op1 * op2 (mod p) ?- eventually ... s' ...
+   A, p(s) ?- eventually ... s ...
+   ========================================  LOCAL_MUL_5_TAC 0 ["res"; "op1"; "op2"]
+   A, p'(s'), read ... s' = res, bound res, congruence res = op1 * op2 (mod prime) ?- eventually ... s' ...
 }
-\noindent Here all assumptions mentioning the old state are discharged and
-replaced by corresponding ones about the new state: the program-counter
-assumption is updated to the new code offset, the preserved register/memory
-reads are re-stated at the new state, the accumulated {MAYCHANGE} frame is
-extended with the extra components the block writes, and three assumptions are
-added — a read giving the destination buffer's new contents as the named result
-variable, a size bound on it, and a congruence relating it to the product of
-the two named operands modulo the field prime. Assumptions not referring to the
-state (side conditions, nonoverlapping facts, definitions) are kept unchanged,
-and flag-read assumptions about the old state are dropped.
+\noindent Every assumption mentioning the old state is discharged and replaced
+by a corresponding assumption about the new state: the program-counter
+assumption is updated to the new code offset, the preserved register and memory
+reads are re-stated at the new state, and the accumulated {MAYCHANGE} frame is
+extended with the extra components the block writes. Newly added are a read
+assumption giving the destination buffer's new contents as the named result
+variable, together with a size bound on it and a congruence relating it to the
+product of the two named operands modulo the field prime. Assumptions that do
+not refer to the state (side conditions, nonoverlapping facts, definitions) are
+retained unchanged; flag-read assumptions about the old state are dropped.
+
+\USES
+Use on an {eventually} x86 goal to step the symbolic state over a modular
+multiplication block while obtaining the bound and modular characterisation of
+its result.
 
 \COMMENTS
-The observed traces show only this single kind of transformation, always on
-goals whose conclusion is an {eventually} x86 statement.
+Only this one kind of transformation is described here, on goals whose
+conclusion is an {eventually} x86 statement, and only with the {int} argument
+{0}; {LOCAL_MUL_5_TAC} may behave differently on other goals or with other
+values of that argument.
+
+In the s2n-bignum proofs it is written 12 times in 6 files, 6 of them right
+after {LOCAL_MUX_4_TAC}.
 
 \ENDDOC

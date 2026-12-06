@@ -3,39 +3,50 @@
 \TYPE {LOCAL_JDOUBLE_SAFETY_TAC : string -> int -> tactic}
 
 \SYNOPSIS
-Steps an {eventually} goal across a procedure call by instantiating a named
-assumption that is a universally quantified {ensures} specification, replacing
-the current symbolic-state assumptions with those describing the state after
-the call returns.
+{LOCAL_JDOUBLE_SAFETY_TAC} steps an {eventually} goal across a procedure call
+by instantiating a named assumption that is a universally quantified {ensures}
+specification, replacing the current symbolic-state assumptions with those
+describing the state after the call returns.
 
 \DESCRIBE
-{assump_name : string} is the label of the assumption in the goal's assumption
-list holding the callee's {ensures} specification; it is looked up and used to
-discharge the call. {n : int} is the index of the symbolic state the conclusion
-is advanced to, so the conclusion's final state variable becomes the state
-numbered {n}. The goal has the form {A ?- eventually ... s_k}, where {A}
-includes the labelled specification together with a block of facts about the
-pre-call state {s_k}: program loaded, register and event-trace readings, and an
-accumulated {MAYCHANGE} relation from the initial state. Exactly one subgoal
-results, with the same {eventually} formula on the post-call state {s_n}:
+The first argument, {assump_name : string}, is the label of the assumption in
+the goal's assumption list holding the callee's {ensures} specification; this
+assumption is looked up and used to discharge the call. The second argument,
+{n : int}, is the index of the symbolic state the conclusion is advanced to, so
+that the final state variable of the conclusion becomes the state numbered {n}.
+
+The tactic applies to a goal whose conclusion is {eventually ... s_k} and whose
+assumptions include the labelled specification together with a block of facts
+about the pre-call state {s_k}: program loaded, register and event-trace
+readings, and an accumulated {MAYCHANGE} relation from the initial state. It
+yields exactly one subgoal, with the same {eventually} formula on the post-call
+state {s_n}. All pre-call state facts — the readings of the argument registers,
+the program-counter and event-trace equations, and the {MAYCHANGE} fact — are
+discarded, and replaced by: equations for the new state's program counter and
+event trace, the freshly introduced event-list variable {z1 ... zp} and its
+{memaccess_inbounds} property, the {aligned_bytes_loaded} fact, readings of the
+preserved registers, and an extended {MAYCHANGE} relation for the new state.
+Retained are the labelled specification assumption, the general side conditions
+(alignment, non-overlapping), and the event-variable equations and
+{memaccess_inbounds} facts accumulated by earlier calls.
 {
-   A ?- eventually ... s_k
-   =========================================  LOCAL_JDOUBLE_SAFETY_TAC assump_name n
-   A' ?- eventually ... s_n
+      assump_name, side_conditions, earlier_event_facts, pre_call_facts(s_k) ?- eventually ... s_k
+    ============================================================================================  LOCAL_JDOUBLE_SAFETY_TAC assump_name n
+      assump_name, side_conditions, earlier_event_facts,
+      pc(s_n), events(s_n), z1 ... zp, memaccess_inbounds z1 ... zp,
+      aligned_bytes_loaded, preserved_register_readings, MAYCHANGE(s_n)  ?- eventually ... s_n
 }
-\noindent Here all the pre-call state facts — the readings of the argument
-registers, the program-counter and event-trace equations, and the {MAYCHANGE}
-fact — are dropped from {A}, and {A'} instead contains equations for the new
-state's program-counter, event trace, the freshly introduced event-list
-variable {z1 ... zp} and its {memaccess_inbounds} property, the
-{aligned_bytes_loaded} fact, readings of the preserved registers, and an
-extended {MAYCHANGE} relation for the new state. The labelled specification
-assumption and the general side conditions (alignment, non-overlapping) are
-retained, as are the event-variable equations and {memaccess_inbounds} facts
-accumulated by earlier calls.
+
+\USES
+Use it on an {eventually} goal sitting at a procedure call whose specification
+is available as a labelled assumption, to advance the symbolic state past the
+call to state {n}.
 
 \COMMENTS
-Only this single-subgoal step across one call is described here;
+Only this single-subgoal step across one call is described here.
 {LOCAL_JDOUBLE_SAFETY_TAC} may behave differently in other situations.
+
+In the s2n-bignum proofs it is written 68 times in 6 files, all of them right
+after {ARM_STEPS_TAC}.
 
 \ENDDOC

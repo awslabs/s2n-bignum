@@ -7,24 +7,32 @@ Adds a new assumption equating a given 128-bit memory read term with the
 {word_join} of two given 64-bit terms, leaving the conclusion untouched.
 
 \DESCRIBE
-The arguments are {lhs128 : term}, the 128-bit-valued term forming the
-left-hand side of the new equation, and {hi64 : term} and {lo64 : term}, the
-64-bit terms used as the high and low halves of the join. The conclusion is
-unchanged and all existing assumptions are kept; one assumption of the form
-{lhs128 = word_join hi64 lo64} is appended at the end of the assumption list,
-so it becomes the highest-numbered assumption, with the argument terms printed
-in normalised form.
+{BYTES128_EQ_JOIN64_TAC} takes three term arguments: {lhs128}, the
+128-bit-valued term that becomes the left-hand side of the new equation;
+{hi64}, the 64-bit term used as the high half of the join; and {lo64}, the
+64-bit term used as the low half. The conclusion is unchanged and all existing
+assumptions are kept; one assumption of the form {lhs128 = word_join hi64 lo64}
+is appended at the end of the assumption list, so that it becomes the
+highest-numbered assumption, with the argument terms printed in normalised
+form. In one application no new assumption appeared, because the equation was
+already present among the assumptions.
 {
           A ?- t
-   =============================================== BYTES128_EQ_JOIN64_TAC lhs128 hi64 lo64
-   A, lhs128 = word_join hi64 lo64 ?- t
+     ================  BYTES128_EQ_JOIN64_TAC lhs128 hi64 lo64
+      A, lhs128 = word_join hi64 lo64 ?- t
 }
-\noindent In one application no new assumption appeared, because the equation
-was already present among the assumptions.
+
+\USES
+Applied to goals whose assumption lists already contain the corresponding
+64-bit memory read facts, to make available an equation expressing a 128-bit
+read as the join of its two 64-bit halves.
 
 \COMMENTS
-The observed traces show only this single kind of outcome, always on goals
-whose assumption lists already contain the corresponding 64-bit memory read
-facts.
+Only this one kind of outcome is described here, on goals whose assumptions
+already contain the corresponding 64-bit memory read facts.
+{BYTES128_EQ_JOIN64_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 19 times in 3 files, 12 of them right
+after another call of it.
 
 \ENDDOC

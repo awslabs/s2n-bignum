@@ -4,28 +4,36 @@
 
 \SYNOPSIS
 Replaces the single existentially quantified function variable at the head of a
-goal by a supplied concrete lambda-term, beta-reducing its applied occurrences
-and re-quantifying existentially over the free variables of the supplied term.
+goal by a supplied lambda-term, beta-reducing its applied occurrences and
+re-quantifying existentially over the free variables of that term.
 
 \DESCRIBE
 The argument {concrete_f_events : term} is a lambda abstraction, of the same
 arity as the applications of the existential variable in the goal, whose body
-is built from free variables. The goal must have the form {A ?- ?f. t}, where
-{t} contains applications of {f} to arguments. Each application of {f} is
-replaced by the beta-reduced instance of {concrete_f_events} at those
-arguments, giving {t'}, and the goal is re-quantified existentially over
-{x1 ... xn}, the free variables of the supplied term in order of appearance.
-All other structure of the conclusion, including the inner universal
-quantifiers, is unchanged.
+is built from free variables. The goal's conclusion must have the form {?f. t},
+where {t} contains applications of {f} to arguments. Writing {x1 ... xn} for
+the free variables of the supplied term, in order of appearance, and {t'} for
+{t} with each application of {f} replaced by the beta-reduced instance of the
+supplied term at those arguments, the rest of the conclusion, including the
+inner universal quantifiers and all other structure, being unchanged:
 {
        A ?- ?f. t
-     ================================  CONCRETIZE_F_EVENTS_TAC (\... . ...)
+     ================================  CONCRETIZE_F_EVENTS_TAC concrete_f_events
        A ?- ?x1 ... xn. t'
 }
 
+\USES
+Applied to a goal asserting the existence of a function that is applied to
+arguments in the body, to commit to a concrete definition of that function and
+reduce the problem to existence of the free variables it is built from.
+
 \COMMENTS
-In all observed traces, only this one transformation occurs, always on goals
-whose conclusion begins with a single existential over a function variable that
-is applied to arguments inside the body.
+Only this one kind of transformation is described here, on goals whose
+conclusion begins with a single existential over a function variable applied to
+arguments inside the body. {CONCRETIZE_F_EVENTS_TAC} may behave differently on
+other goals.
+
+In the s2n-bignum proofs it is written 55 times in 55 files, 36 of them right
+after {ASSUME_CALLEE_SAFETY_TAILED_TAC}.
 
 \ENDDOC

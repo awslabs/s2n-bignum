@@ -8,25 +8,34 @@ goal's machine state from one symbolic state to the next and adding an
 assumption characterising the stored difference modulo the prime.
 
 \DESCRIBE
-Takes an {int}, the offset/index locating the code block to be executed, and a
-{string list} of three operand names — the result variable followed by the two
-input variables — which fix the new names occurring in the added assumption and
-in the memory-read assumptions. The goal is an {eventually} statement about a
-symbolic state, with assumptions describing the state at that point. One
-subgoal results, in which the state variable is replaced by its successor both
-in the conclusion and in the state-describing assumptions: all
-{read}/{bytes_loaded}/{MAYCHANGE} assumptions are discharged and re-added for
-the new state, with an updated program-counter assumption and a new assumption
-recording the memory location now holding the result value. A further
-implication assumption is added, of the form "{t < m} and {u < m} imply the
-integer value of the result equals {(&t - &u) rem &m}", where {t} and {u} are
-the values of the two input operands. Pre-existing non-state assumptions
-(definitional equations and earlier such implications) are kept, sometimes in a
-different order.
+The first argument, an {int}, gives the offset/index used to locate the code
+block being executed. The second, a {string list}, names the three operands —
+the result variable followed by the two input variables — and these names
+determine the new names appearing in the added assumption and in the
+memory-read assumptions. The tactic applies to a goal whose conclusion is an
+{eventually} statement about a symbolic state and whose assumptions describe
+the machine state at that point. It yields exactly one subgoal in which the
+state variable, in both the conclusion and the state-describing assumptions, is
+replaced by its successor: all {read}/{bytes_loaded}/{MAYCHANGE} assumptions
+are discharged and re-added for the new state, with an updated program-counter
+assumption and a new assumption recording the memory location now holding the
+result value. It also adds one implication assumption of the form "{t < m} and
+{u < m} imply the integer value of the result equals {(&t - &u) rem &m}", where
+{t} and {u} are the values of the two input operands. Pre-existing non-state
+assumptions — definitional equations and earlier such implications — are
+retained, sometimes reordered.
+
+\USES
+Use on a goal whose assumptions already describe a full symbolic machine state
+to step past an inlined modular subtraction, obtaining the successor state
+together with a characterisation of the stored difference modulo the prime.
 
 \COMMENTS
-In all observed traces the behaviour is this same single-subgoal state advance,
-always on goals whose assumptions already describe a full symbolic machine
-state.
+Only this one kind of outcome is described here, on goals whose assumptions
+already describe a full symbolic machine state. The tactic may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 28 times in 4 files, 16 of them right
+after {LOCAL_MUL_P256K1_TAC}.
 
 \ENDDOC

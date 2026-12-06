@@ -3,23 +3,32 @@
 \TYPE {BIGNUM_TERMRANGE_TAC : term -> term -> tactic}
 
 \SYNOPSIS
-Adds a range bound assumption {u < 2 EXP (64 * t)} to a goal, leaving its
+Adds a range bound assumption {u < 2 EXP (64 * t)} to a goal, leaving the
 conclusion unchanged.
 
 \DESCRIBE
-Takes two term arguments: {k}, a numeral or numeric expression serving as the
-digit count in the bound, and {m}, the numeric term being bounded; together
-they give the added assumption {m < 2 EXP (64 * k)}. The new assumption is
-appended at the end of the assumption list, so it becomes the highest-numbered
+BIGNUM_TERMRANGE_TAC takes two term arguments: {k}, a numeral or numeric
+expression serving as the digit count in the bound, and {m}, the numeric term
+to be bounded; together they determine the assumption {m < 2 EXP (64 * k)} that
+is added. The conclusion is left exactly as it was, and the new assumption is
+appended at the end of the assumption list, becoming the highest-numbered
 assumption.
 {
              A ?- t
-   ===========================  BIGNUM_TERMRANGE_TAC k m
-   A, m < 2 EXP (64 * k) ?- t
+     ======================================  BIGNUM_TERMRANGE_TAC k m
+       A, m < 2 EXP (64 * k) ?- t
 }
 
+\USES
+Introducing a 64-bit-digit range bound on a numeric term while proving a
+machine-code {ensures} statement.
+
 \COMMENTS
-In all observed traces this is the only behaviour shown, and the tactic is
-always applied to goals whose conclusion is a machine-code {ensures} statement.
+Only this one kind of outcome is described here, on goals whose conclusion is a
+machine-code {ensures} statement. BIGNUM_TERMRANGE_TAC may behave differently
+on other goals.
+
+In the s2n-bignum proofs it is written 469 times in 198 files, 159 of them
+right after {GHOST_INTRO_TAC}.
 
 \ENDDOC

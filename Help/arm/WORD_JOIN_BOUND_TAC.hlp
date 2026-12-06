@@ -3,26 +3,57 @@
 \TYPE {WORD_JOIN_BOUND_TAC : term -> term -> tactic}
 
 \SYNOPSIS
-Closes a goal asserting that the numeric value of a {word_join} of two given
-words equals the value of the low word plus a power-of-two multiple of the
-value of the high word.
+Proves a goal whose conclusion states that the numeric value of a {word_join}
+equals the value of the low word plus a power-of-two multiple of the value of
+the high word.
 
 \DESCRIBE
-Takes two term arguments {x} and {y}, the word-valued terms occurring as the
-high and low arguments, respectively, of the {word_join} in the goal's
-conclusion; their word types fix the instance that is proved. The conclusion
-must equate a sum of the form {val y + k * val x} with {val (word_join x y)},
-and the tactic proves it outright:
+The arguments {x : term} and {y : term} are the two word-valued terms appearing
+as the high and low arguments, respectively, of the {word_join} in the goal's
+conclusion; their word types fix the instance proved. The conclusion must
+equate a sum of the form {val y + k * val x} with {val (word_join x y)}, and
+the tactic discharges it, leaving the assumptions {A} to play no role:
 {
       A ?- val y + k * val x = val (word_join x y)
-   =========================================================  WORD_JOIN_BOUND_TAC x y
+   ========================================================  WORD_JOIN_BOUND_TAC x y
 }
-\noindent The assumptions {A} are left untouched and play no part in the
-result.
+
+\EXAMPLE
+{
+    0 [`LENGTH x = 16`]
+    1 [`EL 0 x = x0`]
+    2 [`EL 1 x = x1`]
+    3 [`EL 2 x = x2`]
+    4 [`EL 3 x = x3`]
+    5 [`EL 4 x = x4`]
+    6 [`EL 5 x = x5`]
+    7 [`EL 6 x = x6`]
+    8 [`EL 7 x = x7`]
+    9 [`EL 8 x = x8`]
+   10 [`EL 9 x = x9`]
+   11 [`EL 10 x = x10`]
+   12 [`EL 11 x = x11`]
+   13 [`EL 12 x = x12`]
+   14 [`EL 13 x = x13`]
+   15 [`EL 14 x = x14`]
+   16 [`EL 15 x = x15`]
+
+  `val x14 + 256 * val x15 = val (word_join x15 x14)`
+
+  ==================================  WORD_JOIN_BOUND_TAC `x15:byte` `x14:byte`
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to close, in one step, a goal relating the value of a {word_join} to the
+values of its two component words.
 
 \COMMENTS
-In all observed traces the behaviour is uniform: every application discharges
-the goal completely, and the conclusions are always of this one shape, with the
-low argument a byte and the high argument a word of growing width.
+Only this one kind of outcome is described here, on conclusions of this one
+shape, with the low argument a byte and the high argument a word of growing
+width. {WORD_JOIN_BOUND_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 15 times in 1 file.
 
 \ENDDOC

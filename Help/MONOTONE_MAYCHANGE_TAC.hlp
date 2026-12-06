@@ -3,38 +3,66 @@
 \TYPE {MONOTONE_MAYCHANGE_TAC : tactic}
 
 \SYNOPSIS
-Discharges a goal whose conclusion is a {MAYCHANGE} state relation between two
-states, using a {MAYCHANGE} relation already present among the assumptions.
+Closes a goal whose conclusion is a {MAYCHANGE} state relation applied to two
+states, by appealing to a {MAYCHANGE} relation already present among the
+assumptions.
 
 \DESCRIBE
-MONOTONE_MAYCHANGE_TAC takes no arguments. The conclusions it discharges have
-the form of a composition (via {,,}) of {MAYCHANGE} components applied to a
-pair of state terms, where the pair may be two distinct states or the same
-state twice; the assumptions typically contain another such {MAYCHANGE}
-composition applied to the same pair of states, listing components in a
-different order, differently grouped, or covering fewer locations than the
-goal's. The goal is closed outright:
+MONOTONE_MAYCHANGE_TAC takes no arguments. It applies to goals whose conclusion
+is a composition (via {,,}) of {MAYCHANGE} components applied to a pair of
+state terms, the pair being either two distinct states or the same state twice;
+the assumptions typically contain another such {MAYCHANGE} composition on the
+same pair of states, listing the components in a different order, differently
+grouped, or covering fewer locations than the conclusion does. On success the
+goal is discharged outright:
 {
-   A ?- MAYCHANGE-composition applied to two states
-   ========================================  MONOTONE_MAYCHANGE_TAC
+   A ?- (MAYCHANGE ... ,, ...) s s'
+   ================================  MONOTONE_MAYCHANGE_TAC
 }
 
 \FAILURE
-MONOTONE_MAYCHANGE_TAC fails when it finds no assumption usable for the
-conclusion at hand, reported either as a failed search over candidates or as a
-failure inside the conversion it applies to the selected candidate. This
-includes goals whose conclusion is not a {MAYCHANGE} composition applied to two
-states (for instance an existential or an {eventually_n} statement), and goals
-whose assumptions contain no {MAYCHANGE} relation between the same pair of
-states as the conclusion. It can also fail on goals that do contain a
-{MAYCHANGE} assumption on the right pair of states, with no indication of why
-such calls fail; the reported source is then its own search or the conversion
-it uses on the chosen assumption.
+MONOTONE_MAYCHANGE_TAC fails when it finds no assumption it can use for the
+conclusion at hand, reported either as a failed search over candidate
+assumptions or as a failure inside the conversion it applies to the selected
+candidate. This includes goals whose conclusion is not a {MAYCHANGE}
+composition applied to two states (for instance an existential or an
+{eventually_n} statement), and goals whose assumptions contain no {MAYCHANGE}
+relation between the same pair of states as the conclusion. It can also fail on
+goals that do have a {MAYCHANGE} assumption on the right pair of states, the
+reported source then being its own search or the conversion it uses on the
+chosen assumption.
+
+\EXAMPLE
+{
+  ...
+
+  `(MAYCHANGE
+    [PC; X1; X2; X3; X4; X5; X6; X7; X8; X9; X10; X11; X12; X13; X14; X15; X16;
+     X17] ,,
+    MAYCHANGE [memory :> bytes (z,8 * 6)] ,,
+    MAYCHANGE [NF; ZF; CF; VF] ,,
+    MAYCHANGE [events])
+   s0
+   s260`
+
+  ==========================  MONOTONE_MAYCHANGE_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Finishing assembly-verification goals with large assumption lists, where a
+required {MAYCHANGE} state relation follows from a {MAYCHANGE} assumption on
+the same states.
 
 \COMMENTS
-Only this one kind of successful outcome is described here, so nothing is said
-about partial progress; the goals covered are assembly-verification states with
-large assumption lists. MONOTONE_MAYCHANGE_TAC may behave differently on other
-goals.
+Only this one kind of outcome — closing the goal, with no partial progress — is
+described here, on {MAYCHANGE} goals of the above form. MONOTONE_MAYCHANGE_TAC
+may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 21 times in 2 files, 17 of them right
+after {REWRITE_TAC}. It is also used in the definitions of
+{MONOTONE_MAYCHANGE_CONJ_TAC}, {ENSURES_FINAL_STATE_TAC} and
+{EXPAND_MAYCHANGE_YMM_REGS_TAC}, among others.
 
 \ENDDOC

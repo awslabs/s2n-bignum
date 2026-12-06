@@ -3,27 +3,38 @@
 \TYPE {REABBREV_TAC : term -> tactic}
 
 \SYNOPSIS
-Given a term {x = t}, replaces the right-hand side of the assumption whose
-left-hand side is {t} by the fresh variable {x}, keeping the discarded
-right-hand side in a separate equation.
+Given a term {x = t}, REABBREV_TAC finds the assumption whose left-hand side is
+{t}, replaces its right-hand side by the fresh variable {x}, and records the
+discarded right-hand side as a separate equation.
 
 \DESCRIBE
-The argument {tm : term} is an equation {x = t}: its right-hand side {t}
-selects an assumption of the form {t = u}, and its left-hand side names the new
-variable that will stand for {u}. That assumption is removed, and two
-assumptions are appended at the end of the assumption list (so they become the
-two highest-numbered ones): {t = x}, where {x} is the variable named by the
-argument, renamed if that name is already in use, and {u = x}. The conclusion
-is rewritten with {t = x}, so each occurrence of {t} in it becomes {x}; the
-remaining assumptions, including any mentioning {u}, are unchanged.
+The argument {tm} is an equation {x = t} whose right-hand side {t} selects an
+assumption of the form {t = u}, and whose left-hand side names the new variable
+standing for {u}. The selected assumption is removed and two assumptions are
+appended at the end of the assumption list, becoming the two highest-numbered
+ones: {t = x}, where {x} is the variable named by the argument (renamed if that
+name is already in use), and {u = x}. The conclusion is rewritten with {t = x},
+so every occurrence of {t} in it becomes {x}; the remaining assumptions,
+including any mentioning {u}, are unchanged.
 {
       A ∪ {t = u} ?- P[t]
      ====================== REABBREV_TAC `x = t`
       A ∪ {t = x, u = x} ?- P[x]
 }
 
+\USES
+Applied to a goal with an assumption equating some expression {t} with a
+compound expression {u}, it abbreviates {u} by a fresh variable {x} in the
+assumption and conclusion while keeping the definition of {u} available as an
+equation.
+
 \COMMENTS
-All observed traces show only this single transformation, on goals whose
-selected assumption equates a machine-state read with a compound expression.
+Only this one kind of transformation is described here, on goals whose selected
+assumption equates a machine-state read with a compound expression.
+REABBREV_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 357 times in 105 files. It is also used
+in the definitions of {LOCAL_MUL_P521_TAC}, {LOCAL_SQR_P521_TAC} and
+{LOCAL_MUL_P25519_TAC}, among others.
 
 \ENDDOC

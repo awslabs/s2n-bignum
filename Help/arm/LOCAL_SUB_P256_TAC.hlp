@@ -5,36 +5,44 @@
 \SYNOPSIS
 Advances an {eventually}-style machine-state goal across one inlined
 modular-subtraction subroutine call, replacing the current state variable
-throughout the assumptions by a successor state and adding an assumption
-characterising the new output as a modular difference.
+throughout the assumptions with a successor state and adding an assumption
+characterising the new output value as a modular difference.
 
 \DESCRIBE
-The first argument, an {int}, selects which parameter configuration/offset of
-the subtraction block to apply. The second, a {string list}, names the result
-and the two operand symbols; these names appear in the newly added arithmetic
-assumption, the first naming the result and the remaining two the subtrahend
-and minuend. The goal has assumptions recording the contents of registers and
-memory in state {s} together with the frame condition relating the initial
-state to {s}.
+LOCAL_SUB_P256_TAC takes an {int} selecting which parameter
+configuration/offset of the subtraction block to apply, and a {string list}
+naming the result and the two operand symbols; these names appear in the newly
+added arithmetic assumption, the first naming the result and the remaining two
+the subtrahend and minuend. It applies to a goal whose assumptions record the
+contents of registers and memory in state {s} together with the frame condition
+relating the initial state to {s}:
 {
    A ?- eventually ... s
-   =====================================  LOCAL_SUB_P256_TAC n [result; op1; op2]
+   =========================================  LOCAL_SUB_P256_TAC n [name1; name2; name3]
    A' ?- eventually ... s'
 }
-\noindent Here {s'} is a fresh later state. Every assumption mentioning {s} —
+\noindent Here {s'} is a fresh later state. All assumptions mentioning {s} —
 program-counter and code-loaded facts, register and memory read equations, and
-the accumulated {MAYCHANGE} frame — is discarded and re-added in the same form
+the accumulated {MAYCHANGE} frame — are discarded and re-added in the same form
 for {s'}, with the program counter advanced, extra registers holding the
 subroutine's argument addresses, the frame extended by the memory region
 written, and a new read equation giving the output buffer the result value {t}.
 Assumptions not involving the state (side conditions, nonoverlapping and
 alignment facts) are retained, though their ordering may change. One further
-assumption is added, stating that, conditionally on both operands being below
-the modulus, the (integer-coerced) result equals the difference of the two
+assumption is added, stating conditionally on both operands being below the
+modulus that the (integer-coerced) result equals the difference of the two
 operands reduced modulo the prime.
 
+\USES
+Stepping a machine-code {eventually} goal forward over an inlined
+modular-subtraction call while obtaining the arithmetic characterisation of its
+output.
+
 \COMMENTS
-All observed traces show this single-subgoal transformation on goals of this
-one shape.
+Only this single-subgoal transformation on goals of this one shape is described
+here. LOCAL_SUB_P256_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 34 times in 6 files, 18 of them right
+after {LOCAL_MONTMUL_P256_TAC}.
 
 \ENDDOC

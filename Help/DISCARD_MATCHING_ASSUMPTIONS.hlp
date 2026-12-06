@@ -7,18 +7,65 @@ Deletes from the assumption list every assumption matching one of the given
 term patterns, leaving the conclusion untouched.
 
 \DESCRIBE
-The argument {pats : term list} is a list of term patterns whose free variables
-act as wildcards: an assumption is removed if it is an instance of some pattern
-in the list, so several patterns may be given at once and assumptions matching
-any of them go, and a single pattern may remove many assumptions. The surviving
+{DISCARD_MATCHING_ASSUMPTIONS pats} takes a list {pats : term list} of term
+patterns, whose free variables act as wildcards: any assumption that is an
+instance of some pattern in the list is removed, and several patterns may be
+supplied at once so that assumptions matching any of them go. The surviving
 assumptions keep their original relative order, so their printed numbering
-shifts down. If no assumption matches any pattern the goal is unchanged.
+shifts down. A single pattern may remove many assumptions at once, and when no
+assumption matches any pattern the goal comes out unchanged.
 {
-         A ?- t
-    ================== DISCARD_MATCHING_ASSUMPTIONS pats
-         A' ?- t
+          A ?- t
+      ==================  DISCARD_MATCHING_ASSUMPTIONS pats
+          A' ?- t
 }
 \noindent where {A'} is {A} with all pattern-matching assumptions deleted
 (possibly none).
+
+\EXAMPLE
+{
+  ...
+
+  `eventually x86
+   (\s'.
+        (read RIP s' = word (pc + 170) /\
+         bignum_from_memory (z,4) s' = ca MOD p_sm2) /\
+        (MAYCHANGE [RIP; RSI; RAX; RCX; RDX; R8; R9; R10; R11] ,,
+         MAYCHANGE [memory :> bytes (z,8 * 4)] ,,
+         MAYCHANGE [CF; PF; AF; ZF; SF; OF] ,,
+         MAYCHANGE [events])
+        s0
+        s')
+   s18`
+
+  ======================  DISCARD_MATCHING_ASSUMPTIONS [`read(rvalue y) d = c`]
+
+  ...
+
+  `eventually x86
+   (\s'.
+        (read RIP s' = word (pc + 170) /\
+         bignum_from_memory (z,4) s' = ca MOD p_sm2) /\
+        (MAYCHANGE [RIP; RSI; RAX; RCX; RDX; R8; R9; R10; R11] ,,
+         MAYCHANGE [memory :> bytes (z,8 * 4)] ,,
+         MAYCHANGE [CF; PF; AF; ZF; SF; OF] ,,
+         MAYCHANGE [events])
+        s0
+        s')
+   s18`
+}
+
+\USES
+Applied to a goal with assumptions, to clear away unwanted assumptions
+described by patterns while keeping the conclusion.
+
+\COMMENTS
+Only this one kind of outcome is described here, always yielding exactly one
+subgoal with the same conclusion. {DISCARD_MATCHING_ASSUMPTIONS} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 426 times in 205 files. It is also used
+in the definitions of {LOCAL_MUL_P25519_TAC}, {LOCAL_MUL_4_TAC} and
+{LOCAL_MUL_P256K1_TAC}, among others.
 
 \ENDDOC

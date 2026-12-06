@@ -8,21 +8,43 @@ its body instantiated at a caller-supplied witness variable under the same
 label.
 
 \DESCRIBE
-{X_CHOOSE_LABEL_TAC} takes {existvar : term}, the variable used as the witness
-for the existential variable, and {label : string}, the label of the assumption
-to destruct, which is also the label given to the resulting assumption. Applied
-to a goal whose assumption labelled {label} has the form {?x. t[x]}, it removes
-that assumption and adds {t[existvar]} under the same label, leaving the
-conclusion and all other assumptions unchanged.
+{X_CHOOSE_LABEL_TAC existvar label} takes a term {existvar}, the variable used
+as the witness for the existential variable, and a string {label}, the label of
+the assumption to destruct, which is also the label given to the resulting
+assumption. Applied to a goal whose assumption labelled {label} has the form
+{?x. t[x]}, it removes that assumption and adds {t[existvar]} under the same
+label, leaving the conclusion and all other assumptions unchanged.
 {
       A, label: ?x. t[x] ?- u
-   ================================  X_CHOOSE_LABEL_TAC existvar label
+    ========================== X_CHOOSE_LABEL_TAC existvar label
       A, label: t[existvar] ?- u
 }
+
+\EXAMPLE
+{
+  ...
+   15 [`exists s''. arm s3083 s'' /\ steps arm 95 s'' s_final`] (HSTEPS)
+
+  `read PC s_final = word (pc + 4284) /\ P s0 s_final`
+
+  ====================================  X_CHOOSE_LABEL_TAC next_st_var "HSTEPS"
+
+  ...
+   15 [`arm s3083 s3084 /\ steps arm 95 s3084 s_final`] (HSTEPS)
+
+  `read PC s_final = word (pc + 4284) /\ P s0 s_final`
+}
+
+\USES
+Applied to a goal carrying a labelled existential assumption, to work with a
+chosen witness variable in place of the existential statement.
 
 \COMMENTS
 Only this one kind of change is described here, on goals having a labelled
 existential assumption over a single bound variable. {X_CHOOSE_LABEL_TAC} may
 behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC}.
 
 \ENDDOC

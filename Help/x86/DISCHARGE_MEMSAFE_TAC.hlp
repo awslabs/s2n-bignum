@@ -10,14 +10,35 @@ satisfying a memory-access-inbounds condition.
 \DESCRIBE
 Takes no arguments. The assumptions {A} describe the machine state, the loaded
 bytes, the event trace and the nonoverlapping/bounds side conditions, possibly
-including an earlier {memaccess_inbounds} assumption for a prefix.
+including an earlier {memaccess_inbounds} assumption for a prefix. The goal is
+discharged completely:
 {
-   A ?- ?x1. t = APPEND x1 u /\ memaccess_inbounds x1 ...
-   =============================================================  DISCHARGE_MEMSAFE_TAC
+      A ?- ?x1. t = APPEND x1 u /\ memaccess_inbounds x1 ...
+   =================================================  DISCHARGE_MEMSAFE_TAC
 }
 
+\EXAMPLE
+{
+  ...
+
+  `exists e2.
+       CONS (EventJump (word (pc + 18),word (pc + 248))) e = APPEND e2 e /\
+       memaccess_inbounds e2 [buf,0; table,4096; stackpointer,528]
+       [stackpointer,528; res,512]`
+
+  =========================  DISCHARGE_MEMSAFE_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Finishing a goal of this existential event-splitting and memory-safety form.
+
 \COMMENTS
-In all observed traces, this is the only outcome, and it occurs only on goals
-of this existential event-splitting and memory-safety form.
+Only this one kind of outcome is described here, on goals of this existential
+event-splitting and memory-safety form. {DISCHARGE_MEMSAFE_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 6 times in 2 files.
 
 \ENDDOC

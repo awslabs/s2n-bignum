@@ -3,28 +3,51 @@
 \TYPE {KARATSUBA12_TAC : tactic}
 
 \SYNOPSIS
-Closes a goal asserting, over the reals, the equality of a two-limb-by-two-limb
-product with its four-limb (or shifted-pair) accumulated form, using the
+Closes a goal asserting the equality of a two-limb-by-two-limb product and its
+four-limb (or shifted-pair) accumulated form over the reals, using the
 surrounding assumptions about the intermediate word-level products, sums and
 carries.
 
 \DESCRIBE
-The tactic takes no arguments. It applies to a goal {A ?- t = u} whose two
-sides are real-number expressions built from {&(val ...)} limbs and powers of
-{&2 pow 64}, one side being a product of two two-limb values and the other a
-positional sum of limbs (possibly with a leading shifted pair of limbs). It
-discharges such a goal outright, the assumptions {A} being left untouched and
-driving the discharge by supplying the equations that relate the limb products,
-partial sums and carry bits occurring in the conclusion.
+{KARATSUBA12_TAC} takes no arguments. It applies to a goal {A ?- t = u} whose
+two sides are real-number expressions built from {&(val ...)} limbs and powers
+of {&2 pow 64}, one side being a product of two two-limb values and the other a
+positional sum of limbs, possibly with a leading shifted pair of limbs. The
+assumptions {A} drive the discharge, supplying the equations that relate the
+limb products, partial sums and carry bits appearing in the conclusion.
 {
-   A ?- t = u
-   ==========   KARATSUBA12_TAC
+      A ?- t = u
+   ========================  KARATSUBA12_TAC
 }
 
+\EXAMPLE
+{
+  ...
+
+  `&(val mullo_s28) +
+   &2 pow 64 *
+   (&(val sum_s47) +
+    &2 pow 64 *
+    (&(val sum_s49) + &2 pow 64 * (&(val sum_s50) + &2 pow 64 * &0))) =
+   (&(val x_2) + &2 pow 64 * (&(val x_3) + &2 pow 64 * &0)) *
+   (&(val y_2) + &2 pow 64 * (&(val y_3) + &2 pow 64 * &0))`
+
+  ===================  KARATSUBA12_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+For finishing a real-arithmetic limb identity that sits under a large context
+of machine-state and carry-propagation assumptions.
+
 \COMMENTS
-In all observed traces the tactic closes the goal with no subgoals, and the
-inputs seen are all of this single shape: a real-arithmetic limb identity
-sitting under a large context of machine-state and carry-propagation
-assumptions.
+Only this one kind of outcome is described here, on goals of this single shape.
+{KARATSUBA12_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 21 times in 7 files, all of them right
+after {REWRITE_TAC}. It is also used in the definitions of
+{LOCAL_MUL_P25519_TAC}, {LOCAL_MUL_4_TAC} and {LOCAL_MUL_P256K1_TAC}, among
+others.
 
 \ENDDOC

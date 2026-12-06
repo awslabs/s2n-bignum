@@ -8,28 +8,36 @@ the goal's final state variable to the next-numbered state and replacing the
 pre-call state facts with post-call ones.
 
 \DESCRIBE
-{LOCAL_MOD_P521_SAFETY_TAC assump_name n} takes a string {assump_name}, which
-names the assumption holding the universally quantified {ensures} safety
+{LOCAL_MOD_P521_SAFETY_TAC assump_name n} takes a string {assump_name}, naming
+the assumption that holds the universally quantified {ensures} safety
 specification for the callee to be applied, and an integer {n}, the index of
-the state variable the goal is advanced to; {n} is used to build the new state
-name that appears in the resulting goal and assumptions. Exactly one subgoal
-results. Its conclusion is the original {eventually} statement about the
-current state variable, reproduced unchanged except that the state variable is
-replaced by the one indexed by {n}. Among the assumptions, all facts about the
-old state variable — code-loaded, register and {events} readings, and the
-accumulated {MAYCHANGE} relation from the initial state — are removed, and
-corresponding facts about the new state variable are added: the program-counter
-reading, now at the return address; an extended {events} equation mentioning a
-freshly named event-list variable; an equation defining that variable via the
-callee's event function; a {memaccess_inbounds} fact for it; the preserved
-register/code facts; and a {MAYCHANGE} relation extended with the callee's
-modified memory region. The assumption named by {assump_name} is dropped from
-its original position and re-added as the highest-numbered assumption;
-unrelated hypotheses keep their relative order but shift index.
+the state variable the goal is advanced to, which is used to build the new
+state name appearing in the resulting goal and assumptions. It produces exactly
+one subgoal. The conclusion, an {eventually} statement about the current state
+variable, is reproduced unchanged except that the state variable is replaced by
+the one indexed by {n}. In the assumptions, all facts about the old state
+variable — code-loaded, register and {events} readings, and the accumulated
+{MAYCHANGE} relation from the initial state — are removed, and corresponding
+facts about the new state variable are added: the program-counter reading, now
+at the return address; an extended {events} equation mentioning a freshly named
+event-list variable; an equation defining that variable via the callee's event
+function; a {memaccess_inbounds} fact for it; the preserved register/code
+facts; and a {MAYCHANGE} relation extended with the callee's modified memory
+region. The named callee specification assumption is dropped from its original
+position and re-added as the highest-numbered assumption; unrelated hypotheses
+keep their relative order but shift index.
+
+\USES
+Stepping through a symbolic-execution safety goal that already carries a large
+context of such assumptions, one callee invocation at a time.
 
 \COMMENTS
-In all observed traces only this single kind of transformation occurs, on goals
-that already carry a large context of symbolic-execution assumptions including
-the named callee specification.
+Only this one kind of transformation is described here, on goals carrying a
+large context of symbolic-execution assumptions including the named callee
+specification. {LOCAL_MOD_P521_SAFETY_TAC} may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written 6 times in 2 files, all of them right
+after {ARM_STEPS_TAC}.
 
 \ENDDOC

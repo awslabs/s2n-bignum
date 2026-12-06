@@ -5,28 +5,55 @@
 \SYNOPSIS
 Peels one element off a {SUB_LIST (exp, n)} subterm in the goal's conclusion,
 rewriting it as an {APPEND} of a singleton {EL} list with the remaining shorter
-{SUB_LIST}, and adding the corresponding index-in-range assumption.
+{SUB_LIST}, and adds the corresponding index-in-range assumption.
 
 \DESCRIBE
-The arguments are {n}, the length argument of the {SUB_LIST} being unfolded,
-given as a numeral, and {exp}, the start-index expression at which the element
-is extracted; together they select which occurrence of {SUB_LIST (exp, n)} in
-the conclusion is expanded. Applied to a goal whose conclusion contains
-{SUB_LIST (exp, n) l}, the tactic replaces that subterm by {APPEND [EL exp l]
-(SUB_LIST (exp + 1, n - 1) l)}, and at the same time reduces any guard of the
-form {if exp < LENGTH l then [EL exp l] else []} left over from a previous step
-to the plain singleton list; the side condition {exp < LENGTH l} becomes the
-new highest-numbered assumption.
+The first argument {n} is the length argument (a numeral) of the {SUB_LIST} to
+be unfolded, and {exp} is the start-index expression at which the element is
+extracted; together they select which occurrence of {SUB_LIST (exp, n)} in the
+conclusion is expanded. The selected subterm {SUB_LIST (exp, n) l} is replaced
+by {APPEND [EL exp l] (SUB_LIST (exp + 1, n - 1) l)}, and at the same time any
+guard of the form {if exp < LENGTH l then [EL exp l] else []} left by a
+previous step is discharged to the plain singleton list. The side condition
+{exp < LENGTH l} becomes the new highest-numbered assumption.
 {
           A ?- t
    ================ SUB_LIST_16_TAC n exp
-   A, exp < LENGTH l ?- u
+     A, exp < LENGTH l ?- u
 }
 \noindent where {u} is the rewritten conclusion.
 
+\EXAMPLE
+{
+    0 [`n + 16 <= LENGTH l`]
+
+  `[EL (n + 0) l; EL (n + 1) l; EL (n + 2) l; EL (n + 3) l; EL (n + 4) l;
+    EL (n + 5) l; EL (n + 6) l; EL (n + 7) l; EL (n + 8) l; EL (n + 9) l;
+    EL (n + 10) l; EL (n + 11) l; EL (n + 12) l; EL (n + 13) l; EL (n + 14) l;
+    EL (n + 15) l] =
+   SUB_LIST (n,16) l`
+
+  ==================================  SUB_LIST_16_TAC `0x10` `n:num`
+
+    0 [`n + 16 <= LENGTH l`]
+    1 [`n < LENGTH l`]
+
+  `[EL (n + 0) l; EL (n + 1) l; EL (n + 2) l; EL (n + 3) l; EL (n + 4) l;
+    EL (n + 5) l; EL (n + 6) l; EL (n + 7) l; EL (n + 8) l; EL (n + 9) l;
+    EL (n + 10) l; EL (n + 11) l; EL (n + 12) l; EL (n + 13) l; EL (n + 14) l;
+    EL (n + 15) l] =
+   APPEND [EL n l] (SUB_LIST (n + 1,15) l)`
+}
+
+\USES
+Applied repeatedly to equalities between an explicit sixteen-element {EL} list
+and a {SUB_LIST} of a list variable under a length hypothesis, to expand the
+{SUB_LIST} one element at a time.
+
 \COMMENTS
-In all observed traces, only this single kind of step occurs, applied
-repeatedly to equalities between an explicit sixteen-element {EL} list and a
-{SUB_LIST} of a list variable under a length hypothesis.
+Only this one kind of step is described here. {SUB_LIST_16_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 2 times in 1 file.
 
 \ENDDOC

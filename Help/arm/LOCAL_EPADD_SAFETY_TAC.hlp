@@ -3,33 +3,41 @@
 \TYPE {LOCAL_EPADD_SAFETY_TAC : string -> int -> tactic}
 
 \SYNOPSIS
-Applies a named subroutine specification assumption to advance the symbolic
+Uses a labelled subroutine specification assumption to advance the symbolic
 machine state in an {eventually} goal past a called subroutine, replacing the
-old state's facts with the corresponding facts about a new state.
+facts about the old state by the corresponding facts about a new state.
 
 \DESCRIBE
-{LOCAL_EPADD_SAFETY_TAC assump_name n} takes a string {assump_name}, the label
-of the assumption in the goal holding the subroutine's {ensures} specification
-to be used, and an integer {n}, the index used to name the new symbolic state
-variable (the state in the resulting goal is named with this number). The
-goal's conclusion is an {eventually} statement about a state variable, and the
-tactic replaces that state variable with a freshly named one corresponding to
-{n}. All assumptions describing the old state — program code loaded, program
-counter, stack pointer, register and memory reads, event trace, and the
-accumulated {MAYCHANGE} relation from the initial state — are discharged and
-replaced by the analogous assumptions about the new state, with the program
-counter advanced to the subroutine's exit point, the {MAYCHANGE} relation
-extended by the subroutine's frame, and the event trace extended by the
-subroutine's event function. Two further assumptions about a freshly generated
-event-list variable are added: its definition in terms of the subroutine's
-event function, and a {memaccess_inbounds} bound on it. The labelled
-specification assumption is itself removed from its original position and
-re-added as the highest-numbered assumption, keeping its label. Exactly one
-goal results.
+The first argument, {assump_name : string}, is the label of the assumption in
+the goal that holds the subroutine's {ensures} specification to be used; the
+second, {n : int}, is the index used to name the new symbolic state variable
+appearing in the resulting goal. The conclusion of the goal is an {eventually}
+statement about a state variable, and that variable is replaced by a freshly
+named one corresponding to {n}. All assumptions describing the old state —
+program code loaded, program counter, stack pointer, register and memory reads,
+event trace, and the accumulated {MAYCHANGE} relation from the initial state —
+are discharged and replaced by the analogous assumptions about the new state,
+with the program counter advanced to the subroutine's exit point, the
+{MAYCHANGE} relation extended by the subroutine's frame, and the event trace
+extended by the subroutine's event function. Two further assumptions about a
+freshly generated event-list variable are added: its definition in terms of the
+subroutine's event function, and a {memaccess_inbounds} bound on it. The
+labelled specification assumption is removed from its original position and
+re-added, with its label, as the highest-numbered assumption. Exactly one goal
+results.
+
+\USES
+Apply to an {eventually} goal over a symbolic machine state with a full set of
+state assumptions present, to step the proof over a subroutine call using its
+specification.
 
 \COMMENTS
-The observed traces show only this one kind of transformation, always on goals
-whose conclusion is an {eventually} statement over a symbolic machine state
-with a full set of state assumptions present.
+Only this one kind of transformation is described here, on goals whose
+conclusion is an {eventually} statement over a symbolic machine state with a
+full set of state assumptions present. LOCAL_EPADD_SAFETY_TAC may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 8 times in 2 files, all of them right
+after {ARM_STEPS_TAC}.
 
 \ENDDOC

@@ -7,21 +7,55 @@ Closes a correctness goal about a full machine-code program by deriving it from
 a theorem stated for the corresponding trimmed program.
 
 \DESCRIBE
-{fullmc} is a theorem giving the byte-list definition of the full machine code,
-{trimc} the analogous definition of the trimmed machine code, and {th} an
-already-proved specification theorem whose statement coincides with the goal
-except that it mentions the trimmed code in place of the full code. Applied to
-a goal whose conclusion is a universally quantified (sometimes existentially
-prefixed) {ensures} specification mentioning the full machine-code constant, it
-discharges the goal completely:
+Takes three theorem arguments: {fullmc}, the byte-list definition of the full
+machine code; {trimc}, the analogous definition of the trimmed machine code;
+and {th}, an already-proved specification theorem whose statement coincides
+with the goal except that it refers to the trimmed code instead of the full
+code. Applied to a goal whose conclusion is a universally quantified (sometimes
+existentially prefixed) {ensures} specification mentioning the full
+machine-code constant, it discharges the goal entirely:
 {
        A ?- t
-   ======================  ADD_IBT_TAC fullmc trimc th
+       ====================================  ADD_IBT_TAC fullmc trimc th
 }
 
+\EXAMPLE
+{
+  `forall z x l pc stackpointer returnaddress.
+       nonoverlapping (stackpointer,8) (z,8 * 9) /\
+       nonoverlapping (word pc,LENGTH bignum_fromlebytes_p521_mc) (z,8 * 9) /\
+       (x = z \/ nonoverlapping (x,66) (z,8 * 9))
+       ==> ensures x86
+           (\s.
+                bytes_loaded s (word pc) bignum_fromlebytes_p521_mc /\
+                read RIP s = word pc /\
+                read RSP s = stackpointer /\
+                read (memory :> bytes64 stackpointer) s = returnaddress /\
+                C_ARGUMENTS [z; x] s /\
+                read (memory :> bytelist (x,66)) s = l)
+           (\s.
+                read RIP s = returnaddress /\
+                read RSP s = word_add stackpointer (word 8) /\
+                bignum_from_memory (z,9) s = num_of_bytelist l)
+           (MAYCHANGE [RSP] ,,
+            MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+            MAYCHANGE [memory :> bignum (z,9)])`
+
+  ===============================  ADD_IBT_TAC fullmc trimc th
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to finish a machine-code correctness statement about full code when the
+matching specification for the trimmed code has already been proved.
+
 \COMMENTS
-In all observed traces, only this closing behaviour appears, on goals with no
-assumptions whose conclusions are machine-code correctness statements paired
-with a matching specification theorem for the trimmed code.
+Only this one kind of outcome is described here, on goals with no assumptions
+whose conclusions are machine-code correctness statements paired with a
+matching specification theorem for the trimmed code. ADD_IBT_TAC may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written once in 1 file.
 
 \ENDDOC

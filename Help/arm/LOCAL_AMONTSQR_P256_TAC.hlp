@@ -8,34 +8,40 @@ subroutine call, replacing the current state variable by a fresh successor
 state and adding the squaring's result specification as new assumptions.
 
 \DESCRIBE
-The first argument is an {int} selecting which memory location/offset slot the
-subroutine's output is taken to occupy; the second is a {string list} naming
-the output variable and the input variable of the squaring step, used to name
-the fresh result and to identify the operand in the assumptions. Applied to a
-goal whose conclusion is an {eventually} statement, it yields one subgoal in
-which the state variable {t} is replaced by a fresh successor state {u} and the
-postcondition body is unchanged:
+LOCAL_AMONTSQR_P256_TAC takes an {int} selecting which memory location/offset
+slot the subroutine's output is taken to occupy, and a {string list} naming the
+output variable and the input variable of the squaring step, used to name the
+fresh result and to identify the operand in the assumptions.
 {
    A ?- eventually arm (\s'. P s') t
-   =============================================  LOCAL_AMONTSQR_P256_TAC n [out; in]
+   ================================================  LOCAL_AMONTSQR_P256_TAC n ["out"; "in"]
    A' ?- eventually arm (\s'. P s') u
 }
-\noindent In {A'}, every assumption of {A} mentioning the old state —
-program-counter, code-loaded, register and memory-contents facts, and the
-accumulated {MAYCHANGE} frame relating the initial state to the current one —
-is discharged and re-added restated about {u}: the program counter is updated
-to the address after the called code, the {MAYCHANGE} frame is extended with
-the newly written memory block, and a new memory-contents assumption equates
-the selected output block in {u} with the named result term. Two arithmetic
-assumptions about the named result are also added: a bound of the form
-{t < 2 EXP n} and a congruence expressing it as the Montgomery square of the
-named input modulo the field prime. Assumptions not mentioning the state
-(alignment, non-overlapping, and previously derived arithmetic facts) are kept,
-though their printed positions may shift.
+\noindent Here {u} is a fresh state variable succeeding {t}, and the
+postcondition body is unchanged. Every assumption in {A} mentioning the old
+state — program-counter, code-loaded, register and memory-contents facts, and
+the accumulated {MAYCHANGE} frame relating the initial state to the current one
+— is discharged and re-added restated about the new state: the program counter
+is updated to the address after the called code, the {MAYCHANGE} frame is
+extended with the newly written memory block, and a new memory-contents
+assumption equates the selected output block in {u} with the named result term.
+{A'} also contains two arithmetic assumptions about the named result: a bound
+of the form {t < 2 EXP n} and a congruence expressing it as the Montgomery
+square of the named input modulo the field prime. Assumptions not mentioning
+the state (alignment, non-overlapping, and previously derived arithmetic facts)
+are kept, though their printed positions may shift.
+
+\USES
+Use it to step a goal whose conclusion is an {eventually} statement about an
+ARM machine state past an inlined almost-Montgomery-squaring call, obtaining
+the squaring's specification as hypotheses about the successor state.
 
 \COMMENTS
-In all observed traces, only this single kind of transformation occurs, always
-on goals whose conclusion is an {eventually} statement about an ARM machine
-state.
+Only this one kind of transformation is described here, on goals whose
+conclusion is an {eventually} statement about an ARM machine state.
+LOCAL_AMONTSQR_P256_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 5 times in 2 files, 2 of them right
+after {ENSURES_INIT_TAC}.
 
 \ENDDOC

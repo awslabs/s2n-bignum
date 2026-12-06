@@ -3,41 +3,51 @@
 \TYPE {LOCAL_MUL_SAFETY_TAC : string -> int -> tactic}
 
 \SYNOPSIS
-Uses the subroutine {ensures} specification labelled {assump_name} in the
-assumption list to take one call step, advancing the symbolic state from index
-{n} to index {n+1}.
+Uses a subroutine specification held in the assumption list to discharge one
+call site, advancing the symbolic state from step {n} to step {n+1} and
+replacing the state-description assumptions accordingly.
 
 \DESCRIBE
-{assump_name : string} is the label of the assumption holding the universally
-quantified {ensures} specification of the called subroutine, used to take the
-call step. {n : int} is the index of the current symbolic state, so the goal's
-state variable is advanced from the one indexed {n} to the one indexed {n+1}.
-The conclusion, an {eventually} statement about the current state variable,
-becomes the same {eventually} statement about the next state variable. All
-assumptions describing the old state — program-counter, register, flag and
-memory reads, the event-trace equation, the cumulative frame/{MAYCHANGE}
-relation and the {bytes_loaded} fact — are removed and replaced by the
-corresponding assumptions about the new state, with an updated frame relation
-and an event-trace equation phrased in terms of a freshly introduced trace
-variable {x1 ... xn} (one new variable per application), together with that
-variable's defining equation and an accompanying memory-access-bounds
-assumption; some reads present before (for instance ones about registers
-overwritten by the call) are simply dropped. Assumptions unrelated to the
-state, including the specification named by {assump_name} and the other
-quantified subroutine specifications, survive, although their order in the list
-may change.
+The first argument, {assump_name : string}, is the label of the assumption
+holding the universally quantified {ensures} specification of the called
+subroutine; that specification is used to take the call step. The second
+argument, {n : int}, is the index of the current symbolic state, so that the
+goal's state variable is advanced from the one indexed {n} to the one indexed
+{n+1}. Applied to a goal whose conclusion is an {eventually} statement about
+the current state variable, the tactic produces exactly one subgoal whose
+conclusion is the same {eventually} statement about the next state variable
+(index one higher). All assumptions describing the old state — program-counter,
+register, flag and memory reads, the event-trace equation, the cumulative
+frame/{MAYCHANGE} relation and the {bytes_loaded} fact — are removed and
+replaced by the corresponding assumptions about the new state, including an
+updated frame relation and an event-trace equation written in terms of a
+freshly introduced trace variable {x1 ... xn} (one new variable per
+application) together with its defining equation and an accompanying
+memory-access-bounds assumption; some reads present before (for example ones
+about registers overwritten by the call) are simply dropped. Assumptions
+unrelated to the state, including the specification referred to by
+{assump_name} and the other quantified subroutine specifications, survive,
+though their order in the list may change.
 {
        A ?- t
-       ==================================  LOCAL_MUL_SAFETY_TAC assump_name n
+     ======================================  LOCAL_MUL_SAFETY_TAC assump_name n
        A' ?- u
 }
-\noindent where {A'} is {A} with the old state's facts replaced by the new
+\noindent Here {A'} is {A} with the old state's facts replaced by the new
 state's facts plus the equation and bounds assumption for the new trace
-variable, and {u} is {t} with the state variable advanced.
+variable {x1 ... xn}, and {u} is {t} with the state variable advanced.
+
+\USES
+Stepping a symbolic execution proof across a subroutine call site when the
+callee's {ensures} specification is already available as a labelled assumption.
 
 \COMMENTS
-The observed traces show only this single kind of outcome, always on goals
-whose conclusion is an {eventually} statement at a subroutine call site with a
-large body of state assumptions present.
+Only this one kind of outcome is described here, on goals whose conclusion is
+an {eventually} statement at a subroutine call site with a large body of state
+assumptions present. {LOCAL_MUL_SAFETY_TAC} may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written 32 times in 2 files, all of them right
+after {X86_STEPS_TAC}.
 
 \ENDDOC

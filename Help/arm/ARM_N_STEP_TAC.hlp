@@ -3,43 +3,54 @@
 \TYPE {ARM_N_STEP_TAC : thm * (thm option array) -> thm list -> string -> ((thm list) * (thm list)) ref option -> term ref option -> tactic}
 
 \SYNOPSIS
-Symbolically executes a single ARM instruction in a goal whose conclusion is
+Symbolically executes a single ARM instruction in a goal of the form
 {eventually_n arm n P s}, decrementing the step count and replacing the current
 state variable by a freshly named successor state whose component values are
 recorded as new assumptions.
 
 \DESCRIBE
-The first argument {(mc_length_th,decode_th) : thm * (thm option array)} pairs
-the machine-code length theorem with the per-instruction decoding theorems for
-the program being stepped; {subths : thm list} supplies extra theorems to the
-step; {sname : string} is the base name from which the new state variable is
-formed; {store_update_to : ((thm list) * (thm list)) ref option} is an optional
-reference into which the step's update equations are stored;
-{store_inst_term_to : term ref option} is an optional reference into which the
-executed instruction term is stored. Exactly one subgoal results: the
-conclusion's step count is decremented, the state variable is replaced by a new
-one {s'} derived from {sname}, and {P} is unchanged. Among the assumptions, the
-{aligned_bytes_loaded} assumption and the {MAYCHANGE ... s0 s} frame assumption
-about the old state are discharged; appended at the end of the assumption list
-are the corresponding {aligned_bytes_loaded} fact for {s'}, a transcription to
-{s'} of each component-value equation previously known about {s}, possibly
-further equations describing the components the instruction writes (including
-register, flag, memory and event-trace reads), and a frame assumption relating
-{s0} to {s'} whose {MAYCHANGE} list may be extended with the newly written
-components. Assumptions unrelated to the state, such as non-overlap side
-conditions and arithmetic facts, are carried through unchanged, although their
-positions shift.
+{ARM_N_STEP_TAC} takes {(mc_length_th,decode_th) : thm * (thm option array)},
+the machine-code length theorem together with the per-instruction decoding
+theorems for the program being stepped; {subths : thm list}, extra theorems
+supplied to the step; {sname : string}, the base name from which the new state
+variable is formed; {store_update_to : ((thm list) * (thm list)) ref option},
+an optional reference into which the step's update equations are stored; and
+{store_inst_term_to : term ref option}, an optional reference into which the
+executed instruction term is stored. The predicate {P} is unchanged and the new
+state variable {s'} is derived from {sname}.
 {
-   A, aligned_bytes_loaded ... s, MAYCHANGE ... s0 s ?- eventually_n arm n P s
-   ========================================================================== ARM_N_STEP_TAC (mc_length_th,decode_th) subths sname store_update_to store_inst_term_to
-   A, aligned_bytes_loaded ... s', z1, ..., zp, MAYCHANGE ... s0 s' ?- eventually_n arm (n-1) P s'
+      aligned_bytes_loaded ... s, MAYCHANGE ... s0 s, e1 ... ek, c1 ... cm
+         ?- eventually_n arm n P s
+      ================================================================  ARM_N_STEP_TAC (mc_length_th,decode_th) subths sname store_update_to store_inst_term_to
+      c1 ... cm,
+      aligned_bytes_loaded ... s', e1' ... ek', z1 ... zp,
+      MAYCHANGE ... s0 s'
+         ?- eventually_n arm (n-1) P s'
 }
-\noindent Here {z1 ... zp} are the transcribed and newly written component
-equations.
+\noindent Here the {aligned_bytes_loaded} assumption and the
+{MAYCHANGE ... s0 s} frame assumption about the old state are discharged, and
+in their place the tactic appends at the end of the assumption list the
+corresponding {aligned_bytes_loaded} fact for {s'}, a transcription
+{e1' ... ek'} to {s'} of each component-value equation {e1 ... ek} previously
+known about {s}, possibly further equations {z1 ... zp} describing the
+components the instruction writes (including register, flag, memory and
+event-trace reads), and a frame assumption relating {s0} to {s'} whose
+{MAYCHANGE} list may be extended with the newly written components. Assumptions
+{c1 ... cm} unrelated to the state (side conditions such as non-overlap and
+arithmetic facts) are carried through unchanged, though their positions shift.
+
+\USES
+Stepping forward through an {eventually_n arm n P s} goal one instruction at a
+time, accumulating the resulting state component values as assumptions.
 
 \COMMENTS
-The observed traces show only this single kind of outcome, always on goals
-whose conclusion is an {eventually_n arm n ...} term with a nonzero step count,
-and always with an empty list of extra theorems {subths}.
+Only this one kind of outcome is described here, on goals whose conclusion is
+an {eventually_n arm n ...} term with a nonzero step count and with an empty
+list of extra theorems. {ARM_N_STEP_TAC} may behave differently on other goals
+or arguments.
+
+It is not written in any proof script; it is used only in the definitions of
+{ARM_LOCKSTEP_TAC}, {ARM_N_STEPS_AND_REWRITE_TAC} and {ARM_N_STEPS_TAC}, among
+others.
 
 \ENDDOC

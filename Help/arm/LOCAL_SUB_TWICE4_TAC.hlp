@@ -8,34 +8,34 @@ modular-subtraction subroutine, replacing the symbolic pre-state with a fresh
 successor state and adding assumptions describing the subtraction's result.
 
 \DESCRIBE
-The first argument is an {int} giving the offset/index that locates the
-subroutine instance within the program being stepped; the second is a
-{string list} naming the result and the two operand variables (destination,
-minuend, subtrahend), which appear in the new assumptions and in the
-memory-read equation for the result. Applied to a goal whose conclusion has the
-form {eventually arm P s} for some state variable, the tactic yields a single
-subgoal asserting the same {eventually} property of a fresh successor state,
-with the assumptions rebuilt for that state: every assumption about the old
-state (program counter, code loadedness, register and memory contents, and the
-accumulated {MAYCHANGE} relation) is discharged and re-added with the new
+{LOCAL_SUB_TWICE4_TAC} takes an {int} giving the offset/index that locates the
+subroutine instance within the program being stepped, and a {string list}
+naming the result and the two operand variables (destination, minuend,
+subtrahend), which appear in the new assumptions and in the memory-read
+equation for the result. It applies to a goal whose conclusion has the form
+{eventually arm P s} for some state variable, and yields exactly one subgoal
+asserting the same {eventually} property about a fresh successor state. The
+assumptions are rebuilt for that state: every assumption about the old state —
+program counter, code loadedness, register and memory contents, and the
+accumulated {MAYCHANGE} relation — is discharged and re-added with the new
 state, the {MAYCHANGE} relation being extended with the memory location
-written. Added on top of this are a new program-counter equation for the
-advanced address, a memory-read equation giving the destination variable's
-value in the new state, and two arithmetic facts about the destination — a
-bound, and a modular congruence stating it equals the difference of the two
-operands — each either unconditional or guarded by hypotheses bounding the
-operands. Assumptions that mention no machine state are left untouched and keep
-their relative order.
-{
-   A, assumptions about s, no-state assumptions ?- eventually arm P s
-   ============================================  LOCAL_SUB_TWICE4_TAC i ["dest"; "minuend"; "subtrahend"]
-   A, assumptions about s', pc equation for s', memory-read equation for dest in s',
-      bound on dest, modular congruence dest = minuend - subtrahend,
-      no-state assumptions ?- eventually arm P s'
-}
+written. Assumptions not mentioning a machine state are left untouched and keep
+their relative order. Additionally, {LOCAL_SUB_TWICE4_TAC} adds a new
+program-counter equation for the advanced address, a memory-read equation
+giving the destination variable's value in the new state, and two arithmetic
+facts about the destination — a bound, and a modular congruence stating that it
+equals the difference of the two operands — each either unconditional or
+guarded by hypotheses bounding the operands.
+
+\USES
+Advancing a machine-code {eventually} goal past an inlined modular-subtraction
+subroutine while obtaining usable arithmetic facts about the result.
 
 \COMMENTS
-All observed traces show this single-subgoal, state-advancing behaviour on
-goals of this one shape.
+Only this one kind of outcome is described here, on goals of this one shape.
+{LOCAL_SUB_TWICE4_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 92 times in 22 files, 36 of them right
+after {LOCAL_ADD_TWICE4_TAC}.
 
 \ENDDOC

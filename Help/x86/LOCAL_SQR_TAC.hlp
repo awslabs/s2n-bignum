@@ -3,38 +3,42 @@
 \TYPE {LOCAL_SQR_TAC : int -> tactic}
 
 \SYNOPSIS
-Discharges one call to a modular-squaring subroutine inside an {eventually}
-machine-execution goal, advancing the symbolic state to a fresh successor state
-and restating the state-dependent assumptions for it, including a conditional
-specification of the squared result written to the destination buffer.
+LOCAL_SQR_TAC discharges one call to a modular-squaring subroutine inside an
+{eventually} machine-execution goal, advancing the symbolic state to a fresh
+successor state and replacing the state-dependent assumptions with ones about
+that new state, including a conditional specification of the squared result
+written to the destination buffer.
 
 \DESCRIBE
-{LOCAL_SQR_TAC} takes one {int} argument (displayed as a small numeral): the
+LOCAL_SQR_TAC takes one argument of type {int}, written as a small numeral: the
 index of the new symbolic state it produces, so that the goal's state variable
 and the rewritten assumptions are all phrased in terms of state number n+...
-corresponding to that index. The {eventually} postcondition of the goal is
-preserved, but its final state argument becomes the newly indexed state. Every
+corresponding to that index. The {eventually} postcondition is kept unchanged
+except that its final state argument becomes the newly indexed state. Every
 assumption mentioning the previous state — program-counter, stack-pointer,
 register, flag, memory-content, {bytes_loaded} and the accumulated {MAYCHANGE}
 relation — is removed and re-added in the new state, with the following
-differences: flag assumptions and the subroutine's argument-pointer register
+adjustments: flag assumptions and the subroutine's argument-pointer register
 assumptions are dropped rather than carried over; the program counter and stack
 pointer are updated to the return address and caller stack frame; the
 {MAYCHANGE} relation is extended with the registers and memory regions
 clobbered by the call; and a new implicational assumption is added stating
 that, under a bound on the input, the destination buffer holds the Montgomery
 square of the input modulo the field prime. Purely mathematical and
-non-overlapping assumptions are left untouched.
-{
-   A ?- eventually ... (previous state)
-   ================================================  LOCAL_SQR_TAC n
-   A' ?- eventually ... (state n+...)
-}
-\noindent where {A'} is {A} with the state-dependent assumptions replaced as
-described and the new implicational assumption added.
+non-overlapping assumptions are left untouched, and exactly one subgoal
+results.
+
+\USES
+Stepping over a modular-squaring subroutine call when verifying an {eventually}
+machine-execution goal, obtaining the successor state together with the
+specification of the squared result.
 
 \COMMENTS
-In all observed traces only this single kind of transformation occurs, on goals
-of this {eventually} machine-execution form.
+Only this one kind of transformation is described here, on goals of the
+{eventually} machine-execution form. LOCAL_SQR_TAC may behave differently on
+other goals.
+
+In the s2n-bignum proofs it is written 4 times in 4 files, all of them right
+after {X86_STEPS_TAC}.
 
 \ENDDOC

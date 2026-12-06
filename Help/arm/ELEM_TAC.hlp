@@ -8,23 +8,29 @@ byte-extractions and a {bytelist_of_num} term, leaving the equation for the
 remaining elements.
 
 \DESCRIBE
-The argument {i : term} is a numeral identifying the list position being
-stripped; it determines which leading element is matched and discharged. The
-goal's conclusion must equate a literal list with {bytelist_of_num} applied to
-a length numeral and a numeric value. The head element is removed from the
-left-hand list, the length numeral is decremented by one, and the right-hand
-value is extended by a further division by the byte base {b}; the head equality
-itself is discharged, leaving one subgoal of the same shape, ready for a
-further application at the next position.
+The argument {i} is a numeral term identifying the list position being
+stripped; it determines which leading element is matched and discharged.
+Applied to a goal whose conclusion equates a literal list with
+{bytelist_of_num} applied to a length numeral and a numeric value, {ELEM_TAC}
+removes the head element of the left-hand list, decrements the length numeral
+by one, and extends the right-hand value by a further division by the byte base
+{b}, discharging the head equality itself and leaving a single subgoal of the
+same shape, ready for a further application at the next position.
 {
    ?- [t; u1; ...; un] = bytelist_of_num (k+1) v
-   ==================================================  ELEM_TAC i
+   ==========================================  ELEM_TAC i
    ?- [u1; ...; un] = bytelist_of_num k (v DIV b)
 }
 
+\USES
+Use on goals equating a literal byte list with a {bytelist_of_num} term, to
+strip the elements one position at a time by repeated application.
+
 \COMMENTS
-In all observed traces there are no assumptions in any goal, and only this
-single kind of in-place transformation on goals of this one
-list/{bytelist_of_num} form is shown.
+Only this one kind of in-place transformation is described here, on goals of
+this single list/{bytelist_of_num} form with no assumptions. {ELEM_TAC} may
+behave differently on other goals.
+
+In the s2n-bignum proofs it is written once in 1 file.
 
 \ENDDOC

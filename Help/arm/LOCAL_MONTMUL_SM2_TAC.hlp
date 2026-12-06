@@ -3,37 +3,41 @@
 \TYPE {LOCAL_MONTMUL_SM2_TAC : int -> string list -> tactic}
 
 \SYNOPSIS
-Advances an {eventually} goal across one inlined Montgomery-multiplication
-subroutine call, replacing the current symbolic state with the successor state
-and adding the multiplication's specification as a new assumption.
+LOCAL_MONTMUL_SM2_TAC advances an {eventually} goal across one inlined
+Montgomery-multiplication subroutine call, replacing the current symbolic state
+with its successor state and adding the multiplication's specification as a new
+assumption.
 
 \DESCRIBE
-The tactic takes an {int} offset/index that locates the call site and a
-{string list} naming the destination and the two source operands of the
-multiplication; together these determine which code block is stepped over and
-which named quantities appear in the added assumptions. The conclusion
-{eventually arm (\s'. ...) t} keeps its post-condition unchanged, with its
-state term replaced by a fresh successor state. Every assumption mentioning the
-old state — the program-counter equation, the {aligned_bytes_loaded}
-assumption, the register and memory read equations, and the accumulated
-{MAYCHANGE} relation — is discharged and re-added for the new state, with the
-program counter advanced, the memory equation for the destination location now
-giving the multiplication's result name, and the {MAYCHANGE} relation extended
-with the destination's memory component when it was not already present. One
-new assumption is added, stating that under a bound hypothesis on the product,
-the named result equals the Montgomery product of the two named operands modulo
-the field prime; the previous such assumption, and any related bound facts, are
-kept but reordered earlier in the list.
-{
-   A ?- eventually arm (\s'. P s') t
-   ================================  LOCAL_MONTMUL_SM2_TAC n ["dest"; "src1"; "src2"]
-   A' ?- eventually arm (\s'. P s') t
-}
-\noindent where {A'} is {A} with its old-state assumptions replaced by the
-corresponding new-state ones and the new multiplication specification added.
+LOCAL_MONTMUL_SM2_TAC takes an {int}, an offset/index used to locate the call
+site, and a {string list} naming the destination and the two source operands of
+the multiplication; together these determine which code block is stepped over
+and which named quantities appear in the added assumptions. Applied to a goal
+whose conclusion is {eventually arm (\s'. ...) t}, it leaves the post-condition
+unchanged and replaces the state term by a fresh successor state. Every
+assumption mentioning the old state — the program-counter equation, the
+{aligned_bytes_loaded} assumption, the register and memory read equations, and
+the accumulated {MAYCHANGE} relation — is discharged and re-added for the new
+state, with the program counter advanced, the memory equation for the
+destination location now giving the multiplication's result name, and the
+{MAYCHANGE} relation extended with the destination's memory component when it
+was not already present. One new assumption is added stating, under a bound
+hypothesis on the product, that the named result equals the Montgomery product
+of the two named operands modulo the field prime; the previous such assumption,
+and any related bound facts, are kept but reordered earlier in the assumption
+list. Exactly one subgoal is produced.
+
+\USES
+Use LOCAL_MONTMUL_SM2_TAC to step a symbolic-execution {eventually} goal over
+an inlined Montgomery multiplication, obtaining the successor state together
+with the multiplication's specification as an assumption.
 
 \COMMENTS
-In all observed traces only this kind of step occurs, always on goals of this
-{eventually} shape carrying a symbolic machine state.
+Only this one kind of step is described here, on goals of the above
+{eventually} shape carrying a symbolic machine state. LOCAL_MONTMUL_SM2_TAC may
+behave differently on other goals.
+
+In the s2n-bignum proofs it is written 46 times in 6 files, 24 of them right
+after another call of it.
 
 \ENDDOC

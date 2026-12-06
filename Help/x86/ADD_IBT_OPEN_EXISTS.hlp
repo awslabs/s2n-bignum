@@ -3,27 +3,62 @@
 \TYPE {ADD_IBT_OPEN_EXISTS : thm -> (thm -> tactic) -> tactic}
 
 \SYNOPSIS
-Applied with a theorem and a tactic-producing continuation, this tactic closes
-the current goal outright, leaving no subgoals.
+Given a theorem and a tactic-producing continuation, this tactic closes the
+current goal, producing no subgoals.
 
 \DESCRIBE
-The first argument {th : thm} is a theorem; in the observed traces it is a
-specification theorem whose statement closely parallels the goal, differing in
-the code constant and side conditions. The second argument {k : thm -> tactic}
-is a continuation applied to a theorem derived from {th}, supplying the tactic
-that performs the remaining work; in the observed traces it is a large
-composite tactic that specialises the theorem, rewrites with calling-convention
-and MAYCHANGE abbreviations, and finishes the goal. Nothing of the conclusion
-or the assumptions remains:
+The first argument {th : thm} is a theorem; the second, {k : thm -> tactic}, is
+a continuation applied to a theorem derived from {th}, supplying the tactic
+that performs the remaining work. Applied to a goal, the tactic solves it
+outright, leaving nothing of the conclusion or the assumptions.
 {
-       A ?- t
-       ==================  ADD_IBT_OPEN_EXISTS th k
+      A ?- t
+      ======  ADD_IBT_OPEN_EXISTS th k
+}
+\noindent In the uses described here, {th} is a specification theorem whose
+statement closely parallels the goal, differing in the code constant and side
+conditions, and {k} is a large composite tactic that specialises the theorem,
+rewrites with calling-convention and {MAYCHANGE} abbreviations, and finishes
+the goal.
+
+\EXAMPLE
+{
+  `forall z x n pc stackpointer returnaddress.
+       nonoverlapping (word pc,LENGTH bignum_mod_nsm2_4_mc) (z,8 * 4) /\
+       nonoverlapping (stackpointer,8) (z,8 * 4)
+       ==> ensures x86
+           (\s.
+                bytes_loaded s (word pc) bignum_mod_nsm2_4_mc /\
+                read RIP s = word pc /\
+                read RSP s = stackpointer /\
+                read (memory :> bytes64 stackpointer) s = returnaddress /\
+                C_ARGUMENTS [z; x] s /\
+                bignum_from_memory (x,4) s = n)
+           (\s.
+                read RIP s = returnaddress /\
+                read RSP s = word_add stackpointer (word 8) /\
+                bignum_from_memory (z,4) s = n MOD n_sm2)
+           (MAYCHANGE [RSP] ,,
+            MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+            MAYCHANGE [memory :> bignum (z,4)])`
+
+  ============  ADD_IBT_OPEN_EXISTS th (fun th_inner -> MP_TAC th_inner THEN DISCH_THEN (fun th -> W(fun (asl,w) -> let avs = fst(strip_forall w) in MAP_EVERY X_GEN_TAC avs THEN MP_TAC(SPECL (map tweak avs) th))) THEN REWRITE_TAC(!simulation_precanon_thms) THEN REWRITE_TAC[C_ARGUMENTS; C_RETURN; MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; WINDOWS_C_ARGUMENTS; ALL; ALLPAIRS; WINDOWS_MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN TRY(MATCH_MP_TAC MONO_IMP THEN CONJ_TAC THENL [REPEAT(REWRITE_TAC[] THEN ((MATCH_MP_TAC MONO_AND THEN CONJ_TAC) ORELSE (MATCH_MP_TAC MONO_OR THEN CONJ_TAC))) THEN REWRITE_TAC[expth; LENGTH; ARITH; LENGTH_APPEND] THEN REWRITE_TAC[NONOVERLAPPING_CLAUSES] THEN MATCH_MP_TAC(ONCE_REWRITE_RULE [IMP_CONJ_ALT] NONOVERLAPPING_MODULO_SUBREGIONS) THEN REWRITE_TAC[CONTAINED_MODULO_REFL; LE_REFL] THEN MATCH_MP_TAC CONTAINED_MODULO_SIMPLE THEN ARITH_TAC; ALL_TAC]) THEN DISCH_TAC THEN REWRITE_TAC[expth; GSYM APPEND_ASSOC] THEN IBT_WRAP_TAC (FIRST_X_ASSUM ACCEPT_TAC ORELSE ((* When the goal contains LENGTH .._mc and LENGTH .._tmc . *) FIRST_X_ASSUM MP_TAC THEN REWRITE_TAC[LENGTH_APPEND] THEN CONV_TAC (ONCE_DEPTH_CONV LENGTH_CONV) THEN ASM_REWRITE_TAC[ADD_ASSOC] THEN NO_TAC)))
+
+  (the goal is closed: no subgoals remain)
 }
 
+\USES
+Discharging a universally quantified correctness statement of the form "side
+conditions imply an {ensures} property" from a closely parallel specification
+theorem, with the continuation doing the bridging work.
+
 \COMMENTS
-The observed traces show only this closing behaviour, and only on goals with no
-assumptions whose conclusions are universally quantified correctness statements
-(sometimes under a leading existential) of the form "side conditions imply an
-{ensures} property".
+Only this closing behaviour is described here, on goals with no assumptions
+whose conclusions are universally quantified correctness statements (sometimes
+under a leading existential) of the form "side conditions imply an {ensures}
+property". {ADD_IBT_OPEN_EXISTS} may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{ADD_IBT_TAC} and {ADD_IBT_TAC_PARAMETRIZED}.
 
 \ENDDOC

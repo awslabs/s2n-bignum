@@ -5,17 +5,17 @@
 \SYNOPSIS
 {CONTAINED_ASM_TAC} proves a goal asserting containment of one address range in
 another, discharging it entirely by arithmetic reasoning from the goal's own
-arithmetic assumptions.
+assumptions.
 
 \DESCRIBE
 Takes no arguments. Applied to a goal {A ?- t} whose conclusion is a
 containment claim between two address/length pairs, it reduces the containment
 to a numeric inequality and attempts that inequality as an arithmetic
-consequence of the arithmetic-shaped assumptions it selects from {A}; if this
-succeeds, the goal is closed.
+consequence of the arithmetic-shaped assumptions selected from {A}; on success
+the goal is closed.
 {
-   A ?- t
-   =============  CONTAINED_ASM_TAC
+          A ?- t
+     ==============  CONTAINED_ASM_TAC
 }
 
 \FAILURE
@@ -24,12 +24,32 @@ by linear arithmetic from the arithmetic assumptions collected from the goal;
 the error comes from the arithmetic decision procedure invoked on the assembled
 implication, reporting no contradiction. Such failing goals have the same
 containment shape as the successful ones, so the distinction lies not in the
-goal's form but in whether the assumptions present entail the required bounds —
-typically failing when the two ranges are addressed by unrelated base variables
-with no hypothesis relating them.
+form of the goal but in whether the assumptions present are strong enough to
+entail the required bounds — typically the two ranges are addressed by
+unrelated base variables with no hypothesis relating them.
+
+\EXAMPLE
+{
+  ...
+
+  `contained_modulo (2 EXP 64) (val res,2 * MIN 256 outlen) (val res,512)`
+
+  =====================  CONTAINED_ASM_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Closing address-range containment subgoals whose bounds are already implied by
+arithmetic hypotheses in the assumption list.
 
 \COMMENTS
-In all observed traces, the only successful outcome is this one, always on
-goals of this containment form carrying a large assumption list.
+Only this one kind of successful outcome is described here, on goals of the
+containment form carrying a large assumption list. {CONTAINED_ASM_TAC} may
+behave differently on other goals.
+
+In the s2n-bignum proofs it is written 2 times in 1 file, all of them inside
+TRY and all of them inside REPEAT. It is also used in the definition of
+{DISCHARGE_MEMSAFE_ASM_TAC}.
 
 \ENDDOC
