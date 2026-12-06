@@ -1,0 +1,31 @@
+\DOC STRIP_EXISTS_ASSUM_TAC
+
+\TYPE {STRIP_EXISTS_ASSUM_TAC : tactic}
+
+\SYNOPSIS
+{STRIP_EXISTS_ASSUM_TAC} finds an existentially quantified assumption, removes
+it, and replaces it with the conjuncts of its body as separate assumptions,
+keeping the existential variables as free variables.
+
+\DESCRIBE
+The tactic takes no arguments. Applied to a goal {A ?- t}, it searches the
+assumptions for one of the form {?x1 ... xn. u1 /\ ... /\ uk} (with n one and k
+two or three), discharges it, and adds {u1}, ..., {uk} as separate assumptions,
+with {x1 ... xn} now free variables of the goal.
+{
+      A, ?x1 ... xn. u1 /\ ... /\ uk ?- t
+      ===================================  STRIP_EXISTS_ASSUM_TAC
+      A, u1, ..., uk ?- t
+}
+
+\FAILURE
+{STRIP_EXISTS_ASSUM_TAC} fails when no assumption is an existential statement
+of the form it strips; the failure is a search failure raised by the tactic
+itself when none of the assumptions can be processed.
+
+\COMMENTS
+In each successful case covered here the chosen assumption is the only
+existentially quantified one, so how a candidate is selected among several is
+not described.
+
+\ENDDOC

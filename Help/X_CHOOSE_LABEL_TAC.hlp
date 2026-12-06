@@ -1,0 +1,28 @@
+\DOC X_CHOOSE_LABEL_TAC
+
+\TYPE {X_CHOOSE_LABEL_TAC : term -> string -> tactic}
+
+\SYNOPSIS
+Eliminates an existentially quantified labelled assumption, replacing it with
+its body instantiated at a caller-supplied witness variable under the same
+label.
+
+\DESCRIBE
+{X_CHOOSE_LABEL_TAC} takes {existvar : term}, the variable used as the witness
+for the existential variable, and {label : string}, the label of the assumption
+to destruct, which is also the label given to the resulting assumption. Applied
+to a goal whose assumption labelled {label} has the form {?x. t[x]}, it removes
+that assumption and adds {t[existvar]} under the same label, leaving the
+conclusion and all other assumptions unchanged.
+{
+      A, label: ?x. t[x] ?- u
+   ================================  X_CHOOSE_LABEL_TAC existvar label
+      A, label: t[existvar] ?- u
+}
+
+\COMMENTS
+Only this one kind of change is described here, on goals having a labelled
+existential assumption over a single bound variable. {X_CHOOSE_LABEL_TAC} may
+behave differently on other goals.
+
+\ENDDOC

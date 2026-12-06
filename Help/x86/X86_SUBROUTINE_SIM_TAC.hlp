@@ -1,0 +1,58 @@
+\DOC X86_SUBROUTINE_SIM_TAC
+
+\TYPE {X86_SUBROUTINE_SIM_TAC : ?is_safety_thm:bool -> thm * (thm * (thm option array)) * int * thm * thm -> term list -> int -> tactic}
+
+\SYNOPSIS
+{X86_SUBROUTINE_SIM_TAC} discharges one subroutine call inside an
+{eventually x86 ... s}n`` goal by applying a supplied correctness (or safety)
+theorem for the callee, replacing the pre-call state assumptions with the
+post-call ones and advancing the state variable.
+
+\DESCRIBE
+The optional argument {is_safety_thm : bool} selects the safety-style form of
+the callee theorem, which additionally tracks an event trace. The tuple
+{(machinecode, execth, offset, submachinecode, subth)} supplies the caller's
+machine-code definition, its execution/length theorem, the byte offset of the
+callee entry within the caller, the callee's machine-code definition, and the
+callee's {ensures} theorem, whose preconditions are instantiated and whose
+postcondition is installed. {ilist0 : term list} lists, in order, the terms
+(register and memory reads in the current state, plus pc/stack-pointer
+expressions) used to instantiate the callee theorem's universally quantified
+parameters; it may be empty. {n : int} is the index of the state variable in
+the goal, i.e. the step number at which the call occurs. Applied to a goal
+whose conclusion is {eventually x86 (\s'. ...) s}n`{, the tactic removes the
+assumptions describing the machine state at step }n{ — the }bytes_loaded{,
+register and memory reads, flag conditions, the }MAYCHANGE ... s0 s{n}{ frame,
+the event-trace equation when present, and the }RIP{/}RSP{/return-address
+assumptions — and adds assumptions }z1 ...
+zp{ describing the state at step }n+1{: the callee's postcondition components,
+the preserved reads re-expressed at the new state, and an extended }MAYCHANGE{
+frame. Assumptions not describing the state (side conditions, nonoverlapping
+facts, labelled hypotheses) are kept as }A`. Normally one goal results:
+{
+   A, state_asms_n ?- eventually x86 (\s'. ...) s`n`
+   ========================================  X86_SUBROUTINE_SIM_TAC (machinecode,execth,offset,submachinecode,subth) ilist0 n
+   A, z1, ..., zp ?- eventually x86 (\s'. ...) s`n+1
+}
+\noindent When the event-trace form is used, it splits into two goals, the
+first a list-equation side condition with the original assumptions unchanged,
+the second the advanced simulation goal:
+{
+   A, state_asms_n ?- eventually x86 (\s'. ...) s`n`
+   ========================================  X86_SUBROUTINE_SIM_TAC true (machinecode,execth,offset,submachinecode,subth) ilist0 n
+   A, state_asms_n ?- ... = APPEND e_tail e
+   A, z1, ..., zp ?- eventually x86 (\s'. ...) s`n+1
+}
+
+\FAILURE
+{X86_SUBROUTINE_SIM_TAC} fails when the callee theorem supplied in the tuple
+cannot be matched against the goal's {eventually} conclusion after
+instantiation from {ilist0}, that is when the theorem's shape does not line up
+with the goal's postcondition and state; the match step raises an error and no
+goals are produced.
+
+\COMMENTS
+Only these two shapes of success are described here. {X86_SUBROUTINE_SIM_TAC}
+may behave differently on other goals.
+
+\ENDDOC

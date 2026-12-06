@@ -1,0 +1,53 @@
+\DOC ARM_SUBROUTINE_SIM_ABBREV_TAC
+
+\TYPE {ARM_SUBROUTINE_SIM_ABBREV_TAC : thm * (thm * (thm option array)) * int * thm * thm -> term list -> term -> string -> int -> tactic}
+
+\SYNOPSIS
+Symbolically executes a subroutine call inside an {eventually}-style ARM
+machine-state goal by applying a supplied correctness theorem for the callee,
+replacing the pre-call state assumptions by post-call ones and abbreviating the
+subroutine's result by a fresh named variable.
+
+\DESCRIBE
+{ARM_SUBROUTINE_SIM_ABBREV_TAC tupper ilist0 comp0 abn n} takes {tupper : thm *
+(thm * (thm option array)) * int * thm * thm}, packaging the caller's
+machine-code definition, the caller's execution/decoding data, the byte offset
+of the call site within the caller, the callee's machine-code definition, and
+the callee's correctness theorem which drives the step; {ilist0 : term list},
+the terms instantiating the callee theorem's input parameters (typically
+read-expressions in the current state plus return address); {comp0 : term}, the
+output expression, in terms of the successor state, whose value is to be
+abbreviated; {abn : string}, the name of the fresh variable introduced for that
+value; and {n : int}, the index used to name the new state variable. The
+conclusion keeps the same {eventually} postcondition but is now about a new
+state variable named from {n}. Every assumption describing the pre-call state —
+the loaded-code assumption, the register and memory read assumptions, the
+accumulated {MAYCHANGE} assumption, and the PC and link-register assumptions —
+is removed and replaced by corresponding assumptions about the new state: a new
+PC assumption at the return address, the loaded-code and link-register
+assumptions, re-expressed register/memory reads, an extended {MAYCHANGE}
+assumption, an assumption equating the output read in the new state with the
+fresh variable {abn}, and an assumption giving the callee's specification for
+that variable, as derived from the supplied correctness theorem, often under
+its hypotheses. Earlier assumptions unrelated to the machine state are
+untouched.
+{
+             A ?- eventually arm P s
+     ================================================  ARM_SUBROUTINE_SIM_ABBREV_TAC tupper ilist0 comp0 abn n
+             A' ?- eventually arm P s'
+}
+\noindent where the pre-call state assumptions in {A} are replaced in {A'} by
+post-call ones including {... = abn} and the callee's result specification.
+
+\FAILURE
+{ARM_SUBROUTINE_SIM_ABBREV_TAC} fails when the supplied correctness theorem
+cannot be matched against the goal, because the callee theorem's
+hypotheses/specification shape does not fit the goal and state assumptions at
+the call site: a matching step inside the tactic raises an error.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals whose
+conclusion is such an {eventually} statement. {ARM_SUBROUTINE_SIM_ABBREV_TAC}
+may behave differently on other goals.
+
+\ENDDOC

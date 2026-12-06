@@ -81,29 +81,20 @@ a definition it uses changed, so the entries describe the code of commit
 ## Entries left out because of errors
 
 A check of the entries against the definitions of the tactics and the traces
-found errors in the following 17 entries, in the positions of assumptions or in
-the failure conditions. They are left out of this version and will be added
-once they are correct.
+found errors in the following 9 entries. They are left out of this version and
+will be added once they are correct.
 
 | Tactic | Folder | Error in |
 |---|---|---|
-| `SIMD_SIMPLIFY_TAC` | `Help/` | assumption positions |
-| `SIMD_SIMPLIFY_ABBREV_TAC` | `Help/` | assumption positions |
-| `SPLIT_FIRST_CONJ_ASSUM_TAC` | `Help/` | assumption positions |
-| `X_CHOOSE_LABEL_TAC` | `Help/` | assumption positions |
-| `ACCUMULATEX_ARITH_TAC` | `Help/` | assumption positions |
-| `ACCUMULATE_ARITH_TAC` | `Help/` | assumption positions |
-| `STRIP_EXISTS_ASSUM_TAC` | `Help/` | assumption positions |
-| `STRIP_EXISTS_ASSUM_TAC` | `Help/arm/` | assumption positions |
-| `LOCAL_JDOUBLE_SAFETY_TAC` | `Help/arm/` | assumption positions |
-| `ORTHOGONAL_COMPONENTS_TAC` | `Help/` | failure conditions |
+| `SIMD_SIMPLIFY_ABBREV_TAC` | `Help/` | which assumption is taken |
+| `ACCUMULATEX_ARITH_TAC` | `Help/` | where the new assumptions are placed |
+| `ACCUMULATE_ARITH_TAC` | `Help/` | where the new assumptions are placed |
+| `ORTHOGONAL_COMPONENTS_TAC` | `Help/` | use of the assumptions |
 | `MEMSAFE_ARITH_TAC` | `Help/` | failure conditions |
 | `DEMODULATE_TAC` | `Help/arm/` | failure conditions |
 | `GEN_DEMODULATE_TAC` | `Help/arm/` | failure conditions |
 | `DECOMPOSE_R1_LOWER_TAC` | `Help/arm/` | failure conditions |
 | `ARM_SUBROUTINE_SIM_TAC` | `Help/arm/` | failure conditions (generalized from one call) |
-| `ARM_SUBROUTINE_SIM_ABBREV_TAC` | `Help/arm/` | failure conditions (generalized from one call) |
-| `X86_SUBROUTINE_SIM_TAC` | `Help/x86/` | failure conditions (generalized from one call) |
 
 The entries have not yet been reviewed by a person. Feedback is welcome in
 https://github.com/awslabs/s2n-bignum/issues/496 and

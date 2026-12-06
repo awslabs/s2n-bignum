@@ -1,0 +1,41 @@
+\DOC LOCAL_JDOUBLE_SAFETY_TAC
+
+\TYPE {LOCAL_JDOUBLE_SAFETY_TAC : string -> int -> tactic}
+
+\SYNOPSIS
+Steps an {eventually} goal across a procedure call by instantiating a named
+assumption that is a universally quantified {ensures} specification, replacing
+the current symbolic-state assumptions with those describing the state after
+the call returns.
+
+\DESCRIBE
+{assump_name : string} is the label of the assumption in the goal's assumption
+list holding the callee's {ensures} specification; it is looked up and used to
+discharge the call. {n : int} is the index of the symbolic state the conclusion
+is advanced to, so the conclusion's final state variable becomes the state
+numbered {n}. The goal has the form {A ?- eventually ... s_k}, where {A}
+includes the labelled specification together with a block of facts about the
+pre-call state {s_k}: program loaded, register and event-trace readings, and an
+accumulated {MAYCHANGE} relation from the initial state. Exactly one subgoal
+results, with the same {eventually} formula on the post-call state {s_n}:
+{
+   A ?- eventually ... s_k
+   =========================================  LOCAL_JDOUBLE_SAFETY_TAC assump_name n
+   A' ?- eventually ... s_n
+}
+\noindent Here all the pre-call state facts — the readings of the argument
+registers, the program-counter and event-trace equations, and the {MAYCHANGE}
+fact — are dropped from {A}, and {A'} instead contains equations for the new
+state's program-counter, event trace, the freshly introduced event-list
+variable {z1 ... zp} and its {memaccess_inbounds} property, the
+{aligned_bytes_loaded} fact, readings of the preserved registers, and an
+extended {MAYCHANGE} relation for the new state. The labelled specification
+assumption and the general side conditions (alignment, non-overlapping) are
+retained, as are the event-variable equations and {memaccess_inbounds} facts
+accumulated by earlier calls.
+
+\COMMENTS
+Only this single-subgoal step across one call is described here;
+{LOCAL_JDOUBLE_SAFETY_TAC} may behave differently in other situations.
+
+\ENDDOC
