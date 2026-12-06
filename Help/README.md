@@ -22,8 +22,6 @@ and ARM proofs at commit 7948ca1. The entries in `Help/x86/` come from the x86
 proofs and those in `Help/arm/` from the ARM proofs. The entries in `Help/`
 contain common tactics in both the x86 and the ARM proofs. 
 
-Statements such as "in the observed traces" describe what the recorded traces
-show, which may not cover every use of the tactic.
 
 ## Versions and settings
 
@@ -43,8 +41,6 @@ show, which may not cover every use of the tactic.
 - Model: Claude Opus 5 on Amazon Bedrock (`us.anthropic.claude-opus-5`), one
   description per tactic.
   - Generation: low reasoning effort, at most 8,000 output tokens.
-- The `\TYPE` line is not written by the model. It is computed from the
-  argument types recorded in the traces.
 
 ## Tactics changed after commit 7948ca1
 
@@ -95,7 +91,3 @@ will be added once they are correct.
 | `GEN_DEMODULATE_TAC` | `Help/arm/` | failure conditions |
 | `DECOMPOSE_R1_LOWER_TAC` | `Help/arm/` | failure conditions |
 | `ARM_SUBROUTINE_SIM_TAC` | `Help/arm/` | failure conditions (generalized from one call) |
-
-The entries have not yet been reviewed by a person. Feedback is welcome in
-https://github.com/awslabs/s2n-bignum/issues/496 and
-https://github.com/awslabs/s2n-bignum/issues/501.
