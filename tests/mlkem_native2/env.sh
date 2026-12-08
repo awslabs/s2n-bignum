@@ -19,7 +19,7 @@
 # The scripts run on AArch64 (for arm/mlkem_native/asm) and on x86_64 (for
 # x86/mlkem_native/asm), chosen by the machine they run on (ARCH).
 
-T=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+T=$(CDPATH= cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=$(cd "$T/../.." && pwd)
 ARCH=${ARCH:-$(uname -m)}
 case $ARCH in

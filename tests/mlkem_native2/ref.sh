@@ -12,7 +12,7 @@
 # usage: ref.sh
 set -e
 . "$(dirname "$0")/env.sh"
-SRCS=$(cd "$MLKEM_NATIVE/mlkem" && find src -name '*.c' | sort)
+SRCS=$(CDPATH= cd "$MLKEM_NATIVE/mlkem" && find src -name '*.c' | sort)
 VARIANTS=out; [ $ARCH = aarch64 ] && VARIANTS="out out_bti"
 for v in $VARIANTS; do
   OUT=$WORK/ref/$v

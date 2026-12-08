@@ -84,7 +84,7 @@
 
 set -euo pipefail
 
-W=$(mkdir -p "${1:-mlkem-perf}" && cd "${1:-mlkem-perf}" && pwd)
+W=$(mkdir -p "${1:-mlkem-perf}" && CDPATH= cd "${1:-mlkem-perf}" && pwd)
 S2N_REPO=${S2N_REPO:-https://github.com/awslabs/s2n-bignum}
 S2N_REF=${S2N_REF:-native-unify}
 MLKEM_REPO=${MLKEM_REPO:-https://github.com/pq-code-package/mlkem-native}
@@ -156,7 +156,7 @@ python3 -c "import sys; sys.exit(0 if float('$LOAD') < 1.0 else 1)" ||
 # ------------------------------------------------------------------------
 
 if [ -n "${S2N_DIR:-}" ]; then
-  S2N=$(cd "$S2N_DIR" && pwd)
+  S2N=$(CDPATH= cd "$S2N_DIR" && pwd)
   S2N_REF="checkout $S2N"
 else
   S2N=$W/s2n-bignum
