@@ -2255,7 +2255,8 @@ let arm_UDIV = define
     \s. let n:N word = read Rn (s:armstate)
         and m:N word = read Rm s in
         let d:N word = word(val n DIV val m) in
-        (Rd := d) s`;;
+        (Rd := d ,,
+         events := CONS (EventDIV (word_zx n,word_zx m)) (read events s)) s`;;
 
 let arm_UMULH = define
  `arm_UMULH Rd Rn Rm =
