@@ -68,12 +68,16 @@ ABI_STUB=$T/abi_stub.S
 
 # The directory of the code, and how to assemble a per-level file
 # preprocessed with extra flags (build.sh with CTFLAGS): asm_with FILE
-# FLAGS OUTPUT [WINDOWS_ABI], the last for x86_64 only (default 0)
+# FLAGS OUTPUT [WINDOWS_ABI], the last for x86_64 only (default 0), from
+# the directory of the code and with the include paths of its Makefile,
+# failing if any step does
 
 ARCHDIR=arm
 asm_with() {
-  cat "$1" | gcc -E -I../include $2 -xassembler-with-cpp - | tr ';' '\n' |
-    as -march=armv8.2-a+sha3 -march=armv8-a+crypto -o "$3" -
+  (set -o pipefail
+   cat "$1" | gcc -E -I../include -Imlkem_native/asm $2 \
+     -xassembler-with-cpp - | tr ';' '\n' |
+     as -march=armv8.2-a+sha3 -march=armv8-a+crypto -o "$3" -)
 }
 
 else
@@ -116,8 +120,9 @@ AVX512_LEAF_OBJS="sha3_keccak_f1600_avx512 sha3_keccak4_f1600_avx512"
 
 ARCHDIR=x86
 asm_with() {
-  cat "$1" | gcc -E -I../include -DWINDOWS_ABI=${4:-0} $2 \
-    -xassembler-with-cpp - | tr ';' '\n' | as -o "$3" -
+  (set -o pipefail
+   cat "$1" | gcc -E -I../include -Imlkem_native/asm -DWINDOWS_ABI=${4:-0} \
+     $2 -xassembler-with-cpp - | tr ';' '\n' | as -o "$3" -)
 }
 
 fi
