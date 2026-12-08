@@ -36,7 +36,7 @@ runs:
     - name: Build HOL Light
       shell: bash
       env:
-        HOLLIGHT_COMMIT: 096417cac706ff0818f739bbc19f2ed499e43283
+        HOLLIGHT_COMMIT: a4e3638841f84c246c7fd58f092f1f2734a0514d
       run: |
         git clone https://github.com/jrh13/hol-light.git
         cd hol-light
