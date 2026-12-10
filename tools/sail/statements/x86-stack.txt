@@ -1,0 +1,125 @@
+SAIL_HL_X86_LEAVE64_EQ
+|- forall s t.
+     sail_hl_without_events events sail_hl_X86_5fLEAVE64 s t <=>
+     sail_hl_without_events events x86_LEAVE s t
+
+SAIL_HL_X86_PUSH64_R0_EQ
+|- forall b s t.
+     sail_hl_without_events events (sail_hl_X86_5fPUSH64_5fR0 b) s t <=>
+     sail_hl_without_events
+       events (x86_PUSH (registers :> element (word_join b (word 0)))) s t
+
+SAIL_HL_X86_PUSH64_R1_EQ
+|- forall b s t.
+     sail_hl_without_events events (sail_hl_X86_5fPUSH64_5fR1 b) s t <=>
+     sail_hl_without_events
+       events (x86_PUSH (registers :> element (word_join b (word 1)))) s t
+
+SAIL_HL_X86_PUSH64_R2_EQ
+|- forall b s t.
+     sail_hl_without_events events (sail_hl_X86_5fPUSH64_5fR2 b) s t <=>
+     sail_hl_without_events
+       events (x86_PUSH (registers :> element (word_join b (word 2)))) s t
+
+SAIL_HL_X86_PUSH64_R3_EQ
+|- forall b s t.
+     sail_hl_without_events events (sail_hl_X86_5fPUSH64_5fR3 b) s t <=>
+     sail_hl_without_events
+       events (x86_PUSH (registers :> element (word_join b (word 3)))) s t
+
+SAIL_HL_X86_PUSH64_R4_EQ
+|- forall b s t.
+     sail_hl_without_events events (sail_hl_X86_5fPUSH64_5fR4 b) s t <=>
+     sail_hl_without_events
+       events (x86_PUSH (registers :> element (word_join b (word 4)))) s t
+
+SAIL_HL_X86_PUSH64_R5_EQ
+|- forall b s t.
+     sail_hl_without_events events (sail_hl_X86_5fPUSH64_5fR5 b) s t <=>
+     sail_hl_without_events
+       events (x86_PUSH (registers :> element (word_join b (word 5)))) s t
+
+SAIL_HL_X86_PUSH64_R6_EQ
+|- forall b s t.
+     sail_hl_without_events events (sail_hl_X86_5fPUSH64_5fR6 b) s t <=>
+     sail_hl_without_events
+       events (x86_PUSH (registers :> element (word_join b (word 6)))) s t
+
+SAIL_HL_X86_PUSH64_R7_EQ
+|- forall b s t.
+     sail_hl_without_events events (sail_hl_X86_5fPUSH64_5fR7 b) s t <=>
+     sail_hl_without_events
+       events (x86_PUSH (registers :> element (word_join b (word 7)))) s t
+
+SAIL_HL_X86_POP64_R0_EQ
+|- forall b s t.
+     sail_hl_without_events events (sail_hl_X86_5fPOP64_5fR0 b) s t <=>
+     sail_hl_without_events
+       events (x86_POP (registers :> element (word_join b (word 0)))) s t
+
+SAIL_HL_X86_POP64_R1_EQ
+|- forall b s t.
+     sail_hl_without_events events (sail_hl_X86_5fPOP64_5fR1 b) s t <=>
+     sail_hl_without_events
+       events (x86_POP (registers :> element (word_join b (word 1)))) s t
+
+SAIL_HL_X86_POP64_R2_EQ
+|- forall b s t.
+     sail_hl_without_events events (sail_hl_X86_5fPOP64_5fR2 b) s t <=>
+     sail_hl_without_events
+       events (x86_POP (registers :> element (word_join b (word 2)))) s t
+
+SAIL_HL_X86_POP64_R3_EQ
+|- forall b s t.
+     sail_hl_without_events events (sail_hl_X86_5fPOP64_5fR3 b) s t <=>
+     sail_hl_without_events
+       events (x86_POP (registers :> element (word_join b (word 3)))) s t
+
+SAIL_HL_X86_POP64_R4_EQ
+|- forall b s t.
+     sail_hl_without_events events (sail_hl_X86_5fPOP64_5fR4 b) s t <=>
+     sail_hl_without_events
+       events (x86_POP (registers :> element (word_join b (word 4)))) s t
+
+SAIL_HL_X86_POP64_R5_EQ
+|- forall b s t.
+     sail_hl_without_events events (sail_hl_X86_5fPOP64_5fR5 b) s t <=>
+     sail_hl_without_events
+       events (x86_POP (registers :> element (word_join b (word 5)))) s t
+
+SAIL_HL_X86_POP64_R6_EQ
+|- forall b s t.
+     sail_hl_without_events events (sail_hl_X86_5fPOP64_5fR6 b) s t <=>
+     sail_hl_without_events
+       events (x86_POP (registers :> element (word_join b (word 6)))) s t
+
+SAIL_HL_X86_POP64_R7_EQ
+|- forall b s t.
+     sail_hl_without_events events (sail_hl_X86_5fPOP64_5fR7 b) s t <=>
+     sail_hl_without_events
+       events (x86_POP (registers :> element (word_join b (word 7)))) s t
+
+SAIL_HL_X86_PUSH64_I32_EQ
+|- forall imm s t.
+     sail_hl_without_events events (sail_hl_X86_5fPUSH64_5fI32 imm) s t <=>
+     sail_hl_without_events events (x86_PUSH (rvalue (word_sx imm))) s t
+
+SAIL_HL_X86_PUSH64_I8_EQ
+|- forall imm s t.
+     sail_hl_without_events events (sail_hl_X86_5fPUSH64_5fI8 imm) s t <=>
+     sail_hl_without_events events (x86_PUSH (rvalue (word_sx imm))) s t
+
+SAIL_HL_X86_CALL64_REL32_EQ
+|- forall vendor off s t.
+     sail_hl_without_events
+       events (sail_hl_X86_5fCALL64_5fREL32 RIP sail_hl_x86_next_rip vendor off)
+       s t <=>
+     sail_hl_without_events
+       events (x86_CALL (word_add (read RIP s) (word_sx off))) s t
+
+SAIL_HL_X86_RET64_EQ
+|- forall vendor s t.
+     sail_hl_without_events
+       events (sail_hl_X86_5fRET64 sail_hl_x86_next_rip vendor) s t <=>
+     sail_hl_without_events events x86_RET s t
+
