@@ -4503,3 +4503,264 @@ let P384_MONTJSCALARMULBASE_ALT_SUBROUTINE_CORRECT = time prove
                  fst P384_MONTJSCALARMULBASE_ALT_EXEC]
       P384_MONTJSCALARMULBASE_ALT_CORRECT)
    `[X19; X20; X21; X22; X23; X24; X25; X26; X27; X28; X29; X30]` 864);;
+
+(* ------------------------------------------------------------------------- *)
+(* Constant-time and memory safety proof.                                    *)
+(* ------------------------------------------------------------------------- *)
+
+needs "arm/proofs/consttime.ml";;
+needs "arm/proofs/subroutine_signatures.ml";;
+
+let LOCAL_JMIXADD_SAFETY_TAC (assump_name:string) (n:int) =
+  REMOVE_THEN assump_name (fun safety_th ->
+    let th =
+      CONV_RULE(ONCE_DEPTH_CONV NUM_MULT_CONV)
+        (REWRITE_RULE[bignum_triple_from_memory; bignum_pair_from_memory]
+        safety_th) in
+    ARM_SUBROUTINE_SIM_TAC ~is_safety_thm:true
+        (bm_mc',P384_MONTJSCALARMULBASE_ALT_EXEC,
+          0x2c0,p384_montjmixadd_alt_mc,th)
+        [`e:(uarch_event)list`; `read X0 s`; `read X1 s`; `read X2 s`;
+         `pc + 0x2c0`; `read SP s`; `read X30 s`] n THENL [
+      EXISTS_E2_TAC(ref
+        [`scalar:int64`; `res:int64`; `tables:num`; `pc:num`;
+         `stackpointer:int64`;
+         (* inside the loop... *)
+         `i:num`;
+         `f_ev_bpost:int64->int64->num->num->int64->num->(uarch_event)list`;
+         `f_ev_sel:int64->int64->num->num->int64->num->num->
+                   (uarch_event)list`]);
+
+      LABEL_TAC assump_name safety_th
+    ]);;
+
+let BM_APPEND_REASSOC = prove
+ (`!a b l p:(A)list.
+    APPEND (APPEND (APPEND a b) l) p = APPEND (APPEND a b) (APPEND l p)`,
+  REWRITE_TAC[APPEND_ASSOC]);;
+
+(* The PC after the conditional branch closing a loop counted down in a
+   register from k (= 55 or 64): back to the start unless i + 1 = k. *)
+
+let BM_LOOP_PC_TAC k =
+  let tm = subst [k,`k:num`]
+    `~(val (word_sub (word (k - i)) (word 1):int64) = 0) <=> i + 1 < k` in
+  fun i ->
+    let tm' = subst [i,`i:num`] tm in
+    SUBGOAL_THEN tm' SUBST1_TAC THENL
+     [REWRITE_TAC[VAL_WORD_SUB_EQ_0; VAL_WORD_1] THEN
+      W(fun (asl,w) ->
+        let t = lhand(rand(lhand w)) in
+        SUBGOAL_THEN (mk_eq(t,rand(rand t))) SUBST1_TAC) THENL
+       [MATCH_MP_TAC VAL_WORD_EQ THEN REWRITE_TAC[DIMINDEX_64] THEN
+        ASM_ARITH_TAC;
+        ASM_ARITH_TAC];
+      GEN_REWRITE_TAC RAND_CONV [COND_RAND] THEN REFL_TAC];;
+
+let BM_COUNTER_TAC =
+  IMP_REWRITE_TAC[WORD_SUB2] THEN CONJ_TAC THENL
+   [AP_TERM_TAC THEN SIMPLE_ARITH_TAC; SIMPLE_ARITH_TAC];;
+
+let full_spec,public_vars = mk_safety_spec
+    ~readonly_objects:[`word tables:int64`,`337920`]
+    ~keep_maychanges:true
+    (assoc "p384_montjscalarmulbase_alt" subroutine_signatures)
+    P384_MONTJSCALARMULBASE_ALT_CORRECT
+    P384_MONTJSCALARMULBASE_ALT_EXEC;;
+
+let P384_MONTJSCALARMULBASE_ALT_SAFE = time prove
+ (`exists f_events.
+       forall e res scalar tables pc stackpointer.
+           aligned 16 stackpointer /\
+           adrp_within_bounds (word tables) (word (pc + 108)) /\
+           ALL (nonoverlapping (stackpointer,768))
+           [word pc,12688; word tables,337920; res,144; scalar,48] /\
+           nonoverlapping (res,144) (word pc,12688)
+           ==> ensures arm
+               (\s.
+                    aligned_bytes_loaded s (word pc)
+                    (p384_montjscalarmulbase_alt_mc pc tables) /\
+                    read PC s = word (pc + 28) /\
+                    bytes_loaded s (word tables)
+                    p384_montjscalarmulbase_alt_table_data /\
+                    read SP s = word_add stackpointer (word 384) /\
+                    C_ARGUMENTS [res; scalar] s /\
+                    read events s = e)
+               (\s.
+                    read PC s = word (pc + 672) /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 = f_events scalar res tables pc stackpointer /\
+                         memaccess_inbounds e2
+                         [scalar,48; res,144; stackpointer,768;
+                          word tables,337920]
+                         [res,144; stackpointer,768]))
+               (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+                MAYCHANGE
+                [X19; X20; X21; X22; X23; X24; X25; X26; X27; X28; X29; X30] ,,
+                MAYCHANGE
+                [memory :> bytes (res,144);
+                 memory :> bytes (stackpointer,768)])`,
+  ASSERT_CONCL_TAC full_spec THEN
+
+  (* Prepare the safety theorem of the subroutine, to keep the introduction
+     of metavariables in the right order. *)
+
+  ASSUME_CALLEE_SAFETY_TAILED_TAC P384_MONTJMIXADD_ALT_SUBROUTINE_SAFE
+      "H_JMIXADD_SAFE" THEN
+
+  (*** The events: an outer loop over the 55 rows, with the 64-entry
+   *** selection loop nested inside each iteration
+   ***)
+
+  CONCRETIZE_F_EVENTS_TAC
+    `\(scalar:int64) (res:int64) (tables:num) (pc:num) (stackpointer:int64).
+      APPEND
+        (f_ev_post scalar res tables pc stackpointer)
+        (APPEND
+          (ENUMERATEL 55 (\i.
+            APPEND (f_ev_bpost scalar res tables pc stackpointer i)
+              (APPEND
+                (ENUMERATEL 64 (\j.
+                   f_ev_sel scalar res tables pc stackpointer i j))
+                (f_ev_bpre scalar res tables pc stackpointer i))))
+          (f_ev_pre scalar res tables pc stackpointer))
+      :(uarch_event)list` THEN
+
+  REPEAT META_EXISTS_TAC THEN STRIP_TAC THEN
+  REWRITE_TAC[GSYM SEQ_ASSOC; MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; ALL;
+              SOME_FLAGS; fst P384_MONTJSCALARMULBASE_ALT_EXEC] THEN
+  REPEAT GEN_TAC THEN STRIP_TAC THEN
+  REWRITE_TAC[C_ARGUMENTS; P384_BASEMUL_BYTES_LOADED_DATA] THEN
+
+  (*** The outer loop over the rows ***)
+
+  ENSURES_EVENTS_WHILE_UP2_TAC `55` `pc + 0x78` `pc + 0x258`
+   `\i s. read SP s = word_add stackpointer (word 384) /\
+          read X19 s = word_add (word tables) (word(6144 * i)) /\
+          read X20 s = word(55 - i) /\
+          read X21 s = res` THEN
+  REPEAT CONJ_TAC THENL
+   [ARITH_TAC;
+
+    (*** Initialization ***)
+
+    ENSURES_INIT_TAC "s0" THEN
+    ARM_STEPS_TAC P384_MONTJSCALARMULBASE_ALT_EXEC (1--22) THEN
+    FIRST_ASSUM(SUBST_ALL_TAC o MATCH_MP ADRP_ADD_FOLD) THEN
+    ARM_STEPS_TAC P384_MONTJSCALARMULBASE_ALT_EXEC (23--23) THEN
+    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+    CONJ_TAC THENL [CONV_TAC WORD_RULE; ALL_TAC] THEN
+    CONJ_TAC THENL [CONV_TAC NUM_REDUCE_CONV; ALL_TAC] THEN
+    DISCHARGE_SAFETY_PROPERTY_TAC;
+
+    (*** The loop body is done below ***)
+
+    ALL_TAC;
+
+    (*** The final copy of the accumulator to the output ***)
+
+    REWRITE_TAC[] THEN ENSURES_INIT_TAC "s0" THEN STRIP_EXISTS_ASSUM_TAC THEN
+    ARM_STEPS_TAC P384_MONTJSCALARMULBASE_ALT_EXEC (1--18) THEN
+    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+    DISCHARGE_SAFETY_PROPERTY_TAC] THEN
+
+  (*** The body of the outer loop, with the selection loop inside ***)
+
+  X_GEN_TAC `i:num` THEN STRIP_TAC THEN
+  REWRITE_TAC[ENUMERATEL_ADD1] THEN ONCE_REWRITE_TAC[BM_APPEND_REASSOC] THEN
+
+  ENSURES_EVENTS_WHILE_UP2_TAC `64` `pc + 0xe0` `pc + 0x118`
+   `\j s. read SP s = word_add stackpointer (word 384) /\
+          read X19 s = word_add (word tables) (word(6144 * i)) /\
+          read X20 s = word(55 - i) /\
+          read X21 s = res /\
+          read X0 s = word_add (word tables) (word(6144 * i + 96 * j)) /\
+          read X3 s = word(64 - j)` THEN
+  REPEAT CONJ_TAC THENL
+   [ARITH_TAC;
+
+    (*** The digit computation and the setup of the selection ***)
+
+    ENSURES_INIT_TAC "s0" THEN STRIP_EXISTS_ASSUM_TAC THEN
+    ARM_STEPS_TAC P384_MONTJSCALARMULBASE_ALT_EXEC (1--26) THEN
+    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+    CONJ_TAC THENL [CONV_TAC WORD_RULE; ALL_TAC] THEN
+    CONJ_TAC THENL [CONV_TAC NUM_REDUCE_CONV; ALL_TAC] THEN
+    DISCHARGE_SAFETY_PROPERTY_TAC;
+
+    (*** One step of the selection loop: every entry is loaded ***)
+
+    X_GEN_TAC `j:num` THEN STRIP_TAC THEN
+    ENSURES_INIT_TAC "s0" THEN STRIP_EXISTS_ASSUM_TAC THEN
+    ARM_STEPS_TAC P384_MONTJSCALARMULBASE_ALT_EXEC (1--14) THEN
+    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+    CONJ_TAC THENL [BM_LOOP_PC_TAC `64` `j:num`; ALL_TAC] THEN
+    CONJ_TAC THENL [CONV_TAC WORD_RULE; ALL_TAC] THEN
+    CONJ_TAC THENL [BM_COUNTER_TAC; ALL_TAC] THEN
+    DISCHARGE_SAFETY_PROPERTY_TAC;
+
+    (*** The negation, the mixed addition and the multiplexing ***)
+
+    ENSURES_INIT_TAC "s0" THEN STRIP_EXISTS_ASSUM_TAC THEN
+    ARM_STEPS_TAC P384_MONTJSCALARMULBASE_ALT_EXEC (1--30) THEN
+    LOCAL_JMIXADD_SAFETY_TAC "H_JMIXADD_SAFE" 31 THEN
+    ARM_STEPS_TAC P384_MONTJSCALARMULBASE_ALT_EXEC (32--81) THEN
+    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+    CONJ_TAC THENL [BM_LOOP_PC_TAC `55` `i:num`; ALL_TAC] THEN
+    CONJ_TAC THENL [CONV_TAC WORD_RULE; ALL_TAC] THEN
+    CONJ_TAC THENL [BM_COUNTER_TAC; ALL_TAC] THEN
+    DISCHARGE_SAFETY_PROPERTY_TAC]);;
+
+let full_subr_spec,public_vars = mk_safety_spec
+    ~readonly_objects:[`word tables:int64`,`337920`]
+    ~keep_maychanges:true
+    (assoc "p384_montjscalarmulbase_alt" subroutine_signatures)
+    P384_MONTJSCALARMULBASE_ALT_SUBROUTINE_CORRECT
+    P384_MONTJSCALARMULBASE_ALT_EXEC;;
+
+let P384_MONTJSCALARMULBASE_ALT_SUBROUTINE_SAFE = time prove
+ (`exists f_events.
+       forall e res scalar tables pc stackpointer returnaddress.
+           aligned 16 stackpointer /\
+           adrp_within_bounds (word tables) (word (pc + 108)) /\
+           ALL (nonoverlapping (word_sub stackpointer (word 864),864))
+           [word pc,12688; word tables,337920; res,144; scalar,48] /\
+           nonoverlapping (res,144) (word pc,12688)
+           ==> ensures arm
+               (\s.
+                    aligned_bytes_loaded s (word pc)
+                    (p384_montjscalarmulbase_alt_mc pc tables) /\
+                    read PC s = word pc /\
+                    bytes_loaded s (word tables)
+                    p384_montjscalarmulbase_alt_table_data /\
+                    read SP s = stackpointer /\
+                    read X30 s = returnaddress /\
+                    C_ARGUMENTS [res; scalar] s /\
+                    read events s = e)
+               (\s.
+                    read PC s = returnaddress /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 =
+                         f_events scalar res tables pc
+                         (word_sub stackpointer (word 864))
+                         returnaddress /\
+                         memaccess_inbounds e2
+                         [scalar,48; res,144;
+                          word_sub stackpointer (word 864),864;
+                          word tables,337920]
+                         [res,144; word_sub stackpointer (word 864),864]))
+               (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+                MAYCHANGE
+                [memory :> bytes (res,144);
+                 memory :> bytes (word_sub stackpointer (word 864),864)])`,
+  ASSERT_CONCL_TAC full_subr_spec THEN
+  REWRITE_TAC[P384_BASEMUL_BYTES_LOADED_DATA;
+              fst P384_MONTJSCALARMULBASE_ALT_EXEC] THEN
+  ARM_ADD_RETURN_STACK_TAC P384_MONTJSCALARMULBASE_ALT_EXEC
+   (REWRITE_RULE[P384_BASEMUL_BYTES_LOADED_DATA;
+                 fst P384_MONTJSCALARMULBASE_ALT_EXEC]
+    P384_MONTJSCALARMULBASE_ALT_SAFE)
+    `[X19; X20; X21; X22; X23; X24; X25; X26; X27; X28; X29; X30]` 864 THEN
+  DISCHARGE_SAFETY_PROPERTY_TAC);;
