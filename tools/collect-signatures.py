@@ -339,8 +339,6 @@ onlyInArm = [
   "bignum_copy_row_from_table_16",
   "bignum_copy_row_from_table_32",
   "bignum_emontredc_8n_cdiff",
-  "bignum_montmul_p384_alt2",
-  "bignum_montsqr_p384_alt2",
   "bignum_mul_p384_alt",
   "bignum_sqr_p384_alt",
   "bignum_mod_n256k1",

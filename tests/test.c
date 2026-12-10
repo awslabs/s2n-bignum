@@ -8903,15 +8903,6 @@ int test_bignum_montmul_p384_alt(void) {
                                            bignum_montmul_p384_alt);
 }
 
-int test_bignum_montmul_p384_alt2(void) {
-#ifdef __x86_64__
-  return 1;
-#else
-  return test_bignum_montmul_p384_specific("bignum_montmul_p384_alt2",
-                                           bignum_montmul_p384_alt2);
-#endif
-}
-
 int test_bignum_montmul_p521_specific(const char *name,
                                       void (*f)(uint64_t *z, const uint64_t *x,
                                                 const uint64_t *y)) {
@@ -9253,15 +9244,6 @@ int test_bignum_montsqr_p384(void) {
 int test_bignum_montsqr_p384_alt(void) {
   return test_bignum_montsqr_p384_specific("bignum_montsqr_p384_alt",
                                            bignum_montsqr_p384_alt);
-}
-
-int test_bignum_montsqr_p384_alt2(void) {
-#ifdef __x86_64__
-  return 1;
-#else
-  return test_bignum_montsqr_p384_specific("bignum_montsqr_p384_alt2",
-                                           bignum_montsqr_p384_alt2);
-#endif
 }
 
 int test_bignum_montsqr_p521_specific(const char *name,
@@ -19250,8 +19232,6 @@ int main(int argc, char *argv[])
     functionaltest(all,"bignum_copy_row_from_table_16",test_bignum_copy_row_from_table_16);
     functionaltest(all,"bignum_copy_row_from_table_32",test_bignum_copy_row_from_table_32);
     functionaltest(all,"bignum_emontredc_8n_cdiff",test_bignum_emontredc_8n_cdiff);
-    functionaltest(all,"bignum_montmul_p384_alt2",test_bignum_montmul_p384_alt2);
-    functionaltest(all,"bignum_montsqr_p384_alt2",test_bignum_montsqr_p384_alt2);
     functionaltest(all,"bignum_mul_p384_alt",test_bignum_mul_p384_alt);
     functionaltest(all,"bignum_sqr_p384_alt",test_bignum_sqr_p384_alt);
     functionaltest(sha3,"sha3_keccak_f1600_alt",test_sha3_keccak_f1600_alt);
