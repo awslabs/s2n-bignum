@@ -1,0 +1,53 @@
+\DOC LOCAL_SUB_SM2_TAC
+
+\TYPE {LOCAL_SUB_SM2_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_SUB_SM2_TAC advances a symbolic-execution goal over one inlined
+modular-subtraction subroutine call, replacing the current machine state by its
+successor and adding an assumption characterising the computed difference
+modulo the field prime.
+
+\DESCRIBE
+The first argument is an {int} selecting which of the available correctness
+lemmas/occurrence to use for the call. The second is a {string list} of three
+names identifying, in order, the destination of the result and the two operands
+of the subtraction. The goal keeps its conclusion shape {eventually ... s_k},
+with the state variable advanced to the next one. Every assumption mentioning
+the old state — the program-counter value, {aligned_bytes_loaded}, register and
+memory contents, and the accumulated {MAYCHANGE} relation — is discharged and
+re-added, re-stated about the successor state: the program counter is advanced,
+the {MAYCHANGE} relation is possibly extended by the memory component written,
+and the memory assumption for the destination now records the new value. One
+extra mathematical assumption of the form {t < p /\ u < p ==> ... = (t - u) rem
+p} is added, relating the named result to the difference of the two named
+operands modulo the prime; assumptions about earlier intermediate values are
+preserved, so the arithmetic facts accumulate.
+{
+   A, (assumptions about s_j) ?- eventually ... s_j
+   =================================================  LOCAL_SUB_SM2_TAC n ["dest"; "op1"; "op2"]
+   A, (assumptions restated about s_j+1), (t < p /\ u < p ==> ... = (t - u) rem p) ?- eventually ... s_j+1
+}
+
+\USES
+Use it to step a symbolic-execution goal past an inlined modular-subtraction
+call while accumulating the arithmetic fact describing the result.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this
+symbolic-execution shape. LOCAL_SUB_SM2_TAC may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written 34 times in 6 files, 18 of them right
+after {LOCAL_MONTMUL_SM2_TAC}.
+
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/sm2_montjadd.ml}
+{arm/proofs/sm2_montjadd_alt.ml}
+{arm/proofs/sm2_montjdouble.ml}
+{arm/proofs/sm2_montjdouble_alt.ml}
+{arm/proofs/sm2_montjmixadd.ml}
+{arm/proofs/sm2_montjmixadd_alt.ml}
+
+\ENDDOC

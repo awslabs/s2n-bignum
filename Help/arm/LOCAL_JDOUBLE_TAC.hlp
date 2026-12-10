@@ -1,0 +1,60 @@
+\DOC LOCAL_JDOUBLE_TAC
+
+\TYPE {LOCAL_JDOUBLE_TAC : int -> tactic}
+
+\SYNOPSIS
+LOCAL_JDOUBLE_TAC discharges a call to the point-doubling subroutine inside an
+{eventually} goal, advancing the symbolic state by one step and replacing the
+pre-call state assumptions with post-call ones, including a summary of the
+doubling's effect on the output triple.
+
+\DESCRIBE
+LOCAL_JDOUBLE_TAC takes one argument {n} of type {int}, the index of the
+current symbolic state, and produces assumptions and a goal about the state
+whose index is {n+1}. Applied to a goal whose conclusion is an {eventually}
+predicate applied to a state term, it rewrites the conclusion so that the same
+predicate, with its body unchanged, is applied to the successor state. In the
+assumption list it removes the facts describing the pre-call state — the
+loaded-code fact, the register and memory read equations for that state, the
+program-counter and link-register facts, and the accumulated {MAYCHANGE} frame
+— and adds the corresponding facts for the successor state: a widened
+{MAYCHANGE} frame covering the newly written output region, a program counter
+equal to the saved return address, and a new universally quantified assumption
+stating that any point represented by the input triple has its group double
+represented by the triple read out of the output memory region in the new
+state. Assumptions not mentioning the state (arithmetic side conditions and
+previously derived quantified representation facts) are retained unchanged.
+{
+   A, pre-state facts ?- eventually P (state n)
+   ======================================================  LOCAL_JDOUBLE_TAC n
+   A, post-state facts, (!z1 ... zp. input-triple-represents ==> output-triple-represents-double)
+      ?- eventually P (state (n+1))
+}
+
+\USES
+Use on an {eventually} goal carrying a full symbolic-execution assumption list
+to step past a point-doubling subroutine call and obtain the representation
+fact for its output triple.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this
+{eventually} form carrying a full symbolic-execution assumption list.
+LOCAL_JDOUBLE_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 100 times in 10 files, 90 of them right
+after {ARM_STEPS_TAC}.
+
+\DEFINED
+Each of these 10 proof files defines its own version, for its own code:
+{arm/proofs/p256_montjscalarmul.ml}
+{arm/proofs/p256_montjscalarmul_alt.ml}
+{arm/proofs/p256_scalarmul.ml}
+{arm/proofs/p256_scalarmul_alt.ml}
+{arm/proofs/p384_montjscalarmul.ml}
+{arm/proofs/p384_montjscalarmul_alt.ml}
+{arm/proofs/p521_jscalarmul.ml}
+{arm/proofs/p521_jscalarmul_alt.ml}
+{arm/proofs/sm2_montjscalarmul.ml}
+{arm/proofs/sm2_montjscalarmul_alt.ml}
+
+\ENDDOC

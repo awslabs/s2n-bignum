@@ -1,0 +1,39 @@
+\DOC ENSURES_POSTCONDITION_TAC
+
+\TYPE {ENSURES_POSTCONDITION_TAC : term -> tactic}
+
+\SYNOPSIS
+Replaces the postcondition of an {ensures} goal by a supplied stronger one,
+leaving a single conjunctive goal that pairs the implication between the two
+postconditions with the restated {ensures}.
+
+\DESCRIBE
+The argument {q'} is a term: the replacement postcondition, a predicate on
+states of the same type as the original postcondition. Applied to a goal whose
+conclusion is an {ensures} statement, ENSURES_POSTCONDITION_TAC produces one
+subgoal conjoining the implication from {q'} to the original postcondition with
+the {ensures} statement restated with {q'}, where {q'} occurs applied in
+unreduced beta-redex form.
+{
+      A ?- ensures ... pre post frame
+   ======================================= ENSURES_POSTCONDITION_TAC q'
+      A ?- (forall x1. q' x1 ==> post x1) /\ ensures ... pre q' frame
+}
+
+\USES
+Strengthening the postcondition of an {ensures} goal about a machine-level
+program, reducing it to the new {ensures} goal together with the obligation
+that the new postcondition implies the old one.
+
+\COMMENTS
+Only this one single-subgoal outcome is described here, on goals whose
+conclusion is an {ensures} statement for machine-level programs.
+ENSURES_POSTCONDITION_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 4 times in 4 files, all of them right
+after {DISCH_TAC}.
+
+\DEFINED
+{common/relational.ml}
+
+\ENDDOC

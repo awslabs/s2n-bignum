@@ -1,0 +1,63 @@
+\DOC COMPONENT_READ_OVER_WRITE_LHS_TAC
+
+\TYPE {COMPONENT_READ_OVER_WRITE_LHS_TAC : tactic}
+
+\SYNOPSIS
+Rewrites the left-hand side of an equational goal by simplifying one {read}
+applied to a {write}-wrapped state, leaving the assumptions untouched.
+
+\DESCRIBE
+COMPONENT_READ_OVER_WRITE_LHS_TAC takes no arguments. Applied to a goal
+{A ?- t = u} whose left side is a read of a state component from a state built
+by nested writes, it collapses the outermost write that does not affect the
+component being read; when the read becomes syntactically determined by the
+remaining write, the left side is replaced instead by the written value.
+{
+      A ?- t = u
+   ========================  COMPONENT_READ_OVER_WRITE_LHS_TAC
+      A ?- t' = u
+}
+\noindent Here {t'} is the simplified read. The inputs it succeeds on are
+equations whose left side reads a register, program-counter, stack-pointer or
+similar single component through one or more writes; no goal is closed.
+
+\FAILURE
+COMPONENT_READ_OVER_WRITE_LHS_TAC fails when the conclusion is not an equation
+at all — for instance an existentially quantified or conjunctive goal — and
+when the left-hand read cannot be simplified against the enclosing write:
+either because the read component is not visibly independent of (or determined
+by) the written component, such as a memory-range read against a code/bytelist
+write, because the left side is a read of the state already free of any write,
+or because the left side is not a single read but a tuple of reads. Both kinds
+of failure arise from the tactic's own conversion step on the left-hand side.
+
+\EXAMPLE
+{
+  ...
+
+  `read X2 (write PC (word pc) s2) = y`
+
+  =====================================  COMPONENT_READ_OVER_WRITE_LHS_TAC
+
+  ...
+
+  `read X2 s2 = y`
+}
+
+\USES
+Simplifying an equational goal whose left side reads a single state component
+out of a state built by writes, so as to eliminate an irrelevant write or
+resolve the read to the value written.
+
+\COMMENTS
+Only this one kind of outcome is described here, on equational goals of the
+above form. COMPONENT_READ_OVER_WRITE_LHS_TAC may behave differently on other
+goals.
+
+It is not written in any proof script; it is used only in the definition of
+{PROVE_CONJ_OF_EQ_READS_TAC}.
+
+\DEFINED
+{common/equiv.ml}
+
+\ENDDOC

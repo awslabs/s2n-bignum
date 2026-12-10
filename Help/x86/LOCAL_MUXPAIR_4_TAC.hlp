@@ -1,0 +1,50 @@
+\DOC LOCAL_MUXPAIR_4_TAC
+
+\TYPE {LOCAL_MUXPAIR_4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_MUXPAIR_4_TAC symbolically executes a block of machine code that
+conditionally swaps two 4-word field elements, advancing an {eventually} goal
+to a later machine state and recording the two conditionally-selected results
+as fresh assumptions.
+
+\DESCRIBE
+LOCAL_MUXPAIR_4_TAC takes an {int} offset/index selecting which pair of
+destination slots the block writes (and correspondingly which program point it
+ends at), and a {string list} of four names used for the newly introduced
+result variables and the source values they are defined from. It applies to a
+goal
+{
+      A ?- eventually x86 (\s. ...) s_i
+      ==================================  LOCAL_MUXPAIR_4_TAC i ["n1"; "n2"; "n3"; "n4"]
+      A' ?- eventually x86 (\s. ...) s_j
+}
+\noindent where {A} consists of state-component assumptions about {s_i}
+together with pure arithmetic side conditions, and {s_j} is a later state
+variable. In {A'}, all assumptions mentioning the old state are discharged and
+re-added in the same form about the new state, the pure arithmetic assumptions
+are kept (sometimes reordered), and new assumptions are added giving the
+updated program counter, the contents of the newly written destination blocks
+as conditional expressions on the selector, defining equations for the freshly
+named result variables, and an extended {MAYCHANGE} frame relating the initial
+state to the new state; flag-read assumptions may also be introduced or carried
+over.
+
+\USES
+Stepping a conditional-swap code block in an {eventually} x86 goal, obtaining
+the later state together with named conditionally-selected results.
+
+\COMMENTS
+Only this single kind of forward-stepping transformation is described here, on
+goals of the above {eventually} form. LOCAL_MUXPAIR_4_TAC may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 4 times in 2 files, 2 of them right
+after {ABBREV_TAC}.
+
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{x86/proofs/curve25519_ladderstep.ml}
+{x86/proofs/curve25519_ladderstep_alt.ml}
+
+\ENDDOC

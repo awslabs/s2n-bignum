@@ -1,0 +1,52 @@
+\DOC FULL_UNIFY_F_EVENTS_TAC
+
+\TYPE {FULL_UNIFY_F_EVENTS_TAC : tactic}
+
+\SYNOPSIS
+Closes a goal whose conclusion is an equation between two event-list
+expressions, proving the two sides equal and leaving no subgoals.
+
+\DESCRIBE
+FULL_UNIFY_F_EVENTS_TAC takes no arguments. Applied to a goal whose conclusion
+equates two list-valued expressions built from list literals, concatenations,
+indexed enumerations and defined event-generating functions, it discharges the
+equation outright in one step, leaving the assumptions untouched:
+{
+       A ?- t = u
+    ================== FULL_UNIFY_F_EVENTS_TAC
+        (no goals)
+}
+
+\EXAMPLE
+{
+  ...
+
+  `[EventStore (word_add z (word 24),8); EventStore (word_add z (word 16),8);
+    EventStore (word_add z (word 8),8); EventStore (z,8);
+    EventJump (word (pc + 293),word (pc + 314));
+    EventJump (word (pc + 14),word (pc + 276))] =
+   f_ev_k0 x z k pc`
+
+  ===========================  FULL_UNIFY_F_EVENTS_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to finish a proof branch whose remaining goal is an equation of this
+list-of-events form.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals whose conclusion is
+an equation between list-of-events expressions stated under a large assumption
+list describing a machine state. FULL_UNIFY_F_EVENTS_TAC may behave differently
+on other goals.
+
+In the s2n-bignum proofs it is written 6 times in 5 files, 3 of them right
+after {CONV_TAC}. It is also used in the definition of
+{DISCHARGE_SAFETY_PROPERTY_TAC}.
+
+\DEFINED
+{common/consttime.ml}
+
+\ENDDOC

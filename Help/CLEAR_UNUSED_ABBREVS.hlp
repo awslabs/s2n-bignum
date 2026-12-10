@@ -1,0 +1,33 @@
+\DOC CLEAR_UNUSED_ABBREVS
+
+\TYPE {CLEAR_UNUSED_ABBREVS : tactic}
+
+\SYNOPSIS
+Leaves the goal unchanged.
+
+\DESCRIBE
+CLEAR_UNUSED_ABBREVS takes no arguments and produces exactly one subgoal,
+identical to the one it is applied to: no assumption is added, removed,
+relabelled or reordered, and the conclusion is untouched.
+{
+        A ?- t
+     ============ CLEAR_UNUSED_ABBREVS
+        A ?- t
+}
+
+\USES
+Applied to goals carrying large assumption lists — machine-state facts, side
+conditions, and some labelled assumptions — when no change to any part of the
+goal is wanted.
+
+\COMMENTS
+Only this no-change outcome is described here, on goals with large assumption
+lists of that kind. CLEAR_UNUSED_ABBREVS may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{EQUIV_STEP_TAC}.
+
+\DEFINED
+{common/equiv.ml}
+
+\ENDDOC

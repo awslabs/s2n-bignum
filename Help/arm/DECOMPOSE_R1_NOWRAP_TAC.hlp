@@ -1,0 +1,35 @@
+\DOC DECOMPOSE_R1_NOWRAP_TAC
+
+\TYPE {DECOMPOSE_R1_NOWRAP_TAC : tactic}
+
+\SYNOPSIS
+DECOMPOSE_R1_NOWRAP_TAC closes a goal whose conclusion asserts that a numeral
+equals the first component of a conditional pair built from integer division
+and modulus terms, using the arithmetic bounds in the assumption list.
+
+\DESCRIBE
+DECOMPOSE_R1_NOWRAP_TAC takes no arguments. Applied to a goal {A ?- t} whose
+conclusion equates a numeric literal with {FST} of a conditionally-defined pair
+of a {num_of_int}-division term and a signed-representative term, it solves the
+goal outright.
+{
+      A ?- t
+     ========  DECOMPOSE_R1_NOWRAP_TAC
+}
+
+\USES
+Use it to finish off such a goal when the assumptions {A} supply a chain of
+upper/lower bound facts on a single natural-number variable, modulus bounds,
+and two equations fixing the values of the quotient expressions.
+
+\COMMENTS
+Only this one closing behaviour is described here, on conclusions of the fixed
+form above (differing only in the numeric literal) with assumptions of the kind
+just described. DECOMPOSE_R1_NOWRAP_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written once in 1 file.
+
+\DEFINED
+{arm/proofs/mldsa_poly_use_hint_32.ml}
+
+\ENDDOC

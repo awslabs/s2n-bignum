@@ -1,0 +1,49 @@
+\DOC LOCAL_ADD_P521_SAFETY_TAC
+
+\TYPE {LOCAL_ADD_P521_SAFETY_TAC : tactic}
+
+\SYNOPSIS
+Advances a symbolic-execution goal of the form {eventually arm P sN} to a later
+state variable, replacing the state-dependent assumptions about {sN} with the
+corresponding assumptions about the new state.
+
+\DESCRIBE
+LOCAL_ADD_P521_SAFETY_TAC takes no arguments. It restates the goal's
+{eventually arm P ...} postcondition for a fresh state variable, and discharges
+every assumption mentioning the old state — program-counter, register and
+stack-pointer readings, the loaded-code assumption, the accumulated event-trace
+equation, and the {MAYCHANGE} frame relating the initial state to it —
+replacing each by the analogous assumption about the new state. The new frame
+and event trace are larger, recording the additional steps, and the event-trace
+assumption becomes fully expanded rather than mentioning an abstract trace
+variable. Assumptions not referring to the state — hypotheses about alignment,
+non-overlapping, the universally quantified callee specifications, and
+equations and {memaccess_inbounds} facts about trace variables — are retained,
+though their positions in the printed list may change. Writing {S} for the
+block of state-dependent assumptions:
+{
+   A, S(sN) ?- eventually arm P sN
+   =================================  LOCAL_ADD_P521_SAFETY_TAC
+   A, S'(sM) ?- eventually arm P sM
+}
+
+\USES
+Use on an {eventually arm P sN} goal carrying a block of state-dependent
+assumptions, to step the symbolic execution forward to a later state.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this
+{eventually} shape with a block of such state assumptions present.
+LOCAL_ADD_P521_SAFETY_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 6 times in 3 files, 3 of them right
+after {LOCAL_MUL_P521_SAFETY_TAC}.
+
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{arm/proofs/p521_jdouble.ml}
+{arm/proofs/p521_jdouble_alt.ml}
+{arm/proofs/p521_jscalarmul.ml}
+{arm/proofs/p521_jscalarmul_alt.ml}
+
+\ENDDOC

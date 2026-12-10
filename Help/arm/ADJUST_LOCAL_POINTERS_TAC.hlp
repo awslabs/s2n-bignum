@@ -1,0 +1,41 @@
+\DOC ADJUST_LOCAL_POINTERS_TAC
+
+\TYPE {ADJUST_LOCAL_POINTERS_TAC : tactic}
+
+\SYNOPSIS
+Rewrites register-value assumptions describing pointers as a base plus a
+shifted word offset into the equivalent base plus an explicit
+multiplied-constant offset, leaving the conclusion untouched.
+
+\DESCRIBE
+ADJUST_LOCAL_POINTERS_TAC takes no arguments. Applied to a goal {A ?- t}, it
+replaces each assumption of {A} whose right-hand side is a word addition of a
+base pointer with a shift of a word by a literal amount by the corresponding
+assumption with the offset written as a word of a product. Each rewritten
+assumption keeps its position in the list; all other assumptions and the
+conclusion are unchanged. One or more assumptions may be rewritten in a single
+application.
+{
+   A ?- t
+   ========================  ADJUST_LOCAL_POINTERS_TAC
+   A' ?- t
+}
+\noindent where {A'} is the normalised assumption list.
+
+\USES
+Normalising shifted pointer offsets in the assumptions of a goal whose
+assumptions include several such register-pointer equations alongside an
+{eventually}-style conclusion.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of that form.
+ADJUST_LOCAL_POINTERS_TAC may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{LOCAL_AMONTIFIER_TAC}, {LOCAL_AMONTMUL_TAC} and {LOCAL_DEMONT_TAC}, among
+others.
+
+\DEFINED
+{arm/proofs/bignum_modexp.ml}
+
+\ENDDOC

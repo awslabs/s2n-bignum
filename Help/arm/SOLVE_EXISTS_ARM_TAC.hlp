@@ -1,0 +1,56 @@
+\DOC SOLVE_EXISTS_ARM_TAC
+
+\TYPE {SOLVE_EXISTS_ARM_TAC : thm option array -> tactic}
+
+\SYNOPSIS
+Closes an existential goal asserting that some successor state exists for the
+current ARM state, using a precomputed instruction-decoding table.
+
+\DESCRIBE
+The argument {exec_decode_th : thm option array} is an array of optional
+decoding theorems for the program's instructions, always obtained as the second
+component of an execution-theorem pair, supplying the decoded instruction at
+the current program counter. The goal's assumption list {A} contains facts
+recording that the code and a barrier are loaded at the relevant addresses for
+the state {t}, the current program-counter value, register contents, and
+nonoverlapping/alignment side conditions. The goal is discharged entirely:
+{
+      A ?- exists u. arm t u
+   ==========================  SOLVE_EXISTS_ARM_TAC exec_decode_th
+}
+
+\EXAMPLE
+{
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,496 + 4) (val z,8 * 4)`]
+    1 [`eventually arm (\s'. read PC s' = word (pc + 496) /\ P s0 s') s0`] (HEVENTUALLY)
+    2 [`aligned_bytes_loaded s27 (word pc) bignum_montsqr_p256_unopt_core_mc`]
+    3 [`aligned_bytes_loaded s27 (word_add (word pc) (word 496))
+        barrier_inst_bytes`]
+    4 [`read X0 s27 = z`]
+    5 [`read PC s27 = word (pc + 108)`]
+    6 [`n27 < 97`]
+
+  `exists s''. arm s27 s''`
+
+  =====================================  SOLVE_EXISTS_ARM_TAC (snd execth)
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use on an existential goal asserting the existence of a successor ARM state, in
+a context where the code, program counter and register contents are recorded as
+assumptions, to close that goal outright.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals of this single
+existential shape with assumption lists of that form. {SOLVE_EXISTS_ARM_TAC}
+may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC}.
+
+\DEFINED
+{arm/proofs/equiv.ml}
+
+\ENDDOC

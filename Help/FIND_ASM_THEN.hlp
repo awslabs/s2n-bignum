@@ -1,0 +1,41 @@
+\DOC FIND_ASM_THEN
+
+\TYPE {FIND_ASM_THEN : (term -> 'a) -> 'a -> (thm -> tactic) -> tactic}
+
+\SYNOPSIS
+Searches the assumption list for an assumption whose selected part equals a
+given pattern value, and applies a theorem-tactic to that assumption.
+
+\DESCRIBE
+{FIND_ASM_THEN part pat ttac} takes an extraction function {part : term -> 'a},
+which picks out the part of an assumption's conclusion to compare (here, the
+left-hand side of an equation); a value {pat : 'a}, which the extracted part
+must equal for the assumption to be selected; and a theorem-tactic
+{ttac : thm -> tactic}, applied to the selected assumption. The assumption in
+{A} whose extracted part equals {pat} is located and {ttac} is run on it. Here
+{ttac} discharges the chosen assumption, removing it from the assumption list
+and adding its statement as an antecedent of the goal:
+{
+   A ∪ {t} ?- u
+   =============================  FIND_ASM_THEN part pat ttac
+         A ?- t ==> u
+}
+\noindent The remaining assumptions keep their order and are otherwise
+untouched.
+
+\USES
+Applied to a goal with assumptions when one of them, identified by the value of
+a selected part of its conclusion, is to be discharged into the goal.
+
+\COMMENTS
+Only this one combination of extraction function, pattern and theorem-tactic is
+described here, with the matching assumption being the highest-numbered one;
+{FIND_ASM_THEN} may behave differently with other arguments or on other goals.
+
+In the s2n-bignum proofs it is written 5 times in 4 files, 3 of them right
+after {ARM_STEPS_TAC}.
+
+\DEFINED
+{common/misc.ml}
+
+\ENDDOC

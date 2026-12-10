@@ -1,0 +1,48 @@
+\DOC ENSURES_PRESERVED_TAC
+
+\TYPE {ENSURES_PRESERVED_TAC : string -> term -> tactic}
+
+\SYNOPSIS
+Strengthens an {ensures} goal by adding, for a given state component, a
+conjunct asserting its value equals a fresh variable in both the precondition
+and the postcondition, and appending that component to the frame.
+
+\DESCRIBE
+The argument {pname : string} is the name used for the fresh variable standing
+for the component's initial value, and {ctm : term} is the state component (a
+register or a component-composition term) whose value is to be recorded and
+preserved. The tactic acts as follows, where {v} is a new variable named by
+{pname}:
+{
+         A ?- ensures ... P Q F
+     ================================  ENSURES_PRESERVED_TAC pname ctm
+         A ?- ensures ... P' Q' F'
+}
+\noindent Here {P'} is {P} with a conjunct {read ctm s = v} appended (or, where
+the existing precondition states the value through another reading form, a
+conjunct of that matching form), {Q'} is {Q} with the same conjunct appended,
+and {F'} is {F} with a further {MAYCHANGE [ctm]} component composed on the
+right. As a side effect the frame and precondition are reassociated/flattened:
+nested parenthesised groups of {MAYCHANGE ... ,, ...} in the frame and
+bracketed conjunctions in the precondition are rewritten to a flat right-nested
+form.
+
+\USES
+Applied to a goal whose conclusion is an {ensures} statement for a machine
+semantics, to record a state component's initial value as a fresh variable in
+both pre- and postcondition while admitting that component to the frame.
+
+\COMMENTS
+Only this single kind of transformation is described here, on goals whose
+conclusion is an {ensures} statement for a machine semantics.
+{ENSURES_PRESERVED_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 435 times in 53 files, 353 of them right
+after another call of it. It is also used in the definitions of
+{ENSURES_PRESERVED_DREG_TAC}, {WINDOWS_X86_WRAP_NOSTACK_TAC} and
+{GEN_X86_ADD_RETURN_STACK_TAC}, among others.
+
+\DEFINED
+{common/relational.ml}
+
+\ENDDOC

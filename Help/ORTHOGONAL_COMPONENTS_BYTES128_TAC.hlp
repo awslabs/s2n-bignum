@@ -1,0 +1,53 @@
+\DOC ORTHOGONAL_COMPONENTS_BYTES128_TAC
+
+\TYPE {ORTHOGONAL_COMPONENTS_BYTES128_TAC : tactic}
+
+\SYNOPSIS
+ORTHOGONAL_COMPONENTS_BYTES128_TAC proves, and so closes, goals asserting that
+two 128-bit byte-sized memory components at offsets from a common base pointer
+are orthogonal (non-overlapping).
+
+\DESCRIBE
+ORTHOGONAL_COMPONENTS_BYTES128_TAC takes no arguments. It applies to a goal
+whose conclusion is a single orthogonality claim {orthogonal_components t u},
+where {t} and {u} are both 128-bit byte components addressed from the same base
+word, possibly with a word-addition offset (including a zero or absent offset);
+it discharges such a goal completely.
+{
+      A ?- orthogonal_components t u
+      ==============================  ORTHOGONAL_COMPONENTS_BYTES128_TAC
+}
+
+\FAILURE
+ORTHOGONAL_COMPONENTS_BYTES128_TAC fails, reporting a matching failure inside
+an underlying match-a-theorem step, when the goal's conclusion is not of the
+shape it matches: when the two components have a different byte width than the
+one it handles, when they are not both of the expected byte-component form, or
+when the two addresses are based on distinct, unrelated base pointers rather
+than a common base. Other causes of failure are not ruled out.
+
+\EXAMPLE
+{
+  `orthogonal_components (bytes128 dst) (bytes128 (word_add dst (word 112)))`
+
+  ======================================  ORTHOGONAL_COMPONENTS_BYTES128_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Closing a non-overlap side condition between two 128-bit byte components
+addressed from a common base pointer.
+
+\COMMENTS
+Only this one closing outcome is described here, on assumption-free goals whose
+conclusion is a single orthogonality claim of that shape.
+ORTHOGONAL_COMPONENTS_BYTES128_TAC may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{SIMPLE_ORTHOGONAL_COMPONENTS_TAC}.
+
+\DEFINED
+{common/components.ml}
+
+\ENDDOC

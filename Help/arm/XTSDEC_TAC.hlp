@@ -1,0 +1,45 @@
+\DOC XTSDEC_TAC
+
+\TYPE {XTSDEC_TAC : term -> term -> term -> tactic}
+
+\SYNOPSIS
+XTSDEC_TAC replaces the assumption describing the contents of a given state
+component by an equivalent, folded closed form expressed in terms of a single
+named decryption-round function applied to a ciphertext block and a tweak.
+
+\DESCRIBE
+The argument {reg : term} is the state component whose read-assumption is
+rewritten, {ind : term} is the byte offset selecting the ciphertext block
+appearing in the folded form, and {ind_tweak : term} is the index selecting the
+tweak value appearing in the folded form; each of the three may be a concrete
+numeral or an open arithmetic expression in the free variables of the goal. The
+tactic discharges the single assumption giving the value of {reg} in the
+current state as a large nested word/AES expression and puts in its place an
+assumption {read reg s = f t u k}, where {t} is the 16-byte ciphertext block at
+offset {ind}, {u} the tweak at index {ind_tweak}, and {k} the key. The new
+assumption is appended as the highest-numbered assumption, so the remaining
+assumptions keep their relative order but are renumbered.
+{
+      A, read reg s = <expanded>  ?- t
+      ================================  XTSDEC_TAC reg ind ind_tweak
+      A, read reg s = <folded>  ?- t
+}
+
+\USES
+Use it on a goal whose conclusion is an {eventually} machine-state claim to
+fold a sprawling expanded value assumption for a state component into a compact
+decryption-round form.
+
+\COMMENTS
+Only this one kind of rewriting is described here, on goals whose conclusion is
+an {eventually} machine-state claim and whose assumptions contain exactly one
+matching read-assumption for the given component. XTSDEC_TAC may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 41 times in 1 file, 23 of them right
+after {ARM_ACCSTEPS_TAC}.
+
+\DEFINED
+{arm/proofs/aes_xts_decrypt.ml}
+
+\ENDDOC

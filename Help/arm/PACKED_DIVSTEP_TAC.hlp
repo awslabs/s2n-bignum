@@ -1,0 +1,57 @@
+\DOC PACKED_DIVSTEP_TAC
+
+\TYPE {PACKED_DIVSTEP_TAC : int -> int list -> int -> tactic}
+
+\SYNOPSIS
+Advances a symbolic-execution goal about an {eventually} machine-state
+predicate by one packed divstep iteration, replacing the whole block of state
+assumptions for the current state with the corresponding assumptions for a
+later state.
+
+\DESCRIBE
+{PACKED_DIVSTEP_TAC n shf s} takes {n : int}, the loop-index variable/count
+used to compute the instruction-offset bookkeeping; {shf : int list}, a
+one-element list of shift amounts controlling the divstep packing; and
+{s : int}, an index expression (in terms of {n}) identifying the step position
+within the code, used to locate the instructions executed. It applies to a goal
+whose conclusion is {eventually ... t} for a current state and whose
+assumptions include that state's loaded-code, flag, register and MAYCHANGE
+facts. It yields exactly one subgoal in which the state is advanced to a new,
+higher-numbered state: every assumption mentioning the old state is discharged
+and replaced by the analogous assumption about the new state (program counter
+advanced, divstep index incremented in the register/flag descriptions,
+MAYCHANGE relation re-stated for the new state), and the conclusion's state
+argument is replaced by the new state while the predicate itself is unchanged.
+Other, state-independent assumptions are kept in place.
+{
+       A, S(old) ?- eventually ... old
+     ================================== PACKED_DIVSTEP_TAC n shf s
+       A, S(new) ?- eventually ... new
+}
+\noindent Here {S(new)} may contain more or fewer state facts than {S(old)},
+since flags can appear in expanded or contracted form.
+
+\USES
+Stepping a machine-state {eventually} goal forward through one packed divstep
+iteration during symbolic execution.
+
+\COMMENTS
+Only this one kind of one-subgoal transformation is described here, on goals of
+this {eventually}-with-machine-state shape. {PACKED_DIVSTEP_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 36 times in 9 files.
+
+\DEFINED
+Each of these 9 proof files defines its own version, for its own code:
+{arm/proofs/bignum_inv_p25519.ml}
+{arm/proofs/bignum_inv_p256.ml}
+{arm/proofs/bignum_inv_p384.ml}
+{arm/proofs/bignum_inv_p521.ml}
+{arm/proofs/bignum_inv_sm2.ml}
+{arm/proofs/bignum_montinv_p256.ml}
+{arm/proofs/bignum_montinv_p384.ml}
+{arm/proofs/bignum_montinv_sm2.ml}
+{arm/proofs/word_divstep59.ml}
+
+\ENDDOC

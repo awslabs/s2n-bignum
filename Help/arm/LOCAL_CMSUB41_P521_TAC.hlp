@@ -1,0 +1,56 @@
+\DOC LOCAL_CMSUB41_P521_TAC
+
+\TYPE {LOCAL_CMSUB41_P521_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_CMSUB41_P521_TAC advances a symbolic-execution goal over one inlined
+modular combination subroutine, replacing the current machine state by a
+successor state and adding an assumption characterising the newly computed
+result.
+
+\DESCRIBE
+LOCAL_CMSUB41_P521_TAC takes an {int} selecting which instance/offset of the
+block is being handled, and a {string list} giving the name of the result
+variable followed by the names of the input operand variables of the
+combination; together these determine the arithmetic assumption that is
+introduced and the memory locations whose contents are tracked. The goal's
+{eventually} conclusion is re-stated about a fresh successor state variable.
+All assumptions mentioning the old state — the program-counter reading, the
+code-loaded assumption, the register and memory-content readings, and the
+accumulated {MAYCHANGE} relation from the initial state — are discharged and
+replaced by the corresponding assumptions about the new state; the {MAYCHANGE}
+assumption gains an extra component for the memory block written, a new
+memory-content assumption equating that block with the named result variable is
+added, and an implication assumption bounding the inputs and giving the result
+as a modular linear combination of them is added. Other assumptions, such as
+the alignment, non-overlap and earlier arithmetic implications, are retained,
+possibly reordered.
+{
+      A, pc(s), code(s), regs/mem(s), MAYCHANGE(s)  ?- eventually ... s
+     ====================================================================  LOCAL_CMSUB41_P521_TAC n ["res"; "in1"; ...; "ink"]
+      A, pc(s'), code(s'), regs/mem(s'), MAYCHANGE'(s'),
+      mem_block(s') = res, (bounds(in1,...,ink) ==> res = combination(in1,...,ink))
+         ?- eventually ... s'
+}
+
+\USES
+Use LOCAL_CMSUB41_P521_TAC to step a symbolic-execution goal past an inlined
+modular combination block, obtaining the successor state together with a
+characterisation of the computed result.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this single
+symbolic-execution shape with the same argument pattern. LOCAL_CMSUB41_P521_TAC
+may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 4 times in 4 files, 2 of them right
+after {LOCAL_SUB_P521_TAC}.
+
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{arm/proofs/p521_jdouble.ml}
+{arm/proofs/p521_jdouble_alt.ml}
+{arm/proofs/p521_jscalarmul.ml}
+{arm/proofs/p521_jscalarmul_alt.ml}
+
+\ENDDOC

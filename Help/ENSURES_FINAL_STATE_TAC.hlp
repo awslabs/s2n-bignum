@@ -1,0 +1,67 @@
+\DOC ENSURES_FINAL_STATE_TAC
+
+\TYPE {ENSURES_FINAL_STATE_TAC : tactic}
+
+\SYNOPSIS
+Discharges the trailing step of an {eventually}/{eventually_n} goal about a
+concrete final state, reducing the goal to the postcondition's non-frame
+component instantiated at that state.
+
+\DESCRIBE
+ENSURES_FINAL_STATE_TAC takes no arguments. Applied to a goal whose conclusion
+is an {eventually}-style predicate applied to a particular state term, it
+replaces the conclusion by the body of the postcondition abstraction with the
+bound state variable instantiated to that concrete state, dropping the
+frame/{MAYCHANGE} conjunct relating the initial and final states:
+{
+      A ?- eventually ... (\x1. t x1 /\ u x1) s
+     =========================================  ENSURES_FINAL_STATE_TAC
+      A ?- t s
+}
+\noindent When the conclusion is a nested {eventually_n} over two states, it
+strips only the outer layer, instantiating the outer bound state and leaving
+the inner {eventually_n} goal with the frame conjuncts for both states
+retained.
+
+\EXAMPLE
+{
+  ...
+
+  `eventually x86
+   (\s'.
+        (read RIP s' = word (pc + 399) /\
+         bignum_from_memory (z,6) s' = n MOD n_384) /\
+        (MAYCHANGE
+         [RIP; RSI; RAX; RDX; RCX; RBX; R8; R9; R10; R11; R12; R13; R14] ,,
+         MAYCHANGE [CF; PF; AF; ZF; SF; OF] ,,
+         MAYCHANGE [events] ,,
+         MAYCHANGE [memory :> bignum (z,6)])
+        s0
+        s')
+   s8`
+
+  ===========================  ENSURES_FINAL_STATE_TAC
+
+  ...
+
+  `read RIP s8 = word (pc + 399) /\ bignum_from_memory (z,6) s8 = n MOD n_384`
+}
+
+\USES
+Finishing off the last step of an {eventually}/{eventually_n} goal at a
+concrete final state, leaving just the postcondition's substantive component to
+prove.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of the above
+shape with a concrete final state supplied. ENSURES_FINAL_STATE_TAC may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 2858 times in 673 files. It is also used
+in the definitions of {LOCAL_MUL_P25519_TAC}, {LOCAL_SUB_TWICE4_TAC} and
+{LOCAL_ADD_TWICE4_TAC}, among others.
+
+\DEFINED
+{common/relational.ml}
+
+\ENDDOC

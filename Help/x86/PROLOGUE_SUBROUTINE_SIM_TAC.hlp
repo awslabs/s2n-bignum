@@ -1,0 +1,57 @@
+\DOC PROLOGUE_SUBROUTINE_SIM_TAC
+
+\TYPE {PROLOGUE_SUBROUTINE_SIM_TAC : thm -> term list -> term -> int -> string list -> tactic}
+
+\SYNOPSIS
+{PROLOGUE_SUBROUTINE_SIM_TAC} steps an {eventually}-form machine goal forward
+across a subroutine call, instantiating a correctness theorem for the callee
+and replacing the symbolic state in the assumptions with a later one carrying
+the callee's postcondition.
+
+\DESCRIBE
+{PROLOGUE_SUBROUTINE_SIM_TAC} takes {corth : thm}, the subroutine correctness
+theorem used to discharge the call; {inargs : term list}, the terms (register
+and memory reads in the pre-state) supplying that theorem's input parameters;
+{outarg : term}, the term (a memory read in the post-state) naming the
+subroutine's result; {m : int}, a count of additional instructions to step,
+with values from 0 upwards; and {inouts : string list}, the names used for the
+result and the input operands when the new assumptions are generated. It
+produces exactly one subgoal. In the conclusion the state argument of
+{eventually} is advanced from the current state variable {sk} to a fresh later
+one {sk'}, the body of the {eventually} predicate being unchanged. In the
+assumptions, the block describing the old state — program-counter,
+stack-pointer, register and memory-read equations, the loaded-program
+assumption and the accumulated {MAYCHANGE} relation (or, at the start of a
+proof, a trivial reflexive {MAYCHANGE}) — is deleted and re-asserted for the
+new state, with the {MAYCHANGE} relation extended by the components the call
+may clobber, with new assumptions recording the callee's arguments and return
+address, and with an added implication expressing the subroutine's result value
+under its input bounds. Previously derived result implications are retained,
+sometimes re-ordered, and non-state side conditions such as the nonoverlapping
+hypotheses are kept.
+{
+      A, state-facts(sk) ?- eventually ... sk
+      ======================================================================  PROLOGUE_SUBROUTINE_SIM_TAC corth inargs outarg m inouts
+      A, result-facts, state-facts(sk') ?- eventually ... sk'
+}
+\noindent where {result-facts} comprises the retained result implications
+together with the one new result implication.
+
+\USES
+Advancing a goal of this {eventually} machine-correctness shape past a
+subroutine call, obtaining a later symbolic state in which the callee's
+postcondition is available.
+
+\COMMENTS
+Only this single kind of forward step is described here, on goals of this
+{eventually} machine-correctness shape.
+
+It is not written in any proof script; it is used only in the definitions of
+{LOCAL_MUL_P521_TAC} and {LOCAL_SQR_P521_TAC}.
+
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{x86/proofs/p521_jscalarmul.ml}
+{x86/proofs/p521_jscalarmul_alt.ml}
+
+\ENDDOC

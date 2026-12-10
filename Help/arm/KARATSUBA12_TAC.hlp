@@ -1,0 +1,78 @@
+\DOC KARATSUBA12_TAC
+
+\TYPE {KARATSUBA12_TAC : tactic}
+
+\SYNOPSIS
+Closes a goal asserting the equality of a two-limb-by-two-limb product and its
+four-limb (or shifted-pair) accumulated form over the reals, using the
+surrounding assumptions about the intermediate word-level products, sums and
+carries.
+
+\DESCRIBE
+{KARATSUBA12_TAC} takes no arguments. It applies to a goal {A ?- t = u} whose
+two sides are real-number expressions built from {&(val ...)} limbs and powers
+of {&2 pow 64}, one side being a product of two two-limb values and the other a
+positional sum of limbs, possibly with a leading shifted pair of limbs. The
+assumptions {A} drive the discharge, supplying the equations that relate the
+limb products, partial sums and carry bits appearing in the conclusion.
+{
+      A ?- t = u
+   ========================  KARATSUBA12_TAC
+}
+
+\EXAMPLE
+{
+  ...
+
+  `&(val mullo_s28) +
+   &2 pow 64 *
+   (&(val sum_s47) +
+    &2 pow 64 *
+    (&(val sum_s49) + &2 pow 64 * (&(val sum_s50) + &2 pow 64 * &0))) =
+   (&(val x_2) + &2 pow 64 * (&(val x_3) + &2 pow 64 * &0)) *
+   (&(val y_2) + &2 pow 64 * (&(val y_3) + &2 pow 64 * &0))`
+
+  ===================  KARATSUBA12_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+For finishing a real-arithmetic limb identity that sits under a large context
+of machine-state and carry-propagation assumptions.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals of this single shape.
+{KARATSUBA12_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 21 times in 7 files, all of them right
+after {REWRITE_TAC}. It is also used in the definitions of
+{LOCAL_MUL_P25519_TAC}, {LOCAL_MUL_4_TAC} and {LOCAL_MUL_P256K1_TAC}, among
+others.
+
+\DEFINED
+Each of these 22 proof files defines its own version, for its own code:
+{arm/proofs/bignum_invsqrt_p25519.ml}
+{arm/proofs/bignum_madd_n25519.ml}
+{arm/proofs/bignum_mul_4_8.ml}
+{arm/proofs/bignum_mul_p25519.ml}
+{arm/proofs/bignum_mul_p256k1.ml}
+{arm/proofs/bignum_sqrt_p25519.ml}
+{arm/proofs/curve25519_ladderstep.ml}
+{arm/proofs/curve25519_pxscalarmul.ml}
+{arm/proofs/curve25519_x25519.ml}
+{arm/proofs/curve25519_x25519_byte.ml}
+{arm/proofs/curve25519_x25519base.ml}
+{arm/proofs/curve25519_x25519base_byte.ml}
+{arm/proofs/edwards25519_decode.ml}
+{arm/proofs/edwards25519_epadd.ml}
+{arm/proofs/edwards25519_epdouble.ml}
+{arm/proofs/edwards25519_pdouble.ml}
+{arm/proofs/edwards25519_pepadd.ml}
+{arm/proofs/edwards25519_scalarmulbase.ml}
+{arm/proofs/edwards25519_scalarmuldouble.ml}
+{arm/proofs/secp256k1_jadd.ml}
+{arm/proofs/secp256k1_jdouble.ml}
+{arm/proofs/secp256k1_jmixadd.ml}
+
+\ENDDOC

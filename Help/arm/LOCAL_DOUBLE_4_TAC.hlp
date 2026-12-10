@@ -1,0 +1,52 @@
+\DOC LOCAL_DOUBLE_4_TAC
+
+\TYPE {LOCAL_DOUBLE_4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances an {eventually} machine-execution goal past an inlined
+modular-doubling subroutine, replacing the current symbolic state with a later
+one and adding an assumption characterising the computed result.
+
+\DESCRIBE
+LOCAL_DOUBLE_4_TAC takes an {int} giving the offset/index at which the block
+starts within the enclosing code, and a {string list} naming the output
+variable and the input variable of the doubling step; the names are used to
+form the result assumption and to locate the input. The conclusion keeps its
+{eventually arm (\s'. ...)} body unchanged, but is re-stated about a new, later
+symbolic state variable. Assumptions mentioning the old state — the
+program-counter value, the code-loaded fact, register and memory contents, and
+the accumulated {MAYCHANGE} relation from the initial state — are discharged
+and replaced by the corresponding facts about the new state, with the
+{MAYCHANGE} relation extended by the components the block writes. A new
+assumption of the form {t < u ==> ...}, relating the named output to twice the
+named input, and a memory-read assumption giving the output's location, are
+added. Assumptions not referring to the state (alignment, nonoverlapping,
+earlier arithmetic facts) are preserved, though their printed positions shift.
+{
+      A, pc_old, code_old, regs_old(s), mem_old(s), MAYCHANGE_old ?- eventually arm (\s'. P s') s
+      ==========================================================================================  LOCAL_DOUBLE_4_TAC n ["out"; "in"]
+      A, pc_new, code_new, regs_new(s_new), mem_new(s_new), MAYCHANGE_new,
+        (t < u ==> out = 2 * in), read_mem_out ?- eventually arm (\s'. P s') s_new
+}
+
+\USES
+Use on an {eventually} goal with a full symbolic-state assumption list to step
+over an inlined modular-doubling block, obtaining the later state together with
+a characterisation of the doubled result.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this
+{eventually} shape with a full symbolic-state assumption list.
+LOCAL_DOUBLE_4_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 4 times in 4 files, 2 of them right
+after {ENSURES_INIT_TAC}.
+
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{arm/proofs/edwards25519_epadd.ml}
+{arm/proofs/edwards25519_epadd_alt.ml}
+{arm/proofs/edwards25519_pepadd.ml}
+{arm/proofs/edwards25519_pepadd_alt.ml}
+
+\ENDDOC

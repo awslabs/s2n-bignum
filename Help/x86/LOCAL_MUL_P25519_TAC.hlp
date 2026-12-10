@@ -1,0 +1,68 @@
+\DOC LOCAL_MUL_P25519_TAC
+
+\TYPE {LOCAL_MUL_P25519_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances a symbolic {eventually}-style machine-execution goal past an inlined
+modular-multiplication subroutine, replacing the current state variable by a
+later one and adding an assumption characterising the newly written result.
+
+\DESCRIBE
+The first argument, an {int}, selects which of several variants/offsets of the
+inlined code block to step over; the second, a {string list}, names the
+variable to introduce for the product together with the two input variables it
+is formed from. Applied to a goal whose conclusion is an {eventually} statement
+about state variable {sN}, the tactic yields a single subgoal about a later
+state variable {sM}:
+{
+   A, state-facts about sN ?- eventually P sN
+   =========================================  LOCAL_MUL_P25519_TAC n ["t"; "u"; "u'"]
+   A, t = (u * u') MOD p_25519, state-facts about sM, read dest sM = t ?- eventually P sM
+}
+\noindent The whole block of state-dependent facts about {sN} — program-counter
+value, {bytes_loaded}, register and memory reads, and the accumulated
+{MAYCHANGE} frame — is discharged and re-added in terms of {sM}, with the frame
+extended by the locations written and a new read assumption giving the
+destination contents as the freshly named variable {t}; the defining equation
+{t = (u * u') MOD p_25519} for that variable is also added. Purely arithmetic
+or side-condition assumptions not mentioning the state are left in place,
+though some may be removed and re-added unchanged, so that their position in
+the assumption list shifts.
+
+\USES
+Use on an {eventually} goal about an x86 machine state to step the symbolic
+execution over an inlined modular-multiplication block, obtaining a named
+result variable with its defining equation.
+
+\COMMENTS
+Only this single-subgoal state-advancing behaviour is described here, on goals
+whose conclusion is an {eventually} statement about an x86 machine state.
+{LOCAL_MUL_P25519_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 54 times in 20 files, 34 of them right
+after another call of it.
+
+\DEFINED
+Each of these 20 proof files defines its own version, for its own code:
+{x86/proofs/curve25519_ladderstep.ml}
+{x86/proofs/curve25519_ladderstep_alt.ml}
+{x86/proofs/curve25519_pxscalarmul.ml}
+{x86/proofs/curve25519_pxscalarmul_alt.ml}
+{x86/proofs/curve25519_x25519.ml}
+{x86/proofs/curve25519_x25519_alt.ml}
+{x86/proofs/curve25519_x25519base.ml}
+{x86/proofs/curve25519_x25519base_alt.ml}
+{x86/proofs/edwards25519_epadd.ml}
+{x86/proofs/edwards25519_epadd_alt.ml}
+{x86/proofs/edwards25519_epdouble.ml}
+{x86/proofs/edwards25519_epdouble_alt.ml}
+{x86/proofs/edwards25519_pdouble.ml}
+{x86/proofs/edwards25519_pdouble_alt.ml}
+{x86/proofs/edwards25519_pepadd.ml}
+{x86/proofs/edwards25519_pepadd_alt.ml}
+{x86/proofs/edwards25519_scalarmulbase.ml}
+{x86/proofs/edwards25519_scalarmulbase_alt.ml}
+{x86/proofs/edwards25519_scalarmuldouble.ml}
+{x86/proofs/edwards25519_scalarmuldouble_alt.ml}
+
+\ENDDOC

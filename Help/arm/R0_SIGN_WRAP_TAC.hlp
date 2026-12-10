@@ -1,0 +1,66 @@
+\DOC R0_SIGN_WRAP_TAC
+
+\TYPE {R0_SIGN_WRAP_TAC : tactic}
+
+\SYNOPSIS
+{R0_SIGN_WRAP_TAC} closes a goal whose conclusion is an equivalence of two
+strict sign comparisons, using an equational assumption from the hypotheses.
+
+\DESCRIBE
+{R0_SIGN_WRAP_TAC} takes no arguments. Applied to a goal {A ?- t} in which {t}
+is an equivalence between two strict sign comparisons (over the integers or
+reals), it either proves the goal outright or fails; it never leaves the goal
+or the assumptions {A} partly transformed. Success relies on {A} containing an
+equation relating the subject term to a constant, which the tactic finds and
+uses to finish the proof.
+{
+      A ?- t
+      ======  R0_SIGN_WRAP_TAC
+}
+
+\FAILURE
+{R0_SIGN_WRAP_TAC} fails with a search/{tryfind} failure, arising from its own
+internal search over the assumptions, when {A} contains no suitable equation of
+the required form — for instance when the relevant assumption appears negated
+rather than as an equality — so that no candidate assumption can close the
+goal.
+
+\EXAMPLE
+{
+    0 [`r < 8380417`]
+    1 [`r MOD 523776 <= r`]
+    2 [`r MOD 523776 < 523776`]
+    3 [`r MOD 523776 * 2 <= 523776`]
+    4 [`&r - &(r MOD 523776) = &8380416`]
+    5 [`&r -
+        &((((r + 127) DIV 128 * 1025 + 2097152) DIV 4194304) MOD 16) * &523776 >
+        &4190208`]
+
+  `&(r MOD 523776) - &1 > &0 <=>
+   &r -
+   &((((r + 127) DIV 128 * 1025 + 2097152) DIV 4194304) MOD 16) * &523776 -
+   &8380417 >
+   &0`
+
+  ====================  R0_SIGN_WRAP_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging in one step a two-sided sign-comparison equivalence that follows
+from an equation among the assumptions, in the presence of arithmetic bound
+assumptions.
+
+\COMMENTS
+Only this all-or-nothing outcome is described here, on goals of the above
+shape: a two-sided comparison equivalence accompanied by a fixed family of
+arithmetic bound assumptions. {R0_SIGN_WRAP_TAC} may behave differently on
+other goals.
+
+In the s2n-bignum proofs it is written once in 1 file.
+
+\DEFINED
+{arm/proofs/mldsa_poly_use_hint_32.ml}
+
+\ENDDOC

@@ -1,0 +1,41 @@
+\DOC X86_UNDEFINED_GEN_TAC
+
+\TYPE {X86_UNDEFINED_GEN_TAC : tactic}
+
+\SYNOPSIS
+X86_UNDEFINED_GEN_TAC strips the outermost universal quantifier of the goal,
+instantiating the bound variable with a freshly generated variable named
+{undefined_<n>}, where {n} is a counter that advances past the numbers already
+appearing in the goal.
+
+\DESCRIBE
+X86_UNDEFINED_GEN_TAC takes no arguments. Applied to a goal whose conclusion is
+{!x1. t[x1]}, it removes that single quantifier and replaces {x1} throughout
+the body by a new variable of the same type:
+{
+       A ?- !x1. t[x1]
+     ===================  X86_UNDEFINED_GEN_TAC
+      A ?- t[undefined_n]
+}
+\noindent Only the one outermost universal quantifier is consumed; any further
+universal quantifiers remain in place. The quantified body is an implication
+whose antecedent equates a state-update term with a state variable, and the
+fresh variable lands inside that term, sometimes under a remaining inner
+existential quantification ({?y1 ... yn.}), which is left untouched.
+
+\USES
+Use X86_UNDEFINED_GEN_TAC on a goal whose conclusion begins with a universal
+quantifier to specialise that quantifier to a fresh, uniquely named variable.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals whose
+conclusion begins with a universal quantifier. X86_UNDEFINED_GEN_TAC may behave
+differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{X86_UNDEFINED_CHOOSE_TAC}.
+
+\DEFINED
+{x86/proofs/x86.ml}
+
+\ENDDOC

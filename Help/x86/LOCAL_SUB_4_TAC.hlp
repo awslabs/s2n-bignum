@@ -1,0 +1,51 @@
+\DOC LOCAL_SUB_4_TAC
+
+\TYPE {LOCAL_SUB_4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_SUB_4_TAC advances a symbolic {eventually} execution goal across one
+inlined modular-subtraction subroutine, replacing the current symbolic state by
+a successor state and recording the subroutine's result as a new assumption.
+
+\DESCRIBE
+LOCAL_SUB_4_TAC takes an {int} selecting which occurrence/instance of the
+subroutine block to step over, and a {string list} of variable names: the first
+names the fresh variable standing for the computed result, and the remaining
+names identify the two input operands. The conclusion keeps its {eventually}
+postcondition unchanged, but its state argument is replaced by a fresh
+successor state variable. All assumptions mentioning the old state — the
+program-counter value, {bytes_loaded}, register reads, memory-content reads,
+and the accumulated {MAYCHANGE} frame relating the initial state to the current
+one — are discharged and re-added with the new state, the program-counter
+assumption updated to the new code offset and the {MAYCHANGE} frame extended
+with the components written by the stepped-over block. Assumptions not
+mentioning the state, such as nonoverlapping facts and previously established
+result characterisations, are retained. Two assumptions are added: a read of
+the destination memory block in the new state equal to the newly introduced
+result variable, and an implication stating that if the two input operands are
+below the modulus then the result is below twice the modulus and congruent to
+their difference modulo it. Exactly one subgoal results.
+
+\USES
+Use LOCAL_SUB_4_TAC on a goal in this symbolic-execution form to step the
+symbolic state past an inlined modular subtraction while obtaining a
+characterisation of its result.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this
+symbolic-execution form. LOCAL_SUB_4_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 14 times in 8 files.
+
+\DEFINED
+Each of these 8 proof files defines its own version, for its own code:
+{x86/proofs/curve25519_ladderstep.ml}
+{x86/proofs/curve25519_ladderstep_alt.ml}
+{x86/proofs/curve25519_pxscalarmul.ml}
+{x86/proofs/curve25519_pxscalarmul_alt.ml}
+{x86/proofs/edwards25519_epadd.ml}
+{x86/proofs/edwards25519_epadd_alt.ml}
+{x86/proofs/edwards25519_pepadd.ml}
+{x86/proofs/edwards25519_pepadd_alt.ml}
+
+\ENDDOC

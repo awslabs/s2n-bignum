@@ -1,0 +1,51 @@
+\DOC LOCAL_EPDOUBLE_TAC
+
+\TYPE {LOCAL_EPDOUBLE_TAC : int -> tactic}
+
+\SYNOPSIS
+Advances an {eventually} machine-execution goal across a call to the
+point-doubling subroutine, replacing the state's assumptions with ones about
+the successor state and adding a specification of the subroutine's result.
+
+\DESCRIBE
+The single argument is an {int}, the index {n} of the current symbolic state
+appearing in the goal's assumptions and conclusion; the tactic produces
+assumptions and a conclusion about the state with the next index. It discharges
+one step of the execution: all assumptions mentioning the state {s_n} —
+program-counter, stack-pointer, register and memory read facts, the
+machine-loaded fact, and the accumulated {MAYCHANGE} relation from the initial
+state — are removed and reasserted for the successor state {s_(n+1)}, with the
+program counter updated to the subroutine's exit address and the {MAYCHANGE}
+relation extended with the memory regions the subroutine writes. The conclusion
+becomes an {eventually} statement about {s_(n+1)}, with {P} unchanged. In
+addition, one new universally quantified assumption {z1 ... zp} is added,
+stating that for any curve point whose projective representation matches the
+designated input triple, the doubled point is correctly represented by the four
+memory words read at the output addresses in {s_(n+1)}. Assumptions not
+mentioning the state are left untouched, though the surviving assumptions are
+reordered.
+{
+      A, A_n ?- eventually arm P s_n
+    ========================================  LOCAL_EPDOUBLE_TAC n
+      A, A_(n+1), z1 ... zp ?- eventually arm P s_(n+1)
+}
+
+\USES
+Applied to a goal whose conclusion is an {eventually} statement about a
+symbolic machine state, to step the symbolic execution past a point-doubling
+subroutine call while obtaining a specification of its result.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals whose
+conclusion is an {eventually} statement about a symbolic machine state.
+{LOCAL_EPDOUBLE_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 10 times in 2 files, all of them right
+after {ARM_STEPS_TAC}.
+
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{arm/proofs/edwards25519_scalarmuldouble.ml}
+{arm/proofs/edwards25519_scalarmuldouble_alt.ml}
+
+\ENDDOC

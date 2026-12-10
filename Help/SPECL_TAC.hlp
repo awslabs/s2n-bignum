@@ -1,0 +1,46 @@
+\DOC SPECL_TAC
+
+\TYPE {SPECL_TAC : term list -> tactic}
+
+\SYNOPSIS
+Universally quantifies the goal's conclusion over a given list of variables.
+
+\DESCRIBE
+SPECL_TAC takes one argument of type {term list}, the variables (each with its
+type) to be universally quantified, listed in the order in which they should
+appear in the resulting quantifier prefix. The conclusion is otherwise
+unchanged and not restructured, and the assumptions are untouched.
+{
+       A ?- t
+     ======================== SPECL_TAC [x1; ...; xn]
+       A ?- !x1 ... xn. t
+}
+
+\EXAMPLE
+{
+  `read_word_n n l = SOME (a,l') <=>
+   (exists l1. l = APPEND l1 l' /\ LENGTH l1 = n /\ a = num_of_bytelist l1)`
+
+  ================================  SPECL_TAC [`n:num`; `l:byte list`; `a:num`]
+
+  `forall n l a.
+       read_word_n n l = SOME (a,l') <=>
+       (exists l1. l = APPEND l1 l' /\ LENGTH l1 = n /\ a = num_of_bytelist l1)`
+}
+
+\USES
+Applied to a goal whose conclusion mentions the listed variables free, to
+generalise it into a universally quantified statement.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals with no
+assumptions whose conclusions contain the listed variables free. SPECL_TAC may
+behave differently on other goals.
+
+In the s2n-bignum proofs it is written 5 times in 4 files, 3 of them right
+after {GEN_TAC}.
+
+\DEFINED
+{common/for_hollight.ml}
+
+\ENDDOC

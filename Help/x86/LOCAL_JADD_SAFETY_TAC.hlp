@@ -1,0 +1,49 @@
+\DOC LOCAL_JADD_SAFETY_TAC
+
+\TYPE {LOCAL_JADD_SAFETY_TAC : string -> int -> tactic}
+
+\SYNOPSIS
+{LOCAL_JADD_SAFETY_TAC} steps an {eventually}-style goal across one subroutine
+call by applying a named assumed callee specification, replacing the facts
+about the current symbolic state by facts about its successor and leaving one
+subgoal.
+
+\DESCRIBE
+{LOCAL_JADD_SAFETY_TAC assump_name n} takes {assump_name : string}, the label
+of the assumption in the goal holding the callee's specification to be applied,
+and {n : int}, the index of the current symbolic state, used to name the states
+in the resulting assumptions (the successor is indexed {n+1}). The conclusion
+retains its form {eventually ... s'}, with only the final state argument
+changing from the state numbered {n} to the one numbered {n+1}. All assumptions
+mentioning the old state — program loaded, register/flag and memory reads, the
+accumulated event trace, and the accumulated {MAYCHANGE} relation from the
+initial state — are removed and replaced by the corresponding facts about the
+new state, the event trace extended by the callee's trace function and the
+{MAYCHANGE} relation extended with the callee's clobbered footprint. Two
+assumptions are added: an equation defining a freshly named trace variable as
+the callee's event function applied to the call's arguments, and a
+memory-access-in-bounds fact about that variable. The named specification
+assumption, and the other assumed specifications, remain available, though they
+may be reordered in the assumption list. Exactly one subgoal results.
+
+\USES
+Use on a goal whose assumptions include callee specifications and a symbolic
+machine state, to advance the symbolic execution over a single subroutine call.
+
+\COMMENTS
+Only this one kind of single-step transformation is described here, on goals of
+the above form. {LOCAL_JADD_SAFETY_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 40 times in 6 files, all of them right
+after {X86_STEPS_TAC}.
+
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{x86/proofs/p256_montjscalarmul.ml}
+{x86/proofs/p256_montjscalarmul_alt.ml}
+{x86/proofs/p384_montjscalarmul.ml}
+{x86/proofs/p384_montjscalarmul_alt.ml}
+{x86/proofs/p521_jscalarmul.ml}
+{x86/proofs/p521_jscalarmul_alt.ml}
+
+\ENDDOC

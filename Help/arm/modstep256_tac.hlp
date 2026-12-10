@@ -1,0 +1,48 @@
+\DOC modstep256_tac
+
+\TYPE {modstep256_tac : term -> term -> int -> tactic}
+
+\SYNOPSIS
+Steps an {eventually}-style symbolic-execution goal forward through one
+modular-doubling/reduction block, advancing the state and stripping one outer
+modular-multiplication layer from the goal's conclusion.
+
+\DESCRIBE
+The arguments are {regs : term}, a HOL list of registers naming the working
+registers of the block (digit registers followed by scratch registers);
+{topw : term}, an {int64} term for the current top word of the running value;
+and {n : int}, the index of the current symbolic state at which the step
+begins. Applied to a goal whose conclusion is {eventually arm P_k s_n}, the
+tactic replaces the state {s_n} by a later symbolic state {s_m} and rewrites
+the postcondition by removing one outermost {2 EXP 64 * ... MOD ...} wrapper
+from the target value. The assumptions describing the old state — the
+code-loaded assumption, the program-counter value, the register-content
+equations, the accumulated {MAYCHANGE} relation and the equation expressing the
+running value as a {bignum_of_wordlist} — are discharged and replaced by the
+corresponding assumptions about {s_m}, with freshly generated word variables
+for the new digits and a new program-counter offset; the remaining side
+assumptions (nonoverlapping, bounds on the input) are left untouched.
+{
+       A ?- eventually arm P_k s_n
+     ================================  STEP_TAC regs topw n
+       A' ?- eventually arm P_{k-1} s_m
+}
+\noindent where {A'} is {A} with the state assumptions updated as above.
+
+\USES
+Advancing a symbolic execution of an {eventually arm} goal one
+modular-doubling/reduction block at a time, peeling one modular-multiplication
+layer off the postcondition per step.
+
+\COMMENTS
+Only this one kind of forward step is described here, on goals of the above
+shape, always producing one subgoal. The tactic may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written 4 times in 1 file, 3 of them right after
+another call of it.
+
+\DEFINED
+{arm/proofs/bignum_tomont_p256.ml}
+
+\ENDDOC

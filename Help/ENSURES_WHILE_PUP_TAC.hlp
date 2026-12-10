@@ -1,0 +1,48 @@
+\DOC ENSURES_WHILE_PUP_TAC
+
+\TYPE {ENSURES_WHILE_PUP_TAC : term -> term -> term -> term -> tactic}
+
+\SYNOPSIS
+ENSURES_WHILE_PUP_TAC replaces an {ensures} goal describing a counted loop by a
+single conjunctive goal packaging a nonzero-trip-count side condition together
+with four {ensures} subspecifications (setup, loop body, back-edge, and
+postamble) built from a supplied loop invariant.
+
+\DESCRIBE
+ENSURES_WHILE_PUP_TAC takes four terms: a {num} bound {t} giving the number of
+iterations; two program-counter terms {u1}, {u2} naming the loop's top and
+back-edge addresses, given either as address expressions or as code offsets;
+and a term {\i s. ...} giving the invariant as a function of the iteration
+counter and the machine state. Applied to {A ?- ensures ...} it produces one
+subgoal whose conclusion is a five-part conjunction: {~(t = 0)}; an {ensures}
+from the original precondition to the invariant instantiated at {0} at program
+point {u1}; a universally quantified {ensures} {forall x1. x1 < t /\ ... ==>
+ensures ...} carrying the invariant at {x1} at {u1} to the invariant at
+{x1 + 1}, together with the invariant's trailing conjunct, at {u2}; a second
+universally quantified {ensures} over {x1} with the extra hypotheses {0 < x1}
+and {~(x1 = 0)} going from {u2} back to {u1} at the same index; and a final
+{ensures} from the invariant at {t} at {u2} to the original postcondition. The
+frame ({MAYCHANGE ...}) of the original goal is reused in each part, and the
+program-image/loaded-code conjunct of the original precondition is carried into
+the intermediate pre- and postconditions.
+{
+      A ?- ensures ...
+      ===========================================  ENSURES_WHILE_PUP_TAC t u1 u2 (\i s. ...)
+      A ?- ~(t = 0) /\ ensures ... /\ ensures ... /\ ensures ... /\ ensures ...
+}
+
+\USES
+Use it on an {ensures} goal for a machine-code counted loop to reduce
+verification to a trip-count condition plus setup, body, back-edge and
+postamble specifications in terms of a chosen invariant.
+
+\COMMENTS
+Only this single transformation of {ensures} goals for machine-code loops is
+described here. ENSURES_WHILE_PUP_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 128 times in 60 files.
+
+\DEFINED
+{common/relational.ml}
+
+\ENDDOC

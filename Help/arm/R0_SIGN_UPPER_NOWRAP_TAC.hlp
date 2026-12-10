@@ -1,0 +1,65 @@
+\DOC R0_SIGN_UPPER_NOWRAP_TAC
+
+\TYPE {R0_SIGN_UPPER_NOWRAP_TAC : tactic}
+
+\SYNOPSIS
+{R0_SIGN_UPPER_NOWRAP_TAC} is a compound arithmetic tactic that either closes
+the goal outright or fails.
+
+\DESCRIBE
+{R0_SIGN_UPPER_NOWRAP_TAC} takes no arguments. Applied to a goal {A ?- t} whose
+conclusion is an equivalence between two strict-inequality statements over the
+reals, and whose assumptions {A} are a collection of natural-number bounds and
+real-valued (in)equalities, it solves the goal completely:
+{
+      A ?- t
+      ===============  R0_SIGN_UPPER_NOWRAP_TAC
+      (no subgoals)
+}
+\noindent It never returns an intermediate goal or an altered assumption list.
+
+\FAILURE
+On goals of this same general shape {R0_SIGN_UPPER_NOWRAP_TAC} fails whenever
+an internal discharging step has nothing to work with; it fails for every
+combination of the assumption variants other than the two it closes, the
+failure arising inside the tactic's own chain of steps rather than from any
+argument. Beyond which of the assumptions appear in negated form, no further
+property distinguishing the cases it closes is known.
+
+\EXAMPLE
+{
+    0 [`r < 8380417`]
+    1 [`r MOD 523776 <= r`]
+    2 [`r MOD 523776 < 523776`]
+    3 [`~(r MOD 523776 * 2 <= 523776)`]
+    4 [`~(&r - (&(r MOD 523776) - &523776) = &8380416)`]
+    5 [`&r -
+        &((((r + 127) DIV 128 * 1025 + 2097152) DIV 4194304) MOD 16) * &523776 >
+        &4190208`]
+
+  `&(r MOD 523776) - &523776 > &0 <=>
+   &r -
+   &((((r + 127) DIV 128 * 1025 + 2097152) DIV 4194304) MOD 16) * &523776 -
+   &8380417 >
+   &0`
+
+  ============================  R0_SIGN_UPPER_NOWRAP_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Closing goals that state an equivalence of two strict real inequalities under
+assumptions consisting of natural-number bounds and real (in)equalities.
+
+\COMMENTS
+Only this all-or-nothing outcome is described here, on goals of a single shape
+differing in which assumptions appear negated. {R0_SIGN_UPPER_NOWRAP_TAC} may
+behave differently on other goals.
+
+In the s2n-bignum proofs it is written once in 1 file.
+
+\DEFINED
+{arm/proofs/mldsa_poly_use_hint_32.ml}
+
+\ENDDOC

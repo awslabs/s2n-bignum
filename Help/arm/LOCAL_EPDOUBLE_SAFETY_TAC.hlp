@@ -1,0 +1,57 @@
+\DOC LOCAL_EPDOUBLE_SAFETY_TAC
+
+\TYPE {LOCAL_EPDOUBLE_SAFETY_TAC : string -> int -> tactic}
+
+\SYNOPSIS
+{LOCAL_EPDOUBLE_SAFETY_TAC} applies a named subroutine specification assumption
+to discharge a subroutine call inside an {eventually} goal, advancing the
+symbolic machine state past the call and replacing the pre-call state facts
+with post-call ones.
+
+\DESCRIBE
+The argument {assump_name : string} is the label of the assumption in the goal
+holding the universally quantified {ensures} specification to be instantiated
+and used for the call; {n : int} is the index of the symbolic state at which
+the call is taken, determining the name of the successor state introduced in
+the resulting goal. The conclusion keeps its {eventually} form with the same
+postcondition predicate, but is re-stated about a fresh successor state
+variable derived from {n} instead of the previous state. All assumptions
+describing the pre-call state (program counter, stack pointer, register and
+memory reads, the accumulated event list, and the {MAYCHANGE} relation from the
+initial state) are removed and replaced by corresponding assumptions about the
+new state, with the {MAYCHANGE} relation extended by the frame of the called
+routine, the event list rewritten as an {APPEND} of a freshly introduced event
+variable onto the previous trace, plus two new assumptions equating that event
+variable with the callee's event function and asserting its memory-access
+bounds. The labelled specification assumption named by {assump_name} is moved
+to the end of the assumption list, keeping its label; other labelled
+specifications and the standing side conditions (alignment, non-overlapping,
+address-bound facts) are preserved, though their printed positions shift.
+{
+               A ?- eventually arm P s
+      ====================================  LOCAL_EPDOUBLE_SAFETY_TAC assump_name n
+               A' ?- eventually arm P s'
+}
+\noindent Here {s'} is the successor state derived from {n}, and {A'} replaces
+the old state's facts by the new state's facts and adds the event-trace and
+in-bounds assumptions for a new existentially-derived event variable.
+
+\USES
+Stepping a symbolic execution proof over a subroutine call when the goal is in
+{eventually} form and the call's specification is available as a labelled
+assumption.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this
+{eventually} shape carrying a labelled subroutine specification.
+{LOCAL_EPDOUBLE_SAFETY_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 10 times in 2 files, all of them right
+after {ARM_STEPS_TAC}.
+
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{arm/proofs/edwards25519_scalarmuldouble.ml}
+{arm/proofs/edwards25519_scalarmuldouble_alt.ml}
+
+\ENDDOC

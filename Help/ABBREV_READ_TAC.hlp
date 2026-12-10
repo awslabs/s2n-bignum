@@ -1,0 +1,44 @@
+\DOC ABBREV_READ_TAC
+
+\TYPE {ABBREV_READ_TAC : thm -> thm list ref -> tactic}
+
+\SYNOPSIS
+ABBREV_READ_TAC adds the equation carried by a theorem argument as a new
+assumption, with its right-hand side replaced by a freshly generated
+abbreviation variable unless the right-hand side is already in a simple form,
+which is kept as is.
+
+\DESCRIBE
+The first argument {eqth} is a theorem whose conclusion is an equation (or
+boolean equivalence) about reading a component of a machine state; its
+right-hand side is what gets abbreviated. The second argument {append_to} is a
+reference cell of type {thm list ref} which the tactic appends to as a side
+effect, with no visible effect on the goal. The conclusion of the goal is left
+unchanged, and the assumption list is extended at the end with a single new
+assumption {t = u} (or {t <=> u} for boolean reads), where {t} is the left-hand
+side of {eqth}'s conclusion and {u} is either a newly introduced variable
+standing for the right-hand side, or the right-hand side itself when it is
+already simple. All existing assumptions are retained unchanged, and none are
+discharged.
+{
+       A ?- t'
+     ========================  ABBREV_READ_TAC eqth append_to
+       A, t = u ?- t'
+}
+
+\USES
+Use on a goal to record a state-read equation as an assumption while
+abbreviating its right-hand side by a variable.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals whose conclusion is a
+nested {eventually_n} statement with a large assumption list of state-read
+equations. ABBREV_READ_TAC may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{ARM_N_STEP_AND_ABBREV_TAC} and {X86_N_STEP_AND_ABBREV_TAC}.
+
+\DEFINED
+{common/equiv.ml}
+
+\ENDDOC

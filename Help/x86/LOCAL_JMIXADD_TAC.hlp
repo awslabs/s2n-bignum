@@ -1,0 +1,49 @@
+\DOC LOCAL_JMIXADD_TAC
+
+\TYPE {LOCAL_JMIXADD_TAC : int -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style machine-state goal across a called subroutine,
+replacing the state variable with its successor and re-deriving the assumptions
+about that new state, including a new correctness assumption about the
+subroutine's output buffer.
+
+\DESCRIBE
+The tactic takes one {int} argument N, the index of the state variable: the
+goal's current state {sN} is replaced throughout by the next state {s(N+1)}.
+Exactly one subgoal results. In the conclusion, the state term to which the
+{eventually} predicate is applied becomes the next state variable, while the
+predicate body is unchanged. All assumptions mentioning the old state are
+discharged and replaced by corresponding assumptions about the new state: the
+program-loaded fact, the register and memory read facts (with those describing
+the call's argument registers dropped, and flag facts dropped in some cases),
+and the accumulated {MAYCHANGE} frame, now extended with further memory
+components. Two assumptions give the new instruction pointer and stack pointer
+at the return site, and one newly added universally quantified assumption
+states the group-law property relating the subroutine's inputs to the three
+memory fields it wrote, read in the new state. Assumptions not referring to the
+state — side conditions, non-overlapping facts, arithmetic facts, earlier
+quantified properties — are kept unchanged, and the newly added quantified
+property appears among the retained assumptions on the next application.
+
+\USES
+Use on an {eventually}-with-machine-state goal to step the proof past a
+subroutine call, obtaining the corresponding goal and assumptions in the
+successor state together with the subroutine's output correctness property.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this
+{eventually}-with-machine-state shape. The tactic may behave differently on
+other goals.
+
+In the s2n-bignum proofs it is written 8 times in 4 files, all of them right
+after {X86_STEPS_TAC}.
+
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{x86/proofs/p256_scalarmul.ml}
+{x86/proofs/p256_scalarmul_alt.ml}
+{x86/proofs/p256_scalarmulbase.ml}
+{x86/proofs/p256_scalarmulbase_alt.ml}
+
+\ENDDOC

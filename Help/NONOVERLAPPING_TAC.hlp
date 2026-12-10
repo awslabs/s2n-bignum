@@ -1,0 +1,58 @@
+\DOC NONOVERLAPPING_TAC
+
+\TYPE {NONOVERLAPPING_TAC : tactic}
+
+\SYNOPSIS
+{NONOVERLAPPING_TAC} proves a memory-disjointness goal outright, leaving no
+subgoals.
+
+\DESCRIBE
+{NONOVERLAPPING_TAC} takes no arguments. Applied to a goal whose conclusion is
+a non-overlap claim about address/size pairs — stated with the
+{nonoverlapping_modulo} predicate, its abbreviated form, or a conjunction of
+several such claims — it proves the conclusion. The disjointness facts it needs
+are typically present among the assumptions, which are left unchanged; it never
+returns a transformed goal.
+{
+         A ?- t
+      ============  NONOVERLAPPING_TAC
+      (no subgoals)
+}
+
+\FAILURE
+{NONOVERLAPPING_TAC} fails when the conclusion is not a disjointness claim of
+that form: when it is a plain equation between two address terms, a disjunction
+of an address equation with a disjointness claim, or an existentially
+quantified statement about lists or event traces. The exception arises inside
+the tactic's own processing of the conclusion — reported either as a search
+over candidates finding nothing, or as a term-decomposition failure — and not
+from any supplied argument, since the tactic takes none.
+
+\EXAMPLE
+{
+  ...
+
+  `nonoverlapping_modulo (2 EXP 64) (val stackpointer,80) (val z,8 * 9)`
+
+  ======================  NONOVERLAPPING_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Closing a goal that asserts one or more disjointness claims between address
+ranges.
+
+\COMMENTS
+Only this one kind of successful outcome is described here, on goals whose
+conclusion is one or more disjointness claims between address ranges.
+{NONOVERLAPPING_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 136 times in 62 files. It is also used
+in the definitions of {ARM_SUBROUTINE_SIM_TAC}, {X86_SUBROUTINE_SIM_TAC} and
+{ENSURES2_CONJ2_TRANS_TAC}, among others.
+
+\DEFINED
+{common/components.ml}
+
+\ENDDOC

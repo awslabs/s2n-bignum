@@ -1,0 +1,58 @@
+\DOC LOCAL_JADD_SAFETY_TAC
+
+\TYPE {LOCAL_JADD_SAFETY_TAC : string -> int -> tactic}
+
+\SYNOPSIS
+Discharges one point-addition subroutine call inside an {eventually} goal,
+replacing the pre-call symbolic state with the post-call state obtained from a
+named assumed subroutine-safety specification.
+
+\DESCRIBE
+Takes {assump_name : string}, the label of the assumption in the goal holding
+the subroutine's safety/correctness specification, and {n : int}, the index of
+the symbolic state at the call site, which determines the state variable the
+resulting goal talks about. The conclusion remains an {eventually} goal with
+the same postcondition predicate, but its state argument advances from the
+pre-call state to the next state, of index one higher than the number given.
+From the assumptions the tactic removes the whole pre-call state description —
+the program-loaded fact, the register/argument reads, the event-trace equation,
+the PC and link-register values, and the accumulated {MAYCHANGE} frame for that
+state — and adds the corresponding facts for the new state: a PC value at the
+return address, an extended event-trace equation introducing a freshly primed
+trace variable, two new assumptions characterising that variable (its value as
+a callee event function and a {memaccess_inbounds} fact about it), the
+preserved register and loaded-program facts, and an enlarged {MAYCHANGE} frame.
+The named specification assumption is moved to the end of the assumption list,
+after the newly added facts; other assumptions keep their order.
+{
+      A, th ?- eventually P s_k
+   ======================================= LOCAL_JADD_SAFETY_TAC assump_name k
+      A', th ?- eventually P s_(k+1)
+}
+\noindent where {A'} is {A} with the state-{k} facts replaced by the
+state-{(k+1)} facts plus the new trace assumptions, and {th} is the assumption
+labelled {assump_name}.
+
+\USES
+Use on a goal whose conclusion is an {eventually} statement about an assembly
+machine state to step the symbolic state past a point-addition subroutine call
+using its assumed specification.
+
+\COMMENTS
+Only this one single-goal state-advancing outcome is described here, on goals
+whose conclusion is an {eventually} statement about an assembly machine state.
+LOCAL_JADD_SAFETY_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 40 times in 6 files, all of them right
+after {ARM_STEPS_TAC}.
+
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/p256_montjscalarmul.ml}
+{arm/proofs/p256_montjscalarmul_alt.ml}
+{arm/proofs/p384_montjscalarmul.ml}
+{arm/proofs/p384_montjscalarmul_alt.ml}
+{arm/proofs/p521_jscalarmul.ml}
+{arm/proofs/p521_jscalarmul_alt.ml}
+
+\ENDDOC

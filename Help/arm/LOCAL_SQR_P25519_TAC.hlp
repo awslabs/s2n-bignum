@@ -1,0 +1,53 @@
+\DOC LOCAL_SQR_P25519_TAC
+
+\TYPE {LOCAL_SQR_P25519_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style symbolic execution goal across an inlined
+modular-squaring subroutine, replacing the current machine-state assumptions
+with ones about a successor state in which the squared result has been written
+to memory.
+
+\DESCRIBE
+The first argument, an {int}, selects the offset/instance of the subroutine
+call being discharged. The second, a {string list}, names the result and the
+input operand: the first name becomes the new variable holding the squared
+value, possibly primed to avoid clashing with an existing variable, and the
+second names the operand whose square is asserted.
+{
+      A ?- eventually arm P s
+   ======================================= LOCAL_SQR_P25519_TAC n ["res"; "opnd"]
+      A' ?- eventually arm P s'
+}
+\noindent The successor state {s'} is fresh and the postcondition {P} is
+unchanged. All assumptions describing the old state — program-counter value,
+code-loaded assertion, register and memory {read} equations, and the
+accumulated {MAYCHANGE} frame from the initial state — are removed and
+re-asserted for {s'}, with an advanced program-counter value, with the memory
+cell that previously held one value now equated to a newly introduced result
+variable, and with an added arithmetic assumption that this variable equals the
+square of the named operand reduced modulo the field prime. Assumptions not
+mentioning machine states (nonoverlapping/alignment hypotheses and the purely
+arithmetic invariants) are kept, though their printed positions shift.
+
+\USES
+Use it to step a symbolic execution goal whose conclusion is an {eventually}
+statement and whose assumptions give a full machine-state description past an
+inlined modular-squaring subroutine call.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals whose conclusion is
+an {eventually} statement and whose assumptions include a full machine-state
+description. {LOCAL_SQR_P25519_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 4 times in 4 files, all of them right
+after {LOCAL_SUB_TWICE4_TAC}.
+
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{arm/proofs/curve25519_ladderstep.ml}
+{arm/proofs/curve25519_ladderstep_alt.ml}
+{arm/proofs/curve25519_pxscalarmul.ml}
+{arm/proofs/curve25519_pxscalarmul_alt.ml}
+
+\ENDDOC

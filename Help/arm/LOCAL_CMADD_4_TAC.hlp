@@ -1,0 +1,63 @@
+\DOC LOCAL_CMADD_4_TAC
+
+\TYPE {LOCAL_CMADD_4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_CMADD_4_TAC simulates a block of machine instructions implementing a
+scaled-add-and-reduce step over a symbolic machine state, replacing the
+state-dependent assumptions and the goal's state variable by those for the
+later state, and introducing names for the new result value and its properties.
+
+\DESCRIBE
+LOCAL_CMADD_4_TAC takes an {int} giving the index of the operand/result slot
+the step writes, and a {string list} of variable names used for the newly
+introduced result value and the two input operands it is expressed in terms of;
+the first name becomes the fresh variable for the computed value appearing in
+the new assumptions. It produces exactly one subgoal whose conclusion, an
+{eventually} claim applied to a state variable, is structurally unchanged
+except that the state it is applied to is advanced to a new, later state
+variable. All assumptions mentioning the old state — register and memory reads,
+the code-loaded predicate, the program-counter equation, and the accumulated
+{MAYCHANGE} frame relating the initial state to the current one — are
+discharged and re-asserted for the new state, with the program counter at a
+later offset and the frame extended where the executed block touched further
+components; the memory slot that previously held one operand now reads as the
+fresh result variable, and that assumption is placed last. Assumptions not
+referring to the state are also re-asserted, so the printed list is reordered:
+the purely arithmetic side conditions keep their relative order near the front,
+and two new arithmetic facts about the fresh variable — a bound and a
+congruence expressing it as a scaled combination of the two named operands —
+are added just before the state-dependent block.
+{
+          A ?- eventually arm P t
+     ========================================  LOCAL_CMADD_4_TAC i ["x1"; ...; "xn"]
+          A' ?- eventually arm P u
+}
+\noindent Here {A'} replaces the state-indexed part of {A} by its counterpart
+at the later state {u}, adds the bound and congruence for the new variable, and
+ends with the memory-read assumption for that variable.
+
+\USES
+Advancing a symbolic execution goal of the form {A ?- eventually arm P t} past
+a scaled-add-and-reduce instruction block, obtaining named arithmetic facts
+about the computed value.
+
+\COMMENTS
+Only this single-subgoal transformation is described here, on goals of this
+shape with a large block of state and arithmetic assumptions, and with the
+operand/result index fixed. LOCAL_CMADD_4_TAC may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written 14 times in 6 files, 8 of them right
+after {LOCAL_SUB_TWICE4_TAC}.
+
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/curve25519_ladderstep.ml}
+{arm/proofs/curve25519_ladderstep_alt.ml}
+{arm/proofs/curve25519_pxscalarmul.ml}
+{arm/proofs/curve25519_pxscalarmul_alt.ml}
+{arm/proofs/curve25519_x25519_alt.ml}
+{arm/proofs/curve25519_x25519_byte_alt.ml}
+
+\ENDDOC

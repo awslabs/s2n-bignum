@@ -1,0 +1,55 @@
+\DOC LOCAL_MONTSQR_P256_TAC
+
+\TYPE {LOCAL_MONTSQR_P256_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances a symbolic-execution goal {A ?- eventually arm P s} past one inlined
+Montgomery-squaring subroutine call, replacing the current state by a later one
+and recording the squaring's result as a new assumption.
+
+\DESCRIBE
+The first argument, an {int}, gives the number of extra instructions to step
+over before the subroutine body (small values, including zero). The second, a
+{string list}, names the output and input operands of the squaring and so fixes
+the names used in the generated result assumption. The tactic produces one goal
+whose conclusion keeps the same {eventually} body but with its final state
+argument replaced by a fresh later state variable:
+{
+      A ?- eventually arm P t
+   ======================================  LOCAL_MONTSQR_P256_TAC n ["out"; "in"]
+      A' ?- eventually arm P u
+}
+\noindent Here {A'} is obtained from {A} as follows. All state-dependent
+assumptions — the program-counter value, the code-loaded assumption, register
+and memory contents, and the accumulated {MAYCHANGE} relation — are discharged
+and re-added, restated at the new state {u}, with the {MAYCHANGE} relation
+extended by the memory region written and relating the original initial state
+to {u}. A new assumption records the destination memory region's contents as
+the named output, and a further conditional assumption says that, under a bound
+on the squared input, the named output equals the Montgomery square of the
+named input modulo the prime; previously added assumptions of this kind are
+retained, possibly renumbered. Assumptions mentioning no state, such as
+alignment and non-overlapping hypotheses, are left in place.
+
+\USES
+Use it to step a {eventually}-style ARM symbolic execution goal over an inlined
+Montgomery squaring, obtaining the post-call state together with an algebraic
+characterisation of the computed output.
+
+\COMMENTS
+Only this single kind of forward step is described here, on goals of the above
+shape. {LOCAL_MONTSQR_P256_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 19 times in 6 files, 7 of them right
+after another call of it.
+
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/p256_montjadd.ml}
+{arm/proofs/p256_montjadd_alt.ml}
+{arm/proofs/p256_montjdouble.ml}
+{arm/proofs/p256_montjdouble_alt.ml}
+{arm/proofs/p256_montjmixadd.ml}
+{arm/proofs/p256_montjmixadd_alt.ml}
+
+\ENDDOC

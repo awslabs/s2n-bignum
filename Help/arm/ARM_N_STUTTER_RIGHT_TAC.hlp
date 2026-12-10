@@ -1,0 +1,54 @@
+\DOC ARM_N_STUTTER_RIGHT_TAC
+
+\TYPE {ARM_N_STUTTER_RIGHT_TAC : thm * (thm option array) -> int list -> string -> term list array option -> tactic}
+
+\SYNOPSIS
+Symbolically executes the inner (right-hand) program of a nested {eventually_n}
+goal for the listed step indices, lowering the inner step count and replacing
+the right-hand state variable with a fresh successor state.
+
+\DESCRIBE
+{ARM_N_STUTTER_RIGHT_TAC} takes {exec_th : thm * (thm option array)}, the
+execution/decoding data for the right-hand program (its {LENGTH ..._mc} theorem
+is shown with it), used to run the steps; {snames : int list}, the step numbers
+of the right program to execute in this invocation; {st_suffix : string}, the
+suffix appended when naming the fresh right-hand state variables; and
+{dead_value_info : term list array option}, optional per-step information about
+values that need not be carried forward, controlling which facts about the new
+state are retained.
+{
+      A ?- eventually_n arm n (\x1. eventually_n arm m (\x2. ...) u) t
+     ======================================================================  ARM_N_STUTTER_RIGHT_TAC exec_th snames st_suffix dead_value_info
+      A' ?- eventually_n arm n (\x1. eventually_n arm m' (\x2. ...) u') t
+}
+\noindent Here {u} is the current right-hand state, {m'} is {m} reduced by the
+number of steps run, and {u'} is a fresh state term built from the step index
+and {st_suffix}; the outer count {n} and the body of the inner predicate are
+unchanged apart from renaming the bound variables. In {A'}, every hypothesis of
+{A} mentioning the old right-hand state (its loaded-program fact, its register,
+flag, memory and {MAYCHANGE} facts, its program-counter equation) is removed
+and replaced by the corresponding hypotheses about the new state, including a
+new program-counter equation and an updated {MAYCHANGE}/event fact;
+occasionally an extra derived equation (for example a conditional value for the
+new program counter) is added. The surviving assumptions are reprinted in a
+rearranged order: those about the left-hand state first, then the side
+conditions, then those about the new right-hand state.
+
+\USES
+Stepping the right-hand program of a nested {eventually_n} goal through a
+chosen batch of instructions, so the inner step count decreases and the
+assumptions describe the resulting state.
+
+\COMMENTS
+Only this single-subgoal transformation is described here, on goals of the
+nested {eventually_n} shape above. {ARM_N_STUTTER_RIGHT_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 14 times in 3 files, 11 of them right
+after {ARM_N_STUTTER_LEFT_TAC}. It is also used in the definition of
+{EQUIV_STEP_TAC}.
+
+\DEFINED
+{arm/proofs/equiv.ml}
+
+\ENDDOC

@@ -1,0 +1,51 @@
+\DOC LOCAL_ROUGHMUL_P256K1_TAC
+
+\TYPE {LOCAL_ROUGHMUL_P256K1_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances a machine-state {eventually} goal across an inlined multiplication
+subroutine, replacing the state-describing assumptions for the current state
+with ones for the successor state and adding the result's size and congruence
+facts.
+
+\DESCRIBE
+The first argument is an {int} offset/index selecting the code block to step
+over; the second is a {string list} naming the variables involved — the name
+for the result value and the names of the two input operands. Applied to a goal
+whose assumptions {A} describe a symbolic state {s}, the tactic yields exactly
+one subgoal whose conclusion is the same {eventually} property applied to a
+fresh successor state {s'}:
+{
+   A ?- eventually arm (\s'. ...) s
+   =================================  LOCAL_ROUGHMUL_P256K1_TAC n ["r"; "a"; "b"]
+   A' ?- eventually arm (\s'. ...) s'
+}
+\noindent All assumptions mentioning the old state — its program counter,
+loaded-code assumption, register and memory reads, and the accumulated
+{MAYCHANGE} relation — are discharged and re-added in {A'} in the same form
+about {s'}, with the program counter moved forward and the {MAYCHANGE} relation
+extended by one further memory region; purely arithmetic assumptions not
+mentioning a state are kept unchanged. {A'} also gains two new mathematical
+facts about the named result, an upper bound on it and a modular congruence
+relating it to the product of the named operands, together with an assumption
+reading that result out of the newly written memory region.
+
+\USES
+Use it to step a symbolic {eventually} execution goal past an inlined
+multiplication, obtaining the successor-state assumptions plus the bound and
+congruence characterising the product.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this shape
+carrying a full set of state assumptions. {LOCAL_ROUGHMUL_P256K1_TAC} may
+behave differently on other goals.
+
+In the s2n-bignum proofs it is written 4 times in 2 files, 2 of them right
+after {LOCAL_ROUGHSQR_P256K1_TAC}.
+
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{arm/proofs/secp256k1_jdouble.ml}
+{arm/proofs/secp256k1_jdouble_alt.ml}
+
+\ENDDOC

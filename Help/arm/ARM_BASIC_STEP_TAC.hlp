@@ -1,0 +1,77 @@
+\DOC ARM_BASIC_STEP_TAC
+
+\TYPE {ARM_BASIC_STEP_TAC : thm option array -> string -> term ref option -> tactic}
+
+\SYNOPSIS
+Takes one symbolic machine step, replacing the goal's
+{eventually}/{eventually_n} conclusion about the current state by an
+implication equating an explicit state-update expression with a freshly named
+successor state and re-stating the property at that successor.
+
+\DESCRIBE
+{decode_ths : thm option array} supplies the pre-decoded instruction theorems
+from which the state-update expression for the instruction at the current
+program counter is obtained; {sname : string} names the new successor state
+variable introduced in the antecedent and the consequent; {store_inst_term_to :
+term ref option} is an optional reference in which the instruction term for the
+step is recorded. Applied to a goal whose conclusion asserts an eventuality of
+a predicate {P} at the current state term {t}:
+{
+   A ?- P t
+   ================================  ARM_BASIC_STEP_TAC decode_ths sname store_inst_term_to
+   A ?- u = u' ==> P u'
+}
+\noindent Here {u} is a nest of {write}-applications to {t} describing the
+effect of the next instruction (register, flag, memory and event-trace updates,
+including conditional branch targets), and {u'} is a new state variable named
+by {sname}. When the conclusion is a step-counted eventuality, the step count
+in the consequent is decremented by one.
+
+\EXAMPLE
+{
+  ...
+
+  `eventually arm
+   (\s'.
+        read PC s' = returnaddress /\
+        (exists e2.
+             read events s' = APPEND e2 e /\
+             e2 = f_events rc a pc stackpointer returnaddress /\
+             memaccess_inbounds e2 [a,800; rc,192; stackpointer,224]
+             [a,800; stackpointer,224]))
+   s3144`
+
+  =====================  ARM_BASIC_STEP_TAC decode_ths sname store_inst_term_to
+
+  ...
+
+  `write Q27 ((read Q3 s3144 ^^ read Q8 s3144) ^^ read Q13 s3144)
+   (write PC (word (pc + 1732)) s3144) =
+   s3145
+   ==> eventually arm
+       (\s'.
+            read PC s' = returnaddress /\
+            (exists e2.
+                 read events s' = APPEND e2 e /\
+                 e2 = f_events rc a pc stackpointer returnaddress /\
+                 memaccess_inbounds e2 [a,800; rc,192; stackpointer,224]
+                 [a,800; stackpointer,224]))
+       s3145`
+}
+
+\USES
+Advancing a goal that states an eventuality about a machine state by one
+symbolic instruction, naming the resulting state.
+
+\COMMENTS
+Only this single transformation is described here, on goals whose conclusion is
+an eventuality about a machine state. {ARM_BASIC_STEP_TAC} may behave
+differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{ARM_STEP_TAC}.
+
+\DEFINED
+{arm/proofs/arm.ml}
+
+\ENDDOC

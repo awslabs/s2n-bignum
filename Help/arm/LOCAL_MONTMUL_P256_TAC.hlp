@@ -1,0 +1,57 @@
+\DOC LOCAL_MONTMUL_P256_TAC
+
+\TYPE {LOCAL_MONTMUL_P256_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style machine-state goal across one inlined
+Montgomery-multiplication subroutine call, replacing the current symbolic state
+by a later one and adding an assumption characterising the newly written
+result.
+
+\DESCRIBE
+{LOCAL_MONTMUL_P256_TAC} takes an {int} offset/index used to locate the call
+site within the enclosing code, and a {string list} naming the destination and
+the two source operands of the multiplication, as they appear in the proof's
+naming of local variables and input fields; the destination name determines the
+variable introduced for the result. It applies to a goal whose conclusion is
+{eventually arm (\s'. ...) t}, where {t} is the current symbolic state, and
+whose assumptions {A} include the loaded-program, register, memory-contents and
+{MAYCHANGE} assumptions about {t}.
+{
+   A ?- eventually arm (\s'. ...) t
+   =========================================  LOCAL_MONTMUL_P256_TAC n [dest; src1; src2]
+   A' ?- eventually arm (\s'. ...) u
+}
+\noindent Here {u} is a fresh later state, and {A'} is obtained from {A} as
+follows: every assumption mentioning {t} (program counter,
+{aligned_bytes_loaded}, register reads, memory reads, and the accumulated
+{MAYCHANGE} relation) is discharged and re-added restated for {u}, with the
+{MAYCHANGE} relation extended by the memory region written; a memory-read
+assumption for that region giving the new result variable is added; and a new
+implication assumption is added bounding the product and equating the result
+variable to the Montgomery product of the two operands modulo the prime.
+Assumptions not mentioning the state, including the correspondingly shaped
+assumptions from earlier steps, are retained unchanged, so the list of such
+arithmetic facts grows by one per application.
+
+\USES
+Stepping a symbolic-execution proof through a sequence of inlined Montgomery
+multiplications, accumulating one arithmetic characterisation of each result.
+
+\COMMENTS
+Only this single-subgoal state-advancing outcome is described here, on goals of
+this one shape. {LOCAL_MONTMUL_P256_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 46 times in 6 files, 24 of them right
+after another call of it.
+
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/p256_montjadd.ml}
+{arm/proofs/p256_montjadd_alt.ml}
+{arm/proofs/p256_montjdouble.ml}
+{arm/proofs/p256_montjdouble_alt.ml}
+{arm/proofs/p256_montjmixadd.ml}
+{arm/proofs/p256_montjmixadd_alt.ml}
+
+\ENDDOC

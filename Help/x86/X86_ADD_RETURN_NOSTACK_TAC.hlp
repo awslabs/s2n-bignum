@@ -1,0 +1,75 @@
+\DOC X86_ADD_RETURN_NOSTACK_TAC
+
+\TYPE {X86_ADD_RETURN_NOSTACK_TAC : thm * (thm option array) -> thm -> tactic}
+
+\SYNOPSIS
+X86_ADD_RETURN_NOSTACK_TAC derives a full subroutine-level {ensures}
+specification — one that starts at the entry point and ends at the saved return
+address, with the stack pointer popped — from a core specification of the same
+code together with its execution/length data, usually closing the goal
+outright.
+
+\DESCRIBE
+{execth : thm * (thm option array)} is the result of making an executable
+description of the machine code, pairing the code-length theorem with the
+per-instruction decoding array; {coreth : thm} is the already-proved core
+correctness theorem for the same code, whose pre/postconditions and {MAYCHANGE}
+frame are lifted to the returning specification. The tactic applies to a goal
+{A ?- t} where {t} is a universally quantified (optionally under an outer
+existential) implication whose conclusion is an {ensures} statement about the
+returning subroutine. Normally it discharges such a goal completely:
+{
+       A ?- t
+       ====================  X86_ADD_RETURN_NOSTACK_TAC execth coreth
+}
+\noindent In one situation — when the specification is existentially quantified
+over an event-trace function — it instead leaves a single goal in which the
+universals and hypotheses have been stripped and instantiated: the assumptions
+are extended with the unfolded nonoverlapping side conditions, the loaded-code
+and saved-return-address facts, the core theorem's trace facts, and
+{read}/{MAYCHANGE} facts about the final state, and the conclusion is reduced
+to the remaining existential trace obligation with the concrete event list
+substituted:
+{
+       A ?- t
+       ====================  X86_ADD_RETURN_NOSTACK_TAC execth coreth
+       A, z1, ..., zp ?- remaining existential trace obligation
+}
+
+\EXAMPLE
+{
+  `forall a pc stackpointer returnaddress.
+       ensures x86
+       (\s.
+            bytes_loaded s (word pc) word_popcount_tmc /\
+            read RIP s = word pc /\
+            read RSP s = stackpointer /\
+            read (memory :> bytes64 stackpointer) s = returnaddress /\
+            C_ARGUMENTS [a] s)
+       (\s.
+            read RIP s = returnaddress /\
+            read RSP s = word_add stackpointer (word 8) /\
+            C_RETURN s = word (word_popcount a))
+       (MAYCHANGE [RSP] ,, MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI)`
+
+  ============  X86_ADD_RETURN_NOSTACK_TAC (X86_MK_EXEC_RULE mc) (X86_CORE_PROMOTE core)
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to obtain a returning subroutine specification from a previously proved
+core correctness theorem for the same machine code.
+
+\COMMENTS
+Only these two outcomes — zero or one subgoal — are described here, on goals of
+this subroutine-wrapping shape and with no prior assumptions.
+X86_ADD_RETURN_NOSTACK_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 6 times in 6 files. It is also used in
+the definition of {X86_PROMOTE_RETURN_NOSTACK_TAC}.
+
+\DEFINED
+{x86/proofs/x86.ml}
+
+\ENDDOC

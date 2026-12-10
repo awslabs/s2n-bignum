@@ -1,0 +1,62 @@
+\DOC DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC
+
+\TYPE {DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC : tactic}
+
+\SYNOPSIS
+Closes a {memaccess_inbounds} goal by finding a matching {memaccess_inbounds}
+assumption and discharging the goal from it.
+
+\DESCRIBE
+DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC takes no arguments. It applies to
+goals whose conclusion is a {memaccess_inbounds} claim about an event trace
+together with two lists of address/size regions. It searches the assumptions
+for an existing {memaccess_inbounds} fact about a trace and region lists, and
+uses it, together with the other assumptions such as the {nonoverlapping}
+facts, to prove the goal outright:
+{
+         A ?- memaccess_inbounds t u1 u2
+       ==================================  DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC
+}
+
+\FAILURE
+DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC fails, reporting the absence of such
+an assumption, if the conclusion is a {memaccess_inbounds} claim but no
+assumption is a {memaccess_inbounds} fact. If such assumptions are present but
+none can be matched against the goal's conclusion — for instance when the
+goal's trace is built from a trace mentioned in an assumption rather than being
+in the form the matching step expects —
+DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC fails with a matching failure
+arising from its internal match-modus-ponens step.
+
+\EXAMPLE
+{
+  ...
+
+  `memaccess_inbounds
+   (f_events_callee1 (word_add z (word 128)) (word_add x (word 64)) pc
+   (word (pc + 196)))
+   [x,128; z,256; t,24 * 8]
+   [z,256; t,24 * 8]`
+
+  =================================  DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging a {memaccess_inbounds} goal directly from a {memaccess_inbounds}
+assumption already in context.
+
+\COMMENTS
+Only this one goal-closing outcome is described here, on goals of this one
+shape with at least one {memaccess_inbounds} assumption present.
+DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC may behave differently on other
+goals.
+
+It is not written in any proof script; it is used only in the definition of
+{DISCHARGE_MEMACCESS_INBOUNDS_TAC}.
+
+\DEFINED
+{common/consttime.ml}
+
+\ENDDOC

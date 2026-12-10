@@ -1,0 +1,74 @@
+\DOC ADD_IBT_TAC_PARAMETRIZED
+
+\TYPE {ADD_IBT_TAC_PARAMETRIZED : thm -> thm -> tactic}
+
+\SYNOPSIS
+Proves an {ensures} correctness goal for a program whose byte list carries an
+extra prefix, by combining a bridging equation between the full and offset
+program with an already-established correctness theorem, closing the goal
+outright.
+
+\DESCRIBE
+{ADD_IBT_TAC_PARAMETRIZED bridge_th th} takes {bridge_th}, an equation stating
+that the full machine-code list for the program equals the four-byte prefix
+appended to the code list for the shifted program, and {th}, the previously
+proved correctness theorem for the shifted program, which supplies the actual
+specification content. It applies to a closed goal whose conclusion is a
+universally quantified (and sometimes existentially prefixed) implication from
+{riprel32_within_bounds} and nonoverlapping side conditions to an {ensures}
+statement about the full code list, and discharges it completely.
+{
+         A ?- t
+     ======================  ADD_IBT_TAC_PARAMETRIZED bridge_th th
+         (no subgoals)
+}
+
+\EXAMPLE
+{
+  `forall tables res scalar n pc stackpointer returnaddress.
+       riprel32_within_bounds tables (pc + 88) /\
+       ALL (nonoverlapping (word_sub stackpointer (word 536),536))
+       [word pc,11896; word tables,48576; scalar,32] /\
+       ALL (nonoverlapping (res,32))
+       [word pc,11896; word tables,48576; word_sub stackpointer (word 536),544]
+       ==> ensures x86
+           (\s.
+                bytes_loaded s (word pc) (curve25519_x25519base_mc pc tables) /\
+                read RIP s = word pc /\
+                bytes_loaded s (word tables)
+                curve25519_x25519base_constant_data /\
+                read RSP s = stackpointer /\
+                read (memory :> bytes64 stackpointer) s = returnaddress /\
+                C_ARGUMENTS [res; scalar] s /\
+                bignum_from_memory (scalar,4) s = n)
+           (\s.
+                read RIP s = returnaddress /\
+                read RSP s = word_add stackpointer (word 8) /\
+                bignum_from_memory (res,4) s = rfcx25519 (n,9))
+           (MAYCHANGE [RSP] ,,
+            MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+            MAYCHANGE
+            [memory :> bytes (res,32);
+             memory :> bytes (word_sub stackpointer (word 536),536)])`
+
+  ======================================  ADD_IBT_TAC_PARAMETRIZED bridge_th th
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to finish an {ensures} specification goal for a prefixed program by
+transferring an existing correctness theorem for the shifted program across the
+bridging equation.
+
+\COMMENTS
+Only this one outcome is described here, on goals with no assumptions and of
+this specific {ensures}-specification shape. {ADD_IBT_TAC_PARAMETRIZED} may
+behave differently on other goals.
+
+In the s2n-bignum proofs it is written once in 1 file.
+
+\DEFINED
+{x86/proofs/x86.ml}
+
+\ENDDOC

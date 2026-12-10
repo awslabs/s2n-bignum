@@ -1,0 +1,61 @@
+\DOC LOCAL_JDOUBLE_TAC
+
+\TYPE {LOCAL_JDOUBLE_TAC : int -> tactic}
+
+\SYNOPSIS
+Advances a symbolic-execution goal across a called point-doubling subroutine in
+one step, replacing the current state's assumptions with those for the next
+state and adding a summary assumption relating the input coordinates to the
+doubled result.
+
+\DESCRIBE
+LOCAL_JDOUBLE_TAC takes one {int} argument {n}, the index of the new state
+variable introduced for the state reached after the call; the assumptions and
+the conclusion's final state argument are re-expressed in terms of state {n}.
+It applies to a goal whose conclusion is {eventually <machine> P s} and whose
+assumptions {A} contain program, register and memory {read} facts about the
+current state {s} together with a {MAYCHANGE} frame assumption.
+{
+   A ?- eventually <machine> P s
+   ======================================  LOCAL_JDOUBLE_TAC n
+   A' ?- eventually <machine> P s'
+}
+\noindent Here {s'} is the new state named by {n}, and the postcondition {P} is
+unchanged apart from the state argument. All assumptions mentioning the old
+state are discharged and replaced in {A'} by corresponding assumptions about
+{s'}: the program is loaded, the program counter and stack pointer are at the
+caller's return point, register and memory contents are preserved, and the
+{MAYCHANGE} assumption is extended with the subroutine's additional clobbered
+locations. Assumptions not mentioning the state, such as arithmetic side
+conditions and earlier universally quantified representation facts, are kept.
+One new universally quantified assumption is added, stating that for any point
+represented by the input triple, the output memory triple in {s'} represents
+its group doubling.
+
+\USES
+Stepping a machine-code correctness proof over a point-doubling subroutine
+call, obtaining the post-call state together with the algebraic fact
+characterising its result.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of the above
+shape with a large assumption list describing a machine state.
+LOCAL_JDOUBLE_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 100 times in 10 files, 90 of them right
+after {X86_STEPS_TAC}.
+
+\DEFINED
+Each of these 10 proof files defines its own version, for its own code:
+{x86/proofs/p256_montjscalarmul.ml}
+{x86/proofs/p256_montjscalarmul_alt.ml}
+{x86/proofs/p256_scalarmul.ml}
+{x86/proofs/p256_scalarmul_alt.ml}
+{x86/proofs/p384_montjscalarmul.ml}
+{x86/proofs/p384_montjscalarmul_alt.ml}
+{x86/proofs/p521_jscalarmul.ml}
+{x86/proofs/p521_jscalarmul_alt.ml}
+{x86/proofs/sm2_montjscalarmul.ml}
+{x86/proofs/sm2_montjscalarmul_alt.ml}
+
+\ENDDOC

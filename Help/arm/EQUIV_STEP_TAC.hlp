@@ -1,0 +1,62 @@
+\DOC EQUIV_STEP_TAC
+
+\TYPE {EQUIV_STEP_TAC : string * int * int * int * int -> thm * (thm option array) -> thm * (thm option array) -> term list array option -> term list array option -> tactic}
+
+\SYNOPSIS
+Advances a two-program equivalence goal of the form {eventually_n ...
+(eventually_n ... ) s} by symbolically executing one instruction of the left
+program, the right program, or both, replacing the state assumptions of the
+stepped side(s) with those of the successor state and decrementing the
+corresponding step count(s).
+
+\DESCRIBE
+{EQUIV_STEP_TAC} takes an {action : string * int * int * int * int} selecting
+which side(s) to step together with the instruction offsets and counts
+involved; {execth1 : thm * (thm option array)} and {execth2 : thm * (thm option
+array)}, each the code-length theorem plus the per-instruction decoding
+theorems for the left and the right program respectively, recording the machine
+code length used in the goal; and optional {dead_value_info_left} and
+{dead_value_info_right : term list array option}, per-step lists of components
+whose values are dead, so that the corresponding state assumptions may be
+dropped instead of carried forward.
+
+The conclusion retains its nested {eventually_n} shape, with the step counter
+of each stepped side reduced (one side only, or both at once) and the state
+variable it is applied to replaced by a fresh successor state variable. Every
+assumption mentioning the old state variable of a stepped side — the
+{aligned_bytes_loaded}, the {read}-component equations, the {MAYCHANGE} frame
+and the program-counter equation — is discharged and re-added in terms of the
+new state variable, with values updated according to the executed instruction;
+the {MAYCHANGE} frame may gain extra components, and new assumptions can
+appear, including equations for newly written components, event-list equations,
+and pairs of equations on both sides sharing a fresh variable for a jointly
+produced value. Assumptions not mentioning the stepped state, such as
+nonoverlapping or alignment side conditions, are preserved, and assumptions for
+a side that is not stepped are left as they are; assumptions for components
+whose values are no longer needed are dropped rather than re-added, so the
+assumption list can shrink as well as grow.
+{
+          A ?- eventually_n ... (eventually_n ... u) t
+     =============================================================================  EQUIV_STEP_TAC action execth1 execth2 dead_value_info_left dead_value_info_right
+          A' ?- eventually_n ... (eventually_n ... u') t'
+}
+\noindent where {A'} is {A} with the stepped side's state assumptions rewritten
+for the successor states.
+
+\USES
+Stepping through an equivalence goal between two assembly programs one
+instruction at a time, on either or both sides, while keeping the state
+assumptions in terms of the current states.
+
+\COMMENTS
+Only this single kind of in-place advance is described here, on equivalence
+goals between two assembly programs. {EQUIV_STEP_TAC} may behave differently on
+other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{EQUIV_STEPS_TAC}.
+
+\DEFINED
+{arm/proofs/equiv.ml}
+
+\ENDDOC

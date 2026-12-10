@@ -1,0 +1,50 @@
+\DOC LOCAL_KMUL_16_32_SAFETY_TAC
+
+\TYPE {LOCAL_KMUL_16_32_SAFETY_TAC : string -> int -> tactic}
+
+\SYNOPSIS
+{LOCAL_KMUL_16_32_SAFETY_TAC} discharges one subroutine call in a
+symbolic-execution goal by instantiating a named universally quantified
+{ensures} lemma from the assumptions, advancing the goal's state variable to
+the next index and replacing the pre-call state facts by the post-call ones.
+
+\DESCRIBE
+The argument {assump_name : string} names the labelled assumption holding the
+quantified {ensures} lemma to apply; {n : int} is the state index of the
+resulting state, which replaces the current state variable in the {eventually}
+conclusion.
+{
+      A ?- eventually arm P s(n-1)
+      ========================================  LOCAL_KMUL_16_32_SAFETY_TAC assump_name n
+      A' ?- eventually arm P sn
+}
+\noindent In {A'}, the assumptions about the pre-call state — its
+program-counter value, event trace, argument and callee-saved register reads,
+and loaded-code and {MAYCHANGE} frame facts for the earlier state — are
+removed, and corresponding assumptions about the new state are added: the new
+program counter (the return address), a new event-trace equation in {APPEND}
+form introducing a fresh existentially quantified trace variable {z1}, together
+with {z1}'s defining equation and a {memaccess_inbounds} fact for it, the
+loaded-code and register reads re-stated at the new state, and an extended
+{MAYCHANGE} frame relating the initial state to the new one. Nonoverlapping and
+alignment side conditions and the trace facts of previous calls are kept; the
+assumption named by {assump_name} is retained, moved to the highest-numbered
+position.
+
+\USES
+Stepping over a call in a goal whose conclusion is an {eventually arm}
+statement about a state sitting at the entry of a callee, replacing the
+callee's execution by the post-conditions of its {ensures} lemma.
+
+\COMMENTS
+Only this single-subgoal transformation is described here, on goals whose
+conclusion is an {eventually arm} statement about a state at the entry of a
+callee. {LOCAL_KMUL_16_32_SAFETY_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 3 times in 1 file, all of them right
+after {ARM_STEPS_TAC}.
+
+\DEFINED
+{arm/proofs/bignum_kmul_32_64.ml}
+
+\ENDDOC

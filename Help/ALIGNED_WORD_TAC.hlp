@@ -1,0 +1,54 @@
+\DOC ALIGNED_WORD_TAC
+
+\TYPE {ALIGNED_WORD_TAC : tactic}
+
+\SYNOPSIS
+Discharges alignment claims in a goal's conclusion, either closing the goal or
+stripping a leading alignment conjunct.
+
+\DESCRIBE
+Takes no arguments. The assumptions are left unchanged in every outcome. If the
+entire conclusion is an alignment assertion that follows from the assumptions,
+the goal is closed and no subgoals remain. If the conclusion is a conjunction
+whose leftmost conjunct is such an alignment assertion, that conjunct is
+discharged and the remaining conjuncts are left as the only subgoal:
+{
+      A ?- t /\ u
+   ======================== ALIGNED_WORD_TAC
+      A ?- u
+}
+\noindent If the conclusion contains no such dischargeable alignment component,
+one subgoal identical to the input is produced, leaving goal and assumptions
+unchanged.
+
+\EXAMPLE
+{
+  ...
+
+  `nonoverlapping_modulo (2 EXP 64) (val z,8 * 2 * val k) (val sp,128)`
+
+  ====================  ALIGNED_WORD_TAC
+
+  ...
+
+  `nonoverlapping_modulo (2 EXP 64) (val z,8 * 2 * val k) (val sp,128)`
+}
+
+\USES
+Applied to goals whose conclusions are alignment assertions,
+non-overlapping/range side conditions, or conjunctions thereof, to dispose of
+the alignment parts.
+
+\COMMENTS
+Only these three outcomes are described here, on goals whose conclusions are
+alignment assertions, non-overlapping/range side conditions, or conjunctions of
+these. ALIGNED_WORD_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written once in 1 file. It is also used in the
+definitions of {ARM_ADD_RETURN_NOSTACK_TAC}, {ARM_ADD_RETURN_STACK_TAC} and
+{ARM_SUBROUTINE_SIM_TAC}.
+
+\DEFINED
+{common/alignment.ml}
+
+\ENDDOC

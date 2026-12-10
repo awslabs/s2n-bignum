@@ -1,0 +1,55 @@
+\DOC LOCAL_CMSUB38_P521_TAC
+
+\TYPE {LOCAL_CMSUB38_P521_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_CMSUB38_P521_TAC discharges one inlined subroutine block of a p521
+point-doubling proof, advancing the symbolic-execution goal past the block's
+code and recording the block's arithmetic specification as a new assumption.
+
+\DESCRIBE
+LOCAL_CMSUB38_P521_TAC takes an {int} selecting which code/offset variant of
+the enclosing program is being verified — it determines the entry/exit
+program-counter offsets and the register/memory frame that is matched — and a
+{string list} giving the name of the block's result variable followed by the
+names of its input variables; these names fix the identifiers used in the newly
+added arithmetic assumption and in the memory-read assumption for the output
+buffer. Applied to an {eventually} goal about state {s}, it produces one goal
+about a fresh later state {s'}:
+{
+   A ?- eventually x86 (\s'. P s') s
+   ======================================  LOCAL_CMSUB38_P521_TAC n ["res"; "x1"; ...; "xn"]
+   A' ?- eventually x86 (\s'. P s') s'
+}
+\noindent The conclusion is unchanged except for the replacement of the state
+variable. In {A'}, all assumptions of {A} that mention the old state (program
+counter value, {bytes_loaded}, register and memory reads, the accumulated
+{MAYCHANGE} frame) are removed and re-asserted for the new state: the
+program-counter assumption now gives the block's exit address, the {MAYCHANGE}
+frame is extended by the component written by the block, and a new memory-read
+assumption equates that component with the named result variable. A further
+implication assumption is added, stating under range hypotheses on the named
+inputs the modular-arithmetic value of the named result. Assumptions of {A}
+that do not mention the state are kept, possibly reordered.
+
+\USES
+For stepping a p521 point-doubling correctness proof over an inlined subroutine
+block, replacing its code by its arithmetic specification in the assumptions.
+
+\COMMENTS
+Only this single-goal, state-advancing outcome is described here, on goals of
+this one {eventually}-style shape with a large assumption list describing an
+x86 machine state. LOCAL_CMSUB38_P521_TAC may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written 4 times in 4 files, all of them right
+after {LOCAL_CMSUB41_P521_TAC}.
+
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{x86/proofs/p521_jdouble.ml}
+{x86/proofs/p521_jdouble_alt.ml}
+{x86/proofs/p521_jscalarmul.ml}
+{x86/proofs/p521_jscalarmul_alt.ml}
+
+\ENDDOC

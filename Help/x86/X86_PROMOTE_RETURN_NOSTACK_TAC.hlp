@@ -1,0 +1,76 @@
+\DOC X86_PROMOTE_RETURN_NOSTACK_TAC
+
+\TYPE {X86_PROMOTE_RETURN_NOSTACK_TAC : thm -> thm -> tactic}
+
+\SYNOPSIS
+Proves a top-level {ensures} specification for a stack-free x86 subroutine (one
+that only pops a return address) from a specification of its body, either
+discharging the goal outright or, for event/memory-safety style goals, reducing
+it to a residual goal about the event trace.
+
+\DESCRIBE
+{X86_PROMOTE_RETURN_NOSTACK_TAC mc core} takes {mc}, a theorem naming (or
+giving the byte-list definition of) the full machine-code program appearing in
+the goal, and {core}, the correctness/safety theorem for the body of that
+program, stated with {BUTLAST} of the code and an explicit end-of-body program
+counter. The goal is assumption-free and universally quantified (optionally
+also existentially quantified over an event function); its antecedent is a
+conjunction or {ALL (nonoverlapping ...)} list of separation and alignment side
+conditions, and its conclusion is an {ensures} triple for the whole program
+whose pre- and postconditions refer to the stack pointer and return address. In
+many cases the tactic closes the goal; otherwise it yields one subgoal:
+{
+         ?- t
+     ==============================  X86_PROMOTE_RETURN_NOSTACK_TAC mc core
+         A ?- u
+}
+\noindent Here all universal variables have been stripped and {A} collects: the
+side conditions of the antecedent in expanded form ({nonoverlapping} unfolded
+to {nonoverlapping_modulo} on the word values, and {LENGTH} of the code
+evaluated to a numeral); the instantiated conclusions of {core}, including the
+memory-access-bounds fact and, when {core} is existentially quantified over an
+event function, an equation naming a witness function; and assumptions
+describing two states {z1 ... zp} — code loaded, the saved return address, a
+{MAYCHANGE} relation between them, and the resulting program counter, stack
+pointer and event list. The remaining goal {u} is the existential event-trace
+statement from the postcondition, with the event list instantiated to the
+concrete trace built from the body's events, a stack load and a jump.
+
+\EXAMPLE
+{
+  `forall a pc stackpointer returnaddress.
+       ensures x86
+       (\s.
+            bytes_loaded s (word pc) word_clz_tmc /\
+            read RIP s = word pc /\
+            read RSP s = stackpointer /\
+            read (memory :> bytes64 stackpointer) s = returnaddress /\
+            C_ARGUMENTS [a] s)
+       (\s.
+            read RIP s = returnaddress /\
+            read RSP s = word_add stackpointer (word 8) /\
+            C_RETURN s = word (word_clz a))
+       (MAYCHANGE [RSP] ,, MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI)`
+
+  ===============  X86_PROMOTE_RETURN_NOSTACK_TAC word_clz_tmc WORD_CLZ_CORRECT
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Promoting a body-level specification to a full subroutine {ensures}
+specification, closing such a goal or leaving only the event-trace obligation.
+
+\COMMENTS
+Only these two outcomes are described here, on assumption-free goals of this
+{ensures}-promotion shape. {X86_PROMOTE_RETURN_NOSTACK_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 181 times in 153 files. It is also used
+in the definitions of {LOCAL_DEMONT_TAC}, {LOCAL_MOD_N521_TAC} and
+{LOCAL_MUX_TAC}.
+
+\DEFINED
+{x86/proofs/x86.ml}
+
+\ENDDOC

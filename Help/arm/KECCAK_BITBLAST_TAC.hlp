@@ -1,0 +1,49 @@
+\DOC KECCAK_BITBLAST_TAC
+
+\TYPE {KECCAK_BITBLAST_TAC : tactic}
+
+\SYNOPSIS
+Proves a goal asserting the equality of two bitwise word expressions, closing
+it outright.
+
+\DESCRIBE
+KECCAK_BITBLAST_TAC takes no arguments. Applied to a goal whose conclusion
+equates two word-valued terms built from bitwise operations (XOR, AND,
+complement, rotations, subfield/joining and width-changing operations on
+fixed-width words), it discharges the goal completely. The assumptions {A},
+which may be large collections of machine-state and non-overlap hypotheses or
+may play no part in the reasoning at all, are left untouched.
+{
+       A ?- t = u
+     ================  KECCAK_BITBLAST_TAC
+       (no subgoals)
+}
+
+\EXAMPLE
+{
+  ...
+
+  `init_X16 = word_rol init_X16 0`
+
+  =======================  KECCAK_BITBLAST_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to finish a goal whose conclusion is an equation between bitvector
+expressions over fixed-width word variables, without any appeal to the
+assumptions.
+
+\COMMENTS
+Only this one outcome — the goal being closed — is described here, and only on
+conclusions that are equations between bitvector expressions over fixed-width
+word variables. KECCAK_BITBLAST_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 29 times in 6 files, all of them right
+after {CONJ_TAC}.
+
+\DEFINED
+{arm/proofs/utils/keccak_spec.ml}
+
+\ENDDOC

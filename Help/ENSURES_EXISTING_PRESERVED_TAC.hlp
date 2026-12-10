@@ -1,0 +1,43 @@
+\DOC ENSURES_EXISTING_PRESERVED_TAC
+
+\TYPE {ENSURES_EXISTING_PRESERVED_TAC : term -> tactic}
+
+\SYNOPSIS
+Strengthens an {ensures} goal so that the postcondition additionally asserts
+that a given state component holds the same value as in the precondition, and
+extends the frame to allow that component to change.
+
+\DESCRIBE
+The argument {ctm : term} is the state component whose value is to be recorded
+as preserved; it must be read in the precondition, and its recorded value is
+copied into the postcondition. Applied to a goal whose conclusion is an
+{ensures} triple, ENSURES_EXISTING_PRESERVED_TAC locates the conjunct of the
+precondition that reads {ctm}, appends an identical reading conjunct at the end
+of the postcondition, and appends {MAYCHANGE [ctm]} as a new rightmost
+component of the frame relation. Along the way the precondition and
+postcondition are normalised, nested conjunction groupings being flattened into
+right-associated form, and the parenthesised grouping of the {,,}-composed
+frame is flattened. Below, {u} is the value {P} assigns to {t} and primes
+denote the flattened forms.
+{
+       A ?- ensures m P Q F
+     ====================================  ENSURES_EXISTING_PRESERVED_TAC t
+       A ?- ensures m P' (Q' /\ read t s = u) (F' ,, MAYCHANGE [t])
+}
+
+\USES
+Use on an {ensures} goal to record that a state component read in the
+precondition is preserved, while widening the frame to permit it to change.
+
+\COMMENTS
+Only this one transformation is described here, on goals whose conclusion is an
+{ensures} triple with the named component already read in the precondition.
+ENSURES_EXISTING_PRESERVED_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 54 times in 31 files. It is also used in
+the definition of {ARM_ADD_RETURN_STACK_TAC}.
+
+\DEFINED
+{common/relational.ml}
+
+\ENDDOC

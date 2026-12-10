@@ -1,0 +1,57 @@
+\DOC LOCAL_SUB5_4_TAC
+
+\TYPE {LOCAL_SUB5_4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances a symbolic-execution goal {A ?- eventually x86 P sN} across an inlined
+modular-subtraction subroutine, replacing the assumptions describing the
+current state by ones about the successor state and adding the arithmetic
+specification of the result.
+
+\DESCRIBE
+LOCAL_SUB5_4_TAC takes an {int} and a {string list} of three names: the first
+names the variable introduced for the subroutine's result, the other two name
+existing variables standing for the two operands whose difference is computed.
+It leaves exactly one subgoal, in whose conclusion only the state term changes:
+{
+      A ?- eventually x86 P sN
+    ======================================  LOCAL_SUB5_4_TAC n ["res"; "op1"; "op2"]
+      A' ?- eventually x86 P sN'
+}
+\noindent Here {sN'} is a fresh successor state. Every assumption mentioning
+the old state — the program-counter equation, the {bytes_loaded} assumption,
+the register and memory {read} equations, and the accumulated {MAYCHANGE} frame
+relating the initial state to the current one — is discharged and replaced by a
+corresponding assumption about the new state; the memory location written by
+the subroutine now reads as the newly introduced result variable instead of its
+previous contents, and the {MAYCHANGE} frame is possibly extended by further
+components. The stale program-counter assumption is dropped and a new one for
+the new state appears. Two new arithmetic assumptions about the result are
+added: a bound on it, and a congruence equating it modulo the prime with the
+difference of the two named operands. The pure arithmetic assumptions about the
+other variables are carried over unchanged, though their order in the
+assumption list may shift.
+
+\USES
+For stepping a symbolic x86 {eventually} goal past an inlined
+modular-subtraction routine, obtaining a successor-state goal together with the
+arithmetic characterisation of the computed difference.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of the above
+shape with the same integer argument and a three-name string list.
+LOCAL_SUB5_4_TAC may behave differently on other goals or arguments.
+
+In the s2n-bignum proofs it is written 6 times in 6 files, all of them right
+after {LOCAL_SQR_4_TAC}.
+
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{x86/proofs/curve25519_ladderstep.ml}
+{x86/proofs/curve25519_ladderstep_alt.ml}
+{x86/proofs/curve25519_pxscalarmul.ml}
+{x86/proofs/curve25519_pxscalarmul_alt.ml}
+{x86/proofs/curve25519_x25519.ml}
+{x86/proofs/curve25519_x25519_alt.ml}
+
+\ENDDOC

@@ -1,0 +1,48 @@
+\DOC REPEAT_N
+
+\TYPE {REPEAT_N : int -> tactic -> tactic}
+
+\SYNOPSIS
+{REPEAT_N n t} applies the tactic {t} exactly {n} times in sequence to the
+goal.
+
+\DESCRIBE
+The argument {n : int} is how many times {t} is run, given as a literal count
+or a variable bound to one; {t : tactic} is the tactic applied repeatedly, and
+ranges over simple tactics (stripping, generalisation, case splitting,
+assumption manipulation) and compound tactics built with {THEN}/{THENL}/{W}.
+Each application produces exactly one goal, so the net effect is the
+composition of {n} single-step transformations of the goal. The change to
+conclusion and assumptions is whatever {t} does {n} times over: peeling {n}
+leading universal quantifiers, or {n} antecedents (which move into the
+assumptions as new assumptions), discharging {n} leading implications whose
+antecedents are provable from the assumptions, splitting {n} case conditions
+(adding the negated conditions to the assumptions and simplifying the
+conclusion), eliminating or decomposing {n} assumptions (removing them and
+possibly adding their components), or running {n} symbolic-execution steps that
+replace a block of state assumptions with updated ones. The general shape is
+{
+          A ?- !x1 ... xn. t
+     ========================  REPEAT_N n t
+             A' ?- u
+}
+\noindent where the quantifiers {x1 ... xn} are removed from the conclusion
+where present ({n} may be zero) and {A'} is obtained from {A} by the additions
+and removals that {t} makes on each of its {n} runs.
+
+\USES
+Use it to carry out a known number of repetitions of a single-step
+transformation on a goal, obtaining the composed result in one tactic call.
+
+\COMMENTS
+Only applications leaving a single goal are described here. {REPEAT_N} may
+behave differently when {t} produces more than one subgoal or finishes a
+branch.
+
+In the s2n-bignum proofs it is written 125 times in 38 files. It is also used
+in the definition of {GEN_PROVE_SAFETY_SPEC_TAC}.
+
+\DEFINED
+{common/misc.ml}
+
+\ENDDOC

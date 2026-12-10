@@ -1,0 +1,50 @@
+\DOC ASSIGNS_SWAP_TAC
+
+\TYPE {ASSIGNS_SWAP_TAC : tactic}
+
+\SYNOPSIS
+Proves goals asserting that the sequential composition of two {ASSIGNS}
+relations on state components commutes, closing the goal outright.
+
+\DESCRIBE
+Takes no arguments. Applied to a goal whose conclusion equates
+{ASSIGNS t ,, ASSIGNS u} with {ASSIGNS u ,, ASSIGNS t}, it discharges the goal:
+{
+   ?- ASSIGNS t ,, ASSIGNS u = ASSIGNS u ,, ASSIGNS t
+   =============================================  ASSIGNS_SWAP_TAC
+}
+\noindent The components {t} and {u} may be plain state components, or
+components built by composition with accessors such as subword or memory
+selectors.
+
+\FAILURE
+Fails when the two components being swapped are ones whose orthogonality cannot
+be decided by the internal component-analysis it performs, reported as an
+unknown-term failure from that analysis, so that no result state is returned;
+such failing cases arise when the two components are overlapping views of the
+same underlying register, whereas components it can resolve are swapped
+successfully.
+
+\EXAMPLE
+{
+  `ASSIGNS ZF ,, ASSIGNS X0 = ASSIGNS X0 ,, ASSIGNS ZF`
+
+  ====================  ASSIGNS_SWAP_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Reordering two {ASSIGNS} relations composed with {,,} when the state components
+involved can be shown orthogonal.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals with no assumptions.
+{ASSIGNS_SWAP_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 3 times in 1 file.
+
+\DEFINED
+{common/relational.ml}
+
+\ENDDOC

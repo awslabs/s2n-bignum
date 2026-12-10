@@ -1,0 +1,60 @@
+\DOC LOCAL_MUL_P256K1_TAC
+
+\TYPE {LOCAL_MUL_P256K1_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances a symbolic-execution goal across one inlined modular-multiplication
+subroutine call, replacing the bundle of state assumptions about the current
+machine state with the corresponding assumptions about the successor state,
+plus a new equation naming the computed result.
+
+\DESCRIBE
+The first argument, an {int}, gives an offset/index used to locate the call
+site in the program being stepped; the second, a {string list}, names the
+symbolic locations involved in the multiplication — the destination followed by
+the two operand names, which select which stored values the new result equation
+is phrased in terms of. Applied to a goal whose conclusion is an
+{eventually}-style statement about a named machine state, the tactic yields
+exactly one subgoal in which that state variable is replaced throughout the
+conclusion by a fresh successor state. Every assumption mentioning the old
+state — the program-counter equation, the code-loaded assumption, the register
+and memory-content equations, and the accumulated {MAYCHANGE} frame — is
+removed and re-added in the same form for the new state, with the program
+counter advanced and the {MAYCHANGE} frame extended by the components the call
+may clobber. One further memory-content equation for the destination is added,
+together with a new pure arithmetic assumption equating a fresh variable to the
+modular product of the two named operands. Older arithmetic assumptions not
+mentioning the state are retained, and the assumption describing the result of
+the previous step is relocated among them.
+{
+         A ?- t
+    ================================  LOCAL_MUL_P256K1_TAC n ["dest"; "op1"; "op2"]
+         A' ?- t'
+}
+\noindent Here {A'} is {A} with all state-indexed assumptions reindexed to the
+successor state and the new result equation and memory equation added, and {t'}
+is {t} with the state variable advanced.
+
+\USES
+Stepping a symbolic-execution goal of {eventually} form over an inlined modular
+multiplication, obtaining a goal about the successor state in which the product
+is named.
+
+\COMMENTS
+Only this one kind of single-subgoal step is described here, on goals of this
+{eventually} shape carrying a full set of state assumptions.
+{LOCAL_MUL_P256K1_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 42 times in 6 files, 24 of them right
+after another call of it.
+
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/secp256k1_jadd.ml}
+{arm/proofs/secp256k1_jadd_alt.ml}
+{arm/proofs/secp256k1_jdouble.ml}
+{arm/proofs/secp256k1_jdouble_alt.ml}
+{arm/proofs/secp256k1_jmixadd.ml}
+{arm/proofs/secp256k1_jmixadd_alt.ml}
+
+\ENDDOC

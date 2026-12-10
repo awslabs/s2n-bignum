@@ -1,0 +1,46 @@
+\DOC BIGNUM_KMUL_16_32_LEMMA_TAC
+
+\TYPE {BIGNUM_KMUL_16_32_LEMMA_TAC : int -> tactic}
+
+\SYNOPSIS
+Advances a machine-state verification goal across a subroutine call, replacing
+the assumptions describing the current state by assumptions about the successor
+state, including a summary equation for the memory block written by the call,
+and rewriting the state variable in the conclusion.
+
+\DESCRIBE
+The single {int} argument is the index of the new state: the assumptions and
+the conclusion are re-expressed in terms of the state with that number, the
+previous state being the one before it.
+{
+   A ?- eventually ... s_n
+   ========================  BIGNUM_KMUL_16_32_LEMMA_TAC (n+1)
+   A' ?- eventually ... s_{n+1}
+}
+\noindent Here {A'} keeps the state-independent assumptions of {A} (overlap
+conditions, numeric/bignum equations) unchanged, and every assumption
+mentioning the old state is discharged and re-introduced at the new state,
+except that transient register/flag readings consumed by the call are dropped.
+{A'} additionally contains, at the new state: a program-counter assumption
+equal to the saved return address, the code-loaded assumption, an equation
+stating that the destination memory block holds the product of the two source
+blocks, the preserved register and memory-word readings, and an extended
+{MAYCHANGE} frame relating the initial state to the new state with the newly
+written memory block appended.
+
+\USES
+Use on a machine-code {eventually} goal to step the verification past a
+subroutine call, obtaining the post-call state together with a summary equation
+for the memory it wrote.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this single
+shape. {BIGNUM_KMUL_16_32_LEMMA_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 3 times in 1 file, all of them right
+after {ARM_STEPS_TAC}.
+
+\DEFINED
+{arm/proofs/bignum_kmul_16_32.ml}
+
+\ENDDOC

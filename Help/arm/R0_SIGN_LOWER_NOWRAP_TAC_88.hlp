@@ -1,0 +1,70 @@
+\DOC R0_SIGN_LOWER_NOWRAP_TAC_88
+
+\TYPE {R0_SIGN_LOWER_NOWRAP_TAC_88 : tactic}
+
+\SYNOPSIS
+{R0_SIGN_LOWER_NOWRAP_TAC_88} is a compound arithmetic decision tactic that
+attempts to discharge the whole goal outright from its assumptions.
+
+\DESCRIBE
+It takes no arguments. Applied to a goal {A ?- t} whose conclusion is an
+equivalence between two sign comparisons of integer/real-valued arithmetic
+expressions, and whose assumption list {A} contains bounds and case hypotheses
+on the variables involved, it closes the goal:
+{
+      A ?- t
+      ======  R0_SIGN_LOWER_NOWRAP_TAC_88
+}
+
+\FAILURE
+{R0_SIGN_LOWER_NOWRAP_TAC_88} fails on goals of this shape when the assumptions
+differ in the case splits they record, or when the conclusion's comparison
+terms differ: either the internal discharging step has nothing left to
+discharge (a {DISCH_TAC} failure), or the internal arithmetic decision
+procedure cannot derive a contradiction from the assumptions combined with the
+negated conclusion, so the supplied arithmetic rule fails to prove its
+implication. In both cases the failure arises inside the tactic's own
+sub-steps.
+
+\EXAMPLE
+{
+    0 [`r < 8380417`]
+    1 [`r MOD 190464 <= r`]
+    2 [`r MOD 190464 < 190464`]
+    3 [`r MOD 190464 * 2 <= 190464`]
+    4 [`~(&r - &(r MOD 190464) = &8380416)`]
+    5 [`~(&r -
+          &(if ((r + 127) DIV 128 * 11275 + 8388608) DIV 16777216 > 43
+            then 0
+            else ((r + 127) DIV 128 * 11275 + 8388608) DIV 16777216) *
+          &190464 >
+          &4190208)`]
+
+  `&(r MOD 190464) > &0 <=>
+   &r -
+   &(if ((r + 127) DIV 128 * 11275 + 8388608) DIV 16777216 > 43
+     then 0
+     else ((r + 127) DIV 128 * 11275 + 8388608) DIV 16777216) *
+   &190464 >
+   &0`
+
+  ===============================  R0_SIGN_LOWER_NOWRAP_TAC_88
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Finishing a goal whose conclusion equates two sign comparisons of arithmetic
+expressions, when the assumptions supply the needed bounds and case hypotheses.
+
+\COMMENTS
+Only this one kind of success is described here, on goals of this shape with
+this assumption pattern; {R0_SIGN_LOWER_NOWRAP_TAC_88} may behave differently
+on other goals, and other causes of failure are not described.
+
+In the s2n-bignum proofs it is written once in 1 file.
+
+\DEFINED
+{arm/proofs/mldsa_poly_use_hint_88.ml}
+
+\ENDDOC

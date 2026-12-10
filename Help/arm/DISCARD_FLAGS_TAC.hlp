@@ -1,0 +1,41 @@
+\DOC DISCARD_FLAGS_TAC
+
+\TYPE {DISCARD_FLAGS_TAC : tactic}
+
+\SYNOPSIS
+DISCARD_FLAGS_TAC deletes from the assumption list those assumptions that
+describe the value of a processor flag in a state, leaving the conclusion
+unchanged.
+
+\DESCRIBE
+DISCARD_FLAGS_TAC takes no arguments. It discards every assumption of the form
+{read F s <=> u}, where {F} is one of the condition-flag components and {s} a
+state variable, and keeps all other assumptions in their relative order, so the
+numbering of the surviving assumptions shifts down. One, several, or all four
+such flag assumptions may be dropped in a single application, depending on
+which are present.
+{
+        A ?- t
+     ================  DISCARD_FLAGS_TAC
+        A' ?- t
+}
+\noindent where {A'} is {A} with the flag-reading equivalences removed.
+
+\USES
+Applied to goals whose assumption lists contain flag-reading equivalences
+alongside other register, memory and arithmetic assumptions, to clear the flag
+assumptions away.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of the above
+form. DISCARD_FLAGS_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 9 times in 5 files, 5 of them right
+after {ACCUMULATOR_POP_ASSUM_LIST}. It is also used in the definitions of
+{LOCAL_MONTMUL_SM2_TAC}, {LOCAL_CMSUB38_P256_TAC} and {LOCAL_CMSUB38_SM2_TAC},
+among others.
+
+\DEFINED
+{arm/proofs/arm.ml}
+
+\ENDDOC

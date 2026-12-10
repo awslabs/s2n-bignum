@@ -1,0 +1,46 @@
+\DOC ASM_PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC
+
+\TYPE {ASM_PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC : tactic}
+
+\SYNOPSIS
+Identifies pairs of assumptions giving two different base-2^64 digit expansions
+of the same value, deduces that the corresponding digit variables are equal,
+substitutes one family of digit variables for the other throughout the goal and
+assumptions, and discards the two expansion equations.
+
+\DESCRIBE
+The tactic takes no arguments. For each pair of assumptions of the form {val d1
++ 2 EXP 64 * val d2 + ... = t} and {val e1 + 2 EXP 64 * val e2 + ... = t}
+sharing the same right-hand side {t}, it concludes the componentwise equalities
+{d1 = e1, ..., dn = en} and uses them to replace one family of digit variables
+by the other: both expansion assumptions are discharged, every other assumption
+mentioning the replaced variables is removed and re-added in rewritten form so
+that it mentions the retained variables, and the conclusion is rewritten
+likewise, possibly becoming a trivial reflexive equation when its digit
+variables are identified.
+{
+      A ?- t
+      ======================  ASM_PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC
+      A' ?- t'
+}
+\noindent Here {A'} is {A} with the expansion equations dropped and the
+digit-mentioning assumptions substituted, and {t'} is {t} after the same
+substitution.
+
+\USES
+Applied to a goal carrying at least one matching pair of digit-expansion
+assumptions, to identify the two families of digit variables and simplify the
+goal accordingly.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals carrying at
+least one such matching pair of digit-expansion assumptions.
+{ASM_PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC} may behave differently on
+other goals.
+
+In the s2n-bignum proofs it is written 6 times in 6 files.
+
+\DEFINED
+{arm/proofs/equiv.ml}
+
+\ENDDOC

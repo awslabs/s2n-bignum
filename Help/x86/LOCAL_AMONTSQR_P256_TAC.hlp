@@ -1,0 +1,47 @@
+\DOC LOCAL_AMONTSQR_P256_TAC
+
+\TYPE {LOCAL_AMONTSQR_P256_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_AMONTSQR_P256_TAC advances an {eventually}-style machine-execution goal
+past an inlined almost-Montgomery-squaring subroutine, replacing the current
+symbolic state by a successor state and recording the squaring result as new
+assumptions.
+
+\DESCRIBE
+LOCAL_AMONTSQR_P256_TAC takes an {int} selecting which variant/entry of the
+subroutine block to step over, and a {string list} naming the output and input
+quantities, the first name being used for the result value and the second for
+the squared input; these names fix the names appearing in the new assumptions.
+It yields exactly one subgoal, whose conclusion keeps the same {eventually}
+postcondition but applied to a fresh successor state variable in place of the
+previous one. Assumptions mentioning the old state — the program-counter value,
+{bytes_loaded}, register reads, memory-content equations, and the accumulated
+{MAYCHANGE} frame from the initial state — are discharged and re-added,
+restated for the new state, with the program counter advanced, the {MAYCHANGE}
+frame extended by the newly written memory component, and an additional
+memory-content equation giving the result value at the output location. Two new
+arithmetic facts are also added, bounding the result below {2 EXP 256} and
+asserting that it is congruent to the Montgomery-scaled square of the input.
+Pre-existing side conditions that do not refer to the state, such as
+nonoverlapping conditions and earlier arithmetic facts, are retained, and an
+initial trivial {MAYCHANGE} reflexivity assumption, when present, is dropped.
+
+\USES
+Stepping a symbolic machine-state {eventually} goal over an inlined
+almost-Montgomery-squaring block, obtaining the successor state together with
+the bound and congruence characterising the result.
+
+\COMMENTS
+Only this one transformation is described here, on goals of this machine-state
+form. LOCAL_AMONTSQR_P256_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 5 times in 2 files, 2 of them right
+after {ENSURES_INIT_TAC}.
+
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{x86/proofs/p256_montjadd.ml}
+{x86/proofs/p256_montjmixadd.ml}
+
+\ENDDOC

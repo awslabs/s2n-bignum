@@ -1,0 +1,44 @@
+\DOC LOCAL_KSQR_16_32_SAFETY_TAC
+
+\TYPE {LOCAL_KSQR_16_32_SAFETY_TAC : string -> int -> tactic}
+
+\SYNOPSIS
+LOCAL_KSQR_16_32_SAFETY_TAC uses a named subroutine-specification assumption to
+discharge one callee invocation inside an {eventually} goal, advancing the
+symbolic state index by one and replacing the pre-call state facts by the
+post-call ones.
+
+\DESCRIBE
+The argument {assump_name : string} names the labelled assumption holding the
+universally quantified {ensures} specification of the callee to be used;
+{n : int} is the index of the current symbolic state, from which the tactic
+forms the next state, of index {n+1}, in the rewritten goal. The conclusion, an
+{eventually} statement about the current state, is rewritten to the same
+statement about a fresh state one index higher, producing exactly one subgoal.
+The assumptions describing the current state — program-image loadedness,
+register and {PC} readings, the accumulated event trace, and the accumulated
+{MAYCHANGE} relation from the initial state — are removed and replaced by
+corresponding assumptions about the new state, with the {MAYCHANGE} relation
+extended by the frame of the called routine and the trace assumption restated
+as a prefix appended to the previous trace. Further assumptions are added
+characterising the fresh event-list variable produced by the call: its equality
+to the callee's trace function and a {memaccess_inbounds} claim about it. The
+static side conditions (alignment and non-overlapping facts) and the named
+specification assumption are kept, the latter appearing as the highest-numbered
+assumption of the resulting goal.
+
+\USES
+Stepping a symbolic execution proof past a procedure call in an {eventually}
+goal, using an already-available {ensures} specification for the callee.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this one
+shape. LOCAL_KSQR_16_32_SAFETY_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 3 times in 1 file, all of them right
+after {ARM_STEPS_TAC}.
+
+\DEFINED
+{arm/proofs/bignum_ksqr_32_64.ml}
+
+\ENDDOC

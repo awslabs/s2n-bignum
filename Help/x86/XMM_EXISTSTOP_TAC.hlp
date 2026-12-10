@@ -1,0 +1,40 @@
+\DOC XMM_EXISTSTOP_TAC
+
+\TYPE {XMM_EXISTSTOP_TAC : string -> term -> tactic}
+
+\SYNOPSIS
+Replaces an assumption giving the value of the lower half of a vector register
+by an assumption giving the value of the whole register, namely that value
+joined with a freshly named variable for the upper half.
+
+\DESCRIBE
+The argument {top : string} is the name of the new free variable standing for
+the upper half, and {y : term} is the full-width register component whose read
+assumption is introduced. The tactic deletes from the assumption list the
+equation that reads the narrow (lower-half) component of the register in the
+current state and equates it to some term {u}, and adds at the end of the
+assumptions a new equation reading the component named by {y} in that same
+state and equating it to the join of a new variable named {top} with {u}. The
+conclusion and all other assumptions are unchanged.
+{
+   A, read <narrow component> s = u, A' ?- t
+   ================================================  XMM_EXISTSTOP_TAC top y
+   A, A', read y s = join <top> u ?- t
+}
+
+\USES
+Applied to a goal whose conclusion is an {eventually} statement about a state
+that already has a narrow-register read assumption, to widen that assumption to
+the whole register.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of that form.
+{XMM_EXISTSTOP_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 6 times in 1 file, 4 of them right after
+another call of it.
+
+\DEFINED
+{x86/proofs/mlkem_rej_uniform_VARIABLE_TIME.ml}
+
+\ENDDOC

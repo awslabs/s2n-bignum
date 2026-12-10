@@ -1,0 +1,61 @@
+\DOC LOCAL_JADD_TAC
+
+\TYPE {LOCAL_JADD_TAC : int -> tactic}
+
+\SYNOPSIS
+Discharges one inlined subroutine call in an {eventually} symbolic-execution
+goal, advancing the goal from one machine state to the next and replacing the
+state-dependent assumptions with their successor-state versions plus a new
+specification assumption for the called routine.
+
+\DESCRIBE
+LOCAL_JADD_TAC takes one {int} argument, the index of the current symbolic
+state in the execution; this index selects the state variable appearing in the
+goal before the step and determines the successor state variable used
+afterwards. The conclusion retains its {eventually} form and its postcondition
+unchanged, with the final state argument replaced by the next state variable.
+In the assumptions, every assumption mentioning the old state — register and
+memory reads, the loaded-code predicate, and the accumulated frame/{MAYCHANGE}
+assumption — is removed and re-asserted for the successor state, the frame
+assumption gaining extra components for the memory region written by the call;
+assumptions not mentioning the state are left in place. Two further assumptions
+are added for the successor state: a program-counter equation, and a
+universally quantified specification of the called routine relating its inputs
+to the memory contents it produces, phrased with {read} applied to the new
+state.
+{
+       A ∪ {state-dependent facts about the old state} ?- t
+      ================================================================  LOCAL_JADD_TAC n
+       A ∪ {state-dependent facts about the new state,
+            a new PC equation,
+            !x1 ... xn. result specification}                   ?- u
+}
+\noindent where {u} is {t} with the trailing state replaced.
+
+\USES
+Stepping a symbolic execution past an inlined subroutine call in an
+{eventually} goal, obtaining the successor state together with a specification
+of the routine's result.
+
+\COMMENTS
+Only this single kind of transformation is described here, on goals of this
+{eventually} shape carrying a large block of state-read assumptions.
+LOCAL_JADD_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 50 times in 10 files, all of them right
+after {ARM_STEPS_TAC}.
+
+\DEFINED
+Each of these 10 proof files defines its own version, for its own code:
+{arm/proofs/p256_montjscalarmul.ml}
+{arm/proofs/p256_montjscalarmul_alt.ml}
+{arm/proofs/p256_scalarmul.ml}
+{arm/proofs/p256_scalarmul_alt.ml}
+{arm/proofs/p384_montjscalarmul.ml}
+{arm/proofs/p384_montjscalarmul_alt.ml}
+{arm/proofs/p521_jscalarmul.ml}
+{arm/proofs/p521_jscalarmul_alt.ml}
+{arm/proofs/sm2_montjscalarmul.ml}
+{arm/proofs/sm2_montjscalarmul_alt.ml}
+
+\ENDDOC

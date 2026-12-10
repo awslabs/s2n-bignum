@@ -1,0 +1,68 @@
+\DOC DECOMPOSE_R1_UPPER_TAC_88
+
+\TYPE {DECOMPOSE_R1_UPPER_TAC_88 : tactic}
+
+\SYNOPSIS
+Closes a goal stating that a numeral equals the first component of a
+conditional pair built from integer arithmetic on a natural-number variable,
+using the arithmetic bounds in the assumptions.
+
+\DESCRIBE
+The tactic takes no arguments. It applies to a goal {A ?- t = u} whose
+conclusion equates a numeral with a {FST} of an {if}-expression over integer
+division and subtraction terms, where the assumption list {A} contains numeric
+bounds and divisibility/modulus facts about the variable involved. The goal is
+discharged completely.
+{
+      A ?- t = u
+      ==========  DECOMPOSE_R1_UPPER_TAC_88
+}
+
+\EXAMPLE
+{
+    0 [`r < 8380417`]
+    1 [`r <= 8285184`]
+    2 [`((r + 127) DIV 128 * 11275 + 8388608) DIV 16777216 <= 43`]
+    3 [`r MOD 190464 <= r`]
+    4 [`r MOD 190464 < 190464`]
+    5 [`~(r <= 95232)`]
+    6 [`~(r <= 285696)`]
+    7 [`~(r <= 476160)`]
+    8 [`~(r <= 666624)`]
+    9 [`~(r <= 857088)`]
+   10 [`~(r <= 1047552)`]
+   11 [`~(r <= 1238016)`]
+   12 [`~(r <= 1428480)`]
+   13 [`r <= 1618944`]
+   14 [`((2 * r * 1477838209) DIV 4294967296 + 65536) DIV 131072 = 8`]
+   15 [`((r + 127) DIV 128 * 11275 + 8388608) DIV 16777216 = 8`]
+   16 [`~(r MOD 190464 * 2 <= 190464)`]
+
+  `8 =
+   FST
+   (if &r - (&(r MOD 190464) - &190464) = &8380416
+    then 0,&(r MOD 190464) - &190464 - &1
+    else num_of_int ((&r - (&(r MOD 190464) - &190464)) div &190464),
+         &(r MOD 190464) - &190464)`
+
+  =============================  DECOMPOSE_R1_UPPER_TAC_88
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to finish such goals outright, where the needed arithmetic bounds are
+already assumed.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals of this one shape,
+differing in the particular numeral and in the range bounds assumed.
+{DECOMPOSE_R1_UPPER_TAC_88} may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{DECOMPOSE_R1_NOWRAP_TAC_88}.
+
+\DEFINED
+{arm/proofs/mldsa_poly_use_hint_88.ml}
+
+\ENDDOC

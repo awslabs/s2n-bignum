@@ -1,0 +1,51 @@
+\DOC LOCAL_MONTMUL_P384_TAC
+
+\TYPE {LOCAL_MONTMUL_P384_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-form machine-code goal past one inlined
+Montgomery-multiplication subroutine call, replacing the current symbolic state
+with a successor state and adding assumptions describing it, including a
+conditional specification of the newly written result.
+
+\DESCRIBE
+LOCAL_MONTMUL_P384_TAC takes an {int}, an offset/index used to locate the call
+site, and a {string list} naming the result variable followed by the names of
+the two operands of the multiplication; together these determine which state
+components are read and which is written. It produces exactly one subgoal,
+whose conclusion keeps the same {eventually} body with its final state argument
+replaced by a fresh, later state variable. The assumptions describing the
+previous state — the program counter, the loaded code, the register and memory
+contents, and the accumulated {MAYCHANGE} relation from the initial state — are
+discharged and replaced by the corresponding assumptions about the new state,
+with an enlarged {MAYCHANGE} relation reflecting the components the call may
+have altered and new read-assumptions for the destination buffer and for the
+register holding its address. One further assumption is added: an implication
+whose antecedent is a bound on the product of the two named operands and whose
+conclusion equates the named result with the Montgomery product of those
+operands modulo the field prime; the implication of this form added for the
+preceding step is retained (re-added) among the assumptions.
+
+\USES
+Advancing a goal carrying a full symbolic machine state past one inlined
+Montgomery-multiplication call, obtaining the successor state together with a
+conditional specification of the value computed.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals of the {eventually}
+shape carrying a full symbolic machine state. LOCAL_MONTMUL_P384_TAC may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 46 times in 6 files, 24 of them right
+after another call of it.
+
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/p384_montjadd.ml}
+{arm/proofs/p384_montjadd_alt.ml}
+{arm/proofs/p384_montjdouble.ml}
+{arm/proofs/p384_montjdouble_alt.ml}
+{arm/proofs/p384_montjmixadd.ml}
+{arm/proofs/p384_montjmixadd_alt.ml}
+
+\ENDDOC

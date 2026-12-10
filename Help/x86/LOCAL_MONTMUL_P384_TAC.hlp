@@ -1,0 +1,56 @@
+\DOC LOCAL_MONTMUL_P384_TAC
+
+\TYPE {LOCAL_MONTMUL_P384_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_MONTMUL_P384_TAC advances an {eventually}-style machine-state goal over
+one inlined Montgomery-multiplication subroutine call, moving the symbolic
+state forward and adding the arithmetic specification of the result as an
+assumption.
+
+\DESCRIBE
+The first argument, an {int}, selects which pointer-register setup variant
+precedes the call; it controls how many register-assignment assumptions (such
+as the one for the second argument pointer) are refreshed or added. The second
+argument is a {string list} of three names identifying the destination buffer
+and the two input operands of the multiplication. The conclusion retains its
+{eventually ... s} shape with the state variable {s} replaced by a
+later-numbered state. Assumptions about the old state — program counter, loaded
+code, register contents, memory contents at the various buffers, and the
+accumulated {MAYCHANGE} relation — are removed and re-added for the new state,
+with the {MAYCHANGE} term extended by the frame component for the destination
+buffer and the program-counter assumption replaced by one at a larger offset. A
+new assumption gives the destination value as a conditional Montgomery-product
+equation {t <= ... ==> u = ...} for the named result, and a memory-read
+assumption equates the destination buffer in the new state with that result.
+Earlier purely arithmetic assumptions are preserved, sometimes reordered.
+{
+   A ?- eventually ... s
+   ================================ LOCAL_MONTMUL_P384_TAC n ["dest"; "op1"; "op2"]
+   A' ?- eventually ... s'
+}
+\noindent where {A'} is {A} with the state-dependent assumptions re-expressed
+for {s'} as described, plus the new specification and memory-read assumptions.
+
+\USES
+Apply to an {eventually} goal about a symbolic machine state to step past an
+inlined Montgomery multiplication and obtain the specification of its result
+for later reasoning.
+
+\COMMENTS
+Only this single kind of transformation, on goals of this one shape, is
+described here; LOCAL_MONTMUL_P384_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 46 times in 6 files, 24 of them right
+after another call of it.
+
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{x86/proofs/p384_montjadd.ml}
+{x86/proofs/p384_montjadd_alt.ml}
+{x86/proofs/p384_montjdouble.ml}
+{x86/proofs/p384_montjdouble_alt.ml}
+{x86/proofs/p384_montjmixadd.ml}
+{x86/proofs/p384_montjmixadd_alt.ml}
+
+\ENDDOC

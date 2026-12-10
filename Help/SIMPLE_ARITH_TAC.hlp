@@ -1,0 +1,62 @@
+\DOC SIMPLE_ARITH_TAC
+
+\TYPE {SIMPLE_ARITH_TAC : tactic}
+
+\SYNOPSIS
+A no-argument tactic that discharges the goal's assumptions into the conclusion
+and attempts to prove the resulting implication by linear arithmetic, closing
+the goal when it succeeds.
+
+\DESCRIBE
+SIMPLE_ARITH_TAC takes no arguments. Applied to a goal {A ?- t}, it runs a
+single arithmetic decision procedure on an implication built from (a subset of)
+the assumptions {A} and the conclusion {t}; on success the goal is closed
+outright.
+{
+      A ?- t
+      ========  SIMPLE_ARITH_TAC
+}
+\noindent It succeeds on arithmetic facts over natural numbers (orderings,
+subtraction and division identities, bounds, and conjunctions and conditionals
+of these), including cases where the needed hypotheses come from a large
+assumption list, cases where the conclusion contains non-arithmetic subterms
+(word operations, memory reads) that are treated as atoms, and goals with no
+assumptions at all.
+
+\FAILURE
+Fails when the implication formed from the assumptions and the conclusion is
+not provable by the underlying linear arithmetic procedure: either the needed
+fact is genuinely not a linear consequence of the assumptions (nonlinear or
+modular reasoning, facts about opaque non-arithmetic atoms), or the available
+assumptions do not pin down the goal (free variables with no bounding
+hypothesis). The failure is reported by the arithmetic rule the tactic invokes,
+which reduces to a real linear-inequality refutation and reports that no
+contradiction was found; since there are no arguments, it never arises from a
+supplied argument.
+
+\EXAMPLE
+{
+  ...
+
+  `i < k`
+
+  ====================  SIMPLE_ARITH_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Finishing a goal whose conclusion is a linear arithmetic consequence of its
+assumptions.
+
+\COMMENTS
+Only this closing behaviour and these failures are described here;
+SIMPLE_ARITH_TAC is not described as transforming or splitting a goal.
+
+In the s2n-bignum proofs it is written 797 times in 167 files. It is also used
+in the definitions of {CONTAINED_TAC} and {VAL_INT64_TAC}.
+
+\DEFINED
+{common/components.ml}
+
+\ENDDOC

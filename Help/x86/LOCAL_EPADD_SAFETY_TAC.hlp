@@ -1,0 +1,48 @@
+\DOC LOCAL_EPADD_SAFETY_TAC
+
+\TYPE {LOCAL_EPADD_SAFETY_TAC : string -> int -> tactic}
+
+\SYNOPSIS
+LOCAL_EPADD_SAFETY_TAC applies a named subroutine specification assumption to
+discharge one call in an {eventually} goal, advancing the symbolic state from
+step {n} to step {n+1} and replacing the pre-call state facts with post-call
+ones.
+
+\DESCRIBE
+The first argument, {assump_name : string}, is the label of the assumption in
+the goal that holds the universally quantified {ensures} specification of the
+called subroutine; the second, {n : int}, is the index of the current symbolic
+state, used to name the successor state introduced in the resulting goal.
+LOCAL_EPADD_SAFETY_TAC produces exactly one subgoal, whose conclusion retains
+its {eventually} form and property but takes the next state (index {n+1}) as
+its state argument. Among the assumptions, the facts describing the state at
+index {n} — program/code loading, register and memory reads, flag conditions,
+the event-trace equation and the accumulated {MAYCHANGE} relation — are
+discharged and replaced by the corresponding facts about the new state, with
+the {MAYCHANGE} relation extended by the frame of the called subroutine and the
+event trace extended by a fresh existentially-named event-list variable
+{x1 ... xn} (a primed variant of the previous one). Two new assumptions
+characterise that variable: its definition in terms of the subroutine's event
+function, and a memory-access-inbounds property. The named specification
+assumption is retained but moved to the end of the assumption list; all other
+assumptions, including previously derived event-list facts and nonoverlapping
+hypotheses, are left untouched.
+
+\USES
+Use on a goal whose conclusion is an {eventually} statement about a machine
+state and whose assumptions include the named subroutine specification, to step
+the symbolic execution past a subroutine call.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals of that form.
+LOCAL_EPADD_SAFETY_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 8 times in 2 files, all of them right
+after {X86_STEPS_TAC}.
+
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{x86/proofs/edwards25519_scalarmuldouble.ml}
+{x86/proofs/edwards25519_scalarmuldouble_alt.ml}
+
+\ENDDOC

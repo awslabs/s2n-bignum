@@ -1,0 +1,51 @@
+\DOC MEMSAFE_BITVAL_TAC
+
+\TYPE {MEMSAFE_BITVAL_TAC : tactic}
+
+\SYNOPSIS
+Prefixes the goal's conclusion with implication antecedents bounding by 1 each
+distinct {bitval}-headed subterm occurring in it, leaving the conclusion
+unchanged when there are none.
+
+\DESCRIBE
+MEMSAFE_BITVAL_TAC takes no arguments. It scans the conclusion of the goal for
+subterms of the form {bitval u}, and adds one antecedent per distinct such
+subterm, in an unspecified order rather than the order of occurrence:
+{
+       A ?- t
+     ==================================  MEMSAFE_BITVAL_TAC
+       A ?- bitval u1 <= 1 ==> ... ==> bitval un <= 1 ==> t
+}
+\noindent When n is zero the goal is returned unchanged.
+
+\EXAMPLE
+{
+  ...
+
+  `1 * 24 * i + 32 <= 840`
+
+  ======================  MEMSAFE_BITVAL_TAC
+
+  ...
+
+  `1 * 24 * i + 32 <= 840`
+}
+
+\USES
+Applied to an arithmetic inequality over the natural numbers containing
+{bitval} applications, to make the bound on each such subterm available as an
+antecedent of the goal.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals whose
+conclusions are arithmetic inequalities over the natural numbers containing
+either several {bitval} applications or none at all. MEMSAFE_BITVAL_TAC may
+behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{CONTAINED_ASM_TAC}.
+
+\DEFINED
+{x86/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
+
+\ENDDOC

@@ -1,0 +1,40 @@
+\DOC ASSERT_USING_UNDISCH_AND_ARITH_TAC
+
+\TYPE {ASSERT_USING_UNDISCH_AND_ARITH_TAC : term -> term -> tactic}
+
+\SYNOPSIS
+ASSERT_USING_UNDISCH_AND_ARITH_TAC adds a new arithmetic fact to the assumption
+list of the current goal, justified from a named existing assumption, leaving
+the conclusion unchanged.
+
+\DESCRIBE
+The first argument {t} is the term to be added as an assumption; the second
+argument {t'} is a term matching an assumption already present in the goal,
+which supplies the premise used to justify {t}. All existing assumptions are
+retained, including the one selected by {t'}, and {t} is appended at the end,
+becoming the highest-numbered assumption.
+{
+         A ?- u
+    ==================  ASSERT_USING_UNDISCH_AND_ARITH_TAC t t'
+      A, t ?- u
+}
+\noindent Here {t} is an arithmetic proposition over naturals (an inequality, a
+negated inequality or equality, or a bound), and {t'} names an arithmetic
+assumption from which it follows.
+
+\USES
+Applied to a goal with arithmetic assumptions, to make available an extra
+arithmetic consequence of one of them for later steps.
+
+\COMMENTS
+Only this one kind of outcome is described here: a single resulting subgoal
+with one arithmetic assumption appended, never a goal closed or split.
+ASSERT_USING_UNDISCH_AND_ARITH_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 13 times in 4 files, 5 of them right
+after another call of it.
+
+\DEFINED
+{common/misc.ml}
+
+\ENDDOC

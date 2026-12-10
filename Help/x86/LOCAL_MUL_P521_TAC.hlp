@@ -1,0 +1,57 @@
+\DOC LOCAL_MUL_P521_TAC
+
+\TYPE {LOCAL_MUL_P521_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+{LOCAL_MUL_P521_TAC} advances an {eventually}-style x86 machine-state goal past
+an inlined (or called) P-521 field-multiplication block, replacing the current
+symbolic state by a later one and recording the multiplication's result as a
+new assumption.
+
+\DESCRIBE
+The first argument is an {int} offset/adjustment used in locating the code
+block to step over (small values such as 0, 1, 2); the second is a
+{string list} of three names identifying the destination and the two source
+operands of the multiplication, which determine the memory locations appearing
+in the result assumption and the values it relates.
+{
+   A ?- eventually x86 (\s'. P s') s_i
+   ================================================  LOCAL_MUL_P521_TAC n ["dest"; "src1"; "src2"]
+   A' ?- eventually x86 (\s'. P s') s_j
+}
+\noindent The single resulting subgoal keeps the postcondition {P} but has a
+later state variable {s_j}. In {A'}, the whole bundle describing the old state
+— program-counter, code-loaded, register and memory-contents facts about {s_i},
+together with the {MAYCHANGE ... s0 s_i} frame — is discharged and replaced by
+the corresponding facts about {s_j}, with the frame extended by the component
+written by the multiplication, plus a new memory-contents assumption giving the
+destination's value in {s_j}. One new implication assumption is also added, of
+the form "both operands below the modulus implies the destination equals their
+product reduced modulo the prime". Assumptions established by earlier steps are
+retained, sometimes reordered.
+
+\USES
+Stepping a symbolic x86 execution proof over a P-521 field multiplication,
+obtaining the later state together with the algebraic characterisation of the
+product.
+
+\COMMENTS
+Only this single-subgoal, state-advancing outcome is described here, on goals
+of the above {eventually} shape with a large assumption list describing an x86
+state. {LOCAL_MUL_P521_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 72 times in 8 files, 40 of them right
+after another call of it.
+
+\DEFINED
+Each of these 8 proof files defines its own version, for its own code:
+{x86/proofs/p521_jadd.ml}
+{x86/proofs/p521_jadd_alt.ml}
+{x86/proofs/p521_jdouble.ml}
+{x86/proofs/p521_jdouble_alt.ml}
+{x86/proofs/p521_jmixadd.ml}
+{x86/proofs/p521_jmixadd_alt.ml}
+{x86/proofs/p521_jscalarmul.ml}
+{x86/proofs/p521_jscalarmul_alt.ml}
+
+\ENDDOC

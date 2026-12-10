@@ -1,0 +1,53 @@
+\DOC ENSURES_WHILE_AUP_TAC
+
+\TYPE {ENSURES_WHILE_AUP_TAC : term -> term -> term -> term -> term -> tactic}
+
+\SYNOPSIS
+Reduces an {ensures} goal about a counted loop to a single conjunctive goal
+containing a loop-bound side condition, a pre-loop step, two quantified
+loop-body steps, and a post-loop step, all expressed via a supplied loop
+invariant.
+
+\DESCRIBE
+{ENSURES_WHILE_AUP_TAC} takes five term arguments: the loop's starting index,
+its final index, the program-counter value at the loop-body entry point, the
+program-counter value at the loop back-edge/test point, and an invariant of the
+form {\i s. ...} relating the loop counter to the machine state. It leaves the
+assumptions unchanged and replaces the conclusion by a conjunction of: the
+strict inequality between the given start and end indices; an {ensures} from
+the original precondition to the invariant instantiated at the start index at
+the body-entry PC; a universally quantified {ensures} over the loop index {x1},
+guarded by range and non-degeneracy hypotheses, taking the invariant at {x1} to
+the invariant at {x1 + 1} across the body; a second universally quantified
+{ensures} over {x1}, with a strict lower bound and extra non-degeneracy
+hypotheses, taking the invariant at {x1} back to itself across the back edge;
+and an {ensures} from the invariant at the end index to the original
+postcondition. The same frame ({MAYCHANGE} component) from the original goal is
+reused in every conjunct.
+{
+          A ?- ensures t
+     ======================================  ENSURES_WHILE_AUP_TAC `start` `end` `pc_body` `pc_back` `\i s. ...`
+      A ?- u1 /\ ensures ... /\
+           (!x1. ... ==> ensures ...) /\
+           (!x1. ... ==> ensures ...) /\
+           ensures ...
+}
+
+\USES
+Applied to an {ensures} goal for a machine-code counted loop, it discharges the
+loop structure into invariant-based obligations for the entry, body, back edge
+and exit.
+
+\COMMENTS
+Only this one kind of transformation is described here, on {ensures} goals for
+ARM machine-code loops. {ENSURES_WHILE_AUP_TAC} may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written 43 times in 32 files, 15 of them right
+after {VAL_INT64_TAC}. It is also used in the definition of
+{ENSURES_WHILE_UP_TAC}.
+
+\DEFINED
+{common/relational.ml}
+
+\ENDDOC

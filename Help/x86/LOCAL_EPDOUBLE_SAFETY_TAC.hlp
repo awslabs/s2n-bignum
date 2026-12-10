@@ -1,0 +1,48 @@
+\DOC LOCAL_EPDOUBLE_SAFETY_TAC
+
+\TYPE {LOCAL_EPDOUBLE_SAFETY_TAC : string -> int -> tactic}
+
+\SYNOPSIS
+Applies a named subroutine-specification assumption to the current {eventually}
+goal, advancing the symbolic state from step {n-1} to step {n} and replacing
+the old state's assumptions with those describing the state after the call.
+
+\DESCRIBE
+The argument {assump_name : string} is the label of an assumption of the goal
+holding the universally quantified {ensures} specification of the called
+subroutine; {n : int} is the index of the new symbolic state, naming the state
+variable referred to by the resulting goal's {eventually} conclusion and by the
+new assumptions. Applied to an {eventually} statement about the state at step
+{n-1}, the tactic rewrites the conclusion to the same statement about the state
+at step {n}, leaving one subgoal. All assumptions mentioning the old state —
+program-counter, stack-pointer, register and flag readings, the memory/events
+readings, the accumulated {MAYCHANGE} relation and the loaded-bytes fact — are
+discharged and replaced by corresponding assumptions about the new state, the
+{MAYCHANGE} relation being extended to include the regions the callee may
+write. New assumptions characterising the event trace produced by the call are
+added: the new {events} reading expressed as an {APPEND} of a freshly
+introduced trace variable {x1} onto the previous trace, an equation defining
+{x1} via the callee's trace function applied to the call's concrete arguments,
+and a memory-access-inbounds fact about {x1}. The assumption labelled
+{assump_name} is removed from its position and re-added, unchanged, at the end
+of the assumption list.
+
+\USES
+Use on an {eventually} goal with a rich assumption context, to step the
+symbolic state across a subroutine call whose specification is available as a
+labelled assumption.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this
+{eventually} form with a rich assumption context. LOCAL_EPDOUBLE_SAFETY_TAC may
+behave differently on other goals.
+
+In the s2n-bignum proofs it is written 10 times in 2 files, all of them right
+after {X86_STEPS_TAC}.
+
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{x86/proofs/edwards25519_scalarmuldouble.ml}
+{x86/proofs/edwards25519_scalarmuldouble_alt.ml}
+
+\ENDDOC

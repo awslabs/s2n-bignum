@@ -1,0 +1,48 @@
+\DOC LOCAL_CMSUB41_P521_TAC
+
+\TYPE {LOCAL_CMSUB41_P521_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_CMSUB41_P521_TAC advances a symbolic-execution {eventually} goal past an
+inlined modular combine-and-subtract subroutine, replacing the current state
+variable by a later one and adding an assumption characterising the newly
+written result.
+
+\DESCRIBE
+The first argument, an {int}, selects which code/offset variant of the block is
+stepped over, affecting the program-counter value and the register/stack layout
+assumed. The second argument, a {string list}, names the result variable and
+the two input variables whose relationship is asserted in the new assumption.
+In the conclusion {eventually x86 (\s'. ...) s} the state variable {s} is
+replaced by a fresh, later state variable, the postcondition predicate being
+left unchanged. All assumptions mentioning the old state — program-counter,
+{bytes_loaded}, register and memory reads, and the accumulated {MAYCHANGE}
+frame — are discharged and re-added for the new state, with the program counter
+updated to the block's exit address, the {MAYCHANGE} frame extended by the
+newly written destination location, and a new memory-read assumption equating
+the destination to the named result variable; in addition a pure arithmetic
+assumption of the form {t ==> u} relating the named result to the named inputs
+modulo the prime is added, some unchanged assumptions being renumbered. Exactly
+one subgoal results.
+
+\USES
+Use it to step a symbolic-execution goal of this shape over an inlined modular
+combine-and-subtract block, obtaining the later state together with a
+characterisation of the result written.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this one
+symbolic-execution shape. LOCAL_CMSUB41_P521_TAC may behave differently on
+other goals.
+
+In the s2n-bignum proofs it is written 4 times in 4 files, 2 of them right
+after {LOCAL_MUL_P521_TAC}.
+
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{x86/proofs/p521_jdouble.ml}
+{x86/proofs/p521_jdouble_alt.ml}
+{x86/proofs/p521_jscalarmul.ml}
+{x86/proofs/p521_jscalarmul_alt.ml}
+
+\ENDDOC

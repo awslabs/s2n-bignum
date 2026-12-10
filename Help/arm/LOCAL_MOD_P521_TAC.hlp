@@ -1,0 +1,47 @@
+\DOC LOCAL_MOD_P521_TAC
+
+\TYPE {LOCAL_MOD_P521_TAC : int -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style machine-state goal across a called subroutine,
+replacing the current state variable by the next one and rewriting the
+accumulated state assumptions for that new state.
+
+\DESCRIBE
+Takes one {int} argument, the index of the new state variable {sNew} in terms
+of which the goal and the state assumptions are rephrased; the previous state
+{sOld} has index one less. The non-state hypotheses {A} are left untouched, and
+the conclusion is unchanged except that the state at which it is evaluated
+becomes {sNew}. All assumptions describing the old state — the loaded-code
+assumption, register and memory reads, and the accumulated
+{MAYCHANGE ... s0 sOld} frame — are discharged and re-asserted for the new
+state, giving {S'}: the input-pointer registers consumed by the call disappear,
+the program counter and link register assumptions are updated to the return
+address, a new assumption giving the contents of the written destination buffer
+in {sNew} is added, and the frame assumption is extended with a {MAYCHANGE}
+component for that buffer.
+{
+   A, S(sOld) ?- eventually ... sOld
+   =================================  LOCAL_MOD_P521_TAC n
+   A, S'(sNew) ?- eventually ... sNew
+}
+
+\USES
+Use on an {eventually} goal carrying a full set of state-read and {MAYCHANGE}
+assumptions, to step the proof past a subroutine call and continue reasoning in
+the successor state.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this
+{eventually} form carrying a full set of state-read and {MAYCHANGE}
+assumptions. {LOCAL_MOD_P521_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 6 times in 2 files, all of them right
+after {ARM_STEPS_TAC}.
+
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{arm/proofs/p521_jscalarmul.ml}
+{arm/proofs/p521_jscalarmul_alt.ml}
+
+\ENDDOC

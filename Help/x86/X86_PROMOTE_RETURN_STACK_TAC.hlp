@@ -1,0 +1,94 @@
+\DOC X86_PROMOTE_RETURN_STACK_TAC
+
+\TYPE {X86_PROMOTE_RETURN_STACK_TAC : thm -> thm -> term -> int -> tactic}
+
+\SYNOPSIS
+Derives a full ABI-level {ensures x86} specification for a subroutine (with
+prologue/epilogue, stack frame and return) from a correctness or safety theorem
+about its core body, either closing the goal outright or reducing it to a
+residual goal about the event trace.
+
+\DESCRIBE
+The arguments are: {mc}, the theorem naming/defining the machine-code byte list
+of the whole subroutine, used to relate the goal's {LENGTH}-based code region
+to a concrete code length; {core}, the specification of the core body (stated
+with {BUTLAST} of the code and offset entry/exit program points), which is
+lifted to the goal's statement; {regs}, a term giving the list of callee-saved
+registers that the prologue saves and the epilogue restores (possibly the empty
+list); and {off}, an integer giving the size in bytes of the stack frame
+allocated below the incoming stack pointer. It applies to a goal {A ?- t} where
+{t} is a universally quantified (possibly under an outer existential over an
+event-trace function) implication from nonoverlapping/ALL side conditions to an
+{ensures x86} triple whose precondition reads the stack pointer and return
+address and whose {MAYCHANGE} frame includes the stack slot. The tactic either
+closes the goal, or leaves exactly one subgoal: it strips the quantifiers and
+the implication, specialises everything to concrete code lengths and a shifted
+stack pointer, and produces a goal whose conclusion {u} is just the remaining
+event-trace obligation (an existentially quantified equation about the
+accumulated event list together with a {memaccess_inbounds} claim). The
+assumption list is replaced by a new hypothesis set {A'} consisting of the
+instantiated nonoverlapping side conditions and any arithmetic preconditions,
+the facts obtained from the core specification about the inner trace, the
+{bytes_loaded} fact, the values of the saved registers and of the stack slots
+holding them and the return address, the argument registers, flag values set by
+the prologue, the final {RIP}/{RSP} and {events} reads, and a
+{MAYCHANGE ... s0 s_n} relation between the initial and final states.
+{
+       A ?- t
+       ====================================  X86_PROMOTE_RETURN_STACK_TAC mc core regs off
+       (no subgoals)
+}
+{
+       A ?- t
+       ====================================  X86_PROMOTE_RETURN_STACK_TAC mc core regs off
+       A' ?- u
+}
+
+\EXAMPLE
+{
+  `forall z k x n pc stackpointer returnaddress.
+       nonoverlapping (word_sub stackpointer (word 24),32) (z,32) /\
+       ALL (nonoverlapping (word_sub stackpointer (word 24),24))
+       [word pc,LENGTH bignum_mod_m25519_tmc; x,8 * val k] /\
+       nonoverlapping (word pc,LENGTH bignum_mod_m25519_tmc) (z,32)
+       ==> ensures x86
+           (\s.
+                bytes_loaded s (word pc) bignum_mod_m25519_tmc /\
+                read RIP s = word pc /\
+                read RSP s = stackpointer /\
+                read (memory :> bytes64 stackpointer) s = returnaddress /\
+                C_ARGUMENTS [z; k; x] s /\
+                bignum_from_memory (x,val k) s = n)
+           (\s.
+                read RIP s = returnaddress /\
+                read RSP s = word_add stackpointer (word 8) /\
+                bignum_from_memory (z,4) s = n MOD m_25519)
+           (MAYCHANGE [RSP] ,,
+            MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+            MAYCHANGE
+            [memory :> bignum (z,4);
+             memory :> bytes (word_sub stackpointer (word 24),24)])`
+
+  ============  X86_PROMOTE_RETURN_STACK_TAC bignum_mod_m25519_tmc BIGNUM_MOD_M25519_CORRECT `[RBX; RBP; R12]` 24
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it on an x86 subroutine-specification goal to obtain the full ABI-level
+{ensures x86} result from a core-body specification, discharging everything
+except at most the event-trace obligation.
+
+\COMMENTS
+Only these two outcomes are described here, on goals of this specific x86
+subroutine-specification shape. {X86_PROMOTE_RETURN_STACK_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 205 times in 149 files. It is also used
+in the definitions of {LOCAL_JADD_TAC}, {LOCAL_JDOUBLE_TAC} and
+{LOCAL_INV_TAC}, among others.
+
+\DEFINED
+{x86/proofs/x86.ml}
+
+\ENDDOC

@@ -1,0 +1,52 @@
+\DOC LOCAL_CMSUBC9_P521_TAC
+
+\TYPE {LOCAL_CMSUBC9_P521_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Steps a symbolic {eventually} goal forward over one called subroutine block,
+advancing the state variable and replacing the state-dependent assumptions with
+ones about the new state, including a characterisation of the subroutine's
+output value.
+
+\DESCRIBE
+LOCAL_CMSUBC9_P521_TAC takes an {int} offset, used in locating the block to
+step over, and a {string list} of variable names whose first element names the
+new result value introduced as a fresh assumption and whose remaining elements
+name the input values in terms of which that result is specified.
+{
+       A ?- eventually arm P s
+     ====================================  LOCAL_CMSUBC9_P521_TAC n [x1; ...; xn]
+       A' ?- eventually arm P s'
+}
+\noindent Here {s'} is a successor state variable. Every assumption mentioning
+the old state — program-counter and code-loaded facts, register and memory
+reads, and the accumulated {MAYCHANGE} relation from the initial state — is
+discharged and re-added for {s'}, with the {MAYCHANGE} relation extended by any
+further components the block may modify, the program counter advanced, and
+register/memory facts that are no longer needed dropped. {A'} gains two new
+assumptions: a memory read at the output buffer equal to the freshly named
+result term, and a conditional arithmetic specification relating that result to
+the named inputs. The pure side conditions (alignment, nonoverlapping, and
+earlier arithmetic implications) are carried through unchanged, although their
+numbering may shift.
+
+\USES
+Use on goals of this symbolic-execution shape to advance the state across a
+subroutine call while obtaining a specification of its output.
+
+\COMMENTS
+Only this one kind of forward step is described here, on goals of this
+symbolic-execution shape. LOCAL_CMSUBC9_P521_TAC may behave differently on
+other goals.
+
+In the s2n-bignum proofs it is written 4 times in 4 files, all of them right
+after {LOCAL_SQR_P521_TAC}.
+
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{arm/proofs/p521_jdouble.ml}
+{arm/proofs/p521_jdouble_alt.ml}
+{arm/proofs/p521_jscalarmul.ml}
+{arm/proofs/p521_jscalarmul_alt.ml}
+
+\ENDDOC

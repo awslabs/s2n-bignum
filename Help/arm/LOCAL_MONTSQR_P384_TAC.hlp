@@ -1,0 +1,59 @@
+\DOC LOCAL_MONTSQR_P384_TAC
+
+\TYPE {LOCAL_MONTSQR_P384_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style machine-execution goal past an inlined P-384
+Montgomery squaring subroutine, replacing the current symbolic state by a later
+one and recording the squaring's specification as a new assumption.
+
+\DESCRIBE
+LOCAL_MONTSQR_P384_TAC takes an {int} giving the number of extra instructions
+to step over before the subroutine body (a small non-negative count), and a
+{string list} naming the result variable and the input operand of the squaring,
+which determine the variable introduced for the output value and the input it
+is expressed in terms of. It produces one subgoal:
+{
+   A ?- eventually arm P s
+   ======================================= LOCAL_MONTSQR_P384_TAC n ["res"; "inp"]
+   A' ?- eventually arm P s'
+}
+\noindent Here {s'} is a fresh, later state variable; the {eventually}
+postcondition {P} is otherwise unchanged, although the {MAYCHANGE} frame inside
+it may be normalised from an abbreviated register-set form into the explicit
+list form. {A'} is {A} with every assumption mentioning the old state —
+program-counter value, code-loaded fact, register and memory readings, and the
+accumulated {MAYCHANGE} relation from the initial state — discharged and
+re-asserted for the new state, the {MAYCHANGE} relation being extended by the
+registers, flags and memory block written by the subroutine; a new reading
+assumption equating the destination memory block in the new state with the
+named result variable; and a new arithmetic assumption stating that, under a
+bound hypothesis on the square of the input, the result variable equals the
+Montgomery square of the input modulo the prime. Previously added arithmetic
+assumptions are retained, though their printed position in the list may shift.
+Assumptions not referring to the state (alignment, non-overlapping and earlier
+arithmetic facts) remain.
+
+\USES
+Symbolic execution of ARM machine-code proofs whose goal is an {eventually}
+statement over a symbolic machine state, to jump over an inlined P-384
+Montgomery squaring and continue from the resulting state with its
+specification available as an assumption.
+
+\COMMENTS
+Only this single-subgoal state-advancing outcome is described here, on goals of
+the {eventually} form carrying a symbolic machine state. LOCAL_MONTSQR_P384_TAC
+may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 19 times in 6 files.
+
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/p384_montjadd.ml}
+{arm/proofs/p384_montjadd_alt.ml}
+{arm/proofs/p384_montjdouble.ml}
+{arm/proofs/p384_montjdouble_alt.ml}
+{arm/proofs/p384_montjmixadd.ml}
+{arm/proofs/p384_montjmixadd_alt.ml}
+
+\ENDDOC

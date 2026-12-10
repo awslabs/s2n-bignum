@@ -1,0 +1,41 @@
+\DOC STASH_ASMS_OF_READ_STATES
+
+\TYPE {STASH_ASMS_OF_READ_STATES : string list -> tactic}
+
+\SYNOPSIS
+Removes from the goal's assumption list every assumption that mentions one of
+the named machine states, leaving the conclusion unchanged.
+
+\DESCRIBE
+The argument {stnames : string list} gives the names of the state variables
+whose assumptions are to be discharged; an assumption is dropped exactly when
+it refers to one of these states. The removed assumptions are those
+constraining the listed states — register and memory reads, code-loaded facts,
+event-trace facts and frame/{MAYCHANGE} relations ending in such a state — and
+they can occur anywhere in the list, so the surviving assumptions, which keep
+their original relative order, are renumbered.
+{
+         A ?- t
+     ================  STASH_ASMS_OF_READ_STATES stnames
+         A' ?- t
+}
+\noindent Here {A'} is {A} with all assumptions referring to the listed state
+names deleted; when no assumption mentions them, the goal comes out unchanged.
+
+\USES
+Pruning machine-state assumptions about chosen states from a goal while leaving
+its conclusion intact.
+
+\COMMENTS
+Only this one assumption-pruning outcome is described here, on goals whose
+assumptions are machine-state facts about two parallel execution traces.
+{STASH_ASMS_OF_READ_STATES} may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{ARM_LOCKSTEP_TAC}, {X86_LOCKSTEP_TAC} and {ARM_N_STEPS_AND_ABBREV_TAC}, among
+others.
+
+\DEFINED
+{common/equiv.ml}
+
+\ENDDOC

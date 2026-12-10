@@ -1,0 +1,53 @@
+\DOC UNDISCH_LABEL_TAC
+
+\TYPE {UNDISCH_LABEL_TAC : string -> tactic}
+
+\SYNOPSIS
+Removes the assumption carried under a given label from the assumption list and
+re-adds it as the antecedent of the goal's conclusion.
+
+\DESCRIBE
+The argument {label} is a string naming the assumption to be discharged.
+Applied to a goal one of whose assumptions is labelled {label} and has term
+{t}, the tactic deletes that assumption and makes its term the antecedent of
+the conclusion, leaving the remaining assumptions {A} unchanged and in their
+original order.
+{
+      A, label: t ?- u
+   ======================  UNDISCH_LABEL_TAC label
+      A ?- t ==> u
+}
+
+\EXAMPLE
+{
+  ...
+   13 [`eventually arm (\s'. read PC s' = word (pc + 2056) /\ P s0 s') s0`] (HEVENTUALLY)
+
+  `steps arm 3284 s0 s_final
+   ==> read PC s_final = word (pc + 2056) /\ P s0 s_final`
+
+  ===================================  UNDISCH_LABEL_TAC "HEVENTUALLY"
+
+  ...
+
+  `eventually arm (\s'. read PC s' = word (pc + 2056) /\ P s0 s') s0
+   ==> steps arm 3284 s0 s_final
+   ==> read PC s_final = word (pc + 2056) /\ P s0 s_final`
+}
+
+\USES
+Use on a goal with a labelled assumption when that assumption should become
+part of the conclusion as an implication antecedent.
+
+\COMMENTS
+Only this one kind of transformation is described here, with the labelled
+assumption being the highest-numbered one in the printed assumption list.
+{UNDISCH_LABEL_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written once in 1 file. It is also used in the
+definition of {PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC}.
+
+\DEFINED
+{common/misc.ml}
+
+\ENDDOC

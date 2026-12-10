@@ -1,0 +1,48 @@
+\DOC LOCAL_NSQR_SAFETY_TAC
+
+\TYPE {LOCAL_NSQR_SAFETY_TAC : string -> int -> tactic}
+
+\SYNOPSIS
+{LOCAL_NSQR_SAFETY_TAC} discharges a called subroutine inside an {eventually}
+goal by instantiating a named specification assumption, replacing the pre-call
+state description by a post-call one and adding fresh existential witnesses
+about the event trace.
+
+\DESCRIBE
+{LOCAL_NSQR_SAFETY_TAC assump_name n} takes {assump_name : string}, the label
+of the assumption in the goal holding the subroutine specification to apply,
+and {n : int}, the index used to form the name of the state variable that the
+goal's conclusion and the new assumptions are stated about (the successor of
+the pre-call state's index). The conclusion keeps its {eventually} form but is
+restated about a new state variable whose index is one greater than that of the
+state it mentioned before. All assumptions describing the old state — program
+loaded, register and memory reads, flag values including any {undefined_*}
+equations, the accumulated {MAYCHANGE} relation, and the event-trace equation —
+are deleted, and corresponding assumptions about the new state are added: a
+program counter equation at the subroutine's exit, an event-trace equation
+expressing the new trace as the old one extended by a freshly named witness,
+two assumptions characterising that witness (an equation defining it and a
+{memaccess_inbounds} fact about it), the program-loaded fact, the surviving
+register and memory reads, and an extended {MAYCHANGE} relation. The named
+specification assumption is moved to the highest-numbered position, while the
+other retained assumptions, including previously accumulated witness facts,
+stay in order. Exactly one subgoal is produced.
+
+\USES
+Applied to a goal whose conclusion is an {eventually} statement about a machine
+state and whose assumptions include the named specification, to step the proof
+past a subroutine call to the post-call state.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of that form.
+{LOCAL_NSQR_SAFETY_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 26 times in 2 files, all of them right
+after {X86_STEPS_TAC}.
+
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{x86/proofs/edwards25519_decode.ml}
+{x86/proofs/edwards25519_decode_alt.ml}
+
+\ENDDOC

@@ -1,0 +1,42 @@
+\DOC SIMPLE_ORTHOGONAL_COMPONENTS_TAC
+
+\TYPE {SIMPLE_ORTHOGONAL_COMPONENTS_TAC : tactic}
+
+\SYNOPSIS
+SIMPLE_ORTHOGONAL_COMPONENTS_TAC proves goals asserting that two state
+components are orthogonal, closing them outright.
+
+\DESCRIBE
+SIMPLE_ORTHOGONAL_COMPONENTS_TAC takes no arguments. Applied to a goal whose
+conclusion is an {orthogonal_components t u} claim between two state components
+— registers, flags, subfield views such as halves of a register, {rvalue}
+expressions, or memory viewed through byte/bytelist/bytes accessors — it
+discharges the goal completely:
+{
+   A ?- orthogonal_components t u
+   ========================================  SIMPLE_ORTHOGONAL_COMPONENTS_TAC
+}
+
+\EXAMPLE
+{
+  `orthogonal_components PF ZMM22`
+
+  ====================================  SIMPLE_ORTHOGONAL_COMPONENTS_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging orthogonality side conditions on state components as they arise.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals of this single form
+and with no assumptions present. SIMPLE_ORTHOGONAL_COMPONENTS_TAC may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written once in 1 file.
+
+\DEFINED
+{common/components.ml}
+
+\ENDDOC

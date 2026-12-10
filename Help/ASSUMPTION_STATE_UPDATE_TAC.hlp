@@ -1,0 +1,47 @@
+\DOC ASSUMPTION_STATE_UPDATE_TAC
+
+\TYPE {ASSUMPTION_STATE_UPDATE_TAC : tactic}
+
+\SYNOPSIS
+On a goal whose conclusion is an implication whose antecedent equates a nest of
+state writes applied to one state with another state variable,
+ASSUMPTION_STATE_UPDATE_TAC adds copies of the existing assumptions about the
+earlier state, restated for the later state.
+
+\DESCRIBE
+ASSUMPTION_STATE_UPDATE_TAC takes no arguments. For each existing assumption
+that mentions the earlier state of the write-equation and whose component is
+untouched by the writes in that equation, the same statement with the later
+state substituted is appended at the end of the assumption list (so the new
+assumptions have the highest numbers). The transferred facts include register,
+flag, memory and event-trace readings as well as compound statements: lists of
+readings, quantified statements over readings, and negated flag readings. The
+number added ranges from a few to many, and when nothing survives transfer the
+new part may be empty. The conclusion is left completely unchanged and no
+assumption is removed.
+{
+      A ?- t = u ==> v
+   =================== ASSUMPTION_STATE_UPDATE_TAC
+      A, A' ?- t = u ==> v
+}
+\noindent where {A'} is the possibly empty list of restated assumptions.
+
+\USES
+Applied to a goal of this implication-with-state-equation shape to carry
+forward known facts about the earlier state to the later state, making them
+available as assumptions.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of that
+implication-with-state-equation shape. ASSUMPTION_STATE_UPDATE_TAC may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 3 times in 3 files, 2 of them right
+after {NONSELFMODIFYING_STATE_UPDATE_TAC}. It is also used in the definitions
+of {ARM_STEP_TAC}, {ENSURES_FORGET_COMPONENTS_TAC} and {ENSURES_SUBLEMMA_TAC},
+among others.
+
+\DEFINED
+{common/components.ml}
+
+\ENDDOC

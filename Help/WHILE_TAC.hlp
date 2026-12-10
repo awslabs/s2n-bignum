@@ -1,0 +1,48 @@
+\DOC WHILE_TAC
+
+\TYPE {WHILE_TAC : bool ref -> tactic -> tactic}
+
+\SYNOPSIS
+Repeatedly applies a tactic to the goal while a supplied boolean reference
+remains set, producing a single transformed goal.
+
+\DESCRIBE
+{WHILE_TAC flag tac} takes {flag}, a {bool ref} consulted between iterations,
+and {tac}, the tactic run on each iteration; the loop keeps applying {tac} as
+long as {flag} holds, and the body may clear {flag} to stop. Each iteration
+rewrites the goal in place, so the result is always one subgoal. The conclusion
+is a state-machine predicate applied to a state term, and the iterations
+advance that state term to a later one, sometimes simplifying the conclusion's
+body by dropping a trailing trivial conjunct. The assumption list is rebuilt:
+assumptions mentioning the old state are discharged and replaced by
+corresponding facts about the new state, together with accumulated new facts
+{z1 ... zp} (a combined cumulative-change assumption relating the original and
+final states, an abbreviated-trace equation, and a derived side condition),
+while assumptions not mentioning the state are retained, though they may be
+re-added in a new position.
+{
+        A ?- P t
+     ====================  WHILE_TAC flag tac
+        A', z1 ... zp ?- P' u
+}
+\noindent Here {A'} keeps the state-independent part of {A} and restates the
+state-dependent part at {u}, and {P'} is {P} possibly with a trivial conjunct
+removed.
+
+\USES
+Driving a goal whose conclusion is a state-machine predicate and whose
+assumptions describe an initial state forward through successive states,
+accumulating the resulting facts, until the flag is cleared.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals whose conclusion is
+such a state-machine predicate and whose assumptions describe an initial state.
+{WHILE_TAC} may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{GEN_PROVE_SAFETY_SPEC_TAC}.
+
+\DEFINED
+{common/consttime.ml}
+
+\ENDDOC

@@ -1,0 +1,59 @@
+\DOC X86_MACRO_SIM_ABBREV_TAC
+
+\TYPE {X86_MACRO_SIM_ABBREV_TAC : thm -> int -> (string * (term list)) list -> term -> tactic -> int -> string list -> tactic}
+
+\SYNOPSIS
+X86_MACRO_SIM_ABBREV_TAC discharges one inlined macro call inside an
+{eventually}-style x86 simulation goal by proving the macro's local
+specification, advancing the symbolic state to a new state variable and
+introducing fresh abbreviation variables for the macro's results.
+
+\DESCRIBE
+The arguments are: {mc}, the (execution-trimmed) machine-code theorem for the
+program being simulated; {codelen}, the number of instructions the macro
+occupies, used to step past it; {localvars}, the table mapping local-variable
+names to their base pointer and offset, used to instantiate the macro's address
+arguments; {template}, the parametrized specification (an {ensures} statement,
+usually under several {!}-quantified parameters and hypotheses) that the
+macro's code is shown to satisfy; {core_tac}, the tactic proving that
+specification; {prep}, a count of preparatory instructions executed before the
+macro body proper; and {ilist}, the names of the local variables involved,
+whose first entry names the output, to be abbreviated by a fresh variable of
+that name, and whose remaining entries name the inputs.
+
+The tactic leaves exactly one goal. Its conclusion keeps the {eventually} body
+unchanged, but the final state argument is replaced by a fresh later state
+variable. Among the assumptions, every fact mentioning the old state — the
+program-counter value, register and memory reads, flags, the accumulated
+{MAYCHANGE} relation from the initial state, and the {bytes_loaded} fact — is
+removed and re-asserted for the new state, with the program counter advanced
+past the macro, the {MAYCHANGE} relation extended by the locations the macro
+may write, and the memory read for the output location equated to a fresh
+variable {t} named by the first entry of {ilist}. An assumption stating the
+macro's postcondition for {t} (often as an implication guarded by the macro's
+input side conditions) is added. All assumptions not mentioning the state are
+retained.
+{
+        A ?- eventually ... s
+       =============================================  X86_MACRO_SIM_ABBREV_TAC mc codelen localvars template core_tac prep ilist
+        A' ?- eventually ... s'
+}
+\noindent where {A'} is {A} with the state-dependent facts re-stated at {s'},
+plus the new abbreviation and postcondition assumptions.
+
+\USES
+Stepping a symbolic x86 simulation past an inlined macro call, replacing its
+effect by a local specification and a fresh variable for its result.
+
+\COMMENTS
+Only this one kind of outcome is described here, on x86 simulation goals of
+this shape. X86_MACRO_SIM_ABBREV_TAC may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{LOCAL_MUL_P25519_TAC}, {LOCAL_SUB_TWICE4_TAC} and {LOCAL_ADD_TWICE4_TAC},
+among others.
+
+\DEFINED
+{x86/proofs/x86.ml}
+
+\ENDDOC

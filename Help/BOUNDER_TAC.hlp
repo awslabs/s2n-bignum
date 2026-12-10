@@ -1,0 +1,61 @@
+\DOC BOUNDER_TAC
+
+\TYPE {BOUNDER_TAC : thm list -> tactic}
+
+\SYNOPSIS
+{BOUNDER_TAC} proves a goal asserting numeric bounds on an arithmetic
+expression, closing it outright.
+
+\DESCRIBE
+{BOUNDER_TAC} takes one argument of type {thm list}, either empty or a list of
+theorems. On success it proves the conclusion from the goal's own structure,
+leaving the assumptions {A} untouched and unconsulted:
+{
+      A ?- t
+   =============  BOUNDER_TAC []
+}
+\noindent The conclusions it closes are bound statements about natural-number,
+integer or real arithmetic expressions built from arithmetic operators,
+numerals, powers and word-level functions such as {val}, {bitval} and
+{bignum_of_wordlist}, written either as a single inequality or as a conjunction
+of a lower and an upper bound (upper bounds, lower bounds, or a conjunction of
+them).
+
+\FAILURE
+{BOUNDER_TAC} fails with a plain "no tactic applies" error on a goal whose
+conclusion is a bound statement of the same general shape but whose bound its
+arithmetic reasoning cannot establish. It fails inside its rewriting stage on a
+goal whose conclusion is not of the bounding form it handles — for example an
+equation between non-arithmetic objects, a modular-congruence statement, or a
+negated relation on a modulus expression — whether the theorem list is empty or
+non-empty.
+
+\EXAMPLE
+{
+  ...
+
+  `&0 <= &(val y_2) + &2 pow 64 * (&(val y_3) + &2 pow 64 * &0) /\
+   &(val y_2) + &2 pow 64 * (&(val y_3) + &2 pow 64 * &0) < &2 pow 128`
+
+  ==================  BOUNDER_TAC []
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging arithmetic bound goals on expressions over naturals, integers or
+reals, including word-level arithmetic, in one step.
+
+\COMMENTS
+Only this one kind of successful outcome is described here, and only with an
+empty theorem list. {BOUNDER_TAC} may behave differently on other goals or with
+a supplied list of theorems.
+
+In the s2n-bignum proofs it is written 2228 times in 411 files. It is also used
+in the definitions of {LOCAL_MUL_P25519_TAC}, {LOCAL_MUL_4_TAC} and
+{LOCAL_SUB_TWICE4_TAC}, among others.
+
+\DEFINED
+{common/interval.ml}
+
+\ENDDOC

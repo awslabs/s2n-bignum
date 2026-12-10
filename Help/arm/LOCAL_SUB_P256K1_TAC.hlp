@@ -1,0 +1,54 @@
+\DOC LOCAL_SUB_P256K1_TAC
+
+\TYPE {LOCAL_SUB_P256K1_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+{LOCAL_SUB_P256K1_TAC} symbolically executes the inlined modular-subtraction
+subroutine in an {eventually}-style machine-code goal, advancing the symbolic
+state to the instruction after the subroutine and recording the subtraction's
+result as a new assumption.
+
+\DESCRIBE
+{LOCAL_SUB_P256K1_TAC} takes an {int} selecting the subroutine instance/offset
+within the enclosing code, and a {string list} giving the name of the result
+variable followed by the names of the two operand variables; these names
+determine which existing memory-content assumptions are read as inputs and
+under which name the output is recorded. All assumptions mentioning the old
+state — the program-counter equation, the {aligned_bytes_loaded} fact, the
+register and memory-content readings, and the accumulated {MAYCHANGE} frame —
+are discharged and replaced by corresponding assumptions about a fresh
+successor state variable, with the program counter advanced past the
+subroutine, the frame extended by the written location, and the memory-content
+assumption for the destination now equating it to the named result. One new
+arithmetic assumption is appended near the end of the list, stating that if
+both operand values are below the modulus then the (integer-cast) result equals
+the difference of the operands taken {rem} the modulus; purely mathematical
+assumptions already present are kept and may be reordered. The conclusion is
+unchanged apart from the state it is applied to.
+{
+      A ?- eventually ... s_n
+     ======================================= LOCAL_SUB_P256K1_TAC i [result; op1; op2]
+      A' ?- eventually ... s_{n+1}
+}
+
+\USES
+Applied to a machine-code goal of this {eventually} shape, to step the symbolic
+state over an inlined modular subtraction and obtain the arithmetic
+characterisation of its result.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this
+{eventually} machine-code shape. {LOCAL_SUB_P256K1_TAC} may behave differently
+on other goals.
+
+In the s2n-bignum proofs it is written 28 times in 4 files, 16 of them right
+after {LOCAL_MUL_P256K1_TAC}.
+
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{arm/proofs/secp256k1_jadd.ml}
+{arm/proofs/secp256k1_jadd_alt.ml}
+{arm/proofs/secp256k1_jmixadd.ml}
+{arm/proofs/secp256k1_jmixadd_alt.ml}
+
+\ENDDOC

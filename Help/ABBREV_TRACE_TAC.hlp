@@ -1,0 +1,47 @@
+\DOC ABBREV_TRACE_TAC
+
+\TYPE {ABBREV_TRACE_TAC : thm list ref -> tactic}
+
+\SYNOPSIS
+Replaces the assumption equating the current trace read with events prepended
+to an old trace abbreviation by an equation against a freshly named
+abbreviation, updating the accompanying in-bounds assumption to match and
+leaving the conclusion unchanged.
+
+\DESCRIBE
+The argument {stored_abbrevs : thm list ref} is a mutable reference holding the
+abbreviation theorems; ABBREV_TRACE_TAC consults it and extends it so that the
+newly introduced trace abbreviation is recorded there. The tactic produces
+exactly one subgoal with the same conclusion. It removes the assumption
+equating the trace read of the current state with a list of event constructors
+prepended to a previously abbreviated trace applied to the goal's parameters,
+together with the assumption stating the in-bounds property of that old
+abbreviation, and puts in their place an equation of the same read against a
+freshly named abbreviation applied to the same parameters, positioned where the
+old equation stood, plus the corresponding in-bounds assumption for the new
+abbreviation, appended as the highest-numbered assumption. All other
+assumptions are kept in order.
+{
+      A, read-trace = <events prepended to old-abbrev>, inbounds(old-abbrev) ?- t
+     =========================================================================  ABBREV_TRACE_TAC stored_abbrevs
+      A, read-trace = new-abbrev, inbounds(new-abbrev) ?- t
+}
+\noindent When no assumption of that shape is present, the goal and its
+assumptions come back unchanged.
+
+\USES
+Applied to goals about machine execution whose conclusion is an {eventually}
+statement, to abbreviate the accumulated event trace by a new constant.
+
+\COMMENTS
+Only these two outcomes are described here, on goals about machine execution
+whose conclusion is an {eventually} statement. ABBREV_TRACE_TAC may behave
+differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{GEN_PROVE_SAFETY_SPEC_TAC}.
+
+\DEFINED
+{common/consttime.ml}
+
+\ENDDOC

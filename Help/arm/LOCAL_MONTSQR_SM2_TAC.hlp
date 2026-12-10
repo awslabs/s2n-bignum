@@ -1,0 +1,56 @@
+\DOC LOCAL_MONTSQR_SM2_TAC
+
+\TYPE {LOCAL_MONTSQR_SM2_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_MONTSQR_SM2_TAC advances a symbolic-execution goal
+{A ?- eventually arm P s} past an inlined Montgomery-squaring subroutine call,
+replacing the current state variable by a later one and recording the
+subroutine's result as new assumptions.
+
+\DESCRIBE
+The first argument, an {int}, gives the number of extra instructions to step
+over before (or in addition to) the subroutine body. The second, a
+{string list}, names the result variable and the operand variable used when
+phrasing the new assumptions about the squaring's output and its memory
+location. The resulting goal keeps the same {eventually arm P} body, but with a
+fresh, later state variable as its state argument. All assumptions describing
+the old state — the program-counter value, {aligned_bytes_loaded}, the register
+and memory-contents readings, and the accumulated {MAYCHANGE} relation from the
+initial state — are discharged and re-added in the same form for the new state,
+the {MAYCHANGE} relation being extended by the frame components the subroutine
+may write. Two further assumptions are added: a conditional characterisation of
+the named result as the Montgomery square of the named operand modulo the curve
+prime, and an equation stating that the result is held in the subroutine's
+destination memory block in the new state. Assumptions unrelated to the machine
+state (alignment, non-overlapping conditions, and previously derived arithmetic
+facts) are retained, though their printed positions shift.
+{
+      A ?- eventually arm P s
+      ======================================  LOCAL_MONTSQR_SM2_TAC n ["result"; "operand"]
+      A' ?- eventually arm P s'
+}
+
+\USES
+Use on a goal already in the symbolic-execution form above, to step past an
+inlined Montgomery-squaring call and continue reasoning from the later state
+with the subroutine's result available.
+
+\COMMENTS
+Only this one kind of single-goal transformation is described here, on goals of
+the symbolic-execution form above. LOCAL_MONTSQR_SM2_TAC may behave differently
+on other goals.
+
+In the s2n-bignum proofs it is written 19 times in 6 files, 7 of them right
+after another call of it.
+
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/sm2_montjadd.ml}
+{arm/proofs/sm2_montjadd_alt.ml}
+{arm/proofs/sm2_montjdouble.ml}
+{arm/proofs/sm2_montjdouble_alt.ml}
+{arm/proofs/sm2_montjmixadd.ml}
+{arm/proofs/sm2_montjmixadd_alt.ml}
+
+\ENDDOC

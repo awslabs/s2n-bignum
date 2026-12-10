@@ -1,0 +1,56 @@
+\DOC LOCAL_MUX_4_TAC
+
+\TYPE {LOCAL_MUX_4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_MUX_4_TAC steps symbolic execution over a conditional-select ("mux") code
+block, advancing the {eventually} state in the goal's conclusion to a later
+state and recording the selected value as a new assumption.
+
+\DESCRIBE
+LOCAL_MUX_4_TAC takes an {int} and a {string list}. The integer selects which
+mux block (by offset/instance) is executed. The string list names three
+variables: the first is the fresh name bound to the selected result, the other
+two name the two candidate source values that the selection chooses between.
+Applied to a goal whose conclusion is an {eventually} claim about a state
+variable, it yields exactly one subgoal in which that state variable is
+replaced by a later one, the predicate body of the conclusion being otherwise
+unchanged. All assumptions mentioning the old state — program-counter,
+loaded-code, register, flag and memory-contents readings, and the accumulated
+frame-condition assumption — are discharged and re-added at the new state, with
+the frame condition extended by the newly written memory location; the
+surrounding mathematical side conditions are retained, sometimes re-added in
+the same form at a new position in the assumption list. Two new assumptions
+appear: one equating the first named variable to a conditional expression
+choosing between the two other named values according to a flag condition, and
+one stating that the written memory block holds that variable.
+{
+   A, machine-state facts at state s ?- eventually ... s ...
+   ========================================================  LOCAL_MUX_4_TAC n [x1; x2; x3]
+   A, machine-state facts at state s', x1 = (if flag-cond then x2 else x3),
+      memory block holds x1 ?- eventually ... s' ...
+}
+
+\USES
+Use LOCAL_MUX_4_TAC on a goal whose conclusion is an {eventually} claim with a
+large assumption list of machine-state facts, to advance past a mux code block
+and obtain the selected value as an assumption.
+
+\COMMENTS
+Only this single-subgoal state-advancing outcome is described here, on goals
+whose conclusion is an {eventually} claim with a large assumption list of
+machine-state facts. LOCAL_MUX_4_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 20 times in 6 files, 8 of them right
+after {RULE_ASSUM_TAC}.
+
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/curve25519_ladderstep.ml}
+{arm/proofs/curve25519_ladderstep_alt.ml}
+{arm/proofs/curve25519_pxscalarmul.ml}
+{arm/proofs/curve25519_pxscalarmul_alt.ml}
+{arm/proofs/curve25519_x25519_alt.ml}
+{arm/proofs/curve25519_x25519_byte_alt.ml}
+
+\ENDDOC

@@ -1,0 +1,62 @@
+\DOC montred_tac
+
+\TYPE {montred_tac : thm * (thm option array) -> term -> int -> tactic}
+
+\SYNOPSIS
+Symbolically executes a fixed-length block of Montgomery-reduction instructions
+from the current symbolic state, replacing the state-describing assumptions by
+those of the later state, adding abbreviation and arithmetic facts about the
+reduction step, and leaving the goal as an implication whose antecedent is the
+arithmetic identity for the newly computed limbs.
+
+\DESCRIBE
+{montred_tac execth regs n} takes {execth : thm * (thm option array)}, the
+execution/decoding data for the machine-code program being stepped (its
+code-length theorem together with per-instruction decoding information);
+{regs : term}, a list of register terms identifying which registers hold the
+input limbs and the scratch/output values of the step; and {n : int}, the index
+of the current symbolic state, naming the state from which the block is
+executed. The assumptions describing the machine state at the starting state —
+the code-loaded assertion, all {read}-of-component equations, the accumulated
+MAYCHANGE assertion and the program-counter equation — are discharged and
+replaced by the corresponding assumptions for the state reached after the
+block. Also added are an abbreviation equating the current limb list to a fresh
+variable, two word/word-pair equations naming the reduction multiplier and
+intermediate sum, and a real-arithmetic identity about the partially reduced
+value; in some applications a previously proved arithmetic relation about the
+current limbs is also re-added (moved) among the assumptions. These assumptions
+make up {A'} below. The conclusion is turned into {u ==> t'}, where {u} is the
+arithmetic identity relating the newly produced limbs to the abbreviated input
+and the modulus multiple, and {t'} is {t} with its state argument advanced to
+the new state.
+{
+             A ?- t
+      ====================  montred_tac execth regs n
+          A' ?- u ==> t'
+}
+
+\USES
+Stepping through a Montgomery-reduction block in a goal asserting an
+{eventually}-style machine-code specification at a symbolic state, advancing
+the state and exposing the arithmetic identity for the new limbs as an
+antecedent.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals asserting an
+{eventually}-style machine-code specification at a symbolic state.
+{montred_tac} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 10 times in 4 files. It is also used in
+the definitions of {montred_subst_tac}, {LOCAL_MONTMUL_P384_TAC} and
+{LOCAL_MONTSQR_P384_TAC}.
+
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/bignum_deamont_p384.ml}
+{arm/proofs/bignum_demont_p384.ml}
+{arm/proofs/bignum_montmul_p384.ml}
+{arm/proofs/bignum_montsqr_p384.ml}
+{arm/proofs/p384_montjdouble.ml}
+{arm/proofs/p384_montjmixadd.ml}
+
+\ENDDOC

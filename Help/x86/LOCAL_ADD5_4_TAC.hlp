@@ -1,0 +1,49 @@
+\DOC LOCAL_ADD5_4_TAC
+
+\TYPE {LOCAL_ADD5_4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+{LOCAL_ADD5_4_TAC} advances a symbolic-execution goal across one inlined
+modular-addition subroutine call, replacing the current state variable by a
+successor state and adding assumptions describing the subroutine's result.
+
+\DESCRIBE
+{LOCAL_ADD5_4_TAC} takes an {int}, an offset/index selecting the call site
+within the surrounding code, and a {string list} naming the logical variables
+for the operation's output and its two inputs; the first name becomes the new
+result variable, while the other two name the already-known input quantities
+whose bound and congruence appear in the new assumption. The goal's conclusion
+is an {eventually} statement about a state variable; it becomes the same
+statement about a fresh successor state variable. The assumptions about the old
+state — program counter value, {bytes_loaded}, register and memory-content
+readings, and the accumulated {MAYCHANGE} frame — are discharged and re-added
+phrased in the new state, with the program counter advanced and the {MAYCHANGE}
+frame extended by the newly written memory region; the input assumption for the
+consumed operand is dropped. Two new assumptions appear: an equation reading
+the output memory region of the new state as the freshly named result variable,
+and an implication bounding that variable and giving its congruence to the sum
+of the two named inputs. Exactly one subgoal results.
+
+\USES
+Use {LOCAL_ADD5_4_TAC} on a symbolic-execution goal carrying a large assumption
+list of this form, to step past one modular-addition call and obtain the
+successor state together with the facts about its result.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals carrying a
+large assumption list of this symbolic-execution form. {LOCAL_ADD5_4_TAC} may
+behave differently on other goals.
+
+In the s2n-bignum proofs it is written 6 times in 6 files, 4 of them right
+after {LOCAL_SQR_4_TAC}.
+
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{x86/proofs/curve25519_ladderstep.ml}
+{x86/proofs/curve25519_ladderstep_alt.ml}
+{x86/proofs/curve25519_pxscalarmul.ml}
+{x86/proofs/curve25519_pxscalarmul_alt.ml}
+{x86/proofs/curve25519_x25519.ml}
+{x86/proofs/curve25519_x25519_alt.ml}
+
+\ENDDOC

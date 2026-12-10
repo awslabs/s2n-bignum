@@ -1,0 +1,62 @@
+\DOC LOCAL_SQR_4_TAC
+
+\TYPE {LOCAL_SQR_4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_SQR_4_TAC advances a symbolic-execution goal about an {eventually}
+machine-state predicate across one inlined modular-squaring subroutine call,
+replacing the current state variable by a successor state and installing the
+subroutine's result facts as assumptions.
+
+\DESCRIBE
+LOCAL_SQR_4_TAC takes an {int} selecting the instance/offset of the subroutine
+occurrence to step over, and a {string list} of two names identifying the
+output and input quantities — the destination buffer value and the value being
+squared — from which the new assumptions are built. The state variable in the
+conclusion is replaced by a fresh successor state variable, and every
+assumption mentioning the old state (program-counter value,
+{aligned_bytes_loaded}, register and memory reads, and the accumulated
+{MAYCHANGE} frame relation) is discharged and re-added for the new state: the
+program counter is advanced, the {MAYCHANGE} frame is extended by the registers
+and memory locations the subroutine clobbers, and the memory read of the
+destination buffer now yields a new result variable. Two further assumptions
+about that result are added: a bound of the form {t < u} and a modular
+congruence equating it with the square of the squared input.
+{
+      A ?- eventually ... s
+      ======================  LOCAL_SQR_4_TAC n ["out"; "in"]
+      A' ?- eventually ... s'
+}
+\noindent Here {A'} is {A} with the state-dependent assumptions restated at
+{s'}, plus the bound and the congruence for the new result.
+
+\USES
+Stepping a symbolic-execution goal whose conclusion is an {eventually}
+predicate, accompanied by a large body of state-describing assumptions, over
+one modular-squaring subroutine call while retaining the subroutine's result
+facts.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals whose
+conclusion is an {eventually} predicate with a large body of state-describing
+assumptions. LOCAL_SQR_4_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 68 times in 12 files, 24 of them right
+after another call of it.
+
+\DEFINED
+Each of these 12 proof files defines its own version, for its own code:
+{arm/proofs/curve25519_ladderstep.ml}
+{arm/proofs/curve25519_ladderstep_alt.ml}
+{arm/proofs/curve25519_pxscalarmul.ml}
+{arm/proofs/curve25519_pxscalarmul_alt.ml}
+{arm/proofs/curve25519_x25519_alt.ml}
+{arm/proofs/curve25519_x25519_byte_alt.ml}
+{arm/proofs/edwards25519_epdouble.ml}
+{arm/proofs/edwards25519_epdouble_alt.ml}
+{arm/proofs/edwards25519_pdouble.ml}
+{arm/proofs/edwards25519_pdouble_alt.ml}
+{arm/proofs/edwards25519_scalarmuldouble.ml}
+{arm/proofs/edwards25519_scalarmuldouble_alt.ml}
+
+\ENDDOC

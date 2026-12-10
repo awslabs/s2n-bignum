@@ -1,0 +1,57 @@
+\DOC LOCAL_MUL_TAC
+
+\TYPE {LOCAL_MUL_TAC : int -> tactic}
+
+\SYNOPSIS
+{LOCAL_MUL_TAC} discharges a subroutine call to a modular-multiplication
+routine inside an {eventually} goal, advancing the symbolic machine state by
+one step and replacing the state-describing assumptions with ones about the new
+state.
+
+\DESCRIBE
+{LOCAL_MUL_TAC} takes one {int} argument, the index of the new symbolic state,
+which is used to name the state variable mentioned by the resulting assumptions
+and by the goal's {eventually} argument. It applies to a goal
+{A ?- eventually P s} in which {A} contains a block {S(s)} of assumptions
+describing the state {s}: code loaded, register and memory contents, program
+counter, and an accumulated MAYCHANGE relation from the initial state. The
+whole block for {s} is removed and a corresponding block {S'(s')} for the
+successor state {s'} is added, with the program counter set to the post-call
+address, the destination memory block's contents replaced by the product of the
+two argument blocks reduced modulo the prime, assumptions for registers holding
+the now-consumed call arguments dropped, and the MAYCHANGE relation re-stated
+for the new state. The conclusion is the same {eventually} formula with {s'}
+substituted for {s}. The remaining assumptions {A}, such as the nonoverlapping
+and arithmetic side conditions, are left untouched.
+{
+       A, S(s) ?- eventually P s
+     ========================================  LOCAL_MUL_TAC n
+       A, S'(s') ?- eventually P s'
+}
+
+\USES
+Use {LOCAL_MUL_TAC} on an {eventually} goal whose assumptions describe the
+current symbolic state at a call to the modular-multiplication routine, to step
+past the call and obtain assumptions about the resulting state.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of the shape
+shown.
+
+In the s2n-bignum proofs it is written 100 times in 10 files, 92 of them right
+after {X86_STEPS_TAC}.
+
+\DEFINED
+Each of these 10 proof files defines its own version, for its own code:
+{x86/proofs/bignum_invsqrt_p25519.ml}
+{x86/proofs/bignum_invsqrt_p25519_alt.ml}
+{x86/proofs/bignum_sqrt_p25519.ml}
+{x86/proofs/bignum_sqrt_p25519_alt.ml}
+{x86/proofs/edwards25519_decode.ml}
+{x86/proofs/edwards25519_decode_alt.ml}
+{x86/proofs/p256_scalarmul.ml}
+{x86/proofs/p256_scalarmul_alt.ml}
+{x86/proofs/p256_scalarmulbase.ml}
+{x86/proofs/p256_scalarmulbase_alt.ml}
+
+\ENDDOC

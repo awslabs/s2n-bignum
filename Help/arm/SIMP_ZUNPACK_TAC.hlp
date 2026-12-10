@@ -1,0 +1,44 @@
+\DOC SIMP_ZUNPACK_TAC
+
+\TYPE {SIMP_ZUNPACK_TAC : int -> thm -> tactic}
+
+\SYNOPSIS
+Rewrites the assumptions of the goal with a supplied correctness theorem and
+simplification keyed to a bit-width argument, leaving the conclusion untouched.
+
+\DESCRIBE
+The argument {d : int} is a numeric bit-width parameter controlling the
+simplification applied to the assumptions; {zunpack_correct : thm} is an
+equational theorem whose left-hand side is sought in the assumptions and
+replaced by its right-hand side. The tactic produces exactly one subgoal with
+the same conclusion. The assumption list keeps its length and order; where an
+assumption's statement matches the rewriting induced by the two arguments, that
+assumption is removed and its rewritten version added in the same position;
+otherwise the goal is returned unchanged.
+{
+             A ?- t
+     =========================  SIMP_ZUNPACK_TAC d zunpack_correct
+             A' ?- t
+}
+\noindent where {A'} is {A} with zero or more assumptions replaced by rewritten
+forms. Often the assumptions come out textually identical; an assumption may be
+rewritten into a more compact equivalent.
+
+\USES
+Applied to a goal whose conclusion is an {eventually}-style machine-state
+statement with a large assumption list, to normalise those assumptions using
+the correctness theorem.
+
+\COMMENTS
+Only this one kind of change to the assumptions is described here, on goals of
+the above form. {SIMP_ZUNPACK_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 2 times in 2 files, all of them right
+after {SIMD_SIMPLIFY_TAC}.
+
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{arm/proofs/mldsa_polyz_unpack_17.ml}
+{arm/proofs/mldsa_polyz_unpack_19.ml}
+
+\ENDDOC

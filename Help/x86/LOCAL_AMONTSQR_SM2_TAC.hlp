@@ -1,0 +1,53 @@
+\DOC LOCAL_AMONTSQR_SM2_TAC
+
+\TYPE {LOCAL_AMONTSQR_SM2_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_AMONTSQR_SM2_TAC advances an {eventually}-style machine-state goal across
+one inlined almost-Montgomery-squaring subroutine call, replacing the current
+state variable by a fresh successor state and adding assumptions characterising
+the squared result stored in memory.
+
+\DESCRIBE
+LOCAL_AMONTSQR_SM2_TAC takes an {int}, selecting which code block/offset of the
+enclosing program the step corresponds to, and a {string list}, naming the
+result variable and the input operand variable, which appear in the added
+assumptions about the computed value and the memory location it is written to.
+Applied to a goal whose conclusion is an {eventually} property of a state {s},
+it produces one subgoal with the same {eventually} property applied to a fresh
+later state variable {s'}:
+{
+      A ?- eventually ... s
+    ================================  LOCAL_AMONTSQR_SM2_TAC n [result; input]
+      A' ?- eventually ... s'
+}
+\noindent Here {A'} is obtained from {A} as follows. All state-dependent
+assumptions of {A} — program-counter, register, memory-content and loading
+facts, and the accumulated {MAYCHANGE} frame relating the initial state to the
+current one — are discharged and re-added with {s'} in place of {s}, the
+{MAYCHANGE} frame being extended by the memory region written in this step;
+purely arithmetic assumptions are kept unchanged. Three new assumptions appear:
+the new program counter value, a bound of the form {t < u} on the result
+variable, and a congruence stating that the result is the Montgomery square of
+the named input modulo the field prime, together with an equation reading the
+result out of the appropriate memory block of the stack frame.
+
+\USES
+Use LOCAL_AMONTSQR_SM2_TAC to step an {eventually} machine-state goal past an
+inlined almost-Montgomery-squaring call, obtaining the successor state together
+with the characterisation of the squared result in memory.
+
+\COMMENTS
+Only this single-subgoal state-advancing behaviour is described here, on goals
+of this one {eventually} shape. LOCAL_AMONTSQR_SM2_TAC may behave differently
+on other goals.
+
+In the s2n-bignum proofs it is written 5 times in 2 files, 2 of them right
+after {ENSURES_INIT_TAC}.
+
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{x86/proofs/sm2_montjadd.ml}
+{x86/proofs/sm2_montjmixadd.ml}
+
+\ENDDOC

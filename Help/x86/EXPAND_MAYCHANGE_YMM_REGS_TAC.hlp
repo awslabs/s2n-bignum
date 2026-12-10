@@ -1,0 +1,41 @@
+\DOC EXPAND_MAYCHANGE_YMM_REGS_TAC
+
+\TYPE {EXPAND_MAYCHANGE_YMM_REGS_TAC : tactic}
+
+\SYNOPSIS
+Rewrites the single {MAYCHANGE}-composition assumption of a goal into a
+normalised form in which every state component is listed in its own one-element
+{MAYCHANGE}, leaving the conclusion untouched.
+
+\DESCRIBE
+{EXPAND_MAYCHANGE_YMM_REGS_TAC} takes no arguments. Applied to a goal whose
+assumption list contains one assumption of the form {(MAYCHANGE l1 ,, ... ,,
+MAYCHANGE ln) s s'}, it replaces that assumption by an equivalent composition
+in which each {MAYCHANGE} carries a singleton component list, with register and
+flag components sorted and duplicated components merged, and memory components
+placed last. All other assumptions and the conclusion are unchanged, except
+that the rewritten assumption is removed and re-added at the end of the
+assumption list, so earlier assumptions shift position.
+{
+   A, (MAYCHANGE l1 ,, ... ,, MAYCHANGE ln) s s' ?- t
+   =================================================== EXPAND_MAYCHANGE_YMM_REGS_TAC
+   A, (MAYCHANGE [c1] ,, ... ,, MAYCHANGE [cm]) s s' ?- t
+}
+
+\USES
+Normalising a {MAYCHANGE} hypothesis into per-component form on a goal whose
+conclusion is an {eventually}-style machine-state property.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals whose
+conclusion is an {eventually}-style machine-state property and whose
+assumptions include exactly one such {MAYCHANGE} term.
+{EXPAND_MAYCHANGE_YMM_REGS_TAC} may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{PROVE_SAFETY_SPEC_TAC}.
+
+\DEFINED
+{x86/proofs/consttime.ml}
+
+\ENDDOC

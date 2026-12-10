@@ -1,0 +1,67 @@
+\DOC LOCAL_MUL_4_TAC
+
+\TYPE {LOCAL_MUL_4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances a symbolic-execution goal {eventually arm P s_n} across one inlined
+4-word modular-multiplication block, replacing the assumptions describing {s_n}
+by ones describing the next state and adding a bound and a modular-congruence
+assumption for the product.
+
+\DESCRIBE
+{LOCAL_MUL_4_TAC} takes an {int} and a {string list}. The integer selects a
+variant of the step (both a zero and a non-zero value are allowed); the string
+list supplies the names used for the result variable and for the two operand
+variables appearing in the newly added congruence and bound assumptions. The
+conclusion's state variable {s_n} is replaced by a later state variable {s_m},
+leaving {P} unchanged. Every assumption mentioning the old state — the
+program-counter value, the code-loaded predicate, register and memory reads,
+and the accumulated {MAYCHANGE} relation — is removed and re-added restated for
+{s_m}, with the {MAYCHANGE} relation extended by the components the block
+writes and with one further memory-read assumption giving the destination
+contents as the named result variable; assumptions not mentioning the state are
+kept, though their printed positions shift. Two new assumptions about the named
+result are introduced: a bound, and a congruence equating it modulo the field
+prime to the product of the two named operands.
+{
+      A, state-facts-about-s_n ?- eventually arm P s_n
+    ====================================================  LOCAL_MUL_4_TAC i [result; operand1; operand2]
+      A, bound, congruence, state-facts-about-s_m ?- eventually arm P s_m
+}
+
+\USES
+Stepping a machine-state symbolic execution goal whose conclusion is an
+{eventually arm} statement past a modular-multiplication block, obtaining the
+successor state together with a bound and congruence characterising the
+product.
+
+\COMMENTS
+Only this single kind of step is described here, on goals whose conclusion is
+an {eventually arm} statement and whose assumptions describe one machine state.
+{LOCAL_MUL_4_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 140 times in 18 files, 80 of them right
+after another call of it.
+
+\DEFINED
+Each of these 18 proof files defines its own version, for its own code:
+{arm/proofs/curve25519_ladderstep.ml}
+{arm/proofs/curve25519_ladderstep_alt.ml}
+{arm/proofs/curve25519_pxscalarmul.ml}
+{arm/proofs/curve25519_pxscalarmul_alt.ml}
+{arm/proofs/curve25519_x25519_alt.ml}
+{arm/proofs/curve25519_x25519_byte_alt.ml}
+{arm/proofs/curve25519_x25519base.ml}
+{arm/proofs/curve25519_x25519base_alt.ml}
+{arm/proofs/curve25519_x25519base_byte.ml}
+{arm/proofs/curve25519_x25519base_byte_alt.ml}
+{arm/proofs/edwards25519_epadd.ml}
+{arm/proofs/edwards25519_epadd_alt.ml}
+{arm/proofs/edwards25519_pepadd.ml}
+{arm/proofs/edwards25519_pepadd_alt.ml}
+{arm/proofs/edwards25519_scalarmulbase.ml}
+{arm/proofs/edwards25519_scalarmulbase_alt.ml}
+{arm/proofs/edwards25519_scalarmuldouble.ml}
+{arm/proofs/edwards25519_scalarmuldouble_alt.ml}
+
+\ENDDOC

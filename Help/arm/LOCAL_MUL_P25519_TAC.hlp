@@ -1,0 +1,76 @@
+\DOC LOCAL_MUL_P25519_TAC
+
+\TYPE {LOCAL_MUL_P25519_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Symbolically executes the inlined modular-multiplication subroutine in an
+{eventually} goal, advancing the goal's final state variable past the call and
+recording the product of two named quantities in a fresh result variable.
+
+\DESCRIBE
+The first argument is an {int} offset/index selecting the code block to be
+stepped over; it determines how far the program counter and state counter
+advance. The second is a {string list} of three names: the first names the new
+variable holding the result of the multiplication, the other two name the
+operands whose product is recorded. The conclusion is an {eventually} statement
+applied to a state variable; the tactic replaces that state variable with a
+later one, leaving the postcondition body unchanged. In the assumptions it
+discharges the block describing the old state (program-counter value,
+{aligned_bytes_loaded}, register and memory reads, and the accumulated
+{MAYCHANGE} frame) and adds the corresponding assumptions about the new state:
+an updated program-counter value, a new equation of the form
+{t = (u * u') MOD p_25519} defining the named result (or, where the operands'
+definitions are already available, a form with those definitions substituted),
+re-stated reads at the new state including one giving the result variable at
+its destination address, and an extended {MAYCHANGE} frame covering the newly
+written location. Purely mathematical side-condition assumptions are retained,
+sometimes reordered earlier in the list.
+{
+         A ?- eventually arm P s
+    ========================================  LOCAL_MUL_P25519_TAC n ["t"; "u"; "u'"]
+         A' ?- eventually arm P s'
+}
+\noindent where {A'} replaces the old state's description with the new state's
+and adds the defining equation for the result.
+
+\USES
+Applied to an {eventually} goal with a large assumption list describing an
+intermediate machine state, to step the state past an inlined modular
+multiplication and name its result.
+
+\COMMENTS
+Only this one kind of in-place transformation is described here, on
+{eventually} goals of this shape. {LOCAL_MUL_P25519_TAC} may behave differently
+on other goals.
+
+In the s2n-bignum proofs it is written 58 times in 24 files, 34 of them right
+after another call of it.
+
+\DEFINED
+Each of these 24 proof files defines its own version, for its own code:
+{arm/proofs/curve25519_ladderstep.ml}
+{arm/proofs/curve25519_ladderstep_alt.ml}
+{arm/proofs/curve25519_pxscalarmul.ml}
+{arm/proofs/curve25519_pxscalarmul_alt.ml}
+{arm/proofs/curve25519_x25519.ml}
+{arm/proofs/curve25519_x25519_alt.ml}
+{arm/proofs/curve25519_x25519_byte.ml}
+{arm/proofs/curve25519_x25519_byte_alt.ml}
+{arm/proofs/curve25519_x25519base.ml}
+{arm/proofs/curve25519_x25519base_alt.ml}
+{arm/proofs/curve25519_x25519base_byte.ml}
+{arm/proofs/curve25519_x25519base_byte_alt.ml}
+{arm/proofs/edwards25519_epadd.ml}
+{arm/proofs/edwards25519_epadd_alt.ml}
+{arm/proofs/edwards25519_epdouble.ml}
+{arm/proofs/edwards25519_epdouble_alt.ml}
+{arm/proofs/edwards25519_pdouble.ml}
+{arm/proofs/edwards25519_pdouble_alt.ml}
+{arm/proofs/edwards25519_pepadd.ml}
+{arm/proofs/edwards25519_pepadd_alt.ml}
+{arm/proofs/edwards25519_scalarmulbase.ml}
+{arm/proofs/edwards25519_scalarmulbase_alt.ml}
+{arm/proofs/edwards25519_scalarmuldouble.ml}
+{arm/proofs/edwards25519_scalarmuldouble_alt.ml}
+
+\ENDDOC

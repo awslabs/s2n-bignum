@@ -1,0 +1,48 @@
+\DOC LOCAL_CMSUB38_P521_SAFETY_TAC
+
+\TYPE {LOCAL_CMSUB38_P521_SAFETY_TAC : tactic}
+
+\SYNOPSIS
+Symbolically executes a block of machine instructions from the current state,
+replacing the state-describing assumptions and the goal's final state variable
+with those of a new, later state.
+
+\DESCRIBE
+LOCAL_CMSUB38_P521_SAFETY_TAC takes no arguments. It applies to a goal {A ?-
+eventually arm (\s'. ...) t}, where {t} is a state variable, and produces a
+single subgoal in which {t} is replaced by a fresh later state variable {u}:
+{
+   A ?- eventually arm (\s'. ...) t
+   ========================================  LOCAL_CMSUB38_P521_SAFETY_TAC
+   A' ?- eventually arm (\s'. ...) u
+}
+\noindent In the assumption list, every assumption mentioning the old state {t}
+— program-code loadedness, register and stack-pointer reads, the
+program-counter read, the accumulated event-trace equation, and the {MAYCHANGE}
+frame relation from the initial state — is discharged and replaced by the
+corresponding assumption about {u}, with updated program-counter value,
+extended event list and extended {MAYCHANGE} frame. Assumptions that do not
+mention the state — nonoverlapping and alignment hypotheses, callee
+event/memory-access facts, and the quantified callee correctness theorems — are
+left untouched and keep their positions.
+
+\USES
+Advancing a machine-code {eventually} goal past a block of instructions, so
+that reasoning continues from the later state.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals of the above
+{eventually} form carrying a full set of state-describing assumptions.
+LOCAL_CMSUB38_P521_SAFETY_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 3 times in 3 files, all of them right
+after {LOCAL_CMSUB41_P521_SAFETY_TAC}.
+
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{arm/proofs/p521_jdouble.ml}
+{arm/proofs/p521_jdouble_alt.ml}
+{arm/proofs/p521_jscalarmul.ml}
+{arm/proofs/p521_jscalarmul_alt.ml}
+
+\ENDDOC

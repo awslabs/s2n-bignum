@@ -1,0 +1,68 @@
+\DOC ARM_SUB_LIST_OF_MC_TAC
+
+\TYPE {ARM_SUB_LIST_OF_MC_TAC : thm -> thm -> thm list -> tactic}
+
+\SYNOPSIS
+Proves a correctness/safety goal about a whole program by transferring a given
+theorem about a sub-list (core) of that program's machine code, closing the
+goal outright.
+
+\DESCRIBE
+{core_th} is the already-proved {ensures} theorem stated for the core
+(sub-list) machine code, with its own program name, its own program counter
+variable and its own nonoverlapping hypothesis. {program_sub_mc_def} is an
+equation stating that the core code equals a {SUB_LIST} of the enclosing
+program's code, giving the offset and length of the embedded region.
+{length_ths} is a list of code-length theorems (typically for both the core and
+the enclosing program), used to discharge the arithmetic side conditions
+relating the two lengths and offsets. The tactic applies to a goal whose
+conclusion is universally quantified over the program parameters (and may in
+addition be existentially quantified over an events function) and asserts an
+{ensures} property of the enclosing program, with the program counter offset
+into the embedded region and the postcondition's exit address expressed as that
+offset plus the core length. It discharges the whole goal:
+{
+   A ?- t
+   ========================  ARM_SUB_LIST_OF_MC_TAC core_th program_sub_mc_def length_ths
+}
+
+\EXAMPLE
+{
+  `forall z x y m n pc.
+       nonoverlapping (word pc,LENGTH p256_montjadd_unopt_core_mc) (z,8 * 4)
+       ==> ensures arm
+           (\s.
+                aligned_bytes_loaded s (word pc) p256_montjadd_unopt_core_mc /\
+                read PC s = word (pc + 1368) /\
+                C_ARGUMENTS [z; x; y] s /\
+                bignum_from_memory (x,4) s = m /\
+                bignum_from_memory (y,4) s = n)
+           (\s.
+                read PC s = word (pc + 1368 + 68) /\
+                (m < p_256 /\ n < p_256
+                 ==> &(bignum_from_memory (z,4) s) = (&m - &n) rem &p_256))
+           (MAYCHANGE [PC; X3; X4; X5; X6; X7; X8] ,,
+            MAYCHANGE SOME_FLAGS ,,
+            MAYCHANGE [events] ,,
+            MAYCHANGE [memory :> bignum (z,4)])`
+
+  ============  ARM_SUB_LIST_OF_MC_TAC BIGNUM_SUB_P256_CORRECT (REWRITE_RULE [fst BIGNUM_SUB_P256_EXEC] th) [fst BIGNUM_SUB_P256_EXEC; fst P256_MONTJADD_UNOPT_CORE_EXEC]
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to finish an {ensures} goal about an enclosing program directly from an
+{ensures} theorem already established for an embedded core of its machine code.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals of the shape above
+with no assumptions. {ARM_SUB_LIST_OF_MC_TAC} may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written 51 times in 17 files.
+
+\DEFINED
+{arm/proofs/arm.ml}
+
+\ENDDOC

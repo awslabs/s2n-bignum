@@ -1,0 +1,43 @@
+\DOC LOCAL_KMUL_16_32_TAC
+
+\TYPE {LOCAL_KMUL_16_32_TAC : int -> tactic}
+
+\SYNOPSIS
+Discharges one inlined call to a 16×16-into-32 multiplication subroutine inside
+a larger {eventually arm} goal, advancing the symbolic machine state past the
+call and recording its result.
+
+\DESCRIBE
+LOCAL_KMUL_16_32_TAC takes a single {int} argument, the index of the symbolic
+state at which the call is taken; the resulting goal is stated about the state
+numbered one higher. The conclusion retains its {eventually arm} form and its
+postcondition unchanged, with the final state variable replaced by the
+next-numbered state. All state-dependent assumptions about the old state —
+program counter, register and flag reads, memory contents, the
+{aligned_bytes_loaded} fact and the accumulated {MAYCHANGE ... s0 sN} frame —
+are removed, and corresponding assumptions about the new state are added: a new
+program counter value equal to the saved return address, a memory-contents
+assumption giving the product written to the destination buffer, re-stated
+reads for the registers and memory regions that survive, and an extended
+{MAYCHANGE} frame with further clobbered components appended. The scratch
+register and flag reads that the call clobbers are simply dropped. Non-state
+assumptions (separation, size bounds, algebraic facts) are left untouched at
+their positions. Exactly one goal results.
+
+\USES
+Applied to an {eventually arm} goal whose assumption list describes a symbolic
+ARM state, to step the proof past an inlined 16×16-into-32 multiplication call
+while keeping its result available as an assumption.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of the
+{eventually arm} shape with a large assumption list describing a symbolic ARM
+state. LOCAL_KMUL_16_32_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 3 times in 1 file, all of them right
+after {ARM_STEPS_TAC}.
+
+\DEFINED
+{arm/proofs/bignum_kmul_32_64.ml}
+
+\ENDDOC

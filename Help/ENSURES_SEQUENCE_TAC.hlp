@@ -1,0 +1,41 @@
+\DOC ENSURES_SEQUENCE_TAC
+
+\TYPE {ENSURES_SEQUENCE_TAC : term -> term -> tactic}
+
+\SYNOPSIS
+Splits a goal of the form {A ?- ensures step P Q C} into a conjunction of two
+{ensures} statements meeting at an intermediate program point given by a
+supplied state predicate.
+
+\DESCRIBE
+The argument {n : term} is the program-counter value of the intermediate point,
+given either as an address expression or via an offset function; {q : term} is
+a state predicate (a lambda over the state) giving the assertion to hold at
+that point. From these ENSURES_SEQUENCE_TAC builds the intermediate predicate
+{R}: a lambda over the state asserting that the code is loaded at the base
+address (the code-loadedness conjunct taken from the original precondition),
+that the program counter equals {n}, and the conjuncts of {q}. The same frame
+{C} is reused in both conjuncts, and {P} and {Q} are left untouched.
+{
+       A ?- ensures step P Q C
+     ========================================  ENSURES_SEQUENCE_TAC n q
+       A ?- ensures step P R C /\ ensures step R Q C
+}
+
+\USES
+Applied to a goal whose conclusion is a single {ensures} for a machine-code
+step relation, to decompose the reasoning at a chosen intermediate program
+point with a chosen assertion there.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals whose
+conclusion is one {ensures} for a machine-code step relation.
+ENSURES_SEQUENCE_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 447 times in 127 files. It is also used
+in the definition of {ENSURES_EVENTS_SEQUENCE_TAC}.
+
+\DEFINED
+{common/relational.ml}
+
+\ENDDOC

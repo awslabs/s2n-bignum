@@ -1,0 +1,56 @@
+\DOC LOCAL_MUL_TAC
+
+\TYPE {LOCAL_MUL_TAC : int -> tactic}
+
+\SYNOPSIS
+Advances a symbolic-execution goal about {eventually} across one call to a
+modular-multiplication subroutine, replacing the current state variable by the
+next one and rewriting the assumptions that describe it.
+
+\DESCRIBE
+LOCAL_MUL_TAC takes one {int} argument, the index of the state variable
+produced after the step; the goal before mentions the state with the preceding
+index, and the resulting goal and the new assumptions are stated about the
+state with the given index. It always yields exactly one subgoal. In the
+conclusion, the state term on which {eventually} is asserted becomes the newly
+indexed state, the body of the {eventually} predicate being unchanged. In the
+assumptions, the whole block describing the old state — the code-loaded fact,
+the register and memory read facts, the program-counter value and the
+accumulated frame condition relating the initial state to the old state — is
+discarded, and a corresponding block about the new state is added: the same
+code-loaded fact, read facts for the registers and memory regions still
+described, a new program-counter value, and a frame condition from the initial
+state to the new state. One of the memory read facts is replaced by one whose
+value is the modular product of the two operand values previously recorded, and
+the read facts for the registers holding the subroutine's argument addresses
+are dropped. Assumptions not mentioning the state, such as alignment,
+non-overlap and arithmetic abbreviations, are kept unchanged at the front of
+the assumption list.
+
+\USES
+Use on a goal whose conclusion is an {eventually} assertion about a machine
+state, to step the symbolic state past a modular-multiplication subroutine
+call.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals whose
+conclusion is an {eventually} assertion about a machine state. LOCAL_MUL_TAC
+may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 100 times in 10 files, 92 of them right
+after {ARM_STEPS_TAC}.
+
+\DEFINED
+Each of these 10 proof files defines its own version, for its own code:
+{arm/proofs/bignum_invsqrt_p25519.ml}
+{arm/proofs/bignum_invsqrt_p25519_alt.ml}
+{arm/proofs/bignum_sqrt_p25519.ml}
+{arm/proofs/bignum_sqrt_p25519_alt.ml}
+{arm/proofs/edwards25519_decode.ml}
+{arm/proofs/edwards25519_decode_alt.ml}
+{arm/proofs/p256_scalarmul.ml}
+{arm/proofs/p256_scalarmul_alt.ml}
+{arm/proofs/p256_scalarmulbase.ml}
+{arm/proofs/p256_scalarmulbase_alt.ml}
+
+\ENDDOC

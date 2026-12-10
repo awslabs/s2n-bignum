@@ -1,0 +1,58 @@
+\DOC LOCAL_SQR_P521_SAFETY_TAC
+
+\TYPE {LOCAL_SQR_P521_SAFETY_TAC : string -> tactic}
+
+\SYNOPSIS
+Advances the {eventually} goal of an assembly safety proof past one subroutine
+call, replacing the current machine-state variable with a later one and
+rewriting the state assumptions accordingly, using the labelled assumption
+named by its argument as the specification of the callee.
+
+\DESCRIBE
+The argument {assump_name : string} is the label of an assumption of the goal —
+a universally quantified {ensures} specification for the called routine — which
+is used to take the step; after the step this labelled assumption reappears as
+the highest-numbered assumption of the resulting goal, while the other labelled
+specifications keep their places. Exactly one subgoal is produced. In the
+conclusion, the state argument of {eventually} is replaced by a fresh, later
+state variable, the rest of the conclusion being unchanged apart from
+normalising the register-set expressions inside the {MAYCHANGE} frame. Among
+the assumptions, every one mentioning the old state variable — the
+program-counter, register and stack-pointer readings, the loaded-code
+assumption, the event-trace equation and the accumulated {MAYCHANGE} relation —
+is discharged and replaced by the corresponding assumption about the new state,
+with the {MAYCHANGE} relation extended by the components the call may clobber.
+In addition, new assumptions are introduced for a fresh event-list variable
+{x1 ... xn} (n may be zero, when no new trace variable is produced), giving its
+value as the callee's trace function and its memory-access bounds; previously
+introduced trace equations are retained.
+{
+      A ?- eventually arm P s
+   ======================================= LOCAL_SQR_P521_SAFETY_TAC assump_name
+      A' ?- eventually arm P s'
+}
+\noindent where {A'} drops the assumptions about {s}, adds the corresponding
+ones about {s'} together with the equations for {x1 ... xn}, and ends with the
+assumption named {assump_name}.
+
+\USES
+Stepping an {eventually} safety goal over a subroutine call whose specification
+is already available as a labelled assumption.
+
+\COMMENTS
+Only this one kind of step is described here, on goals whose conclusion is an
+{eventually} statement about a single machine state and whose assumptions
+include several labelled callee specifications. {LOCAL_SQR_P521_SAFETY_TAC} may
+behave differently on other goals.
+
+In the s2n-bignum proofs it is written 23 times in 3 files, 9 of them right
+after another call of it.
+
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{arm/proofs/p521_jdouble.ml}
+{arm/proofs/p521_jdouble_alt.ml}
+{arm/proofs/p521_jscalarmul.ml}
+{arm/proofs/p521_jscalarmul_alt.ml}
+
+\ENDDOC

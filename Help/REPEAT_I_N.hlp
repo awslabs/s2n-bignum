@@ -1,0 +1,75 @@
+\DOC REPEAT_I_N
+
+\TYPE {REPEAT_I_N : int -> int -> (int -> tactic) -> tactic}
+
+\SYNOPSIS
+Applies a tactic-valued function to each integer in a range, running the
+resulting tactics in sequence on the goal.
+
+\DESCRIBE
+{REPEAT_I_N i n t} takes a starting index {i : int}, an iteration count
+{n : int}, so that the indices used run from {i} up to but not including
+{i + n}, and a function {t : int -> tactic} giving, for each index, the tactic
+to apply at that step. The tactics generated for the successive indices are
+applied one after another to a single goal, as if chained with {THEN},
+producing one goal that carries the cumulative effect of the whole sequence.
+The conclusion is rewritten by the sequence (for instance stepping a
+machine-execution predicate forward, lowering a step count, or left unchanged
+while only assumptions change), and the assumption list is reshaped: new
+assumptions {z1 ... zp} are added and, in many cases, assumptions superseded by
+the iteration are removed, so the printed numbering of surviving assumptions
+can change. If {n} is zero, or the generated tactics do nothing to the goal,
+the goal is returned unchanged apart from added assumptions.
+{
+         A ?- t
+     ==================  REPEAT_I_N i n t
+         A' ?- u
+}
+\noindent where {A'} is {A} with assumptions {z1 ... zp} added and possibly
+some removed, and {u} is the conclusion after the whole sequence (possibly
+equal to {t}).
+
+\EXAMPLE
+{
+  ...
+    3 [`aligned_bytes_loaded s0 (word pc) bignum_mul_8_16_unopt_core_mc`]
+    4 [`aligned_bytes_loaded s0 (word_add (word pc) (word 1828))
+        barrier_inst_bytes`]
+    5 [`read PC s0 = word pc`]
+    6 [`read X0 s0 = z`]
+    7 [`read X1 s0 = x`]
+    8 [`read X2 s0 = y`]
+  ...
+   10 [`n0 < 457`]
+
+  `steps arm n0 s0 s' ==> (exists s''. arm s' s'')`
+
+  ============  REPEAT_I_N 0 n (fun i -> let n = mk_var("n" ^ (string_of_int i),numty) in let np1 = mk_var("n" ^ (string_of_int (i+1)),numty) in DISJ_CASES_THEN2 SUBST1_TAC (X_CHOOSE_THEN np1 (fun th -> SUBST_ALL_TAC (REWRITE_RULE[ath2] th))) (SPEC n num_CASES) THENL [ (** SUBGOAL 1 **) SIMPLIFY_STEPS_0_TAC THEN SOLVE_EXISTS_ARM_TAC (snd execth); (** SUBGOAL 2 **) EVENTUALLY_STEPS_EXISTS_STEP_TAC execth i THEN FIRST_X_ASSUM (fun th -> let res = MATCH_MP ath th in ASSUME_TAC (CONV_RULE NUM_REDUCE_CONV res)) ] THEN CLARIFY_TAC)
+
+  ...
+    4 [`aligned_bytes_loaded s457 (word pc) bignum_mul_8_16_unopt_core_mc`]
+    5 [`aligned_bytes_loaded s457 (word_add (word pc) (word 1828))
+        barrier_inst_bytes`]
+    6 [`read X0 s457 = z`]
+    7 [`read PC s457 = word (pc + 1828)`]
+    8 [`n457 < 0`]
+
+  `steps arm n457 s457 s' ==> (exists s''. arm s' s'')`
+}
+
+\USES
+Running a loop whose body is a chain of state-stepping tactics over
+machine-code execution goals.
+
+\COMMENTS
+Only this single-goal outcome is described here, on goals of that machine-code
+execution form. {REPEAT_I_N} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 2 times in 2 files, all of them right
+after {ENSURES_INIT_TAC}. It is also used in the definitions of
+{EQUIV_STEP_TAC} and {PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC}.
+
+\DEFINED
+{common/misc.ml}
+
+\ENDDOC

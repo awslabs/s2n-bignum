@@ -1,0 +1,58 @@
+\DOC LOCAL_SQR_4_TAC
+
+\TYPE {LOCAL_SQR_4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style machine-code goal across one inlined 4-word
+modular squaring subroutine, replacing the current symbolic state with the next
+one and recording the squaring result as new assumptions.
+
+\DESCRIBE
+LOCAL_SQR_4_TAC takes an {int} giving an offset/index used in locating the call
+site, and a {string list} of two names identifying the destination and source
+operand locations of the squaring step. The final state variable of the
+conclusion is replaced by a fresh successor state, and the whole block of
+assumptions describing the old state (program-counter value, {bytes_loaded},
+register and memory reads, and the accumulated {MAYCHANGE} relation) is
+discharged and re-added in terms of the new state, with the {MAYCHANGE} term
+extended by the components the step may clobber; the program-counter assumption
+for the new state names a larger offset. Two assumptions about the freshly
+introduced result value {z} are added: one bounding it below twice the modulus,
+one asserting that it is congruent to the square of the source value modulo
+that modulus. Mathematical side conditions already present in {A} (bounds,
+congruences, definitional equations) are carried over unchanged.
+{
+          A ?- eventually ... s_n
+     ======================================  LOCAL_SQR_4_TAC n ["dest"; "src"]
+          A' ?- eventually ... s_(n+1)
+}
+
+\USES
+Applied to an {eventually} goal carrying a symbolic-state assumption block, to
+step the symbolic execution past an inlined modular squaring subroutine while
+keeping the arithmetic facts about its result.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this
+{eventually} form carrying a symbolic-state assumption block. LOCAL_SQR_4_TAC
+may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 68 times in 12 files, 26 of them right
+after another call of it.
+
+\DEFINED
+Each of these 12 proof files defines its own version, for its own code:
+{x86/proofs/curve25519_ladderstep.ml}
+{x86/proofs/curve25519_ladderstep_alt.ml}
+{x86/proofs/curve25519_pxscalarmul.ml}
+{x86/proofs/curve25519_pxscalarmul_alt.ml}
+{x86/proofs/curve25519_x25519.ml}
+{x86/proofs/curve25519_x25519_alt.ml}
+{x86/proofs/edwards25519_epdouble.ml}
+{x86/proofs/edwards25519_epdouble_alt.ml}
+{x86/proofs/edwards25519_pdouble.ml}
+{x86/proofs/edwards25519_pdouble_alt.ml}
+{x86/proofs/edwards25519_scalarmuldouble.ml}
+{x86/proofs/edwards25519_scalarmuldouble_alt.ml}
+
+\ENDDOC

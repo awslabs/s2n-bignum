@@ -1,0 +1,41 @@
+\DOC DISCARD_NONMATCHING_ASSUMPTIONS
+
+\TYPE {DISCARD_NONMATCHING_ASSUMPTIONS : term list -> tactic}
+
+\SYNOPSIS
+Deletes from the assumption list every assumption that does not match any of
+the supplied term patterns, leaving the conclusion unchanged.
+
+\DESCRIBE
+The argument {pats} is a {term list} of patterns to keep: an assumption
+survives only if it matches at least one pattern in {pats}, and all others are
+discarded. Applied to a goal {A ?- t}, the result is
+{
+           A ?- t
+     ======================  DISCARD_NONMATCHING_ASSUMPTIONS pats
+           A' ?- t
+}
+\noindent where {A'} is the sublist of {A} of those assumptions matching some
+pattern in {pats}, in their original relative order. The conclusion {t} is
+untouched, nothing is added, and no case split occurs. Depending on the
+patterns given, the amount discarded ranges from a handful of assumptions to
+nearly the whole list; duplicate surviving assumptions are retained as separate
+entries.
+
+\USES
+Pruning a large assumption list down to the assumptions of interest, selected
+by pattern, before continuing with a proof.
+
+\COMMENTS
+Only this one kind of transformation, always yielding one goal, is described
+here. {DISCARD_NONMATCHING_ASSUMPTIONS} may behave differently in other
+situations.
+
+In the s2n-bignum proofs it is written 4 times in 3 files, 2 of them right
+after {ASM_REWRITE_TAC}. It is also used in the definitions of
+{ARM_QUICKSTEP_TAC} and {X86_QUICKSTEP_TAC}.
+
+\DEFINED
+{common/misc.ml}
+
+\ENDDOC

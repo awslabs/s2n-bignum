@@ -1,0 +1,47 @@
+\DOC LOCAL_INV_TAC
+
+\TYPE {LOCAL_INV_TAC : int -> tactic}
+
+\SYNOPSIS
+LOCAL_INV_TAC advances a machine-state symbolic-execution goal whose conclusion
+is {eventually ... s_k} through one called subroutine, replacing the current
+state variable by a fresh successor state and rewriting the state-dependent
+assumptions accordingly.
+
+\DESCRIBE
+The argument is an {int}, the index of the new state variable to introduce;
+both the subject of the {eventually} predicate and the state component of the
+rewritten assumptions are renamed to that numbered state. Exactly one subgoal
+results. In the conclusion only the trailing state argument of {eventually}
+changes, from the old state variable to the new one bearing the supplied index;
+the postcondition body is untouched. All assumptions mentioning the old state
+are discharged and replaced by corresponding assumptions about the new state:
+the program-image assumption, the register and memory-content equalities that
+persist, a new equality giving the result of the subroutine call at its
+destination buffer, updated program-counter and stack-pointer readings, and the
+frame/{MAYCHANGE} assumption, which is reattached to the new state with an
+extra component added to it. Purely mathematical and non-overlapping
+assumptions are kept unchanged and stay in position, while the state-dependent
+ones are re-added at the end, so the assumption list is reordered.
+
+\USES
+Applied to an {eventually} goal carrying a rich set of state assumptions, to
+step the symbolic execution over a subroutine call and obtain the same
+postcondition at the next numbered state.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals whose
+conclusion is an {eventually} statement with a rich set of state assumptions
+already present.
+
+In the s2n-bignum proofs it is written 4 times in 4 files, all of them right
+after {X86_STEPS_TAC}.
+
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{x86/proofs/p256_scalarmul.ml}
+{x86/proofs/p256_scalarmul_alt.ml}
+{x86/proofs/p256_scalarmulbase.ml}
+{x86/proofs/p256_scalarmulbase_alt.ml}
+
+\ENDDOC

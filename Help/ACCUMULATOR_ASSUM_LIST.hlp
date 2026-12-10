@@ -1,0 +1,52 @@
+\DOC ACCUMULATOR_ASSUM_LIST
+
+\TYPE {ACCUMULATOR_ASSUM_LIST : ((thm list) -> tactic) -> tactic}
+
+\SYNOPSIS
+{ACCUMULATOR_ASSUM_LIST ttac} filters the goal's assumptions down to those
+having the shape of accumulated word-arithmetic equations and applies {ttac} to
+that list of assumption theorems.
+
+\DESCRIBE
+The argument {ttac : (thm list) -> tactic} receives the filtered list of
+assumption theorems, and the tactic it returns is what acts on the goal;
+typically it is a composition that turns the list into a single conjunction and
+adds it as an antecedent, or one that rewrites with derived equations. The
+assumption list is left unchanged and all the effect is on the conclusion, with
+exactly one subgoal resulting. With {ttac} combining the selected assumptions
+into a derived theorem {th} which is discharged onto the conclusion as a new
+antecedent:
+{
+      A ?- t
+      =========================  ACCUMULATOR_ASSUM_LIST ttac
+      A ?- th ==> t
+}
+\noindent where the goal may already have been an implication, in which case
+the new antecedent is added in front of it. With a rewriting argument the
+derived equations are instead used to rewrite inside {t}:
+{
+      A ?- t
+      =========================  ACCUMULATOR_ASSUM_LIST ttac
+      A ?- u
+}
+
+\USES
+Applied to goals carrying a long list of assumptions of the accumulator form,
+to bring those assumptions to bear on the conclusion, either as a discharged
+antecedent or as rewrite equations.
+
+\COMMENTS
+Only these two kinds of outcome are described here, each yielding a single
+subgoal with the assumption list untouched, on goals carrying a long list of
+assumptions of the accumulator form. {ACCUMULATOR_ASSUM_LIST} may behave
+differently with other arguments or on other goals.
+
+In the s2n-bignum proofs it is written 624 times in 224 files, 385 of them
+right after {REWRITE_TAC}. It is also used in the definitions of
+{LOCAL_MUL_P25519_TAC}, {LOCAL_SQR_4_TAC} and {LOCAL_SQR_P256K1_TAC}, among
+others.
+
+\DEFINED
+{common/interval.ml}
+
+\ENDDOC

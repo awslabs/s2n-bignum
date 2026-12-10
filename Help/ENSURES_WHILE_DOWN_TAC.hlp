@@ -1,0 +1,54 @@
+\DOC ENSURES_WHILE_DOWN_TAC
+
+\TYPE {ENSURES_WHILE_DOWN_TAC : term -> term -> term -> term -> tactic}
+
+\SYNOPSIS
+ENSURES_WHILE_DOWN_TAC reduces an {ensures} goal about a downward-counting loop
+to a single conjunctive goal containing a non-triviality condition, an entry
+step, a loop-body step, a back-branch step and an exit step.
+
+\DESCRIBE
+ENSURES_WHILE_DOWN_TAC takes four term arguments: a numeric trip count {t}
+bounding the loop counter; two program-point terms {u1} and {u2} giving the
+addresses used as the body entry point and the back-branch point respectively;
+and a term {\i s. ...} giving the loop invariant, a predicate on the counter
+and the machine state. Applied to a goal {A ?- ensures ...} with precondition,
+postcondition and frame, it yields one subgoal with assumptions {A} unchanged
+whose conclusion is the conjunction of:
+
+- {~(t = 0)}; - an {ensures} from the original precondition to the invariant
+instantiated at {t} at the first supplied program point; - a universally
+quantified {ensures} over the counter {x1}, guarded by conditions placing {x1}
+strictly below {t} together with {~(x1 = t)}, {~(t = 0)} and {0 < t}, going
+from the invariant at {x1 + 1} at the first program point to the invariant at
+{x1} at the second; - a second universally quantified {ensures} over {x1},
+guarded additionally by {0 < x1} and {~(x1 = 0)}, going from the invariant at
+{x1} at the second program point back to the invariant at {x1} at the first; -
+an {ensures} from the invariant at zero at the second program point to the
+original postcondition.
+
+The invariant bodies are substituted with the program counter set to the
+relevant supplied address, and the loaded-code and frame components are carried
+over from the original goal.
+{
+      A ?- ensures ...
+     ============================================  ENSURES_WHILE_DOWN_TAC t u1 u2 (\i s. ...)
+      A ?- ~(t = 0) /\ ... (the five conjuncts above)
+}
+
+\USES
+Use on an {ensures} goal describing a loop whose counter decreases, to split it
+into the non-triviality, entry, body, back-branch and exit obligations.
+
+\COMMENTS
+Only this single-subgoal transformation is described here, on {ensures} goals
+of this shape. ENSURES_WHILE_DOWN_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 46 times in 46 files, 16 of them right
+after {ABBREV_TAC}. It is also used in the definition of
+{ENSURES_WHILE_UP_TAC}.
+
+\DEFINED
+{common/relational.ml}
+
+\ENDDOC

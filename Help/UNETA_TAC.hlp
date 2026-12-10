@@ -1,0 +1,47 @@
+\DOC UNETA_TAC
+
+\TYPE {UNETA_TAC : term -> tactic}
+
+\SYNOPSIS
+Given an application term {u x}, rewrites the goal's conclusion so that the
+function {u} appears in explicit eta-expanded form {\x. u x}.
+
+\DESCRIBE
+The single {term} argument is an application of a function to a final argument;
+the function part identifies the subterm to eta-expand, and the final argument
+supplies the name of the bound variable used in the resulting abstraction. The
+occurrence of that function subterm in the conclusion is replaced by the
+abstraction, under the goal's leading universal quantifiers {x1 ... xn} (n may
+be zero), which are preserved.
+{
+      A ?- !x1 ... xn. t
+   ======================  UNETA_TAC `u x`
+     A ?- !x1 ... xn. t'
+}
+\noindent where {t'} is {t} with the subterm {u} replaced by {\x. u x}.
+
+\EXAMPLE
+{
+  `forall sz. list_linear_f (read_imm sz)`
+
+  =============================  UNETA_TAC `read_imm sz l`
+
+  `forall sz. list_linear_f (\l. read_imm sz l)`
+}
+
+\USES
+Applied to goals whose conclusions are universally quantified predicate
+applications of partially applied functions, to put those functions into
+explicit eta-expanded form.
+
+\COMMENTS
+Only this one kind of rewriting is described here, on goals with no assumptions
+whose conclusions are universally quantified predicate applications of
+partially applied functions. {UNETA_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 10 times in 1 file.
+
+\DEFINED
+{common/for_hollight.ml}
+
+\ENDDOC

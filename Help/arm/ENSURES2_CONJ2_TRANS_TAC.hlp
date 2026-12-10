@@ -1,0 +1,48 @@
+\DOC ENSURES2_CONJ2_TRANS_TAC
+
+\TYPE {ENSURES2_CONJ2_TRANS_TAC : thm -> thm -> tactic}
+
+\SYNOPSIS
+Given an {ensures2} goal and two {ensures2} theorems for the two halves of a
+composition, {ENSURES2_CONJ2_TRANS_TAC} reduces the goal to an implication
+whose antecedent is a new {ensures2} statement built from the two theorems'
+pre- and postconditions.
+
+\DESCRIBE
+{ENSURES2_CONJ2_TRANS_TAC ensures2th ensures2th2} takes two theorems:
+{ensures2th}, the equivalence ({ensures2}) theorem for the first half of the
+composition, supplying one side of the combined pre/postconditions, and
+{ensures2th2}, the {ensures2} theorem for the second half, supplying the other
+side. Applied to a goal whose conclusion {t} is an {ensures2} statement, it
+yields one subgoal with the original conclusion as consequent:
+{
+       A ?- t
+     ==============================  ENSURES2_CONJ2_TRANS_TAC ensures2th ensures2th2
+       A ?- u ==> t
+}
+\noindent Here {u} is again an {ensures2} statement with the same
+frame/{MAYCHANGE} relation and the same two step-count functions as {t}, but
+with precondition and postcondition rewritten into existentially quantified
+transitive forms: each is a lambda over a pair of states introducing one fresh
+intermediate state variable (a bound variable {x1}, distinct in the pre- and
+postcondition) and conjoining the condition relating the first state to the
+intermediate one with the condition relating the intermediate one to the second
+state, these conditions being taken from the two theorem arguments.
+
+\USES
+Use on an {ensures2} goal to reduce it to the corresponding transitively
+composed {ensures2} statement derived from theorems about the two halves of the
+composition.
+
+\COMMENTS
+Only this one transformation is described here, on goals whose conclusion is an
+{ensures2} statement. {ENSURES2_CONJ2_TRANS_TAC} may behave differently on
+other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{EQUIV_TRANS_GEN_TAC} and {EQUIV_TRANS_TAC}.
+
+\DEFINED
+{arm/proofs/equiv.ml}
+
+\ENDDOC

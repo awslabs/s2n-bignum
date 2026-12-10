@@ -1,0 +1,45 @@
+\DOC ASSUME_CALLEE_SAFETY_TAC
+
+\TYPE {ASSUME_CALLEE_SAFETY_TAC : thm -> string -> tactic}
+
+\SYNOPSIS
+Adds the body of an existentially-quantified safety theorem to the assumption
+list, with its leading existential witness replaced by a freshly named
+constant-like variable, leaving the goal's conclusion untouched.
+
+\DESCRIBE
+{ASSUME_CALLEE_SAFETY_TAC callee_safety_proof asmname} takes a theorem
+{callee_safety_proof} whose outermost existential quantifier is stripped, so
+that its remaining (universally quantified, implicational {ensures}) body
+becomes a new assumption, and a string {asmname} giving the label attached to
+that assumption; when {asmname} is the empty string the assumption is added
+unlabelled. The existentially bound function is replaced throughout the body by
+a fresh generated name, so the added assumption mentions that new name instead
+of the bound variable. The resulting assumption {th'} is placed at the
+highest-numbered position; all assumptions already present are kept in place,
+with their labels.
+{
+      A ?- t
+      ==================================  ASSUME_CALLEE_SAFETY_TAC th asmname
+      A, asmname: th' ?- t
+}
+
+\USES
+Applied to a goal whose conclusion is an existential over an {ensures}-style
+safety specification, to make available as a labelled assumption the
+witness-instantiated body of a similar existential safety theorem.
+
+\COMMENTS
+Only this one kind of outcome is described here, always with a theorem whose
+statement is an existential over an {ensures}-style safety specification and a
+goal whose conclusion is a similar existential. {ASSUME_CALLEE_SAFETY_TAC} may
+behave differently on other theorems or goals.
+
+In the s2n-bignum proofs it is written 14 times in 14 files. It is also used in
+the definitions of {ARM_ADD_RETURN_NOSTACK_TAC}, {ARM_ADD_RETURN_STACK_TAC} and
+{ARM_SUB_LIST_OF_MC_TAC}, among others.
+
+\DEFINED
+{common/safety.ml}
+
+\ENDDOC

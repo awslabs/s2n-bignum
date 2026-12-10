@@ -1,0 +1,81 @@
+\DOC EXPAND_ARM_AND_UPDATE_READS_TAC
+
+\TYPE {EXPAND_ARM_AND_UPDATE_READS_TAC : string -> thm option array -> thm -> tactic}
+
+\SYNOPSIS
+EXPAND_ARM_AND_UPDATE_READS_TAC eliminates a labelled assumption stating that
+one machine state steps to the next, replacing it with explicit equations for
+every component read of the successor state, leaving the conclusion unchanged.
+
+\DESCRIBE
+The argument {h_arm_hyp : string} is the label of the assumption recording the
+single-step transition to be eliminated; {exec_decode_th : thm option array}
+supplies the per-offset instruction decoding theorems used to produce the
+successor-state equations; {exec_decode_len : thm} gives the length of the
+program's byte list, selecting which offset in that array applies. The labelled
+step assumption is discharged and removed, together with the loaded-program
+assumptions about the predecessor state; in their place the goal gains the
+corresponding loaded-program assumptions re-expressed for the successor state,
+copies of the predecessor state's register/memory read facts transferred to the
+successor state, equations for the state components the executed instruction
+writes (registers, flags, memory, event trace), and finally the successor's
+program-counter equation, all appended above the surviving assumptions.
+{
+      A, th ?- t
+   ========================================  EXPAND_ARM_AND_UPDATE_READS_TAC h_arm_hyp exec_decode_th exec_decode_len
+      A', x1 ... xn ?- t
+}
+\noindent Here {A'} is {A} minus the step and predecessor loaded-program
+assumptions, and {x1 ... xn} are the new successor-state facts; {n} varies with
+the instruction, and the program-counter equation is always the
+highest-numbered.
+
+\EXAMPLE
+{
+  ...
+    6 [`aligned_bytes_loaded s128 (word pc) p384_montjdouble_unopt_core_mc`]
+    7 [`aligned_bytes_loaded s128 (word_add (word pc) (word 4284))
+        barrier_inst_bytes`]
+  ...
+   16 [`arm s128 s129`] (HARM)
+
+  `steps arm n129 s129 s' ==> (exists s''. arm s' s'')`
+
+  ============  EXPAND_ARM_AND_UPDATE_READS_TAC "HARM" exec_decode_th exec_decode_len
+
+  ...
+   14 [`aligned_bytes_loaded s129 (word pc) p384_montjdouble_unopt_core_mc`]
+   15 [`aligned_bytes_loaded s129 (word_add (word pc) (word 4284))
+        barrier_inst_bytes`]
+   16 [`read Q1 s129 = word 79228162495817593524129366015`]
+   17 [`read X26 s129 = p1`]
+   18 [`read SP s129 = word_add stackpointer (word 48)`]
+   19 [`read X25 s129 = p3`]
+   20 [`read X0 s129 = word_add stackpointer (word 48)`]
+   21 [`read X30 s129 = word (pc + 3200)`]
+   22 [`read X14 s129 =
+        word_sub (read X7 s128) (word (0 + bitval (~read CF s128)))`]
+   23 [`read PC s129 = word (pc + 2156)`]
+
+  `steps arm n129 s129 s' ==> (exists s''. arm s' s'')`
+}
+
+\USES
+Applied to a goal carrying such a labelled step assumption together with
+loaded-program and register-read assumptions about the predecessor state, to
+replace the transition by explicit component-wise equations for the successor
+state.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals carrying such
+a labelled step assumption together with loaded-program and register-read
+assumptions about the predecessor state. EXPAND_ARM_AND_UPDATE_READS_TAC may
+behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{EVENTUALLY_STEPS_EXISTS_STEP_TAC} and {EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC}.
+
+\DEFINED
+{arm/proofs/equiv.ml}
+
+\ENDDOC

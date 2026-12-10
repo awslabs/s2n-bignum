@@ -1,0 +1,52 @@
+\DOC LOCAL_MODINV_TAC
+
+\TYPE {LOCAL_MODINV_TAC : int -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style machine-execution goal across a
+modular-inversion subroutine call, replacing the current state variable by the
+next one and installing the post-call state assumptions.
+
+\DESCRIBE
+LOCAL_MODINV_TAC takes one {int} argument, the index of the new state. The
+conclusion keeps its shape, with only the state term it is applied to advanced
+to the newly numbered state. Among the assumptions, those mentioning the old
+state — register and memory reads, flag conditions, the program-image
+assumption and the accumulated {MAYCHANGE} frame — are discharged and replaced
+by assumptions about the new state: a new program counter value, an assumption
+giving the memory contents at the output buffer as the modular inverse
+(conditionalised on divisibility), re-stated reads of the memory and registers
+that survive the call, and an extended {MAYCHANGE} frame covering the registers
+and stack region clobbered by the subroutine. Purely mathematical and
+nonoverlapping hypotheses are left untouched.
+{
+       A, old-state assumptions ?- eventually ... (old state)
+     ====================================================  LOCAL_MODINV_TAC n
+       A, new-state assumptions ?- eventually ... (state n)
+}
+
+\USES
+Use on an {eventually} machine-execution goal carrying a full set of state
+assumptions, to step the proof past a modular-inversion subroutine call in one
+move.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this
+{eventually} machine-execution form with a full set of state assumptions.
+LOCAL_MODINV_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 8 times in 8 files, all of them right
+after {X86_STEPS_TAC}.
+
+\DEFINED
+Each of these 8 proof files defines its own version, for its own code:
+{x86/proofs/curve25519_x25519.ml}
+{x86/proofs/curve25519_x25519_alt.ml}
+{x86/proofs/curve25519_x25519base.ml}
+{x86/proofs/curve25519_x25519base_alt.ml}
+{x86/proofs/edwards25519_scalarmulbase.ml}
+{x86/proofs/edwards25519_scalarmulbase_alt.ml}
+{x86/proofs/edwards25519_scalarmuldouble.ml}
+{x86/proofs/edwards25519_scalarmuldouble_alt.ml}
+
+\ENDDOC

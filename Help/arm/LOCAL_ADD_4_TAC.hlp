@@ -1,0 +1,62 @@
+\DOC LOCAL_ADD_4_TAC
+
+\TYPE {LOCAL_ADD_4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_ADD_4_TAC advances the symbolic execution of an {eventually} goal across
+an inlined four-word modular addition subroutine, replacing the assumptions
+about the current state by assumptions about a later state and adding a
+conditional specification for the newly computed sum.
+
+\DESCRIBE
+LOCAL_ADD_4_TAC takes an {int} giving an offset/index used in locating the call
+site being stepped over, and a {string list} naming the result and the two
+operands of the addition; the first name becomes the variable denoting the new
+stored value, and the other two appear in the correctness assumption added for
+it. The conclusion retains its shape — an {eventually} postcondition {P}
+applied to a state variable — with the state argument replaced by a fresh later
+state. All assumptions describing the old state (program-counter value,
+code-loaded assertion, register and memory reads, and the accumulated
+{MAYCHANGE} relation from the initial state) are discharged and re-added as the
+corresponding facts about the new state, with the {MAYCHANGE} relation extended
+by the components the step may have written. Two further assumptions are
+appended: one stating that the destination memory location of the new state
+holds {t}, and an implication bounding the operands and equating {t} with their
+sum.
+{
+         A ?- eventually ... (P) s
+      ====================================  LOCAL_ADD_4_TAC n [res; op1; op2]
+         A' ?- eventually ... (P) s'
+}
+\noindent where {A'} is {A} with the old-state facts replaced by the new-state
+facts and the two extra assumptions appended.
+
+\USES
+Use it on a goal whose conclusion is an {eventually} statement about an ARM
+machine state, to step over an inlined four-word modular addition and obtain a
+specification of the sum it stores.
+
+\COMMENTS
+Only this single kind of in-place step is described here, on goals whose
+conclusion is an {eventually} statement about an ARM machine state.
+LOCAL_ADD_4_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 18 times in 12 files, 12 of them right
+after {LOCAL_SUB_4_TAC}.
+
+\DEFINED
+Each of these 12 proof files defines its own version, for its own code:
+{arm/proofs/curve25519_ladderstep.ml}
+{arm/proofs/curve25519_ladderstep_alt.ml}
+{arm/proofs/curve25519_pxscalarmul.ml}
+{arm/proofs/curve25519_pxscalarmul_alt.ml}
+{arm/proofs/edwards25519_epadd.ml}
+{arm/proofs/edwards25519_epadd_alt.ml}
+{arm/proofs/edwards25519_epdouble.ml}
+{arm/proofs/edwards25519_epdouble_alt.ml}
+{arm/proofs/edwards25519_pdouble.ml}
+{arm/proofs/edwards25519_pdouble_alt.ml}
+{arm/proofs/edwards25519_pepadd.ml}
+{arm/proofs/edwards25519_pepadd_alt.ml}
+
+\ENDDOC

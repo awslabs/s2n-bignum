@@ -1,0 +1,62 @@
+\DOC LOCAL_DOUBLE_TWICE4_TAC
+
+\TYPE {LOCAL_DOUBLE_TWICE4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_DOUBLE_TWICE4_TAC advances symbolic execution of an {eventually}
+machine-state goal across one inlined doubling-modulo-p subroutine, replacing
+the current state variable by its successor and adding an assumption
+characterising the result buffer just written.
+
+\DESCRIBE
+LOCAL_DOUBLE_TWICE4_TAC takes an {int}, the numeric offset/index locating the
+code block to be stepped over, and a {string list} of two names: the output
+value introduced for the doubled result and the input value it is doubled from.
+The postcondition of the {eventually} conclusion is unchanged; only the state
+term it is applied to is replaced by the next state variable. Assumptions
+mentioning the old state — register and memory reads, the loaded-code
+assumption, the program-counter assumption and the accumulated {MAYCHANGE}
+frame — are discharged and re-asserted about the new state, with the program
+counter advanced and the {MAYCHANGE} frame extended by the memory region just
+written; some reads of the old state that are no longer needed are dropped. Two
+new assumptions are introduced: one stating that the designated memory region
+of the new state holds the fresh output value, and one, often guarded by a
+bound hypothesis, stating that this value is congruent to twice the input
+modulo the field prime. Assumptions not about the state are retained, though
+their printed positions shift.
+{
+             A ?- eventually arm P s
+     ======================================  LOCAL_DOUBLE_TWICE4_TAC n ["out"; "in"]
+             A' ?- eventually arm P s'
+}
+\noindent Here {A'} is {A} with the state-dependent assumptions re-expressed at
+{s'}, plus the two new assumptions.
+
+\USES
+Stepping an ARM {eventually} symbolic-execution goal over an inlined modular
+doubling block, obtaining the successor state together with a characterisation
+of the doubled output.
+
+\COMMENTS
+Only this single-goal rewriting of one execution step is described here;
+LOCAL_DOUBLE_TWICE4_TAC may behave differently in other situations.
+
+In the s2n-bignum proofs it is written 18 times in 12 files, 8 of them right
+after {LOCAL_SQR_4_TAC}.
+
+\DEFINED
+Each of these 12 proof files defines its own version, for its own code:
+{arm/proofs/curve25519_x25519base.ml}
+{arm/proofs/curve25519_x25519base_alt.ml}
+{arm/proofs/curve25519_x25519base_byte.ml}
+{arm/proofs/curve25519_x25519base_byte_alt.ml}
+{arm/proofs/edwards25519_epdouble.ml}
+{arm/proofs/edwards25519_epdouble_alt.ml}
+{arm/proofs/edwards25519_pdouble.ml}
+{arm/proofs/edwards25519_pdouble_alt.ml}
+{arm/proofs/edwards25519_scalarmulbase.ml}
+{arm/proofs/edwards25519_scalarmulbase_alt.ml}
+{arm/proofs/edwards25519_scalarmuldouble.ml}
+{arm/proofs/edwards25519_scalarmuldouble_alt.ml}
+
+\ENDDOC

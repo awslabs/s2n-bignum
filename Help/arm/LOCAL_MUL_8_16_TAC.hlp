@@ -1,0 +1,50 @@
+\DOC LOCAL_MUL_8_16_TAC
+
+\TYPE {LOCAL_MUL_8_16_TAC : int -> tactic}
+
+\SYNOPSIS
+LOCAL_MUL_8_16_TAC advances an {eventually} goal about a machine state across a
+call to a sub-multiplication routine, replacing the state variable by the
+next-numbered one and rewriting the assumptions to describe the post-call
+state.
+
+\DESCRIBE
+LOCAL_MUL_8_16_TAC takes one {int} argument {n}, the index of the new state
+variable introduced in place of the current one: the assumptions and conclusion
+move from state {s(n-1)} to state {sn}.
+{
+   A ?- eventually arm (\s'. P s') s
+   ======================================  LOCAL_MUL_8_16_TAC n
+   A' ?- eventually arm (\s'. P s') sn
+}
+\noindent The conclusion is the same {eventually} statement applied to the
+fresh state variable named from the integer argument. All state-dependent
+assumptions about the old state — program-counter value, register and memory
+reads, flag descriptions, and the accumulated {MAYCHANGE} relation — are
+discharged and replaced in {A'} by corresponding assumptions about the new
+state: register and memory contents that persist are re-asserted at the new
+state, transient register and flag assumptions are dropped, the program counter
+and link-register assumption become the return address, a new assumption
+records that the destination memory block of the new state equals the product
+of the two source blocks read at that state, and the {MAYCHANGE} relation is
+extended with the components clobbered by the call and relates the initial
+state to the new state. Purely state-independent assumptions, such as
+nonoverlapping conditions and arithmetic facts about the bignum digits, are
+left unchanged.
+
+\USES
+Use LOCAL_MUL_8_16_TAC on a goal with an {eventually} conclusion and a large
+block of state assumptions, to step the proof over a sub-multiplication call
+and obtain the post-call state description.
+
+\COMMENTS
+Only this one kind of step is described here, on goals of this shape.
+LOCAL_MUL_8_16_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 3 times in 1 file, all of them right
+after {ARM_STEPS_TAC}.
+
+\DEFINED
+{arm/proofs/bignum_kmul_32_64.ml}
+
+\ENDDOC

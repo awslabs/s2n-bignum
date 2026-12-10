@@ -1,0 +1,55 @@
+\DOC BIGNUM_EXPAND_AND_DIGITIZE_TAC
+
+\TYPE {BIGNUM_EXPAND_AND_DIGITIZE_TAC : thm -> tactic}
+
+\SYNOPSIS
+Given a theorem equating a multi-word memory region in some state with a term
+{t}, BIGNUM_EXPAND_AND_DIGITIZE_TAC adds to the goal's assumptions the per-word
+reads of that region and a weighted-sum equation for {t}.
+
+\DESCRIBE
+The argument {bignum_from_memory_th : thm} is an equation whose left-hand side
+denotes the contents of a contiguous multi-digit memory region of a given
+length in a given state, and whose right-hand side is the value {t} held there;
+it determines the base address, the number of digits, the state, and the value
+being digitized. The conclusion of the goal is unchanged and existing
+assumptions are kept untouched, so repeated use for different regions or states
+accumulates several such blocks of assumptions. The new assumptions are
+appended at the end of the assumption list: first an equation expressing {t} as
+the weighted sum of the digit values, each scaled by a power of two, then one
+equation per digit stating that the word-sized read at the base address offset
+by successive multiples of the word size equals a freshly named digit variable,
+the names being derived from the value term on the right of the supplied
+theorem.
+{
+   A ?- u
+   ================================  BIGNUM_EXPAND_AND_DIGITIZE_TAC bignum_from_memory_th
+   A, t = weighted_sum(x1,...,xn), read1 = x1, ..., readn = xn ?- u
+}
+
+\FAILURE
+BIGNUM_EXPAND_AND_DIGITIZE_TAC fails while destructing the left-hand side of
+the supplied theorem whenever that side is not of the multi-digit memory-region
+form — in particular when it is a single word-sized memory read or a register
+read rather than a region of a stated length. The failure comes from the
+analysis of the theorem argument alone; the goal plays no role, since the same
+goals succeed with well-formed theorem arguments.
+
+\USES
+Applied to a goal carrying many assumptions, to make the individual word-sized
+contents of a bignum memory region and its weighted-sum value available as
+assumptions.
+
+\COMMENTS
+Only this one kind of successful outcome is described here, on goals that
+already carry many assumptions and with theorem arguments of the
+multi-digit-region form. BIGNUM_EXPAND_AND_DIGITIZE_TAC may behave differently
+on other goals.
+
+In the s2n-bignum proofs it is written 5 times in 5 files, all of them inside
+REPEAT.
+
+\DEFINED
+{arm/proofs/equiv.ml}
+
+\ENDDOC

@@ -1,0 +1,72 @@
+\DOC EXPAND_ARM_THEN
+
+\TYPE {EXPAND_ARM_THEN : string -> thm option array -> (thm -> tactic) -> tactic}
+
+\SYNOPSIS
+Removes a labelled single-step transition assumption from the goal, computes
+the explicit state-update equation for it from the given decoding tables, and
+passes that equation to a supplied theorem-tactic.
+
+\DESCRIBE
+{h_arm_hyp : string} is the label of the assumption holding the step relation
+to be expanded; {exec_decode_th : thm option array} supplies the
+per-instruction decoding/execution theorems from which the explicit update is
+computed; {ttac : thm -> tactic} is applied to the resulting expanded theorem.
+The labelled assumption, of the form {t} relating a state to its successor, is
+deleted, while all other assumptions and their labels are left unchanged. Its
+expansion into an explicit equation {u} — a nest of state-component writes
+applied to the pre-state, equated to the successor state — is then handed to
+{ttac}, which with {MP_TAC} adds it as a new antecedent of the conclusion:
+{
+          A, t ?- u'
+   ==================================  EXPAND_ARM_THEN h_arm_hyp exec_decode_th MP_TAC
+          A ?- u ==> u'
+}
+
+\EXAMPLE
+{
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,496 + 4) (val z,8 * 4)`]
+    1 [`aligned_bytes_loaded s83 (word pc) bignum_montsqr_p256_unopt_core_mc`]
+    2 [`aligned_bytes_loaded s83 (word_add (word pc) (word 496))
+        barrier_inst_bytes`]
+    3 [`read X0 s83 = z`]
+    4 [`read PC s83 = word (pc + 332)`]
+    5 [`arm s83 s84`] (HARM)
+
+  `eventually arm (\s'. read PC s' = word (pc + 496) /\ P s0 s') s84
+   ==> steps arm 40 s84 s_final
+   ==> read PC s_final = word (pc + 496) /\ P s0 s_final`
+
+  ============================  EXPAND_ARM_THEN h_arm_hyp exec_decode_th MP_TAC
+
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,496 + 4) (val z,8 * 4)`]
+    1 [`aligned_bytes_loaded s83 (word pc) bignum_montsqr_p256_unopt_core_mc`]
+    2 [`aligned_bytes_loaded s83 (word_add (word pc) (word 496))
+        barrier_inst_bytes`]
+    3 [`read X0 s83 = z`]
+    4 [`read PC s83 = word (pc + 332)`]
+
+  `write X6 (word (0 + bitval (read CF s83))) (write PC (word (pc + 336)) s83) =
+   s84
+   ==> eventually arm (\s'. read PC s' = word (pc + 496) /\ P s0 s') s84
+   ==> steps arm 40 s84 s_final
+   ==> read PC s_final = word (pc + 496) /\ P s0 s_final`
+}
+
+\USES
+Applied to a goal carrying a labelled single-step transition assumption, to
+replace it by the corresponding explicit state-update equation for further
+reasoning.
+
+\COMMENTS
+Only this one kind of outcome is described here, always with {MP_TAC} as the
+theorem-tactic. {EXPAND_ARM_THEN} may behave differently with other
+theorem-tactics or on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{EXPAND_ARM_AND_UPDATE_READS_TAC}.
+
+\DEFINED
+{arm/proofs/equiv.ml}
+
+\ENDDOC

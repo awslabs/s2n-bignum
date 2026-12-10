@@ -1,0 +1,72 @@
+\DOC GEN_PROVE_SAFETY_SPEC_TAC
+
+\TYPE {GEN_PROVE_SAFETY_SPEC_TAC : term list -> tactic -> thm * (thm option array) -> thm list -> ((thm * (thm option array)) -> string -> tactic) -> tactic}
+
+\SYNOPSIS
+{GEN_PROVE_SAFETY_SPEC_TAC} proves an existentially quantified event-trace
+safety specification goal outright, leaving no subgoals.
+
+\DESCRIBE
+{GEN_PROVE_SAFETY_SPEC_TAC} takes five arguments: a {term list} of the
+variables treated as public; a {tactic} (or an optional extra tactic wrapped in
+{Some}) used for auxiliary processing; a {thm * (thm option array)} pair giving
+the program's length theorem together with its per-instruction decoding table;
+a {thm list} of rewrite theorems about program/byte loading and about
+expansions of register and flag frame abbreviations; and a {(thm * (thm option
+array)) -> string -> tactic} stepping function that single-steps the machine of
+the relevant architecture. It applies to a goal with no assumptions whose
+conclusion existentially quantifies a trace-producing function and universally
+quantifies an initial event list together with the program's address and
+pointer parameters {x1 ... xn}, possibly under non-overlapping/alignment
+preconditions, asserting an {ensures} triple whose postcondition states that
+the events appended during execution equal the witness applied to those
+parameters and stay within given memory bounds. Such a goal is discharged
+completely:
+{
+      ?- t
+      =================  GEN_PROVE_SAFETY_SPEC_TAC pubs tac (length_th, decode_table) rewrites step
+}
+
+\EXAMPLE
+{
+  `exists f_events.
+       forall e pc.
+           ensures arm
+           (\s.
+                aligned_bytes_loaded s (word pc)
+                (TRIM_LIST (16,20) bignum_montinv_p256_mc) /\
+                read PC s = word (pc + 1372) /\
+                read events s = e)
+           (\s.
+                read PC s = word (pc + 3792) /\
+                (exists e2.
+                     read events s = APPEND e2 e /\
+                     e2 = f_events pc /\
+                     memaccess_inbounds e2 [] []))
+           (MAYCHANGE
+            [PC; X0; X1; X2; X3; X4; X5; X6; X7; X7; X8; X9; X10; X11; X12;
+             X13; X14; X15; X16; X17] ,,
+            MAYCHANGE SOME_FLAGS ,,
+            MAYCHANGE [events])`
+
+  ============  GEN_PROVE_SAFETY_SPEC_TAC public_vars exec [ALIGNED_BYTES_LOADED_APPEND_CLAUSE;MODIFIABLE_SIMD_REGS; MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] ARM_SINGLE_STEP_TAC (unknown)
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to close an event-trace safety specification goal of the above shape in
+one step.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals of that shape with an
+empty assumption list. {GEN_PROVE_SAFETY_SPEC_TAC} may behave differently on
+other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{PROVE_SAFETY_SPEC_TAC}.
+
+\DEFINED
+{common/consttime.ml}
+
+\ENDDOC

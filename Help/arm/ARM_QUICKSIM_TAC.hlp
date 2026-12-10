@@ -1,0 +1,38 @@
+\DOC ARM_QUICKSIM_TAC
+
+\TYPE {ARM_QUICKSIM_TAC : thm * (thm option array) -> term list -> int list -> tactic}
+
+\SYNOPSIS
+{ARM_QUICKSIM_TAC} symbolically executes a range of ARM instructions through an
+{ensures} goal and discharges it completely.
+
+\DESCRIBE
+{ARM_QUICKSIM_TAC execth pats snums} takes {execth : thm * (thm option array)},
+the execution data for the machine code being simulated, consisting of a
+theorem giving the length of the code (possibly a {TRIM_LIST} of it) together
+with an array of per-instruction decode theorems; {pats : term list}, a list of
+state-component read patterns, of the form {read ... s = t}, to track during
+the simulation; and {snums : int list}, the list of simulation step numbers to
+run, given as a contiguous range. Applied to a goal whose assumption list {A}
+records bounds, nonoverlapping conditions and a negated side condition matching
+the hypothesis guarding the postcondition, it proves the goal outright.
+{
+         A ?- ensures arm P Q C
+     ========================== ARM_QUICKSIM_TAC execth pats snums
+}
+
+\USES
+Closing an {ensures} goal about ARM machine code by symbolic execution of a
+range of instruction steps.
+
+\COMMENTS
+Only this one kind of outcome is described here, on {ensures} goals for ARM
+code whose postcondition is an implication whose antecedent is negated among
+the assumptions. {ARM_QUICKSIM_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 14 times in 14 files.
+
+\DEFINED
+{arm/proofs/arm.ml}
+
+\ENDDOC

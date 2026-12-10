@@ -1,0 +1,59 @@
+\DOC LOCAL_MUL_P256K1_TAC
+
+\TYPE {LOCAL_MUL_P256K1_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style machine-state goal across one inlined
+modular-multiplication subroutine call, replacing the current symbolic state by
+a successor state and adding an assumption characterising the newly written
+result.
+
+\DESCRIBE
+LOCAL_MUL_P256K1_TAC takes an {int}, the instruction-offset/index adjustment
+used to locate the call site, and a {string list} naming the three operand
+locations of the multiplication — the destination buffer and the two sources —
+which selects the stored values the new assumptions speak about. The goal is a
+predicate of the form "{eventually} ... holds of state {s}"; the tactic
+rewrites it to the same predicate applied to a fresh successor state and
+rebuilds the assumption list for that state. Every assumption mentioning the
+old state — the program-counter value, the program-loaded fact, register
+contents, memory-contents facts, and the accumulated frame/{MAYCHANGE} relation
+from the initial state — is discharged and re-added with the new state name,
+the program-counter assumption updated to the new offset and the frame relation
+extended by the destination location just written. A new equation is introduced
+defining a fresh variable, named from the first entry of the string list, as
+the modular product of the values held in the two source locations, together
+with a memory-contents assumption saying the destination holds that variable;
+equations established earlier are retained unchanged.
+{
+      A ?- eventually ... s
+     ====================================  LOCAL_MUL_P256K1_TAC i ["dest"; "src1"; "src2"]
+      A' ?- eventually ... s'
+}
+\noindent where {A'} is {A} with the old-state assumptions restated for {s'} as
+described, plus the defining equation for the fresh variable and the
+memory-contents assumption for the destination.
+
+\USES
+Stepping a symbolic-execution goal of this {eventually} shape over a
+modular-multiplication call, obtaining a successor state whose destination
+contents are characterised as a modular product.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this
+{eventually} shape, and with the {int} argument always the same constant.
+LOCAL_MUL_P256K1_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 42 times in 6 files, 24 of them right
+after another call of it.
+
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{x86/proofs/secp256k1_jadd.ml}
+{x86/proofs/secp256k1_jadd_alt.ml}
+{x86/proofs/secp256k1_jdouble.ml}
+{x86/proofs/secp256k1_jdouble_alt.ml}
+{x86/proofs/secp256k1_jmixadd.ml}
+{x86/proofs/secp256k1_jmixadd_alt.ml}
+
+\ENDDOC

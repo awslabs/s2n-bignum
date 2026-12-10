@@ -1,0 +1,59 @@
+\DOC ARM_N_STEPS_AND_REWRITE_TAC
+
+\TYPE {ARM_N_STEPS_AND_REWRITE_TAC : thm * (thm option array) -> int list -> int list -> (int * thm) list ref -> term list list option -> tactic}
+
+\SYNOPSIS
+Symbolically executes the second program of a two-program equivalence goal for
+the listed instruction steps, replacing the inner step count by zero and
+recording the resulting final-state facts as assumptions.
+
+\DESCRIBE
+{ARM_N_STEPS_AND_REWRITE_TAC execth snums inst_map abbrevs
+regs_to_avoid_abbrev} takes {execth : thm * (thm option array)}, the pair of
+code-length theorem and per-instruction execution theorems that drive the
+stepping; {snums : int list}, the list of step numbers to execute;
+{inst_map : int list}, a mapping of instruction positions used alongside the
+step numbers; {abbrevs : (int * thm) list ref}, a mutable store of abbreviation
+theorems for intermediate values, read and extended during the run; and
+{regs_to_avoid_abbrev : term list option}, optionally the lists of register
+terms whose values are not to be abbreviated ({None} to abbreviate freely).
+
+It applies to a goal whose conclusion is a nested {eventually_n} goal with
+outer count already zero and inner count equal to the number of steps to run.
+The tactic rewrites the conclusion so that the inner count is zero as well, the
+inner predicate is applied to the newly reached state variable, and the two
+bound state variables of the nested predicates are renamed accordingly. Among
+the assumptions it discharges the facts describing the initial state of the
+executed program (its loaded code, program counter, register and memory reads,
+and the trivial {MAYCHANGE} reflexivity fact), and in their place adds a large
+block of facts about the final state: loaded code, program counter,
+register/flag/memory reads expressed via abbreviation variables, an event-list
+equation, and an accumulated {MAYCHANGE} relation between the initial and final
+states. Assumptions not referring to the executed program's states are
+retained, though they may be reordered in the printed list.
+{
+       A ?- t
+       ================================  ARM_N_STEPS_AND_REWRITE_TAC execth snums inst_map abbrevs regs_to_avoid_abbrev
+       A' ?- u
+}
+\noindent Here {A'} is {A} with the executed program's initial-state
+assumptions dropped and the final-state assumptions added, and {u} is {t} with
+the remaining step count reduced to zero.
+
+\USES
+Advancing a nested {eventually_n} program-equivalence goal by symbolically
+running the given steps of its second program, so that the proof can continue
+from the final state.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this nested
+{eventually_n} equivalence shape. {ARM_N_STEPS_AND_REWRITE_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 15 times in 10 files, all of them right
+after {ARM_N_STEPS_AND_ABBREV_TAC}.
+
+\DEFINED
+{arm/proofs/equiv.ml}
+
+\ENDDOC

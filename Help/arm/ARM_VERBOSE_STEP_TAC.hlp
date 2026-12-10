@@ -1,0 +1,51 @@
+\DOC ARM_VERBOSE_STEP_TAC
+
+\TYPE {ARM_VERBOSE_STEP_TAC : thm * (thm option array) -> string -> tactic}
+
+\SYNOPSIS
+ARM_VERBOSE_STEP_TAC symbolically executes one ARM instruction of an
+{eventually arm P s} goal, replacing the current state by a freshly named
+successor state and recording the instruction's effects as new assumptions.
+
+\DESCRIBE
+ARM_VERBOSE_STEP_TAC takes {(exth1,exth2) : thm * (thm option array)}, the
+executable description of the machine code being stepped through, giving the
+code length and the per-instruction decoding data, and {sname : string}, the
+name to give the new state variable introduced by this step. Applied to a goal
+whose conclusion is {eventually arm P t} for a state term {t}, it yields
+exactly one subgoal whose conclusion has the state replaced by a new state
+named by {sname}, with {P} unchanged:
+{
+   A, aligned_bytes_loaded(t), MAYCHANGE(t) ?- eventually arm P t
+   ================================================================  ARM_VERBOSE_STEP_TAC (exth1,exth2) sname
+   A, aligned_bytes_loaded(sname), MAYCHANGE'(sname), z1 ... zp ?- eventually arm P sname
+}
+\noindent The {aligned_bytes_loaded} fact and the accumulated
+{MAYCHANGE}/state-relation fact about the old state are removed and reasserted
+about the new state, the {MAYCHANGE} fact being extended with the components
+the instruction writes; the remaining assumptions {A} about the old state are
+kept. The new assumptions {z1 ... zp} describe the new state: the preserved
+{read}-equations carried over from the old state, equations for each register,
+flag, memory location or event list the instruction modifies, and finally the
+updated program counter as the highest-numbered assumption. The assumptions are
+reordered so that the carried-over facts about the new state appear after those
+about the old state.
+
+\USES
+Stepping forward one instruction at a time in an {eventually arm} goal,
+accumulating the instruction's effects as assumptions about a newly named
+state.
+
+\COMMENTS
+Only this single-subgoal, one-instruction behaviour on goals of the
+{eventually arm} form is described here. ARM_VERBOSE_STEP_TAC may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 8 times in 2 files. It is also used in
+the definitions of {ARM_QUICKSTEP_TAC}, {ARM_SINGLE_STEP_TAC} and
+{ARM_VACCSTEP_TAC}, among others.
+
+\DEFINED
+{arm/proofs/arm.ml}
+
+\ENDDOC

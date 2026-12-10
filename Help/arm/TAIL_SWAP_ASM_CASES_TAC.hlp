@@ -1,0 +1,42 @@
+\DOC TAIL_SWAP_ASM_CASES_TAC
+
+\TYPE {TAIL_SWAP_ASM_CASES_TAC : term -> tactic}
+
+\SYNOPSIS
+Given a numeral term, TAIL_SWAP_ASM_CASES_TAC adds three disequality/inequality
+assumptions about that numeral to the goal and simplifies a corresponding
+equality test inside the conclusion, yielding one subgoal.
+
+\DESCRIBE
+The argument {case} is a {term}: the numeral against which the comparison is
+made; it appears in the added assumptions and determines which equality in the
+conclusion is discharged. Writing {t} for the supplied numeral, {x1} for the
+variable being compared with it, {u} for the numeral's successor, and {t'} for
+the conclusion with the embedded equality test on that variable rewritten away
+— a conclusion subterm asserting a flag is equivalent to such an equality
+becomes the plain negation of the flag — the effect is:
+{
+           A ?- t
+   ======================================  TAIL_SWAP_ASM_CASES_TAC case
+   A, ~(x1 = t), t < x1, u <= x1 ?- t'
+}
+\noindent The three new assumptions are appended at the end of the assumption
+list, so repeated applications with successive numerals accumulate; nothing is
+removed.
+
+\USES
+Applied to a goal whose conclusion contains one equality test on the compared
+variable, to record the case distinction about a numeral in the assumptions
+while discharging that test in the conclusion.
+
+\COMMENTS
+Only this single-subgoal outcome is described here, on goals of the above shape
+whose conclusion contains one equality test on the compared variable.
+TAIL_SWAP_ASM_CASES_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written once in 1 file.
+
+\DEFINED
+{arm/proofs/aes_xts_decrypt.ml}
+
+\ENDDOC

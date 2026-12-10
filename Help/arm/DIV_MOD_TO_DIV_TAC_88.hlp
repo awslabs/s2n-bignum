@@ -1,0 +1,55 @@
+\DOC DIV_MOD_TO_DIV_TAC_88
+
+\TYPE {DIV_MOD_TO_DIV_TAC_88 : tactic}
+
+\SYNOPSIS
+Rewrites the goal's conclusion, replacing a subtraction-of-remainder inside a
+division by a plain division wherever that pattern occurs, and leaving the
+conclusion unchanged otherwise.
+
+\DESCRIBE
+Takes no arguments. Acts only on the conclusion, leaving the assumption list
+{A} untouched, and always yields exactly one subgoal. Where the conclusion
+contains a subterm of the form {(t - t MOD u) DIV u}, that subterm is replaced
+by {t DIV u}:
+{
+   A ?- t
+   ========================  DIV_MOD_TO_DIV_TAC_88
+   A ?- t'
+}
+\noindent where {t'} is the rewritten conclusion. When no such subterm is
+present, the resulting goal is identical to the original, assumptions and
+conclusion alike.
+
+\EXAMPLE
+{
+  ...
+
+  `23 = (r - r MOD 190464) DIV 190464`
+
+  =========================  DIV_MOD_TO_DIV_TAC_88
+
+  ...
+
+  `23 = r DIV 190464`
+}
+
+\USES
+Applied to goals whose conclusions equate a numeral with such a division or
+with a conditional expression over integer division, under arithmetic
+assumptions, to normalise {(t - t MOD u) DIV u} to {t DIV u}.
+
+\COMMENTS
+Only these two outcomes are described here, on goals that all carry a large
+list of arithmetic assumptions about a single natural-number variable and whose
+conclusions equate a numeral with either such a division or a conditional
+expression over integer division. {DIV_MOD_TO_DIV_TAC_88} may behave
+differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{DECOMPOSE_R1_LOWER_TAC_88}.
+
+\DEFINED
+{arm/proofs/mldsa_poly_use_hint_88.ml}
+
+\ENDDOC

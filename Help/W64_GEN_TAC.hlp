@@ -1,0 +1,46 @@
+\DOC W64_GEN_TAC
+
+\TYPE {W64_GEN_TAC : term -> tactic}
+
+\SYNOPSIS
+Specialises the outermost universally quantified 64-bit word variable of the
+goal to {word w} for a user-supplied numeric name {w}, rewriting away the
+resulting {val (word w)} applications and adding two side facts about {w}.
+
+\DESCRIBE
+The argument {w : term} is the numeric variable name to introduce in place of
+the stripped word-typed quantifier; the new conclusion and the added
+assumptions are phrased in terms of this name, and where the argument source
+was not captured such a variable term is still supplied. Applied to a goal
+whose conclusion begins with a universal quantifier over a 64-bit word variable
+{x1}, the tactic removes that quantifier, replaces every occurrence of {x1} in
+the body by {word w}, and simplifies all subterms of the form {val (word w)}
+arising from that substitution to {w} — so numeric positions such as sizes,
+loop bounds and arithmetic now mention the plain number, while genuinely
+word-typed positions keep {word w}. Two assumptions are appended at the end of
+the assumption list, stating that {w} is below {2 EXP 64} and that
+{val (word w) = w}; existing assumptions are kept unchanged with their
+numbering. Any remaining leading quantifiers {x2 ... xn} stay in place, where
+{n} may be 1.
+{
+      A ?- !x1 x2 ... xn. t
+     ============================================  W64_GEN_TAC w
+      A, w < 2 EXP 64, val (word w) = w ?- !x2 ... xn. t[word w/x1]
+}
+
+\USES
+Instantiating the leading word-typed quantifier of a machine-code {ensures}
+specification by a plain numeric name, with the range and {val}-of-{word} facts
+about it available as assumptions.
+
+\COMMENTS
+Only this single-subgoal transformation is described here, on goals whose
+conclusion begins with a word-typed universal quantifier inside a machine-code
+{ensures} specification. {W64_GEN_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 268 times in 177 files.
+
+\DEFINED
+{common/misc.ml}
+
+\ENDDOC

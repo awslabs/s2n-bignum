@@ -1,0 +1,56 @@
+\DOC PACKED_DIVSTEP_TAC
+
+\TYPE {PACKED_DIVSTEP_TAC : int -> int list -> int -> tactic}
+
+\SYNOPSIS
+PACKED_DIVSTEP_TAC advances a symbolic-execution goal over one block of machine
+instructions, replacing the assumptions describing the current state by
+assumptions about a later state and retargeting the {eventually} conclusion at
+that later state.
+
+\DESCRIBE
+PACKED_DIVSTEP_TAC takes {n : int}, an index used in forming the state
+names/offsets for the step; {shf : int list}, a list of integer parameters
+controlling the step; and {s : int}, an integer expression (typically built
+from {n}) giving the step's position, which fixes which instructions are
+executed and hence the numbering of the resulting state. Non-state hypotheses —
+arithmetic side conditions and invariants relating the abstract values — are
+kept unchanged, while every assumption mentioning the current state variable
+(the program-image assumption, the register/flag/memory {read} equations, and
+the accumulated {MAYCHANGE} relation) is discharged and replaced by the
+corresponding assumptions about a fresh, later state variable, their right-hand
+sides rewritten into the form produced by executing the block. The {eventually}
+conclusion is re-applied to the new state variable, its predicate and
+{MAYCHANGE} part unchanged. Writing {R} and {R'} for the state-describing
+assumption sets:
+{
+   A, R(s_i) ?- eventually ... s_i
+   =============================== PACKED_DIVSTEP_TAC n shf s
+   A, R'(s_j) ?- eventually ... s_j
+}
+
+\USES
+Use on a machine-state symbolic-execution goal whose conclusion is an
+{eventually} claim about the current state, to step the symbolic state forward
+over one block of instructions.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this shape
+and with {shf} a singleton list. PACKED_DIVSTEP_TAC may behave differently on
+other goals or other {shf}.
+
+In the s2n-bignum proofs it is written 27 times in 9 files.
+
+\DEFINED
+Each of these 9 proof files defines its own version, for its own code:
+{x86/proofs/bignum_inv_p25519.ml}
+{x86/proofs/bignum_inv_p256.ml}
+{x86/proofs/bignum_inv_p384.ml}
+{x86/proofs/bignum_inv_p521.ml}
+{x86/proofs/bignum_inv_sm2.ml}
+{x86/proofs/bignum_montinv_p256.ml}
+{x86/proofs/bignum_montinv_p384.ml}
+{x86/proofs/bignum_montinv_sm2.ml}
+{x86/proofs/word_divstep59.ml}
+
+\ENDDOC

@@ -1,0 +1,53 @@
+\DOC LOCAL_ROUGHSQR_P256K1_TAC
+
+\TYPE {LOCAL_ROUGHSQR_P256K1_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_ROUGHSQR_P256K1_TAC discharges one inlined "rough squaring" subroutine
+block in an x86 {eventually} symbolic-execution goal, advancing the state
+variable past the block and recording the mathematical specification of its
+result.
+
+\DESCRIBE
+LOCAL_ROUGHSQR_P256K1_TAC takes an {int}, selecting an offset/instance of the
+block being handled, and a {string list} naming the output and input variables
+of the block: the first name becomes the newly introduced result variable, the
+second is the operand already present in the assumptions. It applies to a goal
+whose conclusion is {eventually x86 (\s'. ...) s_n}, i.e. a postcondition {P}
+applied to the state variable {s_n}, and yields one subgoal in which {P} is
+applied to a fresh successor state variable {s_{n+1}}. All assumptions about
+the old state — program-counter value, {bytes_loaded}, register and memory
+contents, and the accumulated {MAYCHANGE} relation — are removed and re-added
+rephrased for the new state, with the program counter advanced past the block
+and the {MAYCHANGE} relation extended by the destination memory region; purely
+arithmetic side conditions on the old variables are kept unchanged. New
+assumptions are added giving the value stored in the destination region and the
+specification of the named result variable: a bound on its size and a modular
+congruence relating it to the square of the named input.
+{
+      A ?- eventually x86 P s_n
+      ======================================  LOCAL_ROUGHSQR_P256K1_TAC 0 ["out"; "in"]
+      A' ?- eventually x86 P s_{n+1}
+}
+\noindent where {A'} is {A} with the state-dependent assumptions re-indexed and
+the new result assumptions appended.
+
+\USES
+Use it to step an x86 {eventually} goal over an inlined rough-squaring block,
+obtaining a goal about the successor state together with the size bound and
+modular characterisation of the block's result.
+
+\COMMENTS
+Only this single-subgoal, state-advancing outcome is described here, on goals
+of this one form and with the integer argument {0}. LOCAL_ROUGHSQR_P256K1_TAC
+may behave differently on other goals or with other integer arguments.
+
+In the s2n-bignum proofs it is written 4 times in 2 files, 2 of them right
+after {LOCAL_CMSUBC9_P256K1_TAC}.
+
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{x86/proofs/secp256k1_jdouble.ml}
+{x86/proofs/secp256k1_jdouble_alt.ml}
+
+\ENDDOC

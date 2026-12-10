@@ -1,0 +1,49 @@
+\DOC SIMPLIFY_STEPS_0_TAC
+
+\TYPE {SIMPLIFY_STEPS_0_TAC : tactic}
+
+\SYNOPSIS
+SIMPLIFY_STEPS_0_TAC turns a goal of the form {steps ... 0 t u ==> P u} into
+the instance {P t}.
+
+\DESCRIBE
+SIMPLIFY_STEPS_0_TAC takes no arguments. It acts only on the conclusion of the
+goal: it removes the implication whose antecedent asserts a zero-length step
+relation between a concrete state {t} and a variable state {u}, substituting
+{t} for {u} in the consequent.
+{
+      A ?- steps ... 0 t u ==> P u
+     ==============================  SIMPLIFY_STEPS_0_TAC
+      A ?- P t
+}
+
+\EXAMPLE
+{
+  ...
+
+  `steps arm 0 s141 s' ==> (exists s''. arm s' s'')`
+
+  ========================  SIMPLIFY_STEPS_0_TAC
+
+  ...
+
+  `exists s''. arm s141 s''`
+}
+
+\USES
+Applied to a goal that is a zero-step implication over machine-state
+assumptions, to discharge the zero-step hypothesis and identify the stepped
+state with the starting state.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of the
+zero-step implication shape over machine-state assumptions.
+SIMPLIFY_STEPS_0_TAC may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC}.
+
+\DEFINED
+{arm/proofs/equiv.ml}
+
+\ENDDOC

@@ -1,0 +1,75 @@
+\DOC EVENTUALLY_STEPS_EXISTS_STEP_TAC
+
+\TYPE {EVENTUALLY_STEPS_EXISTS_STEP_TAC : thm * (thm option array) -> int -> tactic}
+
+\SYNOPSIS
+Advances a goal of the form {A ?- steps arm (1 + n) s t ==> (exists u. arm t
+u)} by one machine step, replacing it with the corresponding goal about {n}
+steps from the successor state and updating the state-describing assumptions
+accordingly.
+
+\DESCRIBE
+The argument {exec_decode : thm * (thm option array)} is the pair of a
+code-length theorem and the array of per-instruction decoding theorems for the
+program being symbolically executed; the argument {k : int} is an integer index
+identifying which step/instruction position is being taken. The tactic produces
+one subgoal, in which {s'} is a fresh state variable denoting the state after
+one step:
+{
+   A ?- steps arm (1 + n) s t ==> (exists u. arm t u)
+   =============================================  EVENTUALLY_STEPS_EXISTS_STEP_TAC exec_decode k
+   A' ?- steps arm n s' t ==> (exists u. arm t u)
+}
+\noindent Here {A'} is obtained from {A} as follows: every assumption about the
+old state — the code and barrier {aligned_bytes_loaded} facts, and the
+register/PC reads — is discharged and replaced by the corresponding assumption
+about the new state, with the program counter read advanced by one instruction
+and the other reads carried over unchanged; these reads may be re-ordered
+relative to how they were listed before. Assumptions not mentioning the state
+(such as the step-bound inequality, the {eventually} hypothesis and the
+nonoverlapping/alignment side conditions) are kept, though their printed
+positions shift.
+
+\EXAMPLE
+{
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,496 + 4) (val z,8 * 4)`]
+    1 [`eventually arm (\s'. read PC s' = word (pc + 496) /\ P s0 s') s0`] (HEVENTUALLY)
+    2 [`aligned_bytes_loaded s72 (word pc) bignum_montsqr_p256_unopt_core_mc`]
+    3 [`aligned_bytes_loaded s72 (word_add (word pc) (word 496))
+        barrier_inst_bytes`]
+    4 [`read X0 s72 = z`]
+    5 [`read PC s72 = word (pc + 288)`]
+    6 [`1 + n73 < 52`]
+
+  `steps arm (1 + n73) s72 s' ==> (exists s''. arm s' s'')`
+
+  ==================================  EVENTUALLY_STEPS_EXISTS_STEP_TAC execth i
+
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,496 + 4) (val z,8 * 4)`]
+    1 [`eventually arm (\s'. read PC s' = word (pc + 496) /\ P s0 s') s0`] (HEVENTUALLY)
+    2 [`1 + n73 < 52`]
+    3 [`aligned_bytes_loaded s73 (word pc) bignum_montsqr_p256_unopt_core_mc`]
+    4 [`aligned_bytes_loaded s73 (word_add (word pc) (word 496))
+        barrier_inst_bytes`]
+    5 [`read X0 s73 = z`]
+    6 [`read PC s73 = word (pc + 292)`]
+
+  `steps arm n73 s73 s' ==> (exists s''. arm s' s'')`
+}
+
+\USES
+Symbolic execution of machine code: taking one step of a goal stating that,
+after {1 + n} steps, the machine can continue.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of the above
+{steps ... ==> exists ...} shape with a bound of the form {1 + n}.
+{EVENTUALLY_STEPS_EXISTS_STEP_TAC} may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC}.
+
+\DEFINED
+{arm/proofs/equiv.ml}
+
+\ENDDOC

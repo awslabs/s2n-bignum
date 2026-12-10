@@ -1,0 +1,50 @@
+\DOC RENAME_DFG_TAC
+
+\TYPE {RENAME_DFG_TAC : term -> term -> term -> tactic}
+
+\SYNOPSIS
+Renames the three distinguished integer variables occurring throughout a goal
+and its assumptions to three supplied names, and reintroduces the original
+names as abbreviations for three derived terms, adding the defining equations
+as new assumptions.
+
+\DESCRIBE
+The arguments {d0}, {f0}, {g0}, all of type {term}, are the three variables
+(here integer-valued) to which the existing triple of variables in the goal is
+renamed, in that order. Every occurrence of the three old variables, in all
+assumptions and in the conclusion, is replaced by these three terms; the
+renamed assumptions are reinserted at the positions of the originals, so the
+numbering of the assumption list is preserved. In addition, three specific
+compound subterms of the assumptions — the ones holding the next-stage {d},
+{f}, {g} values — are abbreviated back to the three original variable names, so
+those assumptions become simple equations between the old variables and
+word/iword expressions, and for each abbreviated term {t} and old name {x} a
+new assumption {t = x} is appended at the end of the assumption list; one
+existing bound assumption is likewise restated in terms of the abbreviating
+variable. Exactly one goal results.
+
+\USES
+Applied to goals carrying a large assumption list in which the three variables
+occur in many assumptions and in the conclusion, to move to fresh names for
+those variables while keeping the old names available as abbreviations for the
+derived terms.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of the form
+just mentioned. RENAME_DFG_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 18 times in 9 files.
+
+\DEFINED
+Each of these 9 proof files defines its own version, for its own code:
+{arm/proofs/bignum_inv_p25519.ml}
+{arm/proofs/bignum_inv_p256.ml}
+{arm/proofs/bignum_inv_p384.ml}
+{arm/proofs/bignum_inv_p521.ml}
+{arm/proofs/bignum_inv_sm2.ml}
+{arm/proofs/bignum_montinv_p256.ml}
+{arm/proofs/bignum_montinv_p384.ml}
+{arm/proofs/bignum_montinv_sm2.ml}
+{arm/proofs/word_divstep59.ml}
+
+\ENDDOC

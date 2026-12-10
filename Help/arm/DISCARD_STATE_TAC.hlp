@@ -1,0 +1,65 @@
+\DOC DISCARD_STATE_TAC
+
+\TYPE {DISCARD_STATE_TAC : string -> tactic}
+
+\SYNOPSIS
+{DISCARD_STATE_TAC s} deletes from the assumption list every hypothesis that
+mentions the state variable named by the string {s}, leaving the conclusion
+unchanged.
+
+\DESCRIBE
+The argument {s : string} is the name of the state variable whose assumptions
+are to be discarded; assumptions referring to any other state variable are
+kept. The retained assumptions — arithmetic facts, non-overlapping conditions,
+bounds — keep their original relative order, while the removed ones are
+typically the register/flag/memory {read ... s} facts, the
+{aligned_bytes_loaded} fact for that state, and the {MAYCHANGE ... s0 s} frame
+assumption. If no assumption mentions the named variable, the goal is returned
+unchanged.
+{
+        A ?- t
+     ================  DISCARD_STATE_TAC s
+        A' ?- t
+}
+\noindent where {A'} is {A} with all assumptions containing the named state
+variable removed.
+
+\EXAMPLE
+{
+  ...
+
+  `val sum_s10 +
+   2 EXP 64 * val sum_s12 +
+   2 EXP 128 * val sum_s13 +
+   2 EXP 192 * val sum_s15 =
+   (if ~b then m + n else (m + n) - p_256)`
+
+  ===========================  DISCARD_STATE_TAC "s27"
+
+  ...
+
+  `val sum_s10 +
+   2 EXP 64 * val sum_s12 +
+   2 EXP 128 * val sum_s13 +
+   2 EXP 192 * val sum_s15 =
+   (if ~b then m + n else (m + n) - p_256)`
+}
+
+\USES
+Applied to a goal carrying accumulated state facts, to clear out the hypotheses
+about one particular state while preserving the rest.
+
+\COMMENTS
+Only this one kind of outcome is described here: a single subgoal with an
+unchanged conclusion and a possibly shrunken assumption list.
+{DISCARD_STATE_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 229 times in 162 files, 188 of them
+right after {ASM_REWRITE_TAC}. It is also used in the definitions of
+{LOCAL_MUL_P25519_TAC}, {LOCAL_MUL_4_TAC} and {LOCAL_SUB_SM2_TAC}, among
+others.
+
+\DEFINED
+{arm/proofs/arm.ml}
+
+\ENDDOC

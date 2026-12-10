@@ -1,0 +1,50 @@
+\DOC ARM_ACCSIM_TAC
+
+\TYPE {ARM_ACCSIM_TAC : thm * (thm option array) -> int list -> int list -> tactic}
+
+\SYNOPSIS
+ARM_ACCSIM_TAC symbolically executes a block of ARM instructions through an
+{ensures} goal, accumulating per-instruction arithmetic facts and final-state
+register/memory/flag readings as assumptions, and either discharges the goal or
+leaves the unsettled part of the postcondition as the new conclusion.
+
+\DESCRIBE
+ARM_ACCSIM_TAC takes {execth : thm * (thm option array)}, the pair of a
+code-length theorem and the per-instruction decoding table for the machine code
+block being stepped through; {anums : int list}, the step numbers whose results
+are recorded as "accumulator"-style arithmetic equations about the computed
+words (products, carries, sums); and {snums : int list}, the step numbers to
+simulate. Applied to a goal whose conclusion is {ensures ...}, it strips the
+precondition's conjuncts into assumptions, adds for each selected step an
+arithmetic equation relating the newly named result words (sums, carries,
+high/low multiply parts) to their inputs, and then adds a block of assumptions
+describing the reached state: the loaded-code fact, the readings of registers,
+flags and memory components, the accumulated {MAYCHANGE} relation between the
+initial and final state, and the final program-counter value. Occasionally one
+assumption of {A} is dropped and re-added in the process.
+{
+       A ?- ensures ...
+      ========================================  ARM_ACCSIM_TAC execth anums snums
+       A, h1 ... hn ?- t
+}
+\noindent Here {h1 ... hn} are the added step and final-state assumptions and
+{t} the residual postcondition obligation. In some applications the
+postcondition is fully discharged and no goals remain.
+
+\USES
+Discharging or reducing an {ensures} specification of a block of ARM
+instructions by symbolic simulation, leaving only the residual postcondition
+obligation to prove.
+
+\COMMENTS
+This entry covers application to goals whose conclusion is an {ensures}
+statement, with the two outcomes described (one residual goal, or no goals).
+ARM_ACCSIM_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 30 times in 20 files, 14 of them right
+after {REWRITE_TAC}.
+
+\DEFINED
+{arm/proofs/arm.ml}
+
+\ENDDOC

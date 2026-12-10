@@ -1,0 +1,60 @@
+\DOC LOCAL_SQR_P521_TAC
+
+\TYPE {LOCAL_SQR_P521_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style machine-code goal past an inlined
+modular-squaring subroutine call, replacing the current state variable with a
+later one and adding an assumption characterising the squared result.
+
+\DESCRIBE
+LOCAL_SQR_P521_TAC takes an {int} giving the number of instructions consumed
+before the subroutine body proper — the goal's initial program-counter offset
+advances accordingly, and the new state index is reached after that many extra
+steps — and a {string list} of two names, the first naming the variable
+standing for the result of the squaring, the second naming the input operand
+location. The conclusion keeps the same {eventually} postcondition but is
+restated about a fresh, later state variable. Several assumptions about the old
+state are discharged and replaced by corresponding ones about the new state:
+the program counter and loaded-code assumptions, the register and
+memory-content readings that are still valid, and the accumulated {MAYCHANGE}
+relation from the initial state to the new state, extended with the components
+the subroutine may clobber (including the destination memory block). Two new
+facts are added: an implication saying that if the input operand is below the
+modulus then the named result equals the square of that operand reduced modulo
+it, and a reading asserting that the destination memory block of the new state
+holds that named result. Pre-existing side-condition assumptions (alignment,
+non-overlap, and earlier arithmetic implications) are retained.
+{
+      A ?- eventually ... s
+     ====================================  LOCAL_SQR_P521_TAC n [result; operand]
+      A, t ?- eventually ... s'
+}
+\noindent Here {t} collects the new squaring fact, state readings and
+{MAYCHANGE} relation.
+
+\USES
+Applied to a machine-code {eventually} goal to step over an inlined
+modular-squaring call, carrying the state forward and recording the squared
+result.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this
+machine-code {eventually} form. LOCAL_SQR_P521_TAC may behave differently on
+other goals.
+
+In the s2n-bignum proofs it is written 42 times in 8 files, 16 of them right
+after another call of it.
+
+\DEFINED
+Each of these 8 proof files defines its own version, for its own code:
+{arm/proofs/p521_jadd.ml}
+{arm/proofs/p521_jadd_alt.ml}
+{arm/proofs/p521_jdouble.ml}
+{arm/proofs/p521_jdouble_alt.ml}
+{arm/proofs/p521_jmixadd.ml}
+{arm/proofs/p521_jmixadd_alt.ml}
+{arm/proofs/p521_jscalarmul.ml}
+{arm/proofs/p521_jscalarmul_alt.ml}
+
+\ENDDOC

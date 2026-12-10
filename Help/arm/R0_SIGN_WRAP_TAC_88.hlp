@@ -1,0 +1,69 @@
+\DOC R0_SIGN_WRAP_TAC_88
+
+\TYPE {R0_SIGN_WRAP_TAC_88 : tactic}
+
+\SYNOPSIS
+{R0_SIGN_WRAP_TAC_88} is a compound terminal tactic that discharges an
+integer-arithmetic equivalence goal outright, using the existing assumptions.
+
+\DESCRIBE
+{R0_SIGN_WRAP_TAC_88} takes no arguments. Applied to a goal {A ?- t} whose
+conclusion is an {<=>} between two integer inequality statements, it proves the
+goal completely:
+{
+       A ?- t
+     ============  R0_SIGN_WRAP_TAC_88
+       (no goals)
+}
+
+\FAILURE
+{R0_SIGN_WRAP_TAC_88} fails on a goal of this shape whose assumption list lacks
+a certain equational assumption relating the variable to its remainder (the
+corresponding assumption appearing negated instead). The failure is a {tryfind}
+failure arising inside the tactic's search for a usable assumption: none of the
+candidate assumptions let the internal step succeed, so the whole tactic fails
+without producing a proof state.
+
+\EXAMPLE
+{
+    0 [`r < 8380417`]
+    1 [`r MOD 190464 <= r`]
+    2 [`r MOD 190464 < 190464`]
+    3 [`r MOD 190464 * 2 <= 190464`]
+    4 [`&r - &(r MOD 190464) = &8380416`]
+    5 [`~(&r -
+          &(if ((r + 127) DIV 128 * 11275 + 8388608) DIV 16777216 > 43
+            then 0
+            else ((r + 127) DIV 128 * 11275 + 8388608) DIV 16777216) *
+          &190464 >
+          &4190208)`]
+
+  `&(r MOD 190464) - &1 > &0 <=>
+   &r -
+   &(if ((r + 127) DIV 128 * 11275 + 8388608) DIV 16777216 > 43
+     then 0
+     else ((r + 127) DIV 128 * 11275 + 8388608) DIV 16777216) *
+   &190464 >
+   &0`
+
+  =======================  R0_SIGN_WRAP_TAC_88
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Closing an integer inequality equivalence goal in one step from the assumptions
+already present.
+
+\COMMENTS
+Only this one kind of outcome — complete closure — is described here, on goals
+of this one shape, all carrying a fixed family of arithmetic assumptions about
+a bounded natural-number variable, its remainder, and a derived quotient
+expression. {R0_SIGN_WRAP_TAC_88} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written once in 1 file.
+
+\DEFINED
+{arm/proofs/mldsa_poly_use_hint_88.ml}
+
+\ENDDOC

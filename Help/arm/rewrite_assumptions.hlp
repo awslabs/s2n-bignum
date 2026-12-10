@@ -1,0 +1,40 @@
+\DOC rewrite_assumptions
+
+\TYPE {rewrite_assumptions : term -> tactic -> tactic}
+
+\SYNOPSIS
+Given an equation {t = u} and a tactic that proves it, rewrites {t} to {u}
+throughout the assumption list, leaving the conclusion unchanged.
+
+\DESCRIBE
+The first argument is a term of the form {t = u}, whose left side is replaced
+by its right side in the assumptions; the second argument, {tac}, is a tactic
+used to discharge the auxiliary proof obligation for that equation, so no extra
+subgoal is left for it. Every assumption containing the left-hand side is
+removed and replaced by the corresponding assumption with the right-hand side
+substituted in; all other assumptions and the conclusion are untouched, and the
+new assumption takes the same position in the printed list.
+{
+      A, P[t] ?- t'
+     ================  rewrite_assumptions `t = u` tac
+      A, P[u] ?- t'
+}
+
+\USES
+Applied to a goal whose assumptions mention {t}, to restate those assumptions
+in terms of {u} while proving the needed equation on the spot.
+
+\COMMENTS
+Only this one kind of outcome is described here: equations whose left side is a
+variable occurring in exactly one assumption (the highest-numbered one).
+{rewrite_assumptions} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 16 times in 2 files, all of them right
+after {ABBREV_TAC}.
+
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{arm/proofs/bignum_kmul_16_32.ml}
+{arm/proofs/bignum_kmul_32_64.ml}
+
+\ENDDOC

@@ -1,0 +1,81 @@
+\DOC GEN_X86_ADD_RETURN_STACK_TAC
+
+\TYPE {GEN_X86_ADD_RETURN_STACK_TAC : thm * (thm option array) -> thm -> term -> int -> int * int -> tactic}
+
+\SYNOPSIS
+{GEN_X86_ADD_RETURN_STACK_TAC} discharges a top-level {ensures} correctness
+goal for a subroutine with a stack-frame/register-save wrapper by deriving it
+from a supplied core correctness theorem, either closing the goal outright or
+reducing it to a single residual goal about the resulting state.
+
+\DESCRIBE
+{GEN_X86_ADD_RETURN_STACK_TAC} takes {execth : thm * (thm option array)}, the
+executable-decoding data for the machine code (a code-length theorem together
+with the per-instruction decode array); {coreth : thm}, the correctness theorem
+for the core of the routine, which the tactic specialises and composes with the
+wrapper; {reglist : term}, a HOL list of the registers the wrapper saves and
+restores; {stackoff : int}, the size of the stack frame subtracted from the
+incoming stack pointer; and {(n,m) : int * int}, the instruction counts of the
+wrapper's prologue and epilogue. It applies to a universally quantified (or
+existentially-then-universally quantified) goal with no assumptions whose
+conclusion is an {ensures} statement for the full wrapped routine. Either the
+goal is closed, or one goal remains in which all quantifiers {x1 ... xn} are
+stripped, the hypotheses of the implication are added as assumptions in
+expanded ({nonoverlapping_modulo}) form, many further assumptions {z1 ... zp}
+about the final state are added (loaded code, restored register values, flag
+values, saved stack slots, the accumulated {MAYCHANGE} relation between initial
+and final states, final instruction pointer and stack pointer, and the event
+trace), and the conclusion becomes the remaining postcondition component {u}
+for that state:
+{
+   A ?- t
+   ================================ GEN_X86_ADD_RETURN_STACK_TAC execth coreth reglist stackoff (n,m)
+                           (no goals)
+      or
+   A, hyps, z1, ..., zp ?- u
+}
+
+\EXAMPLE
+{
+  `forall m a x n b y pc stackpointer returnaddress.
+       ALL (nonoverlapping (word_sub stackpointer (word 16),16))
+       [word pc,LENGTH bignum_gt_windows_tmc; a,8 * val m; b,8 * val n]
+       ==> ensures x86
+           (\s.
+                bytes_loaded s (word pc) bignum_gt_windows_tmc /\
+                read RIP s = word pc /\
+                read RSP s = stackpointer /\
+                read (memory :> bytes64 stackpointer) s = returnaddress /\
+                WINDOWS_C_ARGUMENTS [m; a; n; b] s /\
+                bignum_from_memory (a,val m) s = x /\
+                bignum_from_memory (b,val n) s = y)
+           (\s'.
+                read RIP s' = returnaddress /\
+                read RSP s' = word_add stackpointer (word 8) /\
+                WINDOWS_C_RETURN s' = (if x > y then word 1 else word 0))
+           (MAYCHANGE [RSP] ,,
+            WINDOWS_MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+            MAYCHANGE [memory :> bytes (word_sub stackpointer (word 16),16)])`
+
+  ============  GEN_X86_ADD_RETURN_STACK_TAC (X86_MK_EXEC_RULE bignum_gt_windows_tmc) BIGNUM_GT_WINDOWS_CORRECT `[RDI; RSI]` 16 (6,3)
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use on a top-level {ensures} goal for a routine wrapped in register-saving and
+stack-frame code, to transfer a core correctness theorem through the wrapper
+and leave at most the residual postcondition obligation.
+
+\COMMENTS
+Only these two outcomes are described here, on goals that initially have no
+assumptions. {GEN_X86_ADD_RETURN_STACK_TAC} may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written 19 times in 19 files. It is also used in
+the definition of {X86_ADD_RETURN_STACK_TAC}.
+
+\DEFINED
+{x86/proofs/x86.ml}
+
+\ENDDOC

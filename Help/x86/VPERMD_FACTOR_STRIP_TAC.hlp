@@ -1,0 +1,35 @@
+\DOC VPERMD_FACTOR_STRIP_TAC
+
+\TYPE {VPERMD_FACTOR_STRIP_TAC : tactic}
+
+\SYNOPSIS
+Closes arithmetic goals stating that a weighted sum of word values modulo a
+power of two equals the truncation of that sum to its low-order terms, using
+the bounding assumptions in the goal.
+
+\DESCRIBE
+VPERMD_FACTOR_STRIP_TAC takes no arguments. It applies to a goal {A ?- t = u}
+in which {t} is a {MOD} of a sum of scaled {val}-terms by a power of two and
+{u} is the corresponding initial segment of that sum, with the assumptions {A}
+including numeric bounds on each of the word values occurring. It proves the
+goal outright.
+{
+      A ?- t = u
+      ==========  VPERMD_FACTOR_STRIP_TAC
+}
+
+\USES
+Discharging a modulus-of-a-weighted-sum equation when the goal carries bound
+assumptions on the word values involved.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals of this
+modulus-of-a-weighted-sum shape accompanied by bound assumptions on the values
+involved. VPERMD_FACTOR_STRIP_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written once in 1 file.
+
+\DEFINED
+{x86/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
+
+\ENDDOC

@@ -1,0 +1,41 @@
+\DOC DISCARD_STATE_TAC
+
+\TYPE {DISCARD_STATE_TAC : string -> tactic}
+
+\SYNOPSIS
+Deletes from the assumption list every hypothesis that mentions the machine
+state named by the given string, leaving the conclusion untouched.
+
+\DESCRIBE
+The argument {s : string} names a state variable; {DISCARD_STATE_TAC s}
+discards all assumptions whose statements involve that state, typically
+register, flag and memory {read} facts about it, the {bytes_loaded} fact, the
+{MAYCHANGE} frame relating an earlier state to it, and event-list facts about
+it. Assumptions not mentioning the named state — arithmetic and bound facts,
+non-overlapping conditions, abbreviation equations, and facts about other
+states — are retained in their original order.
+{
+      A ?- t
+   ================ DISCARD_STATE_TAC s
+      A' ?- t
+}
+\noindent where {A'} is {A} with the state-dependent assumptions deleted.
+
+\USES
+Applied to a goal carrying accumulated assumptions about several machine
+states, to clear away the hypotheses concerning one particular state while
+keeping the rest of the context and the conclusion.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals that do have
+assumptions. {DISCARD_STATE_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 212 times in 153 files, 175 of them
+right after {ASM_REWRITE_TAC}. It is also used in the definitions of
+{LOCAL_SUB_P256_TAC}, {LOCAL_SUB_P384_TAC} and {LOCAL_SUB_SM2_TAC}, among
+others.
+
+\DEFINED
+{x86/proofs/x86.ml}
+
+\ENDDOC

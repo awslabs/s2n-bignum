@@ -1,0 +1,51 @@
+\DOC ENSURES2_INIT_TAC
+
+\TYPE {ENSURES2_INIT_TAC : string -> string -> tactic}
+
+\SYNOPSIS
+Turns a two-program {ensures2} goal into a nested {eventually_n} goal about two
+named initial states, moving the precondition into the assumptions.
+
+\DESCRIBE
+{ENSURES2_INIT_TAC} takes two strings, {sname} and {sname2}, which name the
+initial state variables of the first and second program respectively; these
+names appear in the new assumptions and are the states to which the resulting
+{eventually_n} statements are applied. Applied to a goal whose conclusion is
+{ensures2} with a precondition, a postcondition, two frame relations and two
+step-count functions, it yields one subgoal whose conclusion is a nested
+{eventually_n} over the two step counts: the outer one, applied to the state
+named by {sname}, binds the final state of the first program, and the inner
+one, applied to the state named by {sname2}, binds the final state of the
+second program. The body is the postcondition instantiated at those final
+states, conjoined with the two frame relations linking each initial state to
+its corresponding final state. The precondition is instantiated at the pair of
+newly named initial states and split along its top-level conjunctions, each
+conjunct {z1 ... zp} being appended to the assumptions separately;
+existentially quantified conjuncts are kept whole rather than broken up
+further. Two reflexivity-style assumptions {MAYCHANGE [] t t} and
+{MAYCHANGE [] u u}, one for each named state, are appended last.
+{
+         A ?- ensures2 ...
+    ================================  ENSURES2_INIT_TAC sname sname2
+     A, z1, ..., zp,
+     MAYCHANGE [] t t,
+     MAYCHANGE [] u u
+       ?- eventually_n ... sname (\s. eventually_n ... sname2 (\s'. postcondition /\ frame1 /\ frame2))
+}
+
+\USES
+Use it to start a proof of an {ensures2} goal, obtaining a nested
+{eventually_n} goal about explicitly named initial states with the precondition
+available as assumptions.
+
+\COMMENTS
+Only this one transformation, on {ensures2} goals, is described here.
+{ENSURES2_INIT_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 31 times in 4 files, 11 of them right
+after {STRIP_TAC}. It is also used in the definition of {EQUIV_INITIATE_TAC}.
+
+\DEFINED
+{common/relational2.ml}
+
+\ENDDOC

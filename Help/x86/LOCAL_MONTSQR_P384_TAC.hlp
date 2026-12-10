@@ -1,0 +1,56 @@
+\DOC LOCAL_MONTSQR_P384_TAC
+
+\TYPE {LOCAL_MONTSQR_P384_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style machine-state goal across one inlined
+Montgomery-squaring subroutine, replacing the current state variable by a fresh
+successor state and adding a characterising assumption about the squared
+result.
+
+\DESCRIBE
+LOCAL_MONTSQR_P384_TAC takes an {int} index/offset selecting which instance of
+the subroutine block is stepped over (this affects the program-counter offset
+and which temporaries are carried), and a {string list} naming the output
+variable and the input variable of the squaring step, which fix the names used
+in the new result assumption and in the memory-read assumption for the output
+buffer.
+{
+         A ?- eventually ... s
+     ==================================  LOCAL_MONTSQR_P384_TAC i ["out"; "in"]
+         A' ?- eventually ... s'
+}
+\noindent The conclusion is unchanged apart from the final state argument,
+which becomes the new state variable {s'}. In the assumptions {A'}, every
+state-dependent fact about {s} — program counter, loaded-bytes fact, register
+and memory reads, and the accumulated {MAYCHANGE} relation from the initial
+state — is discharged and re-added in the corresponding form for {s'}, with the
+{MAYCHANGE} relation extended by the components written by this step. A new
+memory-read assumption records that the output buffer of {s'} holds the named
+result, and a new implication assumption states that, under a bound hypothesis
+on the square of the input, the named result equals the Montgomery product of
+the input with itself modulo the prime. Purely arithmetic/nonoverlapping
+assumptions are kept, sometimes reordered.
+
+\USES
+Stepping a machine-code {eventually} goal with a full set of state assumptions
+past an inlined Montgomery-squaring block, obtaining the successor state
+together with the algebraic characterisation of its result.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of the above
+{eventually} shape with a full set of state assumptions. LOCAL_MONTSQR_P384_TAC
+may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 19 times in 6 files.
+
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{x86/proofs/p384_montjadd.ml}
+{x86/proofs/p384_montjadd_alt.ml}
+{x86/proofs/p384_montjdouble.ml}
+{x86/proofs/p384_montjdouble_alt.ml}
+{x86/proofs/p384_montjmixadd.ml}
+{x86/proofs/p384_montjmixadd_alt.ml}
+
+\ENDDOC

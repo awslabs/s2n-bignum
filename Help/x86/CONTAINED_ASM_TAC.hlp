@@ -1,0 +1,57 @@
+\DOC CONTAINED_ASM_TAC
+
+\TYPE {CONTAINED_ASM_TAC : tactic}
+
+\SYNOPSIS
+{CONTAINED_ASM_TAC} proves a {contained_modulo}-style containment goal outright
+by arithmetic reasoning from the goal's own assumptions.
+
+\DESCRIBE
+{CONTAINED_ASM_TAC} takes no arguments. Applied to a goal {A ?- t} whose
+conclusion asserts that one address/length region is contained modulo a word
+modulus in another, it collects the arithmetic facts available in {A}, together
+with bounds it derives for subterms of the conclusion, and when the resulting
+implication is arithmetically valid it closes the goal:
+{
+      A ?- t
+   =============== CONTAINED_ASM_TAC
+}
+
+\FAILURE
+{CONTAINED_ASM_TAC} fails when the containment claimed by the conclusion does
+not follow arithmetically from the assumptions available: the arithmetic
+decision procedure it invokes reports no contradiction and raises a failure,
+leaving the goal unproved. In such failing cases the containing region in the
+conclusion is a different region from the one the offset address is built from,
+while in the successful cases the two regions share the same base; other causes
+of failure are not excluded.
+
+\EXAMPLE
+{
+  ...
+
+  `contained_modulo (2 EXP 64) (val (word_add buf (word (1 * 24 * i))),32)
+   (val buf,840)`
+
+  =====================  CONTAINED_ASM_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging containment-modulo conclusions on goals carrying a large assumption
+list of word/arithmetic bounds and memory-read equations.
+
+\COMMENTS
+Only this one kind of successful outcome is described here, on goals of that
+containment form with such assumption lists. {CONTAINED_ASM_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 2 times in 1 file, all of them inside
+TRY and all of them inside REPEAT. It is also used in the definition of
+{DISCHARGE_MEMSAFE_ASM_TAC}.
+
+\DEFINED
+{x86/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
+
+\ENDDOC

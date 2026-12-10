@@ -1,0 +1,51 @@
+\DOC LOCAL_ROUGHSQR_P256K1_TAC
+
+\TYPE {LOCAL_ROUGHSQR_P256K1_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_ROUGHSQR_P256K1_TAC advances the symbolic execution of an
+{eventually}-style machine goal across one inlined "rough squaring" subroutine
+call, replacing the current state variable by a successor state and recording
+the mathematical specification of the computed result.
+
+\DESCRIBE
+The first argument, an {int}, is an offset/index selecting which call site is
+being stepped over; the second, a {string list}, names the result variable and
+the input variable whose squaring the step computes, and these names appear in
+the newly added assumptions. In the conclusion, the state variable {s} is
+replaced by a fresh successor state variable {s'}. Every state-indexed
+assumption — program counter, code loadedness, register and memory reads, and
+the accumulated {MAYCHANGE} frame — is discharged and re-added at the new
+state: the program counter assumption points to a later code address, and the
+{MAYCHANGE} frame gains an extra memory component for the output buffer,
+accompanied by a new read assumption for that buffer. Two purely arithmetic
+assumptions about the named result are added: a size bound and a congruence
+relating it to the square of the named input modulo the field prime. Purely
+mathematical assumptions that do not mention a state are retained unchanged.
+{
+   A ?- eventually ... s
+   ======================================  LOCAL_ROUGHSQR_P256K1_TAC n [result; input]
+   A' ?- eventually ... s'
+}
+\noindent Here {A'} is {A} with its state-dependent assumptions re-expressed at
+{s'}, together with the new bound, congruence, output-read and extended frame
+assumptions.
+
+\USES
+Stepping a symbolic-execution goal of this shape past an inlined rough-squaring
+call while carrying forward the specification of the squared result.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this
+symbolic-execution shape. LOCAL_ROUGHSQR_P256K1_TAC may behave differently on
+other goals.
+
+In the s2n-bignum proofs it is written 4 times in 2 files, 2 of them right
+after {LOCAL_CMSUBC9_P256K1_TAC}.
+
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{arm/proofs/secp256k1_jdouble.ml}
+{arm/proofs/secp256k1_jdouble_alt.ml}
+
+\ENDDOC

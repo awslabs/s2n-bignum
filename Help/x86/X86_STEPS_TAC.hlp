@@ -1,0 +1,52 @@
+\DOC X86_STEPS_TAC
+
+\TYPE {X86_STEPS_TAC : thm * (thm option array) -> int list -> tactic}
+
+\SYNOPSIS
+{X86_STEPS_TAC} symbolically executes a range of x86 machine instructions on a
+goal of the form {A ?- eventually x86 P s}, advancing the state variable and
+replacing the state-component assumptions with ones describing the new state.
+
+\DESCRIBE
+The first argument, {th : thm * (thm option array)}, is the pre-computed
+execution data for the program being verified: a theorem giving the length of
+the machine-code list, paired with a cache array of decoded instructions. The
+second argument, {snums : int list}, is the list of step numbers to execute,
+typically written as a range; each number names the intermediate state produced
+by the corresponding step. The tactic produces exactly one subgoal, in which
+the state argument of {eventually} is replaced by the state {s'} named by the
+last requested step number, the rest of the conclusion being unchanged:
+{
+          A ?- eventually x86 P s
+     ====================================  X86_STEPS_TAC th snums
+          A' ?- eventually x86 P s'
+}
+\noindent Here {A'} is obtained from {A} as follows: assumptions mentioning the
+old state (register and flag reads, memory reads, the {bytes_loaded}
+assumption, and the accumulated {MAYCHANGE} relation) are discharged and
+replaced by corresponding assumptions about the new state, with
+register/flag/memory values updated to the symbolic results of the executed
+instructions, together with a new {MAYCHANGE} assumption relating the original
+state to the new one; additional read assumptions for components written by the
+executed instructions are added; and assumptions not referring to the state are
+generally retained, though they may be removed and re-added and hence
+reordered. When the requested range is empty or no step applies, the goal is
+returned unchanged.
+
+\USES
+Stepping forward through a block of machine instructions in an {eventually x86}
+goal, to obtain a goal about the resulting symbolic state.
+
+\COMMENTS
+Only this single-subgoal, state-advancing behaviour is described here, on goals
+whose conclusion is an {eventually x86} statement. {X86_STEPS_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 2283 times in 226 files. It is also used
+in the definitions of {LOCAL_MUL_P25519_TAC}, {LOCAL_MUL_4_TAC} and
+{LOCAL_SQR_4_TAC}, among others.
+
+\DEFINED
+{x86/proofs/x86.ml}
+
+\ENDDOC

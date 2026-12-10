@@ -1,0 +1,66 @@
+\DOC LOCAL_SUB_TWICE4_TAC
+
+\TYPE {LOCAL_SUB_TWICE4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Steps an {eventually}-style machine-code goal across one inlined
+modular-subtraction subroutine, replacing the symbolic pre-state with a fresh
+successor state and adding assumptions describing the subtraction's result.
+
+\DESCRIBE
+{LOCAL_SUB_TWICE4_TAC} takes an {int} giving the offset/index that locates the
+subroutine instance within the program being stepped, and a {string list}
+naming the result and the two operand variables (destination, minuend,
+subtrahend), which appear in the new assumptions and in the memory-read
+equation for the result. It applies to a goal whose conclusion has the form
+{eventually arm P s} for some state variable, and yields exactly one subgoal
+asserting the same {eventually} property about a fresh successor state. The
+assumptions are rebuilt for that state: every assumption about the old state —
+program counter, code loadedness, register and memory contents, and the
+accumulated {MAYCHANGE} relation — is discharged and re-added with the new
+state, the {MAYCHANGE} relation being extended with the memory location
+written. Assumptions not mentioning a machine state are left untouched and keep
+their relative order. Additionally, {LOCAL_SUB_TWICE4_TAC} adds a new
+program-counter equation for the advanced address, a memory-read equation
+giving the destination variable's value in the new state, and two arithmetic
+facts about the destination — a bound, and a modular congruence stating that it
+equals the difference of the two operands — each either unconditional or
+guarded by hypotheses bounding the operands.
+
+\USES
+Advancing a machine-code {eventually} goal past an inlined modular-subtraction
+subroutine while obtaining usable arithmetic facts about the result.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals of this one shape.
+{LOCAL_SUB_TWICE4_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 92 times in 22 files, 36 of them right
+after {LOCAL_ADD_TWICE4_TAC}.
+
+\DEFINED
+Each of these 22 proof files defines its own version, for its own code:
+{arm/proofs/curve25519_ladderstep.ml}
+{arm/proofs/curve25519_ladderstep_alt.ml}
+{arm/proofs/curve25519_pxscalarmul.ml}
+{arm/proofs/curve25519_pxscalarmul_alt.ml}
+{arm/proofs/curve25519_x25519_alt.ml}
+{arm/proofs/curve25519_x25519_byte_alt.ml}
+{arm/proofs/curve25519_x25519base.ml}
+{arm/proofs/curve25519_x25519base_alt.ml}
+{arm/proofs/curve25519_x25519base_byte.ml}
+{arm/proofs/curve25519_x25519base_byte_alt.ml}
+{arm/proofs/edwards25519_epadd.ml}
+{arm/proofs/edwards25519_epadd_alt.ml}
+{arm/proofs/edwards25519_epdouble.ml}
+{arm/proofs/edwards25519_epdouble_alt.ml}
+{arm/proofs/edwards25519_pdouble.ml}
+{arm/proofs/edwards25519_pdouble_alt.ml}
+{arm/proofs/edwards25519_pepadd.ml}
+{arm/proofs/edwards25519_pepadd_alt.ml}
+{arm/proofs/edwards25519_scalarmulbase.ml}
+{arm/proofs/edwards25519_scalarmulbase_alt.ml}
+{arm/proofs/edwards25519_scalarmuldouble.ml}
+{arm/proofs/edwards25519_scalarmuldouble_alt.ml}
+
+\ENDDOC

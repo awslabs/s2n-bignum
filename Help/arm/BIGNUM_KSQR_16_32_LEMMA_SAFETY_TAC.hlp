@@ -1,0 +1,48 @@
+\DOC BIGNUM_KSQR_16_32_LEMMA_SAFETY_TAC
+
+\TYPE {BIGNUM_KSQR_16_32_LEMMA_SAFETY_TAC : string -> int -> tactic}
+
+\SYNOPSIS
+{BIGNUM_KSQR_16_32_LEMMA_SAFETY_TAC} uses a named subroutine-correctness
+assumption to step a symbolic execution across a call, replacing the current
+state variable by its successor and recording the callee's effects as new
+assumptions.
+
+\DESCRIBE
+{assump_name : string} is the label of the assumption in the goal's assumption
+list holding the universally quantified {ensures} specification of the called
+routine; {n : int} is the index of the current symbolic state variable, used to
+name the successor state, so that the resulting goal speaks about state number
+{n+1}. Applied to a goal whose conclusion is an {eventually}-style proposition
+about state number {n}, {BIGNUM_KSQR_16_32_LEMMA_SAFETY_TAC} produces exactly
+one subgoal with the same proposition about state number {n+1}, where the final
+{MAYCHANGE} component of the conclusion is possibly expanded into its component
+register/flag/event frames. All assumptions mentioning the old state — the
+program counter, the link register, other register reads, the loaded-code
+assumption, the event trace, and the accumulated {MAYCHANGE ... s0 sn} frame —
+are removed, and corresponding assumptions about the new state are added: the
+frame is extended by the registers and memory regions the callee may change,
+and the event trace is rewritten as an {APPEND} of a freshly named event list
+in front of the previous trace. Two further assumptions characterising that
+fresh event list are added, namely its value as the callee's event function and
+a memory-access-inbounds property. The named specification assumption is
+retained, moved to the highest-numbered position, and unrelated assumptions
+such as the nonoverlapping hypotheses are kept.
+
+\USES
+Advancing a symbolic execution past a call site on a goal that already carries
+the callee's {ensures} specification as a named assumption.
+
+\COMMENTS
+Only this single-subgoal transformation is described here, on goals already
+carrying the named specification assumption and a symbolic state at a call
+site. {BIGNUM_KSQR_16_32_LEMMA_SAFETY_TAC} may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written 3 times in 1 file, all of them right
+after {ARM_STEPS_TAC}.
+
+\DEFINED
+{arm/proofs/bignum_ksqr_16_32.ml}
+
+\ENDDOC

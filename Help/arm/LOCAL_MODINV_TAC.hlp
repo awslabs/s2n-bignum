@@ -1,0 +1,61 @@
+\DOC LOCAL_MODINV_TAC
+
+\TYPE {LOCAL_MODINV_TAC : int -> tactic}
+
+\SYNOPSIS
+LOCAL_MODINV_TAC advances an {eventually arm} goal across a pre-verified
+modular-inverse subroutine call, replacing the current symbolic machine state
+by a successor state in which the inverse has been written to memory.
+
+\DESCRIBE
+LOCAL_MODINV_TAC takes one integer argument {n}, the index of the goal's
+current symbolic state variable {sn}; the resulting goal's state variable is
+{s(n+1)}. The post-condition predicate {P} of the conclusion
+{eventually arm P sn} is unchanged, but the conclusion is restated about the
+new state. Every assumption mentioning the old state — machine-state reads
+(program counter, general and vector registers, flags, stack pointer, memory
+contents), the code-loaded assumption, and the accumulated {MAYCHANGE} frame
+relating the initial state to the old one — is discharged, and assumptions
+{S(n+1)} about the new state are added in their place: the program counter set
+to the subroutine's return address, a memory assumption giving the modular
+inverse of the argument operand as a conditional on divisibility by the
+modulus, re-stated versions of the surviving state facts (those registers and
+memory regions not clobbered by the call), and a new {MAYCHANGE} assumption
+from the initial state to the new state, extended with the registers, flags and
+memory regions the call may modify. Assumptions {A} not mentioning the state
+(alignment, non-overlapping, arithmetic and algebraic side conditions) are left
+untouched and in place.
+{
+   A, S(n) ?- eventually arm P sn
+   ========================================  LOCAL_MODINV_TAC n
+   A, S(n+1) ?- eventually arm P s(n+1)
+}
+
+\USES
+Applied to an {eventually arm} goal carrying a full symbolic machine state, to
+step the symbolic execution past a modular-inverse subroutine call in one move.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this
+{eventually arm} shape carrying a full symbolic machine state. LOCAL_MODINV_TAC
+may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 12 times in 12 files, all of them right
+after {ARM_STEPS_TAC}.
+
+\DEFINED
+Each of these 12 proof files defines its own version, for its own code:
+{arm/proofs/curve25519_x25519.ml}
+{arm/proofs/curve25519_x25519_alt.ml}
+{arm/proofs/curve25519_x25519_byte.ml}
+{arm/proofs/curve25519_x25519_byte_alt.ml}
+{arm/proofs/curve25519_x25519base.ml}
+{arm/proofs/curve25519_x25519base_alt.ml}
+{arm/proofs/curve25519_x25519base_byte.ml}
+{arm/proofs/curve25519_x25519base_byte_alt.ml}
+{arm/proofs/edwards25519_scalarmulbase.ml}
+{arm/proofs/edwards25519_scalarmulbase_alt.ml}
+{arm/proofs/edwards25519_scalarmuldouble.ml}
+{arm/proofs/edwards25519_scalarmuldouble_alt.ml}
+
+\ENDDOC

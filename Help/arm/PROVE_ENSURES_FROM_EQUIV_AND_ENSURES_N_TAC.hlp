@@ -1,0 +1,43 @@
+\DOC PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC
+
+\TYPE {PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC : thm -> thm -> (thm * 'a) * (thm * 'b) -> thm * thm -> tactic}
+
+\SYNOPSIS
+Discharges an {ensures} goal about one program outright, deriving it from a
+program-equivalence theorem together with a step-counted {ensures_n} theorem
+for the other program.
+
+\DESCRIBE
+The first argument {equiv_th : thm} is the equivalence theorem relating the two
+programs; {ensures_n_th : thm} is a step-counted correctness theorem (an
+{ensures_n} statement, under side conditions) for the first program;
+{(P1_EXEC,P2_EXEC) : (thm * 'a) * (thm * 'b)} supplies the execution/decoding
+data for the two programs, each paired with its code-length theorem;
+{(eqin_th,eqout_th) : thm * thm} are the defining equations of the input and
+output state relations used by the equivalence theorem. Applied to a goal whose
+conclusion {t} is an {ensures} triple, with assumptions {A} providing the
+nonoverlapping, alignment and alignment-of-pc side conditions needed by the
+supplied theorems, it solves the goal:
+{
+       A ?- t
+   ======================================================================  PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC equiv_th ensures_n_th (P1_EXEC,P2_EXEC) (eqin_th,eqout_th)
+}
+
+\USES
+Closing an {ensures} goal for a machine-code program when correctness has
+already been established in step-counted form for an equivalent program.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals whose conclusion is
+an {ensures} triple for a machine-code program with assumptions supplying the
+memory-separation and alignment side conditions of the supplied theorems.
+{PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC} may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written 12 times in 8 files, all of them right
+after {REPEAT_N}.
+
+\DEFINED
+{arm/proofs/equiv.ml}
+
+\ENDDOC

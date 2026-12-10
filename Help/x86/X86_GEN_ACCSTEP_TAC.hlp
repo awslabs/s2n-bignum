@@ -1,0 +1,56 @@
+\DOC X86_GEN_ACCSTEP_TAC
+
+\TYPE {X86_GEN_ACCSTEP_TAC : tactic -> thm * (thm option array) -> bool -> string -> tactic}
+
+\SYNOPSIS
+Symbolically executes one x86 instruction in a goal of the form
+{A ?- eventually x86 P s}, replacing the assumptions describing the current
+machine state by those describing the successor state, and optionally recording
+an arithmetic "accumulator" equation for the step.
+
+\DESCRIBE
+{acc_preproc : tactic} is run as preprocessing while the step's arithmetic
+result is being derived. {th : thm * (thm option array)} pairs a theorem giving
+the length of the code (byte list) being executed with an array of optional
+per-instruction decoding theorems. {aflag : bool} says whether the step is to
+be treated as an accumulating arithmetic step, i.e. whether an equation
+relating the step's output words/carry to its inputs is introduced.
+{s : string} is the base name for the state variable, from which the current
+and successor state names are formed. The conclusion is rewritten for the
+successor state {s'} (the same predicate {P}, with a freshly numbered state
+variable), and every assumption mentioning the old state — the {bytes_loaded},
+register, flag and memory {read} assumptions, and the accumulated
+{MAYCHANGE ... s0 s} relation — is discharged and replaced by the corresponding
+assumption about {s'}: components altered by the instruction get their new
+values (the program counter assumption advanced, the {MAYCHANGE} chain extended
+with the newly written components) and unaffected ones are carried over
+unchanged. Assumptions that do not mention the state (bounds, nonoverlapping
+conditions, earlier arithmetic equations) are kept. One or more new arithmetic
+assumptions {e1 ... en} about the step's result may be added, e.g. an equation
+expressing a product or a sum-with-carry in terms of the input words; {n} may
+be zero.
+{
+          A ?- eventually x86 P s
+     =============================================  X86_GEN_ACCSTEP_TAC acc_preproc th aflag s
+          A', e1, ..., en ?- eventually x86 P s'
+}
+\noindent where {A'} is {A} with the state-dependent assumptions re-expressed
+for {s'}.
+
+\USES
+Driving step-by-step symbolic simulation of x86 code in goals whose conclusion
+is an {eventually x86} statement about a named state, optionally accumulating
+arithmetic equations for the executed steps.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals whose conclusion is
+an {eventually x86} statement about a named state. {X86_GEN_ACCSTEP_TAC} may
+behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{X86_ACCSTEP_TAC} and {X86_GEN_ACCSTEPS_TAC}.
+
+\DEFINED
+{x86/proofs/x86.ml}
+
+\ENDDOC

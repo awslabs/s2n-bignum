@@ -1,0 +1,51 @@
+\DOC LOCAL_INV_TAC
+
+\TYPE {LOCAL_INV_TAC : int -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style machine-state goal over a called subroutine,
+replacing the current state variable by the next-numbered one and rebuilding
+the state assumptions for it.
+
+\DESCRIBE
+{LOCAL_INV_TAC} takes one {int} argument {N}, the index of the current state
+variable {sN} in the goal; the new state is the successor index. It applies to
+a goal whose conclusion is an {eventually} statement about {sN} and whose
+assumptions include the machine-state facts about {sN} (program loaded, program
+counter, link register, register and memory contents, and an accumulated
+{MAYCHANGE ... s0 sN} frame), possibly preceded by purely mathematical and
+nonoverlapping assumptions. It produces one subgoal whose conclusion is the
+same {eventually} statement applied to the successor state, with the {sN} facts
+discharged and replaced by corresponding facts about the successor state: the
+program-counter assumption becomes the subroutine's return address, the
+carried-over register and memory assumptions are restated at the new state, one
+memory location is given the subroutine's computed result in place of its old
+value, some input-pointer assumptions are dropped, and the {MAYCHANGE} frame is
+extended with a further memory region and relates {s0} to the new state. The
+mathematical and nonoverlapping assumptions are left untouched.
+{
+   A, state facts about sN ?- eventually P sN
+   ========================================  LOCAL_INV_TAC N
+   A, new state facts about s(N+1) ?- eventually P s(N+1)
+}
+
+\USES
+Stepping an {eventually} machine-state goal past a subroutine call, so that
+reasoning continues from the state after the call with its state assumptions in
+place.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals of this one shape.
+{LOCAL_INV_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 4 times in 4 files, all of them right
+after {ARM_STEPS_TAC}.
+
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{arm/proofs/p256_scalarmul.ml}
+{arm/proofs/p256_scalarmul_alt.ml}
+{arm/proofs/p256_scalarmulbase.ml}
+{arm/proofs/p256_scalarmulbase_alt.ml}
+
+\ENDDOC

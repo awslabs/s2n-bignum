@@ -1,0 +1,90 @@
+\DOC X86_ADD_RETURN_STACK_TAC
+
+\TYPE {X86_ADD_RETURN_STACK_TAC : thm * (thm option array) -> thm -> term -> int -> tactic}
+
+\SYNOPSIS
+X86_ADD_RETURN_STACK_TAC derives a full-procedure {ensures} specification —
+including stack frame set-up, callee-saved register restore and return — from a
+specification of the procedure core body, either closing the goal outright or
+leaving a single residual subgoal about the event trace.
+
+\DESCRIBE
+X86_ADD_RETURN_STACK_TAC takes {execth : thm * (thm option array)}, the
+machine-code execution package for the program, whose first component supplies
+the code length; {coreth : thm}, the specification of the procedure core body
+that is to be lifted to the whole procedure; {reglist : term}, a list (possibly
+empty) of callee-saved register components that are saved and restored; and
+{stackoff : int}, the size in bytes of the stack frame below the incoming stack
+pointer. It applies to a universally quantified {ensures} goal, optionally
+under an outer existential such as an event-function witness, carrying
+non-overlapping side conditions, with an initial state at the procedure entry
+and a final state at the return address with the stack pointer restored. In
+most cases the goal is discharged completely. Otherwise exactly one subgoal
+remains: the universal variables and the outer existential witness are
+instantiated, the side conditions are stripped into the assumptions in expanded
+({nonoverlapping_modulo}) form, and a large set of assumptions describing the
+final symbolic state is added — register and flag readings, saved stack slots
+holding the initial callee-saved values and the return address, the accumulated
+{MAYCHANGE} relation between the initial and final state, and the final event
+list — while the conclusion is reduced to the remaining existential claim about
+the event trace.
+{
+       A ?- t
+       =================================  X86_ADD_RETURN_STACK_TAC execth coreth reglist stackoff
+                                          (no subgoals)
+}
+{
+       A ?- t
+       =================================  X86_ADD_RETURN_STACK_TAC execth coreth reglist stackoff
+       A, B ?- u
+}
+\noindent Here {B} consists of the stripped side conditions together with the
+derived final-state assumptions, and {u} is the residual trace obligation.
+
+\EXAMPLE
+{
+  `forall p n z x a pc stackpointer returnaddress.
+       nonoverlapping (z,8 * val p) (word_sub stackpointer (word 48),56) /\
+       ALLPAIRS nonoverlapping
+       [z,8 * val p; word_sub stackpointer (word 48),56]
+       [word pc,LENGTH bignum_sqr_tmc; x,8 * val n]
+       ==> ensures x86
+           (\s.
+                bytes_loaded s (word pc) bignum_sqr_tmc /\
+                read RIP s = word pc /\
+                read RSP s = stackpointer /\
+                read (memory :> bytes64 stackpointer) s = returnaddress /\
+                C_ARGUMENTS [p; z; n; x] s /\
+                bignum_from_memory (x,val n) s = a)
+           (\s.
+                read RIP s = returnaddress /\
+                read RSP s = word_add stackpointer (word 8) /\
+                bignum_from_memory (z,val p) s = lowdigits (a EXP 2) (val p))
+           (MAYCHANGE [RSP] ,,
+            MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+            MAYCHANGE
+            [memory :> bignum (z,val p);
+             memory :> bytes (word_sub stackpointer (word 48),56)])`
+
+  ============  X86_ADD_RETURN_STACK_TAC (X86_MK_EXEC_RULE mc) (X86_CORE_PROMOTE core) regs off
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use X86_ADD_RETURN_STACK_TAC to obtain the {ensures} specification of a whole
+procedure from that of its core body, leaving at most an event-trace
+obligation.
+
+\COMMENTS
+Only these two outcomes are described here, on goals of the stated universally
+quantified {ensures} form. X86_ADD_RETURN_STACK_TAC may behave differently on
+other goals.
+
+In the s2n-bignum proofs it is written 101 times in 37 files. It is also used
+in the definition of {X86_PROMOTE_RETURN_STACK_TAC}.
+
+\DEFINED
+{x86/proofs/x86.ml}
+
+\ENDDOC

@@ -1,0 +1,50 @@
+\DOC LOCAL_EPADD_TAC
+
+\TYPE {LOCAL_EPADD_TAC : int -> tactic}
+
+\SYNOPSIS
+Advances a machine-state {eventually} goal across a called subroutine block,
+replacing the current state variable with its successor and adding a
+summarising postcondition about the block's result.
+
+\DESCRIBE
+The single {int} argument {n} is the index of the current state in the
+symbolic-execution sequence; the tactic reasons from state {n} to state {n+1},
+and this index appears in the new state variable of the produced goal. Applied
+to a goal whose conclusion is an {eventually} statement about state {s_n}, it
+yields one subgoal whose conclusion is the same statement with the state
+variable replaced by {s_(n+1)}:
+{
+   A ?- eventually ... s_n ...
+   ========================================  LOCAL_EPADD_TAC n
+   A' ?- eventually ... s_(n+1) ...
+}
+\noindent Here {A'} re-expresses all assumptions of the earlier state for the
+new state: the program-loaded, stack-pointer, register and memory-content
+assumptions are re-asserted at the new state (and so appear again, reordered,
+in the printed list), the program-counter assumption is replaced by one giving
+the new code address, and the accumulated frame/{MAYCHANGE} assumption is
+replaced by a larger one covering the additional memory regions written by the
+block. One new universally quantified implication {!z1 ... zp. ...} is also
+introduced, relating the abstract group-level operation on the inputs to the
+values read from the output memory region at the new state. Assumptions
+unrelated to the machine state are left untouched.
+
+\USES
+Use it to step a symbolic execution past a subroutine call, obtaining the next
+numbered state together with a summary of what the call computed.
+
+\COMMENTS
+Only this one kind of step is described here, on goals of this shape: an
+{eventually} conclusion together with a full set of state assumptions for a
+single numbered state. {LOCAL_EPADD_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 8 times in 2 files, all of them right
+after {ARM_STEPS_TAC}.
+
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{arm/proofs/edwards25519_scalarmuldouble.ml}
+{arm/proofs/edwards25519_scalarmuldouble_alt.ml}
+
+\ENDDOC

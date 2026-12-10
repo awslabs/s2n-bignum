@@ -1,0 +1,46 @@
+\DOC LOCAL_MOD_P521_TAC
+
+\TYPE {LOCAL_MOD_P521_TAC : int -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style machine-state goal across a called
+modular-reduction subroutine, replacing the current state variable by the
+next-numbered one and rewriting the state-dependent assumptions accordingly.
+
+\DESCRIBE
+LOCAL_MOD_P521_TAC takes one {int} argument {n}, the index of the new state
+variable in which the goal and assumptions are expressed after the step; it is
+the successor of the index of the state mentioned in the goal before the call.
+The tactic produces exactly one subgoal whose conclusion has the same shape, an
+{eventually} assertion about the same postcondition predicate, with the state
+argument replaced by the freshly indexed state. All assumptions mentioning the
+old state are discharged and replaced by corresponding assumptions about the
+new state: the program-image assumption, the preserved memory and register
+contents, a program counter and stack pointer restored from the saved return
+address, and a {MAYCHANGE} frame relating the initial state to the new state,
+extended with the components written by the step. A further assumption is added
+stating that the destination buffer in memory now holds the reduced value
+corresponding to the subroutine's input operand. Assumptions that mention no
+machine state — the size and nonoverlap side conditions and the arithmetic
+facts about the inputs — are left untouched and keep their positions.
+
+\USES
+Use it to step an {eventually} goal carrying a full set of machine-state
+assumptions over a modular-reduction subroutine call, obtaining the goal and
+assumptions in terms of the next state together with the fact that the
+destination buffer holds the reduced value.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this single
+{eventually} form carrying a full set of state assumptions. LOCAL_MOD_P521_TAC
+may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 6 times in 2 files, all of them right
+after {X86_STEPS_TAC}.
+
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{x86/proofs/p521_jscalarmul.ml}
+{x86/proofs/p521_jscalarmul_alt.ml}
+
+\ENDDOC

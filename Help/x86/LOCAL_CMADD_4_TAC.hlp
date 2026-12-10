@@ -1,0 +1,51 @@
+\DOC LOCAL_CMADD_4_TAC
+
+\TYPE {LOCAL_CMADD_4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_CMADD_4_TAC symbolically executes an inlined scaled-add-and-multiply
+(constant-multiple plus addend) subroutine block in an {eventually} goal,
+advancing the symbolic state variable by one step, re-expressing the
+state-dependent assumptions in terms of the new state, and adding bounds and
+congruence facts for the freshly computed result.
+
+\DESCRIBE
+LOCAL_CMADD_4_TAC takes an {int} and a {string list} of three names identifying
+the result variable and the two input operand variables of the block; the first
+name becomes the newly introduced result variable that appears in the added
+assumptions. The conclusion keeps its shape — an {eventually} postcondition
+applied to a state — with the state argument replaced by the next-numbered
+state variable. Every assumption mentioning the old state (program-counter,
+{bytes_loaded}, memory and register reads, and the accumulated {MAYCHANGE}
+frame) is discharged and re-added in terms of the new state, the frame being
+extended by the memory region the block writes, and the program-counter
+assumption being updated to a later offset; one memory-read assumption for the
+destination region is added, equating it to the new result variable. Two purely
+arithmetic assumptions about that result are also added: an upper bound, and a
+modular congruence relating it to a fixed multiple of one operand plus the
+other. Assumptions that do not refer to the state are retained unchanged,
+though reordered. A single goal results.
+
+\USES
+Stepping through an {eventually} goal with a large assumption list, one
+scaled-add-and-multiply block at a time, carrying forward the state description
+together with the arithmetic characterisation of the computed result.
+
+\COMMENTS
+Only this single-goal state-advancing outcome on {eventually} goals with large
+assumption lists is described here, with the {int} argument taking one fixed
+value. LOCAL_CMADD_4_TAC may behave differently on other goals or arguments.
+
+In the s2n-bignum proofs it is written 14 times in 6 files, 8 of them right
+after {LOCAL_SUB_TWICE4_TAC}.
+
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{x86/proofs/curve25519_ladderstep.ml}
+{x86/proofs/curve25519_ladderstep_alt.ml}
+{x86/proofs/curve25519_pxscalarmul.ml}
+{x86/proofs/curve25519_pxscalarmul_alt.ml}
+{x86/proofs/curve25519_x25519.ml}
+{x86/proofs/curve25519_x25519_alt.ml}
+
+\ENDDOC

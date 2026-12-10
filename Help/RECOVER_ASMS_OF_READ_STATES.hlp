@@ -1,0 +1,43 @@
+\DOC RECOVER_ASMS_OF_READ_STATES
+
+\TYPE {RECOVER_ASMS_OF_READ_STATES : tactic}
+
+\SYNOPSIS
+Rebuilds a goal's assumption list by re-deriving, for a machine state named in
+the conclusion, the collection of {read ... = ...} and related state facts for
+that state, inserting them ahead of the existing assumptions.
+
+\DESCRIBE
+RECOVER_ASMS_OF_READ_STATES takes no arguments. Applied to a goal whose
+conclusion mentions machine state variables, it yields one subgoal with the
+conclusion unchanged, whose assumptions are a block of newly added facts {A'}
+followed by all of {A} unchanged; {A'} may be empty, in which case the goal is
+returned unchanged.
+{
+         A ?- t
+     ==================  RECOVER_ASMS_OF_READ_STATES
+      A', A ?- t
+}
+\noindent When {A'} is non-empty, it consists of facts about a single state
+variable occurring in the conclusion: an {aligned_bytes_loaded} fact for it,
+equations giving the values read from its program counter, registers, flags,
+event list and memory locations, and a {MAYCHANGE ...} relation ending at that
+state. Nothing is removed, and the conclusion is not changed.
+
+\USES
+Use it on a goal about machine states to make the {read ... = ...} and related
+facts for a state in the conclusion available as assumptions.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals whose
+conclusions are nested {eventually_n} statements about pairs of machine states.
+RECOVER_ASMS_OF_READ_STATES may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{ARM_LOCKSTEP_TAC}, {X86_LOCKSTEP_TAC} and {ARM_N_STEPS_AND_ABBREV_TAC}, among
+others.
+
+\DEFINED
+{common/equiv.ml}
+
+\ENDDOC

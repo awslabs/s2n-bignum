@@ -1,0 +1,56 @@
+\DOC ARM_CASEWISE_SUBROUTINE_SIM_ABBREV_TAC
+
+\TYPE {ARM_CASEWISE_SUBROUTINE_SIM_ABBREV_TAC : thm * (thm * (thm option array)) * int * thm * thm -> term list -> term -> string -> int -> tactic}
+
+\SYNOPSIS
+Simulates a call to a separately verified subroutine inside an
+{eventually arm ... s_i} goal, advancing the symbolic state from {s_i} to a
+fresh successor state and abbreviating the subroutine's result by a new
+variable.
+
+\DESCRIBE
+The tactic takes a tuple {(mc,ex,d,smc,cth) : thm * (thm * thm option array) *
+int * thm * thm}, consisting of the caller's machine-code theorem, its
+execution/decoding data, the byte offset of the call site within the caller,
+and the callee's machine code paired with its subroutine correctness theorem;
+{ins : term list}, the callee's inputs (argument registers, memory contents at
+argument pointers, the callee entry address and the return address) written in
+a state variable named by {s} and listed in the order of the correctness
+theorem's universally quantified variables; {outs : term}, the output term,
+written in a post-state variable, whose value is abbreviated by a fresh
+variable; {s : string}, the base name of the state variables appearing in
+{ins}; and {n : int}, the index used to name the new state variable.
+{
+   A ?- eventually arm (\s'. P s') s_i
+   ================================================  ARM_CASEWISE_SUBROUTINE_SIM_ABBREV_TAC (mc,ex,d,smc,cth) ins outs s n
+   A' ?- eventually arm (\s'. P s') s_j
+}
+\noindent Here {s_j} is the fresh successor state. All assumptions of {A}
+mentioning the old state are discharged and replaced in {A'} by corresponding
+assumptions about {s_j}: register and memory reads, code-loaded and
+link-register facts, and the accumulated {MAYCHANGE ... s0 s_j} relation
+extended with the components the callee may clobber; the program-counter
+assumption becomes the return address instead of the call-site address. {A'}
+also contains two new assumptions: one equating a freshly named variable with
+the callee's specified result (sometimes under a hypothesis carried over from
+the correctness theorem's postcondition), and one stating that the output
+location of {s_j} reads as that variable. Assumptions not mentioning the state,
+such as side conditions and congruence facts, are kept unchanged.
+
+\USES
+Stepping a symbolic {eventually arm} execution past a call to an
+already-verified subroutine, obtaining a successor state whose output is named
+by a fresh variable.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of the above
+{eventually arm} shape with a large state-describing assumption list.
+{ARM_CASEWISE_SUBROUTINE_SIM_ABBREV_TAC} may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definitions of
+{LOCAL_DEMONT_TAC} and {LOCAL_MUX_TAC}.
+
+\DEFINED
+{arm/proofs/bignum_modexp.ml}
+
+\ENDDOC

@@ -1,0 +1,61 @@
+\DOC ARM_N_STEP_AND_ABBREV_TAC
+
+\TYPE {ARM_N_STEP_AND_ABBREV_TAC : thm * (thm option array) -> string -> thm list ref -> term list -> tactic}
+
+\SYNOPSIS
+Symbolically executes one machine instruction in a goal whose conclusion is an
+{eventually_n} step-count predicate, decrementing the step count, moving to a
+successor state variable, and abbreviating the newly computed component values
+as fresh variables.
+
+\DESCRIBE
+The arguments are {execth : thm * (thm option array)}, the pair of a
+code-length theorem and the per-instruction decoding/execution data used to run
+the step; {new_stname : string}, the name used for the successor state variable
+introduced in the conclusion and in the rewritten assumptions;
+{store_to : thm list ref}, a reference cell in which the definitions of the
+newly created abbreviation variables are recorded (its effect is not visible in
+the goal); and {regs_to_avoid_abbrev : term list}, the state components whose
+new values are to be left unabbreviated rather than replaced by a fresh
+variable.
+
+Applied to a goal whose conclusion is {eventually_n arm n P t}, where {P} may
+itself nest a further {eventually_n} for a second program, it yields exactly
+one subgoal:
+{
+   A ?- eventually_n arm n P t
+   ======================================================  ARM_N_STEP_AND_ABBREV_TAC execth new_stname store_to regs_to_avoid_abbrev
+   A' ?- eventually_n arm (n-1) P u
+}
+\noindent Here {u} is the fresh successor state named from {new_stname}. In
+{A'}, all assumptions describing the old state — the loaded-code assumption,
+the {read}-component equations, the accumulated {MAYCHANGE} relation and, where
+present, the event-list equation — are discharged and replaced by the
+corresponding assumptions about {u}: unchanged components keep their existing
+right-hand sides, the program counter equation is advanced, the {MAYCHANGE}
+assumption is updated (sometimes extended with the components written by the
+executed instruction), and components written by the instruction get equations
+against newly introduced abbreviation variables. Assumptions not mentioning the
+state (side conditions such as non-overlap, alignment and arithmetic facts,
+including named ones) are left untouched, as are any event-list assumptions
+that are simply dropped rather than carried forward. The replaced assumptions
+are re-added in a different printed order, so positions shift; some assumptions
+about the old state may disappear without a counterpart.
+
+\USES
+Advancing a step-counted {eventually_n} goal by one instruction during symbolic
+execution of machine code, with the new component values kept readable as
+abbreviation variables.
+
+\COMMENTS
+Only this single-step transformation on step-counted {eventually_n} goals,
+always leaving one subgoal, is described here. {ARM_N_STEP_AND_ABBREV_TAC} may
+behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{ARM_N_STEPS_AND_ABBREV_TAC}.
+
+\DEFINED
+{arm/proofs/equiv.ml}
+
+\ENDDOC

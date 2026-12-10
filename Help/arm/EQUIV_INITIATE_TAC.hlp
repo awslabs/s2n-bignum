@@ -1,0 +1,51 @@
+\DOC EQUIV_INITIATE_TAC
+
+\TYPE {EQUIV_INITIATE_TAC : thm -> tactic}
+
+\SYNOPSIS
+Turns a two-program {ensures2} goal into a nested {eventually_n} goal about two
+freshly introduced initial states, moving the precondition — including the
+input state-equivalence predicate, expanded via the supplied theorem — into the
+assumptions.
+
+\DESCRIBE
+The argument {input_equiv_states_th : thm} is an equational/definitional
+theorem for the input state-equivalence predicate occurring in the
+precondition; it is used to unfold that predicate so that its conjuncts become
+separate assumptions. Applied to a goal whose conclusion is an {ensures2}
+statement, {EQUIV_INITIATE_TAC} yields one subgoal whose conclusion is a nested
+{eventually_n} statement: the outer one for the first program over a fresh
+state variable, the inner one for the second program, with the postcondition
+and the two {MAYCHANGE} relations re-expressed relative to the two new initial
+states.
+{
+      A ?- ensures2 ...
+     ============================================  EQUIV_INITIATE_TAC input_equiv_states_th
+      A, loadedness and program-counter conditions of the precondition
+         instantiated at the two new initial states,
+         a reflexive empty-MAYCHANGE fact for each,
+         the conjuncts from unfolding the input-equivalence predicate
+         (register/stack-pointer reads and memory-content equations)
+      ?- eventually_n ... (eventually_n ...)
+}
+\noindent Where the equivalence predicate contains existential quantifiers
+{?x1 ... xn} (n may be zero), the witnesses are introduced as fresh variables
+and the bodies added as assumptions.
+
+\USES
+Use on an {ensures2} goal whose precondition mentions the given input
+state-equivalence predicate, to reduce it to a nested {eventually_n} goal with
+the precondition available as assumptions.
+
+\COMMENTS
+Only this single-subgoal transformation is described here, on goals whose
+conclusion is an {ensures2} statement with the given equivalence predicate in
+its precondition. {EQUIV_INITIATE_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 26 times in 18 files, all of them right
+after {STRIP_TAC}.
+
+\DEFINED
+{arm/proofs/equiv.ml}
+
+\ENDDOC

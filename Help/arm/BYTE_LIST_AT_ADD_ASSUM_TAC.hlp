@@ -1,0 +1,69 @@
+\DOC BYTE_LIST_AT_ADD_ASSUM_TAC
+
+\TYPE {BYTE_LIST_AT_ADD_ASSUM_TAC : term -> term -> tactic}
+
+\SYNOPSIS
+Adds a new byte-level memory-read equation, indexed by a given position term,
+as an extra antecedent in front of the goal's conclusion, leaving the
+assumption list unchanged.
+
+\DESCRIBE
+The first argument {new_pos} is a term giving the index expression at which the
+new byte read is formed; it is used both for the memory offset and for the
+list-element selector. The second argument {bound} is a numeral bound matching
+the range constraint already present among the assumptions; it does not appear
+in the resulting goal. The conclusion gains one new implication antecedent {u},
+the byte-read equation at index {new_pos}, at the outermost position. The
+previous conclusion {t} may itself already be a chain of such antecedents
+ending in the original goal. Nothing is discharged and no case split occurs.
+{
+         A ?- t
+     =========================  BYTE_LIST_AT_ADD_ASSUM_TAC new_pos bound
+         A ?- u ==> t
+}
+
+\EXAMPLE
+{
+    0 [`forall i.
+            i < val len
+            ==> read (memory :> bytes8 (word_add bl_ptr (word i))) s = EL i bl`]
+    1 [`LENGTH bl = val len`]
+    2 [`pos + 16 <= LENGTH bl`]
+
+  `read (memory :> bytes8 (word_add bl_ptr (word (pos + 0)))) s =
+   EL (pos + 0) bl
+   ==> read (memory :> bytes128 (word_add bl_ptr (word pos))) s =
+       bytes_to_int128 (SUB_LIST (pos,16) bl)`
+
+  ============  BYTE_LIST_AT_ADD_ASSUM_TAC (mk_binop (mk_const("+", [`:num`, `:A`])) (mk_var("pos", `:num`)) (mk_numeral (num i))) `0x10`
+
+    0 [`forall i.
+            i < val len
+            ==> read (memory :> bytes8 (word_add bl_ptr (word i))) s = EL i bl`]
+    1 [`LENGTH bl = val len`]
+    2 [`pos + 16 <= LENGTH bl`]
+
+  `read (memory :> bytes8 (word_add bl_ptr (word (pos + 1)))) s =
+   EL (pos + 1) bl
+   ==> read (memory :> bytes8 (word_add bl_ptr (word (pos + 0)))) s =
+       EL (pos + 0) bl
+   ==> read (memory :> bytes128 (word_add bl_ptr (word pos))) s =
+       bytes_to_int128 (SUB_LIST (pos,16) bl)`
+}
+
+\USES
+Applied to a goal whose assumptions include a pointwise byte-read hypothesis, a
+length equation, and a range bound of the shape matching the {bound} argument,
+to introduce a further byte-read equation as an antecedent.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals with
+assumptions of that form. {BYTE_LIST_AT_ADD_ASSUM_TAC} may behave differently
+on other goals.
+
+In the s2n-bignum proofs it is written 15 times in 1 file.
+
+\DEFINED
+{arm/proofs/utils/aes_xts_common.ml}
+
+\ENDDOC

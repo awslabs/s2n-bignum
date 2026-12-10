@@ -1,0 +1,74 @@
+\DOC CASES_FIRST_DISJ_ASSUM_TAC
+
+\TYPE {CASES_FIRST_DISJ_ASSUM_TAC : tactic}
+
+\SYNOPSIS
+CASES_FIRST_DISJ_ASSUM_TAC finds a disjunctive assumption and splits the goal
+into the two cases of its top-level disjunction, leaving the conclusion
+unchanged.
+
+\DESCRIBE
+CASES_FIRST_DISJ_ASSUM_TAC takes no arguments. Applied to a goal {A ?- t} in
+which some assumption has the form {u1 \/ u2}, it removes that assumption and
+yields exactly two subgoals:
+{
+       A, u1 \/ u2 ?- t
+    ====================  CASES_FIRST_DISJ_ASSUM_TAC
+     A, u1 ?- t    A, u2 ?- t
+}
+\noindent In each subgoal the new assumption is appended at the end of the
+assumption list (so it carries the highest number), while the remaining
+assumptions keep their relative order and shift down to fill the gap left by
+the removed one. For a right-nested disjunction only the leading disjunct is
+peeled off, the second subgoal keeping the rest of the disjunction as a single
+assumption, so repeated applications walk through the cases.
+
+\FAILURE
+CASES_FIRST_DISJ_ASSUM_TAC fails on goals whose assumptions contain no
+top-level disjunction, even when the conclusion itself is a disjunction; the
+failure is a search failure raised by the tactic itself when no assumption
+qualifies.
+
+\EXAMPLE
+{
+  ...
+   19 [`val height <= val idx /\
+        read (memory :> bytes (z,8 * val width)) s2 = 0 \/
+        val height > val idx /\ read (memory :> bytes (z,8 * val width)) s2 = m`]
+  ...
+
+  `read (memory :> bytes (z,8 * val width)) s2 = m`
+
+  ==============================  CASES_FIRST_DISJ_ASSUM_TAC
+
+  ...
+   22 [`val height <= val idx /\
+        read (memory :> bytes (z,8 * val width)) s2 = 0`]
+
+  `read (memory :> bytes (z,8 * val width)) s2 = m`
+
+  ...
+   22 [`val height > val idx /\ read (memory :> bytes (z,8 * val width)) s2 = m`]
+
+  `read (memory :> bytes (z,8 * val width)) s2 = m`
+}
+
+\USES
+Case-splitting on a disjunctive hypothesis of a goal, to prove the same
+conclusion separately from each disjunct.
+
+\COMMENTS
+Only this one kind of behaviour is described here, on goals carrying a long
+assumption list. CASES_FIRST_DISJ_ASSUM_TAC may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written 6 times in 3 files, 2 of them right
+after {ARM_SIM_TAC}.
+
+\DEFINED
+{common/misc.ml}
+
+These proof files define their own version:
+{x86/proofs/bignum_copy_row_from_table.ml}
+
+\ENDDOC

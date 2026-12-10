@@ -1,0 +1,55 @@
+\DOC RENAME_DFG_TAC
+
+\TYPE {RENAME_DFG_TAC : term -> term -> term -> tactic}
+
+\SYNOPSIS
+RENAME_DFG_TAC renames three designated variables of the goal to supplied new
+names, folds the three compound values that then occur in the assumptions and
+conclusion back to the old names, and adds three equations linking them.
+
+\DESCRIBE
+The arguments {d0 : term}, {f0 : term} and {g0 : term} are the three new
+variable names (of integer type) replacing, respectively, the first, second and
+third of the three existing variables {x1}, {x2}, {x3} of the goal. Every
+occurrence of {x1}, {x2}, {x3} in the assumptions and in the conclusion is
+replaced by {d0}, {f0}, {g0}; simultaneously, three specific compound
+expressions built from the renamed variables, one for each of the three roles,
+are folded back into {x1}, {x2}, {x3} wherever they occur in the assumptions,
+so that several assumptions become much shorter. Three new assumptions are
+appended, each equating one of those compound expressions with the
+corresponding old variable name. Assumptions mentioning none of the affected
+terms are unchanged, although the whole assumption list is rebuilt, so all
+touched assumptions are removed and re-added.
+{
+             A ?- t
+   ===================================  RENAME_DFG_TAC d0 f0 g0
+   A[x1,x2,x3 := d0,f0,g0] with the three defining expressions
+   folded back to x1,x2,x3, plus the three equations
+             ?- t[x1,x2,x3 := d0,f0,g0]
+}
+
+\USES
+Applied to a goal whose conclusion is a machine-state {eventually} statement
+with a large assumption list of register-read and bound facts, to rename
+variables and shorten the assumptions by naming the compound values that
+replace them.
+
+\COMMENTS
+Only this single kind of transformation is described here, on goals of that one
+shape. RENAME_DFG_TAC may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 18 times in 9 files.
+
+\DEFINED
+Each of these 9 proof files defines its own version, for its own code:
+{x86/proofs/bignum_inv_p25519.ml}
+{x86/proofs/bignum_inv_p256.ml}
+{x86/proofs/bignum_inv_p384.ml}
+{x86/proofs/bignum_inv_p521.ml}
+{x86/proofs/bignum_inv_sm2.ml}
+{x86/proofs/bignum_montinv_p256.ml}
+{x86/proofs/bignum_montinv_p384.ml}
+{x86/proofs/bignum_montinv_sm2.ml}
+{x86/proofs/word_divstep59.ml}
+
+\ENDDOC

@@ -1,0 +1,56 @@
+\DOC ARM_N_STEPS_AND_ABBREV_TAC
+
+\TYPE {ARM_N_STEPS_AND_ABBREV_TAC : thm * (thm option array) -> int list -> (int * thm) list ref -> term list list option -> tactic}
+
+\SYNOPSIS
+Symbolically executes a block of instructions of the first (left) program in a
+two-program {eventually_n} equivalence goal, introducing abbreviated names for
+the intermediate values computed along the way.
+
+\DESCRIBE
+{ARM_N_STEPS_AND_ABBREV_TAC execth snums store_to regs_to_avoid_abbrev} takes
+{execth : thm * (thm option array)}, the execution/decoding data for the
+machine code being stepped, including a length theorem for the code block;
+{snums : int list}, the list of step indices to run;
+{store_to : (int * thm) ref}, a mutable reference into which the abbreviation
+theorems generated for the introduced names are accumulated; and
+{regs_to_avoid_abbrev : term list list option}, optionally groups of state
+components whose values should not be replaced by fresh abbreviations, where
+{None} leaves all eligible values abbreviated. It produces exactly one goal, in
+which the outer step count {n} (the number of steps run) becomes {0} and the
+starting state becomes the final symbolic state reached, the inner
+{eventually_n} for the second program and the body {P} being left unchanged.
+The assumptions describing the initial state of the stepped program — its code
+being loaded, its program counter, its register and memory reads, and its
+trivial {MAYCHANGE} — are discharged, and in their place assumptions
+{z1 ... zp} about the final state are added: its code being loaded, its program
+counter, reads of registers, flags, memory words and the event list, each
+equated either to a value carried over from the initial state or to a freshly
+introduced abbreviation variable, plus one accumulated {MAYCHANGE} relating the
+initial and final states. Assumptions about the second program's initial state
+and the general side conditions are retained, though their printed order
+changes.
+{
+      A ?- eventually_n ... n (\s. P s) t
+    =============================================  ARM_N_STEPS_AND_ABBREV_TAC execth snums store_to regs_to_avoid_abbrev
+      A', z1, ..., zp ?- eventually_n ... 0 (\s. P s) t'
+}
+
+\USES
+Applied to a two-program {eventually_n} equivalence goal to run a chosen block
+of steps of the left program, leaving the resulting final state described by
+assumptions with named abbreviations for the computed values.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this
+two-program {eventually_n} shape and with {snums} the full range of the
+instruction map. {ARM_N_STEPS_AND_ABBREV_TAC} may behave differently on other
+goals or other step index lists.
+
+In the s2n-bignum proofs it is written 15 times in 10 files, 9 of them right
+after {RULE_ASSUM_TAC}.
+
+\DEFINED
+{arm/proofs/equiv.ml}
+
+\ENDDOC

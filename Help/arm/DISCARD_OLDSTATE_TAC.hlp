@@ -1,0 +1,46 @@
+\DOC DISCARD_OLDSTATE_TAC
+
+\TYPE {DISCARD_OLDSTATE_TAC : string -> tactic}
+
+\SYNOPSIS
+Deletes from the assumption list every assumption mentioning a state variable
+other than a named one.
+
+\DESCRIBE
+The argument {s : string} is the name of the machine-state variable to retain.
+The conclusion is left untouched, and the assumptions that survive are, in
+their original relative order, those free of state variables (arithmetic side
+conditions, nonoverlapping/alignment facts, equations between pure terms,
+quantified lemmas) together with those referring to the named state; every
+assumption whose statement mentions a different state variable is removed —
+including {read}-equations about registers, flags, memory and event lists of
+the earlier state, and also equations whose left side is about the named state
+but whose right side still refers to an older state. Assumptions already free
+of other state names are kept even when they were interleaved with discarded
+ones, so the remaining list is a subsequence of the original.
+{
+            A ?- t
+      ====================  DISCARD_OLDSTATE_TAC s
+            A' ?- t
+}
+\noindent where {A'} is {A} with all assumptions mentioning state variables
+other than the given name deleted.
+
+\USES
+Applied to a goal carrying state-indexed assumptions, to clear away facts about
+superseded states and keep only those about the current state and those
+independent of any state.
+
+\COMMENTS
+Only this filtering of assumptions is described here, on goals that carry at
+least one state-indexed assumption, and never with more than one resulting
+subgoal. {DISCARD_OLDSTATE_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 3 times in 2 files. It is also used in
+the definitions of {ARM_QUICKSTEP_TAC}, {ARM_SINGLE_STEP_TAC} and
+{EVENTUALLY_STEPS_EXISTS_STEP_TAC}, among others.
+
+\DEFINED
+{arm/proofs/arm.ml}
+
+\ENDDOC

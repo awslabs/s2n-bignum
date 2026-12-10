@@ -1,0 +1,58 @@
+\DOC ARM_LOCKSTEP_TAC
+
+\TYPE {ARM_LOCKSTEP_TAC : thm * (thm option array) -> thm * (thm option array) -> int -> int -> string -> term list -> term list -> tactic}
+
+\SYNOPSIS
+{ARM_LOCKSTEP_TAC} symbolically executes one instruction on each of the two
+programs of a pair of nested {eventually_n} goals, decrementing both step
+counts and replacing the two state descriptions by descriptions of the
+successor states.
+
+\DESCRIBE
+{execth} and {execth'} supply the per-program execution data (a length theorem
+for the machine code together with an array of optional decoding theorems) for
+the left and right program respectively; {snum} and {snum'} are the step
+indices used to name the new left and right states; {stname'_suffix} is the
+string suffix appended to the generated right-hand state name;
+{ignored_output_regs_left} and {ignored_output_regs_right} are term lists of
+components whose values at this step need not be related between the two sides.
+
+The goal has the form {A ?- eventually_n arm n (\u. eventually_n arm m P t')
+t}, where {A} describes the two current states {t} and {t'}. Both counters are
+decremented by one and {t}, {t'} are replaced by freshly named successor
+states:
+{
+          A ?- eventually_n arm n (\u. eventually_n arm m P t') t
+     ===================================================================  ARM_LOCKSTEP_TAC execth execth' snum snum' stname'_suffix
+                                                                              ignored_output_regs_left ignored_output_regs_right
+      A' ?- eventually_n arm (n-1) (\u. eventually_n arm (m-1) P t'') t'''
+}
+\noindent In {A'}, every assumption of {A} that describes {t} or {t'} is
+discharged and replaced by the corresponding assumption about the successor
+state, with its right-hand side recomputed where the executed instruction
+changed the component; the program-loaded, {MAYCHANGE}, program-counter and
+side-condition assumptions are likewise re-expressed for the new states.
+Components newly written by the two instructions are introduced as assumptions
+equating each side's component with a shared fresh variable, so that the two
+states remain related; the fresh program-counter assumptions give the two
+advanced addresses. Assumptions not mentioning either state (nonoverlapping,
+alignment, numeric side conditions, and named hypotheses) are carried over
+unchanged.
+
+\USES
+Stepping a pair of nested {eventually_n} goals, whose assumptions fully
+describe both machine states, one instruction at a time on each program while
+keeping the two states related.
+
+\COMMENTS
+Only this single-subgoal stepping behaviour is described here, on paired nested
+{eventually_n} goals whose assumptions fully describe both machine states.
+{ARM_LOCKSTEP_TAC} may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{EQUIV_STEP_TAC}.
+
+\DEFINED
+{arm/proofs/equiv.ml}
+
+\ENDDOC

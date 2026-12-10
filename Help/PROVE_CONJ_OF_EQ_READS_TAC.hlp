@@ -1,0 +1,49 @@
+\DOC PROVE_CONJ_OF_EQ_READS_TAC
+
+\TYPE {PROVE_CONJ_OF_EQ_READS_TAC : thm * 'a -> tactic}
+
+\SYNOPSIS
+Discharges those conjuncts of a goal whose conclusion is a (possibly nested)
+conjunction of equations about state reads that it can settle automatically,
+leaving the rest as separate subgoals.
+
+\DESCRIBE
+The argument {execth : thm * 'a} is a pair whose theorem component states the
+byte length of a machine-code list; this length fact is used in simplifying the
+read/write expressions of the goal. PROVE_CONJ_OF_EQ_READS_TAC splits the
+conclusion at its conjunctions, including nested ones, and attempts to prove
+each resulting conjunct — typically those relating a read of a freshly written
+state to a read of the original state, or reflexivity-shaped equations. Proved
+conjuncts disappear; each conjunct it cannot prove becomes a subgoal of its
+own.
+{
+          A ?- t1 /\ ... /\ tn
+     ====================================  PROVE_CONJ_OF_EQ_READS_TAC execth
+          A ?- ti   ...
+}
+\noindent Thus the branch is closed when all conjuncts are discharged, one goal
+remains when a single conjunct survives (and that survivor may still contain
+inner conjunctions or existentials, for example {A ?- ?x1 ... xn. u}, where n
+may be zero), and several goals remain when several survive. A non-conjunctive
+conclusion is either closed or left unchanged.
+
+\USES
+Applied to goals asserting equations about reads of states built by writing a
+code bytelist and a program counter into a state, to clear away the routine
+conjuncts and isolate those needing manual work.
+
+\COMMENTS
+Only this splitting-and-discharging behaviour is described here, on goals whose
+conclusions are equations about reads of states built by writing a code
+bytelist and a program counter into a state. PROVE_CONJ_OF_EQ_READS_TAC may
+behave differently on other goals.
+
+In the s2n-bignum proofs it is written 18 times in 7 files, 6 of them right
+after {EXISTS_TAC}. It is also used in the definitions of
+{EQUIV_TRANS_GEN_TAC}, {EQUIV_TRANS_TAC} and
+{PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC}.
+
+\DEFINED
+{common/equiv.ml}
+
+\ENDDOC

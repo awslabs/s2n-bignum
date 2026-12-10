@@ -1,0 +1,57 @@
+\DOC LOCAL_SUB_4_TAC
+
+\TYPE {LOCAL_SUB_4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+{LOCAL_SUB_4_TAC} steps an {eventually}-style machine-code goal over one
+inlined modular-subtraction subroutine, advancing the symbolic state variable
+and recording the subroutine's arithmetic specification as a new assumption.
+
+\DESCRIBE
+{LOCAL_SUB_4_TAC} takes an {int} selecting which code block/offset of the
+subroutine body to execute, and a {string list} naming the result and the two
+operand variables whose values appear in the generated specification assumption
+(result first, then the two inputs). The conclusion keeps the same {eventually}
+postcondition, with its final state argument replaced by a fresh later state
+variable. The assumptions about the old state — program-counter value, register
+and memory reads, the code-loaded fact, and the accumulated {MAYCHANGE}
+relation from the initial state — are discharged and re-added, restated for the
+new state and in a different printed order, with the {MAYCHANGE} relation
+extended by the registers, flags and memory region the step may alter. Two new
+facts are added: an equation giving the contents of the destination memory
+block in the new state as the named result variable, and an implication saying
+that, under bounds hypotheses on the two named operands, the result is bounded
+and congruent to their difference modulo the prime (in one case the destination
+is a fresh block not previously constrained).
+{
+      A ?- eventually ... s
+     ======================================  LOCAL_SUB_4_TAC n ["res"; "op1"; "op2"]
+      A' ?- eventually ... s'
+}
+\noindent where {A'} is {A} restated at the new state {s'} together with the
+result-equation and the subtraction specification.
+
+\USES
+Use {LOCAL_SUB_4_TAC} to advance an {eventually} machine-code goal carrying a
+full symbolic-execution assumption set past an inlined modular subtraction,
+obtaining the result's specification as an assumption.
+
+\COMMENTS
+Only this single kind of forward step is described here, on {eventually} goals
+carrying a full symbolic-execution assumption set. {LOCAL_SUB_4_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 14 times in 8 files.
+
+\DEFINED
+Each of these 8 proof files defines its own version, for its own code:
+{arm/proofs/curve25519_ladderstep.ml}
+{arm/proofs/curve25519_ladderstep_alt.ml}
+{arm/proofs/curve25519_pxscalarmul.ml}
+{arm/proofs/curve25519_pxscalarmul_alt.ml}
+{arm/proofs/edwards25519_epadd.ml}
+{arm/proofs/edwards25519_epadd_alt.ml}
+{arm/proofs/edwards25519_pepadd.ml}
+{arm/proofs/edwards25519_pepadd_alt.ml}
+
+\ENDDOC

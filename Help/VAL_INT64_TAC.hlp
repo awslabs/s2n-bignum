@@ -1,0 +1,41 @@
+\DOC VAL_INT64_TAC
+
+\TYPE {VAL_INT64_TAC : term -> tactic}
+
+\SYNOPSIS
+Adds the assumption {val (word t) = t} for a numeric term {t} to the goal,
+leaving the conclusion unchanged.
+
+\DESCRIBE
+The argument {t : term} is a natural-number term whose word-injection fact is
+asserted. {VAL_INT64_TAC t} produces exactly one subgoal with the original
+conclusion, extending the assumption list at the end with the single new
+assumption {val (word t) = t}, which thereby becomes the highest-numbered
+assumption; all previous assumptions are kept and none are discharged. If an
+assumption of exactly that form for the same {t} is already present, the
+content of the list is nonetheless unchanged (no duplicate is registered as
+added).
+{
+          A ?- u
+     ======================  VAL_INT64_TAC t
+      A, val (word t) = t ?- u
+}
+
+\USES
+Applied to a goal that already carries a substantial assumption list, to make
+available the fact that {val (word t)} equals {t} for a numeric variable or a
+simple arithmetic expression over such variables.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals with substantial
+assumption lists and with {t} a numeric variable or a simple arithmetic
+expression over such variables. {VAL_INT64_TAC} may behave differently on other
+goals or arguments.
+
+In the s2n-bignum proofs it is written 1561 times in 238 files, 769 of them
+right after {STRIP_TAC}.
+
+\DEFINED
+{common/components.ml}
+
+\ENDDOC

@@ -1,0 +1,67 @@
+\DOC MONOTONE_MAYCHANGE_CONJ_TAC
+
+\TYPE {MONOTONE_MAYCHANGE_CONJ_TAC : tactic}
+
+\SYNOPSIS
+Closes a goal whose conclusion is a conjunction of two {MAYCHANGE}-style
+state-relation claims, each asserting that a pair of states is related by a
+composite of {MAYCHANGE} components.
+
+\DESCRIBE
+MONOTONE_MAYCHANGE_CONJ_TAC takes no arguments. It applies to a goal
+{A ?- t /\ u} in which {t} and {u} are each a {,,}-composition of {MAYCHANGE}
+blocks applied to two states, and solves it outright:
+{
+      A ?- t /\ u
+   ======================  MONOTONE_MAYCHANGE_CONJ_TAC
+}
+\noindent In each conjunct the two states are either the same state or an
+initial state and a later state, and the composite on the left of each conjunct
+is generally a coarser or differently grouped collection of {MAYCHANGE}
+components than those appearing in the assumptions. The assumption list may
+range from a handful of side conditions to very long lists of register/memory
+readings including {MAYCHANGE} facts about the same state pairs, and it may be
+irrelevant to the conclusion.
+
+\EXAMPLE
+{
+  ...
+
+  `(MAYCHANGE
+    [PC; X1; X2; X3; X4; X5; X6; X7; X8; X9; X10; X11; X12; X13; X14; X15; X16;
+     X17; X19; X20; X21; X22; X23; X24] ,,
+    MAYCHANGE [memory :> bytes (z,8 * 16)] ,,
+    MAYCHANGE [NF; ZF; CF; VF] ,,
+    MAYCHANGE [events])
+   s0
+   s457 /\
+   (MAYCHANGE
+    [PC; X1; X2; X3; X4; X5; X6; X7; X8; X9; X10; X11; X12; X13; X14; X15; X16;
+     X17; X19; X20; X21; X22; X23; X24] ,,
+    MAYCHANGE [Q0; Q1; Q2; Q3; Q4; Q5] ,,
+    MAYCHANGE [memory :> bytes (z,8 * 16)] ,,
+    MAYCHANGE [NF; ZF; CF; VF] ,,
+    MAYCHANGE [events])
+   s0'
+   s493'`
+
+  ===============================  MONOTONE_MAYCHANGE_CONJ_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging a {MAYCHANGE} conjunction obligation about state pairs, with a
+conclusion of the above shape.
+
+\COMMENTS
+Only this one outcome is described here, with the conclusion always of the
+above conjunctive {MAYCHANGE} shape. MONOTONE_MAYCHANGE_CONJ_TAC may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 66 times in 23 files.
+
+\DEFINED
+{common/relational2.ml}
+
+\ENDDOC

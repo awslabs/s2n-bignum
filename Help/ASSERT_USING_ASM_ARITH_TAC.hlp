@@ -1,0 +1,38 @@
+\DOC ASSERT_USING_ASM_ARITH_TAC
+
+\TYPE {ASSERT_USING_ASM_ARITH_TAC : term -> tactic}
+
+\SYNOPSIS
+Adds a supplied arithmetic term to the goal as a new assumption, leaving the
+conclusion unchanged.
+
+\DESCRIBE
+The argument {t : term} is the proposition to be added as an assumption: an
+arithmetic statement over naturals, such as an inequality, a strict inequality,
+a negation of a comparison, or an equality bound. Applied to a goal, the tactic
+produces exactly one subgoal in which the conclusion is untouched, all existing
+assumptions are retained in their original positions, and {t} is appended as
+the new highest-numbered assumption; the added assumption appears with any type
+annotations on its variables stripped from the printed form.
+{
+       A ?- u
+     ================  ASSERT_USING_ASM_ARITH_TAC t
+       A, t ?- u
+}
+
+\USES
+Apply to a goal whose proof needs an auxiliary arithmetic proposition over
+natural-number expressions available as a hypothesis.
+
+\COMMENTS
+Only this one kind of outcome is described here — a single subgoal with one
+assumption added — for arguments that are arithmetic propositions over
+natural-number expressions. {ASSERT_USING_ASM_ARITH_TAC} may behave differently
+with other arguments or on other goals.
+
+In the s2n-bignum proofs it is written 21 times in 5 files.
+
+\DEFINED
+{common/misc.ml}
+
+\ENDDOC

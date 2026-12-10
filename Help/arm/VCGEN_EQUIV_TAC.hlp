@@ -1,0 +1,49 @@
+\DOC VCGEN_EQUIV_TAC
+
+\TYPE {VCGEN_EQUIV_TAC : thm -> thm -> thm list -> tactic}
+
+\SYNOPSIS
+Reduces an {ensures} goal about one program to a three-part conjunction of side
+conditions relating that goal to a supplied program-equivalence theorem and a
+step-counting {ensures_n} theorem for the other program.
+
+\DESCRIBE
+Takes {equiv_th : thm}, the equivalence theorem between the two programs, whose
+input/output state relations and program entry/exit points appear in the
+resulting conjuncts; {ensures_n_th : thm}, the {ensures_n} correctness theorem
+for the first program, whose pre- and postcondition and frame are matched
+against the goal's; and {mc_length_ths : thm list}, theorems giving the lengths
+of the machine-code lists, used to put program-counter offsets in the resulting
+goal into numeric form. Applied to a goal whose conclusion is an {ensures}
+statement, it yields a single goal whose conclusion {u} is a conjunction of
+three parts: a universally quantified implication saying the goal's
+precondition on one state yields an existentially quantified matching state
+satisfying the equivalence relation's input condition and the other theorem's
+precondition; a universally quantified implication saying the equivalence
+relation's output condition together with the other theorem's postcondition
+implies the goal's postcondition; and an existentially quantified claim that
+the two frame ({MAYCHANGE}) relations can be related by some extra component.
+{
+         A ?- t
+    ===================  VCGEN_EQUIV_TAC equiv_th ensures_n_th mc_length_ths
+         A ?- u
+}
+
+\USES
+Applied to an {ensures} goal for one program to discharge it down to the side
+conditions linking it with a program equivalence and an {ensures_n} theorem for
+the other program.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals whose
+conclusion is an {ensures} statement. {VCGEN_EQUIV_TAC} may behave differently
+on other goals.
+
+In the s2n-bignum proofs it is written 7 times in 7 files, 6 of them right
+after {REPEAT_N}. It is also used in the definition of
+{PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC}.
+
+\DEFINED
+{arm/proofs/equiv.ml}
+
+\ENDDOC

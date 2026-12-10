@@ -1,0 +1,62 @@
+\DOC LOCAL_JADD_TAC
+
+\TYPE {LOCAL_JADD_TAC : int -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style machine-execution goal across one inlined
+point-addition subroutine call, replacing the pre-call state assumptions by
+post-call ones, including a new specification assumption about the subroutine's
+result.
+
+\DESCRIBE
+The single {int} argument n is the index of the state variable for the new,
+post-call machine state: the conclusion, previously about state {s}, becomes
+one about the fresh state variable {s}n, the call's start state being the
+previous one. Applied to a goal whose assumptions A describe the machine state
+at the call site, LOCAL_JADD_TAC produces one subgoal with the same
+{eventually} predicate applied to the new state variable. Every assumption
+mentioning the old state is discharged and re-added, restated for the new
+state: the program-loaded assumption, the register and memory-read assumptions
+(those describing the call's argument registers and the return address being
+dropped), the instruction-pointer and stack-pointer assumptions set to the
+post-return values, and a widened {MAYCHANGE} frame assumption relating the
+initial state to the new state. One further assumption is introduced,
+universally quantified, stating the mathematical specification of the called
+routine in terms of memory reads of the output buffers in the new state.
+Assumptions that do not refer to machine state, such as arithmetic side
+conditions and earlier specification assumptions, are kept unchanged.
+{
+   A ?- eventually ... s
+   ================================  LOCAL_JADD_TAC n
+   A' , (!z1 ... zp. spec of called routine in terms of reads in s_n) ?- eventually ... s_n
+}
+\noindent where {A'} is {A} with the state-dependent assumptions restated as
+described.
+
+\USES
+Use on an {eventually} goal carrying a full set of machine-state assumptions to
+step the proof past an inlined point-addition call and obtain the called
+routine's specification for the resulting state.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of the
+{eventually} form with a full set of machine-state assumptions. LOCAL_JADD_TAC
+may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 50 times in 10 files, all of them right
+after {X86_STEPS_TAC}.
+
+\DEFINED
+Each of these 10 proof files defines its own version, for its own code:
+{x86/proofs/p256_montjscalarmul.ml}
+{x86/proofs/p256_montjscalarmul_alt.ml}
+{x86/proofs/p256_scalarmul.ml}
+{x86/proofs/p256_scalarmul_alt.ml}
+{x86/proofs/p384_montjscalarmul.ml}
+{x86/proofs/p384_montjscalarmul_alt.ml}
+{x86/proofs/p521_jscalarmul.ml}
+{x86/proofs/p521_jscalarmul_alt.ml}
+{x86/proofs/sm2_montjscalarmul.ml}
+{x86/proofs/sm2_montjscalarmul_alt.ml}
+
+\ENDDOC

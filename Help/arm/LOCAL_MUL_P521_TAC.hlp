@@ -1,0 +1,57 @@
+\DOC LOCAL_MUL_P521_TAC
+
+\TYPE {LOCAL_MUL_P521_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+LOCAL_MUL_P521_TAC symbolically executes one inlined field-multiplication
+subroutine call in an {eventually}-style machine-code goal, advancing the
+symbolic state variable and recording the multiplication's result as a new
+assumption.
+
+\DESCRIBE
+The first argument, an {int}, selects the variant/offset of the call site being
+stepped over. The second, a {string list}, names the locations involved in the
+multiplication — conventionally the destination name followed by the two
+operand names — and determines the memory-read and result assumptions produced.
+{
+      A ?- eventually ... s
+      ====================================  LOCAL_MUL_P521_TAC n ["dest"; "op1"; "op2"]
+      A' ?- eventually ... s'
+}
+\noindent Here the assumptions {A} describe the machine state at {s}, and {s'}
+is a fresh later state variable. The conclusion is unchanged apart from the
+state it is applied to. The assumption list is rebuilt: the state-at-{s}
+assumptions (program counter, loaded code, register and memory reads, the
+accumulated {MAYCHANGE} frame) are dropped and replaced by their counterparts
+at {s'}, with an updated program-counter value, an extended {MAYCHANGE} frame
+covering the newly written destination block, a memory-read assumption giving
+the destination's new contents, and a new arithmetic assumption stating that,
+under range hypotheses on the operands, the destination value is the product of
+the operands reduced modulo the field prime. Previously derived arithmetic
+assumptions are retained, possibly reordered.
+
+\USES
+Stepping an assembly-level {eventually} goal with a large state-describing
+assumption list past an inlined field multiplication, obtaining the result as a
+modular-arithmetic assumption.
+
+\COMMENTS
+Only this single-goal transformation of assembly-level {eventually} goals with
+large state-describing assumption lists is described here. LOCAL_MUL_P521_TAC
+may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 74 times in 8 files, 40 of them right
+after another call of it.
+
+\DEFINED
+Each of these 8 proof files defines its own version, for its own code:
+{arm/proofs/p521_jadd.ml}
+{arm/proofs/p521_jadd_alt.ml}
+{arm/proofs/p521_jdouble.ml}
+{arm/proofs/p521_jdouble_alt.ml}
+{arm/proofs/p521_jmixadd.ml}
+{arm/proofs/p521_jmixadd_alt.ml}
+{arm/proofs/p521_jscalarmul.ml}
+{arm/proofs/p521_jscalarmul_alt.ml}
+
+\ENDDOC

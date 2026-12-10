@@ -1,0 +1,63 @@
+\DOC LOCAL_DOUBLE_TWICE4_TAC
+
+\TYPE {LOCAL_DOUBLE_TWICE4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances the symbolic machine state across an inlined "double modulo p_25519"
+subroutine block, replacing the current state variable by a successor and
+adding an assumption characterising the doubled result.
+
+\DESCRIBE
+The first argument, an {int}, is a positional/offset selector for the block
+being stepped over. The second, a {string list}, names the output buffer
+variable and the input variable of the doubling step; the first name is used
+for the new result value appearing in the added assumptions. Applied to a goal
+whose conclusion is an {eventually} statement about a state variable {t}, the
+tactic yields a single subgoal whose conclusion is the same {eventually}
+statement about a fresh successor state {u}. Every assumption mentioning the
+old state — register and memory reads, the {bytes_loaded} assumption, the
+accumulated {MAYCHANGE} relation, flag assumptions — is discharged and re-added
+in terms of {u}: the {MAYCHANGE} assumption gains an extra component for the
+memory region written by the block, and the program-counter assumption is
+advanced. Two kinds of new assumption appear: one recording the contents of
+that memory region as the result value, and an arithmetic one stating that the
+result is congruent to twice the input modulo {p_25519}, sometimes guarded by a
+bound hypothesis on the input. Assumptions that do not refer to the state
+(nonoverlapping, numeric and algebraic side conditions) are retained, though
+their order in the list may change.
+{
+   A ?- eventually ... t
+   ======================================  LOCAL_DOUBLE_TWICE4_TAC n [out; in]
+   A' ?- eventually ... u
+}
+\noindent where {u} is a fresh successor state and {A'} is {A} with the
+state-dependent assumptions restated for {u}, plus the new result and
+congruence assumptions.
+
+\USES
+For stepping a symbolic execution proof over an inlined modular doubling block,
+obtaining a goal about the successor state together with a characterisation of
+the doubled output.
+
+\COMMENTS
+Only this single-subgoal state-advancing outcome is described here, on goals of
+the above {eventually} form. LOCAL_DOUBLE_TWICE4_TAC may behave differently on
+other goals.
+
+In the s2n-bignum proofs it is written 16 times in 10 files, 8 of them right
+after {LOCAL_SQR_4_TAC}.
+
+\DEFINED
+Each of these 10 proof files defines its own version, for its own code:
+{x86/proofs/curve25519_x25519base.ml}
+{x86/proofs/curve25519_x25519base_alt.ml}
+{x86/proofs/edwards25519_epdouble.ml}
+{x86/proofs/edwards25519_epdouble_alt.ml}
+{x86/proofs/edwards25519_pdouble.ml}
+{x86/proofs/edwards25519_pdouble_alt.ml}
+{x86/proofs/edwards25519_scalarmulbase.ml}
+{x86/proofs/edwards25519_scalarmulbase_alt.ml}
+{x86/proofs/edwards25519_scalarmuldouble.ml}
+{x86/proofs/edwards25519_scalarmuldouble_alt.ml}
+
+\ENDDOC

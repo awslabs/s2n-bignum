@@ -1,0 +1,61 @@
+\DOC SAFE_META_EXISTS_TAC
+
+\TYPE {SAFE_META_EXISTS_TAC : term list ref -> tactic}
+
+\SYNOPSIS
+Strips the outermost existential quantifier from the goal's conclusion,
+replacing the bound variable with a fresh free variable of the same name, and
+records that variable in a supplied reference.
+
+\DESCRIBE
+The argument {freevars : term list ref} is a mutable reference holding a list
+of terms; {SAFE_META_EXISTS_TAC} registers the newly introduced free variable
+there, so that later steps can see which variables it created. Applied to a
+goal whose conclusion is {?x1. t}, it yields one subgoal in which {x1} is
+replaced by a fresh free variable {x1'}:
+{
+       A ?- ?x1. t
+     ================  SAFE_META_EXISTS_TAC freevars
+       A ?- t[x1'/x1]
+}
+\noindent Only the outermost quantifier is removed; if the conclusion begins
+with several existentials, the rest remain in place. The fresh name is the
+bound variable's name, primed as needed if that name is already taken by an
+assumption or by the conclusion, so the new variable is genuinely free and
+unconstrained.
+
+\EXAMPLE
+{
+  ...
+
+  `exists e2.
+       APPEND e_acc e = APPEND e2 e /\
+       memaccess_inbounds e2 [buf,840; table,2048] [res,1024]`
+
+  =======================================  SAFE_META_EXISTS_TAC allowed_vars_e
+
+  ...
+
+  `APPEND e_acc e = APPEND e2 e /\
+   memaccess_inbounds e2 [buf,840; table,2048] [res,1024]`
+}
+
+\USES
+Use it on a goal whose conclusion is existentially quantified when the witness
+is to be left as a free variable and later steps need to know which variable
+was introduced.
+
+\COMMENTS
+Only this one kind of outcome is described here — one subgoal, one quantifier
+stripped — on goals whose conclusion begins with an existential quantifier.
+{SAFE_META_EXISTS_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 23 times in 14 files, 11 of them right
+after {ASM_REWRITE_TAC}. It is also used in the definitions of
+{DISCHARGE_MEMSAFE_TAC}, {DISCHARGE_MEMSAFE_ASM_TAC} and
+{DISCHARGE_SAFETY_PROPERTY_TAC}.
+
+\DEFINED
+{common/misc.ml}
+
+\ENDDOC

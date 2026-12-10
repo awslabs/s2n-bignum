@@ -1,0 +1,33 @@
+\DOC ASSERT_CONCL_TAC
+
+\TYPE {ASSERT_CONCL_TAC : term -> tactic}
+
+\SYNOPSIS
+Checks the goal's conclusion against a supplied term, leaving the goal
+unchanged.
+
+\DESCRIBE
+The argument {t : term} is compared with the conclusion of the goal, which is
+the same term as {t}. The goal is returned unaltered, with its conclusion and
+assumptions untouched.
+{
+      A ?- t
+   ================ ASSERT_CONCL_TAC t
+      A ?- t
+}
+
+\USES
+Use on a goal whose conclusion is already the term of interest, to record and
+confirm that conclusion without changing the proof state.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals with no assumptions
+and with the argument term equal to the existing conclusion. ASSERT_CONCL_TAC
+may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 157 times in 150 files.
+
+\DEFINED
+{common/consttime.ml}
+
+\ENDDOC

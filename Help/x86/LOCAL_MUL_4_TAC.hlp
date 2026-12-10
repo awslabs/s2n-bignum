@@ -1,0 +1,61 @@
+\DOC LOCAL_MUL_4_TAC
+
+\TYPE {LOCAL_MUL_4_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Steps an {eventually}-style symbolic-execution goal forward over an inlined
+4-word modular multiplication subroutine, replacing the current state with the
+successor state and recording the multiplication's result as new assumptions.
+
+\DESCRIBE
+LOCAL_MUL_4_TAC takes an {int} giving the code-offset/instruction adjustment
+used when locating the call site, and a {string list} naming the result
+variable followed by the two operand variables of the multiplication; the first
+name becomes the fresh variable for the product and the other two identify the
+inputs appearing in the derived congruence. The conclusion is rewritten from
+{eventually ... s} to {eventually ... s'} for a successor state {s'}, the
+predicate being otherwise unchanged. All assumptions describing the old state
+(program-counter value, {bytes_loaded}, register and memory reads, and the
+accumulated {MAYCHANGE ... s0 s} frame) are discharged and replaced by the
+corresponding assumptions about {s'}, with the frame extended by the components
+written by the subroutine; the pure arithmetic/side-condition assumptions not
+mentioning the state are retained. Two new assumptions about a fresh result
+variable {x1} are introduced, bounding it below twice the modulus and asserting
+that it is congruent to the product of the two named operands, along with a
+memory-read assumption giving {x1} as the contents of the destination buffer in
+{s'}:
+{
+      A, S(s) ?- eventually P s
+      =============================================  LOCAL_MUL_4_TAC n ["x1"; "t"; "u"]
+      A, x1 < .., (x1 == t * u) (mod ..), S(s') ?- eventually P s'
+}
+
+\USES
+Advancing a symbolic-execution goal of this {eventually} shape past an inlined
+4-word modular multiplication, obtaining the product as a fresh variable with
+its bound and congruence.
+
+\COMMENTS
+Only this single kind of forward step is described here, on goals of this
+symbolic-execution shape. LOCAL_MUL_4_TAC may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written 114 times in 12 files, 70 of them right
+after another call of it.
+
+\DEFINED
+Each of these 12 proof files defines its own version, for its own code:
+{x86/proofs/curve25519_x25519.ml}
+{x86/proofs/curve25519_x25519_alt.ml}
+{x86/proofs/curve25519_x25519base.ml}
+{x86/proofs/curve25519_x25519base_alt.ml}
+{x86/proofs/edwards25519_epadd.ml}
+{x86/proofs/edwards25519_epadd_alt.ml}
+{x86/proofs/edwards25519_pepadd.ml}
+{x86/proofs/edwards25519_pepadd_alt.ml}
+{x86/proofs/edwards25519_scalarmulbase.ml}
+{x86/proofs/edwards25519_scalarmulbase_alt.ml}
+{x86/proofs/edwards25519_scalarmuldouble.ml}
+{x86/proofs/edwards25519_scalarmuldouble_alt.ml}
+
+\ENDDOC

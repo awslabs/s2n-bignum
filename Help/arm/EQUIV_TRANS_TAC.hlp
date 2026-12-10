@@ -1,0 +1,47 @@
+\DOC EQUIV_TRANS_TAC
+
+\TYPE {EQUIV_TRANS_TAC : thm * thm -> thm * thm * thm -> thm -> (thm * 'a) * (thm * 'b) * (thm * 'c) -> tactic}
+
+\SYNOPSIS
+Closes an {ensures2} program-equivalence goal between two programs by composing
+two given equivalence theorems through an intermediate program.
+
+\DESCRIBE
+The tactic takes: {(equiv1_th,equiv2_th) : thm * thm}, the two {ensures2}
+equivalence theorems to be chained (first program against the intermediate,
+intermediate against the second);
+{(eq1_in_state_th,eq2_in_state_th,eq_main_in_state_th) : thm * thm * thm}, the
+defining equations of the input-state relations used by the first equivalence,
+the second equivalence, and the goal; {eq_out_state_trans_th : thm}, a
+transitivity lemma for the output-state relation; and
+{(P1_EXEC,P2_EXEC,P3_EXEC) : (thm * 'a) * (thm * 'b) * (thm * 'c)}, the
+execution/length data for the first, intermediate and second program, whose
+theorem components give the machine-code lengths. It applies to a goal whose
+conclusion is an {ensures2} statement relating the first and second programs
+(with input and output state relations, a pair of {MAYCHANGE} frames, and two
+step-count functions), and whose assumptions supply the nonoverlapping,
+alignment and code-address side conditions for all three programs.
+{
+      A ?- t
+      ======================================================================
+         EQUIV_TRANS_TAC (equiv1_th,equiv2_th)
+                  (eq1_in_state_th,eq2_in_state_th,eq_main_in_state_th)
+                  eq_out_state_trans_th (P1_EXEC,P2_EXEC,P3_EXEC)
+}
+
+\USES
+Discharging an {ensures2} equivalence between two programs when the equivalence
+is known only in two stages via an intermediate program.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals of this {ensures2}
+form with assumptions of the kinds described. {EQUIV_TRANS_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 9 times in 9 files, all of them right
+after {STRIP_TAC}.
+
+\DEFINED
+{arm/proofs/equiv.ml}
+
+\ENDDOC

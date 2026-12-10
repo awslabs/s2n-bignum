@@ -1,0 +1,53 @@
+\DOC LOCAL_SQR_P25519_TAC
+
+\TYPE {LOCAL_SQR_P25519_TAC : int -> string list -> tactic}
+
+\SYNOPSIS
+Advances an {eventually}-style machine-state goal past an inlined
+modular-squaring subroutine, replacing the current state variable by a
+successor state and recording the squaring result as a new named value.
+
+\DESCRIBE
+The first argument, an {int}, selects a variant of the step. The second
+argument is a {string list} of two names: the first is the base name of the
+fresh variable denoting the squaring result (a primed form may be used if the
+name is already taken), and the second names the existing input value whose
+square modulo the prime is taken.
+{
+      A ?- eventually ... t
+   =================================  LOCAL_SQR_P25519_TAC n [result; input]
+      A' ?- eventually ... u
+}
+\noindent Here {u} is a fresh successor state variable. All state-indexed
+assumptions — program-counter value, {bytes_loaded}, register and memory reads,
+and the accumulated {MAYCHANGE} frame relation — are discharged and re-added
+for {u}, with an updated program-counter offset and with the memory read at the
+destination location now giving the fresh result variable. A new purely
+arithmetic assumption equating that fresh variable with the square of the named
+input reduced modulo the prime is added. The non-state arithmetic and
+non-overlapping assumptions of {A} are retained, possibly reordered; {A'} is
+{A} with the state-dependent assumptions transferred to {u} plus the new
+squaring equation.
+
+\USES
+Applied to an {eventually} goal in assembly verification whose assumptions
+describe one state variable, to step the proof past a modular squaring and name
+its result.
+
+\COMMENTS
+Only this single-subgoal state-advancing behaviour is described here, on goals
+of this assembly-verification shape, always with one and the same integer
+argument value and a two-name list. {LOCAL_SQR_P25519_TAC} may behave
+differently on other goals or arguments.
+
+In the s2n-bignum proofs it is written 4 times in 4 files, all of them right
+after {LOCAL_SUB_TWICE4_TAC}.
+
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{x86/proofs/curve25519_ladderstep.ml}
+{x86/proofs/curve25519_ladderstep_alt.ml}
+{x86/proofs/curve25519_pxscalarmul.ml}
+{x86/proofs/curve25519_pxscalarmul_alt.ml}
+
+\ENDDOC

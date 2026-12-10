@@ -1,0 +1,53 @@
+\DOC ARM_STEPS_TAC
+
+\TYPE {ARM_STEPS_TAC : thm * (thm option array) -> int list -> tactic}
+
+\SYNOPSIS
+Symbolically executes a range of machine instructions of an ARM program,
+replacing the state-dependent assumptions about the current state by
+assumptions about the state reached after those steps and retargeting the
+goal's {eventually} conclusion at the new state.
+
+\DESCRIBE
+{ARM_STEPS_TAC} takes {th : thm * (thm option array)}, the execution package
+for the program being stepped (a theorem giving the length of the machine-code
+list paired with a cache of per-instruction decoding theorems), and
+{snums : int list}, the list of step numbers to perform, naming the
+intermediate states {s<n>} that are created; {snums} may be given as an
+explicit list or as a range expression. Applied to a goal whose conclusion is
+{eventually arm (\s'. ...) t}, with {t} the current state variable, it runs one
+instruction per element of {snums} and yields one subgoal whose conclusion is
+the same {eventually} property applied to the final state {u} reached.
+{
+   A, aligned_bytes_loaded ... t, read ... t = ..., MAYCHANGE ... s0 t, events ... t = ...
+       ?- eventually arm (\s'. ...) t
+   ========================================================================  ARM_STEPS_TAC th snums
+   A, aligned_bytes_loaded ... u, read ... u = ..., MAYCHANGE ... s0 u, events ... u = ...
+       ?- eventually arm (\s'. ...) u
+}
+\noindent All assumptions mentioning the old state — the {aligned_bytes_loaded}
+fact, the register/flag/memory {read ... t} facts, the accumulated
+{MAYCHANGE ... s0 t} frame condition, and any event-list fact — are discharged
+and replaced by corresponding assumptions about {u}: updated or newly
+introduced {read} equations for each component the instructions write, a new
+program-counter assumption, an extended {MAYCHANGE} frame relating {s0} to {u},
+and an extended events equation when the goal tracks events. Assumptions {A}
+not mentioning the state are retained, though their printed order may change.
+Occasionally the goal and assumptions are left unchanged.
+
+\USES
+Advancing a goal about an ARM program in {eventually} form past a chosen range
+of instructions, so that reasoning continues from the reached state.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of the above
+{eventually} form. {ARM_STEPS_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 2360 times in 240 files. It is also used
+in the definitions of {LOCAL_MUL_P25519_TAC}, {PACKED_DIVSTEP_TAC} and
+{PROLOGUE_SUBROUTINE_SIM_TAC}, among others.
+
+\DEFINED
+{arm/proofs/arm.ml}
+
+\ENDDOC

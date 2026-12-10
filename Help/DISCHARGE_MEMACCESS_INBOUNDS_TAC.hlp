@@ -1,0 +1,54 @@
+\DOC DISCHARGE_MEMACCESS_INBOUNDS_TAC
+
+\TYPE {DISCHARGE_MEMACCESS_INBOUNDS_TAC : tactic}
+
+\SYNOPSIS
+Closes a goal whose conclusion is a {memaccess_inbounds} claim about an event
+trace together with lists of readable and writable memory regions.
+
+\DESCRIBE
+DISCHARGE_MEMACCESS_INBOUNDS_TAC takes no arguments. Applied to a goal {A ?- t}
+where {t} asserts that some event-trace term lies within the given bounds, it
+solves the goal outright:
+{
+         A ?- t
+      =============  DISCHARGE_MEMACCESS_INBOUNDS_TAC
+      (no goals)
+}
+\noindent The trace appearing in the conclusion may be a literal list of
+events, nested {APPEND}/{CONS} combinations, applications of abstract
+trace-generating functions, or an {ENUMERATEL} over a loop body, including
+traces containing conditional branches. The assumptions {A}, which are left
+untouched, typically include previously established {memaccess_inbounds} facts
+about sub-traces together with nonoverlapping and machine-state hypotheses.
+
+\EXAMPLE
+{
+  ...
+
+  `memaccess_inbounds (trace_36 rc a pc stackpointer returnaddress)
+   [a,800; rc,192; stackpointer,224]
+   [a,800; stackpointer,224]`
+
+  ====================================  DISCHARGE_MEMACCESS_INBOUNDS_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging {memaccess_inbounds} bounds obligations about event traces, given
+assumptions about sub-traces, nonoverlapping and the machine state.
+
+\COMMENTS
+Only this one outcome, on goals of this single conclusion shape, is described
+here; DISCHARGE_MEMACCESS_INBOUNDS_TAC is not described as transforming or
+splitting a goal, and may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 22 times in 13 files. It is also used in
+the definitions of {DISCHARGE_MEMSAFE_TAC}, {ABBREV_TRACE_TAC} and
+{DISCHARGE_SAFETY_PROPERTY_TAC}.
+
+\DEFINED
+{common/consttime.ml}
+
+\ENDDOC

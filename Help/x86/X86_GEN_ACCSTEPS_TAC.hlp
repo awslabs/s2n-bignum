@@ -1,0 +1,57 @@
+\DOC X86_GEN_ACCSTEPS_TAC
+
+\TYPE {X86_GEN_ACCSTEPS_TAC : (string -> tactic) -> thm * (thm option array) -> int list -> int list -> tactic}
+
+\SYNOPSIS
+Symbolically executes a block of x86 instructions in an {eventually} goal,
+advancing the goal's current state to a later state, replacing the old state's
+register/memory/flag assumptions with ones about the new state, and adding
+accumulated arithmetic (carry/product) equations as assumptions.
+
+\DESCRIBE
+{X86_GEN_ACCSTEPS_TAC acc_preproc th anums snums} takes:
+{acc_preproc : string -> tactic}, a tactic generator applied during the
+stepping (given a state name) to post-process assumptions, e.g. rewriting them
+with word identities — passing a constant {ALL_TAC} function does nothing
+extra; {th : thm * (thm option array)}, an execution record for the program,
+consisting of a theorem giving the length of the code together with a cached
+array of decoded-instruction theorems; {anums : int list}, the instruction
+numbers whose effects are summarised as accumulated arithmetic equations; and
+{snums : int list}, the instruction numbers to step through. The resulting goal
+has the same {eventually} shape, with the final state argument replaced by the
+state reached after the requested steps. The assumptions describing the
+previous state (code loadedness, program-counter, register, memory and flag
+reads, and the frame/{MAYCHANGE} relation for that state) are deleted, and
+assumptions for the new state are added: the code-loadedness fact, reads of
+registers, flags and memory locations, an updated {MAYCHANGE} composition
+relating the original and new state, the new program-counter value, and a set
+of signed-arithmetic equations of the form {2 pow 64 * <high/carry> + <low> =
+<expression>} recording the accumulated multiply/add/subtract results of the
+stepped instructions. Purely arithmetic side assumptions that do not mention a
+state may be re-added unchanged, so their positions shift. Writing {S(s)} for
+the state-indexed assumptions and {Acc} for the accumulated equations:
+{
+   A, S(s_i) ?- eventually ... s_i
+   ================================================  X86_GEN_ACCSTEPS_TAC acc_preproc th anums snums
+   A, Acc, S(s_j) ?- eventually ... s_j
+}
+
+\USES
+Advancing a goal about an x86 machine state through a block of instructions,
+obtaining the resulting state's reads together with equations summarising the
+arithmetic performed.
+
+\COMMENTS
+Only this single-goal state-advancing outcome is described here, on goals whose
+conclusion is an {eventually} statement about an x86 machine state.
+{X86_GEN_ACCSTEPS_TAC} may behave differently on other goals.
+
+In the s2n-bignum proofs it is written 2 times in 1 file, all of them right
+after {BIGNUM_DIGITIZE_TAC}. It is also used in the definitions of
+{LOCAL_MONTMUL_P256_TAC}, {LOCAL_CMSUB38_P521_TAC} and
+{LOCAL_CMSUBC9_P521_TAC}, among others.
+
+\DEFINED
+{x86/proofs/x86.ml}
+
+\ENDDOC

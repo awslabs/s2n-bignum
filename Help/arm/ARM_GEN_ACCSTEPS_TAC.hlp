@@ -1,0 +1,54 @@
+\DOC ARM_GEN_ACCSTEPS_TAC
+
+\TYPE {ARM_GEN_ACCSTEPS_TAC : (string -> tactic) -> thm * (thm option array) -> int list -> int list -> tactic}
+
+\SYNOPSIS
+Symbolically executes a block of machine instructions from the current state in
+an {eventually} goal, replacing the old state's assumptions with ones
+describing the new state and adding accumulated arithmetic (carry/product)
+equations for the designated steps.
+
+\DESCRIBE
+{acc_preproc : string -> tactic} maps a state name to a tactic used as
+preprocessing for that step; here it is a rule that rewrites the assumptions
+with one set of lemmas for selected state names and another otherwise.
+{th : thm * (thm option array)} supplies the execution/decoding data for the
+program, including a theorem about the program's byte length.
+{anums : int list} lists the step numbers for which accumulated arithmetic
+equations are produced, and {snums : int list} lists the step numbers to
+execute.
+{
+      A ?- eventually arm P t
+     ========================================  ARM_GEN_ACCSTEPS_TAC acc_preproc th anums snums
+      A' ?- eventually arm P u
+}
+\noindent The state argument {t} is replaced by the state {u} reached after
+executing the listed steps, with the predicate {P} unchanged. In the
+assumptions, all facts mentioning the previous state — register/memory/flag
+reads, the {aligned_bytes_loaded} fact, the accumulated {MAYCHANGE} relation,
+and the {PC} fact — are discharged and replaced by the corresponding facts
+about the new state, including an extended {MAYCHANGE} relation from the
+initial state and a new {read PC} fact. For the accumulation steps, new
+equations relating word values, carries and products are added. The unrelated
+side conditions (nonoverlapping, the input decomposition, previously derived
+bignum equalities) are retained. Thus {A'} keeps the state-independent part of
+{A}, adds the arithmetic equations, and replaces the state facts for {t} by
+those for {u}.
+
+\USES
+Advancing a machine-code correctness proof in {eventually} form through a block
+of instructions, adding accumulated arithmetic equations for the designated
+steps.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this
+{eventually} shape. {ARM_GEN_ACCSTEPS_TAC} may behave differently on other
+goals.
+
+It is not written in any proof script; it is used only in the definition of
+{ARM_REWRITE_ASSUM_AND_ACCSTEPS_TAC}.
+
+\DEFINED
+{arm/proofs/arm.ml}
+
+\ENDDOC

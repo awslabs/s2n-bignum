@@ -1,0 +1,52 @@
+\DOC BIGNUM_KSQR_32_64_SUBLEMMA_TAC
+
+\TYPE {BIGNUM_KSQR_32_64_SUBLEMMA_TAC : int -> tactic}
+
+\SYNOPSIS
+Advances a machine-state symbolic-execution goal across a subroutine call,
+replacing the current state variable by a fresh successor state in which the
+callee's result postcondition holds.
+
+\DESCRIBE
+BIGNUM_KSQR_32_64_SUBLEMMA_TAC takes one {int} argument, the index at which the
+new state variable is introduced; the fresh state appears with that index
+throughout the rewritten assumptions and the conclusion. The conclusion, an
+{eventually}-style predicate applied to the current state, is left structurally
+unchanged apart from being applied to the new state. Assumptions mentioning the
+old state — register and memory reads, the code-loaded assumption, and the
+accumulated {MAYCHANGE} frame — are discharged and re-added in terms of the new
+state, while assumptions mentioning no state (such as overlap and arithmetic
+facts about the data) are untouched. A new assumption recording the callee's
+functional result for the relevant memory range in the new state is added, the
+program-counter assumption is replaced by one placing the counter at the return
+address, and the {MAYCHANGE} frame assumption is extended with further
+components covering what the call may have modified. Some assumptions about
+flags and scratch registers of the old state are dropped and not reinstated.
+{
+     A ?- eventually_pred s
+     ============================  BIGNUM_KSQR_32_64_SUBLEMMA_TAC n
+     A' ?- eventually_pred s_n
+}
+\noindent where {A'} consists of the stateless assumptions of {A}, the old
+state-dependent assumptions restated at {s_n} (other than the dropped flag and
+scratch-register facts and the replaced program-counter assumption), the
+callee's result assumption at {s_n}, the return-address program-counter
+assumption, and the extended {MAYCHANGE} frame.
+
+\USES
+Applied to a symbolic-execution goal at a subroutine call, to move past the
+call and continue reasoning in the successor state with the callee's result
+available.
+
+\COMMENTS
+Only this one kind of transformation is described here, on goals of this single
+symbolic-execution shape. BIGNUM_KSQR_32_64_SUBLEMMA_TAC may behave differently
+on other goals.
+
+In the s2n-bignum proofs it is written 3 times in 1 file, all of them right
+after {ARM_STEPS_TAC}.
+
+\DEFINED
+{arm/proofs/bignum_ksqr_32_64.ml}
+
+\ENDDOC
