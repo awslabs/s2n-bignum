@@ -69,7 +69,8 @@ OBJ = bignum_add_p384.o \
       p384_montjscalarmul.o \
       p384_montjscalarmul_alt.o \
       p384_montjscalarmulbase.o \
-      p384_montjscalarmulbase_alt.o
+      p384_montjscalarmulbase_alt.o \
+      p384_montjscalarmuldouble_VARIABLE_TIME_alt.o
 
 %.o : %.S ; $(CC) -E -I../../include $< | $(GAS) -o $@ -
 
