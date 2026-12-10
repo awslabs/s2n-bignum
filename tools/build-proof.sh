@@ -73,9 +73,7 @@ inlined_ml="${inlined_prefix}.ml"
 inlined_cmx="${inlined_prefix}.cmx"
 ocaml "${HOLLIGHT_DIR}/inline_load.ml" "$template_ml" "$inlined_ml"
 
-# Give a large stack size.
-OCAMLRUNPARAM=l=2000000000 \
-ocamlopt.byte -pp "$("$hol_sh_cmd" -pp)" -I "${HOLLIGHT_DIR}" -I +unix -c \
+ocamlopt.opt -linscan -pp "$("$hol_sh_cmd" -pp)" -I "${HOLLIGHT_DIR}" -I +unix -c \
     hol_lib.cmxa "$inlined_ml" -o "$inlined_cmx" -w -a
 ocamlfind ocamlopt -package zarith,unix -linkpkg hol_lib.cmxa \
     -I "${HOLLIGHT_DIR}" "$inlined_cmx" \
