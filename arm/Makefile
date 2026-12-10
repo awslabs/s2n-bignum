@@ -564,6 +564,7 @@ p384/p384_jscalarmul.native: \
 p384/p384_jscalarmul_alt.native: \
     p384/p384_jadd_alt.native p384/p384_jdouble_alt.native p384/p384_jmixadd_alt.native \
     p384/bignum_inv_p384.native p384/bignum_mul_p384_alt.native
+p384/p384_jscalarmulbase_alt.native: p384/p384_jmixadd_alt.native
 p384/p384_montjadd.native: p384/unopt/p384_montjadd.o p384/bignum_montsqr_p384.native p384/bignum_montmul_p384.native p384/bignum_sub_p384.native
 p384/p384_montjadd_alt.native: p384/bignum_montsqr_p384_alt.native p384/bignum_montmul_p384_alt.native
 p384/p384_montjdouble.native: p384/unopt/p384_montjdouble.o p384/bignum_montsqr_p384.native p384/bignum_montmul_p384.native p384/bignum_sub_p384.native p384/bignum_add_p384.native
