@@ -352,36 +352,21 @@ let p384_wrap_lemma = prove
   REWRITE_TAC[BITVAL_CLAUSES] THEN REAL_ARITH_TAC);;
 
 (* ------------------------------------------------------------------------- *)
-(* Correctness proof.                                                        *)
+(* The proof of the main correctness goal, starting after the initial setup, *)
+(* taking the EXEC theorem as a parameter so that it can be reused for       *)
+(* inlined copies of the code, e.g. in the P-384 point operations. The       *)
+(* inputs are found from the assumptions and the steps are referred to by    *)
+(* number, not by register.                                                  *)
 (* ------------------------------------------------------------------------- *)
 
-let BIGNUM_MUL_P384_ALT_CORRECT = time prove
- (`!z x y m n pc.
-        nonoverlapping (word pc,0x3a8) (z,8 * 6)
-        ==> ensures arm
-             (\s. aligned_bytes_loaded s (word pc) bignum_mul_p384_alt_mc /\
-                  read PC s = word(pc + 0x10) /\
-                  C_ARGUMENTS [z; x; y] s /\
-                  bignum_from_memory (x,6) s = m /\
-                  bignum_from_memory (y,6) s = n)
-             (\s. read PC s = word (pc + 0x394) /\
-                  bignum_from_memory (z,6) s = (m * n) MOD p_384)
-             (MAYCHANGE [PC; X1; X2; X3; X4; X5; X6; X7; X8; X9; X10; X11;
-                         X12; X13; X14; X15; X16; X17; X19; X20; X21; X22;
-                         X23; X24; X25] ,,
-              MAYCHANGE [memory :> bytes(z,8 * 6)] ,,
-              MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`,
-  MAP_EVERY X_GEN_TAC
-   [`z:int64`; `x:int64`; `y:int64`; `m:num`; `n:num`; `pc:num`] THEN
-  REWRITE_TAC[C_ARGUMENTS; C_RETURN; SOME_FLAGS; NONOVERLAPPING_CLAUSES] THEN
-  DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC) THEN
+let BIGNUM_MUL_P384_ALT_TAC execth =
   ENSURES_INIT_TAC "s0" THEN
-  BIGNUM_DIGITIZE_TAC "x_" `bignum_from_memory (x,6) s0` THEN
-  BIGNUM_DIGITIZE_TAC "y_" `bignum_from_memory (y,6) s0` THEN
+  FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "y_" o lhand o concl) THEN
+  FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "x_" o lhand o concl) THEN
 
   (*** The 12-word product l + 2^384 * h, by operand scanning ***)
 
-  ARM_ACCSTEPS_TAC BIGNUM_MUL_P384_ALT_EXEC (1--151) (1--151) THEN
+  ARM_ACCSTEPS_TAC execth (1--151) (1--151) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ADD_CLAUSES; VAL_WORD_BITVAL]) THEN
   SUBGOAL_THEN
    `m * n =
@@ -399,7 +384,7 @@ let BIGNUM_MUL_P384_ALT_CORRECT = time prove
   (*** The top carries are in effect discarded, which is justified by  ***)
   (*** both sides being < 2^576 (they are in fact both zero here).     ***)
 
-  ARM_ACCSTEPS_TAC BIGNUM_MUL_P384_ALT_EXEC
+  ARM_ACCSTEPS_TAC execth
    ([152;153;154;155;156;157] @ [161;163;165;167;169;171] @ (173--189))
    (152--189) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ADD_CLAUSES; VAL_WORD_BITVAL]) THEN
@@ -449,7 +434,7 @@ let BIGNUM_MUL_P384_ALT_CORRECT = time prove
 
   (*** The second fold t = r + c * g where r = r1 MOD 2^384 ***)
 
-  ARM_ACCSTEPS_TAC BIGNUM_MUL_P384_ALT_EXEC
+  ARM_ACCSTEPS_TAC execth
    [192;193;195;196;197;198;200;201;202;203;204;205;206;207;208]
    (190--209) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ADD_CLAUSES; VAL_WORD_BITVAL]) THEN
@@ -508,7 +493,7 @@ let BIGNUM_MUL_P384_ALT_CORRECT = time prove
 
   (*** The final correction, computing t + c and selecting via t < p_384 ***)
 
-  ARM_ACCSTEPS_TAC BIGNUM_MUL_P384_ALT_EXEC
+  ARM_ACCSTEPS_TAC execth
    [210;211;212;213;214;215;216] (210--225) THEN
   RULE_ASSUM_TAC(REWRITE_RULE
    [GSYM WORD_BITVAL; COND_SWAP; REAL_BITVAL_NOT; VAL_WORD_BITVAL]) THEN
@@ -537,7 +522,33 @@ let BIGNUM_MUL_P384_ALT_CORRECT = time prove
   REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES; bignum_of_wordlist; p_384] THEN
   ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o DESUM_RULE) THEN
   ASM_REWRITE_TAC[BITVAL_CLAUSES; VAL_WORD_BITVAL] THEN
-  DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN REAL_INTEGER_TAC);;
+  DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN REAL_INTEGER_TAC;;
+
+(* ------------------------------------------------------------------------- *)
+(* Correctness proof.                                                        *)
+(* ------------------------------------------------------------------------- *)
+
+let BIGNUM_MUL_P384_ALT_CORRECT = time prove
+ (`!z x y m n pc.
+        nonoverlapping (word pc,0x3a8) (z,8 * 6)
+        ==> ensures arm
+             (\s. aligned_bytes_loaded s (word pc) bignum_mul_p384_alt_mc /\
+                  read PC s = word(pc + 0x10) /\
+                  C_ARGUMENTS [z; x; y] s /\
+                  bignum_from_memory (x,6) s = m /\
+                  bignum_from_memory (y,6) s = n)
+             (\s. read PC s = word (pc + 0x394) /\
+                  bignum_from_memory (z,6) s = (m * n) MOD p_384)
+             (MAYCHANGE [PC; X1; X2; X3; X4; X5; X6; X7; X8; X9; X10; X11;
+                         X12; X13; X14; X15; X16; X17; X19; X20; X21; X22;
+                         X23; X24; X25] ,,
+              MAYCHANGE [memory :> bytes(z,8 * 6)] ,,
+              MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`,
+  MAP_EVERY X_GEN_TAC
+   [`z:int64`; `x:int64`; `y:int64`; `m:num`; `n:num`; `pc:num`] THEN
+  REWRITE_TAC[C_ARGUMENTS; C_RETURN; SOME_FLAGS; NONOVERLAPPING_CLAUSES] THEN
+  DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC) THEN
+  BIGNUM_MUL_P384_ALT_TAC BIGNUM_MUL_P384_ALT_EXEC);;
 
 let BIGNUM_MUL_P384_ALT_SUBROUTINE_CORRECT = time prove
  (`!z x y m n pc stackpointer returnaddress.
