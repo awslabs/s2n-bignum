@@ -49,4 +49,9 @@ Only this one kind of transformation is described here, on goals of this
 In the s2n-bignum proofs it is written 10 times in 2 files, all of them right
 after {ARM_STEPS_TAC}.
 
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{arm/proofs/edwards25519_scalarmuldouble.ml}
+{arm/proofs/edwards25519_scalarmuldouble_alt.ml}
+
 \ENDDOC

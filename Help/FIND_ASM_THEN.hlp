@@ -35,4 +35,7 @@ described here, with the matching assumption being the highest-numbered one;
 In the s2n-bignum proofs it is written 5 times in 4 files, 3 of them right
 after {ARM_STEPS_TAC}.
 
+\DEFINED
+{common/misc.ml}
+
 \ENDDOC

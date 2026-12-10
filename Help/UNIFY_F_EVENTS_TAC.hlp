@@ -44,4 +44,7 @@ In the s2n-bignum proofs it is written 16 times in 8 files, all of them right
 after {AP_TERM_TAC}. It is also used in the definitions of
 {FULL_UNIFY_F_EVENTS_TAC} and {CANONICALIZE_UNIFY_F_EVENTS_TAC}.
 
+\DEFINED
+{common/consttime.ml}
+
 \ENDDOC

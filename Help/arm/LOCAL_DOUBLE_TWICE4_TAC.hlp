@@ -44,4 +44,19 @@ LOCAL_DOUBLE_TWICE4_TAC may behave differently in other situations.
 In the s2n-bignum proofs it is written 18 times in 12 files, 8 of them right
 after {LOCAL_SQR_4_TAC}.
 
+\DEFINED
+Each of these 12 proof files defines its own version, for its own code:
+{arm/proofs/curve25519_x25519base.ml}
+{arm/proofs/curve25519_x25519base_alt.ml}
+{arm/proofs/curve25519_x25519base_byte.ml}
+{arm/proofs/curve25519_x25519base_byte_alt.ml}
+{arm/proofs/edwards25519_epdouble.ml}
+{arm/proofs/edwards25519_epdouble_alt.ml}
+{arm/proofs/edwards25519_pdouble.ml}
+{arm/proofs/edwards25519_pdouble_alt.ml}
+{arm/proofs/edwards25519_scalarmulbase.ml}
+{arm/proofs/edwards25519_scalarmulbase_alt.ml}
+{arm/proofs/edwards25519_scalarmuldouble.ml}
+{arm/proofs/edwards25519_scalarmuldouble_alt.ml}
+
 \ENDDOC

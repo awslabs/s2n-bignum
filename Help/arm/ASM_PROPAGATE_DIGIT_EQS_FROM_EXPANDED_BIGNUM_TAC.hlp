@@ -40,4 +40,7 @@ other goals.
 
 In the s2n-bignum proofs it is written 6 times in 6 files.
 
+\DEFINED
+{arm/proofs/equiv.ml}
+
 \ENDDOC

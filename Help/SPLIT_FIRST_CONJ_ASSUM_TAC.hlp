@@ -37,4 +37,10 @@ In the s2n-bignum proofs it is written 50 times in 14 files, 34 of them inside
 REPEAT. It is also used in the definitions of {EQUIV_TRANS_GEN_TAC},
 {EQUIV_TRANS_TAC} and {GEN_PROVE_SAFETY_SPEC_TAC}, among others.
 
+\DEFINED
+{common/misc.ml}
+
+These proof files define their own version:
+{x86/proofs/bignum_copy_row_from_table.ml}
+
 \ENDDOC

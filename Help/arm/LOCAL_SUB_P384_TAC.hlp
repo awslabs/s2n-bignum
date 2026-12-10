@@ -40,4 +40,13 @@ Only this one kind of transformation is described here, on goals of this
 In the s2n-bignum proofs it is written 34 times in 6 files, 16 of them right
 after {LOCAL_MONTMUL_P384_TAC}.
 
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/p384_montjadd.ml}
+{arm/proofs/p384_montjadd_alt.ml}
+{arm/proofs/p384_montjdouble.ml}
+{arm/proofs/p384_montjdouble_alt.ml}
+{arm/proofs/p384_montjmixadd.ml}
+{arm/proofs/p384_montjmixadd_alt.ml}
+
 \ENDDOC

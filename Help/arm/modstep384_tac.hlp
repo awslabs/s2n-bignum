@@ -42,4 +42,7 @@ Only this one kind of transformation is described here, on goals of this shape.
 In the s2n-bignum proofs it is written 6 times in 1 file, 5 of them right after
 another call of it.
 
+\DEFINED
+{arm/proofs/bignum_tomont_p384.ml}
+
 \ENDDOC

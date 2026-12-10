@@ -41,4 +41,17 @@ shown.
 In the s2n-bignum proofs it is written 100 times in 10 files, 92 of them right
 after {X86_STEPS_TAC}.
 
+\DEFINED
+Each of these 10 proof files defines its own version, for its own code:
+{x86/proofs/bignum_invsqrt_p25519.ml}
+{x86/proofs/bignum_invsqrt_p25519_alt.ml}
+{x86/proofs/bignum_sqrt_p25519.ml}
+{x86/proofs/bignum_sqrt_p25519_alt.ml}
+{x86/proofs/edwards25519_decode.ml}
+{x86/proofs/edwards25519_decode_alt.ml}
+{x86/proofs/p256_scalarmul.ml}
+{x86/proofs/p256_scalarmul_alt.ml}
+{x86/proofs/p256_scalarmulbase.ml}
+{x86/proofs/p256_scalarmulbase_alt.ml}
+
 \ENDDOC

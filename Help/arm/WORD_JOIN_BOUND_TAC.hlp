@@ -56,4 +56,7 @@ width. {WORD_JOIN_BOUND_TAC} may behave differently on other goals.
 
 In the s2n-bignum proofs it is written 15 times in 1 file.
 
+\DEFINED
+{arm/proofs/utils/aes_xts_common.ml}
+
 \ENDDOC

@@ -48,4 +48,7 @@ differently on other goals.
 It is not written in any proof script; it is used only in the definitions of
 {ENC_TAIL_SWAP_CASE_0_TAC}, {ENC_TAIL_SWAP_CASE_TAC} and {TAIL_SWAP_CASE_TAC}.
 
+\DEFINED
+{arm/proofs/utils/aes_xts_common.ml}
+
 \ENDDOC

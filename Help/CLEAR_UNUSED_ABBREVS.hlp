@@ -27,4 +27,7 @@ lists of that kind. CLEAR_UNUSED_ABBREVS may behave differently on other goals.
 It is not written in any proof script; it is used only in the definition of
 {EQUIV_STEP_TAC}.
 
+\DEFINED
+{common/equiv.ml}
+
 \ENDDOC

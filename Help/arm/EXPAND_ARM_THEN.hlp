@@ -66,4 +66,7 @@ theorem-tactics or on other goals.
 It is not written in any proof script; it is used only in the definition of
 {EXPAND_ARM_AND_UPDATE_READS_TAC}.
 
+\DEFINED
+{arm/proofs/equiv.ml}
+
 \ENDDOC

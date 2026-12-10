@@ -50,4 +50,7 @@ Only this one kind of transformation is described here, on goals of the above
 It is not written in any proof script; it is used only in the definitions of
 {LOCAL_DEMONT_TAC} and {LOCAL_MUX_TAC}.
 
+\DEFINED
+{arm/proofs/bignum_modexp.ml}
+
 \ENDDOC

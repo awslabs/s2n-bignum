@@ -35,4 +35,7 @@ ENSURES_SEQUENCE_TAC may behave differently on other goals.
 In the s2n-bignum proofs it is written 447 times in 127 files. It is also used
 in the definition of {ENSURES_EVENTS_SEQUENCE_TAC}.
 
+\DEFINED
+{common/relational.ml}
+
 \ENDDOC

@@ -52,4 +52,7 @@ Only this single-subgoal stepping behaviour is described here, on paired nested
 It is not written in any proof script; it is used only in the definition of
 {EQUIV_STEP_TAC}.
 
+\DEFINED
+{arm/proofs/equiv.ml}
+
 \ENDDOC

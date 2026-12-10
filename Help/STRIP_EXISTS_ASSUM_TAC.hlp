@@ -37,4 +37,13 @@ In the s2n-bignum proofs it is written 221 times in 61 files, 80 of them inside
 TRY and 137 of them right after {ENSURES_INIT_TAC}. It is also used in the
 definition of {X86_ADD_RETURN_NOSTACK_TAC}.
 
+\DEFINED
+{common/misc.ml}
+
+These proof files define their own version:
+{arm/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
+{arm/proofs/mldsa_rej_uniform_eta2_VARIABLE_TIME.ml}
+{arm/proofs/mldsa_rej_uniform_eta4_VARIABLE_TIME.ml}
+{arm/proofs/mlkem_rej_uniform_VARIABLE_TIME.ml}
+
 \ENDDOC

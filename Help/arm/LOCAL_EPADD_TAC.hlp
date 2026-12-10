@@ -42,4 +42,9 @@ single numbered state. {LOCAL_EPADD_TAC} may behave differently on other goals.
 In the s2n-bignum proofs it is written 8 times in 2 files, all of them right
 after {ARM_STEPS_TAC}.
 
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{arm/proofs/edwards25519_scalarmuldouble.ml}
+{arm/proofs/edwards25519_scalarmuldouble_alt.ml}
+
 \ENDDOC

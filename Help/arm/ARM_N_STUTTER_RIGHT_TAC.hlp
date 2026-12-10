@@ -48,4 +48,7 @@ In the s2n-bignum proofs it is written 14 times in 3 files, 11 of them right
 after {ARM_N_STUTTER_LEFT_TAC}. It is also used in the definition of
 {EQUIV_STEP_TAC}.
 
+\DEFINED
+{arm/proofs/equiv.ml}
+
 \ENDDOC

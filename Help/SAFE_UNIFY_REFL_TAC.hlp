@@ -46,4 +46,7 @@ that shape. {SAFE_UNIFY_REFL_TAC} may behave differently on other goals.
 It is not written in any proof script; it is used only in the definitions of
 {EXISTS_E2_TAC} and {UNIFY_F_EVENTS_TAC}.
 
+\DEFINED
+{common/misc.ml}
+
 \ENDDOC

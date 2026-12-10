@@ -59,4 +59,7 @@ In the s2n-bignum proofs it is written 3 times in 2 files, 2 of them right
 after {DISCH_THEN}. It is also used in the definitions of
 {PROVE_CONJ_OF_EQ_READS_TAC} and {NONSELFMODIFYING_STATE_UPDATE_TAC}.
 
+\DEFINED
+{common/components.ml}
+
 \ENDDOC

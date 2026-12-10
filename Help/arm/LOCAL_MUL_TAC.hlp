@@ -40,4 +40,17 @@ may behave differently on other goals.
 In the s2n-bignum proofs it is written 100 times in 10 files, 92 of them right
 after {ARM_STEPS_TAC}.
 
+\DEFINED
+Each of these 10 proof files defines its own version, for its own code:
+{arm/proofs/bignum_invsqrt_p25519.ml}
+{arm/proofs/bignum_invsqrt_p25519_alt.ml}
+{arm/proofs/bignum_sqrt_p25519.ml}
+{arm/proofs/bignum_sqrt_p25519_alt.ml}
+{arm/proofs/edwards25519_decode.ml}
+{arm/proofs/edwards25519_decode_alt.ml}
+{arm/proofs/p256_scalarmul.ml}
+{arm/proofs/p256_scalarmul_alt.ml}
+{arm/proofs/p256_scalarmulbase.ml}
+{arm/proofs/p256_scalarmulbase_alt.ml}
+
 \ENDDOC

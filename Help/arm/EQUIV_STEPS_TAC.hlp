@@ -48,4 +48,7 @@ that are nested {eventually_n} statements relating two programs.
 In the s2n-bignum proofs it is written 33 times in 17 files, 14 of them right
 after {RULE_ASSUM_TAC}.
 
+\DEFINED
+{arm/proofs/equiv.ml}
+
 \ENDDOC

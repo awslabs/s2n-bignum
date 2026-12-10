@@ -60,4 +60,13 @@ differently on other goals.
 In the s2n-bignum proofs it is written 52 times in 6 files, 19 of them inside
 TRY.
 
+\DEFINED
+{common/consttime.ml}
+
+These proof files define their own version:
+{arm/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
+{arm/proofs/mldsa_rej_uniform_eta2_VARIABLE_TIME.ml}
+{arm/proofs/mldsa_rej_uniform_eta4_VARIABLE_TIME.ml}
+{x86/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
+
 \ENDDOC

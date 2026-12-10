@@ -41,4 +41,7 @@ differently on other goals.
 It is not written in any proof script; it is used only in the definition of
 {GEN_PROVE_SAFETY_SPEC_TAC}.
 
+\DEFINED
+{common/consttime.ml}
+
 \ENDDOC

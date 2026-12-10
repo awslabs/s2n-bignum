@@ -49,4 +49,13 @@ Only this single-subgoal step across one call is described here.
 In the s2n-bignum proofs it is written 68 times in 6 files, all of them right
 after {ARM_STEPS_TAC}.
 
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/p256_montjscalarmul.ml}
+{arm/proofs/p256_montjscalarmul_alt.ml}
+{arm/proofs/p384_montjscalarmul.ml}
+{arm/proofs/p384_montjscalarmul_alt.ml}
+{arm/proofs/p521_jscalarmul.ml}
+{arm/proofs/p521_jscalarmul_alt.ml}
+
 \ENDDOC

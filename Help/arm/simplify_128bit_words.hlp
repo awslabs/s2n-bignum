@@ -37,4 +37,9 @@ In the s2n-bignum proofs it is written 2 times in 2 files, all of them right
 after {ARM_ACCSTEPS_TAC}. It is also used in the definition of
 {simplify_128bit_words_and_accumulate}.
 
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{arm/proofs/bignum_kmul_16_32.ml}
+{arm/proofs/bignum_kmul_32_64.ml}
+
 \ENDDOC

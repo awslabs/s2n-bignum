@@ -63,4 +63,7 @@ behave differently on inputs not of this kind.
 It is not written in any proof script; it is used only in the definitions of
 {DECOMPOSE_R1_LOWER_TAC} and {DECOMPOSE_R1_UPPER_TAC}.
 
+\DEFINED
+{arm/proofs/mldsa_poly_use_hint_32.ml}
+
 \ENDDOC

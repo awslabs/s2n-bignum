@@ -47,4 +47,7 @@ In the s2n-bignum proofs it is written 2360 times in 240 files. It is also used
 in the definitions of {LOCAL_MUL_P25519_TAC}, {PACKED_DIVSTEP_TAC} and
 {PROLOGUE_SUBROUTINE_SIM_TAC}, among others.
 
+\DEFINED
+{arm/proofs/arm.ml}
+
 \ENDDOC

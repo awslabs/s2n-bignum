@@ -38,4 +38,7 @@ whose postcondition states the event trace as an appended sequence.
 In the s2n-bignum proofs it is written 22 times in 12 files, 12 of them right
 after {REWRITE_TAC}.
 
+\DEFINED
+{common/consttime.ml}
+
 \ENDDOC

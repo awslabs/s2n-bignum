@@ -50,4 +50,7 @@ goals.
 It is not written in any proof script; it is used only in the definition of
 {TRY_CONST_PCS_TAC}.
 
+\DEFINED
+{arm/proofs/equiv.ml}
+
 \ENDDOC

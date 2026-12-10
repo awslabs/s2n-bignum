@@ -35,4 +35,10 @@ In the s2n-bignum proofs it is written 2633 times in 227 files, 1455 of them
 right after another call of it. It is also used in the definitions of
 {GHOST_REGLIST_TAC}, {GHOST_STATELIST_TAC} and {GHOST_SUBREGLIST_TAC}.
 
+\DEFINED
+{common/relational.ml}
+
+These proof files define their own version:
+{x86/proofs/mlkem_reduce.ml}
+
 \ENDDOC

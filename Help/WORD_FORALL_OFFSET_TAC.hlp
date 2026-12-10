@@ -40,4 +40,7 @@ after {REPLICATE_TAC}. It is also used in the definitions of
 {ARM_ADD_RETURN_STACK_TAC}, {GEN_X86_ADD_RETURN_STACK_TAC} and
 {WINDOWS_X86_WRAP_STACK_TAC}, among others.
 
+\DEFINED
+{common/misc.ml}
+
 \ENDDOC

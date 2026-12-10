@@ -32,4 +32,7 @@ other goals or arguments.
 It is not written in any proof script; it is used only in the definition of
 {SIMD_SIMPLIFY_ABBREV_TAC}.
 
+\DEFINED
+{common/mlkem_mldsa.ml}
+
 \ENDDOC

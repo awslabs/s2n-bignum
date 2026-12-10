@@ -65,4 +65,10 @@ goals.
 In the s2n-bignum proofs it is written 6 times in 3 files, 2 of them right
 after {ARM_SIM_TAC}.
 
+\DEFINED
+{common/misc.ml}
+
+These proof files define their own version:
+{x86/proofs/bignum_copy_row_from_table.ml}
+
 \ENDDOC

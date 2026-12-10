@@ -45,4 +45,11 @@ assumptions already contain the named specification.
 In the s2n-bignum proofs it is written 33 times in 3 files, 16 of them right
 after another call of it.
 
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{arm/proofs/p521_jdouble.ml}
+{arm/proofs/p521_jdouble_alt.ml}
+{arm/proofs/p521_jscalarmul.ml}
+{arm/proofs/p521_jscalarmul_alt.ml}
+
 \ENDDOC

@@ -42,4 +42,9 @@ on other goals.
 In the s2n-bignum proofs it is written 14 times in 2 files, 8 of them right
 after {LOCAL_MUL_P521_SAFETY_TAC}.
 
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{arm/proofs/p521_jscalarmul.ml}
+{arm/proofs/p521_jscalarmul_alt.ml}
+
 \ENDDOC

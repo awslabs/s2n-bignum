@@ -56,4 +56,7 @@ other goals.
 It is not written in any proof script; it is used only in the definition of
 {EQUIV_STEPS_TAC}.
 
+\DEFINED
+{arm/proofs/equiv.ml}
+
 \ENDDOC

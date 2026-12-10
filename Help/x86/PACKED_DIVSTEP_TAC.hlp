@@ -41,4 +41,16 @@ other goals or other {shf}.
 
 In the s2n-bignum proofs it is written 27 times in 9 files.
 
+\DEFINED
+Each of these 9 proof files defines its own version, for its own code:
+{x86/proofs/bignum_inv_p25519.ml}
+{x86/proofs/bignum_inv_p256.ml}
+{x86/proofs/bignum_inv_p384.ml}
+{x86/proofs/bignum_inv_p521.ml}
+{x86/proofs/bignum_inv_sm2.ml}
+{x86/proofs/bignum_montinv_p256.ml}
+{x86/proofs/bignum_montinv_p384.ml}
+{x86/proofs/bignum_montinv_sm2.ml}
+{x86/proofs/word_divstep59.ml}
+
 \ENDDOC

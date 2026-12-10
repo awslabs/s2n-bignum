@@ -36,4 +36,7 @@ after {ACCUMULATOR_POP_ASSUM_LIST}. It is also used in the definitions of
 {LOCAL_CMSUB38_P256_TAC}, {LOCAL_CMSUB38_SM2_TAC} and {LOCAL_CMSUBC9_P256_TAC},
 among others.
 
+\DEFINED
+{x86/proofs/x86.ml}
+
 \ENDDOC

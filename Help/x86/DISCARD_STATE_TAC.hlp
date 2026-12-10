@@ -35,4 +35,7 @@ right after {ASM_REWRITE_TAC}. It is also used in the definitions of
 {LOCAL_SUB_P256_TAC}, {LOCAL_SUB_P384_TAC} and {LOCAL_SUB_SM2_TAC}, among
 others.
 
+\DEFINED
+{x86/proofs/x86.ml}
+
 \ENDDOC

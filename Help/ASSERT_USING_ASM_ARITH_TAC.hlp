@@ -32,4 +32,7 @@ with other arguments or on other goals.
 
 In the s2n-bignum proofs it is written 21 times in 5 files.
 
+\DEFINED
+{common/misc.ml}
+
 \ENDDOC

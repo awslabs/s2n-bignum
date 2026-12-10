@@ -42,4 +42,7 @@ differently on other goals.
 It is not written in any proof script; it is used only in the definition of
 {X86_QUICKSTEPS_TAC}.
 
+\DEFINED
+{x86/proofs/x86.ml}
+
 \ENDDOC

@@ -69,4 +69,7 @@ In the s2n-bignum proofs it is written 2 times in 2 files, all of them right
 after {ENSURES_INIT_TAC}. It is also used in the definitions of
 {EQUIV_STEP_TAC} and {PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC}.
 
+\DEFINED
+{common/misc.ml}
+
 \ENDDOC

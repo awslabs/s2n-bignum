@@ -49,4 +49,7 @@ on other goals.
 In the s2n-bignum proofs it is written 5 times in 5 files, all of them inside
 REPEAT.
 
+\DEFINED
+{arm/proofs/equiv.ml}
+
 \ENDDOC

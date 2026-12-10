@@ -45,4 +45,7 @@ Only this one transformation, on {ensures2} goals, is described here.
 In the s2n-bignum proofs it is written 31 times in 4 files, 11 of them right
 after {STRIP_TAC}. It is also used in the definition of {EQUIV_INITIATE_TAC}.
 
+\DEFINED
+{common/relational2.ml}
+
 \ENDDOC

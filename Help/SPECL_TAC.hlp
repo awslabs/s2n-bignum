@@ -40,4 +40,7 @@ behave differently on other goals.
 In the s2n-bignum proofs it is written 5 times in 4 files, 3 of them right
 after {GEN_TAC}.
 
+\DEFINED
+{common/for_hollight.ml}
+
 \ENDDOC

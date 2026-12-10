@@ -44,4 +44,16 @@ It is not written in any proof script; it is used only in the definitions of
 {LOCAL_MUL_P521_TAC}, {LOCAL_SQR_P521_TAC} and {LOCAL_SUB_P521_TAC}, among
 others.
 
+\DEFINED
+Each of these 9 proof files defines its own version, for its own code:
+{arm/proofs/p256_montjadd.ml}
+{arm/proofs/p256_montjdouble.ml}
+{arm/proofs/p384_montjadd.ml}
+{arm/proofs/p384_montjdouble.ml}
+{arm/proofs/p521_jadd.ml}
+{arm/proofs/p521_jdouble.ml}
+{arm/proofs/p521_jmixadd.ml}
+{arm/proofs/p521_jscalarmul.ml}
+{arm/proofs/p521_jscalarmul_alt.ml}
+
 \ENDDOC

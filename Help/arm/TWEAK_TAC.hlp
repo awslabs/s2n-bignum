@@ -39,4 +39,9 @@ machine-state conclusion. {TWEAK_TAC} may behave differently on other goals.
 In the s2n-bignum proofs it is written 73 times in 2 files, 43 of them right
 after {ARM_ACCSTEPS_TAC}.
 
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{arm/proofs/aes_xts_decrypt.ml}
+{arm/proofs/aes_xts_encrypt.ml}
+
 \ENDDOC

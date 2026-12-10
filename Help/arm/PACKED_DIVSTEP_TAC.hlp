@@ -42,4 +42,16 @@ differently on other goals.
 
 In the s2n-bignum proofs it is written 36 times in 9 files.
 
+\DEFINED
+Each of these 9 proof files defines its own version, for its own code:
+{arm/proofs/bignum_inv_p25519.ml}
+{arm/proofs/bignum_inv_p256.ml}
+{arm/proofs/bignum_inv_p384.ml}
+{arm/proofs/bignum_inv_p521.ml}
+{arm/proofs/bignum_inv_sm2.ml}
+{arm/proofs/bignum_montinv_p256.ml}
+{arm/proofs/bignum_montinv_p384.ml}
+{arm/proofs/bignum_montinv_sm2.ml}
+{arm/proofs/word_divstep59.ml}
+
 \ENDDOC

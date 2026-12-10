@@ -38,4 +38,11 @@ LOCAL_CMSUB38_P521_SAFETY_TAC may behave differently on other goals.
 In the s2n-bignum proofs it is written 3 times in 3 files, all of them right
 after {LOCAL_CMSUB41_P521_SAFETY_TAC}.
 
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{arm/proofs/p521_jdouble.ml}
+{arm/proofs/p521_jdouble_alt.ml}
+{arm/proofs/p521_jscalarmul.ml}
+{arm/proofs/p521_jscalarmul_alt.ml}
+
 \ENDDOC

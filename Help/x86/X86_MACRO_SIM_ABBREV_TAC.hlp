@@ -53,4 +53,7 @@ It is not written in any proof script; it is used only in the definitions of
 {LOCAL_MUL_P25519_TAC}, {LOCAL_SUB_TWICE4_TAC} and {LOCAL_ADD_TWICE4_TAC},
 among others.
 
+\DEFINED
+{x86/proofs/x86.ml}
+
 \ENDDOC

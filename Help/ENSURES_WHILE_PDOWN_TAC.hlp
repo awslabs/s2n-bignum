@@ -43,4 +43,7 @@ differently on other goals.
 In the s2n-bignum proofs it is written 42 times in 37 files. It is also used in
 the definition of {ENSURES_WHILE_PUP_TAC}.
 
+\DEFINED
+{common/relational.ml}
+
 \ENDDOC

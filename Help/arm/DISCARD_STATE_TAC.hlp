@@ -59,4 +59,7 @@ right after {ASM_REWRITE_TAC}. It is also used in the definitions of
 {LOCAL_MUL_P25519_TAC}, {LOCAL_MUL_4_TAC} and {LOCAL_SUB_SM2_TAC}, among
 others.
 
+\DEFINED
+{arm/proofs/arm.ml}
+
 \ENDDOC

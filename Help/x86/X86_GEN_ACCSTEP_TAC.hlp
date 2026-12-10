@@ -50,4 +50,7 @@ behave differently on other goals.
 It is not written in any proof script; it is used only in the definitions of
 {X86_ACCSTEP_TAC} and {X86_GEN_ACCSTEPS_TAC}.
 
+\DEFINED
+{x86/proofs/x86.ml}
+
 \ENDDOC

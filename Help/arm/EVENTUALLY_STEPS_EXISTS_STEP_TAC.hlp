@@ -69,4 +69,7 @@ Only this one kind of transformation is described here, on goals of the above
 It is not written in any proof script; it is used only in the definition of
 {PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC}.
 
+\DEFINED
+{arm/proofs/equiv.ml}
+
 \ENDDOC

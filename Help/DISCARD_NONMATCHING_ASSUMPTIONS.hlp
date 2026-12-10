@@ -35,4 +35,7 @@ In the s2n-bignum proofs it is written 4 times in 3 files, 2 of them right
 after {ASM_REWRITE_TAC}. It is also used in the definitions of
 {ARM_QUICKSTEP_TAC} and {X86_QUICKSTEP_TAC}.
 
+\DEFINED
+{common/misc.ml}
+
 \ENDDOC

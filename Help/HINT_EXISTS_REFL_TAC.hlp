@@ -56,4 +56,7 @@ In the s2n-bignum proofs it is written 36 times in 21 files, 31 of them inside
 REPEAT. It is also used in the definitions of {EQUIV_TRANS_GEN_TAC},
 {EQUIV_TRANS_TAC} and {PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC}.
 
+\DEFINED
+{common/misc.ml}
+
 \ENDDOC

@@ -33,4 +33,7 @@ of this shape. {TAIL_SWAP_CASE_TAC} may behave differently on other goals.
 It is not written in any proof script; it is used only in the definition of
 {TAIL_SWAP_ASM_CASES_TAC}.
 
+\DEFINED
+{arm/proofs/aes_xts_decrypt.ml}
+
 \ENDDOC

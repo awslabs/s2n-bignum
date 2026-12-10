@@ -49,4 +49,9 @@ Only this single kind of forward step is described here, on goals of this
 It is not written in any proof script; it is used only in the definitions of
 {LOCAL_MUL_P521_TAC} and {LOCAL_SQR_P521_TAC}.
 
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{x86/proofs/p521_jscalarmul.ml}
+{x86/proofs/p521_jscalarmul_alt.ml}
+
 \ENDDOC

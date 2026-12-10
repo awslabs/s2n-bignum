@@ -51,4 +51,7 @@ In the s2n-bignum proofs it is written 2 times in 1 file, all of them inside
 TRY and all of them inside REPEAT. It is also used in the definition of
 {DISCHARGE_MEMSAFE_ASM_TAC}.
 
+\DEFINED
+{x86/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
+
 \ENDDOC

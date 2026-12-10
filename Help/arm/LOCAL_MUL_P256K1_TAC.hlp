@@ -48,4 +48,13 @@ Only this one kind of single-subgoal step is described here, on goals of this
 In the s2n-bignum proofs it is written 42 times in 6 files, 24 of them right
 after another call of it.
 
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/secp256k1_jadd.ml}
+{arm/proofs/secp256k1_jadd_alt.ml}
+{arm/proofs/secp256k1_jdouble.ml}
+{arm/proofs/secp256k1_jdouble_alt.ml}
+{arm/proofs/secp256k1_jmixadd.ml}
+{arm/proofs/secp256k1_jmixadd_alt.ml}
+
 \ENDDOC

@@ -47,4 +47,17 @@ other goals.
 In the s2n-bignum proofs it is written 16 times in 10 files, 8 of them right
 after {LOCAL_SQR_4_TAC}.
 
+\DEFINED
+Each of these 10 proof files defines its own version, for its own code:
+{x86/proofs/curve25519_x25519base.ml}
+{x86/proofs/curve25519_x25519base_alt.ml}
+{x86/proofs/edwards25519_epdouble.ml}
+{x86/proofs/edwards25519_epdouble_alt.ml}
+{x86/proofs/edwards25519_pdouble.ml}
+{x86/proofs/edwards25519_pdouble_alt.ml}
+{x86/proofs/edwards25519_scalarmulbase.ml}
+{x86/proofs/edwards25519_scalarmulbase_alt.ml}
+{x86/proofs/edwards25519_scalarmuldouble.ml}
+{x86/proofs/edwards25519_scalarmuldouble_alt.ml}
+
 \ENDDOC

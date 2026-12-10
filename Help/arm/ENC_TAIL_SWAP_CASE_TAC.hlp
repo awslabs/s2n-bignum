@@ -33,4 +33,7 @@ goals.
 It is not written in any proof script; it is used only in the definition of
 {ENC_TAIL_SWAP_ASM_CASES_TAC}.
 
+\DEFINED
+{arm/proofs/aes_xts_encrypt.ml}
+
 \ENDDOC

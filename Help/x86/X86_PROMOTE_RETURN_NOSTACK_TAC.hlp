@@ -70,4 +70,7 @@ In the s2n-bignum proofs it is written 181 times in 153 files. It is also used
 in the definitions of {LOCAL_DEMONT_TAC}, {LOCAL_MOD_N521_TAC} and
 {LOCAL_MUX_TAC}.
 
+\DEFINED
+{x86/proofs/x86.ml}
+
 \ENDDOC

@@ -56,4 +56,7 @@ goals.
 It is not written in any proof script; it is used only in the definition of
 {DISCHARGE_MEMACCESS_INBOUNDS_TAC}.
 
+\DEFINED
+{common/consttime.ml}
+
 \ENDDOC

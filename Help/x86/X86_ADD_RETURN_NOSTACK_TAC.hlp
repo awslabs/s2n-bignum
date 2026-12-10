@@ -69,4 +69,7 @@ X86_ADD_RETURN_NOSTACK_TAC may behave differently on other goals.
 In the s2n-bignum proofs it is written 6 times in 6 files. It is also used in
 the definition of {X86_PROMOTE_RETURN_NOSTACK_TAC}.
 
+\DEFINED
+{x86/proofs/x86.ml}
+
 \ENDDOC

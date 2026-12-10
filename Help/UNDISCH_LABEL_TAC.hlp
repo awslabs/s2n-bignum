@@ -47,4 +47,7 @@ assumption being the highest-numbered one in the printed assumption list.
 In the s2n-bignum proofs it is written once in 1 file. It is also used in the
 definition of {PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC}.
 
+\DEFINED
+{common/misc.ml}
+
 \ENDDOC

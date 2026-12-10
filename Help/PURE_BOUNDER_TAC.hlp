@@ -42,4 +42,7 @@ concluded about PURE_BOUNDER_TAC on other goal shapes.
 
 In the s2n-bignum proofs it is written 61 times in 7 files.
 
+\DEFINED
+{common/interval.ml}
+
 \ENDDOC

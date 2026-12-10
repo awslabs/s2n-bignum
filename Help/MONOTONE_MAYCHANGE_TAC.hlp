@@ -65,4 +65,7 @@ after {REWRITE_TAC}. It is also used in the definitions of
 {MONOTONE_MAYCHANGE_CONJ_TAC}, {ENSURES_FINAL_STATE_TAC} and
 {EXPAND_MAYCHANGE_YMM_REGS_TAC}, among others.
 
+\DEFINED
+{common/relational.ml}
+
 \ENDDOC

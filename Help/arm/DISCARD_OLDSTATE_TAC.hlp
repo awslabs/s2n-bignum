@@ -40,4 +40,7 @@ In the s2n-bignum proofs it is written 3 times in 2 files. It is also used in
 the definitions of {ARM_QUICKSTEP_TAC}, {ARM_SINGLE_STEP_TAC} and
 {EVENTUALLY_STEPS_EXISTS_STEP_TAC}, among others.
 
+\DEFINED
+{arm/proofs/arm.ml}
+
 \ENDDOC

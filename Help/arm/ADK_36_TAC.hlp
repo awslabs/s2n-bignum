@@ -53,4 +53,7 @@ machine-state facts. Nothing is said about ADK_36_TAC on other inputs.
 In the s2n-bignum proofs it is written 3 times in 1 file, all of them right
 after {REWRITE_TAC}.
 
+\DEFINED
+{arm/proofs/bignum_mul_6_12.ml}
+
 \ENDDOC

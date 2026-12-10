@@ -69,4 +69,7 @@ In the s2n-bignum proofs it is written 9 times in 4 files. It is also used in
 the definitions of {DISCARD_OLDSTATE_AGGRESSIVELY_TAC}, {DISCARD_OLDSTATE_TAC}
 and {DISCARD_STATE_TAC}, among others.
 
+\DEFINED
+{common/misc.ml}
+
 \ENDDOC

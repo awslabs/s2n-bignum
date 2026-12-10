@@ -38,4 +38,7 @@ equations. ABBREV_READ_TAC may behave differently on other goals.
 It is not written in any proof script; it is used only in the definitions of
 {ARM_N_STEP_AND_ABBREV_TAC} and {X86_N_STEP_AND_ABBREV_TAC}.
 
+\DEFINED
+{common/equiv.ml}
+
 \ENDDOC

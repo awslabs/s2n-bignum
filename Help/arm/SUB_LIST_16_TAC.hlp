@@ -56,4 +56,7 @@ differently on other goals.
 
 In the s2n-bignum proofs it is written 2 times in 1 file.
 
+\DEFINED
+{arm/proofs/utils/aes_xts_common.ml}
+
 \ENDDOC

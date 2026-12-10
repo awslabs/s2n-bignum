@@ -48,4 +48,7 @@ In the s2n-bignum proofs it is written once in 1 file. It is also used in the
 definitions of {ARM_ADD_RETURN_NOSTACK_TAC}, {ARM_ADD_RETURN_STACK_TAC} and
 {ARM_SUBROUTINE_SIM_TAC}.
 
+\DEFINED
+{common/alignment.ml}
+
 \ENDDOC

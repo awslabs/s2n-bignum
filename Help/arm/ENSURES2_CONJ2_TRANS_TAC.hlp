@@ -42,4 +42,7 @@ other goals.
 It is not written in any proof script; it is used only in the definitions of
 {EQUIV_TRANS_GEN_TAC} and {EQUIV_TRANS_TAC}.
 
+\DEFINED
+{arm/proofs/equiv.ml}
+
 \ENDDOC

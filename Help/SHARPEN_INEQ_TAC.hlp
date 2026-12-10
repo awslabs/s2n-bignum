@@ -43,4 +43,7 @@ SHARPEN_INEQ_TAC may behave differently on other goals.
 In the s2n-bignum proofs it is written 33 times in 6 files, 27 of them right
 after {CONJ_TAC}.
 
+\DEFINED
+{common/interval.ml}
+
 \ENDDOC

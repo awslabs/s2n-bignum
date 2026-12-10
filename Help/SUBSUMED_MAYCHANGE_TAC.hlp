@@ -55,4 +55,7 @@ after {ABBREV_TAC}. It is also used in the definitions of
 {ARM_SUB_LIST_OF_MC_TAC}, {ENSURES2_FRAME_SUBSUMED_TAC} and
 {ENSURES_PRESERVED_DREG_TAC}, among others.
 
+\DEFINED
+{common/relational.ml}
+
 \ENDDOC

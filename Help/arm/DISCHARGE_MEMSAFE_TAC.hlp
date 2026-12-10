@@ -49,4 +49,11 @@ behave differently on other goals.
 In the s2n-bignum proofs it is written 12 times in 4 files, 5 of them right
 after {REWRITE_TAC}.
 
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{arm/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
+{arm/proofs/mldsa_rej_uniform_eta2_VARIABLE_TIME.ml}
+{arm/proofs/mldsa_rej_uniform_eta4_VARIABLE_TIME.ml}
+{arm/proofs/mlkem_rej_uniform_VARIABLE_TIME.ml}
+
 \ENDDOC

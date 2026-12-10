@@ -46,4 +46,13 @@ values of that argument.
 In the s2n-bignum proofs it is written 12 times in 6 files, 6 of them right
 after {LOCAL_MUX_4_TAC}.
 
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{x86/proofs/curve25519_ladderstep.ml}
+{x86/proofs/curve25519_ladderstep_alt.ml}
+{x86/proofs/curve25519_pxscalarmul.ml}
+{x86/proofs/curve25519_pxscalarmul_alt.ml}
+{x86/proofs/curve25519_x25519.ml}
+{x86/proofs/curve25519_x25519_alt.ml}
+
 \ENDDOC

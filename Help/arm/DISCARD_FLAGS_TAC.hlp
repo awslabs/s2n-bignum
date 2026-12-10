@@ -35,4 +35,7 @@ after {ACCUMULATOR_POP_ASSUM_LIST}. It is also used in the definitions of
 {LOCAL_MONTMUL_SM2_TAC}, {LOCAL_CMSUB38_P256_TAC} and {LOCAL_CMSUB38_SM2_TAC},
 among others.
 
+\DEFINED
+{arm/proofs/arm.ml}
+
 \ENDDOC

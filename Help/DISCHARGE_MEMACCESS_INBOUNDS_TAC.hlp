@@ -48,4 +48,7 @@ In the s2n-bignum proofs it is written 22 times in 13 files. It is also used in
 the definitions of {DISCHARGE_MEMSAFE_TAC}, {ABBREV_TRACE_TAC} and
 {DISCHARGE_SAFETY_PROPERTY_TAC}.
 
+\DEFINED
+{common/consttime.ml}
+
 \ENDDOC

@@ -49,4 +49,7 @@ differently on other goals.
 It is not written in any proof script; it is used only in the definition of
 {DECOMPOSE_R1_LOWER_TAC_88}.
 
+\DEFINED
+{arm/proofs/mldsa_poly_use_hint_88.ml}
+
 \ENDDOC

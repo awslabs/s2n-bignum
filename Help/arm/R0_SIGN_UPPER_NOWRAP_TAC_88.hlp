@@ -64,4 +64,7 @@ R0_SIGN_UPPER_NOWRAP_TAC_88 may behave differently on other goals.
 
 In the s2n-bignum proofs it is written once in 1 file.
 
+\DEFINED
+{arm/proofs/mldsa_poly_use_hint_88.ml}
+
 \ENDDOC

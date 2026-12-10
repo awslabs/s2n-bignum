@@ -42,4 +42,7 @@ branch.
 In the s2n-bignum proofs it is written 125 times in 38 files. It is also used
 in the definition of {GEN_PROVE_SAFETY_SPEC_TAC}.
 
+\DEFINED
+{common/misc.ml}
+
 \ENDDOC

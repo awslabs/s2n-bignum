@@ -49,4 +49,7 @@ In the s2n-bignum proofs it is written 12 times in 3 files, 8 of them right
 after {DESTRUCT_EXISTS_ASSUMS_TAC}. It is also used in the definition of
 {EQUIV_STEP_TAC}.
 
+\DEFINED
+{arm/proofs/equiv.ml}
+
 \ENDDOC

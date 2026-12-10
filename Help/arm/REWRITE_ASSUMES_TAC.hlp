@@ -37,4 +37,11 @@ behave differently on other goals.
 
 In the s2n-bignum proofs it is written 32 times in 4 files.
 
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{arm/proofs/bignum_copy_row_from_table.ml}
+{arm/proofs/bignum_copy_row_from_table_16.ml}
+{arm/proofs/bignum_copy_row_from_table_32.ml}
+{arm/proofs/bignum_copy_row_from_table_8n.ml}
+
 \ENDDOC

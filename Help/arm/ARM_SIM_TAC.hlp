@@ -76,4 +76,7 @@ In the s2n-bignum proofs it is written 598 times in 142 files. It is also used
 in the definitions of {LOCAL_MONTMUL_SM2_TAC}, {LOCAL_MONTSQR_SM2_TAC} and
 {LOCAL_ADD_P521_TAC}, among others.
 
+\DEFINED
+{arm/proofs/arm.ml}
+
 \ENDDOC

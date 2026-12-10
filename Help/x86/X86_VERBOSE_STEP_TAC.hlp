@@ -46,4 +46,7 @@ It is not written in any proof script; it is used only in the definitions of
 {X86_QUICKSTEP_TAC}, {X86_SINGLE_STEP_TAC} and {X86_VACCSTEP_TAC}, among
 others.
 
+\DEFINED
+{x86/proofs/x86.ml}
+
 \ENDDOC

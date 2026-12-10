@@ -46,4 +46,7 @@ In the s2n-bignum proofs it is written 6 times in 5 files, 3 of them right
 after {CONV_TAC}. It is also used in the definition of
 {DISCHARGE_SAFETY_PROPERTY_TAC}.
 
+\DEFINED
+{common/consttime.ml}
+
 \ENDDOC

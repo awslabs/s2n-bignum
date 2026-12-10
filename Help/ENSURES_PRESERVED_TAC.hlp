@@ -42,4 +42,7 @@ after another call of it. It is also used in the definitions of
 {ENSURES_PRESERVED_DREG_TAC}, {WINDOWS_X86_WRAP_NOSTACK_TAC} and
 {GEN_X86_ADD_RETURN_STACK_TAC}, among others.
 
+\DEFINED
+{common/relational.ml}
+
 \ENDDOC

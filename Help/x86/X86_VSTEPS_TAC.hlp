@@ -41,4 +41,7 @@ other goals.
 
 In the s2n-bignum proofs it is written 34 times in 4 files.
 
+\DEFINED
+{x86/proofs/x86.ml}
+
 \ENDDOC

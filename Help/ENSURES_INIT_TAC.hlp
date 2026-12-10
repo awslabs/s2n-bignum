@@ -43,4 +43,10 @@ right after {REWRITE_TAC}. It is also used in the definitions of
 {LOCAL_MUL_P25519_TAC}, {LOCAL_SUB_TWICE4_TAC} and {LOCAL_ADD_TWICE4_TAC},
 among others.
 
+\DEFINED
+{common/relational.ml}
+
+These proof files define their own version:
+{x86/proofs/mlkem_reduce.ml}
+
 \ENDDOC

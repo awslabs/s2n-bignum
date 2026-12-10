@@ -44,4 +44,11 @@ on other goals.
 In the s2n-bignum proofs it is written 28 times in 4 files, 16 of them right
 after {LOCAL_MUL_P256K1_TAC}.
 
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{arm/proofs/secp256k1_jadd.ml}
+{arm/proofs/secp256k1_jadd_alt.ml}
+{arm/proofs/secp256k1_jmixadd.ml}
+{arm/proofs/secp256k1_jmixadd_alt.ml}
+
 \ENDDOC

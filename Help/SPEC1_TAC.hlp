@@ -43,4 +43,7 @@ other goals or arguments.
 In the s2n-bignum proofs it is written 10 times in 5 files. It is also used in
 the definition of {SPECL_TAC}.
 
+\DEFINED
+{common/for_hollight.ml}
+
 \ENDDOC

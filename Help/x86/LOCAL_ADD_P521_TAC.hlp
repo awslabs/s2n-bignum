@@ -46,4 +46,11 @@ goals.
 In the s2n-bignum proofs it is written 8 times in 4 files, 4 of them right
 after {LOCAL_MUL_P521_TAC}.
 
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{x86/proofs/p521_jdouble.ml}
+{x86/proofs/p521_jdouble_alt.ml}
+{x86/proofs/p521_jscalarmul.ml}
+{x86/proofs/p521_jscalarmul_alt.ml}
+
 \ENDDOC

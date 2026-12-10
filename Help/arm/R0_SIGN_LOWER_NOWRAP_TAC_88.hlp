@@ -64,4 +64,7 @@ on other goals, and other causes of failure are not described.
 
 In the s2n-bignum proofs it is written once in 1 file.
 
+\DEFINED
+{arm/proofs/mldsa_poly_use_hint_88.ml}
+
 \ENDDOC

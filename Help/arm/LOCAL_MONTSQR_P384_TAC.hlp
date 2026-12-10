@@ -47,4 +47,13 @@ may behave differently on other goals.
 
 In the s2n-bignum proofs it is written 19 times in 6 files.
 
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/p384_montjadd.ml}
+{arm/proofs/p384_montjadd_alt.ml}
+{arm/proofs/p384_montjdouble.ml}
+{arm/proofs/p384_montjdouble_alt.ml}
+{arm/proofs/p384_montjmixadd.ml}
+{arm/proofs/p384_montjmixadd_alt.ml}
+
 \ENDDOC

@@ -43,4 +43,13 @@ LOCAL_NSQR_TAC may behave differently on other goals.
 In the s2n-bignum proofs it is written 80 times in 6 files, all of them right
 after {ARM_STEPS_TAC}.
 
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/bignum_invsqrt_p25519.ml}
+{arm/proofs/bignum_invsqrt_p25519_alt.ml}
+{arm/proofs/bignum_sqrt_p25519.ml}
+{arm/proofs/bignum_sqrt_p25519_alt.ml}
+{arm/proofs/edwards25519_decode.ml}
+{arm/proofs/edwards25519_decode_alt.ml}
+
 \ENDDOC

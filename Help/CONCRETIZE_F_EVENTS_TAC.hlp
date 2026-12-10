@@ -36,4 +36,7 @@ other goals.
 In the s2n-bignum proofs it is written 55 times in 55 files, 36 of them right
 after {ASSUME_CALLEE_SAFETY_TAILED_TAC}.
 
+\DEFINED
+{common/consttime.ml}
+
 \ENDDOC

@@ -61,4 +61,7 @@ In the s2n-bignum proofs it is written 8 times in 2 files. It is also used in
 the definitions of {ENSURES_N_WHILE_PUP_TAC}, {ENSURES_N_WHILE_UP_TAC} and
 {ENSURES_WHILE_PUP_TAC}, among others.
 
+\DEFINED
+{common/relational.ml}
+
 \ENDDOC

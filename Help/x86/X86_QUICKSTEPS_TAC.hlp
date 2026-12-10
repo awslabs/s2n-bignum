@@ -38,4 +38,7 @@ described here, on goals of this single {eventually}-with-{MAYCHANGE} shape.
 It is not written in any proof script; it is used only in the definition of
 {X86_QUICKSIM_TAC}.
 
+\DEFINED
+{x86/proofs/x86.ml}
+
 \ENDDOC

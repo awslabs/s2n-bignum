@@ -40,4 +40,7 @@ conclusion begins with a word-typed universal quantifier inside a machine-code
 
 In the s2n-bignum proofs it is written 268 times in 177 files.
 
+\DEFINED
+{common/misc.ml}
+
 \ENDDOC

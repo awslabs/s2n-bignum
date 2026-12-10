@@ -75,4 +75,7 @@ behave differently on other goals.
 It is not written in any proof script; it is used only in the definitions of
 {EVENTUALLY_STEPS_EXISTS_STEP_TAC} and {EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC}.
 
+\DEFINED
+{arm/proofs/equiv.ml}
+
 \ENDDOC

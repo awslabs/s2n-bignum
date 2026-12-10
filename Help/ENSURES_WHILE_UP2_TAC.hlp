@@ -45,4 +45,7 @@ differently on other goals.
 In the s2n-bignum proofs it is written 6 times in 2 files. It is also used in
 the definition of {ENSURES_EVENTS_WHILE_UP2_TAC}.
 
+\DEFINED
+{common/relational.ml}
+
 \ENDDOC

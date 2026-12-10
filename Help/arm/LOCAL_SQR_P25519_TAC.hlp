@@ -43,4 +43,11 @@ description. {LOCAL_SQR_P25519_TAC} may behave differently on other goals.
 In the s2n-bignum proofs it is written 4 times in 4 files, all of them right
 after {LOCAL_SUB_TWICE4_TAC}.
 
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{arm/proofs/curve25519_ladderstep.ml}
+{arm/proofs/curve25519_ladderstep_alt.ml}
+{arm/proofs/curve25519_pxscalarmul.ml}
+{arm/proofs/curve25519_pxscalarmul_alt.ml}
+
 \ENDDOC

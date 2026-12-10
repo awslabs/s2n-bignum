@@ -57,4 +57,7 @@ goals.
 It is not written in any proof script; it is used only in the definition of
 {PROVE_CONJ_OF_EQ_READS_TAC}.
 
+\DEFINED
+{common/equiv.ml}
+
 \ENDDOC

@@ -42,4 +42,9 @@ behave differently on other goals.
 In the s2n-bignum proofs it is written 5 times in 2 files, 2 of them right
 after {ENSURES_INIT_TAC}.
 
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{x86/proofs/p384_montjadd.ml}
+{x86/proofs/p384_montjmixadd.ml}
+
 \ENDDOC

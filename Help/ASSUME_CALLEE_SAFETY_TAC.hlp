@@ -39,4 +39,7 @@ In the s2n-bignum proofs it is written 14 times in 14 files. It is also used in
 the definitions of {ARM_ADD_RETURN_NOSTACK_TAC}, {ARM_ADD_RETURN_STACK_TAC} and
 {ARM_SUB_LIST_OF_MC_TAC}, among others.
 
+\DEFINED
+{common/safety.ml}
+
 \ENDDOC

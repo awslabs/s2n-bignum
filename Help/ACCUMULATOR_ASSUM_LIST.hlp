@@ -46,4 +46,7 @@ right after {REWRITE_TAC}. It is also used in the definitions of
 {LOCAL_MUL_P25519_TAC}, {LOCAL_SQR_4_TAC} and {LOCAL_SQR_P256K1_TAC}, among
 others.
 
+\DEFINED
+{common/interval.ml}
+
 \ENDDOC

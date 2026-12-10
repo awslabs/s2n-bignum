@@ -43,4 +43,15 @@ may behave differently on other goals.
 In the s2n-bignum proofs it is written 74 times in 8 files, 40 of them right
 after another call of it.
 
+\DEFINED
+Each of these 8 proof files defines its own version, for its own code:
+{arm/proofs/p521_jadd.ml}
+{arm/proofs/p521_jadd_alt.ml}
+{arm/proofs/p521_jdouble.ml}
+{arm/proofs/p521_jdouble_alt.ml}
+{arm/proofs/p521_jmixadd.ml}
+{arm/proofs/p521_jmixadd_alt.ml}
+{arm/proofs/p521_jscalarmul.ml}
+{arm/proofs/p521_jscalarmul_alt.ml}
+
 \ENDDOC

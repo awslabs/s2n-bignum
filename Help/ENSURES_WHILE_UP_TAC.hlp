@@ -45,4 +45,7 @@ goals.
 
 In the s2n-bignum proofs it is written 270 times in 103 files.
 
+\DEFINED
+{common/relational.ml}
+
 \ENDDOC

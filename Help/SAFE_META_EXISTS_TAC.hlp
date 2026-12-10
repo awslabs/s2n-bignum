@@ -55,4 +55,7 @@ after {ASM_REWRITE_TAC}. It is also used in the definitions of
 {DISCHARGE_MEMSAFE_TAC}, {DISCHARGE_MEMSAFE_ASM_TAC} and
 {DISCHARGE_SAFETY_PROPERTY_TAC}.
 
+\DEFINED
+{common/misc.ml}
+
 \ENDDOC

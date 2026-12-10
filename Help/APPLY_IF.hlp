@@ -31,4 +31,7 @@ behave differently on other goals or with other arguments.
 It is not written in any proof script; it is used only in the definition of
 {ENSURES2_CONJ2_TRANS_TAC}.
 
+\DEFINED
+{common/relational2.ml}
+
 \ENDDOC

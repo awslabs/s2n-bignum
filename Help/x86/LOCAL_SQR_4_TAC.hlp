@@ -40,4 +40,19 @@ may behave differently on other goals.
 In the s2n-bignum proofs it is written 68 times in 12 files, 26 of them right
 after another call of it.
 
+\DEFINED
+Each of these 12 proof files defines its own version, for its own code:
+{x86/proofs/curve25519_ladderstep.ml}
+{x86/proofs/curve25519_ladderstep_alt.ml}
+{x86/proofs/curve25519_pxscalarmul.ml}
+{x86/proofs/curve25519_pxscalarmul_alt.ml}
+{x86/proofs/curve25519_x25519.ml}
+{x86/proofs/curve25519_x25519_alt.ml}
+{x86/proofs/edwards25519_epdouble.ml}
+{x86/proofs/edwards25519_epdouble_alt.ml}
+{x86/proofs/edwards25519_pdouble.ml}
+{x86/proofs/edwards25519_pdouble_alt.ml}
+{x86/proofs/edwards25519_scalarmuldouble.ml}
+{x86/proofs/edwards25519_scalarmuldouble_alt.ml}
+
 \ENDDOC

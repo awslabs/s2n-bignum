@@ -56,4 +56,7 @@ SIMPLE_ARITH_TAC is not described as transforming or splitting a goal.
 In the s2n-bignum proofs it is written 797 times in 167 files. It is also used
 in the definitions of {CONTAINED_TAC} and {VAL_INT64_TAC}.
 
+\DEFINED
+{common/components.ml}
+
 \ENDDOC

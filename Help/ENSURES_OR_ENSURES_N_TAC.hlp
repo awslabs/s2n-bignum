@@ -59,4 +59,7 @@ In the s2n-bignum proofs it is written 2 times in 1 file. It is also used in
 the definitions of {GHOST_INTRO_TAC}, {BIGNUM_TERMRANGE_TAC} and
 {ENSURES_FINAL_STATE_TAC}, among others.
 
+\DEFINED
+{common/relational.ml}
+
 \ENDDOC

@@ -42,4 +42,7 @@ goals.
 In the s2n-bignum proofs it is written 3 times in 1 file, all of them right
 after {ARM_STEPS_TAC}.
 
+\DEFINED
+{arm/proofs/bignum_ksqr_16_32.ml}
+
 \ENDDOC

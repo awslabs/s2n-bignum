@@ -29,4 +29,7 @@ involved. VPERMD_FACTOR_STRIP_TAC may behave differently on other goals.
 
 In the s2n-bignum proofs it is written once in 1 file.
 
+\DEFINED
+{x86/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
+
 \ENDDOC

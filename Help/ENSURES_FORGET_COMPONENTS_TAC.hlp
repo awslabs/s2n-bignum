@@ -35,4 +35,7 @@ regions. ENSURES_FORGET_COMPONENTS_TAC may behave differently on other goals.
 In the s2n-bignum proofs it is written 5 times in 5 files, all of them right
 after {REWRITE_TAC}.
 
+\DEFINED
+{common/relational.ml}
+
 \ENDDOC

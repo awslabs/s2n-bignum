@@ -50,4 +50,7 @@ In the s2n-bignum proofs it is written 3 times in 1 file, 2 of them right after
 {CLARIFY_TAC}. It is also used in the definitions of {LOCAL_CMSUB38_P384_TAC},
 {LOCAL_CMSUB38_P521_TAC} and {LOCAL_CMSUB41_P521_TAC}, among others.
 
+\DEFINED
+{arm/proofs/arm.ml}
+
 \ENDDOC

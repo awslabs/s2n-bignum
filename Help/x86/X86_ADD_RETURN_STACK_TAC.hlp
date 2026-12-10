@@ -84,4 +84,7 @@ other goals.
 In the s2n-bignum proofs it is written 101 times in 37 files. It is also used
 in the definition of {X86_PROMOTE_RETURN_STACK_TAC}.
 
+\DEFINED
+{x86/proofs/x86.ml}
+
 \ENDDOC

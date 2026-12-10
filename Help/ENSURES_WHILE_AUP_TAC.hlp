@@ -47,4 +47,7 @@ In the s2n-bignum proofs it is written 43 times in 32 files, 15 of them right
 after {VAL_INT64_TAC}. It is also used in the definition of
 {ENSURES_WHILE_UP_TAC}.
 
+\DEFINED
+{common/relational.ml}
+
 \ENDDOC

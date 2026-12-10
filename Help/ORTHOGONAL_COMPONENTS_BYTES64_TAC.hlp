@@ -45,4 +45,7 @@ may behave differently on other goals.
 It is not written in any proof script; it is used only in the definition of
 {SIMPLE_ORTHOGONAL_COMPONENTS_TAC}.
 
+\DEFINED
+{common/components.ml}
+
 \ENDDOC

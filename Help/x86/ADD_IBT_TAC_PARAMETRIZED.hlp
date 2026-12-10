@@ -68,4 +68,7 @@ behave differently on other goals.
 
 In the s2n-bignum proofs it is written once in 1 file.
 
+\DEFINED
+{x86/proofs/x86.ml}
+
 \ENDDOC

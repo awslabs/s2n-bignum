@@ -44,4 +44,7 @@ change. {WITH_GOAL} may behave differently on other goals.
 In the s2n-bignum proofs it is written once in 1 file. It is also used in the
 definition of {add_ll_tac}.
 
+\DEFINED
+{common/for_hollight.ml}
+
 \ENDDOC

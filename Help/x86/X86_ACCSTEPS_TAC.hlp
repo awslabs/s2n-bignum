@@ -54,4 +54,7 @@ In the s2n-bignum proofs it is written 721 times in 210 files. It is also used
 in the definitions of {LOCAL_MUL_P25519_TAC}, {LOCAL_SUB_TWICE4_TAC} and
 {LOCAL_ADD_TWICE4_TAC}, among others.
 
+\DEFINED
+{x86/proofs/x86.ml}
+
 \ENDDOC

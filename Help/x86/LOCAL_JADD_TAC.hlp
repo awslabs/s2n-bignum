@@ -46,4 +46,17 @@ may behave differently on other goals.
 In the s2n-bignum proofs it is written 50 times in 10 files, all of them right
 after {X86_STEPS_TAC}.
 
+\DEFINED
+Each of these 10 proof files defines its own version, for its own code:
+{x86/proofs/p256_montjscalarmul.ml}
+{x86/proofs/p256_montjscalarmul_alt.ml}
+{x86/proofs/p256_scalarmul.ml}
+{x86/proofs/p256_scalarmul_alt.ml}
+{x86/proofs/p384_montjscalarmul.ml}
+{x86/proofs/p384_montjscalarmul_alt.ml}
+{x86/proofs/p521_jscalarmul.ml}
+{x86/proofs/p521_jscalarmul_alt.ml}
+{x86/proofs/sm2_montjscalarmul.ml}
+{x86/proofs/sm2_montjscalarmul_alt.ml}
+
 \ENDDOC

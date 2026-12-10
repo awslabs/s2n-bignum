@@ -41,4 +41,9 @@ Only this one kind of outcome is described here, on goals of that shape.
 In the s2n-bignum proofs it is written 4 times in 2 files, 2 of them right
 after {ABBREV_TAC}.
 
+\DEFINED
+Each of these 2 proof files defines its own version, for its own code:
+{arm/proofs/curve25519_ladderstep.ml}
+{arm/proofs/curve25519_ladderstep_alt.ml}
+
 \ENDDOC

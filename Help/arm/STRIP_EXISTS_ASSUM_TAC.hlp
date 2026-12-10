@@ -31,4 +31,11 @@ STRIP_EXISTS_ASSUM_TAC may behave differently on other goals.
 In the s2n-bignum proofs it is written 158 times in 36 files, 76 of them inside
 TRY and 78 of them right after {ENSURES_INIT_TAC}.
 
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{arm/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
+{arm/proofs/mldsa_rej_uniform_eta2_VARIABLE_TIME.ml}
+{arm/proofs/mldsa_rej_uniform_eta4_VARIABLE_TIME.ml}
+{arm/proofs/mlkem_rej_uniform_VARIABLE_TIME.ml}
+
 \ENDDOC

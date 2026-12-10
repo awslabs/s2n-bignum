@@ -37,4 +37,7 @@ equations. {WITNESS_F_EVENTS_TAC} may behave differently on other goals.
 It is not written in any proof script; it is used only in the definition of
 {ADD_IBT_OPEN_EXISTS}.
 
+\DEFINED
+{x86/proofs/x86.ml}
+
 \ENDDOC

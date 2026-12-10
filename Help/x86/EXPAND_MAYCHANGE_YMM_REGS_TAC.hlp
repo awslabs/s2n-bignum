@@ -35,4 +35,7 @@ assumptions include exactly one such {MAYCHANGE} term.
 It is not written in any proof script; it is used only in the definition of
 {PROVE_SAFETY_SPEC_TAC}.
 
+\DEFINED
+{x86/proofs/consttime.ml}
+
 \ENDDOC

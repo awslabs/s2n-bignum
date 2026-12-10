@@ -50,4 +50,13 @@ In the s2n-bignum proofs it is written 10 times in 4 files. It is also used in
 the definitions of {montred_subst_tac}, {LOCAL_MONTMUL_P384_TAC} and
 {LOCAL_MONTSQR_P384_TAC}.
 
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/bignum_deamont_p384.ml}
+{arm/proofs/bignum_demont_p384.ml}
+{arm/proofs/bignum_montmul_p384.ml}
+{arm/proofs/bignum_montsqr_p384.ml}
+{arm/proofs/p384_montjdouble.ml}
+{arm/proofs/p384_montjmixadd.ml}
+
 \ENDDOC

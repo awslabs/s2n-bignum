@@ -37,4 +37,13 @@ behave differently on other goals.
 In the s2n-bignum proofs it is written 6 times in 6 files, 4 of them right
 after {LOCAL_SQR_4_TAC}.
 
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{x86/proofs/curve25519_ladderstep.ml}
+{x86/proofs/curve25519_ladderstep_alt.ml}
+{x86/proofs/curve25519_pxscalarmul.ml}
+{x86/proofs/curve25519_pxscalarmul_alt.ml}
+{x86/proofs/curve25519_x25519.ml}
+{x86/proofs/curve25519_x25519_alt.ml}
+
 \ENDDOC

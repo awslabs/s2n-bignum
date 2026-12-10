@@ -44,4 +44,7 @@ ARM_ACCSIM_TAC may behave differently on other goals.
 In the s2n-bignum proofs it is written 30 times in 20 files, 14 of them right
 after {REWRITE_TAC}.
 
+\DEFINED
+{arm/proofs/arm.ml}
+
 \ENDDOC

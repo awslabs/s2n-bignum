@@ -37,4 +37,7 @@ goals.
 In the s2n-bignum proofs it is written 12 times in 8 files, all of them right
 after {REPEAT_N}.
 
+\DEFINED
+{arm/proofs/equiv.ml}
+
 \ENDDOC

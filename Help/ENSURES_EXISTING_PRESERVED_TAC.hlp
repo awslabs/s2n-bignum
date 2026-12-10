@@ -37,4 +37,7 @@ ENSURES_EXISTING_PRESERVED_TAC may behave differently on other goals.
 In the s2n-bignum proofs it is written 54 times in 31 files. It is also used in
 the definition of {ARM_ADD_RETURN_STACK_TAC}.
 
+\DEFINED
+{common/relational.ml}
+
 \ENDDOC

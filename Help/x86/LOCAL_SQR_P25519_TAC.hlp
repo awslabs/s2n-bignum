@@ -43,4 +43,11 @@ differently on other goals or arguments.
 In the s2n-bignum proofs it is written 4 times in 4 files, all of them right
 after {LOCAL_SUB_TWICE4_TAC}.
 
+\DEFINED
+Each of these 4 proof files defines its own version, for its own code:
+{x86/proofs/curve25519_ladderstep.ml}
+{x86/proofs/curve25519_ladderstep_alt.ml}
+{x86/proofs/curve25519_pxscalarmul.ml}
+{x86/proofs/curve25519_pxscalarmul_alt.ml}
+
 \ENDDOC

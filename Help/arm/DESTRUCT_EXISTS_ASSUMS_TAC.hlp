@@ -37,4 +37,7 @@ DESTRUCT_EXISTS_ASSUMS_TAC may behave differently on other goals.
 In the s2n-bignum proofs it is written 28 times in 1 file, 20 of them right
 after {SPLIT_FIRST_CONJ_ASSUM_TAC}.
 
+\DEFINED
+{arm/proofs/bignum_emontredc_8n_cdiff.ml}
+
 \ENDDOC

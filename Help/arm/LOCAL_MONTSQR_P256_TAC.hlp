@@ -43,4 +43,13 @@ shape. {LOCAL_MONTSQR_P256_TAC} may behave differently on other goals.
 In the s2n-bignum proofs it is written 19 times in 6 files, 7 of them right
 after another call of it.
 
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/p256_montjadd.ml}
+{arm/proofs/p256_montjadd_alt.ml}
+{arm/proofs/p256_montjdouble.ml}
+{arm/proofs/p256_montjdouble_alt.ml}
+{arm/proofs/p256_montjmixadd.ml}
+{arm/proofs/p256_montjmixadd_alt.ml}
+
 \ENDDOC

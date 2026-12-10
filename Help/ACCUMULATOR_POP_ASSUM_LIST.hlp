@@ -81,4 +81,7 @@ In the s2n-bignum proofs it is written 2354 times in 408 files, 812 of them
 right after {REWRITE_TAC}. It is also used in the definitions of
 {LOCAL_MUL_P25519_TAC}, {LOCAL_MUL_4_TAC} and {LOCAL_SQR_4_TAC}, among others.
 
+\DEFINED
+{common/interval.ml}
+
 \ENDDOC

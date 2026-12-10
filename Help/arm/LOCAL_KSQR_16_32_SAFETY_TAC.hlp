@@ -38,4 +38,7 @@ shape. LOCAL_KSQR_16_32_SAFETY_TAC may behave differently on other goals.
 In the s2n-bignum proofs it is written 3 times in 1 file, all of them right
 after {ARM_STEPS_TAC}.
 
+\DEFINED
+{arm/proofs/bignum_ksqr_32_64.ml}
+
 \ENDDOC

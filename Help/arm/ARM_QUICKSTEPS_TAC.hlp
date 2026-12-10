@@ -48,4 +48,7 @@ Only this one kind of transformation is described here, on goals of the
 It is not written in any proof script; it is used only in the definition of
 {ARM_QUICKSIM_TAC}.
 
+\DEFINED
+{arm/proofs/arm.ml}
+
 \ENDDOC

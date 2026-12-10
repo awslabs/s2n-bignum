@@ -40,4 +40,7 @@ goals.
 In the s2n-bignum proofs it is written once in 1 file. It is also used in the
 definition of {ASM_PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC}.
 
+\DEFINED
+{arm/proofs/equiv.ml}
+
 \ENDDOC

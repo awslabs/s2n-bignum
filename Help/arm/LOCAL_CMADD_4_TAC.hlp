@@ -51,4 +51,13 @@ goals.
 In the s2n-bignum proofs it is written 14 times in 6 files, 8 of them right
 after {LOCAL_SUB_TWICE4_TAC}.
 
+\DEFINED
+Each of these 6 proof files defines its own version, for its own code:
+{arm/proofs/curve25519_ladderstep.ml}
+{arm/proofs/curve25519_ladderstep_alt.ml}
+{arm/proofs/curve25519_pxscalarmul.ml}
+{arm/proofs/curve25519_pxscalarmul_alt.ml}
+{arm/proofs/curve25519_x25519_alt.ml}
+{arm/proofs/curve25519_x25519_byte_alt.ml}
+
 \ENDDOC

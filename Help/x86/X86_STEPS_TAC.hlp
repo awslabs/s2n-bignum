@@ -46,4 +46,7 @@ In the s2n-bignum proofs it is written 2283 times in 226 files. It is also used
 in the definitions of {LOCAL_MUL_P25519_TAC}, {LOCAL_MUL_4_TAC} and
 {LOCAL_SQR_4_TAC}, among others.
 
+\DEFINED
+{x86/proofs/x86.ml}
+
 \ENDDOC
