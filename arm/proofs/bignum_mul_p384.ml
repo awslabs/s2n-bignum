@@ -1115,10 +1115,47 @@ needs "arm/proofs/consttime.ml";;
 needs "arm/proofs/subroutine_signatures.ml";;
 
 let full_spec,public_vars = mk_safety_spec
-    ~keep_maychanges:false
+    ~keep_maychanges:true
     (assoc "bignum_mul_p384" subroutine_signatures)
-    BIGNUM_MUL_P384_SUBROUTINE_CORRECT
+    BIGNUM_MUL_P384_CORRECT
     BIGNUM_MUL_P384_EXEC;;
+
+let BIGNUM_MUL_P384_SAFE = time prove
+ (`exists f_events.
+       forall e z x y pc stackpointer.
+           aligned 16 stackpointer /\
+           nonoverlapping (word pc,1684) (z,8 * 6) /\
+           ALL (nonoverlapping (word_add stackpointer (word 32),24))
+           [word pc,1684; x,8 * 6; y,8 * 6]
+           ==> ensures arm
+               (\s.
+                    aligned_bytes_loaded s (word pc) bignum_mul_p384_mc /\
+                    read PC s = word (pc + 8) /\
+                    read SP s = stackpointer /\
+                    C_ARGUMENTS [z; x; y] s /\
+                    read events s = e)
+               (\s.
+                    read PC s = word (pc + 1672) /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 = f_events x y z pc stackpointer /\
+                         memaccess_inbounds e2
+                         [x,48; y,48; z,48;
+                          word_add stackpointer (word 32),24]
+                         [z,48; word_add stackpointer (word 32),24]))
+               (MAYCHANGE
+                [PC; X1; X2; X3; X4; X5; X6; X7; X8; X9; X10; X11; X12; X13;
+                 X14; X15; X16; X17; X19; X20; X21; X22] ,,
+                MAYCHANGE
+                [Q0; Q1; Q2; Q3; Q4; Q5; Q6; Q7; Q16; Q17; Q18; Q19] ,,
+                MAYCHANGE
+                [memory :> bytes (z,8 * 6);
+                 memory :> bytes (word_add stackpointer (word 32),24)] ,,
+                MAYCHANGE SOME_FLAGS ,,
+                MAYCHANGE [events])`,
+  (* ASSERT_CONCL_TAC full_spec THEN <- f_events takes stackpointer, not *)
+  (* the address word_add stackpointer (word 32) of the spilled words.  *)
+  PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars BIGNUM_MUL_P384_EXEC);;
 
 let BIGNUM_MUL_P384_SUBROUTINE_SAFE = time prove
  (`exists f_events.
@@ -1146,6 +1183,11 @@ let BIGNUM_MUL_P384_SUBROUTINE_SAFE = time prove
                          [x,48; y,48; z,48;
                           word_sub stackpointer (word 64),64]
                          [z,48; word_sub stackpointer (word 64),64]))
-               (\s s'. true)`,
-  ASSERT_CONCL_TAC full_spec THEN
-  PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars BIGNUM_MUL_P384_EXEC);;
+               (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+                MAYCHANGE
+                [memory :> bytes (z,8 * 6);
+                 memory :> bytes (word_sub stackpointer (word 64),64)])`,
+  ARM_ADD_RETURN_STACK_TAC ~pre_post_nsteps:(2,2)
+   BIGNUM_MUL_P384_EXEC BIGNUM_MUL_P384_SAFE
+   `[X19;X20;X21;X22]` 64 THEN
+  DISCHARGE_SAFETY_PROPERTY_TAC);;
