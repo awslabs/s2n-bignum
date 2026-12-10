@@ -1334,6 +1334,10 @@ extern void p384_jmixadd_alt(uint64_t p3[18],const uint64_t p1[18],const uint64_
 extern void p384_jscalarmul(uint64_t res[18],const uint64_t scalar[6],const uint64_t point[18]);
 extern void p384_jscalarmul_alt(uint64_t res[18],const uint64_t scalar[6],const uint64_t point[18]);
 
+/* Jacobian form scalar multiplication for the P-384 generator */
+/* Input scalar[6]; output res[18] */
+extern void p384_jscalarmulbase_alt(uint64_t res[18],const uint64_t scalar[6]);
+
 /* Point addition on NIST curve P-384 in Montgomery-Jacobian coordinates */
 /* Inputs p1[18], p2[18]; output p3[18] */
 extern void p384_montjadd(uint64_t p3[18],const uint64_t p1[18],const uint64_t p2[18]);

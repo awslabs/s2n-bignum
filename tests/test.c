@@ -15838,6 +15838,83 @@ int test_p384_jscalarmul_alt(void)
 #endif
 }
 
+int test_p384_jscalarmulbase_alt(void)
+{
+#ifdef __x86_64__
+  return 1;
+#else
+  uint64_t t, k;
+  printf("Testing p384_jscalarmulbase_alt with %d cases\n",tests);
+  k = 6;
+
+  int c;
+  for (t = 0; t < tests; ++t)
+   {
+     // With reasonable probability try scalars near the group order
+     // and its negation, and small scalars and their negations, i.e.
+     // scalars near 2^384. The function does not reduce the scalar
+     // mod n_384, so unreduced scalars are worth testing too.
+
+     random_bignum(k,b1);
+     switch (rand() & 31)
+      { case 0:
+        case 1:
+          bignum_copy(k,b1,k,n_384);
+          if (rand() & 1)
+            b1[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b1[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 2:
+          bignum_of_word(k,b1,rand() & 255);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+      }
+
+     p384_jscalarmulbase_alt(b5,b1);
+
+     // The output coordinates should all be reduced mod p_384
+
+     if (!bignum_lt(k,b5,k,p_384) ||
+         !bignum_lt(k,b5+k,k,p_384) ||
+         !bignum_lt(k,b5+2*k,k,p_384))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" has unreduced coordinates\n",
+               k,b1[0]);
+        return 1;
+      }
+
+     // The output is in plain coordinates, so map it into the Montgomery
+     // domain before the conversion to affine form
+
+     bignum_tomont_p384(b5,b5);
+     bignum_tomont_p384(b5+k,b5+k);
+     bignum_tomont_p384(b5+2*k,b5+2*k);
+     reference_to_affine(k,b3,b5,p_384);
+     reference_scalarmul(k,b4,b1,gen_p384,p_384,n_384,a_384);
+
+     c = reference_compare(2*k,b3,2*k,b4);
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64"> not "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b3[0],b3[k],b4[0],b4[k]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { printf("OK: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b3[0],b3[k]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+#endif
+}
+
 int test_p384_montjadd(void)
 { uint64_t t, k;
   printf("Testing p384_montjadd with %d cases\n",tests);
@@ -19683,6 +19760,7 @@ int main(int argc, char *argv[])
     functionaltest(all,"p384_jmixadd_alt",test_p384_jmixadd_alt);
     functionaltest(all,"p384_jscalarmul",test_p384_jscalarmul);
     functionaltest(all,"p384_jscalarmul_alt",test_p384_jscalarmul_alt);
+    functionaltest(all,"p384_jscalarmulbase_alt",test_p384_jscalarmulbase_alt);
     functionaltest(all,"p384_montjscalarmulbase",test_p384_montjscalarmulbase);
     functionaltest(all,"p384_montjscalarmulbase_alt",test_p384_montjscalarmulbase_alt);
     functionaltest(sha3,"sha3_keccak_f1600_alt",test_sha3_keccak_f1600_alt);
