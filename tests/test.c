@@ -9616,14 +9616,9 @@ int test_bignum_mul_p384_specific(const char *name,
   return 0;
 }
 
-int test_bignum_mul_p384(void)
-{
-#ifdef __x86_64__
-  return 1;
-#else
+int test_bignum_mul_p384(void) {
   return test_bignum_mul_p384_specific("bignum_mul_p384",
                                        bignum_mul_p384);
-#endif
 }
 
 int test_bignum_mul_p384_alt(void) {
@@ -10952,14 +10947,9 @@ int test_bignum_sqr_p384_specific(const char *name, void (*f)(uint64_t*, const u
   return 0;
 }
 
-int test_bignum_sqr_p384(void)
-{
-#ifdef __x86_64__
-  return 1;
-#else
+int test_bignum_sqr_p384(void) {
   return test_bignum_sqr_p384_specific("bignum_sqr_p384",
                                        bignum_sqr_p384);
-#endif
 }
 
 int test_bignum_sqr_p384_alt(void) {
@@ -19663,6 +19653,7 @@ int main(int argc, char *argv[])
   functionaltest(all,"bignum_mul_p25519_alt",test_bignum_mul_p25519_alt);
   functionaltest(bmi,"bignum_mul_p256k1",test_bignum_mul_p256k1);
   functionaltest(all,"bignum_mul_p256k1_alt",test_bignum_mul_p256k1_alt);
+  functionaltest(bmi,"bignum_mul_p384",test_bignum_mul_p384);
   functionaltest(all,"bignum_mul_p384_alt",test_bignum_mul_p384_alt);
   functionaltest(bmi,"bignum_mul_p521",test_bignum_mul_p521);
   functionaltest(all,"bignum_mul_p521_alt",test_bignum_mul_p521_alt);
@@ -19708,6 +19699,7 @@ int main(int argc, char *argv[])
   functionaltest(all,"bignum_sqr_p25519_alt",test_bignum_sqr_p25519_alt);
   functionaltest(bmi,"bignum_sqr_p256k1",test_bignum_sqr_p256k1);
   functionaltest(all,"bignum_sqr_p256k1_alt",test_bignum_sqr_p256k1_alt);
+  functionaltest(bmi,"bignum_sqr_p384",test_bignum_sqr_p384);
   functionaltest(all,"bignum_sqr_p384_alt",test_bignum_sqr_p384_alt);
   functionaltest(bmi,"bignum_sqr_p521",test_bignum_sqr_p521);
   functionaltest(all,"bignum_sqr_p521_alt",test_bignum_sqr_p521_alt);
@@ -19863,8 +19855,6 @@ int main(int argc, char *argv[])
     functionaltest(all,"bignum_copy_row_from_table_16",test_bignum_copy_row_from_table_16);
     functionaltest(all,"bignum_copy_row_from_table_32",test_bignum_copy_row_from_table_32);
     functionaltest(all,"bignum_emontredc_8n_cdiff",test_bignum_emontredc_8n_cdiff);
-    functionaltest(all,"bignum_mul_p384",test_bignum_mul_p384);
-    functionaltest(all,"bignum_sqr_p384",test_bignum_sqr_p384);
     functionaltest(all,"p384_jadd",test_p384_jadd);
     functionaltest(all,"p384_jadd_alt",test_p384_jadd_alt);
     functionaltest(all,"p384_jdouble",test_p384_jdouble);
