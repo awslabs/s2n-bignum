@@ -339,8 +339,6 @@ onlyInArm = [
   "bignum_copy_row_from_table_16",
   "bignum_copy_row_from_table_32",
   "bignum_emontredc_8n_cdiff",
-  "p384_jscalarmul",
-  "p384_jscalarmul_alt",
   "p384_jscalarmulbase",
   "p384_jscalarmulbase_alt",
   "p384_jscalarmuldouble_VARIABLE_TIME_alt",

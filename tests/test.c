@@ -15709,6 +15709,11 @@ int test_p384_jscalarmul_specific(const char *name,
         if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
       }
 
+     // Sometimes use a small scalar, so that most of its signed digits
+     // are zero (all of them for a zero scalar)
+
+     if ((rand() & 31) < 2) bignum_of_word(k,b1,rand() & 63);
+
      // Select an affine point actually on the curve to test.
      // In general it may not agree for random (x,y)
      // since algorithms often rely on points being on the curve.
@@ -15722,31 +15727,42 @@ int test_p384_jscalarmul_specific(const char *name,
 
      random_bignum(k,b0);
      reference_mod(k,b2+2*k,b0,p_384);
+     if ((rand() & 31) < 2) bignum_of_word(k,b2+2*k,0);
      if (bignum_iszero(k,b2+2*k))
       { random_bignum(k,b2);
         random_bignum(k,b2+k);
       }
      else
-      { bignum_tomont_p384(b0,b2+2*k);
-        bignum_montmul_p384(b0,b0,b2+2*k);
-        bignum_tomont_p384(b2,b2);
-        bignum_montmul_p384(b2,b2,b0);
-        bignum_tomont_p384(b0,b0);
-        bignum_montmul_p384(b0,b0,b2+2*k);
-        bignum_tomont_p384(b2+k,b2+k);
-        bignum_montmul_p384(b2+k,b2+k,b0);
+      { bignum_tomont_p384_alt(b0,b2+2*k);
+        bignum_montmul_p384_alt(b0,b0,b2+2*k);
+        bignum_tomont_p384_alt(b2,b2);
+        bignum_montmul_p384_alt(b2,b2,b0);
+        bignum_tomont_p384_alt(b0,b0);
+        bignum_montmul_p384_alt(b0,b0,b2+2*k);
+        bignum_tomont_p384_alt(b2+k,b2+k);
+        bignum_montmul_p384_alt(b2+k,b2+k,b0);
       }
 
      f(b5,b1,b2);
-     bignum_tomont_p384(b5,b5);
-     bignum_tomont_p384(b5+k,b5+k);
-     bignum_tomont_p384(b5+2*k,b5+2*k);
+
+     // The point at infinity as input must give the point at infinity
+
+     if (bignum_iszero(k,b2+2*k) && !bignum_iszero(k,b5+2*k))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64",-> * infinity gives nonzero z\n",
+               k,b1[0]);
+        return 1;
+      }
+
+     bignum_tomont_p384_alt(b5,b5);
+     bignum_tomont_p384_alt(b5+k,b5+k);
+     bignum_tomont_p384_alt(b5+2*k,b5+2*k);
      reference_to_affine(k,b3,b5,p_384);
 
      reference_jscalarmul(k,b6,b1,b2,p_384,n_384,aa_384);
-     bignum_tomont_p384(b6,b6);
-     bignum_tomont_p384(b6+k,b6+k);
-     bignum_tomont_p384(b6+2*k,b6+2*k);
+     bignum_tomont_p384_alt(b6,b6);
+     bignum_tomont_p384_alt(b6+k,b6+k);
+     bignum_tomont_p384_alt(b6+2*k,b6+2*k);
      reference_to_affine(k,b4,b6,p_384);
 
      c = reference_compare(2*k,b3,2*k,b4);
@@ -15770,22 +15786,12 @@ int test_p384_jscalarmul_specific(const char *name,
 }
 
 int test_p384_jscalarmul(void)
-{
-#ifdef __x86_64__
-  return 1;
-#else
-  return test_p384_jscalarmul_specific("p384_jscalarmul",p384_jscalarmul);
-#endif
+{ return test_p384_jscalarmul_specific("p384_jscalarmul",p384_jscalarmul);
 }
 
 int test_p384_jscalarmul_alt(void)
-{
-#ifdef __x86_64__
-  return 1;
-#else
-  return test_p384_jscalarmul_specific("p384_jscalarmul_alt",
+{ return test_p384_jscalarmul_specific("p384_jscalarmul_alt",
                                        p384_jscalarmul_alt);
-#endif
 }
 
 int test_p384_jscalarmulbase(void)
@@ -20254,6 +20260,8 @@ int main(int argc, char *argv[])
   functionaltest(all,"p384_jdouble_alt",test_p384_jdouble_alt);
   functionaltest(bmi,"p384_jmixadd",test_p384_jmixadd);
   functionaltest(all,"p384_jmixadd_alt",test_p384_jmixadd_alt);
+  functionaltest(bmi,"p384_jscalarmul",test_p384_jscalarmul);
+  functionaltest(all,"p384_jscalarmul_alt",test_p384_jscalarmul_alt);
   functionaltest(bmi,"p384_montjadd",test_p384_montjadd);
   functionaltest(all,"p384_montjadd_alt",test_p384_montjadd_alt);
   functionaltest(bmi,"p384_montjdouble",test_p384_montjdouble);
@@ -20304,8 +20312,6 @@ int main(int argc, char *argv[])
     functionaltest(all,"bignum_copy_row_from_table_16",test_bignum_copy_row_from_table_16);
     functionaltest(all,"bignum_copy_row_from_table_32",test_bignum_copy_row_from_table_32);
     functionaltest(all,"bignum_emontredc_8n_cdiff",test_bignum_emontredc_8n_cdiff);
-    functionaltest(all,"p384_jscalarmul",test_p384_jscalarmul);
-    functionaltest(all,"p384_jscalarmul_alt",test_p384_jscalarmul_alt);
     functionaltest(all,"p384_jscalarmulbase",test_p384_jscalarmulbase);
     functionaltest(all,"p384_jscalarmulbase_alt",test_p384_jscalarmulbase_alt);
     functionaltest(all,"p384_jscalarmuldouble_VARIABLE_TIME_alt",test_p384_jscalarmuldouble_VARIABLE_TIME_alt);
