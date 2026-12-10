@@ -540,7 +540,10 @@ p256/p256_scalarmul_alt.native: p256/bignum_demont_p256.native p256/bignum_inv_p
 p256/p256_scalarmulbase.native: p256/bignum_demont_p256.native p256/bignum_inv_p256.native p256/p256_montjmixadd.native
 p256/p256_scalarmulbase_alt.native: p256/bignum_demont_p256.native p256/bignum_inv_p256.native p256/p256_montjmixadd_alt.native
 p384/p384_montjadd.native: p384/unopt/p384_montjadd.o p384/bignum_montsqr_p384.native p384/bignum_montmul_p384.native p384/bignum_sub_p384.native
+p384/p384_montjadd_alt.native: p384/bignum_montsqr_p384_alt.native p384/bignum_montmul_p384_alt.native
 p384/p384_montjdouble.native: p384/unopt/p384_montjdouble.o p384/bignum_montsqr_p384.native p384/bignum_montmul_p384.native p384/bignum_sub_p384.native p384/bignum_add_p384.native
+p384/p384_montjdouble_alt.native: p384/bignum_montsqr_p384_alt.native p384/bignum_montmul_p384_alt.native
+p384/p384_montjmixadd_alt.native: p384/bignum_montsqr_p384_alt.native p384/bignum_montmul_p384_alt.native
 p384/p384_montjscalarmul.native: \
     p384/p384_montjadd.native p384/p384_montjdouble.native \
     p384/bignum_sub_p384.native p384/bignum_add_p384.native
