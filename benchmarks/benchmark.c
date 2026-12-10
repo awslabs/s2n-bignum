@@ -1361,6 +1361,7 @@ void call_p384_jmixadd(void) repeat(p384_jmixadd(b1,b2,b3))
 void call_p384_jmixadd_alt(void) repeat(p384_jmixadd_alt(b1,b2,b3))
 void call_p384_jscalarmul(void) repeatfewer(10,p384_jscalarmul(b1,b2,b3))
 void call_p384_jscalarmul_alt(void) repeatfewer(10,p384_jscalarmul_alt(b1,b2,b3))
+void call_p384_jscalarmulbase_alt(void) repeatfewer(10,p384_jscalarmulbase_alt(b1,b2))
 void call_p384_montjadd(void) repeat(p384_montjadd(b1,b2,b3))
 void call_p384_montjadd_alt(void) repeat(p384_montjadd_alt(b1,b2,b3))
 void call_p384_montjdouble(void) repeat(p384_montjdouble(b1,b2))
@@ -1440,7 +1441,6 @@ void call_bignum_copy_row_from_table_32__32(void) {}
 
 void call_bignum_emontredc_8n_cdiff__32(void) {}
 void call_p384_jscalarmulbase(void) {}
-void call_p384_jscalarmulbase_alt(void) {}
 void call_p384_jscalarmuldouble_VARIABLE_TIME_alt(void) {}
 void call_p384_montjscalarmuldouble_VARIABLE_TIME(void) {}
 void call_p384_montjscalarmuldouble_VARIABLE_TIME_alt(void) {}
@@ -1539,7 +1539,6 @@ void call_bignum_copy_row_from_table_32__32(void) \
 
 void call_bignum_emontredc_8n_cdiff__32(void) repeat(bignum_emontredc_8n_cdiff(32,b0,b1,b2[0],b3))
 void call_p384_jscalarmulbase(void) repeatfewer(10,p384_jscalarmulbase(b1,b2))
-void call_p384_jscalarmulbase_alt(void) repeatfewer(10,p384_jscalarmulbase_alt(b1,b2))
 void call_p384_jscalarmuldouble_VARIABLE_TIME_alt(void) repeatfewer(10,p384_jscalarmuldouble_VARIABLE_TIME_alt(b1,b2,b3,b4))
 void call_p384_montjscalarmuldouble_VARIABLE_TIME(void) repeatfewer(10,p384_montjscalarmuldouble_VARIABLE_TIME(b1,b2,b3,b4))
 void call_p384_montjscalarmuldouble_VARIABLE_TIME_alt(void) repeatfewer(10,p384_montjscalarmuldouble_VARIABLE_TIME_alt(b1,b2,b3,b4))
@@ -2118,7 +2117,7 @@ int main(int argc, char *argv[])
   timingtest(bmi,"p384_jscalarmul",call_p384_jscalarmul);
   timingtest(all,"p384_jscalarmul_alt",call_p384_jscalarmul_alt);
   timingtest(arm,"p384_jscalarmulbase",call_p384_jscalarmulbase);
-  timingtest(arm,"p384_jscalarmulbase_alt",call_p384_jscalarmulbase_alt);
+  timingtest(all,"p384_jscalarmulbase_alt",call_p384_jscalarmulbase_alt);
   timingtest(arm,"p384_jscalarmuldouble_VARIABLE_TIME_alt",call_p384_jscalarmuldouble_VARIABLE_TIME_alt);
   timingtest(bmi,"p384_montjadd",call_p384_montjadd);
   timingtest(all,"p384_montjadd_alt",call_p384_montjadd_alt);

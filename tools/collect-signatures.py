@@ -340,7 +340,6 @@ onlyInArm = [
   "bignum_copy_row_from_table_32",
   "bignum_emontredc_8n_cdiff",
   "p384_jscalarmulbase",
-  "p384_jscalarmulbase_alt",
   "p384_jscalarmuldouble_VARIABLE_TIME_alt",
   "p384_montjscalarmuldouble_VARIABLE_TIME",
   "p384_montjscalarmuldouble_VARIABLE_TIME_alt",
