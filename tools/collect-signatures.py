@@ -354,7 +354,6 @@ onlyInArm = [
   "p384_jscalarmulbase",
   "p384_jscalarmulbase_alt",
   "p384_montjscalarmulbase",
-  "p384_montjscalarmulbase_alt",
   "bignum_mod_n256k1",
   "bignum_mod_p256k1",
   "curve25519_x25519_byte",
