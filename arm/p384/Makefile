@@ -41,10 +41,12 @@ OBJ = bignum_add_p384.o \
       bignum_montsqr_p384.o \
       bignum_montsqr_p384_alt.o \
       bignum_montsqr_p384_alt2.o \
+      bignum_mul_p384_alt.o \
       bignum_mux_6.o \
       bignum_neg_p384.o \
       bignum_nonzero_6.o \
       bignum_optneg_p384.o \
+      bignum_sqr_p384_alt.o \
       bignum_sub_p384.o \
       bignum_tomont_p384.o \
       bignum_triple_p384.o \

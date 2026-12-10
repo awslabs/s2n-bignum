@@ -341,6 +341,8 @@ onlyInArm = [
   "bignum_emontredc_8n_cdiff",
   "bignum_montmul_p384_alt2",
   "bignum_montsqr_p384_alt2",
+  "bignum_mul_p384_alt",
+  "bignum_sqr_p384_alt",
   "bignum_mod_n256k1",
   "bignum_mod_p256k1",
   "curve25519_x25519_byte",

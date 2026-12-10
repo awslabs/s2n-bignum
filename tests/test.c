@@ -9587,6 +9587,52 @@ int test_bignum_mul_p256k1_alt(void)
   return 0;
 }
 
+int test_bignum_mul_p384_specific(const char *name,
+                                  void (*f)(uint64_t *z, const uint64_t *x,
+                                            const uint64_t *y))
+{ uint64_t i, k;
+  printf("Testing %s with %d cases\n",name,tests);
+  uint64_t c;
+  for (i = 0; i < tests; ++i)
+   { k = 6;
+     random_bignum(k,b0);
+     random_bignum(k,b1);
+     f(b2,b0,b1);
+     reference_mul(2*k,b4,k,b0,k,b1);
+     reference_copy(2*k,b3,k,p_384);
+     reference_mod(2*k,b5,b4,b3);
+     reference_copy(k,b3,2*k,b5);
+     c = reference_compare(k,b3,k,b2);
+
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" * ...0x%016"PRIx64" mod ....0x%016"PRIx64" = "
+               "...0x%016"PRIx64" not ...0x%016"PRIx64"\n",
+               k,b0[0],b1[0],p_384[0],b2[0],b3[0]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { if (k == 0) printf("OK: [size %4"PRIu64"]\n",k);
+        else printf("OK: [size %4"PRIu64"] "
+                    "...0x%016"PRIx64" * ...0x%016"PRIx64" mod ....0x%016"PRIx64" = "
+                    "...0x%016"PRIx64"\n",
+                    k,b0[0],b1[0],p_384[0],b2[0]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_bignum_mul_p384_alt(void)
+{
+#ifdef __x86_64__
+  return 1;
+#else
+  return test_bignum_mul_p384_specific("bignum_mul_p384_alt",
+                                       bignum_mul_p384_alt);
+#endif
+}
+
 int test_bignum_mul_p521_specific(const char *name,
                                   void (*f)(uint64_t *z, const uint64_t *x,
                                             const uint64_t *y))
@@ -10873,6 +10919,49 @@ int test_bignum_sqr_p256k1_alt(void)
    }
   printf("All OK\n");
   return 0;
+}
+
+int test_bignum_sqr_p384_specific(const char *name, void (*f)(uint64_t*, const uint64_t*))
+{ uint64_t i, k;
+  printf("Testing %s with %d cases\n",name,tests);
+  uint64_t c;
+  for (i = 0; i < tests; ++i)
+   { k = 6;
+     random_bignum(k,b0);
+     f(b2,b0);
+     reference_mul(2*k,b4,k,b0,k,b0);
+     reference_copy(2*k,b3,k,p_384);
+     reference_mod(2*k,b5,b4,b3);
+     reference_copy(k,b3,2*k,b5);
+
+     c = reference_compare(k,b3,k,b2);
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" ^ 2 mod ....0x%016"PRIx64" = "
+               "...0x%016"PRIx64" not ...0x%016"PRIx64"\n",
+               k,b0[0],p_384[0],b2[0],b3[0]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { if (k == 0) printf("OK: [size %4"PRIu64"]\n",k);
+        else printf("OK: [size %4"PRIu64"] "
+                    "...0x%016"PRIx64" ^ 2 mod ....0x%016"PRIx64" = "
+                    "...0x%016"PRIx64"\n",
+                    k,b0[0],p_384[0],b2[0]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_bignum_sqr_p384_alt(void)
+{
+#ifdef __x86_64__
+  return 1;
+#else
+  return test_bignum_sqr_p384_specific("bignum_sqr_p384_alt",
+                                       bignum_sqr_p384_alt);
+#endif
 }
 
 int test_bignum_sqr_p521_specific(const char *name, void (*f)(uint64_t*, const uint64_t*))
@@ -19163,6 +19252,8 @@ int main(int argc, char *argv[])
     functionaltest(all,"bignum_emontredc_8n_cdiff",test_bignum_emontredc_8n_cdiff);
     functionaltest(all,"bignum_montmul_p384_alt2",test_bignum_montmul_p384_alt2);
     functionaltest(all,"bignum_montsqr_p384_alt2",test_bignum_montsqr_p384_alt2);
+    functionaltest(all,"bignum_mul_p384_alt",test_bignum_mul_p384_alt);
+    functionaltest(all,"bignum_sqr_p384_alt",test_bignum_sqr_p384_alt);
     functionaltest(sha3,"sha3_keccak_f1600_alt",test_sha3_keccak_f1600_alt);
     functionaltest(arm,"sha3_keccak_f1600_alt2",test_sha3_keccak_f1600_alt2);
     functionaltest(sha3,"sha3_keccak2_f1600",test_sha3_keccak2_f1600);
