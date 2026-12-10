@@ -1437,6 +1437,7 @@ void call_p384_jmixadd(void) {}
 void call_p384_jmixadd_alt(void) {}
 void call_p384_jscalarmul(void) {}
 void call_p384_jscalarmul_alt(void) {}
+void call_p384_jscalarmulbase(void) {}
 void call_p384_jscalarmulbase_alt(void) {}
 void call_p384_montjscalarmulbase(void) {}
 void call_p384_montjscalarmulbase_alt(void) {}
@@ -1546,6 +1547,7 @@ void call_p384_jmixadd(void) repeat(p384_jmixadd(b1,b2,b3))
 void call_p384_jmixadd_alt(void) repeat(p384_jmixadd_alt(b1,b2,b3))
 void call_p384_jscalarmul(void) repeatfewer(10,p384_jscalarmul(b1,b2,b3))
 void call_p384_jscalarmul_alt(void) repeatfewer(10,p384_jscalarmul_alt(b1,b2,b3))
+void call_p384_jscalarmulbase(void) repeatfewer(10,p384_jscalarmulbase(b1,b2))
 void call_p384_jscalarmulbase_alt(void) repeatfewer(10,p384_jscalarmulbase_alt(b1,b2))
 void call_p384_montjscalarmulbase(void) repeatfewer(10,p384_montjscalarmulbase(b1,b2))
 void call_p384_montjscalarmulbase_alt(void) repeatfewer(10,p384_montjscalarmulbase_alt(b1,b2))
@@ -2123,6 +2125,7 @@ int main(int argc, char *argv[])
   timingtest(arm,"p384_jmixadd_alt",call_p384_jmixadd_alt);
   timingtest(arm,"p384_jscalarmul",call_p384_jscalarmul);
   timingtest(arm,"p384_jscalarmul_alt",call_p384_jscalarmul_alt);
+  timingtest(arm,"p384_jscalarmulbase",call_p384_jscalarmulbase);
   timingtest(arm,"p384_jscalarmulbase_alt",call_p384_jscalarmulbase_alt);
   timingtest(bmi,"p384_montjadd",call_p384_montjadd);
   timingtest(all,"p384_montjadd_alt",call_p384_montjadd_alt);
