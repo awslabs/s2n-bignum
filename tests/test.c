@@ -15610,6 +15610,15 @@ int test_p384_jadd_specific(const char *name,
   return 0;
 }
 
+int test_p384_jadd(void)
+{
+#ifdef __x86_64__
+  return 1;
+#else
+  return test_p384_jadd_specific("p384_jadd",p384_jadd);
+#endif
+}
+
 int test_p384_jadd_alt(void)
 {
 #ifdef __x86_64__
@@ -15651,6 +15660,15 @@ int test_p384_jdouble_specific(const char *name,
    }
   printf("All OK\n");
   return 0;
+}
+
+int test_p384_jdouble(void)
+{
+#ifdef __x86_64__
+  return 1;
+#else
+  return test_p384_jdouble_specific("p384_jdouble",p384_jdouble);
+#endif
 }
 
 int test_p384_jdouble_alt(void)
@@ -15697,6 +15715,15 @@ int test_p384_jmixadd_specific(const char *name,
    }
   printf("All OK\n");
   return 0;
+}
+
+int test_p384_jmixadd(void)
+{
+#ifdef __x86_64__
+  return 1;
+#else
+  return test_p384_jmixadd_specific("p384_jmixadd",p384_jmixadd);
+#endif
 }
 
 int test_p384_jmixadd_alt(void)
@@ -19403,8 +19430,11 @@ int main(int argc, char *argv[])
     functionaltest(all,"bignum_mul_p384_alt",test_bignum_mul_p384_alt);
     functionaltest(all,"bignum_sqr_p384",test_bignum_sqr_p384);
     functionaltest(all,"bignum_sqr_p384_alt",test_bignum_sqr_p384_alt);
+    functionaltest(all,"p384_jadd",test_p384_jadd);
     functionaltest(all,"p384_jadd_alt",test_p384_jadd_alt);
+    functionaltest(all,"p384_jdouble",test_p384_jdouble);
     functionaltest(all,"p384_jdouble_alt",test_p384_jdouble_alt);
+    functionaltest(all,"p384_jmixadd",test_p384_jmixadd);
     functionaltest(all,"p384_jmixadd_alt",test_p384_jmixadd_alt);
     functionaltest(sha3,"sha3_keccak_f1600_alt",test_sha3_keccak_f1600_alt);
     functionaltest(arm,"sha3_keccak_f1600_alt2",test_sha3_keccak_f1600_alt2);

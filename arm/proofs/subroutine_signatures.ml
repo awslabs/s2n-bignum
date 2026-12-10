@@ -5459,6 +5459,24 @@ let subroutine_signatures = [
    ])
 );
 
+("p384_jadd",
+  ([(*args*)
+     ("p3", "uint64_t[static 18]", (*is const?*)"false");
+     ("p1", "uint64_t[static 18]", (*is const?*)"true");
+     ("p2", "uint64_t[static 18]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("p1", "18"(* num elems *), 8(* elem bytesize *));
+    ("p2", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("p3", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
 ("p384_jadd_alt",
   ([(*args*)
      ("p3", "uint64_t[static 18]", (*is const?*)"false");
@@ -5477,6 +5495,22 @@ let subroutine_signatures = [
    ])
 );
 
+("p384_jdouble",
+  ([(*args*)
+     ("p3", "uint64_t[static 18]", (*is const?*)"false");
+     ("p1", "uint64_t[static 18]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("p1", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("p3", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
 ("p384_jdouble_alt",
   ([(*args*)
      ("p3", "uint64_t[static 18]", (*is const?*)"false");
@@ -5485,6 +5519,24 @@ let subroutine_signatures = [
    "void",
    [(* input buffers *)
     ("p1", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("p3", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("p384_jmixadd",
+  ([(*args*)
+     ("p3", "uint64_t[static 18]", (*is const?*)"false");
+     ("p1", "uint64_t[static 18]", (*is const?*)"true");
+     ("p2", "uint64_t[static 12]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("p1", "18"(* num elems *), 8(* elem bytesize *));
+    ("p2", "12"(* num elems *), 8(* elem bytesize *));
    ],
    [(* output buffers *)
     ("p3", "18"(* num elems *), 8(* elem bytesize *));
