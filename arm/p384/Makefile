@@ -50,6 +50,9 @@ OBJ = bignum_add_p384.o \
       bignum_sub_p384.o \
       bignum_tomont_p384.o \
       bignum_triple_p384.o \
+      p384_jadd_alt.o \
+      p384_jdouble_alt.o \
+      p384_jmixadd_alt.o \
       p384_montjadd.o \
       p384_montjadd_alt.o \
       p384_montjdouble.o \

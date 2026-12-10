@@ -219,6 +219,17 @@ uint64_t a_384[6] =
    UINT64_C(0xffffffffffffffff)
  };
 
+// (-3) mod p_384 - non-Montgomery form
+
+uint64_t aa_384[6] =
+ { UINT64_C(0x00000000fffffffc),
+   UINT64_C(0xffffffff00000000),
+   UINT64_C(0xfffffffffffffffe),
+   UINT64_C(0xffffffffffffffff),
+   UINT64_C(0xffffffffffffffff),
+   UINT64_C(0xffffffffffffffff)
+ };
+
 // Standard generator for P-384 curve
 
 static uint64_t gen_p384[12] =
@@ -15561,6 +15572,142 @@ int test_p256_scalarmulbase_alt(void)
   return 0;
 }
 
+int test_p384_jadd_specific(const char *name,
+                            void (*f)(uint64_t *p3, const uint64_t *p1,
+                                      const uint64_t *p2))
+{ uint64_t t, k;
+  printf("Testing %s with %d cases\n",name,tests);
+  k = 6;
+
+  int c;
+  for (t = 0; t < tests; ++t)
+   { random_bignum(k,b0); reference_mod(k,b1,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b1+k,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b1+2*k,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b2,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b2+k,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b2+2*k,b0,p_384);
+
+     f(b3,b1,b2);
+     reference_jadd(k,b4,b1,b2,p_384);
+
+     c = reference_compare(3*k,b3,3*k,b4);
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64"> + <...0x%016"PRIx64"> = "
+               "<...0x%016"PRIx64"> not <...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b3[0],b4[0]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { printf("OK: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64"> + <...0x%016"PRIx64"> = "
+               "<...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b3[0]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_p384_jadd_alt(void)
+{
+#ifdef __x86_64__
+  return 1;
+#else
+  return test_p384_jadd_specific("p384_jadd_alt",p384_jadd_alt);
+#endif
+}
+
+int test_p384_jdouble_specific(const char *name,
+                               void (*f)(uint64_t *p3, const uint64_t *p1))
+{ uint64_t t, k;
+  printf("Testing %s with %d cases\n",name,tests);
+  k = 6;
+
+  int c;
+  for (t = 0; t < tests; ++t)
+   { random_bignum(k,b0); reference_mod(k,b1,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b1+k,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b1+2*k,b0,p_384);
+
+     f(b3,b1);
+     reference_jdouble(k,b4,b1,aa_384,p_384);
+
+     c = reference_compare(3*k,b3,3*k,b4);
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "2 * <...0x%016"PRIx64"> = "
+               "<...0x%016"PRIx64"> not <...0x%016"PRIx64">\n",
+               k,b1[0],b3[0],b4[0]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { printf("OK: [size %4"PRIu64"] "
+               "2 * <...0x%016"PRIx64"> = "
+               "<...0x%016"PRIx64">\n",
+               k,b1[0],b3[0]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_p384_jdouble_alt(void)
+{
+#ifdef __x86_64__
+  return 1;
+#else
+  return test_p384_jdouble_specific("p384_jdouble_alt",p384_jdouble_alt);
+#endif
+}
+
+int test_p384_jmixadd_specific(const char *name,
+                               void (*f)(uint64_t *p3, const uint64_t *p1,
+                                         const uint64_t *p2))
+{ uint64_t t, k;
+  printf("Testing %s with %d cases\n",name,tests);
+  k = 6;
+
+  int c;
+  for (t = 0; t < tests; ++t)
+   { random_bignum(k,b0); reference_mod(k,b1,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b1+k,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b1+2*k,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b2,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b2+k,b0,p_384);
+
+     f(b3,b1,b2);
+     reference_jmixadd(k,b4,b1,b2,p_384);
+
+     c = reference_compare(3*k,b3,3*k,b4);
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64"> + <...0x%016"PRIx64"> = "
+               "<...0x%016"PRIx64"> not <...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b3[0],b4[0]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { printf("OK: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64"> + <...0x%016"PRIx64"> = "
+               "<...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b3[0]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_p384_jmixadd_alt(void)
+{
+#ifdef __x86_64__
+  return 1;
+#else
+  return test_p384_jmixadd_specific("p384_jmixadd_alt",p384_jmixadd_alt);
+#endif
+}
+
 int test_p384_montjadd(void)
 { uint64_t t, k;
   printf("Testing p384_montjadd with %d cases\n",tests);
@@ -19256,6 +19403,9 @@ int main(int argc, char *argv[])
     functionaltest(all,"bignum_mul_p384_alt",test_bignum_mul_p384_alt);
     functionaltest(all,"bignum_sqr_p384",test_bignum_sqr_p384);
     functionaltest(all,"bignum_sqr_p384_alt",test_bignum_sqr_p384_alt);
+    functionaltest(all,"p384_jadd_alt",test_p384_jadd_alt);
+    functionaltest(all,"p384_jdouble_alt",test_p384_jdouble_alt);
+    functionaltest(all,"p384_jmixadd_alt",test_p384_jmixadd_alt);
     functionaltest(sha3,"sha3_keccak_f1600_alt",test_sha3_keccak_f1600_alt);
     functionaltest(arm,"sha3_keccak_f1600_alt2",test_sha3_keccak_f1600_alt2);
     functionaltest(sha3,"sha3_keccak2_f1600",test_sha3_keccak2_f1600);

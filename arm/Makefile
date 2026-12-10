@@ -107,6 +107,9 @@ POINT_OBJ = curve25519/curve25519_ladderstep.o \
             p256/p256_scalarmul_alt.o \
             p256/p256_scalarmulbase.o \
             p256/p256_scalarmulbase_alt.o \
+            p384/p384_jadd_alt.o \
+            p384/p384_jdouble_alt.o \
+            p384/p384_jmixadd_alt.o \
             p384/p384_montjadd.o \
             p384/p384_montjadd_alt.o \
             p384/p384_montjdouble.o \
