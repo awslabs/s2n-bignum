@@ -16219,6 +16219,11 @@ int test_p384_montjscalarmul(void)
         if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
       }
 
+     // Sometimes use a small scalar, so that most of its signed digits
+     // are zero (all of them for a zero scalar)
+
+     if ((rand() & 31) < 2) bignum_of_word(k,b1,rand() & 63);
+
      // Select an affine point actually on the curve to test.
      // In general it may not agree for random (x,y)
      // since algorithms often rely on points being on the curve.
@@ -16236,6 +16241,7 @@ int test_p384_montjscalarmul(void)
 
      random_bignum(k,b0);
      reference_mod(k,b2+2*k,b0,p_384);
+     if ((rand() & 31) < 2) bignum_of_word(k,b2+2*k,0);
      if (bignum_iszero(k,b2+2*k))
       { random_bignum(k,b2);
         random_bignum(k,b2+k);
@@ -16248,6 +16254,16 @@ int test_p384_montjscalarmul(void)
       }
 
      p384_montjscalarmul(b5,b1,b2);
+
+     // The point at infinity as input must give the point at infinity
+
+     if (bignum_iszero(k,b2+2*k) && !bignum_iszero(k,b5+2*k))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64",-> * infinity gives nonzero z\n",
+               k,b1[0]);
+        return 1;
+      }
+
      reference_to_affine(k,b3,b5,p_384);
 
      reference_montjscalarmul(k,b5,b1,b2,p_384,n_384,a_384);
@@ -16294,6 +16310,11 @@ int test_p384_montjscalarmul_alt(void)
         if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
       }
 
+     // Sometimes use a small scalar, so that most of its signed digits
+     // are zero (all of them for a zero scalar)
+
+     if ((rand() & 31) < 2) bignum_of_word(k,b1,rand() & 63);
+
      // Select an affine point actually on the curve to test.
      // In general it may not agree for random (x,y)
      // since algorithms often rely on points being on the curve.
@@ -16311,6 +16332,7 @@ int test_p384_montjscalarmul_alt(void)
 
      random_bignum(k,b0);
      reference_mod(k,b2+2*k,b0,p_384);
+     if ((rand() & 31) < 2) bignum_of_word(k,b2+2*k,0);
      if (bignum_iszero(k,b2+2*k))
       { random_bignum(k,b2);
         random_bignum(k,b2+k);
@@ -16323,6 +16345,16 @@ int test_p384_montjscalarmul_alt(void)
       }
 
      p384_montjscalarmul_alt(b5,b1,b2);
+
+     // The point at infinity as input must give the point at infinity
+
+     if (bignum_iszero(k,b2+2*k) && !bignum_iszero(k,b5+2*k))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64",-> * infinity gives nonzero z\n",
+               k,b1[0]);
+        return 1;
+      }
+
      reference_to_affine(k,b3,b5,p_384);
 
      reference_montjscalarmul(k,b5,b1,b2,p_384,n_384,a_384);
