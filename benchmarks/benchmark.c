@@ -1425,7 +1425,9 @@ void call_bignum_copy_row_from_table_16__32(void) {}
 void call_bignum_copy_row_from_table_32__32(void) {}
 
 void call_bignum_emontredc_8n_cdiff__32(void) {}
+void call_bignum_mul_p384(void) {}
 void call_bignum_mul_p384_alt(void) {}
+void call_bignum_sqr_p384(void) {}
 void call_bignum_sqr_p384_alt(void) {}
 void call_sha3_keccak_f1600_alt(void) {}
 void call_sha3_keccak_f1600_alt2(void) {}
@@ -1521,7 +1523,9 @@ void call_bignum_copy_row_from_table_32__32(void) \
     repeat(bignum_copy_row_from_table_32(b0,b1,32,0))
 
 void call_bignum_emontredc_8n_cdiff__32(void) repeat(bignum_emontredc_8n_cdiff(32,b0,b1,b2[0],b3))
+void call_bignum_mul_p384(void) repeat(bignum_mul_p384(b0,b1,b2))
 void call_bignum_mul_p384_alt(void) repeat(bignum_mul_p384_alt(b0,b1,b2))
+void call_bignum_sqr_p384(void) repeat(bignum_sqr_p384(b0,b1))
 void call_bignum_sqr_p384_alt(void) repeat(bignum_sqr_p384_alt(b0,b1))
 
 void call_mlkem_intt(void) repeat(mlkem_intt((int16_t*)b0,(int16_t*)b1,(int16_t*)b2))
@@ -1925,6 +1929,7 @@ int main(int argc, char *argv[])
   timingtest(all,"bignum_mul_p25519_alt",call_bignum_mul_p25519_alt);
   timingtest(bmi,"bignum_mul_p256k1",call_bignum_mul_p256k1);
   timingtest(all,"bignum_mul_p256k1_alt",call_bignum_mul_p256k1_alt);
+  timingtest(arm,"bignum_mul_p384",call_bignum_mul_p384);
   timingtest(arm,"bignum_mul_p384_alt",call_bignum_mul_p384_alt);
   timingtest(bmi,"bignum_mul_p521",call_bignum_mul_p521);
   timingtest(all,"bignum_mul_p521_alt",call_bignum_mul_p521_alt);
@@ -1975,6 +1980,7 @@ int main(int argc, char *argv[])
   timingtest(all,"bignum_sqr_p25519_alt",call_bignum_sqr_p25519_alt);
   timingtest(bmi,"bignum_sqr_p256k1",call_bignum_sqr_p256k1);
   timingtest(all,"bignum_sqr_p256k1_alt",call_bignum_sqr_p256k1_alt);
+  timingtest(arm,"bignum_sqr_p384",call_bignum_sqr_p384);
   timingtest(arm,"bignum_sqr_p384_alt",call_bignum_sqr_p384_alt);
   timingtest(bmi,"bignum_sqr_p521",call_bignum_sqr_p521);
   timingtest(all,"bignum_sqr_p521_alt",call_bignum_sqr_p521_alt);

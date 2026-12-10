@@ -746,6 +746,7 @@ extern void bignum_mul_p256k1_alt (uint64_t z[4], const uint64_t x[4], const uin
 
 /* Multiply modulo p_384, z := (x * y) mod p_384 */
 /* Inputs x[6], y[6]; output z[6] */
+extern void bignum_mul_p384 (uint64_t z[6], const uint64_t x[6], const uint64_t y[6]);
 extern void bignum_mul_p384_alt (uint64_t z[6], const uint64_t x[6], const uint64_t y[6]);
 
 /* Multiply modulo p_521, z := (x * y) mod p_521, assuming x and y reduced */
@@ -908,6 +909,7 @@ extern void bignum_sqr_p256k1_alt (uint64_t z[4], const uint64_t x[4]);
 
 /* Square modulo p_384, z := (x^2) mod p_384 */
 /* Input x[6]; output z[6] */
+extern void bignum_sqr_p384 (uint64_t z[6], const uint64_t x[6]);
 extern void bignum_sqr_p384_alt (uint64_t z[6], const uint64_t x[6]);
 
 /* Square modulo p_521, z := (x^2) mod p_521, assuming x reduced */

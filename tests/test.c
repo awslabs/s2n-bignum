@@ -9605,6 +9605,16 @@ int test_bignum_mul_p384_specific(const char *name,
   return 0;
 }
 
+int test_bignum_mul_p384(void)
+{
+#ifdef __x86_64__
+  return 1;
+#else
+  return test_bignum_mul_p384_specific("bignum_mul_p384",
+                                       bignum_mul_p384);
+#endif
+}
+
 int test_bignum_mul_p384_alt(void)
 {
 #ifdef __x86_64__
@@ -10934,6 +10944,16 @@ int test_bignum_sqr_p384_specific(const char *name, void (*f)(uint64_t*, const u
    }
   printf("All OK\n");
   return 0;
+}
+
+int test_bignum_sqr_p384(void)
+{
+#ifdef __x86_64__
+  return 1;
+#else
+  return test_bignum_sqr_p384_specific("bignum_sqr_p384",
+                                       bignum_sqr_p384);
+#endif
 }
 
 int test_bignum_sqr_p384_alt(void)
@@ -19232,7 +19252,9 @@ int main(int argc, char *argv[])
     functionaltest(all,"bignum_copy_row_from_table_16",test_bignum_copy_row_from_table_16);
     functionaltest(all,"bignum_copy_row_from_table_32",test_bignum_copy_row_from_table_32);
     functionaltest(all,"bignum_emontredc_8n_cdiff",test_bignum_emontredc_8n_cdiff);
+    functionaltest(all,"bignum_mul_p384",test_bignum_mul_p384);
     functionaltest(all,"bignum_mul_p384_alt",test_bignum_mul_p384_alt);
+    functionaltest(all,"bignum_sqr_p384",test_bignum_sqr_p384);
     functionaltest(all,"bignum_sqr_p384_alt",test_bignum_sqr_p384_alt);
     functionaltest(sha3,"sha3_keccak_f1600_alt",test_sha3_keccak_f1600_alt);
     functionaltest(arm,"sha3_keccak_f1600_alt2",test_sha3_keccak_f1600_alt2);
