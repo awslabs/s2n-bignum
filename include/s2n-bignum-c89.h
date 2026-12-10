@@ -1356,6 +1356,7 @@ extern void p384_montjscalarmul_alt(uint64_t res[18],const uint64_t scalar[6],co
 
 /* Montgomery-Jacobian form scalar multiplication for the P-384 generator */
 /* Input scalar[6]; output res[18] */
+extern void p384_montjscalarmulbase(uint64_t res[18],const uint64_t scalar[6]);
 extern void p384_montjscalarmulbase_alt(uint64_t res[18],const uint64_t scalar[6]);
 
 /* Point addition on NIST curve P-521 in Jacobian coordinates */
