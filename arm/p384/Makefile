@@ -56,6 +56,8 @@ OBJ = bignum_add_p384.o \
       p384_jdouble_alt.o \
       p384_jmixadd.o \
       p384_jmixadd_alt.o \
+      p384_jscalarmul.o \
+      p384_jscalarmul_alt.o \
       p384_montjadd.o \
       p384_montjadd_alt.o \
       p384_montjdouble.o \

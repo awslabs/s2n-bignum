@@ -15735,6 +15735,109 @@ int test_p384_jmixadd_alt(void)
 #endif
 }
 
+int test_p384_jscalarmul_specific(const char *name,
+                                  void (*f)(uint64_t *res,
+                                            const uint64_t *scalar,
+                                            const uint64_t *point))
+{ uint64_t t, k;
+  printf("Testing %s with %d cases\n",name,tests);
+  k = 6;
+
+  int c;
+  for (t = 0; t < tests; ++t)
+   {
+     // With reasonable probability try scalars near the group order
+     // and its negation
+
+     random_bignum(k,b1);
+     if ((rand() & 31) < 2)
+      { bignum_copy(k,b1,k,n_384);
+        if (rand() & 1)
+          b1[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+        else
+          b1[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+        if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+      }
+
+     // Select an affine point actually on the curve to test.
+     // In general it may not agree for random (x,y)
+     // since algorithms often rely on points being on the curve.
+
+     random_bignum(k,b0);
+     reference_scalarmul(k,b2,b0,gen_p384,p_384,n_384,a_384);
+
+     // Pick a nonzero z coordinate and scale things, except if
+     // z = 0, in which case randomize x and y as well. This is
+     // a representation of the point at infinity (group identity).
+
+     random_bignum(k,b0);
+     reference_mod(k,b2+2*k,b0,p_384);
+     if (bignum_iszero(k,b2+2*k))
+      { random_bignum(k,b2);
+        random_bignum(k,b2+k);
+      }
+     else
+      { bignum_tomont_p384(b0,b2+2*k);
+        bignum_montmul_p384(b0,b0,b2+2*k);
+        bignum_tomont_p384(b2,b2);
+        bignum_montmul_p384(b2,b2,b0);
+        bignum_tomont_p384(b0,b0);
+        bignum_montmul_p384(b0,b0,b2+2*k);
+        bignum_tomont_p384(b2+k,b2+k);
+        bignum_montmul_p384(b2+k,b2+k,b0);
+      }
+
+     f(b5,b1,b2);
+     bignum_tomont_p384(b5,b5);
+     bignum_tomont_p384(b5+k,b5+k);
+     bignum_tomont_p384(b5+2*k,b5+2*k);
+     reference_to_affine(k,b3,b5,p_384);
+
+     reference_jscalarmul(k,b6,b1,b2,p_384,n_384,aa_384);
+     bignum_tomont_p384(b6,b6);
+     bignum_tomont_p384(b6+k,b6+k);
+     bignum_tomont_p384(b6+2*k,b6+2*k);
+     reference_to_affine(k,b4,b6,p_384);
+
+     c = reference_compare(2*k,b3,2*k,b4);
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64",-> * ...0x%016"PRIx64" = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64"> not "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b3[0],b3[k],b4[0],b4[k]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { printf("OK: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64",-> * ...0x%016"PRIx64" = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b3[0],b3[k]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_p384_jscalarmul(void)
+{
+#ifdef __x86_64__
+  return 1;
+#else
+  return test_p384_jscalarmul_specific("p384_jscalarmul",p384_jscalarmul);
+#endif
+}
+
+int test_p384_jscalarmul_alt(void)
+{
+#ifdef __x86_64__
+  return 1;
+#else
+  return test_p384_jscalarmul_specific("p384_jscalarmul_alt",
+                                       p384_jscalarmul_alt);
+#endif
+}
+
 int test_p384_montjadd(void)
 { uint64_t t, k;
   printf("Testing p384_montjadd with %d cases\n",tests);
@@ -19436,6 +19539,8 @@ int main(int argc, char *argv[])
     functionaltest(all,"p384_jdouble_alt",test_p384_jdouble_alt);
     functionaltest(all,"p384_jmixadd",test_p384_jmixadd);
     functionaltest(all,"p384_jmixadd_alt",test_p384_jmixadd_alt);
+    functionaltest(all,"p384_jscalarmul",test_p384_jscalarmul);
+    functionaltest(all,"p384_jscalarmul_alt",test_p384_jscalarmul_alt);
     functionaltest(sha3,"sha3_keccak_f1600_alt",test_sha3_keccak_f1600_alt);
     functionaltest(arm,"sha3_keccak_f1600_alt2",test_sha3_keccak_f1600_alt2);
     functionaltest(sha3,"sha3_keccak2_f1600",test_sha3_keccak2_f1600);

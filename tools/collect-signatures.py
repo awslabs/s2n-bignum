@@ -349,6 +349,8 @@ onlyInArm = [
   "p384_jdouble_alt",
   "p384_jmixadd",
   "p384_jmixadd_alt",
+  "p384_jscalarmul",
+  "p384_jscalarmul_alt",
   "bignum_mod_n256k1",
   "bignum_mod_p256k1",
   "curve25519_x25519_byte",
