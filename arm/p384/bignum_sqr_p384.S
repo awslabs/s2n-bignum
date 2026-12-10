@@ -39,8 +39,10 @@ S2N_BN_SYMBOL(bignum_sqr_p384):
 //
 // where L = xl^2, H = xh^2 and D = (xl - xh)^2 = |xl - xh|^2. Each of these
 // 3-word squares is formed from its three cross products, doubled, plus its
-// three diagonal squares. This needs 36 multiplier instructions (mul and
-// umulh) in all rather than the 42 of a 6-word squaring.
+// three diagonal squares. The six diagonal squares x[i]^2 needed for L and
+// H are computed using NEON, two at a time, from 32-bit pieces as in
+// bignum_ksqr_16_32, leaving 24 scalar multiplier instructions (mul and
+// umulh) rather than the 42 of a 6-word squaring.
 //
 // The product 2^384 * h + l is then reduced using the special form of p_384.
 // Since p_384 = 2^384 - c where c = 2^128 + 2^96 - 2^32 + 1, we have
@@ -54,100 +56,144 @@ S2N_BN_SYMBOL(bignum_sqr_p384):
 // the fully reduced result. This works for any inputs < 2^384, whether or
 // not they are reduced mod p_384.
 //
-// The instructions appear in the natural order of this description, and the
-// register allocation is arbitrary.
+// The scalar instructions appear in the natural order of this description,
+// with the NEON instructions interleaved among them, and the register
+// allocation is arbitrary.
 
         ldp     x3, x4, [x1]
+        movi    v0.2d, #0xffffffff
         ldp     x5, x6, [x1, #16]
-        ldp     x1, x7, [x1, #32]
-        subs    x8, x3, x6
-        sbcs    x9, x4, x1
-        sbcs    x10, x5, x7
-        csetm   x11, cc
-        eor     x8, x8, x11
-        eor     x9, x9, x11
-        eor     x10, x10, x11
-        subs    x8, x8, x11
-        sbcs    x9, x9, x11
-        sbc     x10, x10, x11
-        mul     x11, x3, x4
-        umulh   x12, x3, x4
-        mul     x13, x3, x5
-        umulh   x14, x3, x5
+        ldp     x7, x8, [x1, #32]
+        subs    x9, x3, x6
+        ldr     q1, [x1]
+        sbcs    x10, x4, x7
+        sbcs    x11, x5, x8
+        csetm   x12, cc
+        ext     v2.16b, v1.16b, v1.16b, #8
+        eor     x9, x9, x12
+        eor     x10, x10, x12
+        eor     x11, x11, x12
+        shrn    v3.2s, v1.2d, #32
+        subs    x9, x9, x12
+        sbcs    x10, x10, x12
+        sbc     x11, x11, x12
+        zip1    v1.2s, v1.2s, v2.2s
+        mul     x12, x3, x4
+        umulh   x13, x3, x4
+        mul     x14, x3, x5
+        umull   v2.2d, v3.2s, v3.2s
+        umulh   x3, x3, x5
         mul     x15, x4, x5
-        umulh   x16, x4, x5
-        adds    x12, x12, x13
-        adcs    x13, x14, x15
-        adc     x14, x16, xzr
-        adds    x11, x11, x11
-        adcs    x12, x12, x12
-        adcs    x13, x13, x13
-        adcs    x14, x14, x14
-        adc     x15, xzr, xzr
-        mul     x16, x3, x3
-        umulh   x3, x3, x3
-        mul     x17, x4, x4
-        umulh   x4, x4, x4
-        mul     x19, x5, x5
-        umulh   x5, x5, x5
-        adds    x3, x11, x3
-        adcs    x11, x12, x17
-        adcs    x4, x13, x4
-        adcs    x12, x14, x19
-        adc     x5, x15, x5
-        adds    x13, x16, x4
-        adcs    x14, x3, x12
-        adcs    x15, x11, x5
+        umulh   x4, x4, x5
+        umull   v3.2d, v3.2s, v1.2s
+        adds    x5, x13, x14
+        adcs    x3, x3, x15
+        adc     x4, x4, xzr
+        umull   v1.2d, v1.2s, v1.2s
+        adds    x12, x12, x12
+        adcs    x5, x5, x5
+        adcs    x3, x3, x3
+        mov     v4.16b, v3.16b
+        adcs    x4, x4, x4
+        adc     x13, xzr, xzr
+        usra    v4.2d, v1.2d, #32
+        and     v5.16b, v4.16b, v0.16b
+        add     v3.2d, v5.2d, v3.2d
+        usra    v2.2d, v3.2d, #32
+        sli     v1.2d, v3.2d, #32
+        mov     x14, v1.d[0]
+        usra    v2.2d, v4.2d, #32
+        mov     x15, v2.d[0]
+        mov     x16, v1.d[1]
+        mov     x17, v2.d[1]
+        ldr     q1, [x1, #16]
+        ext     v2.16b, v1.16b, v1.16b, #8
+        shrn    v3.2s, v1.2d, #32
+        zip1    v1.2s, v1.2s, v2.2s
+        umull   v2.2d, v3.2s, v3.2s
+        umull   v3.2d, v3.2s, v1.2s
+        umull   v1.2d, v1.2s, v1.2s
+        mov     v4.16b, v3.16b
+        usra    v4.2d, v1.2d, #32
+        and     v5.16b, v4.16b, v0.16b
+        add     v3.2d, v5.2d, v3.2d
+        usra    v2.2d, v3.2d, #32
+        sli     v1.2d, v3.2d, #32
+        mov     x19, v1.d[0]
+        usra    v2.2d, v4.2d, #32
+        mov     x20, v2.d[0]
+        adds    x12, x12, x15
+        ldr     q3, [x1, #32]
+        adcs    x1, x5, x16
+        adcs    x3, x3, x17
+        adcs    x4, x4, x19
+        ext     v4.16b, v3.16b, v3.16b, #8
+        adc     x5, x13, x20
+        adds    x13, x14, x3
+        adcs    x15, x12, x4
+        shrn    v5.2s, v3.2d, #32
+        adcs    x16, x1, x5
+        adcs    x3, x3, xzr
         adcs    x4, x4, xzr
-        adcs    x12, x12, xzr
+        zip1    v3.2s, v3.2s, v4.2s
         adcs    x5, x5, xzr
         adc     x17, xzr, xzr
-        mul     x19, x6, x1
-        umulh   x20, x6, x1
-        mul     x21, x6, x7
-        umulh   x22, x6, x7
-        mul     x23, x1, x7
-        umulh   x24, x1, x7
-        adds    x20, x20, x21
-        adcs    x21, x22, x23
-        adc     x22, x24, xzr
-        adds    x19, x19, x19
-        adcs    x20, x20, x20
-        adcs    x21, x21, x21
-        adcs    x22, x22, x22
-        adc     x23, xzr, xzr
-        mul     x24, x6, x6
-        umulh   x6, x6, x6
-        mul     x25, x1, x1
-        umulh   x1, x1, x1
-        mul     x26, x7, x7
-        umulh   x7, x7, x7
-        adds    x6, x19, x6
-        adcs    x19, x20, x25
-        adcs    x1, x21, x1
-        adcs    x20, x22, x26
-        adc     x7, x23, x7
-        adds    x21, x1, x24
-        adcs    x22, x20, x6
-        adcs    x23, x7, x19
-        adcs    x1, x1, xzr
-        adcs    x20, x20, xzr
+        mul     x19, x6, x7
+        umull   v4.2d, v5.2s, v5.2s
+        umulh   x20, x6, x7
+        mul     x21, x6, x8
+        umulh   x6, x6, x8
+        umull   v5.2d, v5.2s, v3.2s
+        mul     x22, x7, x8
+        umulh   x7, x7, x8
+        adds    x8, x20, x21
+        umull   v3.2d, v3.2s, v3.2s
+        adcs    x6, x6, x22
         adc     x7, x7, xzr
-        adds    x13, x13, x24
-        adcs    x6, x14, x6
-        adcs    x14, x15, x19
-        adcs    x4, x4, x21
-        adcs    x12, x12, x22
-        adcs    x5, x5, x23
-        adcs    x1, x17, x1
-        adcs    x15, xzr, x20
-        adc     x7, xzr, x7
-        mul     x17, x8, x9
-        umulh   x19, x8, x9
-        mul     x20, x8, x10
-        umulh   x21, x8, x10
-        mul     x22, x9, x10
-        umulh   x23, x9, x10
+        adds    x19, x19, x19
+        mov     v6.16b, v5.16b
+        adcs    x8, x8, x8
+        adcs    x6, x6, x6
+        adcs    x7, x7, x7
+        usra    v6.2d, v3.2d, #32
+        adc     x20, xzr, xzr
+        mov     x21, v1.d[1]
+        mov     x22, v2.d[1]
+        and     v0.16b, v6.16b, v0.16b
+        add     v0.2d, v0.2d, v5.2d
+        usra    v4.2d, v0.2d, #32
+        sli     v3.2d, v0.2d, #32
+        mov     x23, v3.d[0]
+        usra    v4.2d, v6.2d, #32
+        mov     x24, v4.d[0]
+        mov     x25, v3.d[1]
+        mov     x26, v4.d[1]
+        adds    x19, x19, x22
+        adcs    x8, x8, x23
+        adcs    x6, x6, x24
+        adcs    x7, x7, x25
+        adc     x20, x20, x26
+        adds    x22, x6, x21
+        adcs    x23, x7, x19
+        adcs    x24, x20, x8
+        adcs    x6, x6, xzr
+        adcs    x7, x7, xzr
+        adc     x20, x20, xzr
+        adds    x13, x13, x21
+        adcs    x15, x15, x19
+        adcs    x8, x16, x8
+        adcs    x3, x3, x22
+        adcs    x4, x4, x23
+        adcs    x5, x5, x24
+        adcs    x6, x17, x6
+        adcs    x7, xzr, x7
+        adc     x16, xzr, x20
+        mul     x17, x9, x10
+        umulh   x19, x9, x10
+        mul     x20, x9, x11
+        umulh   x21, x9, x11
+        mul     x22, x10, x11
+        umulh   x23, x10, x11
         adds    x19, x19, x20
         adcs    x20, x21, x22
         adc     x21, x23, xzr
@@ -156,66 +202,66 @@ S2N_BN_SYMBOL(bignum_sqr_p384):
         adcs    x20, x20, x20
         adcs    x21, x21, x21
         adc     x22, xzr, xzr
-        mul     x23, x8, x8
-        umulh   x8, x8, x8
-        mul     x24, x9, x9
+        mul     x23, x9, x9
         umulh   x9, x9, x9
-        mul     x25, x10, x10
+        mul     x24, x10, x10
         umulh   x10, x10, x10
-        adds    x8, x17, x8
+        mul     x25, x11, x11
+        umulh   x11, x11, x11
+        adds    x9, x17, x9
         adcs    x17, x19, x24
-        adcs    x9, x20, x9
-        adcs    x19, x21, x25
-        adc     x10, x22, x10
-        subs    x13, x13, x23
-        sbcs    x6, x6, x8
-        sbcs    x8, x14, x17
-        sbcs    x4, x4, x9
-        sbcs    x9, x12, x19
-        sbcs    x5, x5, x10
-        sbcs    x1, x1, xzr
-        sbcs    x10, x15, xzr
-        sbc     x7, x7, xzr
-        lsl     x12, x4, #32
-        lsr     x14, x4, #32
-        orr     x14, x14, x9, lsl #32
-        lsr     x15, x9, #32
-        orr     x15, x15, x5, lsl #32
-        lsr     x17, x5, #32
-        orr     x17, x17, x1, lsl #32
-        lsr     x19, x1, #32
-        orr     x19, x19, x10, lsl #32
-        lsr     x20, x10, #32
-        orr     x20, x20, x7, lsl #32
-        lsr     x21, x7, #32
-        adds    x16, x16, x4
-        adcs    x3, x3, x9
-        adcs    x11, x11, x5
-        adcs    x13, x13, x1
-        adcs    x6, x6, x10
-        adcs    x8, x8, x7
-        adc     x22, xzr, xzr
-        adds    x4, x14, x4
-        adcs    x9, x15, x9
-        adcs    x5, x17, x5
-        adcs    x1, x19, x1
         adcs    x10, x20, x10
-        adcs    x7, x21, x7
+        adcs    x19, x21, x25
+        adc     x11, x22, x11
+        subs    x13, x13, x23
+        sbcs    x9, x15, x9
+        sbcs    x8, x8, x17
+        sbcs    x3, x3, x10
+        sbcs    x4, x4, x19
+        sbcs    x5, x5, x11
+        sbcs    x6, x6, xzr
+        sbcs    x7, x7, xzr
+        sbc     x10, x16, xzr
+        lsl     x11, x3, #32
+        lsr     x15, x3, #32
+        orr     x15, x15, x4, lsl #32
+        lsr     x16, x4, #32
+        orr     x16, x16, x5, lsl #32
+        lsr     x17, x5, #32
+        orr     x17, x17, x6, lsl #32
+        lsr     x19, x6, #32
+        orr     x19, x19, x7, lsl #32
+        lsr     x20, x7, #32
+        orr     x20, x20, x10, lsl #32
+        lsr     x21, x10, #32
+        adds    x14, x14, x3
+        adcs    x12, x12, x4
+        adcs    x1, x1, x5
+        adcs    x13, x13, x6
+        adcs    x9, x9, x7
+        adcs    x8, x8, x10
+        adc     x22, xzr, xzr
+        adds    x3, x15, x3
+        adcs    x4, x16, x4
+        adcs    x5, x17, x5
+        adcs    x6, x19, x6
+        adcs    x7, x20, x7
+        adcs    x10, x21, x10
         adc     x23, xzr, xzr
-        adds    x3, x3, x12
-        adcs    x4, x11, x4
-        adcs    x9, x13, x9
-        adcs    x5, x6, x5
-        adcs    x1, x8, x1
-        adcs    x6, x22, x10
-        adcs    x7, x7, xzr
+        adds    x12, x12, x11
+        adcs    x1, x1, x3
+        adcs    x3, x13, x4
+        adcs    x4, x9, x5
+        adcs    x5, x8, x6
+        adcs    x6, x22, x7
+        adcs    x7, x10, xzr
         adc     x8, x23, xzr
-        subs    x10, x16, x12
-        sbcs    x3, x3, x14
-        sbcs    x4, x4, x15
-        sbcs    x9, x9, x17
-        sbcs    x5, x5, x19
-        sbcs    x1, x1, x20
+        subs    x9, x14, x11
+        sbcs    x10, x12, x15
+        sbcs    x1, x1, x16
+        sbcs    x3, x3, x17
+        sbcs    x4, x4, x19
+        sbcs    x5, x5, x20
         sbcs    x6, x6, x21
         sbcs    x7, x7, xzr
         sbc     x8, x8, xzr
@@ -241,27 +287,27 @@ S2N_BN_SYMBOL(bignum_sqr_p384):
         adcs    x14, x8, x14
         adcs    x16, x7, xzr
         adc     x17, x12, xzr
-        adds    x6, x10, x6
-        adcs    x11, x3, x11
-        adcs    x8, x4, x8
-        adcs    x7, x9, x7
-        adcs    x12, x5, x12
-        adc     x19, x1, xzr
-        adds    x10, x10, x15
-        adcs    x3, x3, x13
-        adcs    x4, x4, x14
-        adcs    x9, x9, x16
-        adcs    x5, x5, x17
-        adcs    x1, x1, xzr
-        csel    x6, x10, x6, cs
-        csel    x3, x3, x11, cs
-        csel    x4, x4, x8, cs
-        csel    x7, x9, x7, cs
-        csel    x5, x5, x12, cs
-        csel    x1, x1, x19, cs
-        stp     x6, x3, [x0]
-        stp     x4, x7, [x0, #16]
-        stp     x5, x1, [x0, #32]
+        adds    x6, x9, x6
+        adcs    x11, x10, x11
+        adcs    x8, x1, x8
+        adcs    x7, x3, x7
+        adcs    x12, x4, x12
+        adc     x19, x5, xzr
+        adds    x9, x9, x15
+        adcs    x10, x10, x13
+        adcs    x1, x1, x14
+        adcs    x3, x3, x16
+        adcs    x4, x4, x17
+        adcs    x5, x5, xzr
+        csel    x6, x9, x6, cs
+        csel    x9, x10, x11, cs
+        csel    x1, x1, x8, cs
+        csel    x3, x3, x7, cs
+        csel    x4, x4, x12, cs
+        csel    x5, x5, x19, cs
+        stp     x6, x9, [x0]
+        stp     x1, x3, [x0, #16]
+        stp     x4, x5, [x0, #32]
 
 // Restore registers
 
