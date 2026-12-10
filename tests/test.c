@@ -15796,9 +15796,6 @@ int test_p384_jscalarmul_alt(void)
 
 int test_p384_jscalarmulbase(void)
 {
-#ifdef __x86_64__
-  return 1;
-#else
   uint64_t t, k;
   printf("Testing p384_jscalarmulbase with %d cases\n",tests);
   k = 6;
@@ -15808,8 +15805,9 @@ int test_p384_jscalarmulbase(void)
    {
      // With reasonable probability try scalars near the group order
      // and its negation, and small scalars and their negations, i.e.
-     // scalars near 2^384. The function does not reduce the scalar
-     // mod n_384, so unreduced scalars are worth testing too.
+     // scalars near 2^384, and powers of 2 and their negations. The
+     // function does not reduce the scalar mod n_384, so unreduced
+     // scalars are worth testing too.
 
      random_bignum(k,b1);
      switch (rand() & 31)
@@ -15824,6 +15822,15 @@ int test_p384_jscalarmulbase(void)
           break;
         case 2:
           bignum_of_word(k,b1,rand() & 255);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 3:
+          bignum_of_word(k,b1,rand() & 255);
+          for (c = 0; c < 6; ++c) b1[c] = ~b1[c];
+          break;
+        case 4:
+          bignum_of_word(k,b1,0);
+          b1[(rand() & 0xff) % 6] = UINT64_C(1) << (rand() & 63);
           if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
           break;
       }
@@ -15868,7 +15875,6 @@ int test_p384_jscalarmulbase(void)
    }
   printf("All OK\n");
   return 0;
-#endif
 }
 
 int test_p384_jscalarmulbase_alt(void)
@@ -20268,6 +20274,7 @@ int main(int argc, char *argv[])
   functionaltest(all,"p384_jmixadd_alt",test_p384_jmixadd_alt);
   functionaltest(bmi,"p384_jscalarmul",test_p384_jscalarmul);
   functionaltest(all,"p384_jscalarmul_alt",test_p384_jscalarmul_alt);
+  functionaltest(bmi,"p384_jscalarmulbase",test_p384_jscalarmulbase);
   functionaltest(all,"p384_jscalarmulbase_alt",test_p384_jscalarmulbase_alt);
   functionaltest(bmi,"p384_montjadd",test_p384_montjadd);
   functionaltest(all,"p384_montjadd_alt",test_p384_montjadd_alt);
@@ -20319,7 +20326,6 @@ int main(int argc, char *argv[])
     functionaltest(all,"bignum_copy_row_from_table_16",test_bignum_copy_row_from_table_16);
     functionaltest(all,"bignum_copy_row_from_table_32",test_bignum_copy_row_from_table_32);
     functionaltest(all,"bignum_emontredc_8n_cdiff",test_bignum_emontredc_8n_cdiff);
-    functionaltest(all,"p384_jscalarmulbase",test_p384_jscalarmulbase);
     functionaltest(all,"p384_jscalarmuldouble_VARIABLE_TIME_alt",test_p384_jscalarmuldouble_VARIABLE_TIME_alt);
     functionaltest(all,"p384_montjscalarmuldouble_VARIABLE_TIME",test_p384_montjscalarmuldouble_VARIABLE_TIME);
     functionaltest(all,"p384_montjscalarmuldouble_VARIABLE_TIME_alt",test_p384_montjscalarmuldouble_VARIABLE_TIME_alt);
