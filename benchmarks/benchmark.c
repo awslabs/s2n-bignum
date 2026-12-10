@@ -1353,6 +1353,9 @@ void call_p256_scalarmulbase_alt__4(void) repeatfewer(10,p256_scalarmulbase_alt(
 void call_p256_scalarmulbase_alt__5(void) repeatfewer(10,p256_scalarmulbase_alt(b1,b2,5,bigbuff))
 void call_p256_scalarmulbase_alt__6(void) repeatfewer(10,p256_scalarmulbase_alt(b1,b2,6,bigbuff))
 
+void call_p384_jadd_alt(void) repeat(p384_jadd_alt(b1,b2,b3))
+void call_p384_jdouble_alt(void) repeat(p384_jdouble_alt(b1,b2))
+void call_p384_jmixadd_alt(void) repeat(p384_jmixadd_alt(b1,b2,b3))
 void call_p384_montjadd(void) repeat(p384_montjadd(b1,b2,b3))
 void call_p384_montjadd_alt(void) repeat(p384_montjadd_alt(b1,b2,b3))
 void call_p384_montjdouble(void) repeat(p384_montjdouble(b1,b2))
@@ -1432,11 +1435,8 @@ void call_bignum_copy_row_from_table_32__32(void) {}
 
 void call_bignum_emontredc_8n_cdiff__32(void) {}
 void call_p384_jadd(void) {}
-void call_p384_jadd_alt(void) {}
 void call_p384_jdouble(void) {}
-void call_p384_jdouble_alt(void) {}
 void call_p384_jmixadd(void) {}
-void call_p384_jmixadd_alt(void) {}
 void call_p384_jscalarmul(void) {}
 void call_p384_jscalarmul_alt(void) {}
 void call_p384_jscalarmulbase(void) {}
@@ -1536,11 +1536,8 @@ void call_bignum_copy_row_from_table_32__32(void) \
 
 void call_bignum_emontredc_8n_cdiff__32(void) repeat(bignum_emontredc_8n_cdiff(32,b0,b1,b2[0],b3))
 void call_p384_jadd(void) repeat(p384_jadd(b1,b2,b3))
-void call_p384_jadd_alt(void) repeat(p384_jadd_alt(b1,b2,b3))
 void call_p384_jdouble(void) repeat(p384_jdouble(b1,b2))
-void call_p384_jdouble_alt(void) repeat(p384_jdouble_alt(b1,b2))
 void call_p384_jmixadd(void) repeat(p384_jmixadd(b1,b2,b3))
-void call_p384_jmixadd_alt(void) repeat(p384_jmixadd_alt(b1,b2,b3))
 void call_p384_jscalarmul(void) repeatfewer(10,p384_jscalarmul(b1,b2,b3))
 void call_p384_jscalarmul_alt(void) repeatfewer(10,p384_jscalarmul_alt(b1,b2,b3))
 void call_p384_jscalarmulbase(void) repeatfewer(10,p384_jscalarmulbase(b1,b2))
@@ -2112,11 +2109,11 @@ int main(int argc, char *argv[])
   timingtest(all,"p256_scalarmulbase_alt (block size 5)",call_p256_scalarmulbase_alt__5);
   timingtest(all,"p256_scalarmulbase_alt (block size 6)",call_p256_scalarmulbase_alt__6);
   timingtest(arm,"p384_jadd",call_p384_jadd);
-  timingtest(arm,"p384_jadd_alt",call_p384_jadd_alt);
+  timingtest(all,"p384_jadd_alt",call_p384_jadd_alt);
   timingtest(arm,"p384_jdouble",call_p384_jdouble);
-  timingtest(arm,"p384_jdouble_alt",call_p384_jdouble_alt);
+  timingtest(all,"p384_jdouble_alt",call_p384_jdouble_alt);
   timingtest(arm,"p384_jmixadd",call_p384_jmixadd);
-  timingtest(arm,"p384_jmixadd_alt",call_p384_jmixadd_alt);
+  timingtest(all,"p384_jmixadd_alt",call_p384_jmixadd_alt);
   timingtest(arm,"p384_jscalarmul",call_p384_jscalarmul);
   timingtest(arm,"p384_jscalarmul_alt",call_p384_jscalarmul_alt);
   timingtest(arm,"p384_jscalarmulbase",call_p384_jscalarmulbase);

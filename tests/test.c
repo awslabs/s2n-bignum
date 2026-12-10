@@ -15600,12 +15600,7 @@ int test_p384_jadd(void)
 }
 
 int test_p384_jadd_alt(void)
-{
-#ifdef __x86_64__
-  return 1;
-#else
-  return test_p384_jadd_specific("p384_jadd_alt",p384_jadd_alt);
-#endif
+{ return test_p384_jadd_specific("p384_jadd_alt",p384_jadd_alt);
 }
 
 int test_p384_jdouble_specific(const char *name,
@@ -15652,12 +15647,7 @@ int test_p384_jdouble(void)
 }
 
 int test_p384_jdouble_alt(void)
-{
-#ifdef __x86_64__
-  return 1;
-#else
-  return test_p384_jdouble_specific("p384_jdouble_alt",p384_jdouble_alt);
-#endif
+{ return test_p384_jdouble_specific("p384_jdouble_alt",p384_jdouble_alt);
 }
 
 int test_p384_jmixadd_specific(const char *name,
@@ -15707,12 +15697,7 @@ int test_p384_jmixadd(void)
 }
 
 int test_p384_jmixadd_alt(void)
-{
-#ifdef __x86_64__
-  return 1;
-#else
-  return test_p384_jmixadd_specific("p384_jmixadd_alt",p384_jmixadd_alt);
-#endif
+{ return test_p384_jmixadd_specific("p384_jmixadd_alt",p384_jmixadd_alt);
 }
 
 int test_p384_jscalarmul_specific(const char *name,
@@ -19805,6 +19790,9 @@ int main(int argc, char *argv[])
   functionaltest(all,"p256_scalarmul_alt",test_p256_scalarmul_alt);
   functionaltest(bmi,"p256_scalarmulbase",test_p256_scalarmulbase);
   functionaltest(all,"p256_scalarmulbase_alt",test_p256_scalarmulbase_alt);
+  functionaltest(all,"p384_jadd_alt",test_p384_jadd_alt);
+  functionaltest(all,"p384_jdouble_alt",test_p384_jdouble_alt);
+  functionaltest(all,"p384_jmixadd_alt",test_p384_jmixadd_alt);
   functionaltest(bmi,"p384_montjadd",test_p384_montjadd);
   functionaltest(all,"p384_montjadd_alt",test_p384_montjadd_alt);
   functionaltest(bmi,"p384_montjdouble",test_p384_montjdouble);
@@ -19856,11 +19844,8 @@ int main(int argc, char *argv[])
     functionaltest(all,"bignum_copy_row_from_table_32",test_bignum_copy_row_from_table_32);
     functionaltest(all,"bignum_emontredc_8n_cdiff",test_bignum_emontredc_8n_cdiff);
     functionaltest(all,"p384_jadd",test_p384_jadd);
-    functionaltest(all,"p384_jadd_alt",test_p384_jadd_alt);
     functionaltest(all,"p384_jdouble",test_p384_jdouble);
-    functionaltest(all,"p384_jdouble_alt",test_p384_jdouble_alt);
     functionaltest(all,"p384_jmixadd",test_p384_jmixadd);
-    functionaltest(all,"p384_jmixadd_alt",test_p384_jmixadd_alt);
     functionaltest(all,"p384_jscalarmul",test_p384_jscalarmul);
     functionaltest(all,"p384_jscalarmul_alt",test_p384_jscalarmul_alt);
     functionaltest(all,"p384_jscalarmulbase",test_p384_jscalarmulbase);

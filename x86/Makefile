@@ -108,6 +108,9 @@ POINT_OBJ = curve25519/curve25519_ladderstep.o \
             p256/p256_scalarmul_alt.o \
             p256/p256_scalarmulbase.o \
             p256/p256_scalarmulbase_alt.o \
+            p384/p384_jadd_alt.o \
+            p384/p384_jdouble_alt.o \
+            p384/p384_jmixadd_alt.o \
             p384/p384_montjadd.o \
             p384/p384_montjadd_alt.o \
             p384/p384_montjdouble.o \
@@ -538,6 +541,9 @@ p256/p256_scalarmul.native: p256/bignum_demont_p256.native p256/bignum_inv_p256.
 p256/p256_scalarmul_alt.native: p256/bignum_demont_p256.native p256/bignum_inv_p256.native p256/p256_montjadd_alt.native p256/p256_montjdouble_alt.native p256/p256_montjmixadd_alt.native
 p256/p256_scalarmulbase.native: p256/bignum_demont_p256.native p256/bignum_inv_p256.native p256/p256_montjmixadd.native
 p256/p256_scalarmulbase_alt.native: p256/bignum_demont_p256.native p256/bignum_inv_p256.native p256/p256_montjmixadd_alt.native
+p384/p384_jadd_alt.native: p384/bignum_sqr_p384_alt.native p384/bignum_mul_p384_alt.native
+p384/p384_jdouble_alt.native: p384/bignum_sqr_p384_alt.native p384/bignum_mul_p384_alt.native
+p384/p384_jmixadd_alt.native: p384/bignum_sqr_p384_alt.native p384/bignum_mul_p384_alt.native
 p384/p384_montjadd.native: p384/bignum_montsqr_p384.native p384/bignum_montmul_p384.native p384/bignum_sub_p384.native
 p384/p384_montjdouble.native: p384/bignum_montsqr_p384.native p384/bignum_montmul_p384.native p384/bignum_sub_p384.native p384/bignum_add_p384.native
 p384/p384_montjscalarmul.native: \
