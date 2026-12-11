@@ -343,6 +343,7 @@ onlyInArm = [
   "p384_jscalarmul_alt",
   "p384_jscalarmulbase",
   "p384_jscalarmulbase_alt",
+  "p384_jscalarmuldouble_VARIABLE_TIME_alt",
   "p384_montjscalarmuldouble_VARIABLE_TIME",
   "p384_montjscalarmuldouble_VARIABLE_TIME_alt",
   "bignum_mod_n256k1",

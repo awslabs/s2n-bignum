@@ -1441,6 +1441,7 @@ void call_p384_jscalarmul(void) {}
 void call_p384_jscalarmul_alt(void) {}
 void call_p384_jscalarmulbase(void) {}
 void call_p384_jscalarmulbase_alt(void) {}
+void call_p384_jscalarmuldouble_VARIABLE_TIME_alt(void) {}
 void call_p384_montjscalarmuldouble_VARIABLE_TIME(void) {}
 void call_p384_montjscalarmuldouble_VARIABLE_TIME_alt(void) {}
 void call_sha3_keccak_f1600_alt(void) {}
@@ -1541,6 +1542,7 @@ void call_p384_jscalarmul(void) repeatfewer(10,p384_jscalarmul(b1,b2,b3))
 void call_p384_jscalarmul_alt(void) repeatfewer(10,p384_jscalarmul_alt(b1,b2,b3))
 void call_p384_jscalarmulbase(void) repeatfewer(10,p384_jscalarmulbase(b1,b2))
 void call_p384_jscalarmulbase_alt(void) repeatfewer(10,p384_jscalarmulbase_alt(b1,b2))
+void call_p384_jscalarmuldouble_VARIABLE_TIME_alt(void) repeatfewer(10,p384_jscalarmuldouble_VARIABLE_TIME_alt(b1,b2,b3,b4))
 void call_p384_montjscalarmuldouble_VARIABLE_TIME(void) repeatfewer(10,p384_montjscalarmuldouble_VARIABLE_TIME(b1,b2,b3,b4))
 void call_p384_montjscalarmuldouble_VARIABLE_TIME_alt(void) repeatfewer(10,p384_montjscalarmuldouble_VARIABLE_TIME_alt(b1,b2,b3,b4))
 
@@ -2119,6 +2121,7 @@ int main(int argc, char *argv[])
   timingtest(arm,"p384_jscalarmul_alt",call_p384_jscalarmul_alt);
   timingtest(arm,"p384_jscalarmulbase",call_p384_jscalarmulbase);
   timingtest(arm,"p384_jscalarmulbase_alt",call_p384_jscalarmulbase_alt);
+  timingtest(arm,"p384_jscalarmuldouble_VARIABLE_TIME_alt",call_p384_jscalarmuldouble_VARIABLE_TIME_alt);
   timingtest(bmi,"p384_montjadd",call_p384_montjadd);
   timingtest(all,"p384_montjadd_alt",call_p384_montjadd_alt);
   timingtest(bmi,"p384_montjdouble",call_p384_montjdouble);

@@ -60,6 +60,7 @@ OBJ = bignum_add_p384.o \
       p384_jscalarmul_alt.o \
       p384_jscalarmulbase.o \
       p384_jscalarmulbase_alt.o \
+      p384_jscalarmuldouble_VARIABLE_TIME_alt.o \
       p384_montjadd.o \
       p384_montjadd_alt.o \
       p384_montjdouble.o \

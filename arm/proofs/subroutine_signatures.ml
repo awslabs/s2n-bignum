@@ -5631,6 +5631,26 @@ let subroutine_signatures = [
    ])
 );
 
+("p384_jscalarmuldouble_VARIABLE_TIME_alt",
+  ([(*args*)
+     ("res", "uint64_t[static 18]", (*is const?*)"false");
+     ("scalar", "uint64_t[static 6]", (*is const?*)"true");
+     ("point", "uint64_t[static 18]", (*is const?*)"true");
+     ("bscalar", "uint64_t[static 6]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("scalar", "6"(* num elems *), 8(* elem bytesize *));
+    ("point", "18"(* num elems *), 8(* elem bytesize *));
+    ("bscalar", "6"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("res", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
 ("p384_montjadd",
   ([(*args*)
      ("p3", "uint64_t[static 18]", (*is const?*)"false");

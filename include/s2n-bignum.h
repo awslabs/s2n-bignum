@@ -1344,6 +1344,10 @@ extern void p384_jscalarmul_alt(uint64_t res[S2N_BIGNUM_STATIC 18],const uint64_
 extern void p384_jscalarmulbase(uint64_t res[S2N_BIGNUM_STATIC 18],const uint64_t scalar[S2N_BIGNUM_STATIC 6]);
 extern void p384_jscalarmulbase_alt(uint64_t res[S2N_BIGNUM_STATIC 18],const uint64_t scalar[S2N_BIGNUM_STATIC 6]);
 
+// Jacobian form double scalar multiplication for P-384, scalar * point + bscalar * G, variable time
+// Inputs scalar[6], point[18], bscalar[6]; output res[18]
+extern void p384_jscalarmuldouble_VARIABLE_TIME_alt(uint64_t res[S2N_BIGNUM_STATIC 18],const uint64_t scalar[S2N_BIGNUM_STATIC 6],const uint64_t point[S2N_BIGNUM_STATIC 18],const uint64_t bscalar[S2N_BIGNUM_STATIC 6]);
+
 // Point addition on NIST curve P-384 in Montgomery-Jacobian coordinates
 // Inputs p1[18], p2[18]; output p3[18]
 extern void p384_montjadd(uint64_t p3[S2N_BIGNUM_STATIC 18],const uint64_t p1[S2N_BIGNUM_STATIC 18],const uint64_t p2[S2N_BIGNUM_STATIC 18]);
