@@ -269,6 +269,7 @@ OBJ = curve25519/bignum_add_p25519.o \
       p384/p384_montjscalarmul_alt.o \
       p384/p384_montjscalarmulbase.o \
       p384/p384_montjscalarmulbase_alt.o \
+      p384/p384_montjscalarmuldouble_VARIABLE_TIME_alt.o \
       p521/bignum_add_p521.o \
       p521/bignum_cmul_p521.o \
       p521/bignum_cmul_p521_alt.o \
