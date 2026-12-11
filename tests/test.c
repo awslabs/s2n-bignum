@@ -16118,11 +16118,7 @@ int test_p384_jscalarmuldouble_VARIABLE_TIME(void)
 }
 
 int test_p384_jscalarmuldouble_VARIABLE_TIME_alt(void)
-{
-#ifdef __x86_64__
-  return 1;
-#else
-  uint64_t t, k;
+{ uint64_t t, k;
   printf("Testing p384_jscalarmuldouble_VARIABLE_TIME_alt with %d cases\n",
          tests);
   k = 6;
@@ -16245,9 +16241,9 @@ int test_p384_jscalarmuldouble_VARIABLE_TIME_alt(void)
      reference_add_samelen(2*k,b7,b7,b8);
      reference_mod(2*k,b10,b7,b9);
 
-     bignum_tomont_p384(b5,b5);
-     bignum_tomont_p384(b5+k,b5+k);
-     bignum_tomont_p384(b5+2*k,b5+2*k);
+     bignum_tomont_p384_alt(b5,b5);
+     bignum_tomont_p384_alt(b5+k,b5+k);
+     bignum_tomont_p384_alt(b5+2*k,b5+2*k);
      reference_to_affine(k,b3,b5,p_384);
      reference_scalarmul(k,b4,b10,gen_p384,p_384,n_384,a_384);
 
@@ -16271,7 +16267,6 @@ int test_p384_jscalarmuldouble_VARIABLE_TIME_alt(void)
    }
   printf("All OK\n");
   return 0;
-#endif
 }
 
 int test_p384_montjadd(void)
@@ -20423,6 +20418,7 @@ int main(int argc, char *argv[])
   functionaltest(all,"p384_jscalarmul_alt",test_p384_jscalarmul_alt);
   functionaltest(bmi,"p384_jscalarmulbase",test_p384_jscalarmulbase);
   functionaltest(all,"p384_jscalarmulbase_alt",test_p384_jscalarmulbase_alt);
+  functionaltest(all,"p384_jscalarmuldouble_VARIABLE_TIME_alt",test_p384_jscalarmuldouble_VARIABLE_TIME_alt);
   functionaltest(bmi,"p384_montjadd",test_p384_montjadd);
   functionaltest(all,"p384_montjadd_alt",test_p384_montjadd_alt);
   functionaltest(bmi,"p384_montjdouble",test_p384_montjdouble);
@@ -20476,7 +20472,6 @@ int main(int argc, char *argv[])
     functionaltest(all,"bignum_copy_row_from_table_32",test_bignum_copy_row_from_table_32);
     functionaltest(all,"bignum_emontredc_8n_cdiff",test_bignum_emontredc_8n_cdiff);
     functionaltest(all,"p384_jscalarmuldouble_VARIABLE_TIME",test_p384_jscalarmuldouble_VARIABLE_TIME);
-    functionaltest(all,"p384_jscalarmuldouble_VARIABLE_TIME_alt",test_p384_jscalarmuldouble_VARIABLE_TIME_alt);
     functionaltest(sha3,"sha3_keccak_f1600_alt",test_sha3_keccak_f1600_alt);
     functionaltest(arm,"sha3_keccak_f1600_alt2",test_sha3_keccak_f1600_alt2);
     functionaltest(sha3,"sha3_keccak2_f1600",test_sha3_keccak2_f1600);
