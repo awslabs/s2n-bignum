@@ -38,21 +38,24 @@ S2N_BN_SYMBOL(bignum_sqr_p384_alt):
 // Since p_384 = 2^384 - c where c = 2^128 + 2^96 - 2^32 + 1, we have
 // 2^384 == c (mod p_384), and h * c = h + 2^128 * h + 2^64 * s - s, where
 // s = 2^32 * h is a 7-word value formed with extr. The first fold computes
-// l + h * c < 2^513 using four carry chains. The part g of this above 2^384
-// is at most c, and the second fold adds g * c, formed in the same way, to
-// the low 384 bits, giving a value < 2^384 + 2^259 < 2 * p_384. A final
-// conditional subtraction of p_384 then gives the fully reduced result. This
-// works for any inputs < 2^384, whether or not they are reduced mod p_384.
+// l + h * c + 2^384 < 2^514 using four carry chains, the 2^384 being added
+// for free in the carry out of l + h. The part g of this above 2^384 has
+// 1 <= g <= c + 1, and the second fold adds g * c, formed in the same way,
+// to the low 384 bits, giving a value t with c <= t < 2^384 + 2^259 and
+// t == x^2 + c (mod p_384). So the fully reduced result is t - 2^384 if
+// bit 384 of t is set and t - c = t + p_384 - 2^384 otherwise, and the final
+// correction is just a masked addition of p_384 modulo 2^384, without any
+// comparison. This works for any inputs < 2^384, whether or not they are
+// reduced mod p_384.
 //
 // The instruction order was chosen by a simple list scheduler targeting
 // Neoverse V2, and the register allocation is arbitrary. The product, the
 // two folds and the final correction appear in that order, except that the
-// two constants used in the final correction are set up at the start.
+// constant 1 used in the first fold is set up at the start.
 
         ldp     x3, x4, [x1]
         ldp     x5, x6, [x1, #16]
         ldp     x1, x7, [x1, #32]
-        mov     x8, #0xffffffff
         mov     x9, #1
         mul     x10, x3, x5
         umulh   x11, x3, x4
@@ -156,7 +159,7 @@ S2N_BN_SYMBOL(bignum_sqr_p384_alt):
         adcs    x4, x4, x1
         adcs    x11, x11, x14
         adcs    x5, x5, x7
-        adc     x20, xzr, xzr
+        adc     x20, x9, xzr
         subs    x3, x3, x15
         sbcs    x19, x19, x16
         sbcs    x10, x10, x17
@@ -203,20 +206,16 @@ S2N_BN_SYMBOL(bignum_sqr_p384_alt):
         adcs    x4, x4, x7
         adcs    x6, x6, x13
         adcs    x1, x1, xzr
-        adc     x7, xzr, xzr
-        subs    x11, x3, x8
-        adcs    x8, x5, x8
-        adcs    x9, x10, x9
-        adcs    x12, x4, xzr
-        adcs    x13, x6, xzr
-        adcs    x14, x1, xzr
-        sbcs    xzr, x7, xzr
-        csel    x3, x3, x11, lo
-        csel    x5, x5, x8, lo
-        csel    x7, x10, x9, lo
-        csel    x4, x4, x12, lo
-        csel    x6, x6, x13, lo
-        csel    x1, x1, x14, lo
+        csetm   x8, cc
+        and     x9, x8, #0x00000000ffffffff
+        and     x11, x8, #0xffffffff00000000
+        and     x12, x8, #0xfffffffffffffffe
+        adds    x3, x3, x9
+        adcs    x5, x5, x11
+        adcs    x7, x10, x12
+        adcs    x4, x4, x8
+        adcs    x6, x6, x8
+        adc     x1, x1, x8
         stp     x3, x5, [x0]
         stp     x7, x4, [x0, #16]
         stp     x6, x1, [x0, #32]

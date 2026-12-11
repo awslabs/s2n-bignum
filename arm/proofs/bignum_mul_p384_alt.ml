@@ -22,7 +22,6 @@ let bignum_mul_p384_alt_mc = define_assert_from_elf "bignum_mul_p384_alt_mc" "ar
   0xa9401023;       (* arm_LDP X3 X4 X1 (Immediate_Offset (iword (&0))) *)
   0xa9411825;       (* arm_LDP X5 X6 X1 (Immediate_Offset (iword (&16))) *)
   0xa9402047;       (* arm_LDP X7 X8 X2 (Immediate_Offset (iword (&0))) *)
-  0xb2407fe9;       (* arm_MOV X9 (rvalue (word 4294967295)) *)
   0xd280002a;       (* arm_MOV X10 (rvalue (word 1)) *)
   0xa9422c21;       (* arm_LDP X1 X11 X1 (Immediate_Offset (iword (&32))) *)
   0xa941344c;       (* arm_LDP X12 X13 X2 (Immediate_Offset (iword (&16))) *)
@@ -176,7 +175,7 @@ let bignum_mul_p384_alt_mc = define_assert_from_elf "bignum_mul_p384_alt_mc" "ar
   0xba06022c;       (* arm_ADCS X12 X17 X6 *)
   0xba01026d;       (* arm_ADCS X13 X19 X1 *)
   0xba02028e;       (* arm_ADCS X14 X20 X2 *)
-  0x9a1f03ef;       (* arm_ADC X15 XZR XZR *)
+  0x9a1f014f;       (* arm_ADC X15 X10 XZR *)
   0xd3607c70;       (* arm_LSL X16 X3 32 *)
   0x93c38091;       (* arm_EXTR X17 X4 X3 32 *)
   0xab030223;       (* arm_ADDS X3 X17 X3 *)
@@ -227,20 +226,16 @@ let bignum_mul_p384_alt_mc = define_assert_from_elf "bignum_mul_p384_alt_mc" "ar
   0xba020082;       (* arm_ADCS X2 X4 X2 *)
   0xba0d00a4;       (* arm_ADCS X4 X5 X13 *)
   0xba1f00c5;       (* arm_ADCS X5 X6 XZR *)
-  0x9a1f03e6;       (* arm_ADC X6 XZR XZR *)
-  0xeb090028;       (* arm_SUBS X8 X1 X9 *)
-  0xba0900e9;       (* arm_ADCS X9 X7 X9 *)
-  0xba0a006a;       (* arm_ADCS X10 X3 X10 *)
-  0xba1f004b;       (* arm_ADCS X11 X2 XZR *)
-  0xba1f008c;       (* arm_ADCS X12 X4 XZR *)
-  0xba1f00ad;       (* arm_ADCS X13 X5 XZR *)
-  0xfa1f00df;       (* arm_SBCS XZR X6 XZR *)
-  0x9a883021;       (* arm_CSEL X1 X1 X8 Condition_CC *)
-  0x9a8930e6;       (* arm_CSEL X6 X7 X9 Condition_CC *)
-  0x9a8a3063;       (* arm_CSEL X3 X3 X10 Condition_CC *)
-  0x9a8b3042;       (* arm_CSEL X2 X2 X11 Condition_CC *)
-  0x9a8c3084;       (* arm_CSEL X4 X4 X12 Condition_CC *)
-  0x9a8d30a5;       (* arm_CSEL X5 X5 X13 Condition_CC *)
+  0xda9f23e8;       (* arm_CSETM X8 Condition_CC *)
+  0x92407d09;       (* arm_AND X9 X8 (rvalue (word 4294967295)) *)
+  0x92607d0a;       (* arm_AND X10 X8 (rvalue (word 18446744069414584320)) *)
+  0x927ff90b;       (* arm_AND X11 X8 (rvalue (word 18446744073709551614)) *)
+  0xab090021;       (* arm_ADDS X1 X1 X9 *)
+  0xba0a00e6;       (* arm_ADCS X6 X7 X10 *)
+  0xba0b0063;       (* arm_ADCS X3 X3 X11 *)
+  0xba080042;       (* arm_ADCS X2 X2 X8 *)
+  0xba080084;       (* arm_ADCS X4 X4 X8 *)
+  0x9a0800a5;       (* arm_ADC X5 X5 X8 *)
   0xa9001801;       (* arm_STP X1 X6 X0 (Immediate_Offset (iword (&0))) *)
   0xa9010803;       (* arm_STP X3 X2 X0 (Immediate_Offset (iword (&16))) *)
   0xa9021404;       (* arm_STP X4 X5 X0 (Immediate_Offset (iword (&32))) *)
@@ -366,13 +361,13 @@ let BIGNUM_MUL_P384_ALT_TAC execth =
 
   (*** The 12-word product l + 2^384 * h, by operand scanning ***)
 
-  ARM_ACCSTEPS_TAC execth (1--151) (1--151) THEN
+  ARM_ACCSTEPS_TAC execth (1--150) (1--150) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ADD_CLAUSES; VAL_WORD_BITVAL]) THEN
   SUBGOAL_THEN
    `m * n =
     bignum_of_wordlist
-     [mullo_s10; sum_s29; sum_s53; sum_s78; sum_s103; sum_s129;
-      sum_s142; sum_s143; sum_s145; sum_s147; sum_s149; sum_s151]`
+     [mullo_s9; sum_s28; sum_s52; sum_s77; sum_s102; sum_s128;
+      sum_s141; sum_s142; sum_s144; sum_s146; sum_s148; sum_s150]`
   SUBST1_TAC THENL
    [MAP_EVERY EXPAND_TAC ["m"; "n"] THEN
     REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
@@ -380,26 +375,29 @@ let BIGNUM_MUL_P384_ALT_TAC execth =
     DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN REAL_ARITH_TAC;
     ACCUMULATOR_POP_ASSUM_LIST(K ALL_TAC)] THEN
 
-  (*** The first fold r1 = l + c * h, with s = 2^32 * h in the shifts. ***)
-  (*** The top carries are in effect discarded, which is justified by  ***)
-  (*** both sides being < 2^576 (they are in fact both zero here).     ***)
+  (*** The first fold r1 = l + c * h + 2^384, with s = 2^32 * h in the   ***)
+  (*** shifts. The 2^384 is the constant 1 added into the carry out of   ***)
+  (*** l + h, and that addition (step 157) never carries. The top        ***)
+  (*** carries are in effect discarded, which is justified by both sides ***)
+  (*** being < 2^576 (they are in fact both zero here).                  ***)
 
   ARM_ACCSTEPS_TAC execth
-   ([152;153;154;155;156;157] @ [161;163;165;167;169;171] @ (173--189))
-   (152--189) THEN
+   ((151--157) @ [160;162;164;166;168;170] @ (172--188))
+   (151--188) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ADD_CLAUSES; VAL_WORD_BITVAL]) THEN
   SUBGOAL_THEN
    `&(bignum_of_wordlist
-       [sum_s181; sum_s182; sum_s183; sum_s184; sum_s185; sum_s186;
-        sum_s187; sum_s188; sum_s189]):real =
+       [sum_s180; sum_s181; sum_s182; sum_s183; sum_s184; sum_s185;
+        sum_s186; sum_s187; sum_s188]):real =
     &(bignum_of_wordlist
-       [mullo_s10; sum_s29; sum_s53; sum_s78; sum_s103; sum_s129]) +
+       [mullo_s9; sum_s28; sum_s52; sum_s77; sum_s102; sum_s128]) +
     (&2 pow 128 + &2 pow 96 - &2 pow 32 + &1) *
     &(bignum_of_wordlist
-       [sum_s142; sum_s143; sum_s145; sum_s147; sum_s149; sum_s151])`
+       [sum_s141; sum_s142; sum_s144; sum_s146; sum_s148; sum_s150]) +
+    &2 pow 384`
   ASSUME_TAC THENL
    [MATCH_MP_TAC p384_wrap_lemma THEN
-    MAP_EVERY EXISTS_TAC [`576`; `carry_s189:bool`; `carry_s180:bool`] THEN
+    MAP_EVERY EXISTS_TAC [`576`; `carry_s188:bool`; `carry_s179:bool`] THEN
     REPEAT CONJ_TAC THENL
      [REWRITE_TAC[REAL_POS];
       REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
@@ -408,26 +406,44 @@ let BIGNUM_MUL_P384_ALT_TAC execth =
       BOUNDER_TAC[];
       REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
       BOUNDER_TAC[];
-      MP_TAC(SPECL [`sum_s142:int64`; `sum_s143:int64`; `sum_s145:int64`;
-                    `sum_s147:int64`; `sum_s149:int64`; `sum_s151:int64`]
+      MP_TAC(SPECL [`sum_s141:int64`; `sum_s142:int64`; `sum_s144:int64`;
+                    `sum_s146:int64`; `sum_s148:int64`; `sum_s150:int64`]
              p384_shift6_lemma) THEN
-      ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ) THEN
+      ACCUMULATOR_POP_ASSUM_LIST(fun ths ->
+        let ths1,ths2 =
+          partition (fun th -> mem `carry_s157:bool` (frees(concl th))) ths in
+        MP_TAC(end_itlist CONJ (DECARRY_RULE ths1 @ ths2))) THEN
       REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
       REAL_ARITH_TAC];
     ACCUMULATOR_POP_ASSUM_LIST(K ALL_TAC)] THEN
 
-  (*** The part g = r1 DIV 2^384 has a top word g2 <= 1 ***)
+  (*** The part g = r1 DIV 2^384 has a top word g2 <= 1, and g >= 1 ***)
 
-  SUBGOAL_THEN `val(sum_s189:int64) <= 1` ASSUME_TAC THENL
+  SUBGOAL_THEN `val(sum_s188:int64) <= 1` ASSUME_TAC THENL
    [REWRITE_TAC[ARITH_RULE `n <= 1 <=> n < 2`; GSYM REAL_OF_NUM_LT] THEN
     FIRST_ASSUM(MP_TAC o check
-     (can (term_match [] `&(bignum_of_wordlist l):real = a + b * c`) o
+     (can (term_match [] `&(bignum_of_wordlist l):real = a + b * c + d`) o
       concl)) THEN
     MAP_EVERY (fun t -> MP_TAC(SPEC t VAL_BOUND_64))
-     [`mullo_s10:int64`; `sum_s29:int64`; `sum_s53:int64`; `sum_s78:int64`;
-      `sum_s103:int64`; `sum_s129:int64`; `sum_s142:int64`; `sum_s143:int64`;
-      `sum_s145:int64`; `sum_s147:int64`; `sum_s149:int64`;
-      `sum_s151:int64`] THEN
+     [`mullo_s9:int64`; `sum_s28:int64`; `sum_s52:int64`; `sum_s77:int64`;
+      `sum_s102:int64`; `sum_s128:int64`; `sum_s141:int64`; `sum_s142:int64`;
+      `sum_s144:int64`; `sum_s146:int64`; `sum_s148:int64`;
+      `sum_s150:int64`] THEN
+    REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
+    REAL_ARITH_TAC;
+    ALL_TAC] THEN
+  SUBGOAL_THEN `1 <= bignum_of_wordlist [sum_s186; sum_s187; sum_s188]`
+  ASSUME_TAC THENL
+   [REWRITE_TAC[ARITH_RULE `1 <= n <=> ~(n = 0)`] THEN DISCH_TAC THEN
+    FIRST_ASSUM(MP_TAC o check
+     (can (term_match [] `&(bignum_of_wordlist l):real = a + b * c + d`) o
+      concl)) THEN
+    MP_TAC(ISPEC
+     `[sum_s180:int64; sum_s181; sum_s182; sum_s183; sum_s184; sum_s185]`
+     BIGNUM_OF_WORDLIST_BOUND_LENGTH) THEN
+    REWRITE_TAC[LENGTH] THEN CONV_TAC NUM_REDUCE_CONV THEN
+    FIRST_X_ASSUM(MP_TAC o
+      check (fun th -> is_eq(concl th) && rand(concl th) = `0`)) THEN
     REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
     REAL_ARITH_TAC;
     ALL_TAC] THEN
@@ -435,23 +451,23 @@ let BIGNUM_MUL_P384_ALT_TAC execth =
   (*** The second fold t = r + c * g where r = r1 MOD 2^384 ***)
 
   ARM_ACCSTEPS_TAC execth
-   [192;193;195;196;197;198;200;201;202;203;204;205;206;207;208]
-   (190--209) THEN
+   [191;192;194;195;196;197;199;200;201;202;203;204;205;206;207]
+   (189--207) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ADD_CLAUSES; VAL_WORD_BITVAL]) THEN
   FIRST_ASSUM(fun th ->
     RULE_ASSUM_TAC(REWRITE_RULE[MATCH_MP p384_sub_lemma th])) THEN
   SUBGOAL_THEN
    `&(bignum_of_wordlist
-       [sum_s203; sum_s204; sum_s205; sum_s206; sum_s207; sum_s208]) +
-    &2 pow 384 * &(bitval carry_s208):real =
+       [sum_s202; sum_s203; sum_s204; sum_s205; sum_s206; sum_s207]) +
+    &2 pow 384 * &(bitval carry_s207):real =
     &(bignum_of_wordlist
-       [sum_s181; sum_s182; sum_s183; sum_s184; sum_s185; sum_s186]) +
+       [sum_s180; sum_s181; sum_s182; sum_s183; sum_s184; sum_s185]) +
     (&2 pow 128 + &2 pow 96 - &2 pow 32 + &1) *
-    &(bignum_of_wordlist [sum_s187; sum_s188; sum_s189])`
+    &(bignum_of_wordlist [sum_s186; sum_s187; sum_s188])`
   ASSUME_TAC THENL
-   [MP_TAC(SPECL [`sum_s187:int64`; `sum_s188:int64`; `sum_s189:int64`]
+   [MP_TAC(SPECL [`sum_s186:int64`; `sum_s187:int64`; `sum_s188:int64`]
            p384_shift3_lemma) THEN
-    UNDISCH_TAC `val(sum_s189:int64) <= 1` THEN
+    UNDISCH_TAC `val(sum_s188:int64) <= 1` THEN
     DISCH_THEN(fun bth ->
       ANTS_TAC THENL [MP_TAC bth THEN ARITH_TAC; ALL_TAC] THEN
       ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o
@@ -460,69 +476,82 @@ let BIGNUM_MUL_P384_ALT_TAC execth =
     REAL_ARITH_TAC;
     ACCUMULATOR_POP_ASSUM_LIST(K ALL_TAC)] THEN
 
-  (*** Hence t == m * n (mod p_384) and t < 2 * p_384 ***)
+  (*** The final correction, adding p_384 modulo 2^384 when the carry ***)
+  (*** out of t is clear, i.e. returning t - c if t < 2^384, else     ***)
+  (*** t - 2^384. The mask from csetm is turned into a bitval form.   ***)
 
-  ABBREV_TAC
-   `t = bignum_of_wordlist
-         [sum_s203; sum_s204; sum_s205; sum_s206; sum_s207; sum_s208;
-          word(bitval carry_s208)]` THEN
-  SUBGOAL_THEN
-   `bignum_of_wordlist
-     [mullo_s10; sum_s29; sum_s53; sum_s78; sum_s103; sum_s129;
-      sum_s142; sum_s143; sum_s145; sum_s147; sum_s149; sum_s151] =
-    (bignum_of_wordlist
-      [sum_s142; sum_s143; sum_s145; sum_s147; sum_s149; sum_s151] +
-     bignum_of_wordlist [sum_s187; sum_s188; sum_s189]) * p_384 + t /\
-    t < 2 * p_384`
-  (CONJUNCTS_THEN2 SUBST1_TAC ASSUME_TAC) THENL
-   [EXPAND_TAC "t" THEN
-    REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES; p_384] THEN
-    REPEAT(FIRST_X_ASSUM(MP_TAC o check
-     (can (term_match [] `&(bignum_of_wordlist l):real = a`) o concl))) THEN
-    FIRST_X_ASSUM(MP_TAC o check
-     (can (term_match [] `&(bignum_of_wordlist l) + b:real = a`) o concl)) THEN
-    UNDISCH_TAC `val(sum_s189:int64) <= 1` THEN
-    MAP_EVERY (fun t -> MP_TAC(SPEC t VAL_BOUND_64))
-     [`sum_s181:int64`; `sum_s182:int64`; `sum_s183:int64`; `sum_s184:int64`;
-      `sum_s185:int64`; `sum_s186:int64`; `sum_s187:int64`;
-      `sum_s188:int64`] THEN
-    REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES;
-                VAL_WORD_BITVAL] THEN
-    REPEAT DISCH_TAC THEN CONJ_TAC THEN ASM_REAL_ARITH_TAC;
-    REWRITE_TAC[MOD_MULT_ADD]] THEN
-
-  (*** The final correction, computing t + c and selecting via t < p_384 ***)
-
-  ARM_ACCSTEPS_TAC execth
-   [210;211;212;213;214;215;216] (210--225) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE
-   [GSYM WORD_BITVAL; COND_SWAP; REAL_BITVAL_NOT; VAL_WORD_BITVAL]) THEN
-  SUBGOAL_THEN `carry_s216 <=> t < p_384` SUBST_ALL_TAC THENL
-   [MATCH_MP_TAC FLAG_FROM_CARRY_LT THEN EXISTS_TAC `448` THEN
-    EXPAND_TAC "t" THEN
-    REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES; p_384;
-                VAL_WORD_BITVAL] THEN
-    ACCUMULATOR_ASSUM_LIST(MP_TAC o end_itlist CONJ o DECARRY_RULE) THEN
-    DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN BOUNDER_TAC[];
-    ALL_TAC] THEN
+  ARM_STEPS_TAC execth [208] THEN
+  RULE_ASSUM_TAC(REWRITE_RULE[WORD_UNMASK_64]) THEN
+  ARM_ACCSTEPS_TAC execth (212--217) (209--220) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
   CONV_TAC(LAND_CONV BIGNUM_EXPAND_CONV) THEN ASM_REWRITE_TAC[] THEN
-  CONV_TAC SYM_CONV THEN MATCH_MP_TAC EQUAL_FROM_CONGRUENT_MOD_MOD THEN
-  MAP_EVERY EXISTS_TAC
-   [`384`; `if t < p_384 then &t:real else &t - &p_384`] THEN
-  REPEAT CONJ_TAC THENL
-   [REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES] THEN BOUNDER_TAC[];
-    REWRITE_TAC[p_384] THEN ARITH_TAC;
-    REWRITE_TAC[p_384] THEN ARITH_TAC;
-    ALL_TAC;
-    ASM_SIMP_TAC[MOD_CASES] THEN
-    GEN_REWRITE_TAC LAND_CONV [COND_RAND] THEN
-    SIMP_TAC[REAL_OF_NUM_SUB; GSYM NOT_LT]] THEN
-  COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN EXPAND_TAC "t" THEN
-  REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES; bignum_of_wordlist; p_384] THEN
+
+  (*** Since m * n = (h + g - 1) * p_384 + t - c, the quotient is      ***)
+  (*** h + g - 1 + b and the remainder t - c * (1 - b) where b is the  ***)
+  (*** carry, i.e. bit 384 of t; c <= t < 2^384 + c * g gives its range ***)
+
+  CONV_TAC SYM_CONV THEN
+  REWRITE_TAC[GSYM INT_OF_NUM_EQ; GSYM INT_OF_NUM_REM] THEN
+  MATCH_MP_TAC INT_REM_UNIQ THEN
+  EXISTS_TAC
+   `&(bignum_of_wordlist
+       [sum_s141; sum_s142; sum_s144; sum_s146; sum_s148; sum_s150]) +
+    &(bignum_of_wordlist [sum_s186; sum_s187; sum_s188]) - &1 +
+    &(bitval carry_s207):int` THEN
+  REWRITE_TAC[INT_ABS_NUM; INT_POS] THEN
+  REWRITE_TAC[int_eq; int_lt; int_add_th; int_mul_th; int_sub_th;
+              int_of_num_th] THEN
+  REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES] THEN
+  MATCH_MP_TAC(REAL_ARITH
+   `!a:real. x = q * p + a /\ (&0 <= a /\ a < p) /\ p < &2 pow 384 /\
+             (&0 <= z /\ z < &2 pow 384) /\
+             ((&0 <= z /\ z < &2 pow 384) /\ (&0 <= a /\ a < &2 pow 384)
+              ==> z = a)
+             ==> x = q * p + z /\ z < p`) THEN
+  EXISTS_TAC
+   `&(bignum_of_wordlist
+       [sum_s202; sum_s203; sum_s204; sum_s205; sum_s206; sum_s207]) -
+    (&1 - &(bitval carry_s207)) *
+    (&2 pow 128 + &2 pow 96 - &2 pow 32 + &1):real` THEN
+  CONJ_TAC THENL
+   [REWRITE_TAC[BIGNUM_OF_WORDLIST_SPLIT_RULE(6,6)] THEN
+    FIRST_ASSUM(MP_TAC o check
+     (can (term_match [] `&(bignum_of_wordlist l):real = a + b * c + d`) o
+      concl)) THEN
+    FIRST_ASSUM(MP_TAC o check
+     (can (term_match [] `&(bignum_of_wordlist l) + b:real = a`) o concl)) THEN
+    REWRITE_TAC[BIGNUM_OF_WORDLIST_SPLIT_RULE(6,3)] THEN
+    REWRITE_TAC[p_384; GSYM REAL_OF_NUM_CLAUSES] THEN
+    REAL_ARITH_TAC;
+    ALL_TAC] THEN
+  CONJ_TAC THENL
+   [FIRST_ASSUM(MP_TAC o check
+     (can (term_match [] `&(bignum_of_wordlist l) + b:real = a`) o concl)) THEN
+    FIRST_ASSUM(MP_TAC o check
+     (can (term_match [] `1 <= bignum_of_wordlist l`) o concl)) THEN
+    MAP_EVERY (fun l -> MP_TAC(ISPEC l BIGNUM_OF_WORDLIST_BOUND_LENGTH))
+     [`[sum_s186:int64; sum_s187; sum_s188]`;
+      `[sum_s180:int64; sum_s181; sum_s182; sum_s183; sum_s184; sum_s185]`;
+      `[sum_s202:int64; sum_s203; sum_s204; sum_s205; sum_s206;
+        sum_s207]`] THEN
+    REWRITE_TAC[LENGTH] THEN CONV_TAC NUM_REDUCE_CONV THEN
+    REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES; p_384] THEN
+    BOOL_CASES_TAC `carry_s207:bool` THEN REWRITE_TAC[BITVAL_CLAUSES] THEN
+    REAL_ARITH_TAC;
+    ALL_TAC] THEN
+  CONJ_TAC THENL [REWRITE_TAC[p_384] THEN REAL_ARITH_TAC; ALL_TAC] THEN
+  CONJ_TAC THENL [BOUNDER_TAC[]; STRIP_TAC] THEN
+  MATCH_MP_TAC EQUAL_FROM_CONGRUENT_REAL THEN
+  MAP_EVERY EXISTS_TAC [`384`; `&0:real`] THEN
+  ASM_REWRITE_TAC[] THEN
+  CONJ_TAC THENL [REAL_INTEGER_TAC; ALL_TAC] THEN
   ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o DESUM_RULE) THEN
-  ASM_REWRITE_TAC[BITVAL_CLAUSES; VAL_WORD_BITVAL] THEN
-  DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN REAL_INTEGER_TAC;;
+  REWRITE_TAC[WORD_AND_MASK] THEN
+  BOOL_CASES_TAC `carry_s207:bool` THEN REWRITE_TAC[BITVAL_CLAUSES] THEN
+  CONV_TAC WORD_REDUCE_CONV THEN
+  REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
+  DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN
+  CONV_TAC(RAND_CONV REAL_POLY_CONV) THEN REAL_INTEGER_TAC;;
 
 (* ------------------------------------------------------------------------- *)
 (* Correctness proof.                                                        *)
@@ -530,14 +559,14 @@ let BIGNUM_MUL_P384_ALT_TAC execth =
 
 let BIGNUM_MUL_P384_ALT_CORRECT = time prove
  (`!z x y m n pc.
-        nonoverlapping (word pc,0x3a8) (z,8 * 6)
+        nonoverlapping (word pc,0x394) (z,8 * 6)
         ==> ensures arm
              (\s. aligned_bytes_loaded s (word pc) bignum_mul_p384_alt_mc /\
                   read PC s = word(pc + 0x10) /\
                   C_ARGUMENTS [z; x; y] s /\
                   bignum_from_memory (x,6) s = m /\
                   bignum_from_memory (y,6) s = n)
-             (\s. read PC s = word (pc + 0x394) /\
+             (\s. read PC s = word (pc + 0x380) /\
                   bignum_from_memory (z,6) s = (m * n) MOD p_384)
              (MAYCHANGE [PC; X1; X2; X3; X4; X5; X6; X7; X8; X9; X10; X11;
                          X12; X13; X14; X15; X16; X17; X19; X20; X21; X22;
@@ -553,9 +582,9 @@ let BIGNUM_MUL_P384_ALT_CORRECT = time prove
 let BIGNUM_MUL_P384_ALT_SUBROUTINE_CORRECT = time prove
  (`!z x y m n pc stackpointer returnaddress.
       aligned 16 stackpointer /\
-      nonoverlapping (word pc,0x3a8) (z,8 * 6) /\
+      nonoverlapping (word pc,0x394) (z,8 * 6) /\
       ALL (nonoverlapping (word_sub stackpointer (word 64),64))
-          [(word pc,0x3a8); (x,8 * 6); (y,8 * 6); (z,8 * 6)]
+          [(word pc,0x394); (x,8 * 6); (y,8 * 6); (z,8 * 6)]
       ==> ensures arm
            (\s. aligned_bytes_loaded s (word pc) bignum_mul_p384_alt_mc /\
                 read PC s = word pc /\
@@ -589,7 +618,7 @@ let full_spec,public_vars = mk_safety_spec
 let BIGNUM_MUL_P384_ALT_SAFE = time prove
  (`exists f_events.
        forall e z x y pc.
-           nonoverlapping (word pc,936) (z,8 * 6)
+           nonoverlapping (word pc,916) (z,8 * 6)
            ==> ensures arm
                (\s.
                     aligned_bytes_loaded s (word pc) bignum_mul_p384_alt_mc /\
@@ -597,7 +626,7 @@ let BIGNUM_MUL_P384_ALT_SAFE = time prove
                     C_ARGUMENTS [z; x; y] s /\
                     read events s = e)
                (\s.
-                    read PC s = word (pc + 916) /\
+                    read PC s = word (pc + 896) /\
                     (exists e2.
                          read events s = APPEND e2 e /\
                          e2 = f_events x y z pc /\
@@ -615,9 +644,9 @@ let BIGNUM_MUL_P384_ALT_SUBROUTINE_SAFE = time prove
  (`exists f_events.
        forall e z x y pc stackpointer returnaddress.
            aligned 16 stackpointer /\
-           nonoverlapping (word pc,936) (z,8 * 6) /\
+           nonoverlapping (word pc,916) (z,8 * 6) /\
            ALL (nonoverlapping (word_sub stackpointer (word 64),64))
-           [word pc,936; x,8 * 6; y,8 * 6; z,8 * 6]
+           [word pc,916; x,8 * 6; y,8 * 6; z,8 * 6]
            ==> ensures arm
                (\s.
                     aligned_bytes_loaded s (word pc) bignum_mul_p384_alt_mc /\

@@ -36,7 +36,6 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xa9461363;       (* arm_LDP X3 X4 X27 (Immediate_Offset (iword (&96))) *)
   0xa9471b65;       (* arm_LDP X5 X6 X27 (Immediate_Offset (iword (&112))) *)
   0xa9481f61;       (* arm_LDP X1 X7 X27 (Immediate_Offset (iword (&128))) *)
-  0xb2407fe8;       (* arm_MOV X8 (rvalue (word 4294967295)) *)
   0xd2800029;       (* arm_MOV X9 (rvalue (word 1)) *)
   0x9b057c6a;       (* arm_MUL X10 X3 X5 *)
   0x9bc47c6b;       (* arm_UMULH X11 X3 X4 *)
@@ -140,7 +139,7 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xba010084;       (* arm_ADCS X4 X4 X1 *)
   0xba0e016b;       (* arm_ADCS X11 X11 X14 *)
   0xba0700a5;       (* arm_ADCS X5 X5 X7 *)
-  0x9a1f03f4;       (* arm_ADC X20 XZR XZR *)
+  0x9a1f0134;       (* arm_ADC X20 X9 XZR *)
   0xeb0f0063;       (* arm_SUBS X3 X3 X15 *)
   0xfa100273;       (* arm_SBCS X19 X19 X16 *)
   0xfa11014a;       (* arm_SBCS X10 X10 X17 *)
@@ -187,27 +186,22 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xba070084;       (* arm_ADCS X4 X4 X7 *)
   0xba0d00c6;       (* arm_ADCS X6 X6 X13 *)
   0xba1f0021;       (* arm_ADCS X1 X1 XZR *)
-  0x9a1f03e7;       (* arm_ADC X7 XZR XZR *)
-  0xeb08006b;       (* arm_SUBS X11 X3 X8 *)
-  0xba0800a8;       (* arm_ADCS X8 X5 X8 *)
-  0xba090149;       (* arm_ADCS X9 X10 X9 *)
-  0xba1f008c;       (* arm_ADCS X12 X4 XZR *)
-  0xba1f00cd;       (* arm_ADCS X13 X6 XZR *)
-  0xba1f002e;       (* arm_ADCS X14 X1 XZR *)
-  0xfa1f00ff;       (* arm_SBCS XZR X7 XZR *)
-  0x9a8b3063;       (* arm_CSEL X3 X3 X11 Condition_CC *)
-  0x9a8830a5;       (* arm_CSEL X5 X5 X8 Condition_CC *)
-  0x9a893147;       (* arm_CSEL X7 X10 X9 Condition_CC *)
-  0x9a8c3084;       (* arm_CSEL X4 X4 X12 Condition_CC *)
-  0x9a8d30c6;       (* arm_CSEL X6 X6 X13 Condition_CC *)
-  0x9a8e3021;       (* arm_CSEL X1 X1 X14 Condition_CC *)
+  0xda9f23e8;       (* arm_CSETM X8 Condition_CC *)
+  0x92407d09;       (* arm_AND X9 X8 (rvalue (word 4294967295)) *)
+  0x92607d0b;       (* arm_AND X11 X8 (rvalue (word 18446744069414584320)) *)
+  0x927ff90c;       (* arm_AND X12 X8 (rvalue (word 18446744073709551614)) *)
+  0xab090063;       (* arm_ADDS X3 X3 X9 *)
+  0xba0b00a5;       (* arm_ADCS X5 X5 X11 *)
+  0xba0c0147;       (* arm_ADCS X7 X10 X12 *)
+  0xba080084;       (* arm_ADCS X4 X4 X8 *)
+  0xba0800c6;       (* arm_ADCS X6 X6 X8 *)
+  0x9a080021;       (* arm_ADC X1 X1 X8 *)
   0xa90017e3;       (* arm_STP X3 X5 SP (Immediate_Offset (iword (&0))) *)
   0xa90113e7;       (* arm_STP X7 X4 SP (Immediate_Offset (iword (&16))) *)
   0xa90207e6;       (* arm_STP X6 X1 SP (Immediate_Offset (iword (&32))) *)
   0xa9431363;       (* arm_LDP X3 X4 X27 (Immediate_Offset (iword (&48))) *)
   0xa9441b65;       (* arm_LDP X5 X6 X27 (Immediate_Offset (iword (&64))) *)
   0xa9451f61;       (* arm_LDP X1 X7 X27 (Immediate_Offset (iword (&80))) *)
-  0xb2407fe8;       (* arm_MOV X8 (rvalue (word 4294967295)) *)
   0xd2800029;       (* arm_MOV X9 (rvalue (word 1)) *)
   0x9b057c6a;       (* arm_MUL X10 X3 X5 *)
   0x9bc47c6b;       (* arm_UMULH X11 X3 X4 *)
@@ -311,7 +305,7 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xba010084;       (* arm_ADCS X4 X4 X1 *)
   0xba0e016b;       (* arm_ADCS X11 X11 X14 *)
   0xba0700a5;       (* arm_ADCS X5 X5 X7 *)
-  0x9a1f03f4;       (* arm_ADC X20 XZR XZR *)
+  0x9a1f0134;       (* arm_ADC X20 X9 XZR *)
   0xeb0f0063;       (* arm_SUBS X3 X3 X15 *)
   0xfa100273;       (* arm_SBCS X19 X19 X16 *)
   0xfa11014a;       (* arm_SBCS X10 X10 X17 *)
@@ -358,20 +352,16 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xba070084;       (* arm_ADCS X4 X4 X7 *)
   0xba0d00c6;       (* arm_ADCS X6 X6 X13 *)
   0xba1f0021;       (* arm_ADCS X1 X1 XZR *)
-  0x9a1f03e7;       (* arm_ADC X7 XZR XZR *)
-  0xeb08006b;       (* arm_SUBS X11 X3 X8 *)
-  0xba0800a8;       (* arm_ADCS X8 X5 X8 *)
-  0xba090149;       (* arm_ADCS X9 X10 X9 *)
-  0xba1f008c;       (* arm_ADCS X12 X4 XZR *)
-  0xba1f00cd;       (* arm_ADCS X13 X6 XZR *)
-  0xba1f002e;       (* arm_ADCS X14 X1 XZR *)
-  0xfa1f00ff;       (* arm_SBCS XZR X7 XZR *)
-  0x9a8b3063;       (* arm_CSEL X3 X3 X11 Condition_CC *)
-  0x9a8830a5;       (* arm_CSEL X5 X5 X8 Condition_CC *)
-  0x9a893147;       (* arm_CSEL X7 X10 X9 Condition_CC *)
-  0x9a8c3084;       (* arm_CSEL X4 X4 X12 Condition_CC *)
-  0x9a8d30c6;       (* arm_CSEL X6 X6 X13 Condition_CC *)
-  0x9a8e3021;       (* arm_CSEL X1 X1 X14 Condition_CC *)
+  0xda9f23e8;       (* arm_CSETM X8 Condition_CC *)
+  0x92407d09;       (* arm_AND X9 X8 (rvalue (word 4294967295)) *)
+  0x92607d0b;       (* arm_AND X11 X8 (rvalue (word 18446744069414584320)) *)
+  0x927ff90c;       (* arm_AND X12 X8 (rvalue (word 18446744073709551614)) *)
+  0xab090063;       (* arm_ADDS X3 X3 X9 *)
+  0xba0b00a5;       (* arm_ADCS X5 X5 X11 *)
+  0xba0c0147;       (* arm_ADCS X7 X10 X12 *)
+  0xba080084;       (* arm_ADCS X4 X4 X8 *)
+  0xba0800c6;       (* arm_ADCS X6 X6 X8 *)
+  0x9a080021;       (* arm_ADC X1 X1 X8 *)
   0xa90317e3;       (* arm_STP X3 X5 SP (Immediate_Offset (iword (&48))) *)
   0xa90413e7;       (* arm_STP X7 X4 SP (Immediate_Offset (iword (&64))) *)
   0xa90507e6;       (* arm_STP X6 X1 SP (Immediate_Offset (iword (&80))) *)
@@ -470,7 +460,6 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xa94613e3;       (* arm_LDP X3 X4 SP (Immediate_Offset (iword (&96))) *)
   0xa9471be5;       (* arm_LDP X5 X6 SP (Immediate_Offset (iword (&112))) *)
   0xa94923e7;       (* arm_LDP X7 X8 SP (Immediate_Offset (iword (&144))) *)
-  0xb2407fe9;       (* arm_MOV X9 (rvalue (word 4294967295)) *)
   0xd280002a;       (* arm_MOV X10 (rvalue (word 1)) *)
   0xa9482fe1;       (* arm_LDP X1 X11 SP (Immediate_Offset (iword (&128))) *)
   0xa94a37ec;       (* arm_LDP X12 X13 SP (Immediate_Offset (iword (&160))) *)
@@ -624,7 +613,7 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xba06022c;       (* arm_ADCS X12 X17 X6 *)
   0xba01026d;       (* arm_ADCS X13 X19 X1 *)
   0xba02028e;       (* arm_ADCS X14 X20 X2 *)
-  0x9a1f03ef;       (* arm_ADC X15 XZR XZR *)
+  0x9a1f014f;       (* arm_ADC X15 X10 XZR *)
   0xd3607c70;       (* arm_LSL X16 X3 32 *)
   0x93c38091;       (* arm_EXTR X17 X4 X3 32 *)
   0xab030223;       (* arm_ADDS X3 X17 X3 *)
@@ -675,27 +664,22 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xba020082;       (* arm_ADCS X2 X4 X2 *)
   0xba0d00a4;       (* arm_ADCS X4 X5 X13 *)
   0xba1f00c5;       (* arm_ADCS X5 X6 XZR *)
-  0x9a1f03e6;       (* arm_ADC X6 XZR XZR *)
-  0xeb090028;       (* arm_SUBS X8 X1 X9 *)
-  0xba0900e9;       (* arm_ADCS X9 X7 X9 *)
-  0xba0a006a;       (* arm_ADCS X10 X3 X10 *)
-  0xba1f004b;       (* arm_ADCS X11 X2 XZR *)
-  0xba1f008c;       (* arm_ADCS X12 X4 XZR *)
-  0xba1f00ad;       (* arm_ADCS X13 X5 XZR *)
-  0xfa1f00df;       (* arm_SBCS XZR X6 XZR *)
-  0x9a883021;       (* arm_CSEL X1 X1 X8 Condition_CC *)
-  0x9a8930e6;       (* arm_CSEL X6 X7 X9 Condition_CC *)
-  0x9a8a3063;       (* arm_CSEL X3 X3 X10 Condition_CC *)
-  0x9a8b3042;       (* arm_CSEL X2 X2 X11 Condition_CC *)
-  0x9a8c3084;       (* arm_CSEL X4 X4 X12 Condition_CC *)
-  0x9a8d30a5;       (* arm_CSEL X5 X5 X13 Condition_CC *)
+  0xda9f23e8;       (* arm_CSETM X8 Condition_CC *)
+  0x92407d09;       (* arm_AND X9 X8 (rvalue (word 4294967295)) *)
+  0x92607d0a;       (* arm_AND X10 X8 (rvalue (word 18446744069414584320)) *)
+  0x927ff90b;       (* arm_AND X11 X8 (rvalue (word 18446744073709551614)) *)
+  0xab090021;       (* arm_ADDS X1 X1 X9 *)
+  0xba0a00e6;       (* arm_ADCS X6 X7 X10 *)
+  0xba0b0063;       (* arm_ADCS X3 X3 X11 *)
+  0xba080042;       (* arm_ADCS X2 X2 X8 *)
+  0xba080084;       (* arm_ADCS X4 X4 X8 *)
+  0x9a0800a5;       (* arm_ADC X5 X5 X8 *)
   0xa90f1be1;       (* arm_STP X1 X6 SP (Immediate_Offset (iword (&240))) *)
   0xa9100be3;       (* arm_STP X3 X2 SP (Immediate_Offset (iword (&256))) *)
   0xa91117e4;       (* arm_STP X4 X5 SP (Immediate_Offset (iword (&272))) *)
   0xa9401363;       (* arm_LDP X3 X4 X27 (Immediate_Offset (iword (&0))) *)
   0xa9411b65;       (* arm_LDP X5 X6 X27 (Immediate_Offset (iword (&16))) *)
   0xa94323e7;       (* arm_LDP X7 X8 SP (Immediate_Offset (iword (&48))) *)
-  0xb2407fe9;       (* arm_MOV X9 (rvalue (word 4294967295)) *)
   0xd280002a;       (* arm_MOV X10 (rvalue (word 1)) *)
   0xa9422f61;       (* arm_LDP X1 X11 X27 (Immediate_Offset (iword (&32))) *)
   0xa94437ec;       (* arm_LDP X12 X13 SP (Immediate_Offset (iword (&64))) *)
@@ -849,7 +833,7 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xba06022c;       (* arm_ADCS X12 X17 X6 *)
   0xba01026d;       (* arm_ADCS X13 X19 X1 *)
   0xba02028e;       (* arm_ADCS X14 X20 X2 *)
-  0x9a1f03ef;       (* arm_ADC X15 XZR XZR *)
+  0x9a1f014f;       (* arm_ADC X15 X10 XZR *)
   0xd3607c70;       (* arm_LSL X16 X3 32 *)
   0x93c38091;       (* arm_EXTR X17 X4 X3 32 *)
   0xab030223;       (* arm_ADDS X3 X17 X3 *)
@@ -900,27 +884,22 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xba020082;       (* arm_ADCS X2 X4 X2 *)
   0xba0d00a4;       (* arm_ADCS X4 X5 X13 *)
   0xba1f00c5;       (* arm_ADCS X5 X6 XZR *)
-  0x9a1f03e6;       (* arm_ADC X6 XZR XZR *)
-  0xeb090028;       (* arm_SUBS X8 X1 X9 *)
-  0xba0900e9;       (* arm_ADCS X9 X7 X9 *)
-  0xba0a006a;       (* arm_ADCS X10 X3 X10 *)
-  0xba1f004b;       (* arm_ADCS X11 X2 XZR *)
-  0xba1f008c;       (* arm_ADCS X12 X4 XZR *)
-  0xba1f00ad;       (* arm_ADCS X13 X5 XZR *)
-  0xfa1f00df;       (* arm_SBCS XZR X6 XZR *)
-  0x9a883021;       (* arm_CSEL X1 X1 X8 Condition_CC *)
-  0x9a8930e6;       (* arm_CSEL X6 X7 X9 Condition_CC *)
-  0x9a8a3063;       (* arm_CSEL X3 X3 X10 Condition_CC *)
-  0x9a8b3042;       (* arm_CSEL X2 X2 X11 Condition_CC *)
-  0x9a8c3084;       (* arm_CSEL X4 X4 X12 Condition_CC *)
-  0x9a8d30a5;       (* arm_CSEL X5 X5 X13 Condition_CC *)
+  0xda9f23e8;       (* arm_CSETM X8 Condition_CC *)
+  0x92407d09;       (* arm_AND X9 X8 (rvalue (word 4294967295)) *)
+  0x92607d0a;       (* arm_AND X10 X8 (rvalue (word 18446744069414584320)) *)
+  0x927ff90b;       (* arm_AND X11 X8 (rvalue (word 18446744073709551614)) *)
+  0xab090021;       (* arm_ADDS X1 X1 X9 *)
+  0xba0a00e6;       (* arm_ADCS X6 X7 X10 *)
+  0xba0b0063;       (* arm_ADCS X3 X3 X11 *)
+  0xba080042;       (* arm_ADCS X2 X2 X8 *)
+  0xba080084;       (* arm_ADCS X4 X4 X8 *)
+  0x9a0800a5;       (* arm_ADC X5 X5 X8 *)
   0xa9091be1;       (* arm_STP X1 X6 SP (Immediate_Offset (iword (&144))) *)
   0xa90a0be3;       (* arm_STP X3 X2 SP (Immediate_Offset (iword (&160))) *)
   0xa90b17e4;       (* arm_STP X4 X5 SP (Immediate_Offset (iword (&176))) *)
   0xa94f13e3;       (* arm_LDP X3 X4 SP (Immediate_Offset (iword (&240))) *)
   0xa9501be5;       (* arm_LDP X5 X6 SP (Immediate_Offset (iword (&256))) *)
   0xa9511fe1;       (* arm_LDP X1 X7 SP (Immediate_Offset (iword (&272))) *)
-  0xb2407fe8;       (* arm_MOV X8 (rvalue (word 4294967295)) *)
   0xd2800029;       (* arm_MOV X9 (rvalue (word 1)) *)
   0x9b057c6a;       (* arm_MUL X10 X3 X5 *)
   0x9bc47c6b;       (* arm_UMULH X11 X3 X4 *)
@@ -1024,7 +1003,7 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xba010084;       (* arm_ADCS X4 X4 X1 *)
   0xba0e016b;       (* arm_ADCS X11 X11 X14 *)
   0xba0700a5;       (* arm_ADCS X5 X5 X7 *)
-  0x9a1f03f4;       (* arm_ADC X20 XZR XZR *)
+  0x9a1f0134;       (* arm_ADC X20 X9 XZR *)
   0xeb0f0063;       (* arm_SUBS X3 X3 X15 *)
   0xfa100273;       (* arm_SBCS X19 X19 X16 *)
   0xfa11014a;       (* arm_SBCS X10 X10 X17 *)
@@ -1071,27 +1050,22 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xba070084;       (* arm_ADCS X4 X4 X7 *)
   0xba0d00c6;       (* arm_ADCS X6 X6 X13 *)
   0xba1f0021;       (* arm_ADCS X1 X1 XZR *)
-  0x9a1f03e7;       (* arm_ADC X7 XZR XZR *)
-  0xeb08006b;       (* arm_SUBS X11 X3 X8 *)
-  0xba0800a8;       (* arm_ADCS X8 X5 X8 *)
-  0xba090149;       (* arm_ADCS X9 X10 X9 *)
-  0xba1f008c;       (* arm_ADCS X12 X4 XZR *)
-  0xba1f00cd;       (* arm_ADCS X13 X6 XZR *)
-  0xba1f002e;       (* arm_ADCS X14 X1 XZR *)
-  0xfa1f00ff;       (* arm_SBCS XZR X7 XZR *)
-  0x9a8b3063;       (* arm_CSEL X3 X3 X11 Condition_CC *)
-  0x9a8830a5;       (* arm_CSEL X5 X5 X8 Condition_CC *)
-  0x9a893147;       (* arm_CSEL X7 X10 X9 Condition_CC *)
-  0x9a8c3084;       (* arm_CSEL X4 X4 X12 Condition_CC *)
-  0x9a8d30c6;       (* arm_CSEL X6 X6 X13 Condition_CC *)
-  0x9a8e3021;       (* arm_CSEL X1 X1 X14 Condition_CC *)
+  0xda9f23e8;       (* arm_CSETM X8 Condition_CC *)
+  0x92407d09;       (* arm_AND X9 X8 (rvalue (word 4294967295)) *)
+  0x92607d0b;       (* arm_AND X11 X8 (rvalue (word 18446744069414584320)) *)
+  0x927ff90c;       (* arm_AND X12 X8 (rvalue (word 18446744073709551614)) *)
+  0xab090063;       (* arm_ADDS X3 X3 X9 *)
+  0xba0b00a5;       (* arm_ADCS X5 X5 X11 *)
+  0xba0c0147;       (* arm_ADCS X7 X10 X12 *)
+  0xba080084;       (* arm_ADCS X4 X4 X8 *)
+  0xba0800c6;       (* arm_ADCS X6 X6 X8 *)
+  0x9a080021;       (* arm_ADC X1 X1 X8 *)
   0xa90617e3;       (* arm_STP X3 X5 SP (Immediate_Offset (iword (&96))) *)
   0xa90713e7;       (* arm_STP X7 X4 SP (Immediate_Offset (iword (&112))) *)
   0xa90807e6;       (* arm_STP X6 X1 SP (Immediate_Offset (iword (&128))) *)
   0xa94c13e3;       (* arm_LDP X3 X4 SP (Immediate_Offset (iword (&192))) *)
   0xa94d1be5;       (* arm_LDP X5 X6 SP (Immediate_Offset (iword (&208))) *)
   0xa94e1fe1;       (* arm_LDP X1 X7 SP (Immediate_Offset (iword (&224))) *)
-  0xb2407fe8;       (* arm_MOV X8 (rvalue (word 4294967295)) *)
   0xd2800029;       (* arm_MOV X9 (rvalue (word 1)) *)
   0x9b057c6a;       (* arm_MUL X10 X3 X5 *)
   0x9bc47c6b;       (* arm_UMULH X11 X3 X4 *)
@@ -1195,7 +1169,7 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xba010084;       (* arm_ADCS X4 X4 X1 *)
   0xba0e016b;       (* arm_ADCS X11 X11 X14 *)
   0xba0700a5;       (* arm_ADCS X5 X5 X7 *)
-  0x9a1f03f4;       (* arm_ADC X20 XZR XZR *)
+  0x9a1f0134;       (* arm_ADC X20 X9 XZR *)
   0xeb0f0063;       (* arm_SUBS X3 X3 X15 *)
   0xfa100273;       (* arm_SBCS X19 X19 X16 *)
   0xfa11014a;       (* arm_SBCS X10 X10 X17 *)
@@ -1242,20 +1216,16 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xba070084;       (* arm_ADCS X4 X4 X7 *)
   0xba0d00c6;       (* arm_ADCS X6 X6 X13 *)
   0xba1f0021;       (* arm_ADCS X1 X1 XZR *)
-  0x9a1f03e7;       (* arm_ADC X7 XZR XZR *)
-  0xeb08006b;       (* arm_SUBS X11 X3 X8 *)
-  0xba0800a8;       (* arm_ADCS X8 X5 X8 *)
-  0xba090149;       (* arm_ADCS X9 X10 X9 *)
-  0xba1f008c;       (* arm_ADCS X12 X4 XZR *)
-  0xba1f00cd;       (* arm_ADCS X13 X6 XZR *)
-  0xba1f002e;       (* arm_ADCS X14 X1 XZR *)
-  0xfa1f00ff;       (* arm_SBCS XZR X7 XZR *)
-  0x9a8b3063;       (* arm_CSEL X3 X3 X11 Condition_CC *)
-  0x9a8830a5;       (* arm_CSEL X5 X5 X8 Condition_CC *)
-  0x9a893147;       (* arm_CSEL X7 X10 X9 Condition_CC *)
-  0x9a8c3084;       (* arm_CSEL X4 X4 X12 Condition_CC *)
-  0x9a8d30c6;       (* arm_CSEL X6 X6 X13 Condition_CC *)
-  0x9a8e3021;       (* arm_CSEL X1 X1 X14 Condition_CC *)
+  0xda9f23e8;       (* arm_CSETM X8 Condition_CC *)
+  0x92407d09;       (* arm_AND X9 X8 (rvalue (word 4294967295)) *)
+  0x92607d0b;       (* arm_AND X11 X8 (rvalue (word 18446744069414584320)) *)
+  0x927ff90c;       (* arm_AND X12 X8 (rvalue (word 18446744073709551614)) *)
+  0xab090063;       (* arm_ADDS X3 X3 X9 *)
+  0xba0b00a5;       (* arm_ADCS X5 X5 X11 *)
+  0xba0c0147;       (* arm_ADCS X7 X10 X12 *)
+  0xba080084;       (* arm_ADCS X4 X4 X8 *)
+  0xba0800c6;       (* arm_ADCS X6 X6 X8 *)
+  0x9a080021;       (* arm_ADC X1 X1 X8 *)
   0xa91217e3;       (* arm_STP X3 X5 SP (Immediate_Offset (iword (&288))) *)
   0xa91313e7;       (* arm_STP X7 X4 SP (Immediate_Offset (iword (&304))) *)
   0xa91407e6;       (* arm_STP X6 X1 SP (Immediate_Offset (iword (&320))) *)
@@ -1375,7 +1345,6 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xa94313e3;       (* arm_LDP X3 X4 SP (Immediate_Offset (iword (&48))) *)
   0xa9441be5;       (* arm_LDP X5 X6 SP (Immediate_Offset (iword (&64))) *)
   0xa9451fe1;       (* arm_LDP X1 X7 SP (Immediate_Offset (iword (&80))) *)
-  0xb2407fe8;       (* arm_MOV X8 (rvalue (word 4294967295)) *)
   0xd2800029;       (* arm_MOV X9 (rvalue (word 1)) *)
   0x9b057c6a;       (* arm_MUL X10 X3 X5 *)
   0x9bc47c6b;       (* arm_UMULH X11 X3 X4 *)
@@ -1479,7 +1448,7 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xba010084;       (* arm_ADCS X4 X4 X1 *)
   0xba0e016b;       (* arm_ADCS X11 X11 X14 *)
   0xba0700a5;       (* arm_ADCS X5 X5 X7 *)
-  0x9a1f03f4;       (* arm_ADC X20 XZR XZR *)
+  0x9a1f0134;       (* arm_ADC X20 X9 XZR *)
   0xeb0f0063;       (* arm_SUBS X3 X3 X15 *)
   0xfa100273;       (* arm_SBCS X19 X19 X16 *)
   0xfa11014a;       (* arm_SBCS X10 X10 X17 *)
@@ -1526,20 +1495,16 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xba070084;       (* arm_ADCS X4 X4 X7 *)
   0xba0d00c6;       (* arm_ADCS X6 X6 X13 *)
   0xba1f0021;       (* arm_ADCS X1 X1 XZR *)
-  0x9a1f03e7;       (* arm_ADC X7 XZR XZR *)
-  0xeb08006b;       (* arm_SUBS X11 X3 X8 *)
-  0xba0800a8;       (* arm_ADCS X8 X5 X8 *)
-  0xba090149;       (* arm_ADCS X9 X10 X9 *)
-  0xba1f008c;       (* arm_ADCS X12 X4 XZR *)
-  0xba1f00cd;       (* arm_ADCS X13 X6 XZR *)
-  0xba1f002e;       (* arm_ADCS X14 X1 XZR *)
-  0xfa1f00ff;       (* arm_SBCS XZR X7 XZR *)
-  0x9a8b3063;       (* arm_CSEL X3 X3 X11 Condition_CC *)
-  0x9a8830a5;       (* arm_CSEL X5 X5 X8 Condition_CC *)
-  0x9a893147;       (* arm_CSEL X7 X10 X9 Condition_CC *)
-  0x9a8c3084;       (* arm_CSEL X4 X4 X12 Condition_CC *)
-  0x9a8d30c6;       (* arm_CSEL X6 X6 X13 Condition_CC *)
-  0x9a8e3021;       (* arm_CSEL X1 X1 X14 Condition_CC *)
+  0xda9f23e8;       (* arm_CSETM X8 Condition_CC *)
+  0x92407d09;       (* arm_AND X9 X8 (rvalue (word 4294967295)) *)
+  0x92607d0b;       (* arm_AND X11 X8 (rvalue (word 18446744069414584320)) *)
+  0x927ff90c;       (* arm_AND X12 X8 (rvalue (word 18446744073709551614)) *)
+  0xab090063;       (* arm_ADDS X3 X3 X9 *)
+  0xba0b00a5;       (* arm_ADCS X5 X5 X11 *)
+  0xba0c0147;       (* arm_ADCS X7 X10 X12 *)
+  0xba080084;       (* arm_ADCS X4 X4 X8 *)
+  0xba0800c6;       (* arm_ADCS X6 X6 X8 *)
+  0x9a080021;       (* arm_ADC X1 X1 X8 *)
   0xa90017e3;       (* arm_STP X3 X5 SP (Immediate_Offset (iword (&0))) *)
   0xa90113e7;       (* arm_STP X7 X4 SP (Immediate_Offset (iword (&16))) *)
   0xa90207e6;       (* arm_STP X6 X1 SP (Immediate_Offset (iword (&32))) *)
@@ -1573,7 +1538,6 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xa94c13e3;       (* arm_LDP X3 X4 SP (Immediate_Offset (iword (&192))) *)
   0xa94d1be5;       (* arm_LDP X5 X6 SP (Immediate_Offset (iword (&208))) *)
   0xa94f23e7;       (* arm_LDP X7 X8 SP (Immediate_Offset (iword (&240))) *)
-  0xb2407fe9;       (* arm_MOV X9 (rvalue (word 4294967295)) *)
   0xd280002a;       (* arm_MOV X10 (rvalue (word 1)) *)
   0xa94e2fe1;       (* arm_LDP X1 X11 SP (Immediate_Offset (iword (&224))) *)
   0xa95037ec;       (* arm_LDP X12 X13 SP (Immediate_Offset (iword (&256))) *)
@@ -1727,7 +1691,7 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xba06022c;       (* arm_ADCS X12 X17 X6 *)
   0xba01026d;       (* arm_ADCS X13 X19 X1 *)
   0xba02028e;       (* arm_ADCS X14 X20 X2 *)
-  0x9a1f03ef;       (* arm_ADC X15 XZR XZR *)
+  0x9a1f014f;       (* arm_ADC X15 X10 XZR *)
   0xd3607c70;       (* arm_LSL X16 X3 32 *)
   0x93c38091;       (* arm_EXTR X17 X4 X3 32 *)
   0xab030223;       (* arm_ADDS X3 X17 X3 *)
@@ -1778,20 +1742,16 @@ let p384_jdouble_alt_mc = define_assert_from_elf
   0xba020082;       (* arm_ADCS X2 X4 X2 *)
   0xba0d00a4;       (* arm_ADCS X4 X5 X13 *)
   0xba1f00c5;       (* arm_ADCS X5 X6 XZR *)
-  0x9a1f03e6;       (* arm_ADC X6 XZR XZR *)
-  0xeb090028;       (* arm_SUBS X8 X1 X9 *)
-  0xba0900e9;       (* arm_ADCS X9 X7 X9 *)
-  0xba0a006a;       (* arm_ADCS X10 X3 X10 *)
-  0xba1f004b;       (* arm_ADCS X11 X2 XZR *)
-  0xba1f008c;       (* arm_ADCS X12 X4 XZR *)
-  0xba1f00ad;       (* arm_ADCS X13 X5 XZR *)
-  0xfa1f00df;       (* arm_SBCS XZR X6 XZR *)
-  0x9a883021;       (* arm_CSEL X1 X1 X8 Condition_CC *)
-  0x9a8930e6;       (* arm_CSEL X6 X7 X9 Condition_CC *)
-  0x9a8a3063;       (* arm_CSEL X3 X3 X10 Condition_CC *)
-  0x9a8b3042;       (* arm_CSEL X2 X2 X11 Condition_CC *)
-  0x9a8c3084;       (* arm_CSEL X4 X4 X12 Condition_CC *)
-  0x9a8d30a5;       (* arm_CSEL X5 X5 X13 Condition_CC *)
+  0xda9f23e8;       (* arm_CSETM X8 Condition_CC *)
+  0x92407d09;       (* arm_AND X9 X8 (rvalue (word 4294967295)) *)
+  0x92607d0a;       (* arm_AND X10 X8 (rvalue (word 18446744069414584320)) *)
+  0x927ff90b;       (* arm_AND X11 X8 (rvalue (word 18446744073709551614)) *)
+  0xab090021;       (* arm_ADDS X1 X1 X9 *)
+  0xba0a00e6;       (* arm_ADCS X6 X7 X10 *)
+  0xba0b0063;       (* arm_ADCS X3 X3 X11 *)
+  0xba080042;       (* arm_ADCS X2 X2 X8 *)
+  0xba080084;       (* arm_ADCS X4 X4 X8 *)
+  0x9a0800a5;       (* arm_ADC X5 X5 X8 *)
   0xa9031be1;       (* arm_STP X1 X6 SP (Immediate_Offset (iword (&48))) *)
   0xa9040be3;       (* arm_STP X3 X2 SP (Immediate_Offset (iword (&64))) *)
   0xa90517e4;       (* arm_STP X4 X5 SP (Immediate_Offset (iword (&80))) *)
@@ -1992,12 +1952,12 @@ let DESUM_RULE' = cache DESUM_RULE and DECARRY_RULE' = cache DECARRY_RULE;;
 (* ------------------------------------------------------------------------- *)
 
 let LOCAL_SQR_P384_TAC =
-  ARM_MACRO_SIM_ABBREV_TAC P384_JDOUBLE_ALT_EXEC p384_jdouble_alt_mc 171 lvs
+  ARM_MACRO_SIM_ABBREV_TAC P384_JDOUBLE_ALT_EXEC p384_jdouble_alt_mc 166 lvs
   `!(t:armstate) pcin pcout p3 n3 p1 n1.
     !n. read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) t = n
     ==>
     aligned 16 (read SP t) /\
-    nonoverlapping (word pc,0x1d9c) (word_add (read p3 t) (word n3),48)
+    nonoverlapping (word pc,0x1cfc) (word_add (read p3 t) (word n3),48)
     ==> ensures arm
          (\s. aligned_bytes_loaded s (word pc) p384_jdouble_alt_mc /\
               read PC s = pcin /\
@@ -2024,14 +1984,14 @@ let LOCAL_SQR_P384_TAC =
 (* ------------------------------------------------------------------------- *)
 
 let LOCAL_MUL_P384_TAC =
-  ARM_MACRO_SIM_ABBREV_TAC P384_JDOUBLE_ALT_EXEC p384_jdouble_alt_mc 225 lvs
+  ARM_MACRO_SIM_ABBREV_TAC P384_JDOUBLE_ALT_EXEC p384_jdouble_alt_mc 220 lvs
   `!(t:armstate) pcin pcout p3 n3 p1 n1 p2 n2.
     !m. read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) t = m
     ==>
     !n. read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) t = n
     ==>
     aligned 16 (read SP t) /\
-    nonoverlapping (word pc,0x1d9c) (word_add (read p3 t) (word n3),48)
+    nonoverlapping (word pc,0x1cfc) (word_add (read p3 t) (word n3),48)
     ==> ensures arm
          (\s. aligned_bytes_loaded s (word pc) p384_jdouble_alt_mc /\
               read PC s = pcin /\
@@ -2068,7 +2028,7 @@ let LOCAL_SUB_P384_TAC =
     !n. read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) t = n
     ==>
     aligned 16 (read SP t) /\
-    nonoverlapping (word pc,0x1d9c) (word_add (read p3 t) (word n3),48)
+    nonoverlapping (word pc,0x1cfc) (word_add (read p3 t) (word n3),48)
     ==> ensures arm
          (\s. aligned_bytes_loaded s (word pc) p384_jdouble_alt_mc /\
               read PC s = pcin /\
@@ -2163,7 +2123,7 @@ let LOCAL_WEAKADD_P384_TAC =
     !n. read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) t = n
     ==>
     aligned 16 (read SP t) /\
-    nonoverlapping (word pc,0x1d9c) (word_add (read p3 t) (word n3),48)
+    nonoverlapping (word pc,0x1cfc) (word_add (read p3 t) (word n3),48)
     ==> ensures arm
          (\s. aligned_bytes_loaded s (word pc) p384_jdouble_alt_mc /\
               read PC s = pcin /\
@@ -2258,7 +2218,7 @@ let LOCAL_ADD_P384_TAC =
     !n. read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) t = n
     ==>
     aligned 16 (read SP t) /\
-    nonoverlapping (word pc,0x1d9c) (word_add (read p3 t) (word n3),48)
+    nonoverlapping (word pc,0x1cfc) (word_add (read p3 t) (word n3),48)
     ==> ensures arm
          (\s. aligned_bytes_loaded s (word pc) p384_jdouble_alt_mc /\
               read PC s = pcin /\
@@ -2378,7 +2338,7 @@ let LOCAL_CMSUBC9_P384_TAC =
     !n. read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) t = n
     ==>
     aligned 16 (read SP t) /\
-    nonoverlapping (word pc,0x1d9c) (word_add (read p3 t) (word n3),48)
+    nonoverlapping (word pc,0x1cfc) (word_add (read p3 t) (word n3),48)
     ==> ensures arm
          (\s. aligned_bytes_loaded s (word pc) p384_jdouble_alt_mc /\
               read PC s = pcin /\
@@ -2529,7 +2489,7 @@ let LOCAL_CMSUB41_P384_TAC =
     !n. read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) t = n
     ==>
     aligned 16 (read SP t) /\
-    nonoverlapping (word pc,0x1d9c) (word_add (read p3 t) (word n3),48)
+    nonoverlapping (word pc,0x1cfc) (word_add (read p3 t) (word n3),48)
     ==> ensures arm
          (\s. aligned_bytes_loaded s (word pc) p384_jdouble_alt_mc /\
               read PC s = pcin /\
@@ -2699,7 +2659,7 @@ let LOCAL_CMSUB38_P384_TAC =
     !n. read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) t = n
     ==>
     aligned 16 (read SP t) /\
-    nonoverlapping (word pc,0x1d9c) (word_add (read p3 t) (word n3),48)
+    nonoverlapping (word pc,0x1cfc) (word_add (read p3 t) (word n3),48)
     ==> ensures arm
          (\s. aligned_bytes_loaded s (word pc) p384_jdouble_alt_mc /\
               read PC s = pcin /\
@@ -2925,15 +2885,15 @@ let P384_JDOUBLE_ALT_CORRECT = time prove
  (`!p3 p1 t1 pc stackpointer.
         aligned 16 stackpointer /\
         ALL (nonoverlapping (stackpointer,336))
-            [(word pc,0x1d9c); (p1,144); (p3,144)] /\
-        nonoverlapping (p3,144) (word pc,0x1d9c)
+            [(word pc,0x1cfc); (p1,144); (p3,144)] /\
+        nonoverlapping (p3,144) (word pc,0x1cfc)
         ==> ensures arm
              (\s. aligned_bytes_loaded s (word pc) p384_jdouble_alt_mc /\
                   read PC s = word(pc + 0x18) /\
                   read SP s = stackpointer /\
                   C_ARGUMENTS [p3; p1] s /\
                   bignum_triple_from_memory (p1,6) s = t1)
-             (\s. read PC s = word (pc + 0x1d80) /\
+             (\s. read PC s = word (pc + 0x1ce0) /\
                   !P. represents_plain_p384 P t1
                       ==> represents_plain_p384 (group_mul p384_group P P)
                             (bignum_triple_from_memory(p3,6) s))
@@ -3011,8 +2971,8 @@ let P384_JDOUBLE_ALT_SUBROUTINE_CORRECT = time prove
  (`!p3 p1 t1 pc stackpointer returnaddress.
         aligned 16 stackpointer /\
         ALL (nonoverlapping (word_sub stackpointer (word 416),416))
-            [(word pc,0x1d9c); (p1,144); (p3,144)] /\
-        nonoverlapping (p3,144) (word pc,0x1d9c)
+            [(word pc,0x1cfc); (p1,144); (p3,144)] /\
+        nonoverlapping (p3,144) (word pc,0x1cfc)
         ==> ensures arm
              (\s. aligned_bytes_loaded s (word pc) p384_jdouble_alt_mc /\
                   read PC s = word pc /\
@@ -3050,8 +3010,8 @@ let P384_JDOUBLE_ALT_SAFE = time prove
        forall e p3 p1 pc stackpointer.
            aligned 16 stackpointer /\
            ALL (nonoverlapping (stackpointer,336))
-           [word pc,7580; p1,144; p3,144] /\
-           nonoverlapping (p3,144) (word pc,7580)
+           [word pc,7420; p1,144; p3,144] /\
+           nonoverlapping (p3,144) (word pc,7420)
            ==> ensures arm
                (\s.
                     aligned_bytes_loaded s (word pc) p384_jdouble_alt_mc /\
@@ -3060,7 +3020,7 @@ let P384_JDOUBLE_ALT_SAFE = time prove
                     C_ARGUMENTS [p3; p1] s /\
                     read events s = e)
                (\s.
-                    read PC s = word (pc + 7552) /\
+                    read PC s = word (pc + 7392) /\
                     (exists e2.
                          read events s = APPEND e2 e /\
                          e2 = f_events p1 p3 pc stackpointer /\
@@ -3085,8 +3045,8 @@ let P384_JDOUBLE_ALT_SUBROUTINE_SAFE = time prove
        forall e p3 p1 pc stackpointer returnaddress.
           aligned 16 stackpointer /\
           ALL (nonoverlapping (word_sub stackpointer (word 416),416))
-              [(word pc,0x1d9c); (p1,144); (p3,144)] /\
-          nonoverlapping (p3,144) (word pc,0x1d9c)
+              [(word pc,0x1cfc); (p1,144); (p3,144)] /\
+          nonoverlapping (p3,144) (word pc,0x1cfc)
           ==> ensures arm
                (\s.
                     aligned_bytes_loaded s (word pc) p384_jdouble_alt_mc /\

@@ -70,7 +70,6 @@
         ldp     x3, x4, [P1] __LF                  \
         ldp     x5, x6, [P1+16] __LF               \
         ldp     x7, x8, [P2] __LF                  \
-        mov     x9, #0xffffffff __LF               \
         mov     x10, #1 __LF                       \
         ldp     x1, x11, [P1+32] __LF              \
         ldp     x12, x13, [P2+16] __LF             \
@@ -224,7 +223,7 @@
         adcs    x12, x17, x6 __LF                  \
         adcs    x13, x19, x1 __LF                  \
         adcs    x14, x20, x2 __LF                  \
-        adc     x15, xzr, xzr __LF                 \
+        adc     x15, x10, xzr __LF                 \
         lsl     x16, x3, #32 __LF                  \
         extr    x17, x4, x3, #32 __LF              \
         adds    x3, x17, x3 __LF                   \
@@ -275,20 +274,16 @@
         adcs    x2, x4, x2 __LF                    \
         adcs    x4, x5, x13 __LF                   \
         adcs    x5, x6, xzr __LF                   \
-        adc     x6, xzr, xzr __LF                  \
-        subs    x8, x1, x9 __LF                    \
-        adcs    x9, x7, x9 __LF                    \
-        adcs    x10, x3, x10 __LF                  \
-        adcs    x11, x2, xzr __LF                  \
-        adcs    x12, x4, xzr __LF                  \
-        adcs    x13, x5, xzr __LF                  \
-        sbcs    xzr, x6, xzr __LF                  \
-        csel    x1, x1, x8, lo __LF                \
-        csel    x6, x7, x9, lo __LF                \
-        csel    x3, x3, x10, lo __LF               \
-        csel    x2, x2, x11, lo __LF               \
-        csel    x4, x4, x12, lo __LF               \
-        csel    x5, x5, x13, lo __LF               \
+        csetm   x8, cc __LF                        \
+        and     x9, x8, #0x00000000ffffffff __LF   \
+        and     x10, x8, #0xffffffff00000000 __LF  \
+        and     x11, x8, #0xfffffffffffffffe __LF  \
+        adds    x1, x1, x9 __LF                    \
+        adcs    x6, x7, x10 __LF                   \
+        adcs    x3, x3, x11 __LF                   \
+        adcs    x2, x2, x8 __LF                    \
+        adcs    x4, x4, x8 __LF                    \
+        adc     x5, x5, x8 __LF                    \
         stp     x1, x6, [P0] __LF                  \
         stp     x3, x2, [P0+16] __LF               \
         stp     x4, x5, [P0+32]
@@ -299,7 +294,6 @@
         ldp     x3, x4, [P1] __LF                  \
         ldp     x5, x6, [P1+16] __LF               \
         ldp     x1, x7, [P1+32] __LF               \
-        mov     x8, #0xffffffff __LF               \
         mov     x9, #1 __LF                        \
         mul     x10, x3, x5 __LF                   \
         umulh   x11, x3, x4 __LF                   \
@@ -403,7 +397,7 @@
         adcs    x4, x4, x1 __LF                    \
         adcs    x11, x11, x14 __LF                 \
         adcs    x5, x5, x7 __LF                    \
-        adc     x20, xzr, xzr __LF                 \
+        adc     x20, x9, xzr __LF                  \
         subs    x3, x3, x15 __LF                   \
         sbcs    x19, x19, x16 __LF                 \
         sbcs    x10, x10, x17 __LF                 \
@@ -450,20 +444,16 @@
         adcs    x4, x4, x7 __LF                    \
         adcs    x6, x6, x13 __LF                   \
         adcs    x1, x1, xzr __LF                   \
-        adc     x7, xzr, xzr __LF                  \
-        subs    x11, x3, x8 __LF                   \
-        adcs    x8, x5, x8 __LF                    \
-        adcs    x9, x10, x9 __LF                   \
-        adcs    x12, x4, xzr __LF                  \
-        adcs    x13, x6, xzr __LF                  \
-        adcs    x14, x1, xzr __LF                  \
-        sbcs    xzr, x7, xzr __LF                  \
-        csel    x3, x3, x11, lo __LF               \
-        csel    x5, x5, x8, lo __LF                \
-        csel    x7, x10, x9, lo __LF               \
-        csel    x4, x4, x12, lo __LF               \
-        csel    x6, x6, x13, lo __LF               \
-        csel    x1, x1, x14, lo __LF               \
+        csetm   x8, cc __LF                        \
+        and     x9, x8, #0x00000000ffffffff __LF   \
+        and     x11, x8, #0xffffffff00000000 __LF  \
+        and     x12, x8, #0xfffffffffffffffe __LF  \
+        adds    x3, x3, x9 __LF                    \
+        adcs    x5, x5, x11 __LF                   \
+        adcs    x7, x10, x12 __LF                  \
+        adcs    x4, x4, x8 __LF                    \
+        adcs    x6, x6, x8 __LF                    \
+        adc     x1, x1, x8 __LF                    \
         stp     x3, x5, [P0] __LF                  \
         stp     x7, x4, [P0+16] __LF               \
         stp     x6, x1, [P0+32]
