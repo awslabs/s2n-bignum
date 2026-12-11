@@ -858,10 +858,36 @@ needs "arm/proofs/consttime.ml";;
 needs "arm/proofs/subroutine_signatures.ml";;
 
 let full_spec,public_vars = mk_safety_spec
-    ~keep_maychanges:false
+    ~keep_maychanges:true
     (assoc "bignum_sqr_p384" subroutine_signatures)
-    BIGNUM_SQR_P384_SUBROUTINE_CORRECT
+    BIGNUM_SQR_P384_CORRECT
     BIGNUM_SQR_P384_EXEC;;
+
+let BIGNUM_SQR_P384_SAFE = time prove
+ (`exists f_events.
+       forall e z x pc.
+           nonoverlapping (word pc,1028) (z,8 * 6)
+           ==> ensures arm
+               (\s.
+                    aligned_bytes_loaded s (word pc) bignum_sqr_p384_mc /\
+                    read PC s = word (pc + 16) /\
+                    C_ARGUMENTS [z; x] s /\
+                    read events s = e)
+               (\s.
+                    read PC s = word (pc + 1008) /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 = f_events x z pc /\
+                         memaccess_inbounds e2 [x,48; z,48] [z,48]))
+               (MAYCHANGE
+                [PC; X1; X3; X4; X5; X6; X7; X8; X9; X10; X11; X12; X13; X14;
+                 X15; X16; X17; X19; X20; X21; X22; X23; X24; X25; X26] ,,
+                MAYCHANGE [Q0; Q1; Q2; Q3; Q4; Q5; Q6] ,,
+                MAYCHANGE [memory :> bytes (z,8 * 6)] ,,
+                MAYCHANGE SOME_FLAGS ,,
+                MAYCHANGE [events])`,
+  ASSERT_CONCL_TAC full_spec THEN
+  PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars BIGNUM_SQR_P384_EXEC);;
 
 let BIGNUM_SQR_P384_SUBROUTINE_SAFE = time prove
  (`exists f_events.
@@ -888,6 +914,11 @@ let BIGNUM_SQR_P384_SUBROUTINE_SAFE = time prove
                          memaccess_inbounds e2
                          [x,48; z,48; word_sub stackpointer (word 64),64]
                          [z,48; word_sub stackpointer (word 64),64]))
-               (\s s'. true)`,
-  ASSERT_CONCL_TAC full_spec THEN
-  PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars BIGNUM_SQR_P384_EXEC);;
+               (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+                MAYCHANGE
+                [memory :> bytes (z,8 * 6);
+                 memory :> bytes (word_sub stackpointer (word 64),64)])`,
+  ARM_ADD_RETURN_STACK_TAC
+   BIGNUM_SQR_P384_EXEC BIGNUM_SQR_P384_SAFE
+   `[X19;X20;X21;X22;X23;X24;X25;X26]` 64 THEN
+  DISCHARGE_SAFETY_PROPERTY_TAC);;
