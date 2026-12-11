@@ -52,12 +52,15 @@ S2N_BN_SYMBOL(bignum_sqr_p384):
 // p_384 = 2^384 - c where c = 2^128 + 2^96 - 2^32 + 1, we have
 // 2^384 == c (mod p_384), and h * c = h + 2^128 * h + 2^64 * s - s, where
 // s = 2^32 * h is a 7-word value formed with shl, shld and shr. The first
-// fold computes r1 = l + h * c < 2^513 as e + l + h + 2^128 * h where
-// e = 2^64 * s - s. The part g of r1 above 2^384 is at most c, and the
-// second fold adds g * c, formed in the same way, to the low 384 bits of
-// r1, giving r < 2^384 + 2^258 < 2 * p_384. A final conditional
-// subtraction of p_384 then gives the fully reduced result. This works for
-// any inputs < 2^384, whether or not they are reduced mod p_384. The same
+// fold computes r1 = l + h * c + 2^384 < 2^513 as e + l + h + 2^128 * h +
+// 2^384 where e = 2^64 * s - s; the extra 2^384, congruent to c, makes the
+// part g of r1 above 2^384 at least 1 (and at most c + 1). The second fold
+// adds g * c, formed in the same way, to the low 384 bits of r1, giving r
+// with c <= r < 2^384 + 2^259 and r == x + c (mod p_384). The fully reduced
+// result is then r - 2^384 if r >= 2^384 and r - c otherwise, a
+// subtraction of c masked by bit 384 of r, with no comparison with p_384
+// needed. This works for any inputs < 2^384, whether or not they are
+// reduced mod p_384. The same
 // reduction code is used in bignum_mul_p384, bignum_sqr_p384,
 // bignum_mul_p384_alt and bignum_sqr_p384_alt.
 
@@ -185,8 +188,8 @@ S2N_BN_SYMBOL(bignum_sqr_p384):
         sbb     rsi, r14
         sbb     r14, 0
 
-// Add l, h and 2^128 * h, giving the 9-word r1 = l + c * h in
-// [r8;r14;rsi;rbp;rdx;rcx;rbx;rax;r15]
+// Add l, h, 2^128 * h and 2^384, giving the 9-word r1 = l + c * h + 2^384
+// in [r8;r14;rsi;rbp;rdx;rcx;rbx;rax;r15]
 
         add     r15, [rsp]
         adc     rax, [rsp+8]
@@ -194,7 +197,7 @@ S2N_BN_SYMBOL(bignum_sqr_p384):
         adc     rcx, [rsp+24]
         adc     rdx, [rsp+32]
         adc     rbp, [rsp+40]
-        adc     rsi, 0
+        adc     rsi, 1
         adc     r14, 0
         add     r15, r8
         adc     rax, r9
@@ -213,7 +216,7 @@ S2N_BN_SYMBOL(bignum_sqr_p384):
         mov     r8d, 0
         adc     r8, r8
 
-// Fold 2: with g = [r8;r14;rsi] (r1 DIV 2^384, at most c), form
+// Fold 2: with g = [r8;r14;rsi] (r1 DIV 2^384, from 1 to c + 1), form
 // s' = 2^32 * g in [r11;r10;r9] (the top word g2 is at most 1)
 
         mov     r9, rsi
@@ -241,7 +244,8 @@ S2N_BN_SYMBOL(bignum_sqr_p384):
         adc     r11, r14
         adc     r8, 0
 
-// Add it to r1 MOD 2^384, giving r = r1 MOD 2^384 + g * c < 2 * p_384
+// Add it to r1 MOD 2^384, giving r = r1 MOD 2^384 + g * c, so
+// c <= r < 2^384 + 2^259 and r == x + c (mod p_384),
 // in [r13;rbp;rdx;rcx;rbx;rax;r15]
 
         add     r15, r12
@@ -251,30 +255,24 @@ S2N_BN_SYMBOL(bignum_sqr_p384):
         adc     rdx, r8
         adc     rbp, 0
         mov     r13d, 0
-        adc     r13, r13
+        adc     r13, -1
 
-// Final correction: q = r + c + (2^64 - 1) * 2^384 has a carry out iff
-// r >= p_384, and then q MOD 2^384 = r - p_384; select it in that case
+// Final correction: r == x + c (mod p_384) with c <= r < 2^384 + 2^259,
+// so the reduced result is r - 2^384 if bit 384 of r is set, otherwise
+// r - c. The mask r13 = (bit 384 of r) - 1 is all ones iff r < 2^384,
+// so subtract c AND r13 from the low 384 bits of r.
 
         mov     r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0x00000000ffffffff
-        adc     r10, rax
-        mov     r11d, 1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0
-        mov     rsi, rdx
-        adc     rsi, 0
-        mov     r14, rbp
-        adc     r14, 0
-        adc     r13, -1
-        cmovc   r15, r9
-        cmovc   rax, r10
-        cmovc   rbx, r11
-        cmovc   rcx, r12
-        cmovc   rdx, rsi
-        cmovc   rbp, r14
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0
+        sbb     rdx, 0
+        sbb     rbp, 0
 
 // Store the result
 

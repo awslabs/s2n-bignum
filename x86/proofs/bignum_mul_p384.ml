@@ -300,7 +300,7 @@ let bignum_mul_p384_mc =
                            (* ADC (% rdx) (Memop Quadword (%% (rsp,32))) *)
   0x48; 0x13; 0x6c; 0x24; 0x28;
                            (* ADC (% rbp) (Memop Quadword (%% (rsp,40))) *)
-  0x48; 0x83; 0xd6; 0x00;  (* ADC (% rsi) (Imm8 (word 0)) *)
+  0x48; 0x83; 0xd6; 0x01;  (* ADC (% rsi) (Imm8 (word 1)) *)
   0x49; 0x83; 0xd6; 0x00;  (* ADC (% r14) (Imm8 (word 0)) *)
   0x4d; 0x01; 0xc7;        (* ADD (% r15) (% r8) *)
   0x4c; 0x11; 0xc8;        (* ADC (% rax) (% r9) *)
@@ -347,29 +347,19 @@ let bignum_mul_p384_mc =
   0x48; 0x83; 0xd5; 0x00;  (* ADC (% rbp) (Imm8 (word 0)) *)
   0x41; 0xbd; 0x00; 0x00; 0x00; 0x00;
                            (* MOV (% r13d) (Imm32 (word 0)) *)
-  0x4d; 0x11; 0xed;        (* ADC (% r13) (% r13) *)
+  0x49; 0x83; 0xd5; 0xff;  (* ADC (% r13) (Imm8 (word 255)) *)
   0x49; 0xb9; 0x01; 0x00; 0x00; 0x00; 0xff; 0xff; 0xff; 0xff;
                            (* MOV (% r9) (Imm64 (word 18446744069414584321)) *)
-  0x4d; 0x01; 0xf9;        (* ADD (% r9) (% r15) *)
-  0x41; 0xba; 0xff; 0xff; 0xff; 0xff;
-                           (* MOV (% r10d) (Imm32 (word 4294967295)) *)
-  0x49; 0x11; 0xc2;        (* ADC (% r10) (% rax) *)
-  0x41; 0xbb; 0x01; 0x00; 0x00; 0x00;
-                           (* MOV (% r11d) (Imm32 (word 1)) *)
-  0x49; 0x11; 0xdb;        (* ADC (% r11) (% rbx) *)
-  0x49; 0x89; 0xcc;        (* MOV (% r12) (% rcx) *)
-  0x49; 0x83; 0xd4; 0x00;  (* ADC (% r12) (Imm8 (word 0)) *)
-  0x48; 0x89; 0xd6;        (* MOV (% rsi) (% rdx) *)
-  0x48; 0x83; 0xd6; 0x00;  (* ADC (% rsi) (Imm8 (word 0)) *)
-  0x49; 0x89; 0xee;        (* MOV (% r14) (% rbp) *)
-  0x49; 0x83; 0xd6; 0x00;  (* ADC (% r14) (Imm8 (word 0)) *)
-  0x49; 0x83; 0xd5; 0xff;  (* ADC (% r13) (Imm8 (word 255)) *)
-  0x4d; 0x0f; 0x42; 0xf9;  (* CMOVB (% r15) (% r9) *)
-  0x49; 0x0f; 0x42; 0xc2;  (* CMOVB (% rax) (% r10) *)
-  0x49; 0x0f; 0x42; 0xdb;  (* CMOVB (% rbx) (% r11) *)
-  0x49; 0x0f; 0x42; 0xcc;  (* CMOVB (% rcx) (% r12) *)
-  0x48; 0x0f; 0x42; 0xd6;  (* CMOVB (% rdx) (% rsi) *)
-  0x49; 0x0f; 0x42; 0xee;  (* CMOVB (% rbp) (% r14) *)
+  0x4d; 0x21; 0xe9;        (* AND (% r9) (% r13) *)
+  0x45; 0x89; 0xea;        (* MOV (% r10d) (% r13d) *)
+  0x4d; 0x89; 0xeb;        (* MOV (% r11) (% r13) *)
+  0x49; 0xf7; 0xdb;        (* NEG (% r11) *)
+  0x4d; 0x29; 0xcf;        (* SUB (% r15) (% r9) *)
+  0x4c; 0x19; 0xd0;        (* SBB (% rax) (% r10) *)
+  0x4c; 0x19; 0xdb;        (* SBB (% rbx) (% r11) *)
+  0x48; 0x83; 0xd9; 0x00;  (* SBB (% rcx) (Imm8 (word 0)) *)
+  0x48; 0x83; 0xda; 0x00;  (* SBB (% rdx) (Imm8 (word 0)) *)
+  0x48; 0x83; 0xdd; 0x00;  (* SBB (% rbp) (Imm8 (word 0)) *)
   0x4c; 0x89; 0x3f;        (* MOV (Memop Quadword (%% (rdi,0))) (% r15) *)
   0x48; 0x89; 0x47; 0x08;  (* MOV (Memop Quadword (%% (rdi,8))) (% rax) *)
   0x48; 0x89; 0x5f; 0x10;  (* MOV (Memop Quadword (%% (rdi,16))) (% rbx) *)
@@ -548,7 +538,7 @@ let P384_REDUCE_TAC execth n0 ls hs =
     REAL_ARITH_TAC;
     ALL_TAC] THEN
 
-  (*** The rest of fold 1: r1 = e + l + h + 2^128 * h ***)
+  (*** The rest of fold 1: r1 = e + l + h + 2^128 * h + 2^384 ***)
 
   X86_ACCSTEPS_TAC execth (N((150--171) @ [173])) (N(150--173)) THEN
   SUBGOAL_THEN (RI
@@ -559,7 +549,8 @@ let P384_REDUCE_TAC execth n0 ls hs =
        [sum_s142; sum_s143; sum_s144; sum_s145; sum_s146; sum_s147;
         sum_s148; sum_s149]) +
     &(bignum_of_wordlist [l0;l1;l2;l3;l4;l5]) +
-    (&2 pow 128 + &1) * &(bignum_of_wordlist [h0;h1;h2;h3;h4;h5])`)
+    (&2 pow 128 + &1) * &(bignum_of_wordlist [h0;h1;h2;h3;h4;h5]) +
+    &2 pow 384`)
   ASSUME_TAC THENL
    [ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o
       GEN_DECARRY_RULE
@@ -638,7 +629,8 @@ let P384_REDUCE_TAC execth n0 ls hs =
     REAL_ARITH_TAC;
     ACCUMULATOR_POP_ASSUM_LIST(K ALL_TAC)] THEN
 
-  (*** Hence the product is (h + g) * p_384 + t with t < 2 * p_384 ***)
+  (*** Hence l + 2^384 * h + 2^384 = (h + g) * p_384 + t where g >= 1, ***)
+  (*** so c <= t, and t < 2^384 + p_384                                ***)
 
   ABBREV_TAC (RI
    `t = bignum_of_wordlist
@@ -653,7 +645,7 @@ let P384_REDUCE_TAC execth n0 ls hs =
    `g = bignum_of_wordlist [sum_s170; sum_s171; word(bitval carry_s171)]`) THEN
   SUBGOAL_THEN
    `&r + &2 pow 384 * &g:real =
-    &l + (&2 pow 128 + &2 pow 96 - &2 pow 32 + &1) * &h`
+    &l + (&2 pow 128 + &2 pow 96 - &2 pow 32 + &1) * &h + &2 pow 384`
   ASSUME_TAC THENL
    [SUBGOAL_THEN (RI
      `bignum_of_wordlist
@@ -665,7 +657,7 @@ let P384_REDUCE_TAC execth n0 ls hs =
       ARITH_TAC;
       ALL_TAC] THEN
     REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES] THEN
-    USE_ID_TAC `&(bignum_of_wordlist l):real = a + b + c` `l:num` THEN
+    USE_ID_TAC `&(bignum_of_wordlist l):real = a + b + c + d` `l:num` THEN
     USE_ID_TAC `&(bignum_of_wordlist l):real = a * b * c` `h:num` THEN
     REAL_ARITH_TAC;
     ALL_TAC] THEN
@@ -683,55 +675,97 @@ let P384_REDUCE_TAC execth n0 ls hs =
    [MAP_EVERY EXPAND_TAC ["l"; "h"] THEN REWRITE_TAC[bignum_of_wordlist] THEN
     ARITH_TAC;
     ALL_TAC] THEN
-  SUBGOAL_THEN `l + 2 EXP 384 * h = (h + g) * p_384 + t /\ t < 2 * p_384`
-  (CONJUNCTS_THEN2 SUBST1_TAC ASSUME_TAC) THENL
-   [SUBGOAL_THEN `l < 2 EXP 384 /\ h < 2 EXP 384 /\ r < 2 EXP 384`
-    MP_TAC THENL
-     [MAP_EVERY EXPAND_TAC ["l"; "h"; "r"] THEN REPEAT CONJ_TAC THEN
-      BOUNDER_TAC[];
-      ALL_TAC] THEN
-    REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES; p_384] THEN
+  SUBGOAL_THEN `l < 2 EXP 384 /\ h < 2 EXP 384 /\ r < 2 EXP 384`
+  STRIP_ASSUME_TAC THENL
+   [MAP_EVERY EXPAND_TAC ["l"; "h"; "r"] THEN REPEAT CONJ_TAC THEN
+    BOUNDER_TAC[];
+    ALL_TAC] THEN
+  SUBGOAL_THEN `~(g:num = 0)` ASSUME_TAC THENL
+   [DISCH_THEN SUBST_ALL_TAC THEN
+    UNDISCH_TAC
+     `&r + &2 pow 384 * &0:real =
+      &l + (&2 pow 128 + &2 pow 96 - &2 pow 32 + &1) * &h + &2 pow 384` THEN
+    UNDISCH_TAC `r < 2 EXP 384` THEN
+    REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES] THEN REAL_ARITH_TAC;
+    ALL_TAC] THEN
+  SUBGOAL_THEN
+   `l + 2 EXP 384 * h + 2 EXP 384 = (h + g) * p_384 + t /\
+    340282367000166625977638945021017194497 <= t /\
+    t < 2 EXP 384 + p_384`
+  STRIP_ASSUME_TAC THENL
+   [UNDISCH_TAC `~(g:num = 0)` THEN
+    REWRITE_TAC[ARITH_RULE `~(g:num = 0) <=> 1 <= g`] THEN
+    MAP_EVERY UNDISCH_TAC
+     [`l < 2 EXP 384`; `h < 2 EXP 384`; `r < 2 EXP 384`] THEN
+    REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES; GSYM REAL_OF_NUM_LT; p_384] THEN
     UNDISCH_TAC
      `&r + &2 pow 384 * &g:real =
-      &l + (&2 pow 128 + &2 pow 96 - &2 pow 32 + &1) * &h` THEN
+      &l + (&2 pow 128 + &2 pow 96 - &2 pow 32 + &1) * &h + &2 pow 384` THEN
     UNDISCH_TAC
      `&t:real = &r + (&2 pow 128 + &2 pow 96 - &2 pow 32 + &1) * &g` THEN
     CONV_TAC REAL_RAT_REDUCE_CONV THEN REAL_ARITH_TAC;
-    REWRITE_TAC[MOD_MULT_ADD]] THEN
-  REPEAT(FIRST_X_ASSUM(K ALL_TAC o check
-   (fun th -> is_eq(concl th) && type_of(lhand(concl th)) = `:real`))) THEN
-
-  (*** The final correction, computing t + c and selecting via t < p_384 ***)
-
-  X86_ACCSTEPS_TAC execth (N[201;203;205;207;209;211;212]) (N(200--224)) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[VAL_WORD_BITVAL]) THEN
-  SUBGOAL_THEN (RI `carry_s212 <=> p_384 <= t`) SUBST_ALL_TAC THENL
-   [MATCH_MP_TAC FLAG_FROM_CARRY_LE THEN EXISTS_TAC `448` THEN
-    EXPAND_TAC "t" THEN
-    REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES; p_384;
-                VAL_WORD_BITVAL] THEN
-    ACCUMULATOR_ASSUM_LIST(MP_TAC o end_itlist CONJ o DECARRY_RULE) THEN
-    DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN BOUNDER_TAC[];
     ALL_TAC] THEN
+
+  (*** So the reduced value is t - 2^384 if bit 384 of t is set, else t - c ***)
+
+  SUBGOAL_THEN (RI
+   `t = bignum_of_wordlist
+         [sum_s192; sum_s193; sum_s194; sum_s195; sum_s196; sum_s197] +
+        2 EXP 384 * bitval carry_s197`)
+  ASSUME_TAC THENL
+   [EXPAND_TAC "t" THEN REWRITE_TAC[bignum_of_wordlist; VAL_WORD_BITVAL] THEN
+    ARITH_TAC;
+    ALL_TAC] THEN
+  SUBGOAL_THEN (RI
+   `bignum_of_wordlist
+     [sum_s192; sum_s193; sum_s194; sum_s195; sum_s196; sum_s197] <
+    2 EXP 384`)
+  ASSUME_TAC THENL [BOUNDER_TAC[]; ALL_TAC] THEN
+
+  (*** The final correction: subtract c masked by (bit 384 of t) - 1 ***)
+
+  X86_ACCSTEPS_TAC execth (N(205--210)) (N(200--216)) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
   CONV_TAC(LAND_CONV BIGNUM_EXPAND_CONV) THEN ASM_REWRITE_TAC[] THEN
-  REWRITE_TAC[GSYM NOT_LT; COND_SWAP] THEN
   CONV_TAC SYM_CONV THEN MATCH_MP_TAC EQUAL_FROM_CONGRUENT_MOD_MOD THEN
   MAP_EVERY EXISTS_TAC
-   [`384`; `if t < p_384 then &t:real else &t - &p_384`] THEN
+   [`384`;
+    RI `(if carry_s197 then &t - &2 pow 384
+         else &t - &340282367000166625977638945021017194497):real`] THEN
   REPEAT CONJ_TAC THENL
    [REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES] THEN BOUNDER_TAC[];
     REWRITE_TAC[p_384] THEN ARITH_TAC;
     REWRITE_TAC[p_384] THEN ARITH_TAC;
     ALL_TAC;
-    ASM_SIMP_TAC[MOD_CASES] THEN
-    GEN_REWRITE_TAC LAND_CONV [COND_RAND] THEN
-    SIMP_TAC[REAL_OF_NUM_SUB; GSYM NOT_LT]] THEN
-  COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN EXPAND_TAC "t" THEN
-  REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES; bignum_of_wordlist; p_384] THEN
+    SUBGOAL_THEN (RI
+     `(l + 2 EXP 384 * h) MOD p_384 =
+      if carry_s197 then t - 2 EXP 384
+      else t - 340282367000166625977638945021017194497`)
+    SUBST1_TAC THENL
+     [MATCH_MP_TAC MOD_UNIQ THEN
+      REPEAT(FIRST_X_ASSUM(MP_TAC o check
+       (fun th -> let c = concl th in
+                  not(is_eq c && type_of(lhand c) = `:real`)))) THEN
+      REWRITE_TAC[p_384] THEN
+      BOOL_CASES_TAC (RI `carry_s197:bool`) THEN
+      REWRITE_TAC[BITVAL_CLAUSES] THENL
+       [REPEAT STRIP_TAC THEN EXISTS_TAC `h + g:num` THEN ASM_ARITH_TAC;
+        REPEAT STRIP_TAC THEN EXISTS_TAC `h + g - 1:num` THEN ASM_ARITH_TAC];
+      ALL_TAC] THEN
+    REPEAT(FIRST_X_ASSUM(MP_TAC o check
+     (fun th -> let c = concl th in
+                not(is_eq c && type_of(lhand c) = `:real`)))) THEN
+    BOOL_CASES_TAC (RI `carry_s197:bool`) THEN
+    REWRITE_TAC[BITVAL_CLAUSES; REAL_OF_NUM_POW] THEN REPEAT STRIP_TAC THEN
+    MATCH_MP_TAC(GSYM REAL_OF_NUM_SUB) THEN ASM_ARITH_TAC] THEN
+  FIRST_X_ASSUM(SUBST1_TAC o check
+   (fun th -> is_eq(concl th) && lhs(concl th) = `t:num`)) THEN
+  REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES; bignum_of_wordlist] THEN
   ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o DESUM_RULE) THEN
-  ASM_REWRITE_TAC[BITVAL_CLAUSES; VAL_WORD_BITVAL] THEN
-  DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN REAL_INTEGER_TAC;;
+  BOOL_CASES_TAC (RI `carry_s197:bool`) THEN
+  REWRITE_TAC[BITVAL_CLAUSES] THEN CONV_TAC(DEPTH_CONV WORD_NUM_RED_CONV) THEN
+  DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN
+  REAL_INTEGER_TAC;;
 
 (* ------------------------------------------------------------------------- *)
 (* The proof of the main correctness goal, taking the EXEC theorem and the   *)
@@ -781,8 +815,8 @@ let BIGNUM_MUL_P384_TAC execth k =
 let BIGNUM_MUL_P384_CORRECT = time prove
  (`!z x y m n pc stackpointer.
         ALL (nonoverlapping (stackpointer,48))
-            [(word pc,0x449); (x,8 * 6); (y,8 * 6); (z,8 * 6)] /\
-        nonoverlapping (word pc,0x449) (z,8 * 6)
+            [(word pc,0x425); (x,8 * 6); (y,8 * 6); (z,8 * 6)] /\
+        nonoverlapping (word pc,0x425) (z,8 * 6)
         ==> ensures x86
              (\s. bytes_loaded s (word pc) (BUTLAST bignum_mul_p384_tmc) /\
                   read RIP s = word(pc + 0x0e) /\
@@ -790,7 +824,7 @@ let BIGNUM_MUL_P384_CORRECT = time prove
                   C_ARGUMENTS [z; x; y] s /\
                   bignum_from_memory (x,6) s = m /\
                   bignum_from_memory (y,6) s = n)
-             (\s. read RIP s = word (pc + 0x43a) /\
+             (\s. read RIP s = word (pc + 0x416) /\
                   bignum_from_memory (z,6) s = (m * n) MOD p_384)
              (MAYCHANGE [RIP; RAX; RBX; RCX; RDX; RBP; RSI;
                          R8; R9; R10; R11; R12; R13; R14; R15] ,,
@@ -923,8 +957,8 @@ let BIGNUM_MUL_P384_SAFE = time prove
  (`exists f_events.
        forall e z x y pc stackpointer.
            ALL (nonoverlapping (stackpointer,48))
-           [word pc,1097; x,8 * 6; y,8 * 6; z,8 * 6] /\
-           nonoverlapping (word pc,1097) (z,8 * 6)
+           [word pc,1061; x,8 * 6; y,8 * 6; z,8 * 6] /\
+           nonoverlapping (word pc,1061) (z,8 * 6)
            ==> ensures x86
                (\s.
                     bytes_loaded s (word pc) (BUTLAST bignum_mul_p384_tmc) /\
@@ -933,7 +967,7 @@ let BIGNUM_MUL_P384_SAFE = time prove
                     C_ARGUMENTS [z; x; y] s /\
                     read events s = e)
                (\s.
-                    read RIP s = word (pc + 1082) /\
+                    read RIP s = word (pc + 1046) /\
                     (exists e2.
                          read events s = APPEND e2 e /\
                          e2 = f_events x y z pc stackpointer /\
