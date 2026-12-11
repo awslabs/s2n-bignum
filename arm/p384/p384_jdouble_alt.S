@@ -44,18 +44,23 @@
 // #NSPACE is the total stack needed for these temporaries
 
 #define z2 sp, #(NUMSIZE*0)
+#define y4 sp, #(NUMSIZE*0)
+
 #define y2 sp, #(NUMSIZE*1)
-#define x2p sp, #(NUMSIZE*2)
+#define dx2 sp, #(NUMSIZE*1)
+
+#define t1 sp, #(NUMSIZE*2)
+#define x4p sp, #(NUMSIZE*2)
+
+#define t2 sp, #(NUMSIZE*3)
 #define xy2 sp, #(NUMSIZE*3)
 
-#define y4 sp, #(NUMSIZE*4)
-#define t2 sp, #(NUMSIZE*4)
+#define t3 sp, #(NUMSIZE*4)
+#define d sp, #(NUMSIZE*4)
 
-#define dx2 sp, #(NUMSIZE*5)
-#define t1 sp, #(NUMSIZE*5)
+#define x2p sp, #(NUMSIZE*5)
 
-#define d sp, #(NUMSIZE*6)
-#define x4p sp, #(NUMSIZE*6)
+#define t4 sp, #(NUMSIZE*6)
 
 #define NSPACE NUMSIZE*7
 
@@ -802,7 +807,9 @@ S2N_BN_SYMBOL(p384_jdouble_alt):
         mov     input_z, x0
         mov     input_x, x1
 
-// Main code, just a sequence of basic field operations
+// Main code, just a sequence of basic field operations. They are ordered
+// so that each operation on the critical path is followed by an independent
+// one, which an out-of-order core can execute in parallel with it.
 
 // z2 = z^2
 // y2 = y^2
@@ -810,29 +817,31 @@ S2N_BN_SYMBOL(p384_jdouble_alt):
         sqr_p384(z2,z_1)
         sqr_p384(y2,y_1)
 
+// t1 = x + z^2
+// t2 = x - z^2
+// t3 = y + z
 // x2p = x^2 - z^4 = (x + z^2) * (x - z^2)
 
         weakadd_p384(t1,x_1,z2)
         sub_p384(t2,x_1,z2)
+        add_p384(t3,y_1,z_1)
         mul_p384(x2p,t1,t2)
 
-// t1 = y + z
-// x4p = x2p^2
 // xy2 = x * y^2
+// x4p = x2p^2
 
-        add_p384(t1,y_1,z_1)
-        sqr_p384(x4p,x2p)
         mul_p384(xy2,x_1,y2)
+        sqr_p384(x4p,x2p)
 
-// t2 = (y + z)^2
+// t4 = (y + z)^2
 
-        sqr_p384(t2,t1)
+        sqr_p384(t4,t3)
 
 // d = 12 * xy2 - 9 * x4p
 // t1 = y^2 + 2 * y * z
 
         cmsub_p384(d,12,xy2,9,x4p)
-        sub_p384(t1,t2,z2)
+        sub_p384(t1,t4,z2)
 
 // y4 = y^4
 

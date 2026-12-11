@@ -5263,9 +5263,9 @@ Lp384_jscalarmul_alt_p384_jdouble:
         sbcs    x8, x8, x3
         sbcs    x9, x9, x3
         sbc     x10, x10, x3
-        stp     x5, x6, [sp, #240]
-        stp     x7, x8, [sp, #256]
-        stp     x9, x10, [sp, #272]
+        stp     x5, x6, [sp, #96]
+        stp     x7, x8, [sp, #112]
+        stp     x9, x10, [sp, #128]
         ldp     x5, x6, [x27]
         ldp     x4, x3, [sp]
         subs    x5, x5, x4
@@ -5290,17 +5290,55 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcs    x8, x8, x3
         adcs    x9, x9, x3
         adc     x10, x10, x3
+        stp     x5, x6, [sp, #144]
+        stp     x7, x8, [sp, #160]
+        stp     x9, x10, [sp, #176]
+        ldp     x5, x6, [x27, #48]
+        ldp     x4, x3, [x27, #96]
+        adds    x5, x5, x4
+        adcs    x6, x6, x3
+        ldp     x7, x8, [x27, #64]
+        ldp     x4, x3, [x27, #112]
+        adcs    x7, x7, x4
+        adcs    x8, x8, x3
+        ldp     x9, x10, [x27, #80]
+        ldp     x4, x3, [x27, #128]
+        adcs    x9, x9, x4
+        adcs    x10, x10, x3
+        adc     x3, xzr, xzr
+        mov     x4, #0xffffffff
+        cmp     x5, x4
+        mov     x4, #0xffffffff00000000
+        sbcs    xzr, x6, x4
+        mov     x4, #0xfffffffffffffffe
+        sbcs    xzr, x7, x4
+        adcs    xzr, x8, xzr
+        adcs    xzr, x9, xzr
+        adcs    xzr, x10, xzr
+        adcs    x3, x3, xzr
+        csetm   x3, ne
+        mov     x4, #0xffffffff
+        and     x4, x4, x3
+        subs    x5, x5, x4
+        eor     x4, x4, x3
+        sbcs    x6, x6, x4
+        mov     x4, #0xfffffffffffffffe
+        and     x4, x4, x3
+        sbcs    x7, x7, x4
+        sbcs    x8, x8, x3
+        sbcs    x9, x9, x3
+        sbc     x10, x10, x3
         stp     x5, x6, [sp, #192]
         stp     x7, x8, [sp, #208]
         stp     x9, x10, [sp, #224]
-        ldp     x3, x4, [sp, #240]
-        ldp     x5, x6, [sp, #256]
-        ldp     x7, x8, [sp, #192]
+        ldp     x3, x4, [sp, #96]
+        ldp     x5, x6, [sp, #112]
+        ldp     x7, x8, [sp, #144]
         mov     x9, #0xffffffff
         mov     x10, #1
-        ldp     x1, x11, [sp, #272]
-        ldp     x12, x13, [sp, #208]
-        ldp     x2, x14, [sp, #224]
+        ldp     x1, x11, [sp, #128]
+        ldp     x12, x13, [sp, #160]
+        ldp     x2, x14, [sp, #176]
         mul     x15, x4, x7
         umulh   x16, x3, x7
         mul     x17, x5, x7
@@ -5515,218 +5553,9 @@ Lp384_jscalarmul_alt_p384_jdouble:
         csel    x2, x2, x11, lo
         csel    x4, x4, x12, lo
         csel    x5, x5, x13, lo
-        stp     x1, x6, [sp, #96]
-        stp     x3, x2, [sp, #112]
-        stp     x4, x5, [sp, #128]
-        ldp     x5, x6, [x27, #48]
-        ldp     x4, x3, [x27, #96]
-        adds    x5, x5, x4
-        adcs    x6, x6, x3
-        ldp     x7, x8, [x27, #64]
-        ldp     x4, x3, [x27, #112]
-        adcs    x7, x7, x4
-        adcs    x8, x8, x3
-        ldp     x9, x10, [x27, #80]
-        ldp     x4, x3, [x27, #128]
-        adcs    x9, x9, x4
-        adcs    x10, x10, x3
-        adc     x3, xzr, xzr
-        mov     x4, #0xffffffff
-        cmp     x5, x4
-        mov     x4, #0xffffffff00000000
-        sbcs    xzr, x6, x4
-        mov     x4, #0xfffffffffffffffe
-        sbcs    xzr, x7, x4
-        adcs    xzr, x8, xzr
-        adcs    xzr, x9, xzr
-        adcs    xzr, x10, xzr
-        adcs    x3, x3, xzr
-        csetm   x3, ne
-        mov     x4, #0xffffffff
-        and     x4, x4, x3
-        subs    x5, x5, x4
-        eor     x4, x4, x3
-        sbcs    x6, x6, x4
-        mov     x4, #0xfffffffffffffffe
-        and     x4, x4, x3
-        sbcs    x7, x7, x4
-        sbcs    x8, x8, x3
-        sbcs    x9, x9, x3
-        sbc     x10, x10, x3
-        stp     x5, x6, [sp, #240]
-        stp     x7, x8, [sp, #256]
-        stp     x9, x10, [sp, #272]
-        ldp     x3, x4, [sp, #96]
-        ldp     x5, x6, [sp, #112]
-        ldp     x1, x7, [sp, #128]
-        mov     x8, #0xffffffff
-        mov     x9, #1
-        mul     x10, x3, x5
-        umulh   x11, x3, x4
-        mul     x12, x3, x6
-        umulh   x13, x3, x5
-        mul     x14, x3, x1
-        umulh   x15, x3, x6
-        umulh   x16, x3, x1
-        mul     x17, x4, x5
-        adds    x10, x10, x11
-        adcs    x11, x12, x13
-        adcs    x12, x14, x15
-        mul     x13, x3, x7
-        adcs    x13, x13, x16
-        umulh   x14, x3, x7
-        adc     x14, x14, xzr
-        mul     x15, x4, x6
-        umulh   x16, x4, x5
-        adds    x11, x11, x17
-        adcs    x12, x12, x15
-        mul     x15, x4, x1
-        adcs    x13, x13, x15
-        mul     x15, x4, x7
-        adcs    x14, x14, x15
-        adc     x15, xzr, xzr
-        umulh   x17, x4, x6
-        umulh   x19, x4, x1
-        umulh   x20, x4, x7
-        mul     x21, x5, x6
-        adds    x12, x12, x16
-        adcs    x13, x13, x17
-        adcs    x14, x14, x19
-        adc     x15, x15, x20
-        mul     x16, x5, x1
-        umulh   x17, x5, x6
-        mul     x19, x3, x4
-        mul     x20, x5, x7
-        adds    x13, x13, x21
-        adcs    x14, x14, x16
-        adcs    x15, x15, x20
-        adc     x16, xzr, xzr
-        umulh   x20, x5, x1
-        umulh   x21, x3, x3
-        umulh   x22, x5, x7
-        mul     x23, x6, x1
-        adds    x14, x14, x17
-        adcs    x15, x15, x20
-        adc     x16, x16, x22
-        mul     x17, x4, x4
-        umulh   x4, x4, x4
-        adds    x15, x15, x23
-        mul     x20, x6, x7
-        adcs    x16, x16, x20
-        adc     x20, xzr, xzr
-        umulh   x22, x6, x1
-        adds    x16, x16, x22
-        umulh   x22, x6, x7
-        adc     x20, x20, x22
-        mul     x22, x1, x7
-        adds    x20, x20, x22
-        adc     x22, xzr, xzr
-        adds    x19, x19, x19
-        adcs    x10, x10, x10
-        adcs    x11, x11, x11
-        adcs    x12, x12, x12
-        adcs    x13, x13, x13
-        adcs    x14, x14, x14
-        adcs    x15, x15, x15
-        adcs    x16, x16, x16
-        adcs    x20, x20, x20
-        umulh   x23, x1, x7
-        add     x22, x22, x23
-        adcs    x22, x22, x22
-        adc     x23, xzr, xzr
-        adds    x19, x19, x21
-        adcs    x10, x10, x17
-        adcs    x4, x11, x4
-        mul     x11, x5, x5
-        adcs    x11, x12, x11
-        umulh   x5, x5, x5
-        adcs    x5, x13, x5
-        mul     x12, x6, x6
-        adcs    x12, x14, x12
-        umulh   x6, x6, x6
-        adcs    x6, x15, x6
-        mul     x13, x1, x1
-        adcs    x13, x16, x13
-        umulh   x1, x1, x1
-        adcs    x1, x20, x1
-        mul     x14, x7, x7
-        adcs    x14, x22, x14
-        umulh   x7, x7, x7
-        adc     x7, x23, x7
-        mul     x3, x3, x3
-        lsl     x15, x12, #32
-        extr    x16, x6, x12, #32
-        extr    x17, x13, x6, #32
-        adds    x3, x3, x12
-        adcs    x19, x19, x6
-        adcs    x10, x10, x13
-        adcs    x4, x4, x1
-        adcs    x11, x11, x14
-        adcs    x5, x5, x7
-        adc     x20, xzr, xzr
-        subs    x3, x3, x15
-        sbcs    x19, x19, x16
-        sbcs    x10, x10, x17
-        extr    x21, x1, x13, #32
-        sbcs    x4, x4, x21
-        extr    x22, x14, x1, #32
-        sbcs    x11, x11, x22
-        extr    x23, x7, x14, #32
-        sbcs    x5, x5, x23
-        lsr     x24, x7, #32
-        sbcs    x20, x20, x24
-        sbc     x25, xzr, xzr
-        adds    x12, x16, x12
-        adcs    x6, x17, x6
-        adcs    x13, x21, x13
-        adcs    x1, x22, x1
-        adcs    x14, x23, x14
-        adcs    x7, x24, x7
-        adc     x16, xzr, xzr
-        adds    x15, x19, x15
-        adcs    x10, x10, x12
-        adcs    x4, x4, x6
-        adcs    x6, x11, x13
-        adcs    x1, x5, x1
-        adcs    x5, x20, x14
-        adcs    x7, x25, x7
-        adc     x11, x25, x16
-        lsl     x12, x5, #32
-        extr    x13, x7, x5, #32
-        adds    x14, x7, x12
-        adcs    x16, x5, x13
-        extr    x17, x11, x7, #32
-        adcs    x7, x7, x17
-        adc     x19, x11, xzr
-        subs    x5, x5, x12
-        sbcs    x12, x14, x13
-        sub     x11, x17, x11
-        sbcs    x11, x16, x11
-        sbcs    x7, x7, xzr
-        sbc     x13, x19, xzr
-        adds    x3, x3, x5
-        adcs    x5, x15, x12
-        adcs    x10, x10, x11
-        adcs    x4, x4, x7
-        adcs    x6, x6, x13
-        adcs    x1, x1, xzr
-        adc     x7, xzr, xzr
-        subs    x11, x3, x8
-        adcs    x8, x5, x8
-        adcs    x9, x10, x9
-        adcs    x12, x4, xzr
-        adcs    x13, x6, xzr
-        adcs    x14, x1, xzr
-        sbcs    xzr, x7, xzr
-        csel    x3, x3, x11, lo
-        csel    x5, x5, x8, lo
-        csel    x7, x10, x9, lo
-        csel    x4, x4, x12, lo
-        csel    x6, x6, x13, lo
-        csel    x1, x1, x14, lo
-        stp     x3, x5, [sp, #288]
-        stp     x7, x4, [sp, #304]
-        stp     x6, x1, [sp, #320]
+        stp     x1, x6, [sp, #240]
+        stp     x3, x2, [sp, #256]
+        stp     x4, x5, [sp, #272]
         ldp     x3, x4, [x27]
         ldp     x5, x6, [x27, #16]
         ldp     x7, x8, [sp, #48]
@@ -6120,20 +5949,191 @@ Lp384_jscalarmul_alt_p384_jdouble:
         csel    x4, x4, x12, lo
         csel    x6, x6, x13, lo
         csel    x1, x1, x14, lo
-        stp     x3, x5, [sp, #192]
-        stp     x7, x4, [sp, #208]
-        stp     x6, x1, [sp, #224]
-        ldp     x0, x1, [sp, #288]
+        stp     x3, x5, [sp, #96]
+        stp     x7, x4, [sp, #112]
+        stp     x6, x1, [sp, #128]
+        ldp     x3, x4, [sp, #192]
+        ldp     x5, x6, [sp, #208]
+        ldp     x1, x7, [sp, #224]
+        mov     x8, #0xffffffff
+        mov     x9, #1
+        mul     x10, x3, x5
+        umulh   x11, x3, x4
+        mul     x12, x3, x6
+        umulh   x13, x3, x5
+        mul     x14, x3, x1
+        umulh   x15, x3, x6
+        umulh   x16, x3, x1
+        mul     x17, x4, x5
+        adds    x10, x10, x11
+        adcs    x11, x12, x13
+        adcs    x12, x14, x15
+        mul     x13, x3, x7
+        adcs    x13, x13, x16
+        umulh   x14, x3, x7
+        adc     x14, x14, xzr
+        mul     x15, x4, x6
+        umulh   x16, x4, x5
+        adds    x11, x11, x17
+        adcs    x12, x12, x15
+        mul     x15, x4, x1
+        adcs    x13, x13, x15
+        mul     x15, x4, x7
+        adcs    x14, x14, x15
+        adc     x15, xzr, xzr
+        umulh   x17, x4, x6
+        umulh   x19, x4, x1
+        umulh   x20, x4, x7
+        mul     x21, x5, x6
+        adds    x12, x12, x16
+        adcs    x13, x13, x17
+        adcs    x14, x14, x19
+        adc     x15, x15, x20
+        mul     x16, x5, x1
+        umulh   x17, x5, x6
+        mul     x19, x3, x4
+        mul     x20, x5, x7
+        adds    x13, x13, x21
+        adcs    x14, x14, x16
+        adcs    x15, x15, x20
+        adc     x16, xzr, xzr
+        umulh   x20, x5, x1
+        umulh   x21, x3, x3
+        umulh   x22, x5, x7
+        mul     x23, x6, x1
+        adds    x14, x14, x17
+        adcs    x15, x15, x20
+        adc     x16, x16, x22
+        mul     x17, x4, x4
+        umulh   x4, x4, x4
+        adds    x15, x15, x23
+        mul     x20, x6, x7
+        adcs    x16, x16, x20
+        adc     x20, xzr, xzr
+        umulh   x22, x6, x1
+        adds    x16, x16, x22
+        umulh   x22, x6, x7
+        adc     x20, x20, x22
+        mul     x22, x1, x7
+        adds    x20, x20, x22
+        adc     x22, xzr, xzr
+        adds    x19, x19, x19
+        adcs    x10, x10, x10
+        adcs    x11, x11, x11
+        adcs    x12, x12, x12
+        adcs    x13, x13, x13
+        adcs    x14, x14, x14
+        adcs    x15, x15, x15
+        adcs    x16, x16, x16
+        adcs    x20, x20, x20
+        umulh   x23, x1, x7
+        add     x22, x22, x23
+        adcs    x22, x22, x22
+        adc     x23, xzr, xzr
+        adds    x19, x19, x21
+        adcs    x10, x10, x17
+        adcs    x4, x11, x4
+        mul     x11, x5, x5
+        adcs    x11, x12, x11
+        umulh   x5, x5, x5
+        adcs    x5, x13, x5
+        mul     x12, x6, x6
+        adcs    x12, x14, x12
+        umulh   x6, x6, x6
+        adcs    x6, x15, x6
+        mul     x13, x1, x1
+        adcs    x13, x16, x13
+        umulh   x1, x1, x1
+        adcs    x1, x20, x1
+        mul     x14, x7, x7
+        adcs    x14, x22, x14
+        umulh   x7, x7, x7
+        adc     x7, x23, x7
+        mul     x3, x3, x3
+        lsl     x15, x12, #32
+        extr    x16, x6, x12, #32
+        extr    x17, x13, x6, #32
+        adds    x3, x3, x12
+        adcs    x19, x19, x6
+        adcs    x10, x10, x13
+        adcs    x4, x4, x1
+        adcs    x11, x11, x14
+        adcs    x5, x5, x7
+        adc     x20, xzr, xzr
+        subs    x3, x3, x15
+        sbcs    x19, x19, x16
+        sbcs    x10, x10, x17
+        extr    x21, x1, x13, #32
+        sbcs    x4, x4, x21
+        extr    x22, x14, x1, #32
+        sbcs    x11, x11, x22
+        extr    x23, x7, x14, #32
+        sbcs    x5, x5, x23
+        lsr     x24, x7, #32
+        sbcs    x20, x20, x24
+        sbc     x25, xzr, xzr
+        adds    x12, x16, x12
+        adcs    x6, x17, x6
+        adcs    x13, x21, x13
+        adcs    x1, x22, x1
+        adcs    x14, x23, x14
+        adcs    x7, x24, x7
+        adc     x16, xzr, xzr
+        adds    x15, x19, x15
+        adcs    x10, x10, x12
+        adcs    x4, x4, x6
+        adcs    x6, x11, x13
+        adcs    x1, x5, x1
+        adcs    x5, x20, x14
+        adcs    x7, x25, x7
+        adc     x11, x25, x16
+        lsl     x12, x5, #32
+        extr    x13, x7, x5, #32
+        adds    x14, x7, x12
+        adcs    x16, x5, x13
+        extr    x17, x11, x7, #32
+        adcs    x7, x7, x17
+        adc     x19, x11, xzr
+        subs    x5, x5, x12
+        sbcs    x12, x14, x13
+        sub     x11, x17, x11
+        sbcs    x11, x16, x11
+        sbcs    x7, x7, xzr
+        sbc     x13, x19, xzr
+        adds    x3, x3, x5
+        adcs    x5, x15, x12
+        adcs    x10, x10, x11
+        adcs    x4, x4, x7
+        adcs    x6, x6, x13
+        adcs    x1, x1, xzr
+        adc     x7, xzr, xzr
+        subs    x11, x3, x8
+        adcs    x8, x5, x8
+        adcs    x9, x10, x9
+        adcs    x12, x4, xzr
+        adcs    x13, x6, xzr
+        adcs    x14, x1, xzr
+        sbcs    xzr, x7, xzr
+        csel    x3, x3, x11, lo
+        csel    x5, x5, x8, lo
+        csel    x7, x10, x9, lo
+        csel    x4, x4, x12, lo
+        csel    x6, x6, x13, lo
+        csel    x1, x1, x14, lo
+        stp     x3, x5, [sp, #288]
+        stp     x7, x4, [sp, #304]
+        stp     x6, x1, [sp, #320]
+        ldp     x0, x1, [sp, #96]
         mov     x6, #0x00000000ffffffff
         subs    x6, x6, x0
         mov     x7, #0xffffffff00000000
         sbcs    x7, x7, x1
-        ldp     x0, x1, [sp, #304]
+        ldp     x0, x1, [sp, #112]
         mov     x8, #0xfffffffffffffffe
         sbcs    x8, x8, x0
         mov     x13, #0xffffffffffffffff
         sbcs    x9, x13, x1
-        ldp     x0, x1, [sp, #320]
+        ldp     x0, x1, [sp, #128]
         sbcs    x10, x13, x0
         sbc     x11, x13, x1
         mov     x12, 9
@@ -6206,18 +6206,18 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcs    x3, x3, x6
         adcs    x4, x4, x6
         adc     x5, x5, x6
-        stp     x0, x1, [sp, #288]
-        stp     x2, x3, [sp, #304]
-        stp     x4, x5, [sp, #320]
-        ldp     x5, x6, [sp, #192]
+        stp     x0, x1, [sp, #192]
+        stp     x2, x3, [sp, #208]
+        stp     x4, x5, [sp, #224]
+        ldp     x5, x6, [sp, #288]
         ldp     x4, x3, [sp]
         subs    x5, x5, x4
         sbcs    x6, x6, x3
-        ldp     x7, x8, [sp, #208]
+        ldp     x7, x8, [sp, #304]
         ldp     x4, x3, [sp, #16]
         sbcs    x7, x7, x4
         sbcs    x8, x8, x3
-        ldp     x9, x10, [sp, #224]
+        ldp     x9, x10, [sp, #320]
         ldp     x4, x3, [sp, #32]
         sbcs    x9, x9, x4
         sbcs    x10, x10, x3
@@ -6233,9 +6233,9 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcs    x8, x8, x3
         adcs    x9, x9, x3
         adc     x10, x10, x3
-        stp     x5, x6, [sp, #240]
-        stp     x7, x8, [sp, #256]
-        stp     x9, x10, [sp, #272]
+        stp     x5, x6, [sp, #96]
+        stp     x7, x8, [sp, #112]
+        stp     x9, x10, [sp, #128]
         ldp     x3, x4, [sp, #48]
         ldp     x5, x6, [sp, #64]
         ldp     x1, x7, [sp, #80]
@@ -6404,18 +6404,18 @@ Lp384_jscalarmul_alt_p384_jdouble:
         csel    x4, x4, x12, lo
         csel    x6, x6, x13, lo
         csel    x1, x1, x14, lo
-        stp     x3, x5, [sp, #192]
-        stp     x7, x4, [sp, #208]
-        stp     x6, x1, [sp, #224]
-        ldp     x5, x6, [sp, #240]
+        stp     x3, x5, [sp]
+        stp     x7, x4, [sp, #16]
+        stp     x6, x1, [sp, #32]
+        ldp     x5, x6, [sp, #96]
         ldp     x4, x3, [sp, #48]
         subs    x5, x5, x4
         sbcs    x6, x6, x3
-        ldp     x7, x8, [sp, #256]
+        ldp     x7, x8, [sp, #112]
         ldp     x4, x3, [sp, #64]
         sbcs    x7, x7, x4
         sbcs    x8, x8, x3
-        ldp     x9, x10, [sp, #272]
+        ldp     x9, x10, [sp, #128]
         ldp     x4, x3, [sp, #80]
         sbcs    x9, x9, x4
         sbcs    x10, x10, x3
@@ -6434,14 +6434,14 @@ Lp384_jscalarmul_alt_p384_jdouble:
         stp     x5, x6, [x26, #96]
         stp     x7, x8, [x26, #112]
         stp     x9, x10, [x26, #128]
-        ldp     x3, x4, [sp, #288]
-        ldp     x5, x6, [sp, #304]
-        ldp     x7, x8, [sp, #96]
+        ldp     x3, x4, [sp, #192]
+        ldp     x5, x6, [sp, #208]
+        ldp     x7, x8, [sp, #240]
         mov     x9, #0xffffffff
         mov     x10, #1
-        ldp     x1, x11, [sp, #320]
-        ldp     x12, x13, [sp, #112]
-        ldp     x2, x14, [sp, #128]
+        ldp     x1, x11, [sp, #224]
+        ldp     x12, x13, [sp, #256]
+        ldp     x2, x14, [sp, #272]
         mul     x15, x4, x7
         umulh   x16, x3, x7
         mul     x17, x5, x7
@@ -6656,24 +6656,24 @@ Lp384_jscalarmul_alt_p384_jdouble:
         csel    x2, x2, x11, lo
         csel    x4, x4, x12, lo
         csel    x5, x5, x13, lo
-        stp     x1, x6, [sp, #240]
-        stp     x3, x2, [sp, #256]
-        stp     x4, x5, [sp, #272]
+        stp     x1, x6, [sp, #48]
+        stp     x3, x2, [sp, #64]
+        stp     x4, x5, [sp, #80]
         ldp     x1, x2, [sp, #144]
         ldp     x3, x4, [sp, #160]
         ldp     x5, x6, [sp, #176]
         lsl     x0, x1, #2
-        ldp     x7, x8, [sp, #288]
+        ldp     x7, x8, [sp, #192]
         subs    x0, x0, x7
         extr    x1, x2, x1, #62
         sbcs    x1, x1, x8
-        ldp     x7, x8, [sp, #304]
+        ldp     x7, x8, [sp, #208]
         extr    x2, x3, x2, #62
         sbcs    x2, x2, x7
         extr    x3, x4, x3, #62
         sbcs    x3, x3, x8
         extr    x4, x5, x4, #62
-        ldp     x7, x8, [sp, #320]
+        ldp     x7, x8, [sp, #224]
         sbcs    x4, x4, x7
         extr    x5, x6, x5, #62
         sbcs    x5, x5, x8
@@ -6703,17 +6703,17 @@ Lp384_jscalarmul_alt_p384_jdouble:
         stp     x0, x1, [x26]
         stp     x2, x3, [x26, #16]
         stp     x4, x5, [x26, #32]
-        ldp     x0, x1, [sp, #192]
+        ldp     x0, x1, [sp]
         mov     x6, #0x00000000ffffffff
         subs    x6, x6, x0
         mov     x7, #0xffffffff00000000
         sbcs    x7, x7, x1
-        ldp     x0, x1, [sp, #208]
+        ldp     x0, x1, [sp, #16]
         mov     x8, #0xfffffffffffffffe
         sbcs    x8, x8, x0
         mov     x13, #0xffffffffffffffff
         sbcs    x9, x13, x1
-        ldp     x0, x1, [sp, #224]
+        ldp     x0, x1, [sp, #32]
         sbcs    x10, x13, x0
         sbc     x11, x13, x1
         lsl     x0, x6, #3
@@ -6724,9 +6724,9 @@ Lp384_jscalarmul_alt_p384_jdouble:
         extr    x5, x11, x10, #61
         lsr     x6, x11, #61
         add     x6, x6, #1
-        ldp     x8, x9, [sp, #240]
-        ldp     x10, x11, [sp, #256]
-        ldp     x12, x13, [sp, #272]
+        ldp     x8, x9, [sp, #48]
+        ldp     x10, x11, [sp, #64]
+        ldp     x12, x13, [sp, #80]
         mov     x14, 3
         mul     x15, x14, x8
         umulh   x8, x14, x8
