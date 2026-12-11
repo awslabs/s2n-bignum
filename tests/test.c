@@ -15613,7 +15613,26 @@ int test_p384_jdouble_specific(const char *name,
      f(b3,b1);
      reference_jdouble(k,b4,b1,aa_384,p_384);
 
-     c = reference_compare(3*k,b3,3*k,b4);
+     // The result only has to represent the same point as the reference,
+     // e.g. p384_jdouble_alt gives (X/4,-Y/8,-Z/2) for the reference
+     // (X,Y,Z). So check that it is reduced, that z = 0 exactly when the
+     // reference has z = 0, and otherwise compare the affine points.
+
+     c = !(bignum_lt(k,b3,k,p_384) && bignum_lt(k,b3+k,k,p_384) &&
+           bignum_lt(k,b3+2*k,k,p_384));
+     if (c == 0)
+       c = (bignum_iszero(k,b3+2*k) != 0) != (bignum_iszero(k,b4+2*k) != 0);
+     if (c == 0 && !bignum_iszero(k,b4+2*k))
+      { bignum_tomont_p384_alt(b5,b3);
+        bignum_tomont_p384_alt(b5+k,b3+k);
+        bignum_tomont_p384_alt(b5+2*k,b3+2*k);
+        reference_to_affine(k,b6,b5,p_384);
+        bignum_tomont_p384_alt(b5,b4);
+        bignum_tomont_p384_alt(b5+k,b4+k);
+        bignum_tomont_p384_alt(b5+2*k,b4+2*k);
+        reference_to_affine(k,b7,b5,p_384);
+        c = reference_compare(2*k,b6,2*k,b7);
+      }
      if (c != 0)
       { printf("### Disparity: [size %4"PRIu64"] "
                "2 * <...0x%016"PRIx64"> = "
