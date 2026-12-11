@@ -1366,6 +1366,7 @@ extern void p384_montjscalarmulbase_alt(uint64_t res[18],const uint64_t scalar[6
 
 /* Double scalar multiplication for P-384, scalar * point + bscalar * G, variable time */
 /* Inputs scalar[6], point[18], bscalar[6]; output res[18] */
+extern void p384_montjscalarmuldouble_VARIABLE_TIME(uint64_t res[18],const uint64_t scalar[6],const uint64_t point[18],const uint64_t bscalar[6]);
 extern void p384_montjscalarmuldouble_VARIABLE_TIME_alt(uint64_t res[18],const uint64_t scalar[6],const uint64_t point[18],const uint64_t bscalar[6]);
 
 /* Point addition on NIST curve P-521 in Jacobian coordinates */

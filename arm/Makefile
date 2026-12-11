@@ -127,6 +127,7 @@ POINT_OBJ = curve25519/curve25519_ladderstep.o \
             p384/p384_montjscalarmul_alt.o \
             p384/p384_montjscalarmulbase.o \
             p384/p384_montjscalarmulbase_alt.o \
+            p384/p384_montjscalarmuldouble_VARIABLE_TIME.o \
             p384/p384_montjscalarmuldouble_VARIABLE_TIME_alt.o \
             p521/p521_jadd.o \
             p521/p521_jadd_alt.o \
