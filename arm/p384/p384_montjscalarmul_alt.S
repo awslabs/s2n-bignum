@@ -57,6 +57,13 @@
 
 #define tab sp, #(7*NUMSIZE)
 
+// The y and z coordinates of the first table entry, so entry I has its
+// coordinates at tab+JACSIZE*I, taby+JACSIZE*I and tabz+JACSIZE*I. (The
+// AWS-LC FIPS delocator rejects longer forms like tab+JACSIZE*I+NUMSIZE.)
+
+#define taby sp, #(8*NUMSIZE)
+#define tabz sp, #(9*NUMSIZE)
+
 // Temporaries for the conversion of the table to affine form: the prefix
 // products of the z coordinates, the running inverse and the inverse of
 // the current z coordinate together with its square and cube.
@@ -371,78 +378,78 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
 // (Montgomery multiplications modulo p_384 throughout).
 
         add     x0, prodz
-        add     x1, tab+2*NUMSIZE
-        add     x2, tab+JACSIZE*1+2*NUMSIZE
+        add     x1, tabz
+        add     x2, tabz+JACSIZE*1
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
         add     x0, prodz+NUMSIZE*1
         add     x1, prodz
-        add     x2, tab+JACSIZE*2+2*NUMSIZE
+        add     x2, tabz+JACSIZE*2
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
         add     x0, prodz+NUMSIZE*2
         add     x1, prodz+NUMSIZE*1
-        add     x2, tab+JACSIZE*3+2*NUMSIZE
+        add     x2, tabz+JACSIZE*3
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
         add     x0, prodz+NUMSIZE*3
         add     x1, prodz+NUMSIZE*2
-        add     x2, tab+JACSIZE*4+2*NUMSIZE
+        add     x2, tabz+JACSIZE*4
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
         add     x0, prodz+NUMSIZE*4
         add     x1, prodz+NUMSIZE*3
-        add     x2, tab+JACSIZE*5+2*NUMSIZE
+        add     x2, tabz+JACSIZE*5
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
         add     x0, prodz+NUMSIZE*5
         add     x1, prodz+NUMSIZE*4
-        add     x2, tab+JACSIZE*6+2*NUMSIZE
+        add     x2, tabz+JACSIZE*6
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
         add     x0, prodz+NUMSIZE*6
         add     x1, prodz+NUMSIZE*5
-        add     x2, tab+JACSIZE*7+2*NUMSIZE
+        add     x2, tabz+JACSIZE*7
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
         add     x0, prodz+NUMSIZE*7
         add     x1, prodz+NUMSIZE*6
-        add     x2, tab+JACSIZE*8+2*NUMSIZE
+        add     x2, tabz+JACSIZE*8
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
         add     x0, prodz+NUMSIZE*8
         add     x1, prodz+NUMSIZE*7
-        add     x2, tab+JACSIZE*9+2*NUMSIZE
+        add     x2, tabz+JACSIZE*9
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
         add     x0, prodz+NUMSIZE*9
         add     x1, prodz+NUMSIZE*8
-        add     x2, tab+JACSIZE*10+2*NUMSIZE
+        add     x2, tabz+JACSIZE*10
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
         add     x0, prodz+NUMSIZE*10
         add     x1, prodz+NUMSIZE*9
-        add     x2, tab+JACSIZE*11+2*NUMSIZE
+        add     x2, tabz+JACSIZE*11
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
         add     x0, prodz+NUMSIZE*11
         add     x1, prodz+NUMSIZE*10
-        add     x2, tab+JACSIZE*12+2*NUMSIZE
+        add     x2, tabz+JACSIZE*12
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
         add     x0, prodz+NUMSIZE*12
         add     x1, prodz+NUMSIZE*11
-        add     x2, tab+JACSIZE*13+2*NUMSIZE
+        add     x2, tabz+JACSIZE*13
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
         add     x0, prodz+NUMSIZE*13
         add     x1, prodz+NUMSIZE*12
-        add     x2, tab+JACSIZE*14+2*NUMSIZE
+        add     x2, tabz+JACSIZE*14
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
         add     x0, prodz+NUMSIZE*14
         add     x1, prodz+NUMSIZE*13
-        add     x2, tab+JACSIZE*15+2*NUMSIZE
+        add     x2, tabz+JACSIZE*15
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
 // Invert the full product
@@ -463,7 +470,7 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
 
         add     x0, invp
         add     x1, invp
-        add     x2, tab+JACSIZE*15+2*NUMSIZE
+        add     x2, tabz+JACSIZE*15
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
 // Convert tab[15]
@@ -483,8 +490,8 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
         add     x2, invz2
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
-        add     x0, tab+JACSIZE*15+NUMSIZE
-        add     x1, tab+JACSIZE*15+NUMSIZE
+        add     x0, taby+JACSIZE*15
+        add     x1, taby+JACSIZE*15
         add     x2, invz3
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
@@ -495,7 +502,7 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
 
         add     x0, invp
         add     x1, invp
-        add     x2, tab+JACSIZE*14+2*NUMSIZE
+        add     x2, tabz+JACSIZE*14
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
 // Convert tab[14]
@@ -515,8 +522,8 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
         add     x2, invz2
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
-        add     x0, tab+JACSIZE*14+NUMSIZE
-        add     x1, tab+JACSIZE*14+NUMSIZE
+        add     x0, taby+JACSIZE*14
+        add     x1, taby+JACSIZE*14
         add     x2, invz3
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
@@ -527,7 +534,7 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
 
         add     x0, invp
         add     x1, invp
-        add     x2, tab+JACSIZE*13+2*NUMSIZE
+        add     x2, tabz+JACSIZE*13
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
 // Convert tab[13]
@@ -547,8 +554,8 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
         add     x2, invz2
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
-        add     x0, tab+JACSIZE*13+NUMSIZE
-        add     x1, tab+JACSIZE*13+NUMSIZE
+        add     x0, taby+JACSIZE*13
+        add     x1, taby+JACSIZE*13
         add     x2, invz3
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
@@ -559,7 +566,7 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
 
         add     x0, invp
         add     x1, invp
-        add     x2, tab+JACSIZE*12+2*NUMSIZE
+        add     x2, tabz+JACSIZE*12
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
 // Convert tab[12]
@@ -579,8 +586,8 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
         add     x2, invz2
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
-        add     x0, tab+JACSIZE*12+NUMSIZE
-        add     x1, tab+JACSIZE*12+NUMSIZE
+        add     x0, taby+JACSIZE*12
+        add     x1, taby+JACSIZE*12
         add     x2, invz3
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
@@ -591,7 +598,7 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
 
         add     x0, invp
         add     x1, invp
-        add     x2, tab+JACSIZE*11+2*NUMSIZE
+        add     x2, tabz+JACSIZE*11
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
 // Convert tab[11]
@@ -611,8 +618,8 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
         add     x2, invz2
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
-        add     x0, tab+JACSIZE*11+NUMSIZE
-        add     x1, tab+JACSIZE*11+NUMSIZE
+        add     x0, taby+JACSIZE*11
+        add     x1, taby+JACSIZE*11
         add     x2, invz3
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
@@ -623,7 +630,7 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
 
         add     x0, invp
         add     x1, invp
-        add     x2, tab+JACSIZE*10+2*NUMSIZE
+        add     x2, tabz+JACSIZE*10
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
 // Convert tab[10]
@@ -643,8 +650,8 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
         add     x2, invz2
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
-        add     x0, tab+JACSIZE*10+NUMSIZE
-        add     x1, tab+JACSIZE*10+NUMSIZE
+        add     x0, taby+JACSIZE*10
+        add     x1, taby+JACSIZE*10
         add     x2, invz3
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
@@ -655,7 +662,7 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
 
         add     x0, invp
         add     x1, invp
-        add     x2, tab+JACSIZE*9+2*NUMSIZE
+        add     x2, tabz+JACSIZE*9
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
 // Convert tab[9]
@@ -675,8 +682,8 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
         add     x2, invz2
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
-        add     x0, tab+JACSIZE*9+NUMSIZE
-        add     x1, tab+JACSIZE*9+NUMSIZE
+        add     x0, taby+JACSIZE*9
+        add     x1, taby+JACSIZE*9
         add     x2, invz3
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
@@ -687,7 +694,7 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
 
         add     x0, invp
         add     x1, invp
-        add     x2, tab+JACSIZE*8+2*NUMSIZE
+        add     x2, tabz+JACSIZE*8
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
 // Convert tab[8]
@@ -707,8 +714,8 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
         add     x2, invz2
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
-        add     x0, tab+JACSIZE*8+NUMSIZE
-        add     x1, tab+JACSIZE*8+NUMSIZE
+        add     x0, taby+JACSIZE*8
+        add     x1, taby+JACSIZE*8
         add     x2, invz3
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
@@ -719,7 +726,7 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
 
         add     x0, invp
         add     x1, invp
-        add     x2, tab+JACSIZE*7+2*NUMSIZE
+        add     x2, tabz+JACSIZE*7
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
 // Convert tab[7]
@@ -739,8 +746,8 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
         add     x2, invz2
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
-        add     x0, tab+JACSIZE*7+NUMSIZE
-        add     x1, tab+JACSIZE*7+NUMSIZE
+        add     x0, taby+JACSIZE*7
+        add     x1, taby+JACSIZE*7
         add     x2, invz3
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
@@ -751,7 +758,7 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
 
         add     x0, invp
         add     x1, invp
-        add     x2, tab+JACSIZE*6+2*NUMSIZE
+        add     x2, tabz+JACSIZE*6
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
 // Convert tab[6]
@@ -771,8 +778,8 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
         add     x2, invz2
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
-        add     x0, tab+JACSIZE*6+NUMSIZE
-        add     x1, tab+JACSIZE*6+NUMSIZE
+        add     x0, taby+JACSIZE*6
+        add     x1, taby+JACSIZE*6
         add     x2, invz3
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
@@ -783,7 +790,7 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
 
         add     x0, invp
         add     x1, invp
-        add     x2, tab+JACSIZE*5+2*NUMSIZE
+        add     x2, tabz+JACSIZE*5
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
 // Convert tab[5]
@@ -803,8 +810,8 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
         add     x2, invz2
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
-        add     x0, tab+JACSIZE*5+NUMSIZE
-        add     x1, tab+JACSIZE*5+NUMSIZE
+        add     x0, taby+JACSIZE*5
+        add     x1, taby+JACSIZE*5
         add     x2, invz3
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
@@ -815,7 +822,7 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
 
         add     x0, invp
         add     x1, invp
-        add     x2, tab+JACSIZE*4+2*NUMSIZE
+        add     x2, tabz+JACSIZE*4
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
 // Convert tab[4]
@@ -835,8 +842,8 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
         add     x2, invz2
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
-        add     x0, tab+JACSIZE*4+NUMSIZE
-        add     x1, tab+JACSIZE*4+NUMSIZE
+        add     x0, taby+JACSIZE*4
+        add     x1, taby+JACSIZE*4
         add     x2, invz3
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
@@ -847,7 +854,7 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
 
         add     x0, invp
         add     x1, invp
-        add     x2, tab+JACSIZE*3+2*NUMSIZE
+        add     x2, tabz+JACSIZE*3
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
 // Convert tab[3]
@@ -867,8 +874,8 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
         add     x2, invz2
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
-        add     x0, tab+JACSIZE*3+NUMSIZE
-        add     x1, tab+JACSIZE*3+NUMSIZE
+        add     x0, taby+JACSIZE*3
+        add     x1, taby+JACSIZE*3
         add     x2, invz3
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
@@ -879,7 +886,7 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
 
         add     x0, invp
         add     x1, invp
-        add     x2, tab+JACSIZE*2+2*NUMSIZE
+        add     x2, tabz+JACSIZE*2
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
 // Convert tab[2]
@@ -899,19 +906,19 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
         add     x2, invz2
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
-        add     x0, tab+JACSIZE*2+NUMSIZE
-        add     x1, tab+JACSIZE*2+NUMSIZE
+        add     x0, taby+JACSIZE*2
+        add     x1, taby+JACSIZE*2
         add     x2, invz3
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
         add     x0, invz
         add     x1, invp
-        add     x2, tab+2*NUMSIZE
+        add     x2, tabz
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
         add     x0, invp
         add     x1, invp
-        add     x2, tab+JACSIZE*1+2*NUMSIZE
+        add     x2, tabz+JACSIZE*1
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
 // Convert tab[1]
@@ -931,8 +938,8 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
         add     x2, invz2
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
-        add     x0, tab+JACSIZE*1+NUMSIZE
-        add     x1, tab+JACSIZE*1+NUMSIZE
+        add     x0, taby+JACSIZE*1
+        add     x1, taby+JACSIZE*1
         add     x2, invz3
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
@@ -953,8 +960,8 @@ S2N_BN_SYMBOL(p384_montjscalarmul_alt):
         add     x2, invz2
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
-        add     x0, tab+NUMSIZE
-        add     x1, tab+NUMSIZE
+        add     x0, taby
+        add     x1, taby
         add     x2, invz3
         CFI_BL(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 
@@ -1208,12 +1215,12 @@ S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_montjscalarmul_alt_p384_montjadd)
 Lp384_montjscalarmul_alt_p384_montjadd:
         CFI_START
         CFI_DEC_SP(432)
-        CFI_STACKSAVE2(x19,x20,336)
-        CFI_STACKSAVE2(x21,x22,352)
-        CFI_STACKSAVE2(x23,x24,368)
-        CFI_STACKSAVE2(x25,x26,384)
-        CFI_STACKSAVE2(x27,x28,400)
-        CFI_STACKSAVE2(x29,x30,416)
+        CFI_STACKSAVE2X(x19,x20,336,344)
+        CFI_STACKSAVE2X(x21,x22,352,360)
+        CFI_STACKSAVE2X(x23,x24,368,376)
+        CFI_STACKSAVE2X(x25,x26,384,392)
+        CFI_STACKSAVE2X(x27,x28,400,408)
+        CFI_STACKSAVE2X(x29,x30,416,424)
         mov     x29, x1
         mov     x30, x2
         ldp     x3, x4, [x29, #96]
@@ -5508,12 +5515,12 @@ S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_montjscalarmul_alt_p384_montjdouble)
 Lp384_montjscalarmul_alt_p384_montjdouble:
         CFI_START
         CFI_DEC_SP(432)
-        CFI_STACKSAVE2(x19,x20,336)
-        CFI_STACKSAVE2(x21,x22,352)
-        CFI_STACKSAVE2(x23,x24,368)
-        CFI_STACKSAVE2(x25,x26,384)
-        CFI_STACKSAVE2(x27,x28,400)
-        CFI_STACKSAVE2(x29,x30,416)
+        CFI_STACKSAVE2X(x19,x20,336,344)
+        CFI_STACKSAVE2X(x21,x22,352,360)
+        CFI_STACKSAVE2X(x23,x24,368,376)
+        CFI_STACKSAVE2X(x25,x26,384,392)
+        CFI_STACKSAVE2X(x27,x28,400,408)
+        CFI_STACKSAVE2X(x29,x30,416,424)
         mov     x29, x0
         mov     x30, x1
         ldp     x3, x4, [x30, #96]
@@ -7714,12 +7721,12 @@ S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_montjscalarmul_alt_p384_montjmixadd)
 Lp384_montjscalarmul_alt_p384_montjmixadd:
         CFI_START
         CFI_DEC_SP(384)
-        CFI_STACKSAVE2(x19,x20,288)
-        CFI_STACKSAVE2(x21,x22,304)
-        CFI_STACKSAVE2(x23,x24,320)
-        CFI_STACKSAVE2(x25,x26,336)
-        CFI_STACKSAVE2(x27,x28,352)
-        CFI_STACKSAVE2(x29,x30,368)
+        CFI_STACKSAVE2X(x19,x20,288,296)
+        CFI_STACKSAVE2X(x21,x22,304,312)
+        CFI_STACKSAVE2X(x23,x24,320,328)
+        CFI_STACKSAVE2X(x25,x26,336,344)
+        CFI_STACKSAVE2X(x27,x28,352,360)
+        CFI_STACKSAVE2X(x29,x30,368,376)
         mov     x29, x1
         mov     x30, x2
         ldp     x3, x4, [x29, #96]
@@ -11998,10 +12005,10 @@ S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_montjscalarmul_alt_bignum_montmul_p384)
 Lp384_montjscalarmul_alt_bignum_montmul_p384:
         CFI_START
         CFI_PUSH2N(x19,x20,80)
-        CFI_STACKSAVE2(x21,x22,16)
-        CFI_STACKSAVE2(x23,x24,32)
-        CFI_STACKSAVE2(x25,x26,48)
-        CFI_STACKSAVE2(x27,x28,64)
+        CFI_STACKSAVE2X(x21,x22,16,24)
+        CFI_STACKSAVE2X(x23,x24,32,40)
+        CFI_STACKSAVE2X(x25,x26,48,56)
+        CFI_STACKSAVE2X(x27,x28,64,72)
         ldp     x3, x4, [x1]
         ldr     x5, [x2]
         ldr     x6, [x2, #8]

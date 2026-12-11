@@ -53,15 +53,17 @@
 
 // Intermediate variables on the stack: the accumulator, the result of the
 // next addition, the selected table entry, the shifted scalar (7 words) and
-// the result pointer.
+// the result pointer. The offsets SCALARB = 2*JACSIZE+2*NUMSIZE,
+// RES = SCALARB+56 and NSPACE = SCALARB+72 are written as numerals since
+// the AWS-LC FIPS delocator rejects nested expressions.
 
 #define ACC 0
 #define ACCNEW JACSIZE
 #define TABENT (2*JACSIZE)
-#define SCALARB (2*JACSIZE+2*NUMSIZE)
-#define RES (2*JACSIZE+2*NUMSIZE+56)
+#define SCALARB 384
+#define RES 440
 
-#define NSPACE (2*JACSIZE+2*NUMSIZE+72)
+#define NSPACE 456
 
 // Stable homes for the table row pointer, the loop counter, the magnitude
 // of the current digit and its sign. The local mixed addition preserves

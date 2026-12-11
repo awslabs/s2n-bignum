@@ -820,11 +820,11 @@ S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_jscalarmuldouble_VARIABLE_TIME_p384_jadd)
 Lp384_jscalarmuldouble_VARIABLE_TIME_p384_jadd:
         CFI_START
         CFI_DEC_SP(480)
-        CFI_STACKSAVE2(x19,x20,400)
-        CFI_STACKSAVE2(x21,x22,416)
-        CFI_STACKSAVE2(x23,x24,432)
-        CFI_STACKSAVE2(x25,x26,448)
-        CFI_STACKSAVE2(x27,x28,464)
+        CFI_STACKSAVE2X(x19,x20,400,408)
+        CFI_STACKSAVE2X(x21,x22,416,424)
+        CFI_STACKSAVE2X(x23,x24,432,440)
+        CFI_STACKSAVE2X(x25,x26,448,456)
+        CFI_STACKSAVE2X(x27,x28,464,472)
         mov     x27, x1
         mov     x28, x2
         ldp     x3, x4, [x27, #96]
@@ -7102,11 +7102,11 @@ S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_jscalarmuldouble_VARIABLE_TIME_p384_jdouble
 Lp384_jscalarmuldouble_VARIABLE_TIME_p384_jdouble:
         CFI_START
         CFI_DEC_SP(480)
-        CFI_STACKSAVE2(x19,x20,400)
-        CFI_STACKSAVE2(x21,x22,416)
-        CFI_STACKSAVE2(x23,x24,432)
-        CFI_STACKSAVE2(x25,x26,448)
-        CFI_STACKSAVE2(x27,x28,464)
+        CFI_STACKSAVE2X(x19,x20,400,408)
+        CFI_STACKSAVE2X(x21,x22,416,424)
+        CFI_STACKSAVE2X(x23,x24,432,440)
+        CFI_STACKSAVE2X(x25,x26,448,456)
+        CFI_STACKSAVE2X(x27,x28,464,472)
         mov     x27, x0
         mov     x28, x1
         ldp     x3, x4, [x28, #96]
@@ -9962,11 +9962,11 @@ S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_jscalarmuldouble_VARIABLE_TIME_p384_jmixadd
 Lp384_jscalarmuldouble_VARIABLE_TIME_p384_jmixadd:
         CFI_START
         CFI_DEC_SP(432)
-        CFI_STACKSAVE2(x19,x20,352)
-        CFI_STACKSAVE2(x21,x22,368)
-        CFI_STACKSAVE2(x23,x24,384)
-        CFI_STACKSAVE2(x25,x26,400)
-        CFI_STACKSAVE2(x27,x28,416)
+        CFI_STACKSAVE2X(x19,x20,352,360)
+        CFI_STACKSAVE2X(x21,x22,368,376)
+        CFI_STACKSAVE2X(x23,x24,384,392)
+        CFI_STACKSAVE2X(x25,x26,400,408)
+        CFI_STACKSAVE2X(x27,x28,416,424)
         mov     x27, x1
         mov     x28, x2
         ldp     x3, x4, [x27, #96]
@@ -15574,7 +15574,7 @@ S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_jscalarmuldouble_VARIABLE_TIME_bignum_mul_p
 Lp384_jscalarmuldouble_VARIABLE_TIME_bignum_mul_p384:
         CFI_START
         CFI_PUSH2N(x19,x20,64)
-        CFI_STACKSAVE2(x21,x22,16)
+        CFI_STACKSAVE2X(x21,x22,16,24)
         ldp     x3, x4, [x1]
         ldp     x5, x6, [x1, #16]
         ldp     x7, x8, [x1, #32]

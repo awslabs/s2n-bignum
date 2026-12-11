@@ -62,13 +62,15 @@
 #define s6 x28
 #define bf x29
 
-// Intermediate variables on the stack.
+// Intermediate variables on the stack. The offsets tabent = 2*JACSIZE
+// and NSPACE = 2*JACSIZE+2*NUMSIZE are written as simple products since
+// the AWS-LC FIPS delocator rejects nested expressions.
 
 #define acc sp, #0
 #define accnew sp, #JACSIZE
-#define tabent sp, #(2*JACSIZE)
+#define tabent sp, #(6*NUMSIZE)
 
-#define NSPACE (2*JACSIZE+2*NUMSIZE)
+#define NSPACE 8*NUMSIZE
 
 S2N_BN_SYMBOL(p384_montjscalarmulbase):
         CFI_START

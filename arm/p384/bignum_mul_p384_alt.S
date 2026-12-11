@@ -26,8 +26,8 @@ S2N_BN_SYMBOL(bignum_mul_p384_alt):
 // Save registers
 
         CFI_PUSH2N(x19,x20,64)
-        CFI_STACKSAVE2(x21,x22,16)
-        CFI_STACKSAVE2(x23,x24,32)
+        CFI_STACKSAVE2X(x21,x22,16,24)
+        CFI_STACKSAVE2X(x23,x24,32,40)
         CFI_STACKSAVE1Z(x25,48)
 
 // Main computation

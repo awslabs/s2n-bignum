@@ -62,13 +62,15 @@
 #define s6 x28
 #define bf x29
 
-// Intermediate variables on the stack.
+// Intermediate variables on the stack. The offsets tabent = 2*JACSIZE
+// and NSPACE = 2*JACSIZE+2*NUMSIZE are written as simple products since
+// the AWS-LC FIPS delocator rejects nested expressions.
 
 #define acc sp, #0
 #define accnew sp, #JACSIZE
-#define tabent sp, #(2*JACSIZE)
+#define tabent sp, #(6*NUMSIZE)
 
-#define NSPACE (2*JACSIZE+2*NUMSIZE)
+#define NSPACE 8*NUMSIZE
 
 S2N_BN_SYMBOL(p384_montjscalarmulbase_alt):
         CFI_START
@@ -321,12 +323,12 @@ S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_montjscalarmulbase_alt_p384_montjmixadd)
 Lp384_montjscalarmulbase_alt_p384_montjmixadd:
         CFI_START
         CFI_DEC_SP(384)
-        CFI_STACKSAVE2(x19,x20,288)
-        CFI_STACKSAVE2(x21,x22,304)
-        CFI_STACKSAVE2(x23,x24,320)
-        CFI_STACKSAVE2(x25,x26,336)
-        CFI_STACKSAVE2(x27,x28,352)
-        CFI_STACKSAVE2(x29,x30,368)
+        CFI_STACKSAVE2X(x19,x20,288,296)
+        CFI_STACKSAVE2X(x21,x22,304,312)
+        CFI_STACKSAVE2X(x23,x24,320,328)
+        CFI_STACKSAVE2X(x25,x26,336,344)
+        CFI_STACKSAVE2X(x27,x28,352,360)
+        CFI_STACKSAVE2X(x29,x30,368,376)
         mov     x29, x1
         mov     x30, x2
         ldp     x3, x4, [x29, #96]

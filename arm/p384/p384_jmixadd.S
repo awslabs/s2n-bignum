@@ -784,13 +784,15 @@ S2N_BN_SYMBOL(p384_jmixadd):
 // x27 and x28 and the output pointer in x0, none of which they modify.
 // The stack area from sp+32 to sp+56 is used by mul_p384 as scratch
 // space, so the temporaries start at sp+64.
+// The frame offsets are written as numerals (NSPACE = 352 here)
+// because the AWS-LC FIPS delocator rejects composite expressions.
 
-        CFI_DEC_SP(NSPACE+80)
-        CFI_STACKSAVE2(x19,x20,NSPACE)
-        CFI_STACKSAVE2(x21,x22,NSPACE+16)
-        CFI_STACKSAVE2(x23,x24,NSPACE+32)
-        CFI_STACKSAVE2(x25,x26,NSPACE+48)
-        CFI_STACKSAVE2(x27,x28,NSPACE+64)
+        CFI_DEC_SP(432)
+        CFI_STACKSAVE2X(x19,x20,352,360)
+        CFI_STACKSAVE2X(x21,x22,368,376)
+        CFI_STACKSAVE2X(x23,x24,384,392)
+        CFI_STACKSAVE2X(x25,x26,400,408)
+        CFI_STACKSAVE2X(x27,x28,416,424)
 
 // Move the input arguments to stable places
 
@@ -894,12 +896,12 @@ S2N_BN_SYMBOL(p384_jmixadd):
 
 // Restore stack and registers
 
-        CFI_STACKLOAD2(x19,x20,NSPACE)
-        CFI_STACKLOAD2(x21,x22,NSPACE+16)
-        CFI_STACKLOAD2(x23,x24,NSPACE+32)
-        CFI_STACKLOAD2(x25,x26,NSPACE+48)
-        CFI_STACKLOAD2(x27,x28,NSPACE+64)
-        CFI_INC_SP(NSPACE+80)
+        CFI_STACKLOAD2(x19,x20,352)
+        CFI_STACKLOAD2(x21,x22,368)
+        CFI_STACKLOAD2(x23,x24,384)
+        CFI_STACKLOAD2(x25,x26,400)
+        CFI_STACKLOAD2(x27,x28,416)
+        CFI_INC_SP(432)
 
         CFI_RET
 

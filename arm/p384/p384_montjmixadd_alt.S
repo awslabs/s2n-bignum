@@ -591,14 +591,16 @@ S2N_BN_SYMBOL(p384_montjmixadd_alt):
 // x19-x30 are saved: the field operations use x1-x28, while the input
 // pointers are kept in x29 and x30 and the output pointer stays in x0,
 // none of which they modify.
+// The frame offsets are written as numerals (NSPACE = 288 here)
+// because the AWS-LC FIPS delocator rejects composite expressions.
 
-        CFI_DEC_SP(NSPACE+96)
-        CFI_STACKSAVE2(x19,x20,NSPACE)
-        CFI_STACKSAVE2(x21,x22,NSPACE+16)
-        CFI_STACKSAVE2(x23,x24,NSPACE+32)
-        CFI_STACKSAVE2(x25,x26,NSPACE+48)
-        CFI_STACKSAVE2(x27,x28,NSPACE+64)
-        CFI_STACKSAVE2(x29,x30,NSPACE+80)
+        CFI_DEC_SP(384)
+        CFI_STACKSAVE2X(x19,x20,288,296)
+        CFI_STACKSAVE2X(x21,x22,304,312)
+        CFI_STACKSAVE2X(x23,x24,320,328)
+        CFI_STACKSAVE2X(x25,x26,336,344)
+        CFI_STACKSAVE2X(x27,x28,352,360)
+        CFI_STACKSAVE2X(x29,x30,368,376)
 
 // Move the input arguments to stable places
 
@@ -705,13 +707,13 @@ S2N_BN_SYMBOL(p384_montjmixadd_alt):
 
 // Restore stack and registers
 
-        CFI_STACKLOAD2(x19,x20,NSPACE)
-        CFI_STACKLOAD2(x21,x22,NSPACE+16)
-        CFI_STACKLOAD2(x23,x24,NSPACE+32)
-        CFI_STACKLOAD2(x25,x26,NSPACE+48)
-        CFI_STACKLOAD2(x27,x28,NSPACE+64)
-        CFI_STACKLOAD2(x29,x30,NSPACE+80)
-        CFI_INC_SP(NSPACE+96)
+        CFI_STACKLOAD2(x19,x20,288)
+        CFI_STACKLOAD2(x21,x22,304)
+        CFI_STACKLOAD2(x23,x24,320)
+        CFI_STACKLOAD2(x25,x26,336)
+        CFI_STACKLOAD2(x27,x28,352)
+        CFI_STACKLOAD2(x29,x30,368)
+        CFI_INC_SP(384)
 
         CFI_RET
 
