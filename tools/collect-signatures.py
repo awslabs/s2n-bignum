@@ -341,7 +341,6 @@ onlyInArm = [
   "bignum_emontredc_8n_cdiff",
   "p384_jscalarmuldouble_VARIABLE_TIME",
   "p384_jscalarmuldouble_VARIABLE_TIME_alt",
-  "p384_montjscalarmuldouble_VARIABLE_TIME",
   "bignum_mod_n256k1",
   "bignum_mod_p256k1",
   "curve25519_x25519_byte",
