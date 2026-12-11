@@ -15961,11 +15961,7 @@ int test_p384_jscalarmulbase_alt(void)
 }
 
 int test_p384_jscalarmuldouble_VARIABLE_TIME(void)
-{
-#ifdef __x86_64__
-  return 1;
-#else
-  uint64_t t, k;
+{ uint64_t t, k;
   printf("Testing p384_jscalarmuldouble_VARIABLE_TIME with %d cases\n",
          tests);
   k = 6;
@@ -16114,7 +16110,6 @@ int test_p384_jscalarmuldouble_VARIABLE_TIME(void)
    }
   printf("All OK\n");
   return 0;
-#endif
 }
 
 int test_p384_jscalarmuldouble_VARIABLE_TIME_alt(void)
@@ -20418,6 +20413,7 @@ int main(int argc, char *argv[])
   functionaltest(all,"p384_jscalarmul_alt",test_p384_jscalarmul_alt);
   functionaltest(bmi,"p384_jscalarmulbase",test_p384_jscalarmulbase);
   functionaltest(all,"p384_jscalarmulbase_alt",test_p384_jscalarmulbase_alt);
+  functionaltest(bmi,"p384_jscalarmuldouble_VARIABLE_TIME",test_p384_jscalarmuldouble_VARIABLE_TIME);
   functionaltest(all,"p384_jscalarmuldouble_VARIABLE_TIME_alt",test_p384_jscalarmuldouble_VARIABLE_TIME_alt);
   functionaltest(bmi,"p384_montjadd",test_p384_montjadd);
   functionaltest(all,"p384_montjadd_alt",test_p384_montjadd_alt);
@@ -20471,7 +20467,6 @@ int main(int argc, char *argv[])
     functionaltest(all,"bignum_copy_row_from_table_16",test_bignum_copy_row_from_table_16);
     functionaltest(all,"bignum_copy_row_from_table_32",test_bignum_copy_row_from_table_32);
     functionaltest(all,"bignum_emontredc_8n_cdiff",test_bignum_emontredc_8n_cdiff);
-    functionaltest(all,"p384_jscalarmuldouble_VARIABLE_TIME",test_p384_jscalarmuldouble_VARIABLE_TIME);
     functionaltest(sha3,"sha3_keccak_f1600_alt",test_sha3_keccak_f1600_alt);
     functionaltest(arm,"sha3_keccak_f1600_alt2",test_sha3_keccak_f1600_alt2);
     functionaltest(sha3,"sha3_keccak2_f1600",test_sha3_keccak2_f1600);
