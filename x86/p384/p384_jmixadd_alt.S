@@ -304,7 +304,7 @@
         adc    rcx,[rsp+328];              \
         adc    rdx,[rsp+336];              \
         adc    rbp,[rsp+344];              \
-        adc    rsi,0;                           \
+        adc    rsi,1;                           \
         adc    r14,0;                           \
         add    r15,r8;                          \
         adc    rax,r9;                          \
@@ -347,26 +347,18 @@
         adc    rdx,r8;                          \
         adc    rbp,0;                           \
         mov    r13d,0;                          \
-        adc    r13,r13;                         \
-        mov    r9,0xffffffff00000001;           \
-        add    r9,r15;                          \
-        mov    r10d,0x00000000ffffffff;         \
-        adc    r10,rax;                         \
-        mov    r11d,1;                          \
-        adc    r11,rbx;                         \
-        mov    r12,rcx;                         \
-        adc    r12,0;                           \
-        mov    rsi,rdx;                         \
-        adc    rsi,0;                           \
-        mov    r14,rbp;                         \
-        adc    r14,0;                           \
         adc    r13,-1;                          \
-        cmovc  r15,r9;                          \
-        cmovc  rax,r10;                         \
-        cmovc  rbx,r11;                         \
-        cmovc  rcx,r12;                         \
-        cmovc  rdx,rsi;                         \
-        cmovc  rbp,r14;                         \
+        mov    r9,0xffffffff00000001;           \
+        and    r9,r13;                          \
+        mov    r10d,r13d;                       \
+        mov    r11,r13;                         \
+        neg    r11;                             \
+        sub    r15,r9;                          \
+        sbb    rax,r10;                         \
+        sbb    rbx,r11;                         \
+        sbb    rcx,0;                           \
+        sbb    rdx,0;                           \
+        sbb    rbp,0;                           \
         mov    [P0],r15;                        \
         mov    [P0+0x8],rax;                    \
         mov    [P0+0x10],rbx;                   \
@@ -562,7 +554,7 @@
         adc    rcx,[rsp+328];              \
         adc    rdx,[rsp+336];              \
         adc    rbp,[rsp+344];              \
-        adc    rsi,0;                           \
+        adc    rsi,1;                           \
         adc    r14,0;                           \
         add    r15,r8;                          \
         adc    rax,r9;                          \
@@ -605,26 +597,18 @@
         adc    rdx,r8;                          \
         adc    rbp,0;                           \
         mov    r13d,0;                          \
-        adc    r13,r13;                         \
-        mov    r9,0xffffffff00000001;           \
-        add    r9,r15;                          \
-        mov    r10d,0x00000000ffffffff;         \
-        adc    r10,rax;                         \
-        mov    r11d,1;                          \
-        adc    r11,rbx;                         \
-        mov    r12,rcx;                         \
-        adc    r12,0;                           \
-        mov    rsi,rdx;                         \
-        adc    rsi,0;                           \
-        mov    r14,rbp;                         \
-        adc    r14,0;                           \
         adc    r13,-1;                          \
-        cmovc  r15,r9;                          \
-        cmovc  rax,r10;                         \
-        cmovc  rbx,r11;                         \
-        cmovc  rcx,r12;                         \
-        cmovc  rdx,rsi;                         \
-        cmovc  rbp,r14;                         \
+        mov    r9,0xffffffff00000001;           \
+        and    r9,r13;                          \
+        mov    r10d,r13d;                       \
+        mov    r11,r13;                         \
+        neg    r11;                             \
+        sub    r15,r9;                          \
+        sbb    rax,r10;                         \
+        sbb    rbx,r11;                         \
+        sbb    rcx,0;                           \
+        sbb    rdx,0;                           \
+        sbb    rbp,0;                           \
         mov    [P0],r15;                        \
         mov    [P0+0x8],rax;                    \
         mov    [P0+0x10],rbx;                   \

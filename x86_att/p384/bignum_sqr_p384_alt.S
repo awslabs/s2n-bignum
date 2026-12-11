@@ -52,12 +52,15 @@ S2N_BN_SYMBOL(bignum_sqr_p384_alt):
 // p_384 = 2^384 - c where c = 2^128 + 2^96 - 2^32 + 1, we have
 // 2^384 == c (mod p_384), and h * c = h + 2^128 * h + 2^64 * s - s, where
 // s = 2^32 * h is a 7-word value formed with shl, shld and shr. The first
-// fold computes r1 = l + h * c < 2^513 as e + l + h + 2^128 * h where
-// e = 2^64 * s - s. The part g of r1 above 2^384 is at most c, and the
-// second fold adds g * c, formed in the same way, to the low 384 bits of
-// r1, giving r < 2^384 + 2^258 < 2 * p_384. A final conditional
-// subtraction of p_384 then gives the fully reduced result. This works for
-// any inputs < 2^384, whether or not they are reduced mod p_384. The same
+// fold computes r1 = l + h * c + 2^384 < 2^513 as e + l + h + 2^128 * h +
+// 2^384 where e = 2^64 * s - s; the extra 2^384, congruent to c, makes the
+// part g of r1 above 2^384 at least 1 (and at most c + 1). The second fold
+// adds g * c, formed in the same way, to the low 384 bits of r1, giving r
+// with c <= r < 2^384 + 2^259 and r == x + c (mod p_384). The fully reduced
+// result is then r - 2^384 if r >= 2^384 and r - c otherwise, a
+// subtraction of c masked by bit 384 of r, with no comparison with p_384
+// needed. This works for any inputs < 2^384, whether or not they are
+// reduced mod p_384. The same
 // reduction code is used in bignum_mul_p384, bignum_sqr_p384,
 // bignum_mul_p384_alt and bignum_sqr_p384_alt.
 
@@ -246,8 +249,8 @@ S2N_BN_SYMBOL(bignum_sqr_p384_alt):
         sbbq    %r14, %rsi
         sbbq    $0, %r14
 
-// Add l, h and 2^128 * h, giving the 9-word r1 = l + c * h in
-// [%r8;%r14;%rsi;%rbp;%rdx;%rcx;%rbx;%rax;%r15]
+// Add l, h, 2^128 * h and 2^384, giving the 9-word r1 = l + c * h + 2^384
+// in [%r8;%r14;%rsi;%rbp;%rdx;%rcx;%rbx;%rax;%r15]
 
         addq    (%rsp), %r15
         adcq    8(%rsp), %rax
@@ -255,7 +258,7 @@ S2N_BN_SYMBOL(bignum_sqr_p384_alt):
         adcq    24(%rsp), %rcx
         adcq    32(%rsp), %rdx
         adcq    40(%rsp), %rbp
-        adcq    $0, %rsi
+        adcq    $1, %rsi
         adcq    $0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -274,7 +277,7 @@ S2N_BN_SYMBOL(bignum_sqr_p384_alt):
         movl    $0, %r8d
         adcq    %r8, %r8
 
-// Fold 2: with g = [%r8;%r14;%rsi] (r1 DIV 2^384, at most c), form
+// Fold 2: with g = [%r8;%r14;%rsi] (r1 DIV 2^384, from 1 to c + 1), form
 // s' = 2^32 * g in [%r11;%r10;%r9] (the top word g2 is at most 1)
 
         movq    %rsi, %r9
@@ -302,7 +305,8 @@ S2N_BN_SYMBOL(bignum_sqr_p384_alt):
         adcq    %r14, %r11
         adcq    $0, %r8
 
-// Add it to r1 MOD 2^384, giving r = r1 MOD 2^384 + g * c < 2 * p_384
+// Add it to r1 MOD 2^384, giving r = r1 MOD 2^384 + g * c, so
+// c <= r < 2^384 + 2^259 and r == x + c (mod p_384),
 // in [%r13;%rbp;%rdx;%rcx;%rbx;%rax;%r15]
 
         addq    %r12, %r15
@@ -312,30 +316,24 @@ S2N_BN_SYMBOL(bignum_sqr_p384_alt):
         adcq    %r8, %rdx
         adcq    $0, %rbp
         movl    $0, %r13d
-        adcq    %r13, %r13
+        adcq    $-1, %r13
 
-// Final correction: q = r + c + (2^64 - 1) * 2^384 has a carry out iff
-// r >= p_384, and then q MOD 2^384 = r - p_384; select it in that case
+// Final correction: r == x + c (mod p_384) with c <= r < 2^384 + 2^259,
+// so the reduced result is r - 2^384 if bit 384 of r is set, otherwise
+// r - c. The mask %r13 = (bit 384 of r) - 1 is all ones iff r < 2^384,
+// so subtract c AND %r13 from the low 384 bits of r.
 
         movq    $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0x00000000ffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0, %r12
-        movq    %rdx, %rsi
-        adcq    $0, %rsi
-        movq    %rbp, %r14
-        adcq    $0, %r14
-        adcq    $-1, %r13
-        cmovcq  %r9, %r15
-        cmovcq  %r10, %rax
-        cmovcq  %r11, %rbx
-        cmovcq  %r12, %rcx
-        cmovcq  %rsi, %rdx
-        cmovcq  %r14, %rbp
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0, %rcx
+        sbbq    $0, %rdx
+        sbbq    $0, %rbp
 
 // Store the result
 

@@ -1529,7 +1529,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    0x178(%rsp), %rcx
         adcq    0x180(%rsp), %rdx
         adcq    0x188(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -1572,26 +1572,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, (%rsp)
         movq    %rax, 0x8(%rsp)
         movq    %rbx, 0x10(%rsp)
@@ -1822,7 +1814,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    0x178(%rsp), %rcx
         adcq    0x180(%rsp), %rdx
         adcq    0x188(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -1865,26 +1857,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0x30(%rsp)
         movq    %rax, 0x38(%rsp)
         movq    %rbx, 0x40(%rsp)
@@ -2115,7 +2099,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    0x178(%rsp), %rcx
         adcq    0x180(%rsp), %rdx
         adcq    0x188(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -2158,26 +2142,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0x60(%rsp)
         movq    %rax, 0x68(%rsp)
         movq    %rbx, 0x70(%rsp)
@@ -2369,7 +2345,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    0x178(%rsp), %rcx
         adcq    0x180(%rsp), %rdx
         adcq    0x188(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -2412,26 +2388,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0x90(%rsp)
         movq    %rax, 0x98(%rsp)
         movq    %rbx, 0xa0(%rsp)
@@ -2661,7 +2629,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    0x178(%rsp), %rcx
         adcq    0x180(%rsp), %rdx
         adcq    0x188(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -2704,26 +2672,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0xc0(%rsp)
         movq    %rax, 0xc8(%rsp)
         movq    %rbx, 0xd0(%rsp)
@@ -2953,7 +2913,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    0x178(%rsp), %rcx
         adcq    0x180(%rsp), %rdx
         adcq    0x188(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -2996,26 +2956,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0xf0(%rsp)
         movq    %rax, 0xf8(%rsp)
         movq    %rbx, 0x100(%rsp)
@@ -3244,7 +3196,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    0x178(%rsp), %rcx
         adcq    0x180(%rsp), %rdx
         adcq    0x188(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -3287,26 +3239,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0x30(%rsp)
         movq    %rax, 0x38(%rsp)
         movq    %rbx, 0x40(%rsp)
@@ -3567,7 +3511,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    0x178(%rsp), %rcx
         adcq    0x180(%rsp), %rdx
         adcq    0x188(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -3610,26 +3554,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0x60(%rsp)
         movq    %rax, 0x68(%rsp)
         movq    %rbx, 0x70(%rsp)
@@ -3852,7 +3788,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    0x178(%rsp), %rcx
         adcq    0x180(%rsp), %rdx
         adcq    0x188(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -3895,26 +3831,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0x90(%rsp)
         movq    %rax, 0x98(%rsp)
         movq    %rbx, 0xa0(%rsp)
@@ -4105,7 +4033,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    0x178(%rsp), %rcx
         adcq    0x180(%rsp), %rdx
         adcq    0x188(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -4148,26 +4076,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0x120(%rsp)
         movq    %rax, 0x128(%rsp)
         movq    %rbx, 0x130(%rsp)
@@ -4396,7 +4316,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    0x178(%rsp), %rcx
         adcq    0x180(%rsp), %rdx
         adcq    0x188(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -4439,26 +4359,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0xc0(%rsp)
         movq    %rax, 0xc8(%rsp)
         movq    %rbx, 0xd0(%rsp)
@@ -4687,7 +4599,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    0x178(%rsp), %rcx
         adcq    0x180(%rsp), %rdx
         adcq    0x188(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -4730,26 +4642,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0x90(%rsp)
         movq    %rax, 0x98(%rsp)
         movq    %rbx, 0xa0(%rsp)
@@ -5075,7 +4979,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    0x178(%rsp), %rcx
         adcq    0x180(%rsp), %rdx
         adcq    0x188(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -5118,26 +5022,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, (%rsp)
         movq    %rax, 0x8(%rsp)
         movq    %rbx, 0x10(%rsp)
@@ -5366,7 +5262,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    0x178(%rsp), %rcx
         adcq    0x180(%rsp), %rdx
         adcq    0x188(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -5409,26 +5305,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0xf0(%rsp)
         movq    %rax, 0xf8(%rsp)
         movq    %rbx, 0x100(%rsp)
@@ -5690,7 +5578,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    0x178(%rsp), %rcx
         adcq    0x180(%rsp), %rdx
         adcq    0x188(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -5733,26 +5621,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, (%rsp)
         movq    %rax, 0x8(%rsp)
         movq    %rbx, 0x10(%rsp)
@@ -5981,7 +5861,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    0x178(%rsp), %rcx
         adcq    0x180(%rsp), %rdx
         adcq    0x188(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -6024,26 +5904,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0xc0(%rsp)
         movq    %rax, 0xc8(%rsp)
         movq    %rbx, 0xd0(%rsp)
@@ -6400,7 +6272,7 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcq    0x170(%rsp), %rcx
         adcq    0x178(%rsp), %rdx
         adcq    0x180(%rsp), %rbp
-        adcq    $0x0, %rdi
+        adcq    $0x1, %rdi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -6443,26 +6315,18 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rdi
-        adcq    $0x0, %rdi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rdi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, (%rsp)
         movq    %rax, 0x8(%rsp)
         movq    %rbx, 0x10(%rsp)
@@ -6756,7 +6620,7 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcq    0x170(%rsp), %rcx
         adcq    0x178(%rsp), %rdx
         adcq    0x180(%rsp), %rbp
-        adcq    $0x0, %rdi
+        adcq    $0x1, %rdi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -6799,26 +6663,18 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rdi
-        adcq    $0x0, %rdi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rdi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0xc0(%rsp)
         movq    %rax, 0xc8(%rsp)
         movq    %rbx, 0xd0(%rsp)
@@ -7047,7 +6903,7 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcq    0x170(%rsp), %rcx
         adcq    0x178(%rsp), %rdx
         adcq    0x180(%rsp), %rbp
-        adcq    $0x0, %rdi
+        adcq    $0x1, %rdi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -7090,26 +6946,18 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rdi
-        adcq    $0x0, %rdi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rdi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0x60(%rsp)
         movq    %rax, 0x68(%rsp)
         movq    %rbx, 0x70(%rsp)
@@ -7338,7 +7186,7 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcq    0x170(%rsp), %rcx
         adcq    0x178(%rsp), %rdx
         adcq    0x180(%rsp), %rbp
-        adcq    $0x0, %rdi
+        adcq    $0x1, %rdi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -7381,26 +7229,18 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rdi
-        adcq    $0x0, %rdi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rdi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0x90(%rsp)
         movq    %rax, 0x98(%rsp)
         movq    %rbx, 0xa0(%rsp)
@@ -7591,7 +7431,7 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcq    0x170(%rsp), %rcx
         adcq    0x178(%rsp), %rdx
         adcq    0x180(%rsp), %rbp
-        adcq    $0x0, %rdi
+        adcq    $0x1, %rdi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -7634,26 +7474,18 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rdi
-        adcq    $0x0, %rdi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rdi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0xf0(%rsp)
         movq    %rax, 0xf8(%rsp)
         movq    %rbx, 0x100(%rsp)
@@ -7844,7 +7676,7 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcq    0x170(%rsp), %rcx
         adcq    0x178(%rsp), %rdx
         adcq    0x180(%rsp), %rbp
-        adcq    $0x0, %rdi
+        adcq    $0x1, %rdi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -7887,26 +7719,18 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rdi
-        adcq    $0x0, %rdi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rdi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0x30(%rsp)
         movq    %rax, 0x38(%rsp)
         movq    %rbx, 0x40(%rsp)
@@ -8024,6 +7848,38 @@ Lp384_jscalarmul_alt_p384_jdouble:
         movq    %r12, 0x110(%rsp)
         sbbq    $0x0, %r13
         movq    %r13, 0x118(%rsp)
+        movq    0x30(%rsp), %rax
+        subq    (%rsp), %rax
+        movq    0x38(%rsp), %rdx
+        sbbq    0x8(%rsp), %rdx
+        movq    0x40(%rsp), %r8
+        sbbq    0x10(%rsp), %r8
+        movq    0x48(%rsp), %r9
+        sbbq    0x18(%rsp), %r9
+        movq    0x50(%rsp), %r10
+        sbbq    0x20(%rsp), %r10
+        movq    0x58(%rsp), %r11
+        sbbq    0x28(%rsp), %r11
+        sbbq    %rcx, %rcx
+        movl    $0xffffffff, %ebx
+        andq    %rbx, %rcx
+        xorq    %rbx, %rbx
+        subq    %rcx, %rbx
+        subq    %rbx, %rax
+        movq    %rax, 0x30(%rsp)
+        sbbq    %rcx, %rdx
+        movq    %rdx, 0x38(%rsp)
+        sbbq    %rax, %rax
+        andq    %rbx, %rcx
+        negq    %rax
+        sbbq    %rcx, %r8
+        movq    %r8, 0x40(%rsp)
+        sbbq    $0x0, %r9
+        movq    %r9, 0x48(%rsp)
+        sbbq    $0x0, %r10
+        movq    %r10, 0x50(%rsp)
+        sbbq    $0x0, %r11
+        movq    %r11, 0x58(%rsp)
         movq    0xc0(%rsp), %rax
         mulq    %rax
         movq    %rax, 0x158(%rsp)
@@ -8208,7 +8064,7 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcq    0x170(%rsp), %rcx
         adcq    0x178(%rsp), %rdx
         adcq    0x180(%rsp), %rbp
-        adcq    $0x0, %rdi
+        adcq    $0x1, %rdi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -8251,26 +8107,18 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rdi
-        adcq    $0x0, %rdi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rdi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0x120(%rsp)
         movq    %rax, 0x128(%rsp)
         movq    %rbx, 0x130(%rsp)
@@ -8499,7 +8347,7 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcq    0x170(%rsp), %rcx
         adcq    0x178(%rsp), %rdx
         adcq    0x180(%rsp), %rbp
-        adcq    $0x0, %rdi
+        adcq    $0x1, %rdi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -8542,65 +8390,57 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rdi
-        adcq    $0x0, %rdi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rdi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0x60(%rsp)
         movq    %rax, 0x68(%rsp)
         movq    %rbx, 0x70(%rsp)
         movq    %rcx, 0x78(%rsp)
         movq    %rdx, 0x80(%rsp)
         movq    %rbp, 0x88(%rsp)
+        movq    0x150(%rsp), %rdi
         movq    0x30(%rsp), %rax
-        subq    (%rsp), %rax
+        subq    0xc0(%rsp), %rax
         movq    0x38(%rsp), %rdx
-        sbbq    0x8(%rsp), %rdx
+        sbbq    0xc8(%rsp), %rdx
         movq    0x40(%rsp), %r8
-        sbbq    0x10(%rsp), %r8
+        sbbq    0xd0(%rsp), %r8
         movq    0x48(%rsp), %r9
-        sbbq    0x18(%rsp), %r9
+        sbbq    0xd8(%rsp), %r9
         movq    0x50(%rsp), %r10
-        sbbq    0x20(%rsp), %r10
+        sbbq    0xe0(%rsp), %r10
         movq    0x58(%rsp), %r11
-        sbbq    0x28(%rsp), %r11
+        sbbq    0xe8(%rsp), %r11
         sbbq    %rcx, %rcx
         movl    $0xffffffff, %ebx
         andq    %rbx, %rcx
         xorq    %rbx, %rbx
         subq    %rcx, %rbx
         subq    %rbx, %rax
-        movq    %rax, 0x30(%rsp)
+        movq    %rax, 0x60(%rdi)
         sbbq    %rcx, %rdx
-        movq    %rdx, 0x38(%rsp)
+        movq    %rdx, 0x68(%rdi)
         sbbq    %rax, %rax
         andq    %rbx, %rcx
         negq    %rax
         sbbq    %rcx, %r8
-        movq    %r8, 0x40(%rsp)
+        movq    %r8, 0x70(%rdi)
         sbbq    $0x0, %r9
-        movq    %r9, 0x48(%rsp)
+        movq    %r9, 0x78(%rdi)
         sbbq    $0x0, %r10
-        movq    %r10, 0x50(%rsp)
+        movq    %r10, 0x80(%rdi)
         sbbq    $0x0, %r11
-        movq    %r11, 0x58(%rsp)
-        movq    0x150(%rsp), %rdi
+        movq    %r11, 0x88(%rdi)
         movq    0xb8(%rsp), %rcx
         movq    %rcx, %r13
         shrq    $0x3e, %rcx
@@ -8747,38 +8587,6 @@ Lp384_jscalarmul_alt_p384_jdouble:
         movq    %r12, 0x50(%rdi)
         sbbq    $0x0, %r13
         movq    %r13, 0x58(%rdi)
-        movq    0x30(%rsp), %rax
-        subq    0xc0(%rsp), %rax
-        movq    0x38(%rsp), %rdx
-        sbbq    0xc8(%rsp), %rdx
-        movq    0x40(%rsp), %r8
-        sbbq    0xd0(%rsp), %r8
-        movq    0x48(%rsp), %r9
-        sbbq    0xd8(%rsp), %r9
-        movq    0x50(%rsp), %r10
-        sbbq    0xe0(%rsp), %r10
-        movq    0x58(%rsp), %r11
-        sbbq    0xe8(%rsp), %r11
-        sbbq    %rcx, %rcx
-        movl    $0xffffffff, %ebx
-        andq    %rbx, %rcx
-        xorq    %rbx, %rbx
-        subq    %rcx, %rbx
-        subq    %rbx, %rax
-        movq    %rax, 0x60(%rdi)
-        sbbq    %rcx, %rdx
-        movq    %rdx, 0x68(%rdi)
-        sbbq    %rax, %rax
-        andq    %rbx, %rcx
-        negq    %rax
-        sbbq    %rcx, %r8
-        movq    %r8, 0x70(%rdi)
-        sbbq    $0x0, %r9
-        movq    %r9, 0x78(%rdi)
-        sbbq    $0x0, %r10
-        movq    %r10, 0x80(%rdi)
-        sbbq    $0x0, %r11
-        movq    %r11, 0x88(%rdi)
         CFI_INC_RSP(392)
         CFI_POP(%r15)
         CFI_POP(%r14)
@@ -8987,7 +8795,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    0x148(%rsp), %rcx
         adcq    0x150(%rsp), %rdx
         adcq    0x158(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -9030,26 +8838,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, (%rsp)
         movq    %rax, 0x8(%rsp)
         movq    %rbx, 0x10(%rsp)
@@ -9280,7 +9080,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    0x148(%rsp), %rcx
         adcq    0x150(%rsp), %rdx
         adcq    0x158(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -9323,26 +9123,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0x30(%rsp)
         movq    %rax, 0x38(%rsp)
         movq    %rbx, 0x40(%rsp)
@@ -9572,7 +9364,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    0x148(%rsp), %rcx
         adcq    0x150(%rsp), %rdx
         adcq    0x158(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -9615,26 +9407,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0x60(%rsp)
         movq    %rax, 0x68(%rsp)
         movq    %rbx, 0x70(%rsp)
@@ -9896,7 +9680,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    0x148(%rsp), %rcx
         adcq    0x150(%rsp), %rdx
         adcq    0x158(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -9939,26 +9723,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0x30(%rsp)
         movq    %rax, 0x38(%rsp)
         movq    %rbx, 0x40(%rsp)
@@ -10182,7 +9958,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    0x148(%rsp), %rcx
         adcq    0x150(%rsp), %rdx
         adcq    0x158(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -10225,26 +10001,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, (%rsp)
         movq    %rax, 0x8(%rsp)
         movq    %rbx, 0x10(%rsp)
@@ -10435,7 +10203,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    0x148(%rsp), %rcx
         adcq    0x150(%rsp), %rdx
         adcq    0x158(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -10478,26 +10246,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0xc0(%rsp)
         movq    %rax, 0xc8(%rsp)
         movq    %rbx, 0xd0(%rsp)
@@ -10727,7 +10487,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    0x148(%rsp), %rcx
         adcq    0x150(%rsp), %rdx
         adcq    0x158(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -10770,26 +10530,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0xf0(%rsp)
         movq    %rax, 0xf8(%rsp)
         movq    %rbx, 0x100(%rsp)
@@ -11018,7 +10770,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    0x148(%rsp), %rcx
         adcq    0x150(%rsp), %rdx
         adcq    0x158(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -11061,26 +10813,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, (%rsp)
         movq    %rax, 0x8(%rsp)
         movq    %rbx, 0x10(%rsp)
@@ -11374,7 +11118,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    0x148(%rsp), %rcx
         adcq    0x150(%rsp), %rdx
         adcq    0x158(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -11417,26 +11161,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0x90(%rsp)
         movq    %rax, 0x98(%rsp)
         movq    %rbx, 0xa0(%rsp)
@@ -11730,7 +11466,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    0x148(%rsp), %rcx
         adcq    0x150(%rsp), %rdx
         adcq    0x158(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -11773,26 +11509,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0x60(%rsp)
         movq    %rax, 0x68(%rsp)
         movq    %rbx, 0x70(%rsp)
@@ -12021,7 +11749,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    0x148(%rsp), %rcx
         adcq    0x150(%rsp), %rdx
         adcq    0x158(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -12064,26 +11792,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, 0xf0(%rsp)
         movq    %rax, 0xf8(%rsp)
         movq    %rbx, 0x100(%rsp)
@@ -14092,7 +13812,7 @@ Lp384_jscalarmul_alt_bignum_mul_p384:
         adcq    0x18(%rsp), %rcx
         adcq    0x20(%rsp), %rdx
         adcq    0x28(%rsp), %rbp
-        adcq    $0x0, %rsi
+        adcq    $0x1, %rsi
         adcq    $0x0, %r14
         addq    %r8, %r15
         adcq    %r9, %rax
@@ -14135,26 +13855,18 @@ Lp384_jscalarmul_alt_bignum_mul_p384:
         adcq    %r8, %rdx
         adcq    $0x0, %rbp
         movl    $0x0, %r13d
-        adcq    %r13, %r13
-        movabsq $0xffffffff00000001, %r9
-        addq    %r15, %r9
-        movl    $0xffffffff, %r10d
-        adcq    %rax, %r10
-        movl    $0x1, %r11d
-        adcq    %rbx, %r11
-        movq    %rcx, %r12
-        adcq    $0x0, %r12
-        movq    %rdx, %rsi
-        adcq    $0x0, %rsi
-        movq    %rbp, %r14
-        adcq    $0x0, %r14
         adcq    $0xffffffffffffffff, %r13
-        cmovbq  %r9, %r15
-        cmovbq  %r10, %rax
-        cmovbq  %r11, %rbx
-        cmovbq  %r12, %rcx
-        cmovbq  %rsi, %rdx
-        cmovbq  %r14, %rbp
+        movabsq $0xffffffff00000001, %r9
+        andq    %r13, %r9
+        movl    %r13d, %r10d
+        movq    %r13, %r11
+        negq    %r11
+        subq    %r9, %r15
+        sbbq    %r10, %rax
+        sbbq    %r11, %rbx
+        sbbq    $0x0, %rcx
+        sbbq    $0x0, %rdx
+        sbbq    $0x0, %rbp
         movq    %r15, (%rdi)
         movq    %rax, 0x8(%rdi)
         movq    %rbx, 0x10(%rdi)

@@ -1529,7 +1529,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rcx, [rsp+0x178]
         adc     rdx, [rsp+0x180]
         adc     rbp, [rsp+0x188]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -1572,26 +1572,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp], r15
         mov     [rsp+0x8], rax
         mov     [rsp+0x10], rbx
@@ -1822,7 +1814,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rcx, [rsp+0x178]
         adc     rdx, [rsp+0x180]
         adc     rbp, [rsp+0x188]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -1865,26 +1857,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0x30], r15
         mov     [rsp+0x38], rax
         mov     [rsp+0x40], rbx
@@ -2115,7 +2099,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rcx, [rsp+0x178]
         adc     rdx, [rsp+0x180]
         adc     rbp, [rsp+0x188]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -2158,26 +2142,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0x60], r15
         mov     [rsp+0x68], rax
         mov     [rsp+0x70], rbx
@@ -2369,7 +2345,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rcx, [rsp+0x178]
         adc     rdx, [rsp+0x180]
         adc     rbp, [rsp+0x188]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -2412,26 +2388,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0x90], r15
         mov     [rsp+0x98], rax
         mov     [rsp+0xa0], rbx
@@ -2661,7 +2629,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rcx, [rsp+0x178]
         adc     rdx, [rsp+0x180]
         adc     rbp, [rsp+0x188]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -2704,26 +2672,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0xc0], r15
         mov     [rsp+0xc8], rax
         mov     [rsp+0xd0], rbx
@@ -2953,7 +2913,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rcx, [rsp+0x178]
         adc     rdx, [rsp+0x180]
         adc     rbp, [rsp+0x188]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -2996,26 +2956,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0xf0], r15
         mov     [rsp+0xf8], rax
         mov     [rsp+0x100], rbx
@@ -3244,7 +3196,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rcx, [rsp+0x178]
         adc     rdx, [rsp+0x180]
         adc     rbp, [rsp+0x188]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -3287,26 +3239,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0x30], r15
         mov     [rsp+0x38], rax
         mov     [rsp+0x40], rbx
@@ -3567,7 +3511,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rcx, [rsp+0x178]
         adc     rdx, [rsp+0x180]
         adc     rbp, [rsp+0x188]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -3610,26 +3554,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0x60], r15
         mov     [rsp+0x68], rax
         mov     [rsp+0x70], rbx
@@ -3852,7 +3788,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rcx, [rsp+0x178]
         adc     rdx, [rsp+0x180]
         adc     rbp, [rsp+0x188]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -3895,26 +3831,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0x90], r15
         mov     [rsp+0x98], rax
         mov     [rsp+0xa0], rbx
@@ -4105,7 +4033,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rcx, [rsp+0x178]
         adc     rdx, [rsp+0x180]
         adc     rbp, [rsp+0x188]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -4148,26 +4076,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0x120], r15
         mov     [rsp+0x128], rax
         mov     [rsp+0x130], rbx
@@ -4396,7 +4316,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rcx, [rsp+0x178]
         adc     rdx, [rsp+0x180]
         adc     rbp, [rsp+0x188]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -4439,26 +4359,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0xc0], r15
         mov     [rsp+0xc8], rax
         mov     [rsp+0xd0], rbx
@@ -4687,7 +4599,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rcx, [rsp+0x178]
         adc     rdx, [rsp+0x180]
         adc     rbp, [rsp+0x188]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -4730,26 +4642,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0x90], r15
         mov     [rsp+0x98], rax
         mov     [rsp+0xa0], rbx
@@ -5075,7 +4979,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rcx, [rsp+0x178]
         adc     rdx, [rsp+0x180]
         adc     rbp, [rsp+0x188]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -5118,26 +5022,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp], r15
         mov     [rsp+0x8], rax
         mov     [rsp+0x10], rbx
@@ -5366,7 +5262,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rcx, [rsp+0x178]
         adc     rdx, [rsp+0x180]
         adc     rbp, [rsp+0x188]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -5409,26 +5305,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0xf0], r15
         mov     [rsp+0xf8], rax
         mov     [rsp+0x100], rbx
@@ -5690,7 +5578,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rcx, [rsp+0x178]
         adc     rdx, [rsp+0x180]
         adc     rbp, [rsp+0x188]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -5733,26 +5621,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp], r15
         mov     [rsp+0x8], rax
         mov     [rsp+0x10], rbx
@@ -5981,7 +5861,7 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rcx, [rsp+0x178]
         adc     rdx, [rsp+0x180]
         adc     rbp, [rsp+0x188]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -6024,26 +5904,18 @@ Lp384_jscalarmul_alt_p384_jadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0xc0], r15
         mov     [rsp+0xc8], rax
         mov     [rsp+0xd0], rbx
@@ -6400,7 +6272,7 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adc     rcx, [rsp+0x170]
         adc     rdx, [rsp+0x178]
         adc     rbp, [rsp+0x180]
-        adc     rdi, 0x0
+        adc     rdi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -6443,26 +6315,18 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rdi, rdx
-        adc     rdi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rdi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp], r15
         mov     [rsp+0x8], rax
         mov     [rsp+0x10], rbx
@@ -6756,7 +6620,7 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adc     rcx, [rsp+0x170]
         adc     rdx, [rsp+0x178]
         adc     rbp, [rsp+0x180]
-        adc     rdi, 0x0
+        adc     rdi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -6799,26 +6663,18 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rdi, rdx
-        adc     rdi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rdi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0xc0], r15
         mov     [rsp+0xc8], rax
         mov     [rsp+0xd0], rbx
@@ -7047,7 +6903,7 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adc     rcx, [rsp+0x170]
         adc     rdx, [rsp+0x178]
         adc     rbp, [rsp+0x180]
-        adc     rdi, 0x0
+        adc     rdi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -7090,26 +6946,18 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rdi, rdx
-        adc     rdi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rdi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0x60], r15
         mov     [rsp+0x68], rax
         mov     [rsp+0x70], rbx
@@ -7338,7 +7186,7 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adc     rcx, [rsp+0x170]
         adc     rdx, [rsp+0x178]
         adc     rbp, [rsp+0x180]
-        adc     rdi, 0x0
+        adc     rdi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -7381,26 +7229,18 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rdi, rdx
-        adc     rdi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rdi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0x90], r15
         mov     [rsp+0x98], rax
         mov     [rsp+0xa0], rbx
@@ -7591,7 +7431,7 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adc     rcx, [rsp+0x170]
         adc     rdx, [rsp+0x178]
         adc     rbp, [rsp+0x180]
-        adc     rdi, 0x0
+        adc     rdi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -7634,26 +7474,18 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rdi, rdx
-        adc     rdi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rdi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0xf0], r15
         mov     [rsp+0xf8], rax
         mov     [rsp+0x100], rbx
@@ -7844,7 +7676,7 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adc     rcx, [rsp+0x170]
         adc     rdx, [rsp+0x178]
         adc     rbp, [rsp+0x180]
-        adc     rdi, 0x0
+        adc     rdi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -7887,26 +7719,18 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rdi, rdx
-        adc     rdi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rdi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0x30], r15
         mov     [rsp+0x38], rax
         mov     [rsp+0x40], rbx
@@ -8024,6 +7848,38 @@ Lp384_jscalarmul_alt_p384_jdouble:
         mov     [rsp+0x110], r12
         sbb     r13, 0x0
         mov     [rsp+0x118], r13
+        mov     rax, [rsp+0x30]
+        sub     rax, [rsp]
+        mov     rdx, [rsp+0x38]
+        sbb     rdx, [rsp+0x8]
+        mov     r8, [rsp+0x40]
+        sbb     r8, [rsp+0x10]
+        mov     r9, [rsp+0x48]
+        sbb     r9, [rsp+0x18]
+        mov     r10, [rsp+0x50]
+        sbb     r10, [rsp+0x20]
+        mov     r11, [rsp+0x58]
+        sbb     r11, [rsp+0x28]
+        sbb     rcx, rcx
+        mov     ebx, 0xffffffff
+        and     rcx, rbx
+        xor     rbx, rbx
+        sub     rbx, rcx
+        sub     rax, rbx
+        mov     [rsp+0x30], rax
+        sbb     rdx, rcx
+        mov     [rsp+0x38], rdx
+        sbb     rax, rax
+        and     rcx, rbx
+        neg     rax
+        sbb     r8, rcx
+        mov     [rsp+0x40], r8
+        sbb     r9, 0x0
+        mov     [rsp+0x48], r9
+        sbb     r10, 0x0
+        mov     [rsp+0x50], r10
+        sbb     r11, 0x0
+        mov     [rsp+0x58], r11
         mov     rax, [rsp+0xc0]
         mul     rax
         mov     [rsp+0x158], rax
@@ -8208,7 +8064,7 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adc     rcx, [rsp+0x170]
         adc     rdx, [rsp+0x178]
         adc     rbp, [rsp+0x180]
-        adc     rdi, 0x0
+        adc     rdi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -8251,26 +8107,18 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rdi, rdx
-        adc     rdi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rdi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0x120], r15
         mov     [rsp+0x128], rax
         mov     [rsp+0x130], rbx
@@ -8499,7 +8347,7 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adc     rcx, [rsp+0x170]
         adc     rdx, [rsp+0x178]
         adc     rbp, [rsp+0x180]
-        adc     rdi, 0x0
+        adc     rdi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -8542,65 +8390,57 @@ Lp384_jscalarmul_alt_p384_jdouble:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rdi, rdx
-        adc     rdi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rdi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0x60], r15
         mov     [rsp+0x68], rax
         mov     [rsp+0x70], rbx
         mov     [rsp+0x78], rcx
         mov     [rsp+0x80], rdx
         mov     [rsp+0x88], rbp
+        mov     rdi, [rsp+0x150]
         mov     rax, [rsp+0x30]
-        sub     rax, [rsp]
+        sub     rax, [rsp+0xc0]
         mov     rdx, [rsp+0x38]
-        sbb     rdx, [rsp+0x8]
+        sbb     rdx, [rsp+0xc8]
         mov     r8, [rsp+0x40]
-        sbb     r8, [rsp+0x10]
+        sbb     r8, [rsp+0xd0]
         mov     r9, [rsp+0x48]
-        sbb     r9, [rsp+0x18]
+        sbb     r9, [rsp+0xd8]
         mov     r10, [rsp+0x50]
-        sbb     r10, [rsp+0x20]
+        sbb     r10, [rsp+0xe0]
         mov     r11, [rsp+0x58]
-        sbb     r11, [rsp+0x28]
+        sbb     r11, [rsp+0xe8]
         sbb     rcx, rcx
         mov     ebx, 0xffffffff
         and     rcx, rbx
         xor     rbx, rbx
         sub     rbx, rcx
         sub     rax, rbx
-        mov     [rsp+0x30], rax
+        mov     [rdi+0x60], rax
         sbb     rdx, rcx
-        mov     [rsp+0x38], rdx
+        mov     [rdi+0x68], rdx
         sbb     rax, rax
         and     rcx, rbx
         neg     rax
         sbb     r8, rcx
-        mov     [rsp+0x40], r8
+        mov     [rdi+0x70], r8
         sbb     r9, 0x0
-        mov     [rsp+0x48], r9
+        mov     [rdi+0x78], r9
         sbb     r10, 0x0
-        mov     [rsp+0x50], r10
+        mov     [rdi+0x80], r10
         sbb     r11, 0x0
-        mov     [rsp+0x58], r11
-        mov     rdi, [rsp+0x150]
+        mov     [rdi+0x88], r11
         mov     rcx, [rsp+0xb8]
         mov     r13, rcx
         shr     rcx, 0x3e
@@ -8747,38 +8587,6 @@ Lp384_jscalarmul_alt_p384_jdouble:
         mov     [rdi+0x50], r12
         sbb     r13, 0x0
         mov     [rdi+0x58], r13
-        mov     rax, [rsp+0x30]
-        sub     rax, [rsp+0xc0]
-        mov     rdx, [rsp+0x38]
-        sbb     rdx, [rsp+0xc8]
-        mov     r8, [rsp+0x40]
-        sbb     r8, [rsp+0xd0]
-        mov     r9, [rsp+0x48]
-        sbb     r9, [rsp+0xd8]
-        mov     r10, [rsp+0x50]
-        sbb     r10, [rsp+0xe0]
-        mov     r11, [rsp+0x58]
-        sbb     r11, [rsp+0xe8]
-        sbb     rcx, rcx
-        mov     ebx, 0xffffffff
-        and     rcx, rbx
-        xor     rbx, rbx
-        sub     rbx, rcx
-        sub     rax, rbx
-        mov     [rdi+0x60], rax
-        sbb     rdx, rcx
-        mov     [rdi+0x68], rdx
-        sbb     rax, rax
-        and     rcx, rbx
-        neg     rax
-        sbb     r8, rcx
-        mov     [rdi+0x70], r8
-        sbb     r9, 0x0
-        mov     [rdi+0x78], r9
-        sbb     r10, 0x0
-        mov     [rdi+0x80], r10
-        sbb     r11, 0x0
-        mov     [rdi+0x88], r11
         CFI_INC_RSP(392)
         CFI_POP(r15)
         CFI_POP(r14)
@@ -8987,7 +8795,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rcx, [rsp+0x148]
         adc     rdx, [rsp+0x150]
         adc     rbp, [rsp+0x158]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -9030,26 +8838,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp], r15
         mov     [rsp+0x8], rax
         mov     [rsp+0x10], rbx
@@ -9280,7 +9080,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rcx, [rsp+0x148]
         adc     rdx, [rsp+0x150]
         adc     rbp, [rsp+0x158]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -9323,26 +9123,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0x30], r15
         mov     [rsp+0x38], rax
         mov     [rsp+0x40], rbx
@@ -9572,7 +9364,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rcx, [rsp+0x148]
         adc     rdx, [rsp+0x150]
         adc     rbp, [rsp+0x158]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -9615,26 +9407,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0x60], r15
         mov     [rsp+0x68], rax
         mov     [rsp+0x70], rbx
@@ -9896,7 +9680,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rcx, [rsp+0x148]
         adc     rdx, [rsp+0x150]
         adc     rbp, [rsp+0x158]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -9939,26 +9723,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0x30], r15
         mov     [rsp+0x38], rax
         mov     [rsp+0x40], rbx
@@ -10182,7 +9958,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rcx, [rsp+0x148]
         adc     rdx, [rsp+0x150]
         adc     rbp, [rsp+0x158]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -10225,26 +10001,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp], r15
         mov     [rsp+0x8], rax
         mov     [rsp+0x10], rbx
@@ -10435,7 +10203,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rcx, [rsp+0x148]
         adc     rdx, [rsp+0x150]
         adc     rbp, [rsp+0x158]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -10478,26 +10246,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0xc0], r15
         mov     [rsp+0xc8], rax
         mov     [rsp+0xd0], rbx
@@ -10727,7 +10487,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rcx, [rsp+0x148]
         adc     rdx, [rsp+0x150]
         adc     rbp, [rsp+0x158]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -10770,26 +10530,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0xf0], r15
         mov     [rsp+0xf8], rax
         mov     [rsp+0x100], rbx
@@ -11018,7 +10770,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rcx, [rsp+0x148]
         adc     rdx, [rsp+0x150]
         adc     rbp, [rsp+0x158]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -11061,26 +10813,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp], r15
         mov     [rsp+0x8], rax
         mov     [rsp+0x10], rbx
@@ -11374,7 +11118,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rcx, [rsp+0x148]
         adc     rdx, [rsp+0x150]
         adc     rbp, [rsp+0x158]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -11417,26 +11161,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0x90], r15
         mov     [rsp+0x98], rax
         mov     [rsp+0xa0], rbx
@@ -11730,7 +11466,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rcx, [rsp+0x148]
         adc     rdx, [rsp+0x150]
         adc     rbp, [rsp+0x158]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -11773,26 +11509,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0x60], r15
         mov     [rsp+0x68], rax
         mov     [rsp+0x70], rbx
@@ -12021,7 +11749,7 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rcx, [rsp+0x148]
         adc     rdx, [rsp+0x150]
         adc     rbp, [rsp+0x158]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -12064,26 +11792,18 @@ Lp384_jscalarmul_alt_p384_jmixadd:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rsp+0xf0], r15
         mov     [rsp+0xf8], rax
         mov     [rsp+0x100], rbx
@@ -14092,7 +13812,7 @@ Lp384_jscalarmul_alt_bignum_mul_p384:
         adc     rcx, [rsp+0x18]
         adc     rdx, [rsp+0x20]
         adc     rbp, [rsp+0x28]
-        adc     rsi, 0x0
+        adc     rsi, 0x1
         adc     r14, 0x0
         add     r15, r8
         adc     rax, r9
@@ -14135,26 +13855,18 @@ Lp384_jscalarmul_alt_bignum_mul_p384:
         adc     rdx, r8
         adc     rbp, 0x0
         mov     r13d, 0x0
-        adc     r13, r13
-        movabs  r9, 0xffffffff00000001
-        add     r9, r15
-        mov     r10d, 0xffffffff
-        adc     r10, rax
-        mov     r11d, 0x1
-        adc     r11, rbx
-        mov     r12, rcx
-        adc     r12, 0x0
-        mov     rsi, rdx
-        adc     rsi, 0x0
-        mov     r14, rbp
-        adc     r14, 0x0
         adc     r13, 0xffffffffffffffff
-        cmovb   r15, r9
-        cmovb   rax, r10
-        cmovb   rbx, r11
-        cmovb   rcx, r12
-        cmovb   rdx, rsi
-        cmovb   rbp, r14
+        movabs  r9, 0xffffffff00000001
+        and     r9, r13
+        mov     r10d, r13d
+        mov     r11, r13
+        neg     r11
+        sub     r15, r9
+        sbb     rax, r10
+        sbb     rbx, r11
+        sbb     rcx, 0x0
+        sbb     rdx, 0x0
+        sbb     rbp, 0x0
         mov     [rdi], r15
         mov     [rdi+0x8], rax
         mov     [rdi+0x10], rbx

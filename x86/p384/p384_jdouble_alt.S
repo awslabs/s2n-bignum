@@ -297,7 +297,7 @@
         adc    rcx,[rsp+368];              \
         adc    rdx,[rsp+376];              \
         adc    rbp,[rsp+384];              \
-        adc    rdi,0;                           \
+        adc    rdi,1;                           \
         adc    r14,0;                           \
         add    r15,r8;                          \
         adc    rax,r9;                          \
@@ -340,26 +340,18 @@
         adc    rdx,r8;                          \
         adc    rbp,0;                           \
         mov    r13d,0;                          \
-        adc    r13,r13;                         \
-        mov    r9,0xffffffff00000001;           \
-        add    r9,r15;                          \
-        mov    r10d,0x00000000ffffffff;         \
-        adc    r10,rax;                         \
-        mov    r11d,1;                          \
-        adc    r11,rbx;                         \
-        mov    r12,rcx;                         \
-        adc    r12,0;                           \
-        mov    rdi,rdx;                         \
-        adc    rdi,0;                           \
-        mov    r14,rbp;                         \
-        adc    r14,0;                           \
         adc    r13,-1;                          \
-        cmovc  r15,r9;                          \
-        cmovc  rax,r10;                         \
-        cmovc  rbx,r11;                         \
-        cmovc  rcx,r12;                         \
-        cmovc  rdx,rdi;                         \
-        cmovc  rbp,r14;                         \
+        mov    r9,0xffffffff00000001;           \
+        and    r9,r13;                          \
+        mov    r10d,r13d;                       \
+        mov    r11,r13;                         \
+        neg    r11;                             \
+        sub    r15,r9;                          \
+        sbb    rax,r10;                         \
+        sbb    rbx,r11;                         \
+        sbb    rcx,0;                           \
+        sbb    rdx,0;                           \
+        sbb    rbp,0;                           \
         mov    [P0],r15;                        \
         mov    [P0+0x8],rax;                    \
         mov    [P0+0x10],rbx;                   \
@@ -555,7 +547,7 @@
         adc    rcx,[rsp+368];              \
         adc    rdx,[rsp+376];              \
         adc    rbp,[rsp+384];              \
-        adc    rdi,0;                           \
+        adc    rdi,1;                           \
         adc    r14,0;                           \
         add    r15,r8;                          \
         adc    rax,r9;                          \
@@ -598,26 +590,18 @@
         adc    rdx,r8;                          \
         adc    rbp,0;                           \
         mov    r13d,0;                          \
-        adc    r13,r13;                         \
-        mov    r9,0xffffffff00000001;           \
-        add    r9,r15;                          \
-        mov    r10d,0x00000000ffffffff;         \
-        adc    r10,rax;                         \
-        mov    r11d,1;                          \
-        adc    r11,rbx;                         \
-        mov    r12,rcx;                         \
-        adc    r12,0;                           \
-        mov    rdi,rdx;                         \
-        adc    rdi,0;                           \
-        mov    r14,rbp;                         \
-        adc    r14,0;                           \
         adc    r13,-1;                          \
-        cmovc  r15,r9;                          \
-        cmovc  rax,r10;                         \
-        cmovc  rbx,r11;                         \
-        cmovc  rcx,r12;                         \
-        cmovc  rdx,rdi;                         \
-        cmovc  rbp,r14;                         \
+        mov    r9,0xffffffff00000001;           \
+        and    r9,r13;                          \
+        mov    r10d,r13d;                       \
+        mov    r11,r13;                         \
+        neg    r11;                             \
+        sub    r15,r9;                          \
+        sbb    rax,r10;                         \
+        sbb    rbx,r11;                         \
+        sbb    rcx,0;                           \
+        sbb    rdx,0;                           \
+        sbb    rbp,0;                           \
         mov    [P0],r15;                        \
         mov    [P0+0x8],rax;                    \
         mov    [P0+0x10],rbx;                   \
@@ -1075,6 +1059,10 @@ S2N_BN_SYMBOL(p384_jdouble_alt):
 
         cmsub_p384(d,12,xy2,9,x4p)
 
+// t1c = y^2 + 2 * y * z
+
+        sub_p384(t1c,t2b,z2)
+
 // y4 = y^4
 
         sqr_p384(y4,y2)
@@ -1083,22 +1071,18 @@ S2N_BN_SYMBOL(p384_jdouble_alt):
 
         mul_p384(dx2,d,x2p)
 
-// t1c = y^2 + 2 * y * z
+// z_3' = 2 * y * z
 
-        sub_p384(t1c,t2b,z2)
+        mov     rdi, input_z
+        sub_p384(z_3,t1c,y2)
 
 // x' = 4 * xy2 - d
 
-        mov     rdi, input_z
         cmsub41_p384(x_3,xy2,d)
 
 // y' = 3 * dx2 - 8 * y4
 
         cmsub38_p384(y_3,dx2,y4)
-
-// z_3' = 2 * y * z
-
-        sub_p384(z_3,t1c,y2)
 
 // Restore stack and registers
 
