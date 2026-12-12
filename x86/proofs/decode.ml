@@ -4053,7 +4053,9 @@ let save_literal_from_elf deffile objfile =
 let define_trimmed =
   let trim_size = 4 in
   let trim_tm = `TRIM_LIST(4,0):byte list->byte list`
-  and bl_ty = `:byte list` in
+  and bl_ty = `:byte list`
+  and plus_tm = `(+):int->int->int`
+  and ion_tm = `int_of_num` in
   fun name th ->
     let avs,_ = strip_forall(concl th) in
     if avs = [] then
@@ -4067,18 +4069,18 @@ let define_trimmed =
       let eth = CONV_RULE(RAND_CONV TRIM_LIST_CONV) (AP_TERM trim_tm th_unq) in
       let trimmed_body = rand (concl eth) in
       let pc_var = List.hd avs in
-      let pc_int = mk_comb(`int_of_num`, pc_var) in
+      let pc_int = mk_comb(ion_tm, pc_var) in
       let subst_body =
         let rec walk t =
           try
-            let l,r = dest_binop `(+):int->int->int` t in
+            let l,r = dest_binop plus_tm t in
             if l = pc_int then
               let _,n = dest_comb r in
               if is_numeral n then
                 let nv = dest_numeral n in
                 if nv >=/ num trim_size then
-                  mk_binop `(+):int->int->int` pc_int
-                    (mk_comb(`int_of_num`, mk_numeral (nv -/ num trim_size)))
+                  mk_binop plus_tm pc_int
+                    (mk_comb(ion_tm, mk_numeral (nv -/ num trim_size)))
                 else t
               else t
             else
