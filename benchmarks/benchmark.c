@@ -2113,7 +2113,7 @@ int main(int argc, char *argv[])
   timingtest(all,"p384_jmixadd_alt",call_p384_jmixadd_alt);
   timingtest(bmi,"p384_jscalarmul",call_p384_jscalarmul);
   timingtest(all,"p384_jscalarmul_alt",call_p384_jscalarmul_alt);
-  timingtest(bmi,"p384_jscalarmulbase",call_p384_jscalarmulbase);
+  timingtest(bmi && avx2,"p384_jscalarmulbase",call_p384_jscalarmulbase);
   timingtest(all,"p384_jscalarmulbase_alt",call_p384_jscalarmulbase_alt);
   timingtest(bmi,"p384_jscalarmuldouble_VARIABLE_TIME",call_p384_jscalarmuldouble_VARIABLE_TIME);
   timingtest(all,"p384_jscalarmuldouble_VARIABLE_TIME_alt",call_p384_jscalarmuldouble_VARIABLE_TIME_alt);
