@@ -21,6 +21,7 @@ let SAIL_HL_ARM_MEMORY_SINGLE_FORMS =
     let access = match operation with
       | "LDRB" | "STRB" | "LDRSB" -> 8
       | "LDRH" | "STRH" | "LDRSH" -> 16
+      | "LDRSW" -> 32
       | _ -> width in
     let shift = assoc access [8,0;16,1;32,2;64,3;128,4] in
     let ordinary = map (fun form ->
@@ -36,9 +37,10 @@ let SAIL_HL_ARM_MEMORY_SINGLE_FORMS =
           else "Immediate_Offset (word (val (imm:12 word) * " ^
                string_of_int(access / 8) ^ "))"
       | "REG0" | "REGS" | "REG_UXTW0" | "REG_UXTWS" |
-        "REG_SXTW0" | "REG_SXTWS" ->
+        "REG_SXTW0" | "REG_SXTWS" | "REG_SXTX0" | "REG_SXTXS" ->
           SAIL_HL_ARM_MEMORY_FIELDS ["rt";"n";"m"],
-          let register = if form = "REG0" || form = "REGS" then "(XREG' m)"
+          let register = if form = "REG0" || form = "REGS" ||
+                            form = "REG_SXTX0" || form = "REG_SXTXS" then "(XREG' m)"
             else "(Extendedreg (WREG' m) " ^
               (if String.sub form 4 4 = "UXTW" then "UXTW" else "SXTW") ^ ")" in
           if form.[String.length form - 1] = '0' || shift = 0 then
@@ -62,20 +64,21 @@ let SAIL_HL_ARM_MEMORY_SINGLE_FORMS =
     ) [32;64]) @
     forms operation 8 "SIMD" ["UIMM"] @
     forms operation 16 "SIMD" ["UIMM"] @
-    forms operation 32 "SIMD" ["UIMM";"UNSCALED"] @
-    forms operation 64 "SIMD" ["POST";"PRE";"UIMM";"UNSCALED"] @
+    forms operation 32 "SIMD" ["POST";"PRE";"UIMM";"REG0";"REGS";"UNSCALED"] @
+    forms operation 64 "SIMD" ["POST";"PRE";"UIMM";"REG0";"REGS";"UNSCALED"] @
     forms operation 128 "SIMD" ["POST";"PRE";"UIMM";"REG0";"REGS";"UNSCALED"]
   ) ["LDR";"STR"]) @
   flat(map (fun operation ->
     forms operation 32 "GPR" ["POST";"PRE";"UIMM";"REG0";"UNSCALED";
-      "REG_UXTW0";"REG_UXTWS";"REG_SXTW0";"REG_SXTWS"]
+      "REG_UXTW0";"REG_UXTWS";"REG_SXTW0";"REG_SXTWS";"REG_SXTX0";"REG_SXTXS"]
   ) ["LDRB";"STRB"]) @
   flat(map (fun operation ->
     flat(map (fun width ->
       forms operation width "GPR" ["POST";"PRE";"UIMM";"REG0";"REGS";"UNSCALED";
-        "REG_UXTW0";"REG_UXTWS";"REG_SXTW0";"REG_SXTWS"]
-    ) (if operation = "LDRH" || operation = "STRH" then [32] else [32;64]))
-  ) ["LDRH";"STRH";"LDRSB";"LDRSH"]);;
+        "REG_UXTW0";"REG_UXTWS";"REG_SXTW0";"REG_SXTWS";"REG_SXTX0";"REG_SXTXS"]
+    ) (if operation = "LDRH" || operation = "STRH" then [32]
+       else if operation = "LDRSW" then [64] else [32;64]))
+  ) ["LDRH";"STRH";"LDRSB";"LDRSH";"LDRSW"]);;
 
 (* A vector LD1 reads consecutive lanes and writes the destination after
    each lane. The HOL instruction reads the entire word and writes it once.
@@ -104,27 +107,31 @@ let SAIL_HL_ARM_MEMORY_SINGLE_REGISTER_SLICE32 = prove
  (`!x:64 word. (word_subword x (0,32):32 word) = word_zx x`,
   CONV_TAC WORD_BLAST);;
 
-(* The source joins the halfword scale bit before extending the offset.
-   Extending that 33-bit result equals extending the W value first and
+(* The source joins the scale bits before extending the offset.
+   Extending that result equals extending the W value first and
    then shifting in 64 bits, for both unsigned and signed values.
    The target evaluator reduces the unsigned shift to natural
    multiplication but retains the signed shift; match those normal forms. *)
-let SAIL_HL_ARM_MEMORY_SINGLE_UXTW_SHIFT = prove
- (`!x:32 word.
-     (word (val (word_join x (word 0:1 word):33 word)):64 word) =
-     word (2 * val x)`,
-  GEN_TAC THEN AP_TERM_TAC THEN
-  SIMP_TAC[VAL_WORD_JOIN_SIMPLE; DIMINDEX_32;
-    DIMINDEX_CONV `dimindex(:1)`; DIMINDEX_CONV `dimindex(:33)`;
-    ARITH_RULE `32 + 1 = 33`; VAL_WORD_0] THEN
-  CONV_TAC NUM_REDUCE_CONV THEN
-  REWRITE_TAC[ADD_CLAUSES] THEN PRINT_GOAL_TAC);;
+let SAIL_HL_ARM_MEMORY_SINGLE_UXTW_SHIFTS = map (fun shift ->
+  let bits = string_of_int shift and width = string_of_int (32 + shift) in
+  CONV_RULE NUM_REDUCE_CONV (prove(parse_term
+    ("!x:32 word. (word (val (word_join x (word 0:" ^ bits ^
+     " word):" ^ width ^ " word)):64 word) = word(2 EXP " ^ bits ^
+     " * val x)"),
+    GEN_TAC THEN AP_TERM_TAC THEN
+    SIMP_TAC[VAL_WORD_JOIN_SIMPLE; DIMINDEX_32;
+      DIMINDEX_CONV(parse_term("dimindex(:" ^ bits ^ ")"));
+      DIMINDEX_CONV(parse_term("dimindex(:" ^ width ^ ")"));
+      ARITH_RULE (parse_term ("32 + " ^ bits ^ " = " ^ width)); VAL_WORD_0] THEN
+    CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_CLAUSES])))
+  [1;2;3;4];;
 
-let SAIL_HL_ARM_MEMORY_SINGLE_SXTW_SHIFT = prove
- (`!x:32 word.
-     (word_sx (word_join x (word 0:1 word):33 word):64 word) =
-     word_shl (word_sx x:64 word) 1`,
-  CONV_TAC WORD_BLAST);;
+let SAIL_HL_ARM_MEMORY_SINGLE_SXTW_SHIFTS = map (fun shift ->
+  prove(parse_term
+    ("!x:32 word. (word_sx (word_join x (word 0:" ^
+     string_of_int shift ^ " word):" ^ string_of_int (32 + shift) ^
+     " word):64 word) = word_shl (word_sx x:64 word) " ^
+     string_of_int shift), CONV_TAC WORD_BLAST)) [1;2;3;4];;
 
 (* Sail truncates a shifted register to the bits that survive the shift,
    then joins the zero low bits. These are exactly the 64-bit HOL shifts,
@@ -301,8 +308,9 @@ let SAIL_HL_ARM_MEMORY_SINGLE_TAC source_definition target_definition =
   PURE_REWRITE_TAC
     (SAIL_HL_ARM_MEMORY_SINGLE_REGISTER_SLICE ::
      SAIL_HL_ARM_MEMORY_SINGLE_REGISTER_SLICE32 ::
-     SAIL_HL_ARM_MEMORY_SINGLE_UXTW_SHIFT ::
-     SAIL_HL_ARM_MEMORY_SINGLE_SXTW_SHIFT :: MULT_CLAUSES ::
+     MULT_CLAUSES ::
+     SAIL_HL_ARM_MEMORY_SINGLE_UXTW_SHIFTS @
+     SAIL_HL_ARM_MEMORY_SINGLE_SXTW_SHIFTS @
      SAIL_HL_ARM_MEMORY_SINGLE_SHIFT_RULES) THEN
   SAIL_HL_ARM_MEMORY_SINGLE_LANES_TAC THEN
   PURE_REWRITE_TAC

@@ -4,6 +4,7 @@
    interpretations of the whole run are in x86-shina.context.
 
    Supplied inputs
+     {sail_input|HOL_INPUT_decode_execute__fetch__inputs_0__acquired_scan_prefixes__opcode_152 [fix opcode (result.1) : bitvector(8) = 0b10011000; input 0, parameter __hol_input0 (result.0) : Prefixes] <- scan_prefixes() at insn_dispatch.sail:921:23-921:38 : (Prefixes, bitvector(8)) (replacement: (__hol_input0, 0b10011000))|sail_input}
      {sail_input|HOL_INPUT_decode_execute__fetch__through_fetch_modrm__call_0__acquired_scan_prefixes__opcode_99 [fix opcode (result.1) : bitvector(8) = 0b01100011; input 0, parameter __hol_input0 (result.0) : Prefixes] <- scan_prefixes() at insn_dispatch.sail:921:23-921:38 : (Prefixes, bitvector(8)) (replacement: (__hol_input0, 0b01100011))|sail_input}
      {sail_input|HOL_INPUT_decode_execute__fetch__through_fetch_modrm__call_0__acquired_scan_prefixes__opcode_99 [input 1, parameter __hol_input1] <- fetch(1) at insn_modrm.sail:413:22-413:30 : bitvector((8 * 1)) (retained caller: fetch_modrm(pfx) at insn_dispatch.sail:1201:28-1201:44 -> HOL_INPUT_fetch_modrm__fetch, input 0)|sail_input}
      {sail_input|HOL_INPUT_dispatch_2byte_gpr__fetch__op_144 (fix op=144 in dispatch_2byte_gpr) [input 0, parameter __hol_input0] <- fetch(1) at insn_baseline.sail:1750:19-1750:27 : bitvector((8 * 1))|sail_input}
@@ -151,11 +152,26 @@ let sail_hl_shared_x86_2dselect_bswap_5f8 = new_definition
     (let v39 = ((word_join (v9:8 word) (v38:48 word)):56 word) in
     ((word_join (v5:8 word) (v39:56 word)):64 word)))))))))))))))`;;
 
+(* Sail source "read_gpr declaration", "regs.sail:30" *)
+(* Sail source "read_gpr", "regs.sail:31" *)
+(* Width policy: specialized. Source preconditions apply at every call. *)
+let sail_hl_shared_x86_2dselect_read_5fgpr_5f9 = new_definition
+ `sail_hl_shared_x86_2dselect_read_5fgpr_5f9 (v1:int) (entry:x86state) (s:x86state) =
+    (let v2 = ((read (registers :> (element ((iword (v1:int)):4 word))) s):64 word) in
+    (((word_subword (v2:64 word) (0,8)):8 word),s))`;;
+
+(* Sail source "sign_extend declaration", "prelude.sail:46" *)
+(* Sail source "sign_extend", "prelude.sail:48" *)
+(* Width policy: polymorphic. Source preconditions apply at every call. *)
+let sail_hl_shared_x86_2dselect_sign_5fextend_5f10 = new_definition
+ `sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v1:(N1)word) =
+    ((word_sx (v1:(N1)word)):(N0)word)`;;
+
 (* Sail source "modrm_reg declaration", "operands.sail:258" *)
 (* Sail source "modrm_reg", "operands.sail:259" *)
 (* Width policy: specialized. Source preconditions apply at every call. *)
-let sail_hl_shared_x86_2dselect_modrm_5freg_5f9 = new_definition
- `sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v0:8 word) (v1:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) =
+let sail_hl_shared_x86_2dselect_modrm_5freg_5f11 = new_definition
+ `sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v0:8 word) (v1:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) =
     ((let (v2:int) = ((& (val ((word_join ((FST (SND (SND (SND (SND (SND (SND (SND (v1:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))):1 word) ((word_subword (v0:8 word) (3,3)):3 word)):4 word))):int) in
     (let (v3:bool) = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (SND (v1:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))))))))))))):bool) in
     ((v2:int),(v3:bool)))):(int#bool))`;;
@@ -165,8 +181,8 @@ let sail_hl_shared_x86_2dselect_modrm_5freg_5f9 = new_definition
 (* Sail source "get_address_size declaration", "operands.sail:385" *)
 (* Sail source "get_address_size", "operands.sail:386" *)
 (* Width policy: specialized. Source preconditions apply at every call. *)
-let sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 = new_definition
- `sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v0:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) (entry:x86state) (s:x86state) =
+let sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 = new_definition
+ `sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v0:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) (entry:x86state) (s:x86state) =
     (let v3 = ((FST (SND (SND (SND (SND (SND (v0:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))):1 word) in
     (if (((v3:1 word) = ((word 1):1 word)):bool) then (((& 32):int),s) else (((& 64):int),s)))`;;
 
@@ -177,8 +193,8 @@ let sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 = new_definition
 (* Sail source "read_gpr_ref declaration", "regs.sail:55" *)
 (* Sail source "read_gpr_ref", "regs.sail:56" *)
 (* Width policy: specialized. Source preconditions apply at every call. *)
-let sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 = new_definition
- `sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v1:(int#bool)) (entry:x86state) (s:x86state) =
+let sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 = new_definition
+ `sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v1:(int#bool)) (entry:x86state) (s:x86state) =
     (let (v2:int) = ((FST (v1:(int#bool))):int) in
     (let (v11,v12) = (sail_hl_shared_x86_2dselect_read_5fgpr_5f3 (v2:int) entry s) in
     ((v11:32 word),v12)))`;;
@@ -186,8 +202,8 @@ let sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 = new_definition
 (* Sail source "eval_cc declaration", "rflags.sail:191" *)
 (* Sail source "eval_cc", "rflags.sail:192" *)
 (* Width policy: specialized. Source preconditions apply at every call. *)
-let sail_hl_shared_x86_2dselect_eval_5fcc_5f12 = new_definition
- `sail_hl_shared_x86_2dselect_eval_5fcc_5f12 (v0:int) (entry:x86state) (s:x86state) =
+let sail_hl_shared_x86_2dselect_eval_5fcc_5f14 = new_definition
+ `sail_hl_shared_x86_2dselect_eval_5fcc_5f14 (v0:int) (entry:x86state) (s:x86state) =
     (let v1 = ((word (bitval (read SF s))):1 word) in
     (let v2 = ((word (bitval (read OF s))):1 word) in
     (let (v3:1 word) = ((word_xor (v1:1 word) (v2:1 word)):1 word) in
@@ -238,21 +254,14 @@ let sail_hl_shared_x86_2dselect_eval_5fcc_5f12 = new_definition
     (let (v52:16 word) = ((word_join (v8:1 word) (v51:15 word)):16 word) in
     (((word (bitval (bit (num_of_int (v0:int)) (v52:16 word)))):1 word),s)))))))))))))))))))))))))))))))))))))))))))))))))`;;
 
-(* Sail source "sign_extend declaration", "prelude.sail:46" *)
-(* Sail source "sign_extend", "prelude.sail:48" *)
-(* Width policy: polymorphic. Source preconditions apply at every call. *)
-let sail_hl_shared_x86_2dselect_sign_5fextend_5f13 = new_definition
- `sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v1:(N1)word) =
-    ((word_sx (v1:(N1)word)):(N0)word)`;;
-
 (* Sail source "blend declaration", "branchless.sail:88" *)
 (* Sail source "blend", "branchless.sail:89" *)
 (* Sail source "sign_extend declaration", "prelude.sail:46" *)
 (* Sail source "sign_extend", "prelude.sail:48" *)
 (* Width policy: polymorphic. Source preconditions apply at every call. *)
-let sail_hl_shared_x86_2dselect_blend_5f14 = new_definition
- `sail_hl_shared_x86_2dselect_blend_5f14 (v0:(N0)word) (v1:(N0)word) (v2:1 word) =
-    (let (v5:(N0)word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v2:1 word)):(N0)word) in
+let sail_hl_shared_x86_2dselect_blend_5f15 = new_definition
+ `sail_hl_shared_x86_2dselect_blend_5f15 (v0:(N0)word) (v1:(N0)word) (v2:1 word) =
+    (let (v5:(N0)word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v2:1 word)):(N0)word) in
     ((word_or ((word_and (v0:(N0)word) ((word_not (v5:(N0)word)):(N0)word)):(N0)word) ((word_and (v1:(N0)word) (v5:(N0)word)):(N0)word)):(N0)word))`;;
 
 (* Sail source "__id declaration", "corelib.sail:49" *)
@@ -262,8 +271,8 @@ let sail_hl_shared_x86_2dselect_blend_5f14 = new_definition
 (* Sail source "read_gpr_ref declaration", "regs.sail:55" *)
 (* Sail source "read_gpr_ref", "regs.sail:56" *)
 (* Width policy: specialized. Source preconditions apply at every call. *)
-let sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 = new_definition
- `sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v1:(int#bool)) (entry:x86state) (s:x86state) =
+let sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 = new_definition
+ `sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v1:(int#bool)) (entry:x86state) (s:x86state) =
     (let (v2:int) = ((FST (v1:(int#bool))):int) in
     (let (v11,v12) = (sail_hl_shared_x86_2dselect_read_5fgpr_5f7 (v2:int) entry s) in
     ((v11:64 word),v12)))`;;
@@ -271,8 +280,8 @@ let sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 = new_definition
 (* Sail source "read_gpr declaration", "regs.sail:30" *)
 (* Sail source "read_gpr", "regs.sail:31" *)
 (* Width policy: specialized. Source preconditions apply at every call. *)
-let sail_hl_shared_x86_2dselect_read_5fgpr_5f16 = new_definition
- `sail_hl_shared_x86_2dselect_read_5fgpr_5f16 (v1:int) (entry:x86state) (s:x86state) =
+let sail_hl_shared_x86_2dselect_read_5fgpr_5f17 = new_definition
+ `sail_hl_shared_x86_2dselect_read_5fgpr_5f17 (v1:int) (entry:x86state) (s:x86state) =
     (let v2 = ((read (registers :> (element ((iword (v1:int)):4 word))) s):64 word) in
     (((word_subword (v2:64 word) (0,16)):16 word),s))`;;
 
@@ -283,17 +292,17 @@ let sail_hl_shared_x86_2dselect_read_5fgpr_5f16 = new_definition
 (* Sail source "read_gpr_ref declaration", "regs.sail:55" *)
 (* Sail source "read_gpr_ref", "regs.sail:56" *)
 (* Width policy: specialized. Source preconditions apply at every call. *)
-let sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17 = new_definition
- `sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17 (v1:(int#bool)) (entry:x86state) (s:x86state) =
+let sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18 = new_definition
+ `sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18 (v1:(int#bool)) (entry:x86state) (s:x86state) =
     (let (v2:int) = ((FST (v1:(int#bool))):int) in
-    (let (v11,v12) = (sail_hl_shared_x86_2dselect_read_5fgpr_5f16 (v2:int) entry s) in
+    (let (v11,v12) = (sail_hl_shared_x86_2dselect_read_5fgpr_5f17 (v2:int) entry s) in
     ((v11:16 word),v12)))`;;
 
 (* Sail source "read_gpr_ref declaration", "regs.sail:55" *)
 (* Sail source "read_gpr_ref", "regs.sail:56" *)
 (* Width policy: specialized. Source preconditions apply at every call. *)
-let sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18 = new_definition
- `sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18 (v1:(int#bool)) (entry:x86state) (s:x86state) =
+let sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19 = new_definition
+ `sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19 (v1:(int#bool)) (entry:x86state) (s:x86state) =
     (let (v2:int) = ((FST (v1:(int#bool))):int) in
     (let v5 = ((SND (v1:(int#bool))):bool) in
     (if ((~ (v5:bool)):bool) then (if ((((& 4):int) <= (v2:int)):bool) then (if (((v2:int) <= ((& 7):int)):bool) then (let v21 = ((read (registers :> (element ((iword (((v2:int) - ((& 4):int)):int)):4 word))) s):64 word) in
@@ -1096,6 +1105,81 @@ let sail_hl_X86_5fBSWAP64_5fR7 = new_definition
 
 (* Source assumptions: initial-enum cur_mode=LongMode.
    These constrain Sail's processor/input state; specialization is trusted. *)
+(* Sail source "HOL_INPUT_decode_execute__fetch__inputs_0__acquired_scan_prefixes__opcode_152 declaration", "insn_dispatch.sail:920" *)
+(* Sail source "HOL_INPUT_decode_execute__fetch__inputs_0__acquired_scan_prefixes__opcode_152", "insn_dispatch.sail:920" *)
+(* Sail source "RAX global", "regs.sail:104" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "default_prefixes declaration", "operands.sail:34" *)
+(* Sail source "default_prefixes", "operands.sail:35" *)
+(* Sail source "opsize declaration", "operands.sail:190" *)
+(* Sail source "opsize", "operands.sail:191" *)
+(* Sail source "read_gpr declaration", "regs.sail:30" *)
+(* Sail source "read_gpr", "regs.sail:31" *)
+(* Sail source "sign_extend declaration", "prelude.sail:46" *)
+(* Sail source "sign_extend", "prelude.sail:48" *)
+(* Sail source "write_gpr declaration", "regs.sail:44" *)
+(* Sail source "write_gpr", "regs.sail:45" *)
+(* Acquired source input boundary in decode_execute: "scan_prefixes()".
+   Fix opcode : bitvector(8) to "0b10011000"; supplied fields: input 0 __hol_input0 : Prefixes.
+   The original immutable let and tuple shape remain. The excluded call's
+   effects are outside this relation; all other statements are rechecked. *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|X86_CBW16() = HOL_INPUT_decode_execute__fetch__inputs_0__acquired_scan_prefixes__opcode_152((), struct { default_prefixes() with has_opsize = true; has_rex = false; rex_w = false })|sail_entry}
+*)
+let sail_hl_X86_5fCBW16 = new_definition
+ `sail_hl_X86_5fCBW16  =
+    \(s:x86state) (t:x86state). (let v3 = ((sail_hl_shared_x86_2dselect_default_5fprefixes_5f0 ):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
+    (let v7 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(T:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(F:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
+    (let (v22,v23) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v7:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (let v35 = ((& 0):int) in
+    (sail_hl_shared_x86_2dselect_read_5fgpr_5f9 v35 s v23)) in
+    (let v45 = ((word_sx (v36:8 word)):16 word) in
+    (let v57 = (let v59 = ((read (registers :> (element ((iword ((& 0):int)):4 word))) v37):64 word) in
+    (let v62 = ((word_subword (v59:64 word) (16,48)):48 word) in
+    (let v64 = ((word_join (v62:48 word) (v45:16 word)):64 word) in
+    (let v65 = (write (registers :> (element ((iword ((& 0):int)):4 word))) v64 v37) in
+    v65)))) in
+    (v57 = t)))))))`;;
+
+(* Source assumptions: initial-enum cur_mode=LongMode.
+   These constrain Sail's processor/input state; specialization is trusted. *)
+(* Sail source "HOL_INPUT_decode_execute__fetch__inputs_0__acquired_scan_prefixes__opcode_152 declaration", "insn_dispatch.sail:920" *)
+(* Sail source "HOL_INPUT_decode_execute__fetch__inputs_0__acquired_scan_prefixes__opcode_152", "insn_dispatch.sail:920" *)
+(* Sail source "RAX global", "regs.sail:104" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "default_prefixes declaration", "operands.sail:34" *)
+(* Sail source "default_prefixes", "operands.sail:35" *)
+(* Sail source "opsize declaration", "operands.sail:190" *)
+(* Sail source "opsize", "operands.sail:191" *)
+(* Sail source "read_gpr declaration", "regs.sail:30" *)
+(* Sail source "read_gpr", "regs.sail:31" *)
+(* Sail source "sign_extend declaration", "prelude.sail:46" *)
+(* Sail source "sign_extend", "prelude.sail:48" *)
+(* Sail source "write_gpr declaration", "regs.sail:44" *)
+(* Sail source "write_gpr", "regs.sail:45" *)
+(* Acquired source input boundary in decode_execute: "scan_prefixes()".
+   Fix opcode : bitvector(8) to "0b10011000"; supplied fields: input 0 __hol_input0 : Prefixes.
+   The original immutable let and tuple shape remain. The excluded call's
+   effects are outside this relation; all other statements are rechecked. *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|X86_CDQE64() = HOL_INPUT_decode_execute__fetch__inputs_0__acquired_scan_prefixes__opcode_152((), struct { default_prefixes() with has_opsize = false; has_rex = true; rex_w = true })|sail_entry}
+*)
+let sail_hl_X86_5fCDQE64 = new_definition
+ `sail_hl_X86_5fCDQE64  =
+    \(s:x86state) (t:x86state). (let v3 = ((sail_hl_shared_x86_2dselect_default_5fprefixes_5f0 ):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
+    (let v7 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(T:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(T:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
+    (let (v22,v23) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v7:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (let v35 = ((& 0):int) in
+    (sail_hl_shared_x86_2dselect_read_5fgpr_5f3 v35 s v23)) in
+    (let v45 = ((word_sx (v36:32 word)):64 word) in
+    (let v52 = (let v55 = (write (registers :> (element ((iword ((& 0):int)):4 word))) (v45:64 word) v37) in
+    v55) in
+    (v52 = t)))))))`;;
+
+(* Source assumptions: initial-enum cur_mode=LongMode.
+   These constrain Sail's processor/input state; specialization is trusted. *)
 (* Sail source "HOL_INPUT_dispatch_2byte_gpr__fetch__op_66__through_fetch_modrm declaration", "insn_baseline.sail:882" *)
 (* Sail source "HOL_INPUT_dispatch_2byte_gpr__fetch__op_66__through_fetch_modrm", "insn_baseline.sail:882" *)
 (* Sail source "HOL_INPUT_fetch_modrm__fetch declaration", "insn_modrm.sail:412" *)
@@ -1159,20 +1243,20 @@ let sail_hl_X86_5fCMOVB32_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 2):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):32 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):32 word) in
     (let v129 = ((word_not (v126:32 word)):32 word) in
     (let v130 = ((word_and (v93:32 word) (v129:32 word)):32 word) in
     (let v133 = ((word_and (v107:32 word) (v126:32 word)):32 word) in
@@ -1247,20 +1331,20 @@ let sail_hl_X86_5fCMOVB64_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 2):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):64 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):64 word) in
     (let v129 = ((word_not (v126:64 word)):64 word) in
     (let v130 = ((word_and (v93:64 word) (v129:64 word)):64 word) in
     (let v133 = ((word_and (v107:64 word) (v126:64 word)):64 word) in
@@ -1336,20 +1420,20 @@ let sail_hl_X86_5fCMOVBE32_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 6):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):32 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):32 word) in
     (let v129 = ((word_not (v126:32 word)):32 word) in
     (let v130 = ((word_and (v93:32 word) (v129:32 word)):32 word) in
     (let v133 = ((word_and (v107:32 word) (v126:32 word)):32 word) in
@@ -1424,20 +1508,20 @@ let sail_hl_X86_5fCMOVBE64_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 6):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):64 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):64 word) in
     (let v129 = ((word_not (v126:64 word)):64 word) in
     (let v130 = ((word_and (v93:64 word) (v129:64 word)):64 word) in
     (let v133 = ((word_and (v107:64 word) (v126:64 word)):64 word) in
@@ -1513,20 +1597,20 @@ let sail_hl_X86_5fCMOVL32_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 12):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):32 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):32 word) in
     (let v129 = ((word_not (v126:32 word)):32 word) in
     (let v130 = ((word_and (v93:32 word) (v129:32 word)):32 word) in
     (let v133 = ((word_and (v107:32 word) (v126:32 word)):32 word) in
@@ -1601,20 +1685,20 @@ let sail_hl_X86_5fCMOVL64_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 12):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):64 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):64 word) in
     (let v129 = ((word_not (v126:64 word)):64 word) in
     (let v130 = ((word_and (v93:64 word) (v129:64 word)):64 word) in
     (let v133 = ((word_and (v107:64 word) (v126:64 word)):64 word) in
@@ -1690,20 +1774,20 @@ let sail_hl_X86_5fCMOVLE32_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 14):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):32 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):32 word) in
     (let v129 = ((word_not (v126:32 word)):32 word) in
     (let v130 = ((word_and (v93:32 word) (v129:32 word)):32 word) in
     (let v133 = ((word_and (v107:32 word) (v126:32 word)):32 word) in
@@ -1778,20 +1862,20 @@ let sail_hl_X86_5fCMOVLE64_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 14):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):64 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):64 word) in
     (let v129 = ((word_not (v126:64 word)):64 word) in
     (let v130 = ((word_and (v93:64 word) (v129:64 word)):64 word) in
     (let v133 = ((word_and (v107:64 word) (v126:64 word)):64 word) in
@@ -1867,20 +1951,20 @@ let sail_hl_X86_5fCMOVNB32_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 3):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):32 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):32 word) in
     (let v129 = ((word_not (v126:32 word)):32 word) in
     (let v130 = ((word_and (v93:32 word) (v129:32 word)):32 word) in
     (let v133 = ((word_and (v107:32 word) (v126:32 word)):32 word) in
@@ -1955,20 +2039,20 @@ let sail_hl_X86_5fCMOVNB64_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 3):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):64 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):64 word) in
     (let v129 = ((word_not (v126:64 word)):64 word) in
     (let v130 = ((word_and (v93:64 word) (v129:64 word)):64 word) in
     (let v133 = ((word_and (v107:64 word) (v126:64 word)):64 word) in
@@ -2044,20 +2128,20 @@ let sail_hl_X86_5fCMOVNBE32_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 7):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):32 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):32 word) in
     (let v129 = ((word_not (v126:32 word)):32 word) in
     (let v130 = ((word_and (v93:32 word) (v129:32 word)):32 word) in
     (let v133 = ((word_and (v107:32 word) (v126:32 word)):32 word) in
@@ -2132,20 +2216,20 @@ let sail_hl_X86_5fCMOVNBE64_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 7):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):64 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):64 word) in
     (let v129 = ((word_not (v126:64 word)):64 word) in
     (let v130 = ((word_and (v93:64 word) (v129:64 word)):64 word) in
     (let v133 = ((word_and (v107:64 word) (v126:64 word)):64 word) in
@@ -2221,20 +2305,20 @@ let sail_hl_X86_5fCMOVNL32_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 13):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):32 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):32 word) in
     (let v129 = ((word_not (v126:32 word)):32 word) in
     (let v130 = ((word_and (v93:32 word) (v129:32 word)):32 word) in
     (let v133 = ((word_and (v107:32 word) (v126:32 word)):32 word) in
@@ -2309,20 +2393,20 @@ let sail_hl_X86_5fCMOVNL64_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 13):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):64 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):64 word) in
     (let v129 = ((word_not (v126:64 word)):64 word) in
     (let v130 = ((word_and (v93:64 word) (v129:64 word)):64 word) in
     (let v133 = ((word_and (v107:64 word) (v126:64 word)):64 word) in
@@ -2398,20 +2482,20 @@ let sail_hl_X86_5fCMOVNLE32_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 15):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):32 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):32 word) in
     (let v129 = ((word_not (v126:32 word)):32 word) in
     (let v130 = ((word_and (v93:32 word) (v129:32 word)):32 word) in
     (let v133 = ((word_and (v107:32 word) (v126:32 word)):32 word) in
@@ -2486,20 +2570,20 @@ let sail_hl_X86_5fCMOVNLE64_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 15):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):64 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):64 word) in
     (let v129 = ((word_not (v126:64 word)):64 word) in
     (let v130 = ((word_and (v93:64 word) (v129:64 word)):64 word) in
     (let v133 = ((word_and (v107:64 word) (v126:64 word)):64 word) in
@@ -2575,20 +2659,20 @@ let sail_hl_X86_5fCMOVNO32_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 1):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):32 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):32 word) in
     (let v129 = ((word_not (v126:32 word)):32 word) in
     (let v130 = ((word_and (v93:32 word) (v129:32 word)):32 word) in
     (let v133 = ((word_and (v107:32 word) (v126:32 word)):32 word) in
@@ -2663,20 +2747,20 @@ let sail_hl_X86_5fCMOVNO64_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 1):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):64 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):64 word) in
     (let v129 = ((word_not (v126:64 word)):64 word) in
     (let v130 = ((word_and (v93:64 word) (v129:64 word)):64 word) in
     (let v133 = ((word_and (v107:64 word) (v126:64 word)):64 word) in
@@ -2752,20 +2836,20 @@ let sail_hl_X86_5fCMOVNP32_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 11):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):32 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):32 word) in
     (let v129 = ((word_not (v126:32 word)):32 word) in
     (let v130 = ((word_and (v93:32 word) (v129:32 word)):32 word) in
     (let v133 = ((word_and (v107:32 word) (v126:32 word)):32 word) in
@@ -2840,20 +2924,20 @@ let sail_hl_X86_5fCMOVNP64_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 11):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):64 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):64 word) in
     (let v129 = ((word_not (v126:64 word)):64 word) in
     (let v130 = ((word_and (v93:64 word) (v129:64 word)):64 word) in
     (let v133 = ((word_and (v107:64 word) (v126:64 word)):64 word) in
@@ -2929,20 +3013,20 @@ let sail_hl_X86_5fCMOVNS32_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 9):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):32 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):32 word) in
     (let v129 = ((word_not (v126:32 word)):32 word) in
     (let v130 = ((word_and (v93:32 word) (v129:32 word)):32 word) in
     (let v133 = ((word_and (v107:32 word) (v126:32 word)):32 word) in
@@ -3017,20 +3101,20 @@ let sail_hl_X86_5fCMOVNS64_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 9):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):64 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):64 word) in
     (let v129 = ((word_not (v126:64 word)):64 word) in
     (let v130 = ((word_and (v93:64 word) (v129:64 word)):64 word) in
     (let v133 = ((word_and (v107:64 word) (v126:64 word)):64 word) in
@@ -3106,20 +3190,20 @@ let sail_hl_X86_5fCMOVNZ32_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 5):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):32 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):32 word) in
     (let v129 = ((word_not (v126:32 word)):32 word) in
     (let v130 = ((word_and (v93:32 word) (v129:32 word)):32 word) in
     (let v133 = ((word_and (v107:32 word) (v126:32 word)):32 word) in
@@ -3194,20 +3278,20 @@ let sail_hl_X86_5fCMOVNZ64_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 5):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):64 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):64 word) in
     (let v129 = ((word_not (v126:64 word)):64 word) in
     (let v130 = ((word_and (v93:64 word) (v129:64 word)):64 word) in
     (let v133 = ((word_and (v107:64 word) (v126:64 word)):64 word) in
@@ -3283,20 +3367,20 @@ let sail_hl_X86_5fCMOVO32_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 0):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):32 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):32 word) in
     (let v129 = ((word_not (v126:32 word)):32 word) in
     (let v130 = ((word_and (v93:32 word) (v129:32 word)):32 word) in
     (let v133 = ((word_and (v107:32 word) (v126:32 word)):32 word) in
@@ -3371,20 +3455,20 @@ let sail_hl_X86_5fCMOVO64_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 0):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):64 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):64 word) in
     (let v129 = ((word_not (v126:64 word)):64 word) in
     (let v130 = ((word_and (v93:64 word) (v129:64 word)):64 word) in
     (let v133 = ((word_and (v107:64 word) (v126:64 word)):64 word) in
@@ -3460,20 +3544,20 @@ let sail_hl_X86_5fCMOVP32_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 10):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):32 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):32 word) in
     (let v129 = ((word_not (v126:32 word)):32 word) in
     (let v130 = ((word_and (v93:32 word) (v129:32 word)):32 word) in
     (let v133 = ((word_and (v107:32 word) (v126:32 word)):32 word) in
@@ -3548,20 +3632,20 @@ let sail_hl_X86_5fCMOVP64_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 10):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):64 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):64 word) in
     (let v129 = ((word_not (v126:64 word)):64 word) in
     (let v130 = ((word_and (v93:64 word) (v129:64 word)):64 word) in
     (let v133 = ((word_and (v107:64 word) (v126:64 word)):64 word) in
@@ -3637,20 +3721,20 @@ let sail_hl_X86_5fCMOVS32_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 8):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):32 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):32 word) in
     (let v129 = ((word_not (v126:32 word)):32 word) in
     (let v130 = ((word_and (v93:32 word) (v129:32 word)):32 word) in
     (let v133 = ((word_and (v107:32 word) (v126:32 word)):32 word) in
@@ -3725,20 +3809,20 @@ let sail_hl_X86_5fCMOVS64_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 8):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):64 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):64 word) in
     (let v129 = ((word_not (v126:64 word)):64 word) in
     (let v130 = ((word_and (v93:64 word) (v129:64 word)):64 word) in
     (let v133 = ((word_and (v107:64 word) (v126:64 word)):64 word) in
@@ -3814,20 +3898,20 @@ let sail_hl_X86_5fCMOVZ32_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 4):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):32 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:32 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):32 word) in
     (let v129 = ((word_not (v126:32 word)):32 word) in
     (let v130 = ((word_and (v93:32 word) (v129:32 word)):32 word) in
     (let v133 = ((word_and (v107:32 word) (v126:32 word)):32 word) in
@@ -3902,20 +3986,20 @@ let sail_hl_X86_5fCMOVZ64_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v42,v43) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
+    (let v54 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v61,v62) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v43) in
     (let (v73:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v76 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v78 = ((word_join (v76:1 word) (v73:3 word)):4 word) in
     (let v79 = ((& (val (v78:4 word))):int) in
     (let v81 = (((v79:int),(T:bool)):(int#bool)) in
     (let v82 = ((INL (v81:(int#bool))):((int#bool)+(int#64 word))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v54:(int#bool)) s v62) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v54:(int#bool)) s v62) in
     (let (v100:(int#bool)) = (OUTL (v82:((int#bool)+(int#64 word)))) in
-    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15 (v100:(int#bool)) s v94) in
+    (let (v107,v108) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16 (v100:(int#bool)) s v94) in
     (let (v112,v113) = (let v111 = ((& 4):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v111 s v108)) in
-    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f13 (v112:1 word)):64 word) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v111 s v108)) in
+    (let (v126:64 word) = ((sail_hl_shared_x86_2dselect_sign_5fextend_5f10 (v112:1 word)):64 word) in
     (let v129 = ((word_not (v126:64 word)):64 word) in
     (let v130 = ((word_and (v93:64 word) (v129:64 word)):64 word) in
     (let v133 = ((word_and (v107:64 word) (v126:64 word)):64 word) in
@@ -3925,6 +4009,45 @@ let sail_hl_X86_5fCMOVZ64_5fRR = new_definition
     v173) in
     v170) in
     (v156 = t)))))))))))))))))))))))))))))`;;
+
+(* Source assumptions: initial-enum cur_mode=LongMode.
+   These constrain Sail's processor/input state; specialization is trusted. *)
+(* Sail source "HOL_INPUT_decode_execute__fetch__inputs_0__acquired_scan_prefixes__opcode_152 declaration", "insn_dispatch.sail:920" *)
+(* Sail source "HOL_INPUT_decode_execute__fetch__inputs_0__acquired_scan_prefixes__opcode_152", "insn_dispatch.sail:920" *)
+(* Sail source "RAX global", "regs.sail:104" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "default_prefixes declaration", "operands.sail:34" *)
+(* Sail source "default_prefixes", "operands.sail:35" *)
+(* Sail source "opsize declaration", "operands.sail:190" *)
+(* Sail source "opsize", "operands.sail:191" *)
+(* Sail source "read_gpr declaration", "regs.sail:30" *)
+(* Sail source "read_gpr", "regs.sail:31" *)
+(* Sail source "sign_extend declaration", "prelude.sail:46" *)
+(* Sail source "sign_extend", "prelude.sail:48" *)
+(* Sail source "write_gpr declaration", "regs.sail:44" *)
+(* Sail source "write_gpr", "regs.sail:45" *)
+(* Sail source "zero_extend declaration", "prelude.sail:47" *)
+(* Sail source "zero_extend", "prelude.sail:49" *)
+(* Acquired source input boundary in decode_execute: "scan_prefixes()".
+   Fix opcode : bitvector(8) to "0b10011000"; supplied fields: input 0 __hol_input0 : Prefixes.
+   The original immutable let and tuple shape remain. The excluded call's
+   effects are outside this relation; all other statements are rechecked. *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|X86_CWDE32() = HOL_INPUT_decode_execute__fetch__inputs_0__acquired_scan_prefixes__opcode_152((), struct { default_prefixes() with has_opsize = false; has_rex = false; rex_w = false })|sail_entry}
+*)
+let sail_hl_X86_5fCWDE32 = new_definition
+ `sail_hl_X86_5fCWDE32  =
+    \(s:x86state) (t:x86state). (let v3 = ((sail_hl_shared_x86_2dselect_default_5fprefixes_5f0 ):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
+    (let v7 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(F:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
+    (let (v22,v23) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v7:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (let v35 = ((& 0):int) in
+    (sail_hl_shared_x86_2dselect_read_5fgpr_5f17 v35 s v23)) in
+    (let v45 = ((word_sx (v36:16 word)):32 word) in
+    (let v63 = (let v76 = ((sail_hl_shared_x86_2dselect_zero_5fextend_5f6 (v45:32 word)):64 word) in
+    (let v77 = (write (registers :> (element ((iword ((& 0):int)):4 word))) v76 v37) in
+    v77)) in
+    (v63 = t)))))))`;;
 
 (* Source assumptions: initial-enum cur_mode=LongMode.
    These constrain Sail's processor/input state; specialization is trusted. *)
@@ -3987,8 +4110,8 @@ let sail_hl_X86_5fMOVSX32_5f16_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v34,v35) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v46 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v53,v54) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v35) in
+    (let v46 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v53,v54) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v35) in
     (let (v65:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v68 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v70 = ((word_join (v68:1 word) (v65:3 word)):4 word) in
@@ -3996,7 +4119,7 @@ let sail_hl_X86_5fMOVSX32_5f16_5fRR = new_definition
     (let v73 = (((v71:int),(T:bool)):(int#bool)) in
     (let v74 = ((INL (v73:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v82:(int#bool)) = (OUTL (v74:((int#bool)+(int#64 word)))) in
-    (let (v89,v90) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17 (v82:(int#bool)) s v54) in
+    (let (v89,v90) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18 (v82:(int#bool)) s v54) in
     (let (v98:64 word) = ((word_sx (v89:16 word)):64 word) in
     (let v114 = ((word_subword (v98:64 word) (0,32)):32 word) in
     (let (v118:int) = ((FST (v46:(int#bool))):int) in
@@ -4063,19 +4186,19 @@ let sail_hl_X86_5fMOVSX32_5f8_5fLEGACY_5fRR = new_definition
     (let v20 = ((word_join (v15:3 word) (v19:3 word)):6 word) in
     (let v21 = ((word_join ((word 3):2 word) (v20:6 word)):8 word) in
     (let (v30,v31) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v10:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v42 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v21:8 word) (v10:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v49,v50) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v10:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v31) in
+    (let v42 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v21:8 word) (v10:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v49,v50) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v10:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v31) in
     (let (v61:3 word) = ((word_subword (v21:8 word) (0,3)):3 word) in
     (let v66 = ((word_join ((word 0):1 word) (v61:3 word)):4 word) in
     (let v67 = ((& (val (v66:4 word))):int) in
     (let v69 = (((v67:int),(F:bool)):(int#bool)) in
     (let v70 = ((INL (v69:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v78:(int#bool)) = (OUTL (v70:((int#bool)+(int#64 word)))) in
-    (let (v85,v86) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18 (v78:(int#bool)) s v50) in
+    (let (v85,v86) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19 (v78:(int#bool)) s v50) in
     (let (v98:64 word) = ((let v89 = (((let (v92:(int#bool)) = (OUTL (v70:((int#bool)+(int#64 word)))) in
     ((let (v96:int) = ((FST (v92:(int#bool))):int) in
     (if (((if ((((& 4):int) <= (v96:int)):bool) then (((v96:int) <= ((& 7):int)):bool) else F):bool):bool) then ((word_subword ((read (registers :> (element ((iword (((v96:int) - ((& 4):int)):int)):4 word))) v86):64 word) (8,8)):8 word) else ((word_subword ((read (registers :> (element ((iword (v96:int)):4 word))) v86):64 word) (0,8)):8 word))):8 word)):8 word):8 word) in
-    (sail_hl_shared_x86_2dselect_sign_5fextend_5f13 v89)):64 word) in
+    (sail_hl_shared_x86_2dselect_sign_5fextend_5f10 v89)):64 word) in
     (let v114 = ((word_subword (v98:64 word) (0,32)):32 word) in
     (let (v118:int) = ((FST (v42:(int#bool))):int) in
     (let v158 = (let v183 = (let v196 = ((sail_hl_shared_x86_2dselect_zero_5fextend_5f6 (v114:32 word)):64 word) in
@@ -4143,8 +4266,8 @@ let sail_hl_X86_5fMOVSX32_5f8_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v34,v35) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v46 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v53,v54) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v35) in
+    (let v46 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v53,v54) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v35) in
     (let (v65:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v68 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v70 = ((word_join (v68:1 word) (v65:3 word)):4 word) in
@@ -4152,11 +4275,11 @@ let sail_hl_X86_5fMOVSX32_5f8_5fRR = new_definition
     (let v73 = (((v71:int),(T:bool)):(int#bool)) in
     (let v74 = ((INL (v73:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v82:(int#bool)) = (OUTL (v74:((int#bool)+(int#64 word)))) in
-    (let (v89,v90) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18 (v82:(int#bool)) s v54) in
+    (let (v89,v90) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19 (v82:(int#bool)) s v54) in
     (let (v102:64 word) = ((let v93 = (((let (v96:(int#bool)) = (OUTL (v74:((int#bool)+(int#64 word)))) in
     ((let (v100:int) = ((FST (v96:(int#bool))):int) in
     ((word_subword ((read (registers :> (element ((iword (v100:int)):4 word))) v90):64 word) (0,8)):8 word)):8 word)):8 word):8 word) in
-    (sail_hl_shared_x86_2dselect_sign_5fextend_5f13 v93)):64 word) in
+    (sail_hl_shared_x86_2dselect_sign_5fextend_5f10 v93)):64 word) in
     (let v118 = ((word_subword (v102:64 word) (0,32)):32 word) in
     (let (v122:int) = ((FST (v46:(int#bool))):int) in
     (let v162 = (let v187 = (let v200 = ((sail_hl_shared_x86_2dselect_zero_5fextend_5f6 (v118:32 word)):64 word) in
@@ -4224,8 +4347,8 @@ let sail_hl_X86_5fMOVSX64_5f16_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v34,v35) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v46 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v53,v54) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v35) in
+    (let v46 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v53,v54) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v35) in
     (let (v65:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v68 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v70 = ((word_join (v68:1 word) (v65:3 word)):4 word) in
@@ -4233,7 +4356,7 @@ let sail_hl_X86_5fMOVSX64_5f16_5fRR = new_definition
     (let v73 = (((v71:int),(T:bool)):(int#bool)) in
     (let v74 = ((INL (v73:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v82:(int#bool)) = (OUTL (v74:((int#bool)+(int#64 word)))) in
-    (let (v89,v90) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17 (v82:(int#bool)) s v54) in
+    (let (v89,v90) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18 (v82:(int#bool)) s v54) in
     (let (v98:64 word) = ((word_sx (v89:16 word)):64 word) in
     (let v114 = ((word_subword (v98:64 word) (0,64)):64 word) in
     (let (v118:int) = ((FST (v46:(int#bool))):int) in
@@ -4299,8 +4422,8 @@ let sail_hl_X86_5fMOVSX64_5f8_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v34,v35) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v46 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v53,v54) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v35) in
+    (let v46 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v53,v54) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v35) in
     (let (v65:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v68 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v70 = ((word_join (v68:1 word) (v65:3 word)):4 word) in
@@ -4308,11 +4431,11 @@ let sail_hl_X86_5fMOVSX64_5f8_5fRR = new_definition
     (let v73 = (((v71:int),(T:bool)):(int#bool)) in
     (let v74 = ((INL (v73:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v82:(int#bool)) = (OUTL (v74:((int#bool)+(int#64 word)))) in
-    (let (v89,v90) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18 (v82:(int#bool)) s v54) in
+    (let (v89,v90) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19 (v82:(int#bool)) s v54) in
     (let (v102:64 word) = ((let v93 = (((let (v96:(int#bool)) = (OUTL (v74:((int#bool)+(int#64 word)))) in
     ((let (v100:int) = ((FST (v96:(int#bool))):int) in
     ((word_subword ((read (registers :> (element ((iword (v100:int)):4 word))) v90):64 word) (0,8)):8 word)):8 word)):8 word):8 word) in
-    (sail_hl_shared_x86_2dselect_sign_5fextend_5f13 v93)):64 word) in
+    (sail_hl_shared_x86_2dselect_sign_5fextend_5f10 v93)):64 word) in
     (let v118 = ((word_subword (v102:64 word) (0,64)):64 word) in
     (let (v122:int) = ((FST (v46:(int#bool))):int) in
     (let v140 = (let v154 = (let v157 = (write (registers :> (element ((iword (v122:int)):4 word))) (v118:64 word) v90) in
@@ -4377,8 +4500,8 @@ let sail_hl_X86_5fMOVSXD32_5f32_5fRR = new_definition
     (let v24 = ((word_subword (v1:4 word) (0,3)):3 word) in
     (let v25 = ((word_join (v20:3 word) (v24:3 word)):6 word) in
     (let v26 = ((word_join ((word 3):2 word) (v25:6 word)):8 word) in
-    (let v295 = (let v307 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v26:8 word) (v15:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v314,v315) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v15:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let v295 = (let v307 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v26:8 word) (v15:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v314,v315) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v15:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v326:3 word) = ((word_subword (v26:8 word) (0,3)):3 word) in
     (let v329 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v15:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v331 = ((word_join (v329:1 word) (v326:3 word)):4 word) in
@@ -4387,7 +4510,7 @@ let sail_hl_X86_5fMOVSXD32_5f32_5fRR = new_definition
     (let v335 = ((INL (v334:(int#bool))):((int#bool)+(int#64 word))) in
     (let v444 = (let (v447,v448) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v15:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v315) in
     (let (v458:(int#bool)) = (OUTL (v335:((int#bool)+(int#64 word)))) in
-    (let (v465,v466) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v458:(int#bool)) s v448) in
+    (let (v465,v466) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v458:(int#bool)) s v448) in
     (let (v471:int) = ((FST (v307:(int#bool))):int) in
     (let v511 = (let v536 = (let v549 = ((sail_hl_shared_x86_2dselect_zero_5fextend_5f6 (v465:32 word)):64 word) in
     (let v550 = (write (registers :> (element ((iword (v471:int)):4 word))) v549 v466) in
@@ -4452,8 +4575,8 @@ let sail_hl_X86_5fMOVSXD64_5f32_5fRR = new_definition
     (let v24 = ((word_subword (v1:4 word) (0,3)):3 word) in
     (let v25 = ((word_join (v20:3 word) (v24:3 word)):6 word) in
     (let v26 = ((word_join ((word 3):2 word) (v25:6 word)):8 word) in
-    (let v209 = (let v221 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v26:8 word) (v15:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v228,v229) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v15:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let v209 = (let v221 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v26:8 word) (v15:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v228,v229) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v15:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v240:3 word) = ((word_subword (v26:8 word) (0,3)):3 word) in
     (let v243 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v15:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v245 = ((word_join (v243:1 word) (v240:3 word)):4 word) in
@@ -4461,7 +4584,7 @@ let sail_hl_X86_5fMOVSXD64_5f32_5fRR = new_definition
     (let v248 = (((v246:int),(T:bool)):(int#bool)) in
     (let v249 = ((INL (v248:(int#bool))):((int#bool)+(int#64 word))) in
     (let v315 = (let (v323:(int#bool)) = (OUTL (v249:((int#bool)+(int#64 word)))) in
-    (let (v330,v331) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11 (v323:(int#bool)) s v229) in
+    (let (v330,v331) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13 (v323:(int#bool)) s v229) in
     (let v339 = ((word_sx (v330:32 word)):64 word) in
     (let (v343:int) = ((FST (v221:(int#bool))):int) in
     (let v361 = (let v375 = (let v378 = (write (registers :> (element ((iword (v343:int)):4 word))) (v339:64 word) v331) in
@@ -4530,8 +4653,8 @@ let sail_hl_X86_5fMOVZX32_5f16_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v34,v35) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v46 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v53,v54) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v35) in
+    (let v46 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v53,v54) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v35) in
     (let (v65:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v68 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v70 = ((word_join (v68:1 word) (v65:3 word)):4 word) in
@@ -4539,7 +4662,7 @@ let sail_hl_X86_5fMOVZX32_5f16_5fRR = new_definition
     (let v73 = (((v71:int),(T:bool)):(int#bool)) in
     (let v74 = ((INL (v73:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v86:(int#bool)) = (OUTL (v74:((int#bool)+(int#64 word)))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17 (v86:(int#bool)) s v54) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18 (v86:(int#bool)) s v54) in
     (let v102 = ((word_zx (v93:16 word)):32 word) in
     (let (v106:int) = ((FST (v46:(int#bool))):int) in
     (let v146 = (let v171 = (let v184 = ((sail_hl_shared_x86_2dselect_zero_5fextend_5f6 (v102:32 word)):64 word) in
@@ -4603,15 +4726,15 @@ let sail_hl_X86_5fMOVZX32_5f8_5fLEGACY_5fRR = new_definition
     (let v20 = ((word_join (v15:3 word) (v19:3 word)):6 word) in
     (let v21 = ((word_join ((word 3):2 word) (v20:6 word)):8 word) in
     (let (v30,v31) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v10:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v42 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v21:8 word) (v10:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v49,v50) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v10:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v31) in
+    (let v42 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v21:8 word) (v10:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v49,v50) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v10:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v31) in
     (let (v61:3 word) = ((word_subword (v21:8 word) (0,3)):3 word) in
     (let v66 = ((word_join ((word 0):1 word) (v61:3 word)):4 word) in
     (let v67 = ((& (val (v66:4 word))):int) in
     (let v69 = (((v67:int),(F:bool)):(int#bool)) in
     (let v70 = ((INL (v69:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v82:(int#bool)) = (OUTL (v70:((int#bool)+(int#64 word)))) in
-    (let (v89,v90) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18 (v82:(int#bool)) s v50) in
+    (let (v89,v90) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19 (v82:(int#bool)) s v50) in
     (let v102 = ((let v93 = (((let (v96:(int#bool)) = (OUTL (v70:((int#bool)+(int#64 word)))) in
     ((let (v100:int) = ((FST (v96:(int#bool))):int) in
     (if (((if ((((& 4):int) <= (v100:int)):bool) then (((v100:int) <= ((& 7):int)):bool) else F):bool):bool) then ((word_subword ((read (registers :> (element ((iword (((v100:int) - ((& 4):int)):int)):4 word))) v90):64 word) (8,8)):8 word) else ((word_subword ((read (registers :> (element ((iword (v100:int)):4 word))) v90):64 word) (0,8)):8 word))):8 word)):8 word):8 word) in
@@ -4680,8 +4803,8 @@ let sail_hl_X86_5fMOVZX32_5f8_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v34,v35) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v46 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v53,v54) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v35) in
+    (let v46 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v53,v54) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v35) in
     (let (v65:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v68 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v70 = ((word_join (v68:1 word) (v65:3 word)):4 word) in
@@ -4689,7 +4812,7 @@ let sail_hl_X86_5fMOVZX32_5f8_5fRR = new_definition
     (let v73 = (((v71:int),(T:bool)):(int#bool)) in
     (let v74 = ((INL (v73:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v86:(int#bool)) = (OUTL (v74:((int#bool)+(int#64 word)))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18 (v86:(int#bool)) s v54) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19 (v86:(int#bool)) s v54) in
     (let v106 = ((let v97 = (((let (v100:(int#bool)) = (OUTL (v74:((int#bool)+(int#64 word)))) in
     ((let (v104:int) = ((FST (v100:(int#bool))):int) in
     ((word_subword ((read (registers :> (element ((iword (v104:int)):4 word))) v94):64 word) (0,8)):8 word)):8 word)):8 word):8 word) in
@@ -4760,8 +4883,8 @@ let sail_hl_X86_5fMOVZX64_5f16_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v34,v35) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v46 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v53,v54) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v35) in
+    (let v46 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v53,v54) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v35) in
     (let (v65:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v68 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v70 = ((word_join (v68:1 word) (v65:3 word)):4 word) in
@@ -4769,7 +4892,7 @@ let sail_hl_X86_5fMOVZX64_5f16_5fRR = new_definition
     (let v73 = (((v71:int),(T:bool)):(int#bool)) in
     (let v74 = ((INL (v73:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v86:(int#bool)) = (OUTL (v74:((int#bool)+(int#64 word)))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17 (v86:(int#bool)) s v54) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18 (v86:(int#bool)) s v54) in
     (let v102 = ((word_zx (v93:16 word)):64 word) in
     (let (v106:int) = ((FST (v46:(int#bool))):int) in
     (let v124 = (let v138 = (let v141 = (write (registers :> (element ((iword (v106:int)):4 word))) (v102:64 word) v94) in
@@ -4834,8 +4957,8 @@ let sail_hl_X86_5fMOVZX64_5f8_5fRR = new_definition
     (let v24 = ((word_join (v19:3 word) (v23:3 word)):6 word) in
     (let v25 = ((word_join ((word 3):2 word) (v24:6 word)):8 word) in
     (let (v34,v35) = (sail_hl_shared_x86_2dselect_opsize_5f2 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
-    (let v46 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f9 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
-    (let (v53,v54) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v35) in
+    (let v46 = ((sail_hl_shared_x86_2dselect_modrm_5freg_5f11 (v25:8 word) (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word))):(int#bool)) in
+    (let (v53,v54) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s v35) in
     (let (v65:3 word) = ((word_subword (v25:8 word) (0,3)):3 word) in
     (let v68 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v14:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v70 = ((word_join (v68:1 word) (v65:3 word)):4 word) in
@@ -4843,7 +4966,7 @@ let sail_hl_X86_5fMOVZX64_5f8_5fRR = new_definition
     (let v73 = (((v71:int),(T:bool)):(int#bool)) in
     (let v74 = ((INL (v73:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v86:(int#bool)) = (OUTL (v74:((int#bool)+(int#64 word)))) in
-    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18 (v86:(int#bool)) s v54) in
+    (let (v93,v94) = (sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19 (v86:(int#bool)) s v54) in
     (let v106 = ((let v97 = (((let (v100:(int#bool)) = (OUTL (v74:((int#bool)+(int#64 word)))) in
     ((let (v104:int) = ((FST (v100:(int#bool))):int) in
     ((word_subword ((read (registers :> (element ((iword (v104:int)):4 word))) v94):64 word) (0,8)):8 word)):8 word)):8 word):8 word) in
@@ -4892,14 +5015,14 @@ let sail_hl_X86_5fSETB8_5fLEGACY_5fR = new_definition
     (let v6 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(F:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v11 = ((word_subword (v0:3 word) (0,3)):3 word) in
     (let v12 = ((word_join ((word 24):5 word) (v11:3 word)):8 word) in
-    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v46:3 word) = ((word_subword (v12:8 word) (0,3)):3 word) in
     (let v51 = ((word_join ((word 0):1 word) (v46:3 word)):4 word) in
     (let v52 = ((& (val (v51:4 word))):int) in
     (let v54 = (((v52:int),(F:bool)):(int#bool)) in
     (let (v55:((int#bool)+(int#64 word))) = ((INL (v54:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v61,v62) = (let v60 = ((& 2):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v60 s v35)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v60 s v35)) in
     (let v69 = ((let v65 = ((let (v67:1 word) = ((word_xor ((word (bitval (read SF v62))):1 word) ((word (bitval (read OF v62))):1 word)):1 word) in
     (let (v68:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_not (v67:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v62))):1 word) (v67:1 word)):1 word) ((word_join ((word_not (v67:1 word)):1 word) ((word_join (v67:1 word) ((word_join ((word_not ((word (bitval (read PF v62))):1 word)):1 word) ((word_join ((word (bitval (read PF v62))):1 word) ((word_join ((word_not ((word (bitval (read SF v62))):1 word)):1 word) ((word_join ((word (bitval (read SF v62))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_not ((word (bitval (read ZF v62))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v62))):1 word) ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word (bitval (read ZF v62))):1 word) ((word_join ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_join ((word (bitval (read CF v62))):1 word) ((word_join ((word_not ((word (bitval (read OF v62))):1 word)):1 word) ((word (bitval (read OF v62))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 2 (v68:16 word)))):1 word))):1 word) in
@@ -4954,7 +5077,7 @@ let sail_hl_X86_5fSETB8_5fR = new_definition
     (let v8 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),(v7:1 word),(T:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v13 = ((word_subword (v0:4 word) (0,3)):3 word) in
     (let v14 = ((word_join ((word 24):5 word) (v13:3 word)):8 word) in
-    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v48:3 word) = ((word_subword (v14:8 word) (0,3)):3 word) in
     (let v51 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v53 = ((word_join (v51:1 word) (v48:3 word)):4 word) in
@@ -4962,7 +5085,7 @@ let sail_hl_X86_5fSETB8_5fR = new_definition
     (let v56 = (((v54:int),(T:bool)):(int#bool)) in
     (let (v57:((int#bool)+(int#64 word))) = ((INL (v56:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v63,v64) = (let v62 = ((& 2):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v62 s v37)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v62 s v37)) in
     (let v71 = ((let v67 = ((let (v69:1 word) = ((word_xor ((word (bitval (read SF v64))):1 word) ((word (bitval (read OF v64))):1 word)):1 word) in
     (let (v70:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_not (v69:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v64))):1 word) (v69:1 word)):1 word) ((word_join ((word_not (v69:1 word)):1 word) ((word_join (v69:1 word) ((word_join ((word_not ((word (bitval (read PF v64))):1 word)):1 word) ((word_join ((word (bitval (read PF v64))):1 word) ((word_join ((word_not ((word (bitval (read SF v64))):1 word)):1 word) ((word_join ((word (bitval (read SF v64))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_not ((word (bitval (read ZF v64))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v64))):1 word) ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word (bitval (read ZF v64))):1 word) ((word_join ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_join ((word (bitval (read CF v64))):1 word) ((word_join ((word_not ((word (bitval (read OF v64))):1 word)):1 word) ((word (bitval (read OF v64))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 2 (v70:16 word)))):1 word))):1 word) in
@@ -5013,14 +5136,14 @@ let sail_hl_X86_5fSETBE8_5fLEGACY_5fR = new_definition
     (let v6 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(F:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v11 = ((word_subword (v0:3 word) (0,3)):3 word) in
     (let v12 = ((word_join ((word 24):5 word) (v11:3 word)):8 word) in
-    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v46:3 word) = ((word_subword (v12:8 word) (0,3)):3 word) in
     (let v51 = ((word_join ((word 0):1 word) (v46:3 word)):4 word) in
     (let v52 = ((& (val (v51:4 word))):int) in
     (let v54 = (((v52:int),(F:bool)):(int#bool)) in
     (let (v55:((int#bool)+(int#64 word))) = ((INL (v54:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v61,v62) = (let v60 = ((& 6):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v60 s v35)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v60 s v35)) in
     (let v69 = ((let v65 = ((let (v67:1 word) = ((word_xor ((word (bitval (read SF v62))):1 word) ((word (bitval (read OF v62))):1 word)):1 word) in
     (let (v68:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_not (v67:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v62))):1 word) (v67:1 word)):1 word) ((word_join ((word_not (v67:1 word)):1 word) ((word_join (v67:1 word) ((word_join ((word_not ((word (bitval (read PF v62))):1 word)):1 word) ((word_join ((word (bitval (read PF v62))):1 word) ((word_join ((word_not ((word (bitval (read SF v62))):1 word)):1 word) ((word_join ((word (bitval (read SF v62))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_not ((word (bitval (read ZF v62))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v62))):1 word) ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word (bitval (read ZF v62))):1 word) ((word_join ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_join ((word (bitval (read CF v62))):1 word) ((word_join ((word_not ((word (bitval (read OF v62))):1 word)):1 word) ((word (bitval (read OF v62))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 6 (v68:16 word)))):1 word))):1 word) in
@@ -5075,7 +5198,7 @@ let sail_hl_X86_5fSETBE8_5fR = new_definition
     (let v8 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),(v7:1 word),(T:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v13 = ((word_subword (v0:4 word) (0,3)):3 word) in
     (let v14 = ((word_join ((word 24):5 word) (v13:3 word)):8 word) in
-    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v48:3 word) = ((word_subword (v14:8 word) (0,3)):3 word) in
     (let v51 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v53 = ((word_join (v51:1 word) (v48:3 word)):4 word) in
@@ -5083,7 +5206,7 @@ let sail_hl_X86_5fSETBE8_5fR = new_definition
     (let v56 = (((v54:int),(T:bool)):(int#bool)) in
     (let (v57:((int#bool)+(int#64 word))) = ((INL (v56:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v63,v64) = (let v62 = ((& 6):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v62 s v37)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v62 s v37)) in
     (let v71 = ((let v67 = ((let (v69:1 word) = ((word_xor ((word (bitval (read SF v64))):1 word) ((word (bitval (read OF v64))):1 word)):1 word) in
     (let (v70:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_not (v69:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v64))):1 word) (v69:1 word)):1 word) ((word_join ((word_not (v69:1 word)):1 word) ((word_join (v69:1 word) ((word_join ((word_not ((word (bitval (read PF v64))):1 word)):1 word) ((word_join ((word (bitval (read PF v64))):1 word) ((word_join ((word_not ((word (bitval (read SF v64))):1 word)):1 word) ((word_join ((word (bitval (read SF v64))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_not ((word (bitval (read ZF v64))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v64))):1 word) ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word (bitval (read ZF v64))):1 word) ((word_join ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_join ((word (bitval (read CF v64))):1 word) ((word_join ((word_not ((word (bitval (read OF v64))):1 word)):1 word) ((word (bitval (read OF v64))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 6 (v70:16 word)))):1 word))):1 word) in
@@ -5134,14 +5257,14 @@ let sail_hl_X86_5fSETL8_5fLEGACY_5fR = new_definition
     (let v6 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(F:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v11 = ((word_subword (v0:3 word) (0,3)):3 word) in
     (let v12 = ((word_join ((word 24):5 word) (v11:3 word)):8 word) in
-    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v46:3 word) = ((word_subword (v12:8 word) (0,3)):3 word) in
     (let v51 = ((word_join ((word 0):1 word) (v46:3 word)):4 word) in
     (let v52 = ((& (val (v51:4 word))):int) in
     (let v54 = (((v52:int),(F:bool)):(int#bool)) in
     (let (v55:((int#bool)+(int#64 word))) = ((INL (v54:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v61,v62) = (let v60 = ((& 12):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v60 s v35)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v60 s v35)) in
     (let v69 = ((let v65 = ((let (v67:1 word) = ((word_xor ((word (bitval (read SF v62))):1 word) ((word (bitval (read OF v62))):1 word)):1 word) in
     (let (v68:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_not (v67:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v62))):1 word) (v67:1 word)):1 word) ((word_join ((word_not (v67:1 word)):1 word) ((word_join (v67:1 word) ((word_join ((word_not ((word (bitval (read PF v62))):1 word)):1 word) ((word_join ((word (bitval (read PF v62))):1 word) ((word_join ((word_not ((word (bitval (read SF v62))):1 word)):1 word) ((word_join ((word (bitval (read SF v62))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_not ((word (bitval (read ZF v62))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v62))):1 word) ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word (bitval (read ZF v62))):1 word) ((word_join ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_join ((word (bitval (read CF v62))):1 word) ((word_join ((word_not ((word (bitval (read OF v62))):1 word)):1 word) ((word (bitval (read OF v62))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 12 (v68:16 word)))):1 word))):1 word) in
@@ -5196,7 +5319,7 @@ let sail_hl_X86_5fSETL8_5fR = new_definition
     (let v8 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),(v7:1 word),(T:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v13 = ((word_subword (v0:4 word) (0,3)):3 word) in
     (let v14 = ((word_join ((word 24):5 word) (v13:3 word)):8 word) in
-    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v48:3 word) = ((word_subword (v14:8 word) (0,3)):3 word) in
     (let v51 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v53 = ((word_join (v51:1 word) (v48:3 word)):4 word) in
@@ -5204,7 +5327,7 @@ let sail_hl_X86_5fSETL8_5fR = new_definition
     (let v56 = (((v54:int),(T:bool)):(int#bool)) in
     (let (v57:((int#bool)+(int#64 word))) = ((INL (v56:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v63,v64) = (let v62 = ((& 12):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v62 s v37)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v62 s v37)) in
     (let v71 = ((let v67 = ((let (v69:1 word) = ((word_xor ((word (bitval (read SF v64))):1 word) ((word (bitval (read OF v64))):1 word)):1 word) in
     (let (v70:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_not (v69:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v64))):1 word) (v69:1 word)):1 word) ((word_join ((word_not (v69:1 word)):1 word) ((word_join (v69:1 word) ((word_join ((word_not ((word (bitval (read PF v64))):1 word)):1 word) ((word_join ((word (bitval (read PF v64))):1 word) ((word_join ((word_not ((word (bitval (read SF v64))):1 word)):1 word) ((word_join ((word (bitval (read SF v64))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_not ((word (bitval (read ZF v64))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v64))):1 word) ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word (bitval (read ZF v64))):1 word) ((word_join ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_join ((word (bitval (read CF v64))):1 word) ((word_join ((word_not ((word (bitval (read OF v64))):1 word)):1 word) ((word (bitval (read OF v64))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 12 (v70:16 word)))):1 word))):1 word) in
@@ -5255,14 +5378,14 @@ let sail_hl_X86_5fSETLE8_5fLEGACY_5fR = new_definition
     (let v6 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(F:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v11 = ((word_subword (v0:3 word) (0,3)):3 word) in
     (let v12 = ((word_join ((word 24):5 word) (v11:3 word)):8 word) in
-    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v46:3 word) = ((word_subword (v12:8 word) (0,3)):3 word) in
     (let v51 = ((word_join ((word 0):1 word) (v46:3 word)):4 word) in
     (let v52 = ((& (val (v51:4 word))):int) in
     (let v54 = (((v52:int),(F:bool)):(int#bool)) in
     (let (v55:((int#bool)+(int#64 word))) = ((INL (v54:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v61,v62) = (let v60 = ((& 14):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v60 s v35)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v60 s v35)) in
     (let v69 = ((let v65 = ((let (v67:1 word) = ((word_xor ((word (bitval (read SF v62))):1 word) ((word (bitval (read OF v62))):1 word)):1 word) in
     (let (v68:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_not (v67:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v62))):1 word) (v67:1 word)):1 word) ((word_join ((word_not (v67:1 word)):1 word) ((word_join (v67:1 word) ((word_join ((word_not ((word (bitval (read PF v62))):1 word)):1 word) ((word_join ((word (bitval (read PF v62))):1 word) ((word_join ((word_not ((word (bitval (read SF v62))):1 word)):1 word) ((word_join ((word (bitval (read SF v62))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_not ((word (bitval (read ZF v62))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v62))):1 word) ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word (bitval (read ZF v62))):1 word) ((word_join ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_join ((word (bitval (read CF v62))):1 word) ((word_join ((word_not ((word (bitval (read OF v62))):1 word)):1 word) ((word (bitval (read OF v62))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 14 (v68:16 word)))):1 word))):1 word) in
@@ -5317,7 +5440,7 @@ let sail_hl_X86_5fSETLE8_5fR = new_definition
     (let v8 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),(v7:1 word),(T:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v13 = ((word_subword (v0:4 word) (0,3)):3 word) in
     (let v14 = ((word_join ((word 24):5 word) (v13:3 word)):8 word) in
-    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v48:3 word) = ((word_subword (v14:8 word) (0,3)):3 word) in
     (let v51 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v53 = ((word_join (v51:1 word) (v48:3 word)):4 word) in
@@ -5325,7 +5448,7 @@ let sail_hl_X86_5fSETLE8_5fR = new_definition
     (let v56 = (((v54:int),(T:bool)):(int#bool)) in
     (let (v57:((int#bool)+(int#64 word))) = ((INL (v56:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v63,v64) = (let v62 = ((& 14):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v62 s v37)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v62 s v37)) in
     (let v71 = ((let v67 = ((let (v69:1 word) = ((word_xor ((word (bitval (read SF v64))):1 word) ((word (bitval (read OF v64))):1 word)):1 word) in
     (let (v70:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_not (v69:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v64))):1 word) (v69:1 word)):1 word) ((word_join ((word_not (v69:1 word)):1 word) ((word_join (v69:1 word) ((word_join ((word_not ((word (bitval (read PF v64))):1 word)):1 word) ((word_join ((word (bitval (read PF v64))):1 word) ((word_join ((word_not ((word (bitval (read SF v64))):1 word)):1 word) ((word_join ((word (bitval (read SF v64))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_not ((word (bitval (read ZF v64))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v64))):1 word) ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word (bitval (read ZF v64))):1 word) ((word_join ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_join ((word (bitval (read CF v64))):1 word) ((word_join ((word_not ((word (bitval (read OF v64))):1 word)):1 word) ((word (bitval (read OF v64))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 14 (v70:16 word)))):1 word))):1 word) in
@@ -5376,14 +5499,14 @@ let sail_hl_X86_5fSETNB8_5fLEGACY_5fR = new_definition
     (let v6 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(F:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v11 = ((word_subword (v0:3 word) (0,3)):3 word) in
     (let v12 = ((word_join ((word 24):5 word) (v11:3 word)):8 word) in
-    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v46:3 word) = ((word_subword (v12:8 word) (0,3)):3 word) in
     (let v51 = ((word_join ((word 0):1 word) (v46:3 word)):4 word) in
     (let v52 = ((& (val (v51:4 word))):int) in
     (let v54 = (((v52:int),(F:bool)):(int#bool)) in
     (let (v55:((int#bool)+(int#64 word))) = ((INL (v54:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v61,v62) = (let v60 = ((& 3):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v60 s v35)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v60 s v35)) in
     (let v69 = ((let v65 = ((let (v67:1 word) = ((word_xor ((word (bitval (read SF v62))):1 word) ((word (bitval (read OF v62))):1 word)):1 word) in
     (let (v68:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_not (v67:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v62))):1 word) (v67:1 word)):1 word) ((word_join ((word_not (v67:1 word)):1 word) ((word_join (v67:1 word) ((word_join ((word_not ((word (bitval (read PF v62))):1 word)):1 word) ((word_join ((word (bitval (read PF v62))):1 word) ((word_join ((word_not ((word (bitval (read SF v62))):1 word)):1 word) ((word_join ((word (bitval (read SF v62))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_not ((word (bitval (read ZF v62))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v62))):1 word) ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word (bitval (read ZF v62))):1 word) ((word_join ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_join ((word (bitval (read CF v62))):1 word) ((word_join ((word_not ((word (bitval (read OF v62))):1 word)):1 word) ((word (bitval (read OF v62))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 3 (v68:16 word)))):1 word))):1 word) in
@@ -5438,7 +5561,7 @@ let sail_hl_X86_5fSETNB8_5fR = new_definition
     (let v8 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),(v7:1 word),(T:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v13 = ((word_subword (v0:4 word) (0,3)):3 word) in
     (let v14 = ((word_join ((word 24):5 word) (v13:3 word)):8 word) in
-    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v48:3 word) = ((word_subword (v14:8 word) (0,3)):3 word) in
     (let v51 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v53 = ((word_join (v51:1 word) (v48:3 word)):4 word) in
@@ -5446,7 +5569,7 @@ let sail_hl_X86_5fSETNB8_5fR = new_definition
     (let v56 = (((v54:int),(T:bool)):(int#bool)) in
     (let (v57:((int#bool)+(int#64 word))) = ((INL (v56:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v63,v64) = (let v62 = ((& 3):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v62 s v37)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v62 s v37)) in
     (let v71 = ((let v67 = ((let (v69:1 word) = ((word_xor ((word (bitval (read SF v64))):1 word) ((word (bitval (read OF v64))):1 word)):1 word) in
     (let (v70:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_not (v69:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v64))):1 word) (v69:1 word)):1 word) ((word_join ((word_not (v69:1 word)):1 word) ((word_join (v69:1 word) ((word_join ((word_not ((word (bitval (read PF v64))):1 word)):1 word) ((word_join ((word (bitval (read PF v64))):1 word) ((word_join ((word_not ((word (bitval (read SF v64))):1 word)):1 word) ((word_join ((word (bitval (read SF v64))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_not ((word (bitval (read ZF v64))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v64))):1 word) ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word (bitval (read ZF v64))):1 word) ((word_join ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_join ((word (bitval (read CF v64))):1 word) ((word_join ((word_not ((word (bitval (read OF v64))):1 word)):1 word) ((word (bitval (read OF v64))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 3 (v70:16 word)))):1 word))):1 word) in
@@ -5497,14 +5620,14 @@ let sail_hl_X86_5fSETNBE8_5fLEGACY_5fR = new_definition
     (let v6 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(F:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v11 = ((word_subword (v0:3 word) (0,3)):3 word) in
     (let v12 = ((word_join ((word 24):5 word) (v11:3 word)):8 word) in
-    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v46:3 word) = ((word_subword (v12:8 word) (0,3)):3 word) in
     (let v51 = ((word_join ((word 0):1 word) (v46:3 word)):4 word) in
     (let v52 = ((& (val (v51:4 word))):int) in
     (let v54 = (((v52:int),(F:bool)):(int#bool)) in
     (let (v55:((int#bool)+(int#64 word))) = ((INL (v54:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v61,v62) = (let v60 = ((& 7):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v60 s v35)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v60 s v35)) in
     (let v69 = ((let v65 = ((let (v67:1 word) = ((word_xor ((word (bitval (read SF v62))):1 word) ((word (bitval (read OF v62))):1 word)):1 word) in
     (let (v68:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_not (v67:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v62))):1 word) (v67:1 word)):1 word) ((word_join ((word_not (v67:1 word)):1 word) ((word_join (v67:1 word) ((word_join ((word_not ((word (bitval (read PF v62))):1 word)):1 word) ((word_join ((word (bitval (read PF v62))):1 word) ((word_join ((word_not ((word (bitval (read SF v62))):1 word)):1 word) ((word_join ((word (bitval (read SF v62))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_not ((word (bitval (read ZF v62))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v62))):1 word) ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word (bitval (read ZF v62))):1 word) ((word_join ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_join ((word (bitval (read CF v62))):1 word) ((word_join ((word_not ((word (bitval (read OF v62))):1 word)):1 word) ((word (bitval (read OF v62))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 7 (v68:16 word)))):1 word))):1 word) in
@@ -5559,7 +5682,7 @@ let sail_hl_X86_5fSETNBE8_5fR = new_definition
     (let v8 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),(v7:1 word),(T:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v13 = ((word_subword (v0:4 word) (0,3)):3 word) in
     (let v14 = ((word_join ((word 24):5 word) (v13:3 word)):8 word) in
-    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v48:3 word) = ((word_subword (v14:8 word) (0,3)):3 word) in
     (let v51 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v53 = ((word_join (v51:1 word) (v48:3 word)):4 word) in
@@ -5567,7 +5690,7 @@ let sail_hl_X86_5fSETNBE8_5fR = new_definition
     (let v56 = (((v54:int),(T:bool)):(int#bool)) in
     (let (v57:((int#bool)+(int#64 word))) = ((INL (v56:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v63,v64) = (let v62 = ((& 7):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v62 s v37)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v62 s v37)) in
     (let v71 = ((let v67 = ((let (v69:1 word) = ((word_xor ((word (bitval (read SF v64))):1 word) ((word (bitval (read OF v64))):1 word)):1 word) in
     (let (v70:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_not (v69:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v64))):1 word) (v69:1 word)):1 word) ((word_join ((word_not (v69:1 word)):1 word) ((word_join (v69:1 word) ((word_join ((word_not ((word (bitval (read PF v64))):1 word)):1 word) ((word_join ((word (bitval (read PF v64))):1 word) ((word_join ((word_not ((word (bitval (read SF v64))):1 word)):1 word) ((word_join ((word (bitval (read SF v64))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_not ((word (bitval (read ZF v64))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v64))):1 word) ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word (bitval (read ZF v64))):1 word) ((word_join ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_join ((word (bitval (read CF v64))):1 word) ((word_join ((word_not ((word (bitval (read OF v64))):1 word)):1 word) ((word (bitval (read OF v64))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 7 (v70:16 word)))):1 word))):1 word) in
@@ -5618,14 +5741,14 @@ let sail_hl_X86_5fSETNL8_5fLEGACY_5fR = new_definition
     (let v6 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(F:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v11 = ((word_subword (v0:3 word) (0,3)):3 word) in
     (let v12 = ((word_join ((word 24):5 word) (v11:3 word)):8 word) in
-    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v46:3 word) = ((word_subword (v12:8 word) (0,3)):3 word) in
     (let v51 = ((word_join ((word 0):1 word) (v46:3 word)):4 word) in
     (let v52 = ((& (val (v51:4 word))):int) in
     (let v54 = (((v52:int),(F:bool)):(int#bool)) in
     (let (v55:((int#bool)+(int#64 word))) = ((INL (v54:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v61,v62) = (let v60 = ((& 13):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v60 s v35)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v60 s v35)) in
     (let v69 = ((let v65 = ((let (v67:1 word) = ((word_xor ((word (bitval (read SF v62))):1 word) ((word (bitval (read OF v62))):1 word)):1 word) in
     (let (v68:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_not (v67:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v62))):1 word) (v67:1 word)):1 word) ((word_join ((word_not (v67:1 word)):1 word) ((word_join (v67:1 word) ((word_join ((word_not ((word (bitval (read PF v62))):1 word)):1 word) ((word_join ((word (bitval (read PF v62))):1 word) ((word_join ((word_not ((word (bitval (read SF v62))):1 word)):1 word) ((word_join ((word (bitval (read SF v62))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_not ((word (bitval (read ZF v62))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v62))):1 word) ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word (bitval (read ZF v62))):1 word) ((word_join ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_join ((word (bitval (read CF v62))):1 word) ((word_join ((word_not ((word (bitval (read OF v62))):1 word)):1 word) ((word (bitval (read OF v62))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 13 (v68:16 word)))):1 word))):1 word) in
@@ -5680,7 +5803,7 @@ let sail_hl_X86_5fSETNL8_5fR = new_definition
     (let v8 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),(v7:1 word),(T:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v13 = ((word_subword (v0:4 word) (0,3)):3 word) in
     (let v14 = ((word_join ((word 24):5 word) (v13:3 word)):8 word) in
-    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v48:3 word) = ((word_subword (v14:8 word) (0,3)):3 word) in
     (let v51 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v53 = ((word_join (v51:1 word) (v48:3 word)):4 word) in
@@ -5688,7 +5811,7 @@ let sail_hl_X86_5fSETNL8_5fR = new_definition
     (let v56 = (((v54:int),(T:bool)):(int#bool)) in
     (let (v57:((int#bool)+(int#64 word))) = ((INL (v56:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v63,v64) = (let v62 = ((& 13):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v62 s v37)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v62 s v37)) in
     (let v71 = ((let v67 = ((let (v69:1 word) = ((word_xor ((word (bitval (read SF v64))):1 word) ((word (bitval (read OF v64))):1 word)):1 word) in
     (let (v70:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_not (v69:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v64))):1 word) (v69:1 word)):1 word) ((word_join ((word_not (v69:1 word)):1 word) ((word_join (v69:1 word) ((word_join ((word_not ((word (bitval (read PF v64))):1 word)):1 word) ((word_join ((word (bitval (read PF v64))):1 word) ((word_join ((word_not ((word (bitval (read SF v64))):1 word)):1 word) ((word_join ((word (bitval (read SF v64))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_not ((word (bitval (read ZF v64))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v64))):1 word) ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word (bitval (read ZF v64))):1 word) ((word_join ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_join ((word (bitval (read CF v64))):1 word) ((word_join ((word_not ((word (bitval (read OF v64))):1 word)):1 word) ((word (bitval (read OF v64))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 13 (v70:16 word)))):1 word))):1 word) in
@@ -5739,14 +5862,14 @@ let sail_hl_X86_5fSETNLE8_5fLEGACY_5fR = new_definition
     (let v6 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(F:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v11 = ((word_subword (v0:3 word) (0,3)):3 word) in
     (let v12 = ((word_join ((word 24):5 word) (v11:3 word)):8 word) in
-    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v46:3 word) = ((word_subword (v12:8 word) (0,3)):3 word) in
     (let v51 = ((word_join ((word 0):1 word) (v46:3 word)):4 word) in
     (let v52 = ((& (val (v51:4 word))):int) in
     (let v54 = (((v52:int),(F:bool)):(int#bool)) in
     (let (v55:((int#bool)+(int#64 word))) = ((INL (v54:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v61,v62) = (let v60 = ((& 15):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v60 s v35)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v60 s v35)) in
     (let v69 = ((let v65 = ((let (v67:1 word) = ((word_xor ((word (bitval (read SF v62))):1 word) ((word (bitval (read OF v62))):1 word)):1 word) in
     (let (v68:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_not (v67:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v62))):1 word) (v67:1 word)):1 word) ((word_join ((word_not (v67:1 word)):1 word) ((word_join (v67:1 word) ((word_join ((word_not ((word (bitval (read PF v62))):1 word)):1 word) ((word_join ((word (bitval (read PF v62))):1 word) ((word_join ((word_not ((word (bitval (read SF v62))):1 word)):1 word) ((word_join ((word (bitval (read SF v62))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_not ((word (bitval (read ZF v62))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v62))):1 word) ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word (bitval (read ZF v62))):1 word) ((word_join ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_join ((word (bitval (read CF v62))):1 word) ((word_join ((word_not ((word (bitval (read OF v62))):1 word)):1 word) ((word (bitval (read OF v62))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 15 (v68:16 word)))):1 word))):1 word) in
@@ -5801,7 +5924,7 @@ let sail_hl_X86_5fSETNLE8_5fR = new_definition
     (let v8 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),(v7:1 word),(T:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v13 = ((word_subword (v0:4 word) (0,3)):3 word) in
     (let v14 = ((word_join ((word 24):5 word) (v13:3 word)):8 word) in
-    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v48:3 word) = ((word_subword (v14:8 word) (0,3)):3 word) in
     (let v51 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v53 = ((word_join (v51:1 word) (v48:3 word)):4 word) in
@@ -5809,7 +5932,7 @@ let sail_hl_X86_5fSETNLE8_5fR = new_definition
     (let v56 = (((v54:int),(T:bool)):(int#bool)) in
     (let (v57:((int#bool)+(int#64 word))) = ((INL (v56:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v63,v64) = (let v62 = ((& 15):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v62 s v37)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v62 s v37)) in
     (let v71 = ((let v67 = ((let (v69:1 word) = ((word_xor ((word (bitval (read SF v64))):1 word) ((word (bitval (read OF v64))):1 word)):1 word) in
     (let (v70:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_not (v69:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v64))):1 word) (v69:1 word)):1 word) ((word_join ((word_not (v69:1 word)):1 word) ((word_join (v69:1 word) ((word_join ((word_not ((word (bitval (read PF v64))):1 word)):1 word) ((word_join ((word (bitval (read PF v64))):1 word) ((word_join ((word_not ((word (bitval (read SF v64))):1 word)):1 word) ((word_join ((word (bitval (read SF v64))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_not ((word (bitval (read ZF v64))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v64))):1 word) ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word (bitval (read ZF v64))):1 word) ((word_join ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_join ((word (bitval (read CF v64))):1 word) ((word_join ((word_not ((word (bitval (read OF v64))):1 word)):1 word) ((word (bitval (read OF v64))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 15 (v70:16 word)))):1 word))):1 word) in
@@ -5860,14 +5983,14 @@ let sail_hl_X86_5fSETNO8_5fLEGACY_5fR = new_definition
     (let v6 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(F:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v11 = ((word_subword (v0:3 word) (0,3)):3 word) in
     (let v12 = ((word_join ((word 24):5 word) (v11:3 word)):8 word) in
-    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v46:3 word) = ((word_subword (v12:8 word) (0,3)):3 word) in
     (let v51 = ((word_join ((word 0):1 word) (v46:3 word)):4 word) in
     (let v52 = ((& (val (v51:4 word))):int) in
     (let v54 = (((v52:int),(F:bool)):(int#bool)) in
     (let (v55:((int#bool)+(int#64 word))) = ((INL (v54:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v61,v62) = (let v60 = ((& 1):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v60 s v35)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v60 s v35)) in
     (let v69 = ((let v65 = ((let (v67:1 word) = ((word_xor ((word (bitval (read SF v62))):1 word) ((word (bitval (read OF v62))):1 word)):1 word) in
     (let (v68:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_not (v67:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v62))):1 word) (v67:1 word)):1 word) ((word_join ((word_not (v67:1 word)):1 word) ((word_join (v67:1 word) ((word_join ((word_not ((word (bitval (read PF v62))):1 word)):1 word) ((word_join ((word (bitval (read PF v62))):1 word) ((word_join ((word_not ((word (bitval (read SF v62))):1 word)):1 word) ((word_join ((word (bitval (read SF v62))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_not ((word (bitval (read ZF v62))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v62))):1 word) ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word (bitval (read ZF v62))):1 word) ((word_join ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_join ((word (bitval (read CF v62))):1 word) ((word_join ((word_not ((word (bitval (read OF v62))):1 word)):1 word) ((word (bitval (read OF v62))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 1 (v68:16 word)))):1 word))):1 word) in
@@ -5922,7 +6045,7 @@ let sail_hl_X86_5fSETNO8_5fR = new_definition
     (let v8 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),(v7:1 word),(T:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v13 = ((word_subword (v0:4 word) (0,3)):3 word) in
     (let v14 = ((word_join ((word 24):5 word) (v13:3 word)):8 word) in
-    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v48:3 word) = ((word_subword (v14:8 word) (0,3)):3 word) in
     (let v51 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v53 = ((word_join (v51:1 word) (v48:3 word)):4 word) in
@@ -5930,7 +6053,7 @@ let sail_hl_X86_5fSETNO8_5fR = new_definition
     (let v56 = (((v54:int),(T:bool)):(int#bool)) in
     (let (v57:((int#bool)+(int#64 word))) = ((INL (v56:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v63,v64) = (let v62 = ((& 1):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v62 s v37)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v62 s v37)) in
     (let v71 = ((let v67 = ((let (v69:1 word) = ((word_xor ((word (bitval (read SF v64))):1 word) ((word (bitval (read OF v64))):1 word)):1 word) in
     (let (v70:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_not (v69:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v64))):1 word) (v69:1 word)):1 word) ((word_join ((word_not (v69:1 word)):1 word) ((word_join (v69:1 word) ((word_join ((word_not ((word (bitval (read PF v64))):1 word)):1 word) ((word_join ((word (bitval (read PF v64))):1 word) ((word_join ((word_not ((word (bitval (read SF v64))):1 word)):1 word) ((word_join ((word (bitval (read SF v64))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_not ((word (bitval (read ZF v64))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v64))):1 word) ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word (bitval (read ZF v64))):1 word) ((word_join ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_join ((word (bitval (read CF v64))):1 word) ((word_join ((word_not ((word (bitval (read OF v64))):1 word)):1 word) ((word (bitval (read OF v64))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 1 (v70:16 word)))):1 word))):1 word) in
@@ -5981,14 +6104,14 @@ let sail_hl_X86_5fSETNP8_5fLEGACY_5fR = new_definition
     (let v6 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(F:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v11 = ((word_subword (v0:3 word) (0,3)):3 word) in
     (let v12 = ((word_join ((word 24):5 word) (v11:3 word)):8 word) in
-    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v46:3 word) = ((word_subword (v12:8 word) (0,3)):3 word) in
     (let v51 = ((word_join ((word 0):1 word) (v46:3 word)):4 word) in
     (let v52 = ((& (val (v51:4 word))):int) in
     (let v54 = (((v52:int),(F:bool)):(int#bool)) in
     (let (v55:((int#bool)+(int#64 word))) = ((INL (v54:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v61,v62) = (let v60 = ((& 11):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v60 s v35)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v60 s v35)) in
     (let v69 = ((let v65 = ((let (v67:1 word) = ((word_xor ((word (bitval (read SF v62))):1 word) ((word (bitval (read OF v62))):1 word)):1 word) in
     (let (v68:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_not (v67:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v62))):1 word) (v67:1 word)):1 word) ((word_join ((word_not (v67:1 word)):1 word) ((word_join (v67:1 word) ((word_join ((word_not ((word (bitval (read PF v62))):1 word)):1 word) ((word_join ((word (bitval (read PF v62))):1 word) ((word_join ((word_not ((word (bitval (read SF v62))):1 word)):1 word) ((word_join ((word (bitval (read SF v62))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_not ((word (bitval (read ZF v62))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v62))):1 word) ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word (bitval (read ZF v62))):1 word) ((word_join ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_join ((word (bitval (read CF v62))):1 word) ((word_join ((word_not ((word (bitval (read OF v62))):1 word)):1 word) ((word (bitval (read OF v62))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 11 (v68:16 word)))):1 word))):1 word) in
@@ -6043,7 +6166,7 @@ let sail_hl_X86_5fSETNP8_5fR = new_definition
     (let v8 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),(v7:1 word),(T:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v13 = ((word_subword (v0:4 word) (0,3)):3 word) in
     (let v14 = ((word_join ((word 24):5 word) (v13:3 word)):8 word) in
-    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v48:3 word) = ((word_subword (v14:8 word) (0,3)):3 word) in
     (let v51 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v53 = ((word_join (v51:1 word) (v48:3 word)):4 word) in
@@ -6051,7 +6174,7 @@ let sail_hl_X86_5fSETNP8_5fR = new_definition
     (let v56 = (((v54:int),(T:bool)):(int#bool)) in
     (let (v57:((int#bool)+(int#64 word))) = ((INL (v56:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v63,v64) = (let v62 = ((& 11):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v62 s v37)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v62 s v37)) in
     (let v71 = ((let v67 = ((let (v69:1 word) = ((word_xor ((word (bitval (read SF v64))):1 word) ((word (bitval (read OF v64))):1 word)):1 word) in
     (let (v70:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_not (v69:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v64))):1 word) (v69:1 word)):1 word) ((word_join ((word_not (v69:1 word)):1 word) ((word_join (v69:1 word) ((word_join ((word_not ((word (bitval (read PF v64))):1 word)):1 word) ((word_join ((word (bitval (read PF v64))):1 word) ((word_join ((word_not ((word (bitval (read SF v64))):1 word)):1 word) ((word_join ((word (bitval (read SF v64))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_not ((word (bitval (read ZF v64))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v64))):1 word) ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word (bitval (read ZF v64))):1 word) ((word_join ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_join ((word (bitval (read CF v64))):1 word) ((word_join ((word_not ((word (bitval (read OF v64))):1 word)):1 word) ((word (bitval (read OF v64))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 11 (v70:16 word)))):1 word))):1 word) in
@@ -6102,14 +6225,14 @@ let sail_hl_X86_5fSETNS8_5fLEGACY_5fR = new_definition
     (let v6 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(F:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v11 = ((word_subword (v0:3 word) (0,3)):3 word) in
     (let v12 = ((word_join ((word 24):5 word) (v11:3 word)):8 word) in
-    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v46:3 word) = ((word_subword (v12:8 word) (0,3)):3 word) in
     (let v51 = ((word_join ((word 0):1 word) (v46:3 word)):4 word) in
     (let v52 = ((& (val (v51:4 word))):int) in
     (let v54 = (((v52:int),(F:bool)):(int#bool)) in
     (let (v55:((int#bool)+(int#64 word))) = ((INL (v54:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v61,v62) = (let v60 = ((& 9):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v60 s v35)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v60 s v35)) in
     (let v69 = ((let v65 = ((let (v67:1 word) = ((word_xor ((word (bitval (read SF v62))):1 word) ((word (bitval (read OF v62))):1 word)):1 word) in
     (let (v68:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_not (v67:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v62))):1 word) (v67:1 word)):1 word) ((word_join ((word_not (v67:1 word)):1 word) ((word_join (v67:1 word) ((word_join ((word_not ((word (bitval (read PF v62))):1 word)):1 word) ((word_join ((word (bitval (read PF v62))):1 word) ((word_join ((word_not ((word (bitval (read SF v62))):1 word)):1 word) ((word_join ((word (bitval (read SF v62))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_not ((word (bitval (read ZF v62))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v62))):1 word) ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word (bitval (read ZF v62))):1 word) ((word_join ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_join ((word (bitval (read CF v62))):1 word) ((word_join ((word_not ((word (bitval (read OF v62))):1 word)):1 word) ((word (bitval (read OF v62))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 9 (v68:16 word)))):1 word))):1 word) in
@@ -6164,7 +6287,7 @@ let sail_hl_X86_5fSETNS8_5fR = new_definition
     (let v8 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),(v7:1 word),(T:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v13 = ((word_subword (v0:4 word) (0,3)):3 word) in
     (let v14 = ((word_join ((word 24):5 word) (v13:3 word)):8 word) in
-    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v48:3 word) = ((word_subword (v14:8 word) (0,3)):3 word) in
     (let v51 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v53 = ((word_join (v51:1 word) (v48:3 word)):4 word) in
@@ -6172,7 +6295,7 @@ let sail_hl_X86_5fSETNS8_5fR = new_definition
     (let v56 = (((v54:int),(T:bool)):(int#bool)) in
     (let (v57:((int#bool)+(int#64 word))) = ((INL (v56:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v63,v64) = (let v62 = ((& 9):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v62 s v37)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v62 s v37)) in
     (let v71 = ((let v67 = ((let (v69:1 word) = ((word_xor ((word (bitval (read SF v64))):1 word) ((word (bitval (read OF v64))):1 word)):1 word) in
     (let (v70:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_not (v69:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v64))):1 word) (v69:1 word)):1 word) ((word_join ((word_not (v69:1 word)):1 word) ((word_join (v69:1 word) ((word_join ((word_not ((word (bitval (read PF v64))):1 word)):1 word) ((word_join ((word (bitval (read PF v64))):1 word) ((word_join ((word_not ((word (bitval (read SF v64))):1 word)):1 word) ((word_join ((word (bitval (read SF v64))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_not ((word (bitval (read ZF v64))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v64))):1 word) ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word (bitval (read ZF v64))):1 word) ((word_join ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_join ((word (bitval (read CF v64))):1 word) ((word_join ((word_not ((word (bitval (read OF v64))):1 word)):1 word) ((word (bitval (read OF v64))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 9 (v70:16 word)))):1 word))):1 word) in
@@ -6223,14 +6346,14 @@ let sail_hl_X86_5fSETNZ8_5fLEGACY_5fR = new_definition
     (let v6 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(F:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v11 = ((word_subword (v0:3 word) (0,3)):3 word) in
     (let v12 = ((word_join ((word 24):5 word) (v11:3 word)):8 word) in
-    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v46:3 word) = ((word_subword (v12:8 word) (0,3)):3 word) in
     (let v51 = ((word_join ((word 0):1 word) (v46:3 word)):4 word) in
     (let v52 = ((& (val (v51:4 word))):int) in
     (let v54 = (((v52:int),(F:bool)):(int#bool)) in
     (let (v55:((int#bool)+(int#64 word))) = ((INL (v54:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v61,v62) = (let v60 = ((& 5):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v60 s v35)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v60 s v35)) in
     (let v69 = ((let v65 = ((let (v67:1 word) = ((word_xor ((word (bitval (read SF v62))):1 word) ((word (bitval (read OF v62))):1 word)):1 word) in
     (let (v68:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_not (v67:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v62))):1 word) (v67:1 word)):1 word) ((word_join ((word_not (v67:1 word)):1 word) ((word_join (v67:1 word) ((word_join ((word_not ((word (bitval (read PF v62))):1 word)):1 word) ((word_join ((word (bitval (read PF v62))):1 word) ((word_join ((word_not ((word (bitval (read SF v62))):1 word)):1 word) ((word_join ((word (bitval (read SF v62))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_not ((word (bitval (read ZF v62))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v62))):1 word) ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word (bitval (read ZF v62))):1 word) ((word_join ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_join ((word (bitval (read CF v62))):1 word) ((word_join ((word_not ((word (bitval (read OF v62))):1 word)):1 word) ((word (bitval (read OF v62))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 5 (v68:16 word)))):1 word))):1 word) in
@@ -6285,7 +6408,7 @@ let sail_hl_X86_5fSETNZ8_5fR = new_definition
     (let v8 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),(v7:1 word),(T:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v13 = ((word_subword (v0:4 word) (0,3)):3 word) in
     (let v14 = ((word_join ((word 24):5 word) (v13:3 word)):8 word) in
-    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v48:3 word) = ((word_subword (v14:8 word) (0,3)):3 word) in
     (let v51 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v53 = ((word_join (v51:1 word) (v48:3 word)):4 word) in
@@ -6293,7 +6416,7 @@ let sail_hl_X86_5fSETNZ8_5fR = new_definition
     (let v56 = (((v54:int),(T:bool)):(int#bool)) in
     (let (v57:((int#bool)+(int#64 word))) = ((INL (v56:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v63,v64) = (let v62 = ((& 5):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v62 s v37)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v62 s v37)) in
     (let v71 = ((let v67 = ((let (v69:1 word) = ((word_xor ((word (bitval (read SF v64))):1 word) ((word (bitval (read OF v64))):1 word)):1 word) in
     (let (v70:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_not (v69:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v64))):1 word) (v69:1 word)):1 word) ((word_join ((word_not (v69:1 word)):1 word) ((word_join (v69:1 word) ((word_join ((word_not ((word (bitval (read PF v64))):1 word)):1 word) ((word_join ((word (bitval (read PF v64))):1 word) ((word_join ((word_not ((word (bitval (read SF v64))):1 word)):1 word) ((word_join ((word (bitval (read SF v64))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_not ((word (bitval (read ZF v64))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v64))):1 word) ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word (bitval (read ZF v64))):1 word) ((word_join ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_join ((word (bitval (read CF v64))):1 word) ((word_join ((word_not ((word (bitval (read OF v64))):1 word)):1 word) ((word (bitval (read OF v64))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 5 (v70:16 word)))):1 word))):1 word) in
@@ -6344,14 +6467,14 @@ let sail_hl_X86_5fSETO8_5fLEGACY_5fR = new_definition
     (let v6 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(F:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v11 = ((word_subword (v0:3 word) (0,3)):3 word) in
     (let v12 = ((word_join ((word 24):5 word) (v11:3 word)):8 word) in
-    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v46:3 word) = ((word_subword (v12:8 word) (0,3)):3 word) in
     (let v51 = ((word_join ((word 0):1 word) (v46:3 word)):4 word) in
     (let v52 = ((& (val (v51:4 word))):int) in
     (let v54 = (((v52:int),(F:bool)):(int#bool)) in
     (let (v55:((int#bool)+(int#64 word))) = ((INL (v54:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v61,v62) = (let v60 = ((& 0):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v60 s v35)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v60 s v35)) in
     (let v69 = ((let v65 = ((let (v67:1 word) = ((word_xor ((word (bitval (read SF v62))):1 word) ((word (bitval (read OF v62))):1 word)):1 word) in
     (let (v68:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_not (v67:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v62))):1 word) (v67:1 word)):1 word) ((word_join ((word_not (v67:1 word)):1 word) ((word_join (v67:1 word) ((word_join ((word_not ((word (bitval (read PF v62))):1 word)):1 word) ((word_join ((word (bitval (read PF v62))):1 word) ((word_join ((word_not ((word (bitval (read SF v62))):1 word)):1 word) ((word_join ((word (bitval (read SF v62))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_not ((word (bitval (read ZF v62))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v62))):1 word) ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word (bitval (read ZF v62))):1 word) ((word_join ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_join ((word (bitval (read CF v62))):1 word) ((word_join ((word_not ((word (bitval (read OF v62))):1 word)):1 word) ((word (bitval (read OF v62))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 0 (v68:16 word)))):1 word))):1 word) in
@@ -6406,7 +6529,7 @@ let sail_hl_X86_5fSETO8_5fR = new_definition
     (let v8 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),(v7:1 word),(T:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v13 = ((word_subword (v0:4 word) (0,3)):3 word) in
     (let v14 = ((word_join ((word 24):5 word) (v13:3 word)):8 word) in
-    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v48:3 word) = ((word_subword (v14:8 word) (0,3)):3 word) in
     (let v51 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v53 = ((word_join (v51:1 word) (v48:3 word)):4 word) in
@@ -6414,7 +6537,7 @@ let sail_hl_X86_5fSETO8_5fR = new_definition
     (let v56 = (((v54:int),(T:bool)):(int#bool)) in
     (let (v57:((int#bool)+(int#64 word))) = ((INL (v56:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v63,v64) = (let v62 = ((& 0):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v62 s v37)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v62 s v37)) in
     (let v71 = ((let v67 = ((let (v69:1 word) = ((word_xor ((word (bitval (read SF v64))):1 word) ((word (bitval (read OF v64))):1 word)):1 word) in
     (let (v70:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_not (v69:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v64))):1 word) (v69:1 word)):1 word) ((word_join ((word_not (v69:1 word)):1 word) ((word_join (v69:1 word) ((word_join ((word_not ((word (bitval (read PF v64))):1 word)):1 word) ((word_join ((word (bitval (read PF v64))):1 word) ((word_join ((word_not ((word (bitval (read SF v64))):1 word)):1 word) ((word_join ((word (bitval (read SF v64))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_not ((word (bitval (read ZF v64))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v64))):1 word) ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word (bitval (read ZF v64))):1 word) ((word_join ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_join ((word (bitval (read CF v64))):1 word) ((word_join ((word_not ((word (bitval (read OF v64))):1 word)):1 word) ((word (bitval (read OF v64))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 0 (v70:16 word)))):1 word))):1 word) in
@@ -6465,14 +6588,14 @@ let sail_hl_X86_5fSETP8_5fLEGACY_5fR = new_definition
     (let v6 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(F:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v11 = ((word_subword (v0:3 word) (0,3)):3 word) in
     (let v12 = ((word_join ((word 24):5 word) (v11:3 word)):8 word) in
-    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v46:3 word) = ((word_subword (v12:8 word) (0,3)):3 word) in
     (let v51 = ((word_join ((word 0):1 word) (v46:3 word)):4 word) in
     (let v52 = ((& (val (v51:4 word))):int) in
     (let v54 = (((v52:int),(F:bool)):(int#bool)) in
     (let (v55:((int#bool)+(int#64 word))) = ((INL (v54:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v61,v62) = (let v60 = ((& 10):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v60 s v35)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v60 s v35)) in
     (let v69 = ((let v65 = ((let (v67:1 word) = ((word_xor ((word (bitval (read SF v62))):1 word) ((word (bitval (read OF v62))):1 word)):1 word) in
     (let (v68:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_not (v67:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v62))):1 word) (v67:1 word)):1 word) ((word_join ((word_not (v67:1 word)):1 word) ((word_join (v67:1 word) ((word_join ((word_not ((word (bitval (read PF v62))):1 word)):1 word) ((word_join ((word (bitval (read PF v62))):1 word) ((word_join ((word_not ((word (bitval (read SF v62))):1 word)):1 word) ((word_join ((word (bitval (read SF v62))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_not ((word (bitval (read ZF v62))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v62))):1 word) ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word (bitval (read ZF v62))):1 word) ((word_join ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_join ((word (bitval (read CF v62))):1 word) ((word_join ((word_not ((word (bitval (read OF v62))):1 word)):1 word) ((word (bitval (read OF v62))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 10 (v68:16 word)))):1 word))):1 word) in
@@ -6527,7 +6650,7 @@ let sail_hl_X86_5fSETP8_5fR = new_definition
     (let v8 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),(v7:1 word),(T:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v13 = ((word_subword (v0:4 word) (0,3)):3 word) in
     (let v14 = ((word_join ((word 24):5 word) (v13:3 word)):8 word) in
-    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v48:3 word) = ((word_subword (v14:8 word) (0,3)):3 word) in
     (let v51 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v53 = ((word_join (v51:1 word) (v48:3 word)):4 word) in
@@ -6535,7 +6658,7 @@ let sail_hl_X86_5fSETP8_5fR = new_definition
     (let v56 = (((v54:int),(T:bool)):(int#bool)) in
     (let (v57:((int#bool)+(int#64 word))) = ((INL (v56:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v63,v64) = (let v62 = ((& 10):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v62 s v37)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v62 s v37)) in
     (let v71 = ((let v67 = ((let (v69:1 word) = ((word_xor ((word (bitval (read SF v64))):1 word) ((word (bitval (read OF v64))):1 word)):1 word) in
     (let (v70:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_not (v69:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v64))):1 word) (v69:1 word)):1 word) ((word_join ((word_not (v69:1 word)):1 word) ((word_join (v69:1 word) ((word_join ((word_not ((word (bitval (read PF v64))):1 word)):1 word) ((word_join ((word (bitval (read PF v64))):1 word) ((word_join ((word_not ((word (bitval (read SF v64))):1 word)):1 word) ((word_join ((word (bitval (read SF v64))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_not ((word (bitval (read ZF v64))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v64))):1 word) ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word (bitval (read ZF v64))):1 word) ((word_join ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_join ((word (bitval (read CF v64))):1 word) ((word_join ((word_not ((word (bitval (read OF v64))):1 word)):1 word) ((word (bitval (read OF v64))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 10 (v70:16 word)))):1 word))):1 word) in
@@ -6586,14 +6709,14 @@ let sail_hl_X86_5fSETS8_5fLEGACY_5fR = new_definition
     (let v6 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(F:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v11 = ((word_subword (v0:3 word) (0,3)):3 word) in
     (let v12 = ((word_join ((word 24):5 word) (v11:3 word)):8 word) in
-    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v46:3 word) = ((word_subword (v12:8 word) (0,3)):3 word) in
     (let v51 = ((word_join ((word 0):1 word) (v46:3 word)):4 word) in
     (let v52 = ((& (val (v51:4 word))):int) in
     (let v54 = (((v52:int),(F:bool)):(int#bool)) in
     (let (v55:((int#bool)+(int#64 word))) = ((INL (v54:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v61,v62) = (let v60 = ((& 8):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v60 s v35)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v60 s v35)) in
     (let v69 = ((let v65 = ((let (v67:1 word) = ((word_xor ((word (bitval (read SF v62))):1 word) ((word (bitval (read OF v62))):1 word)):1 word) in
     (let (v68:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_not (v67:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v62))):1 word) (v67:1 word)):1 word) ((word_join ((word_not (v67:1 word)):1 word) ((word_join (v67:1 word) ((word_join ((word_not ((word (bitval (read PF v62))):1 word)):1 word) ((word_join ((word (bitval (read PF v62))):1 word) ((word_join ((word_not ((word (bitval (read SF v62))):1 word)):1 word) ((word_join ((word (bitval (read SF v62))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_not ((word (bitval (read ZF v62))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v62))):1 word) ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word (bitval (read ZF v62))):1 word) ((word_join ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_join ((word (bitval (read CF v62))):1 word) ((word_join ((word_not ((word (bitval (read OF v62))):1 word)):1 word) ((word (bitval (read OF v62))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 8 (v68:16 word)))):1 word))):1 word) in
@@ -6648,7 +6771,7 @@ let sail_hl_X86_5fSETS8_5fR = new_definition
     (let v8 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),(v7:1 word),(T:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v13 = ((word_subword (v0:4 word) (0,3)):3 word) in
     (let v14 = ((word_join ((word 24):5 word) (v13:3 word)):8 word) in
-    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v48:3 word) = ((word_subword (v14:8 word) (0,3)):3 word) in
     (let v51 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v53 = ((word_join (v51:1 word) (v48:3 word)):4 word) in
@@ -6656,7 +6779,7 @@ let sail_hl_X86_5fSETS8_5fR = new_definition
     (let v56 = (((v54:int),(T:bool)):(int#bool)) in
     (let (v57:((int#bool)+(int#64 word))) = ((INL (v56:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v63,v64) = (let v62 = ((& 8):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v62 s v37)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v62 s v37)) in
     (let v71 = ((let v67 = ((let (v69:1 word) = ((word_xor ((word (bitval (read SF v64))):1 word) ((word (bitval (read OF v64))):1 word)):1 word) in
     (let (v70:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_not (v69:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v64))):1 word) (v69:1 word)):1 word) ((word_join ((word_not (v69:1 word)):1 word) ((word_join (v69:1 word) ((word_join ((word_not ((word (bitval (read PF v64))):1 word)):1 word) ((word_join ((word (bitval (read PF v64))):1 word) ((word_join ((word_not ((word (bitval (read SF v64))):1 word)):1 word) ((word_join ((word (bitval (read SF v64))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_not ((word (bitval (read ZF v64))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v64))):1 word) ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word (bitval (read ZF v64))):1 word) ((word_join ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_join ((word (bitval (read CF v64))):1 word) ((word_join ((word_not ((word (bitval (read OF v64))):1 word)):1 word) ((word (bitval (read OF v64))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 8 (v70:16 word)))):1 word))):1 word) in
@@ -6707,14 +6830,14 @@ let sail_hl_X86_5fSETZ8_5fLEGACY_5fR = new_definition
     (let v6 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),((word 0):1 word),(F:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v11 = ((word_subword (v0:3 word) (0,3)):3 word) in
     (let v12 = ((word_join ((word 24):5 word) (v11:3 word)):8 word) in
-    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v34,v35) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v6:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v46:3 word) = ((word_subword (v12:8 word) (0,3)):3 word) in
     (let v51 = ((word_join ((word 0):1 word) (v46:3 word)):4 word) in
     (let v52 = ((& (val (v51:4 word))):int) in
     (let v54 = (((v52:int),(F:bool)):(int#bool)) in
     (let (v55:((int#bool)+(int#64 word))) = ((INL (v54:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v61,v62) = (let v60 = ((& 4):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v60 s v35)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v60 s v35)) in
     (let v69 = ((let v65 = ((let (v67:1 word) = ((word_xor ((word (bitval (read SF v62))):1 word) ((word (bitval (read OF v62))):1 word)):1 word) in
     (let (v68:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_not (v67:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v62))):1 word) (v67:1 word)):1 word) ((word_join ((word_not (v67:1 word)):1 word) ((word_join (v67:1 word) ((word_join ((word_not ((word (bitval (read PF v62))):1 word)):1 word) ((word_join ((word (bitval (read PF v62))):1 word) ((word_join ((word_not ((word (bitval (read SF v62))):1 word)):1 word) ((word_join ((word (bitval (read SF v62))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_not ((word (bitval (read ZF v62))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v62))):1 word) ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v62))):1 word)):1 word) ((word_join ((word (bitval (read ZF v62))):1 word) ((word_join ((word_not ((word (bitval (read CF v62))):1 word)):1 word) ((word_join ((word (bitval (read CF v62))):1 word) ((word_join ((word_not ((word (bitval (read OF v62))):1 word)):1 word) ((word (bitval (read OF v62))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 4 (v68:16 word)))):1 word))):1 word) in
@@ -6769,7 +6892,7 @@ let sail_hl_X86_5fSETZ8_5fR = new_definition
     (let v8 = (((F:bool),(F:bool),(F:bool),(FST (SND (SND (SND (v3:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))),(F:bool),((word 0):1 word),(F:bool),((word 0):1 word),((word 0):1 word),(v7:1 word),(T:bool),(F:bool),(F:bool),((& 0):int),(F:bool),(F:bool),((& 0):int),((& 0):int),((& 0):int),((word 0):1 word),(F:bool),((word 0):1 word)):(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) in
     (let v13 = ((word_subword (v0:4 word) (0,3)):3 word) in
     (let v14 = ((word_join ((word 24):5 word) (v13:3 word)):8 word) in
-    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
+    (let (v36,v37) = (sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12 (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)) s s) in
     (let (v48:3 word) = ((word_subword (v14:8 word) (0,3)):3 word) in
     (let v51 = ((FST (SND (SND (SND (SND (SND (SND (SND (SND (SND (v8:(bool#bool#bool#(1+int)#bool#1 word#bool#1 word#1 word#1 word#bool#bool#bool#int#bool#bool#int#int#int#1 word#bool#1 word)))))))))))):1 word) in
     (let v53 = ((word_join (v51:1 word) (v48:3 word)):4 word) in
@@ -6777,7 +6900,7 @@ let sail_hl_X86_5fSETZ8_5fR = new_definition
     (let v56 = (((v54:int),(T:bool)):(int#bool)) in
     (let (v57:((int#bool)+(int#64 word))) = ((INL (v56:(int#bool))):((int#bool)+(int#64 word))) in
     (let (v63,v64) = (let v62 = ((& 4):int) in
-    (sail_hl_shared_x86_2dselect_eval_5fcc_5f12 v62 s v37)) in
+    (sail_hl_shared_x86_2dselect_eval_5fcc_5f14 v62 s v37)) in
     (let v71 = ((let v67 = ((let (v69:1 word) = ((word_xor ((word (bitval (read SF v64))):1 word) ((word (bitval (read OF v64))):1 word)):1 word) in
     (let (v70:16 word) = ((word_join ((word_and ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_not (v69:1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read ZF v64))):1 word) (v69:1 word)):1 word) ((word_join ((word_not (v69:1 word)):1 word) ((word_join (v69:1 word) ((word_join ((word_not ((word (bitval (read PF v64))):1 word)):1 word) ((word_join ((word (bitval (read PF v64))):1 word) ((word_join ((word_not ((word (bitval (read SF v64))):1 word)):1 word) ((word_join ((word (bitval (read SF v64))):1 word) ((word_join ((word_and ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_not ((word (bitval (read ZF v64))):1 word)):1 word)):1 word) ((word_join ((word_or ((word (bitval (read CF v64))):1 word) ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word_not ((word (bitval (read ZF v64))):1 word)):1 word) ((word_join ((word (bitval (read ZF v64))):1 word) ((word_join ((word_not ((word (bitval (read CF v64))):1 word)):1 word) ((word_join ((word (bitval (read CF v64))):1 word) ((word_join ((word_not ((word (bitval (read OF v64))):1 word)):1 word) ((word (bitval (read OF v64))):1 word)):2 word)):3 word)):4 word)):5 word)):6 word)):7 word)):8 word)):9 word)):10 word)):11 word)):12 word)):13 word)):14 word)):15 word)):16 word) in
     ((word (bitval (bit 4 (v70:16 word)))):1 word))):1 word) in
@@ -6798,459 +6921,474 @@ let sail_hl_X86_5fBSWAP32_5fR0 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP32_5fR0);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP32_5fR0);;
 let sail_hl_X86_5fBSWAP32_5fR1 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP32_5fR1);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP32_5fR1);;
 let sail_hl_X86_5fBSWAP32_5fR2 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP32_5fR2);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP32_5fR2);;
 let sail_hl_X86_5fBSWAP32_5fR3 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP32_5fR3);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP32_5fR3);;
 let sail_hl_X86_5fBSWAP32_5fR4 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP32_5fR4);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP32_5fR4);;
 let sail_hl_X86_5fBSWAP32_5fR5 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP32_5fR5);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP32_5fR5);;
 let sail_hl_X86_5fBSWAP32_5fR6 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP32_5fR6);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP32_5fR6);;
 let sail_hl_X86_5fBSWAP32_5fR7 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP32_5fR7);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP32_5fR7);;
 let sail_hl_X86_5fBSWAP64_5fR0 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP64_5fR0);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP64_5fR0);;
 let sail_hl_X86_5fBSWAP64_5fR1 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP64_5fR1);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP64_5fR1);;
 let sail_hl_X86_5fBSWAP64_5fR2 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP64_5fR2);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP64_5fR2);;
 let sail_hl_X86_5fBSWAP64_5fR3 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP64_5fR3);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP64_5fR3);;
 let sail_hl_X86_5fBSWAP64_5fR4 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP64_5fR4);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP64_5fR4);;
 let sail_hl_X86_5fBSWAP64_5fR5 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP64_5fR5);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP64_5fR5);;
 let sail_hl_X86_5fBSWAP64_5fR6 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP64_5fR6);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP64_5fR6);;
 let sail_hl_X86_5fBSWAP64_5fR7 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP64_5fR7);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fBSWAP64_5fR7);;
+let sail_hl_X86_5fCBW16 = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCBW16);;
+let sail_hl_X86_5fCDQE64 = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCDQE64);;
 let sail_hl_X86_5fCMOVB32_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVB32_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVB32_5fRR);;
 let sail_hl_X86_5fCMOVB64_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVB64_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVB64_5fRR);;
 let sail_hl_X86_5fCMOVBE32_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVBE32_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVBE32_5fRR);;
 let sail_hl_X86_5fCMOVBE64_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVBE64_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVBE64_5fRR);;
 let sail_hl_X86_5fCMOVL32_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVL32_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVL32_5fRR);;
 let sail_hl_X86_5fCMOVL64_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVL64_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVL64_5fRR);;
 let sail_hl_X86_5fCMOVLE32_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVLE32_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVLE32_5fRR);;
 let sail_hl_X86_5fCMOVLE64_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVLE64_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVLE64_5fRR);;
 let sail_hl_X86_5fCMOVNB32_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNB32_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNB32_5fRR);;
 let sail_hl_X86_5fCMOVNB64_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNB64_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNB64_5fRR);;
 let sail_hl_X86_5fCMOVNBE32_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNBE32_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNBE32_5fRR);;
 let sail_hl_X86_5fCMOVNBE64_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNBE64_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNBE64_5fRR);;
 let sail_hl_X86_5fCMOVNL32_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNL32_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNL32_5fRR);;
 let sail_hl_X86_5fCMOVNL64_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNL64_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNL64_5fRR);;
 let sail_hl_X86_5fCMOVNLE32_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNLE32_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNLE32_5fRR);;
 let sail_hl_X86_5fCMOVNLE64_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNLE64_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNLE64_5fRR);;
 let sail_hl_X86_5fCMOVNO32_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNO32_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNO32_5fRR);;
 let sail_hl_X86_5fCMOVNO64_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNO64_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNO64_5fRR);;
 let sail_hl_X86_5fCMOVNP32_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNP32_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNP32_5fRR);;
 let sail_hl_X86_5fCMOVNP64_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNP64_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNP64_5fRR);;
 let sail_hl_X86_5fCMOVNS32_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNS32_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNS32_5fRR);;
 let sail_hl_X86_5fCMOVNS64_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNS64_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNS64_5fRR);;
 let sail_hl_X86_5fCMOVNZ32_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNZ32_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNZ32_5fRR);;
 let sail_hl_X86_5fCMOVNZ64_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNZ64_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVNZ64_5fRR);;
 let sail_hl_X86_5fCMOVO32_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVO32_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVO32_5fRR);;
 let sail_hl_X86_5fCMOVO64_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVO64_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVO64_5fRR);;
 let sail_hl_X86_5fCMOVP32_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVP32_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVP32_5fRR);;
 let sail_hl_X86_5fCMOVP64_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVP64_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVP64_5fRR);;
 let sail_hl_X86_5fCMOVS32_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVS32_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVS32_5fRR);;
 let sail_hl_X86_5fCMOVS64_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVS64_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVS64_5fRR);;
 let sail_hl_X86_5fCMOVZ32_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVZ32_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVZ32_5fRR);;
 let sail_hl_X86_5fCMOVZ64_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVZ64_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCMOVZ64_5fRR);;
+let sail_hl_X86_5fCWDE32 = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fCWDE32);;
 let sail_hl_X86_5fMOVSX32_5f16_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVSX32_5f16_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVSX32_5f16_5fRR);;
 let sail_hl_X86_5fMOVSX32_5f8_5fLEGACY_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVSX32_5f8_5fLEGACY_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVSX32_5f8_5fLEGACY_5fRR);;
 let sail_hl_X86_5fMOVSX32_5f8_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVSX32_5f8_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVSX32_5f8_5fRR);;
 let sail_hl_X86_5fMOVSX64_5f16_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVSX64_5f16_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVSX64_5f16_5fRR);;
 let sail_hl_X86_5fMOVSX64_5f8_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVSX64_5f8_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVSX64_5f8_5fRR);;
 let sail_hl_X86_5fMOVSXD32_5f32_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVSXD32_5f32_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVSXD32_5f32_5fRR);;
 let sail_hl_X86_5fMOVSXD64_5f32_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVSXD64_5f32_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVSXD64_5f32_5fRR);;
 let sail_hl_X86_5fMOVZX32_5f16_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVZX32_5f16_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVZX32_5f16_5fRR);;
 let sail_hl_X86_5fMOVZX32_5f8_5fLEGACY_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVZX32_5f8_5fLEGACY_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVZX32_5f8_5fLEGACY_5fRR);;
 let sail_hl_X86_5fMOVZX32_5f8_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVZX32_5f8_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVZX32_5f8_5fRR);;
 let sail_hl_X86_5fMOVZX64_5f16_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVZX64_5f16_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVZX64_5f16_5fRR);;
 let sail_hl_X86_5fMOVZX64_5f8_5fRR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVZX64_5f8_5fRR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fMOVZX64_5f8_5fRR);;
 let sail_hl_X86_5fSETB8_5fLEGACY_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETB8_5fLEGACY_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETB8_5fLEGACY_5fR);;
 let sail_hl_X86_5fSETB8_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETB8_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETB8_5fR);;
 let sail_hl_X86_5fSETBE8_5fLEGACY_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETBE8_5fLEGACY_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETBE8_5fLEGACY_5fR);;
 let sail_hl_X86_5fSETBE8_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETBE8_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETBE8_5fR);;
 let sail_hl_X86_5fSETL8_5fLEGACY_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETL8_5fLEGACY_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETL8_5fLEGACY_5fR);;
 let sail_hl_X86_5fSETL8_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETL8_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETL8_5fR);;
 let sail_hl_X86_5fSETLE8_5fLEGACY_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETLE8_5fLEGACY_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETLE8_5fLEGACY_5fR);;
 let sail_hl_X86_5fSETLE8_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETLE8_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETLE8_5fR);;
 let sail_hl_X86_5fSETNB8_5fLEGACY_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNB8_5fLEGACY_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNB8_5fLEGACY_5fR);;
 let sail_hl_X86_5fSETNB8_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNB8_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNB8_5fR);;
 let sail_hl_X86_5fSETNBE8_5fLEGACY_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNBE8_5fLEGACY_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNBE8_5fLEGACY_5fR);;
 let sail_hl_X86_5fSETNBE8_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNBE8_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNBE8_5fR);;
 let sail_hl_X86_5fSETNL8_5fLEGACY_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNL8_5fLEGACY_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNL8_5fLEGACY_5fR);;
 let sail_hl_X86_5fSETNL8_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNL8_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNL8_5fR);;
 let sail_hl_X86_5fSETNLE8_5fLEGACY_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNLE8_5fLEGACY_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNLE8_5fLEGACY_5fR);;
 let sail_hl_X86_5fSETNLE8_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNLE8_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNLE8_5fR);;
 let sail_hl_X86_5fSETNO8_5fLEGACY_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNO8_5fLEGACY_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNO8_5fLEGACY_5fR);;
 let sail_hl_X86_5fSETNO8_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNO8_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNO8_5fR);;
 let sail_hl_X86_5fSETNP8_5fLEGACY_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNP8_5fLEGACY_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNP8_5fLEGACY_5fR);;
 let sail_hl_X86_5fSETNP8_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNP8_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNP8_5fR);;
 let sail_hl_X86_5fSETNS8_5fLEGACY_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNS8_5fLEGACY_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNS8_5fLEGACY_5fR);;
 let sail_hl_X86_5fSETNS8_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNS8_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNS8_5fR);;
 let sail_hl_X86_5fSETNZ8_5fLEGACY_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNZ8_5fLEGACY_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNZ8_5fLEGACY_5fR);;
 let sail_hl_X86_5fSETNZ8_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNZ8_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETNZ8_5fR);;
 let sail_hl_X86_5fSETO8_5fLEGACY_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETO8_5fLEGACY_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETO8_5fLEGACY_5fR);;
 let sail_hl_X86_5fSETO8_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETO8_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETO8_5fR);;
 let sail_hl_X86_5fSETP8_5fLEGACY_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETP8_5fLEGACY_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETP8_5fLEGACY_5fR);;
 let sail_hl_X86_5fSETP8_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETP8_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETP8_5fR);;
 let sail_hl_X86_5fSETS8_5fLEGACY_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETS8_5fLEGACY_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETS8_5fLEGACY_5fR);;
 let sail_hl_X86_5fSETS8_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETS8_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETS8_5fR);;
 let sail_hl_X86_5fSETZ8_5fLEGACY_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETZ8_5fLEGACY_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETZ8_5fLEGACY_5fR);;
 let sail_hl_X86_5fSETZ8_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5f16; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f15; sail_hl_shared_x86_2dselect_blend_5f14; sail_hl_shared_x86_2dselect_sign_5fextend_5f13; sail_hl_shared_x86_2dselect_eval_5fcc_5f12; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f11; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f10; sail_hl_shared_x86_2dselect_modrm_5freg_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETZ8_5fR);;
+(REWRITE_RULE [sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f19; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f18; sail_hl_shared_x86_2dselect_read_5fgpr_5f17; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2dselect_blend_5f15; sail_hl_shared_x86_2dselect_eval_5fcc_5f14; sail_hl_shared_x86_2dselect_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2dselect_get_5faddress_5fsize_5f12; sail_hl_shared_x86_2dselect_modrm_5freg_5f11; sail_hl_shared_x86_2dselect_sign_5fextend_5f10; sail_hl_shared_x86_2dselect_read_5fgpr_5f9; sail_hl_shared_x86_2dselect_bswap_5f8; sail_hl_shared_x86_2dselect_read_5fgpr_5f7; sail_hl_shared_x86_2dselect_zero_5fextend_5f6; sail_hl_shared_x86_2dselect__5f_5fid_5f5; sail_hl_shared_x86_2dselect_bswap_5f4; sail_hl_shared_x86_2dselect_read_5fgpr_5f3; sail_hl_shared_x86_2dselect_opsize_5f2; sail_hl_shared_x86_2dselect_to_5fbits_5f1; sail_hl_shared_x86_2dselect_default_5fprefixes_5f0] sail_hl_X86_5fSETZ8_5fR);;

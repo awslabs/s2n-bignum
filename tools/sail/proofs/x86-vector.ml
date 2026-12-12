@@ -105,6 +105,8 @@ let SAIL_HL_X86_VECTOR_BINARY_CLAIMS = map
   (fun (instruction, width, source, target) ->
     SAIL_HL_X86_VECTOR_CLAIM instruction width source target
       ["n",width; "m",width]) [
+  "VPSLLVQ",256,sail_hl_X86_5fVPSLLVQ256_5fRRR,x86_VPSLLVQ;
+  "VPSLLVQ",128,sail_hl_X86_5fVPSLLVQ128_5fRRR,x86_VPSLLVQ;
   "VPADDQ",256,sail_hl_X86_5fVPADDQ256_5fRRR,x86_VPADDQ;
   "VPADDQ",128,sail_hl_X86_5fVPADDQ128_5fRRR,x86_VPADDQ;
   "VPADDD",256,sail_hl_X86_5fVPADDD256_5fRRR,x86_VPADDD;
@@ -255,8 +257,8 @@ let SAIL_HL_X86_VECTOR_CLAIMS =
   SAIL_HL_X86_VECTOR_BINARY_CLAIMS @ SAIL_HL_X86_VECTOR_WIDEN_CLAIMS @
   SAIL_HL_X86_VECTOR_UNARY_CLAIMS @ SAIL_HL_X86_VPTEST_CLAIMS @
   SAIL_HL_X86_VECTOR_IMMEDIATE_CLAIMS;;
-if length SAIL_HL_X86_VECTOR_CLAIMS <> 80 ||
-   length(setify(map fst SAIL_HL_X86_VECTOR_CLAIMS)) <> 80 then
+if length SAIL_HL_X86_VECTOR_CLAIMS <> 82 ||
+   length(setify(map fst SAIL_HL_X86_VECTOR_CLAIMS)) <> 82 then
   failwith "vector claim count or duplicate";;
 List.iter sail_hl_report SAIL_HL_X86_VECTOR_CLAIMS;;
 check_axioms ();;

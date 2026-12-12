@@ -4,6 +4,12 @@
    interpretations of the whole run are in x86-shina.context.
 
    Supplied inputs
+     {sail_input|HOL_INPUT_decode_execute__fetch__and_fetch_modrm__inputs_2__acquired_scan_prefixes__opcode_105__evaluated__size_2 [fix opcode (result.1) : bitvector(8) = 0b01101001; input 0, parameter __hol_input0 (result.0) : Prefixes] <- scan_prefixes() at insn_dispatch.sail:921:23-921:38 : (Prefixes, bitvector(8)) (replacement: (__hol_input0, 0b01101001))|sail_input}
+     {sail_input|HOL_INPUT_decode_execute__fetch__and_fetch_modrm__inputs_2__acquired_scan_prefixes__opcode_105__evaluated__size_2 [input 1, parameter __hol_input1] <- fetch_modrm(pfx) at insn_dispatch.sail:1235:26-1235:42 : (GPRRef, RM)|sail_input}
+     {sail_input|HOL_INPUT_decode_execute__fetch__and_fetch_modrm__inputs_2__acquired_scan_prefixes__opcode_105__evaluated__size_2 [input 2, parameter __hol_input2] <- fetch(if eq_int(os, 16) then 2 else 4) at insn_dispatch.sail:1237:39-1237:71 : bitvector((8 * 2))|sail_input}
+     {sail_input|HOL_INPUT_decode_execute__fetch__and_fetch_modrm__inputs_2__acquired_scan_prefixes__opcode_107__evaluated__size_1 [fix opcode (result.1) : bitvector(8) = 0b01101011; input 0, parameter __hol_input0 (result.0) : Prefixes] <- scan_prefixes() at insn_dispatch.sail:921:23-921:38 : (Prefixes, bitvector(8)) (replacement: (__hol_input0, 0b01101011))|sail_input}
+     {sail_input|HOL_INPUT_decode_execute__fetch__and_fetch_modrm__inputs_2__acquired_scan_prefixes__opcode_107__evaluated__size_1 [input 1, parameter __hol_input1] <- fetch_modrm(pfx) at insn_dispatch.sail:1262:26-1262:42 : (GPRRef, RM)|sail_input}
+     {sail_input|HOL_INPUT_decode_execute__fetch__and_fetch_modrm__inputs_2__acquired_scan_prefixes__opcode_107__evaluated__size_1 [input 2, parameter __hol_input2] <- fetch(1) at insn_dispatch.sail:1264:39-1264:47 : bitvector((8 * 1))|sail_input}
      {sail_input|HOL_INPUT_decode_execute__fetch__through_fetch_modrm__acquired_scan_prefixes__opcode_132 [fix opcode (result.1) : bitvector(8) = 0b10000100; input 0, parameter __hol_input0 (result.0) : Prefixes] <- scan_prefixes() at insn_dispatch.sail:921:23-921:38 : (Prefixes, bitvector(8)) (replacement: (__hol_input0, 0b10000100))|sail_input}
      {sail_input|HOL_INPUT_decode_execute__fetch__through_fetch_modrm__acquired_scan_prefixes__opcode_132 [input 1, parameter __hol_input1] <- fetch(1) at insn_modrm.sail:413:22-413:30 : bitvector((8 * 1)) (retained caller: fetch_modrm(pfx) at insn_dispatch.sail:1355:26-1355:42 -> HOL_INPUT_fetch_modrm__fetch, input 0)|sail_input}
      {sail_input|HOL_INPUT_decode_execute__fetch__through_fetch_modrm__acquired_scan_prefixes__opcode_133 [fix opcode (result.1) : bitvector(8) = 0b10000101; input 0, parameter __hol_input0 (result.0) : Prefixes] <- scan_prefixes() at insn_dispatch.sail:921:23-921:38 : (Prefixes, bitvector(8)) (replacement: (__hol_input0, 0b10000101))|sail_input}
@@ -3050,6 +3056,198 @@ let sail_hl_X86_5fIMUL16_5fRR = new_definition
     v235) in
     (v216 = t))))))))))))))))))))))))))))))))))))))))))`;;
 
+(* Source assumptions: initial-enum cur_mode=LongMode.
+   These constrain Sail's processor/input state; specialization is trusted. *)
+(* Sail source "HOL_INPUT_decode_execute__fetch__and_fetch_modrm__inputs_2__acquired_scan_prefixes__opcode_105__evaluated__size_2 declaration", "insn_dispatch.sail:920" *)
+(* Sail source "HOL_INPUT_decode_execute__fetch__and_fetch_modrm__inputs_2__acquired_scan_prefixes__opcode_105__evaluated__size_2", "insn_dispatch.sail:920" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "default_prefixes declaration", "operands.sail:34" *)
+(* Sail source "default_prefixes", "operands.sail:35" *)
+(* Sail source "is_nonzero declaration", "branchless.sail:38" *)
+(* Sail source "is_nonzero", "branchless.sail:39" *)
+(* Sail source "opsize declaration", "operands.sail:190" *)
+(* Sail source "opsize", "operands.sail:191" *)
+(* Sail source "or_reduce declaration", "branchless.sail:22" *)
+(* Sail source "or_reduce", "branchless.sail:23" *)
+(* Sail source "read_gpr declaration", "regs.sail:30" *)
+(* Sail source "read_gpr", "regs.sail:31" *)
+(* Sail source "read_gpr_ref declaration", "regs.sail:55" *)
+(* Sail source "read_gpr_ref", "regs.sail:56" *)
+(* Sail source "read_rm_val declaration", "operands.sail:271" *)
+(* Sail source "read_rm_val", "operands.sail:272" *)
+(* Sail source "sign_extend declaration", "prelude.sail:46" *)
+(* Sail source "sign_extend", "prelude.sail:48" *)
+(* Sail source "to_bits_truncate declaration", "prelude.sail:122" *)
+(* Sail source "to_bits_truncate", "prelude.sail:123" *)
+(* Sail source "write_gpr declaration", "regs.sail:44" *)
+(* Sail source "write_gpr", "regs.sail:45" *)
+(* Sail source "write_gpr_ref declaration", "regs.sail:69" *)
+(* Sail source "write_gpr_ref", "regs.sail:70" *)
+(* Sail source "zero_extend declaration", "prelude.sail:47" *)
+(* Sail source "zero_extend", "prelude.sail:49" *)
+(* Source input boundary: HOL_INPUT_decode_execute__fetch__and_fetch_modrm__inputs_2__acquired_scan_prefixes__opcode_105__evaluated__size_2 input 2, parameter __hol_input2, replaces
+   one fetch call in decode_execute. Its effects are outside this relation;
+   all remaining source statements are retained and rechecked by Sail. *)
+(* Source input boundary: HOL_INPUT_decode_execute__fetch__and_fetch_modrm__inputs_2__acquired_scan_prefixes__opcode_105__evaluated__size_2 input 1, parameter __hol_input1, replaces
+   one fetch_modrm call in decode_execute. Its effects are outside this relation;
+   all remaining source statements are retained and rechecked by Sail. *)
+(* Acquired source input boundary in decode_execute: "scan_prefixes()".
+   Fix opcode : bitvector(8) to "0b01101001"; supplied fields: input 0 __hol_input0 : Prefixes.
+   The original immutable let and tuple shape remain. The excluded call's
+   effects are outside this relation; all other statements are rechecked. *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|X86_IMUL16_RRI16(d : bitvector(4), m : bitvector(4), imm : bitvector(16)) = HOL_INPUT_decode_execute__fetch__and_fetch_modrm__inputs_2__acquired_scan_prefixes__opcode_105__evaluated__size_2((), struct { default_prefixes() with has_opsize = true; has_rex = true; rex_w = false; rex_r = vector_access#(d, 3); rex_b = vector_access#(m, 3) }, (struct GPRRef { gpr_idx = unsigned(d); has_rex = true }, RM_reg(struct GPRRef { gpr_idx = unsigned(m); has_rex = true })), imm)|sail_entry}
+HOL parameters: v0 is d, v1 is m, v2 is imm.
+*)
+let sail_hl_X86_5fIMUL16_5fRRI16 = new_definition
+ `sail_hl_X86_5fIMUL16_5fRRI16 (v0:4 word) (v1:4 word) (v2:16 word) =
+    \(s:x86state) (t:x86state). (?(v214:1 word). (?(v217:1 word). (?(v220:1 word). (?(v223:1 word). (let v39 = ((& (val (v0:4 word))):int) in
+    (let v41 = (((v39:int),(T:bool)):(int#bool)) in
+    (let v43 = ((& (val (v1:4 word))):int) in
+    (let v45 = (((v43:int),(T:bool)):(int#bool)) in
+    (let v46 = ((INL (v45:(int#bool))):((int#bool)+(int#64 word))) in
+    (let v47 = ((v41:(int#bool)),(v46:((int#bool)+(int#64 word)))) in
+    (let ((v68:(int#bool)),(v69:((int#bool)+(int#64 word)))) = (v47:((int#bool)#((int#bool)+(int#64 word)))) in
+    (let (v82:64 word) = ((let (v78:16 word) = (((v2:16 word):16 word):16 word) in
+    ((word_sx (v78:16 word)):64 word)):64 word) in
+    (let (v87:(int#bool)) = (OUTL (v69:((int#bool)+(int#64 word)))) in
+    (let (v94:int) = ((FST (v87:(int#bool))):int) in
+    (let v103 = ((read (registers :> (element ((iword (v94:int)):4 word))) s):64 word) in
+    (let (v106:16 word) = ((word_subword (v103:64 word) (0,16)):16 word) in
+    (let v112 = ((word_subword (v106:16 word) (0,16)):16 word) in
+    (let v113 = ((ival (v112:16 word)):int) in
+    (let v119 = ((word_subword (v82:64 word) (0,16)):16 word) in
+    (let v120 = ((ival (v119:16 word)):int) in
+    (let (v121:int) = (((v113:int) * (v120:int)):int) in
+    (let (v126:64 word) = (((iword (v121:int)):64 word):64 word) in
+    (let (v136:32 word) = (((iword (v121:int)):32 word):32 word) in
+    (let v210 = ((let (v176:16 word) = ((word_xor ((word_subword (v136:32 word) (16,16)):16 word) ((let (v180:1 word) = ((word (bitval (bit 15 (v136:32 word)))):1 word) in
+    ((word_sx (v180:1 word)):16 word)):16 word)):16 word) in
+    ((word (bitval (bit 0 ((let (v200:512 word) = (((word_zx (v176:16 word)):512 word):512 word) in
+    (let (v201:512 word) = ((word_or (v200:512 word) ((word_ushr (v200:512 word) (num_of_int ((& 1):int))):512 word)):512 word) in
+    (let (v202:512 word) = ((word_or (v201:512 word) ((word_ushr (v201:512 word) (num_of_int ((& 2):int))):512 word)):512 word) in
+    (let (v203:512 word) = ((word_or (v202:512 word) ((word_ushr (v202:512 word) (num_of_int ((& 4):int))):512 word)):512 word) in
+    (let (v204:512 word) = ((word_or (v203:512 word) ((word_ushr (v203:512 word) (num_of_int ((& 8):int))):512 word)):512 word) in
+    (let (v205:512 word) = ((word_or (v204:512 word) ((word_ushr (v204:512 word) (num_of_int ((& 16):int))):512 word)):512 word) in
+    (let (v206:512 word) = ((word_or (v205:512 word) ((word_ushr (v205:512 word) (num_of_int ((& 32):int))):512 word)):512 word) in
+    (let (v207:512 word) = ((word_or (v206:512 word) ((word_ushr (v206:512 word) (num_of_int ((& 64):int))):512 word)):512 word) in
+    (let (v208:512 word) = ((word_or (v207:512 word) ((word_ushr (v207:512 word) (num_of_int ((& 128):int))):512 word)):512 word) in
+    (let (v209:512 word) = ((word_or (v208:512 word) ((word_ushr (v208:512 word) (num_of_int ((& 256):int))):512 word)):512 word) in
+    ((word (bitval (bit 0 (v209:512 word)))):1 word))))))))))):1 word)))):1 word)):1 word) in
+    (let v211 = (write CF (bit 0 v210) s) in
+    (let v212 = ((word (bitval (read CF v211))):1 word) in
+    (let v213 = (write OF (bit 0 v212) v211) in
+    (let v216 = (write SF (bit 0 (v214:1 word)) v213) in
+    (let v219 = (write ZF (bit 0 (v217:1 word)) v216) in
+    (let v222 = (write AF (bit 0 (v220:1 word)) v219) in
+    (let v225 = (write PF (bit 0 (v223:1 word)) v222) in
+    (let v241 = ((word_subword (v126:64 word) (0,16)):16 word) in
+    (let (v245:int) = ((FST (v68:(int#bool))):int) in
+    (let v273 = (let v292 = (let v294 = ((read (registers :> (element ((iword (v245:int)):4 word))) v225):64 word) in
+    (let v297 = ((word_subword (v294:64 word) (16,48)):48 word) in
+    (let v299 = ((word_join (v297:48 word) (v241:16 word)):64 word) in
+    (let v300 = (write (registers :> (element ((iword (v245:int)):4 word))) v299 v225) in
+    v300)))) in
+    v292) in
+    (v273 = t)))))))))))))))))))))))))))))))))))`;;
+
+(* Source assumptions: initial-enum cur_mode=LongMode.
+   These constrain Sail's processor/input state; specialization is trusted. *)
+(* Sail source "HOL_INPUT_decode_execute__fetch__and_fetch_modrm__inputs_2__acquired_scan_prefixes__opcode_107__evaluated__size_1 declaration", "insn_dispatch.sail:920" *)
+(* Sail source "HOL_INPUT_decode_execute__fetch__and_fetch_modrm__inputs_2__acquired_scan_prefixes__opcode_107__evaluated__size_1", "insn_dispatch.sail:920" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "default_prefixes declaration", "operands.sail:34" *)
+(* Sail source "default_prefixes", "operands.sail:35" *)
+(* Sail source "is_nonzero declaration", "branchless.sail:38" *)
+(* Sail source "is_nonzero", "branchless.sail:39" *)
+(* Sail source "opsize declaration", "operands.sail:190" *)
+(* Sail source "opsize", "operands.sail:191" *)
+(* Sail source "or_reduce declaration", "branchless.sail:22" *)
+(* Sail source "or_reduce", "branchless.sail:23" *)
+(* Sail source "read_gpr declaration", "regs.sail:30" *)
+(* Sail source "read_gpr", "regs.sail:31" *)
+(* Sail source "read_gpr_ref declaration", "regs.sail:55" *)
+(* Sail source "read_gpr_ref", "regs.sail:56" *)
+(* Sail source "read_rm_val declaration", "operands.sail:271" *)
+(* Sail source "read_rm_val", "operands.sail:272" *)
+(* Sail source "sign_extend declaration", "prelude.sail:46" *)
+(* Sail source "sign_extend", "prelude.sail:48" *)
+(* Sail source "to_bits_truncate declaration", "prelude.sail:122" *)
+(* Sail source "to_bits_truncate", "prelude.sail:123" *)
+(* Sail source "write_gpr declaration", "regs.sail:44" *)
+(* Sail source "write_gpr", "regs.sail:45" *)
+(* Sail source "write_gpr_ref declaration", "regs.sail:69" *)
+(* Sail source "write_gpr_ref", "regs.sail:70" *)
+(* Sail source "zero_extend declaration", "prelude.sail:47" *)
+(* Sail source "zero_extend", "prelude.sail:49" *)
+(* Source input boundary: HOL_INPUT_decode_execute__fetch__and_fetch_modrm__inputs_2__acquired_scan_prefixes__opcode_107__evaluated__size_1 input 2, parameter __hol_input2, replaces
+   one fetch call in decode_execute. Its effects are outside this relation;
+   all remaining source statements are retained and rechecked by Sail. *)
+(* Source input boundary: HOL_INPUT_decode_execute__fetch__and_fetch_modrm__inputs_2__acquired_scan_prefixes__opcode_107__evaluated__size_1 input 1, parameter __hol_input1, replaces
+   one fetch_modrm call in decode_execute. Its effects are outside this relation;
+   all remaining source statements are retained and rechecked by Sail. *)
+(* Acquired source input boundary in decode_execute: "scan_prefixes()".
+   Fix opcode : bitvector(8) to "0b01101011"; supplied fields: input 0 __hol_input0 : Prefixes.
+   The original immutable let and tuple shape remain. The excluded call's
+   effects are outside this relation; all other statements are rechecked. *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|X86_IMUL16_RRI8(d : bitvector(4), m : bitvector(4), imm : bitvector(8)) = HOL_INPUT_decode_execute__fetch__and_fetch_modrm__inputs_2__acquired_scan_prefixes__opcode_107__evaluated__size_1((), struct { default_prefixes() with has_opsize = true; has_rex = true; rex_w = false; rex_r = vector_access#(d, 3); rex_b = vector_access#(m, 3) }, (struct GPRRef { gpr_idx = unsigned(d); has_rex = true }, RM_reg(struct GPRRef { gpr_idx = unsigned(m); has_rex = true })), imm)|sail_entry}
+HOL parameters: v0 is d, v1 is m, v2 is imm.
+*)
+let sail_hl_X86_5fIMUL16_5fRRI8 = new_definition
+ `sail_hl_X86_5fIMUL16_5fRRI8 (v0:4 word) (v1:4 word) (v2:8 word) =
+    \(s:x86state) (t:x86state). (?(v212:1 word). (?(v215:1 word). (?(v218:1 word). (?(v221:1 word). (let v39 = ((& (val (v0:4 word))):int) in
+    (let v41 = (((v39:int),(T:bool)):(int#bool)) in
+    (let v43 = ((& (val (v1:4 word))):int) in
+    (let v45 = (((v43:int),(T:bool)):(int#bool)) in
+    (let v46 = ((INL (v45:(int#bool))):((int#bool)+(int#64 word))) in
+    (let v47 = ((v41:(int#bool)),(v46:((int#bool)+(int#64 word)))) in
+    (let ((v68:(int#bool)),(v69:((int#bool)+(int#64 word)))) = (v47:((int#bool)#((int#bool)+(int#64 word)))) in
+    (let (v80:64 word) = ((let (v76:8 word) = (((v2:8 word):8 word):8 word) in
+    ((word_sx (v76:8 word)):64 word)):64 word) in
+    (let (v85:(int#bool)) = (OUTL (v69:((int#bool)+(int#64 word)))) in
+    (let (v92:int) = ((FST (v85:(int#bool))):int) in
+    (let v101 = ((read (registers :> (element ((iword (v92:int)):4 word))) s):64 word) in
+    (let (v104:16 word) = ((word_subword (v101:64 word) (0,16)):16 word) in
+    (let v110 = ((word_subword (v104:16 word) (0,16)):16 word) in
+    (let v111 = ((ival (v110:16 word)):int) in
+    (let v117 = ((word_subword (v80:64 word) (0,16)):16 word) in
+    (let v118 = ((ival (v117:16 word)):int) in
+    (let (v119:int) = (((v111:int) * (v118:int)):int) in
+    (let (v124:64 word) = (((iword (v119:int)):64 word):64 word) in
+    (let (v134:32 word) = (((iword (v119:int)):32 word):32 word) in
+    (let v208 = ((let (v174:16 word) = ((word_xor ((word_subword (v134:32 word) (16,16)):16 word) ((let (v178:1 word) = ((word (bitval (bit 15 (v134:32 word)))):1 word) in
+    ((word_sx (v178:1 word)):16 word)):16 word)):16 word) in
+    ((word (bitval (bit 0 ((let (v198:512 word) = (((word_zx (v174:16 word)):512 word):512 word) in
+    (let (v199:512 word) = ((word_or (v198:512 word) ((word_ushr (v198:512 word) (num_of_int ((& 1):int))):512 word)):512 word) in
+    (let (v200:512 word) = ((word_or (v199:512 word) ((word_ushr (v199:512 word) (num_of_int ((& 2):int))):512 word)):512 word) in
+    (let (v201:512 word) = ((word_or (v200:512 word) ((word_ushr (v200:512 word) (num_of_int ((& 4):int))):512 word)):512 word) in
+    (let (v202:512 word) = ((word_or (v201:512 word) ((word_ushr (v201:512 word) (num_of_int ((& 8):int))):512 word)):512 word) in
+    (let (v203:512 word) = ((word_or (v202:512 word) ((word_ushr (v202:512 word) (num_of_int ((& 16):int))):512 word)):512 word) in
+    (let (v204:512 word) = ((word_or (v203:512 word) ((word_ushr (v203:512 word) (num_of_int ((& 32):int))):512 word)):512 word) in
+    (let (v205:512 word) = ((word_or (v204:512 word) ((word_ushr (v204:512 word) (num_of_int ((& 64):int))):512 word)):512 word) in
+    (let (v206:512 word) = ((word_or (v205:512 word) ((word_ushr (v205:512 word) (num_of_int ((& 128):int))):512 word)):512 word) in
+    (let (v207:512 word) = ((word_or (v206:512 word) ((word_ushr (v206:512 word) (num_of_int ((& 256):int))):512 word)):512 word) in
+    ((word (bitval (bit 0 (v207:512 word)))):1 word))))))))))):1 word)))):1 word)):1 word) in
+    (let v209 = (write CF (bit 0 v208) s) in
+    (let v210 = ((word (bitval (read CF v209))):1 word) in
+    (let v211 = (write OF (bit 0 v210) v209) in
+    (let v214 = (write SF (bit 0 (v212:1 word)) v211) in
+    (let v217 = (write ZF (bit 0 (v215:1 word)) v214) in
+    (let v220 = (write AF (bit 0 (v218:1 word)) v217) in
+    (let v223 = (write PF (bit 0 (v221:1 word)) v220) in
+    (let v239 = ((word_subword (v124:64 word) (0,16)):16 word) in
+    (let (v243:int) = ((FST (v68:(int#bool))):int) in
+    (let v271 = (let v290 = (let v292 = ((read (registers :> (element ((iword (v243:int)):4 word))) v223):64 word) in
+    (let v295 = ((word_subword (v292:64 word) (16,48)):48 word) in
+    (let v297 = ((word_join (v295:48 word) (v239:16 word)):64 word) in
+    (let v298 = (write (registers :> (element ((iword (v243:int)):4 word))) v297 v223) in
+    v298)))) in
+    v290) in
+    (v271 = t)))))))))))))))))))))))))))))))))))`;;
+
 (* Sail source "RAX global", "regs.sail:104" *)
 (* Sail source "__id declaration", "corelib.sail:49" *)
 (* Sail source "__id", "corelib.sail:51" *)
@@ -5927,6 +6125,16 @@ let sail_hl_X86_5fIMUL16_5fRR = CONV_RULE
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
 (REWRITE_RULE [sail_hl_shared_x86_2darithmetic_update_5fflags_5fsbb_5f58; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsbb_5f57; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsbb_5f56; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsbb_5f55; sail_hl_shared_x86_2darithmetic_zeros_5f54; sail_hl_shared_x86_2darithmetic_vex_5fgpr_5fsize_5f53; sail_hl_shared_x86_2darithmetic_neq_5fanything_5f52; sail_hl_shared_x86_2darithmetic_exec_5finc_5f51; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5fno_5fcf_5f50; sail_hl_shared_x86_2darithmetic_exec_5finc_5f49; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5fno_5fcf_5f48; sail_hl_shared_x86_2darithmetic_exec_5finc_5f47; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5fno_5fcf_5f46; sail_hl_shared_x86_2darithmetic_exec_5finc_5f45; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5fno_5fcf_5f44; sail_hl_shared_x86_2darithmetic_read_5fgpr_5f43; sail_hl_shared_x86_2darithmetic_opsize_5f42; sail_hl_shared_x86_2darithmetic_is_5fnonzero_5f41; sail_hl_shared_x86_2darithmetic_or_5freduce_5f40; sail_hl_shared_x86_2darithmetic_to_5fbits_5ftruncate_5f39; sail_hl_shared_x86_2darithmetic_exec_5fdec_5f38; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5fno_5fcf_5f37; sail_hl_shared_x86_2darithmetic_exec_5fdec_5f36; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5fno_5fcf_5f35; sail_hl_shared_x86_2darithmetic_exec_5fdec_5f34; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5fno_5fcf_5f33; sail_hl_shared_x86_2darithmetic_exec_5fdec_5f32; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5fno_5fcf_5f31; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5f30; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5f29; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5f28; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5f27; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5f26; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5f25; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5f24; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5f23; sail_hl_shared_x86_2darithmetic_get_5faddress_5fsize_5f22; sail_hl_shared_x86_2darithmetic_modrm_5freg_5f21; sail_hl_shared_x86_2darithmetic_get_5fmandatory_5fprefix_5f20; sail_hl_shared_x86_2darithmetic_default_5fprefixes_5f19; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadc_5f18; sail_hl_shared_x86_2darithmetic_update_5fSF_5fZF_5fPF_5f17; sail_hl_shared_x86_2darithmetic_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadc_5f15; sail_hl_shared_x86_2darithmetic_update_5fSF_5fZF_5fPF_5f14; sail_hl_shared_x86_2darithmetic_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2darithmetic_read_5fgpr_5f12; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadc_5f11; sail_hl_shared_x86_2darithmetic_update_5fSF_5fZF_5fPF_5f10; sail_hl_shared_x86_2darithmetic_read_5fgpr_5fref_5f9; sail_hl_shared_x86_2darithmetic_read_5fgpr_5f8; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadc_5f7; sail_hl_shared_x86_2darithmetic_update_5fSF_5fZF_5fPF_5f6; sail_hl_shared_x86_2darithmetic_compute_5fPF_5f5; sail_hl_shared_x86_2darithmetic_sign_5fextend_5f4; sail_hl_shared_x86_2darithmetic_zero_5fextend_5f3; sail_hl_shared_x86_2darithmetic_read_5fgpr_5fref_5f2; sail_hl_shared_x86_2darithmetic_read_5fgpr_5f1; sail_hl_shared_x86_2darithmetic__5f_5fid_5f0] sail_hl_X86_5fIMUL16_5fRR);;
+let sail_hl_X86_5fIMUL16_5fRRI16 = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_x86_2darithmetic_update_5fflags_5fsbb_5f58; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsbb_5f57; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsbb_5f56; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsbb_5f55; sail_hl_shared_x86_2darithmetic_zeros_5f54; sail_hl_shared_x86_2darithmetic_vex_5fgpr_5fsize_5f53; sail_hl_shared_x86_2darithmetic_neq_5fanything_5f52; sail_hl_shared_x86_2darithmetic_exec_5finc_5f51; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5fno_5fcf_5f50; sail_hl_shared_x86_2darithmetic_exec_5finc_5f49; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5fno_5fcf_5f48; sail_hl_shared_x86_2darithmetic_exec_5finc_5f47; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5fno_5fcf_5f46; sail_hl_shared_x86_2darithmetic_exec_5finc_5f45; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5fno_5fcf_5f44; sail_hl_shared_x86_2darithmetic_read_5fgpr_5f43; sail_hl_shared_x86_2darithmetic_opsize_5f42; sail_hl_shared_x86_2darithmetic_is_5fnonzero_5f41; sail_hl_shared_x86_2darithmetic_or_5freduce_5f40; sail_hl_shared_x86_2darithmetic_to_5fbits_5ftruncate_5f39; sail_hl_shared_x86_2darithmetic_exec_5fdec_5f38; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5fno_5fcf_5f37; sail_hl_shared_x86_2darithmetic_exec_5fdec_5f36; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5fno_5fcf_5f35; sail_hl_shared_x86_2darithmetic_exec_5fdec_5f34; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5fno_5fcf_5f33; sail_hl_shared_x86_2darithmetic_exec_5fdec_5f32; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5fno_5fcf_5f31; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5f30; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5f29; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5f28; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5f27; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5f26; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5f25; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5f24; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5f23; sail_hl_shared_x86_2darithmetic_get_5faddress_5fsize_5f22; sail_hl_shared_x86_2darithmetic_modrm_5freg_5f21; sail_hl_shared_x86_2darithmetic_get_5fmandatory_5fprefix_5f20; sail_hl_shared_x86_2darithmetic_default_5fprefixes_5f19; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadc_5f18; sail_hl_shared_x86_2darithmetic_update_5fSF_5fZF_5fPF_5f17; sail_hl_shared_x86_2darithmetic_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadc_5f15; sail_hl_shared_x86_2darithmetic_update_5fSF_5fZF_5fPF_5f14; sail_hl_shared_x86_2darithmetic_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2darithmetic_read_5fgpr_5f12; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadc_5f11; sail_hl_shared_x86_2darithmetic_update_5fSF_5fZF_5fPF_5f10; sail_hl_shared_x86_2darithmetic_read_5fgpr_5fref_5f9; sail_hl_shared_x86_2darithmetic_read_5fgpr_5f8; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadc_5f7; sail_hl_shared_x86_2darithmetic_update_5fSF_5fZF_5fPF_5f6; sail_hl_shared_x86_2darithmetic_compute_5fPF_5f5; sail_hl_shared_x86_2darithmetic_sign_5fextend_5f4; sail_hl_shared_x86_2darithmetic_zero_5fextend_5f3; sail_hl_shared_x86_2darithmetic_read_5fgpr_5fref_5f2; sail_hl_shared_x86_2darithmetic_read_5fgpr_5f1; sail_hl_shared_x86_2darithmetic__5f_5fid_5f0] sail_hl_X86_5fIMUL16_5fRRI16);;
+let sail_hl_X86_5fIMUL16_5fRRI8 = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_x86_2darithmetic_update_5fflags_5fsbb_5f58; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsbb_5f57; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsbb_5f56; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsbb_5f55; sail_hl_shared_x86_2darithmetic_zeros_5f54; sail_hl_shared_x86_2darithmetic_vex_5fgpr_5fsize_5f53; sail_hl_shared_x86_2darithmetic_neq_5fanything_5f52; sail_hl_shared_x86_2darithmetic_exec_5finc_5f51; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5fno_5fcf_5f50; sail_hl_shared_x86_2darithmetic_exec_5finc_5f49; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5fno_5fcf_5f48; sail_hl_shared_x86_2darithmetic_exec_5finc_5f47; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5fno_5fcf_5f46; sail_hl_shared_x86_2darithmetic_exec_5finc_5f45; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5fno_5fcf_5f44; sail_hl_shared_x86_2darithmetic_read_5fgpr_5f43; sail_hl_shared_x86_2darithmetic_opsize_5f42; sail_hl_shared_x86_2darithmetic_is_5fnonzero_5f41; sail_hl_shared_x86_2darithmetic_or_5freduce_5f40; sail_hl_shared_x86_2darithmetic_to_5fbits_5ftruncate_5f39; sail_hl_shared_x86_2darithmetic_exec_5fdec_5f38; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5fno_5fcf_5f37; sail_hl_shared_x86_2darithmetic_exec_5fdec_5f36; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5fno_5fcf_5f35; sail_hl_shared_x86_2darithmetic_exec_5fdec_5f34; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5fno_5fcf_5f33; sail_hl_shared_x86_2darithmetic_exec_5fdec_5f32; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5fno_5fcf_5f31; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5f30; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5f29; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5f28; sail_hl_shared_x86_2darithmetic_update_5fflags_5fsub_5f27; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5f26; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5f25; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5f24; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadd_5f23; sail_hl_shared_x86_2darithmetic_get_5faddress_5fsize_5f22; sail_hl_shared_x86_2darithmetic_modrm_5freg_5f21; sail_hl_shared_x86_2darithmetic_get_5fmandatory_5fprefix_5f20; sail_hl_shared_x86_2darithmetic_default_5fprefixes_5f19; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadc_5f18; sail_hl_shared_x86_2darithmetic_update_5fSF_5fZF_5fPF_5f17; sail_hl_shared_x86_2darithmetic_read_5fgpr_5fref_5f16; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadc_5f15; sail_hl_shared_x86_2darithmetic_update_5fSF_5fZF_5fPF_5f14; sail_hl_shared_x86_2darithmetic_read_5fgpr_5fref_5f13; sail_hl_shared_x86_2darithmetic_read_5fgpr_5f12; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadc_5f11; sail_hl_shared_x86_2darithmetic_update_5fSF_5fZF_5fPF_5f10; sail_hl_shared_x86_2darithmetic_read_5fgpr_5fref_5f9; sail_hl_shared_x86_2darithmetic_read_5fgpr_5f8; sail_hl_shared_x86_2darithmetic_update_5fflags_5fadc_5f7; sail_hl_shared_x86_2darithmetic_update_5fSF_5fZF_5fPF_5f6; sail_hl_shared_x86_2darithmetic_compute_5fPF_5f5; sail_hl_shared_x86_2darithmetic_sign_5fextend_5f4; sail_hl_shared_x86_2darithmetic_zero_5fextend_5f3; sail_hl_shared_x86_2darithmetic_read_5fgpr_5fref_5f2; sail_hl_shared_x86_2darithmetic_read_5fgpr_5f1; sail_hl_shared_x86_2darithmetic__5f_5fid_5f0] sail_hl_X86_5fIMUL16_5fRRI8);;
 let sail_hl_X86_5fIMUL18_5fLEGACY_5fR = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC

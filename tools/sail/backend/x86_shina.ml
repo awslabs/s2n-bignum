@@ -192,6 +192,24 @@ let truncated_multiply =
     true
   ) (scalar_forms [64;32;16])
 
+(* 69 and 6B both read a register source and multiply it by a signed
+   immediate. Supply the decoded register operands and the fetched bytes;
+   the dispatcher still checks the immediate fetch size and sign-extends it. *)
+let immediate_multiply =
+  List.map (fun (opcode, size) ->
+    let lift = input_lift ~input_size:size ~evaluate_arguments:true
+      ~expected_inputs:2 ~also_input_functions:["fetch_modrm"]
+      ~acquired:{callee="scan_prefixes"; fixed_binding="opcode",opcode}
+      "decode_execute" "fetch" in
+    let form = List.hd (scalar_forms [16]) in
+    let name = Printf.sprintf "X86_IMUL16_RRI%d" (8 * size) in
+    let operands = tuple [reference "d"; call "RM_reg" [reference "m"]] in
+    make ~family:"arithmetic" ~input_lifts:[lift] name
+      (scalar_parameters form ["d";"m"] @ ["imm",word (8 * size)])
+      (call_lifted_inputs ~acquired_inputs:[legacy_prefix form "d" "m"] lift
+        [unit] [operands; id "imm"]), true
+  ) [105,2; 107,1]
+
 (* Some ModR/M.reg fields select an operation rather than a destination.
    This constructs that three-bit encoding field; the upstream decoder
    still extracts and checks it. The r/m source remains variable. *)
@@ -296,7 +314,7 @@ let acquired_selections =
   ) acquired_scalar_forms
 
 let arithmetic_selections = alu @ unary @ multiply @ group3 @
-  truncated_multiply @ multiply_extended @ acquired_selections
+  truncated_multiply @ immediate_multiply @ multiply_extended @ acquired_selections
 let arithmetic = List.map fst arithmetic_selections
 
 let vector_binary =
@@ -312,7 +330,8 @@ let vector_binary =
               listed forms use W=0 or ignore it. Upstream's decode_vex3
               also copies W into rex_w, which vex_exec_binop does not
               read, so this prefix leaves rex_w false. *)
-           vex_prefix ~w:(operation = "VPSRLVQ") width "d" (unsigned "n") "m"]
+           vex_prefix ~w:(operation = "VPSRLVQ" || operation = "VPSLLVQ")
+             width "d" (unsigned "n") "m"]
           (modrm "d" "m"))
     ) ["VPADDB", 8, "PB_Add"; "VPADDW", 16, "PB_Add";
        "VPADDD", 32, "PB_Add"; "VPADDQ", 64, "PB_Add";
@@ -327,7 +346,8 @@ let vector_binary =
        "VPMULHRSW", 16, "PB_MulHRS"; "VPMULDQ", 64, "PB_Pmuldq";
        "VPMADDWD", 32, "PB_Pmaddwd"; "VPMADDUBSW", 16, "PB_Pmaddubsw";
        "VPCMPGTW", 16, "PB_CmpGt"; "VPCMPGTD", 32, "PB_CmpGt";
-       "VPSLLVD", 32, "PB_Sll"; "VPSRLVD", 32, "PB_Srl";
+       "VPSLLVD", 32, "PB_Sll"; "VPSLLVQ", 64, "PB_Sll";
+       "VPSRLVD", 32, "PB_Srl";
        "VPSRLVQ", 64, "PB_Srl"]
   ) [256; 128]
 
@@ -900,9 +920,9 @@ let sse =
     make ~family:"sse" ~input_lifts:[lift] name parameters
       (call_lifted lift [sse_prefix ?w ?mp (bit reg 3) (bit rm 3)]
          (modrm reg rm)) in
-  let imm_form ?w lift name parameters reg rm =
+  let imm_form ?w ?mp lift name parameters reg rm =
     make ~family:"sse" ~input_lifts:[lift] name (with_imm parameters)
-      (call_lifted_inputs lift [sse_prefix ?w (bit reg 3) (bit rm 3)]
+      (call_lifted_inputs lift [sse_prefix ?w ?mp (bit reg 3) (bit rm 3)]
          [modrm reg rm; id "imm"]) in
   let int_map ?through ?inputs opcode =
     dispatch ?through ?inputs "dispatch_2byte_sse_int" "op" opcode in
@@ -911,13 +931,23 @@ let sse =
   List.map (fun (instruction, opcode) ->
     move (int_map ~through:"sse_exec_binop" opcode)
       (sse_name instruction "" "RR") two "d" "m"
-  ) ["PADDD", 254; "PADDQ", 212; "PAND", 219; "PXOR", 239] @
+  ) ["PADDW", 253; "PADDD", 254; "PADDQ", 212;
+     "PSUBW", 249; "PSUBD", 250; "PSUBQ", 251;
+     "PMULLW", 213; "PMULHW", 229; "PMULHUW", 228;
+     "POR", 235; "PAND", 219; "PXOR", 239] @
   List.map (fun (instruction, opcode) ->
     move (int_map opcode) (sse_name instruction "" "RR") two "d" "m"
-  ) ["PCMPGTW", 101; "PCMPGTD", 102] @
+  ) ["PCMPGTW", 101; "PCMPGTD", 102; "PACKUSWB", 103;
+     "PUNPCKLBW", 96; "PUNPCKLWD", 97; "PUNPCKLDQ", 98;
+     "PUNPCKHWD", 105; "PUNPCKHDQ", 106; "PUNPCKLQDQ", 108] @
   [move (dispatch "dispatch_3byte_38_sse_int" "opcode" 0)
      (sse_name "PSHUFB" "" "RR") two "d" "m";
    imm_form (int_map ~inputs:2 112) (sse_name "PSHUFD" "" "RRI") two "d" "m";
+   imm_form ~mp:`None
+     (dispatch ~inputs:2 "dispatch_2byte_sse_fp" "op" 198)
+     (sse_name "SHUFPS" "" "RRI") two "d" "m";
+   imm_form (int_map ~inputs:2 196) (sse_name "PINSRW" "" "RRI") two "d" "m";
+   imm_form (int_map ~inputs:2 197) (sse_name "PEXTRW" "" "RRI") two "d" "m";
    imm_form (dispatch ~inputs:2 "dispatch_3byte_3a_sse_int" "opcode" 14)
      (sse_name "PBLENDW" "" "RRI") two "d" "m";
    imm_form (dispatch ~inputs:2 "dispatch_3byte_3a_sse_int" "opcode" 68)
@@ -937,7 +967,8 @@ let sse =
       (call_lifted_inputs lift
          [sse_prefix (bit_literal 1 0) (bit "d" 3)]
          [modrm_opcode selector "d"; id "imm"])
-  ) ["PSRLW", 113, 2; "PSRAD", 114, 4;
+  ) ["PSRLW", 113, 2; "PSRLD", 114, 2; "PSRLQ", 115, 2;
+     "PSLLD", 114, 6; "PSLLQ", 115, 6; "PSRAD", 114, 4;
      "PSLLDQ", 115, 7; "PSRLDQ", 115, 3] @
   (* Register moves: the load has the destination in ModR/M.reg, the
      store ("_STORE") in ModR/M.r/m. *)
@@ -1318,7 +1349,9 @@ let assumptions entries =
         entry.family = "vector" || entry.family = "avx2" ||
         entry.family = "sse" || entry.family = "aes" ||
         entry.family = "stack" || entry.family = "avx512" ||
-        entry.family = "memory") entries
+        entry.family = "memory" || entry.family = "string" ||
+        entry.family = "control" ||
+        List.mem entry.name ["X86_CBW16"; "X86_CWDE32"; "X86_CDQE64"]) entries
    then [Initial_enum ("cur_mode","LongMode")] else []) @
   List.map (fun (name,value) -> Initial_bool (name,value))
     (List.sort_uniq compare
@@ -1329,6 +1362,10 @@ let assumptions entries =
          | Some name when has entry.name -> Some (name,true)
          | _ -> None) count_selections @
        List.concat_map (fun form -> form.features) acquired))
+
+let memory_operand address =
+  call "RM_mem" [mk_exp (E_struct (SN_id (mk_id "MemRef"), [
+    mk_fexp (mk_id "seg") (id "DS"); mk_fexp (mk_id "addr") (id address)]))]
 
 (* LEAVE's original C9 branch retains operand-size selection and pop.
    Only instruction acquisition and the declared data-read boundary are
@@ -1374,7 +1411,13 @@ let stack =
   [evaluated "X86_PUSH64_I32" ["imm", word 32] 104 "imm";
    selection "X86_PUSH64_I8" ["imm", word 8] 106 plain [id "imm"];
    evaluated "X86_CALL64_REL32" ["offset", word 32] 232 "offset";
-   selection "X86_RET64" [] 195 plain []]
+   selection "X86_RET64" [] 195 plain [];
+   make ~family:"stack" "X86_PUSH64_R" ["m", word 4]
+     (call "dispatch_group5"
+       [int 6; call "RM_reg" [reference "m"]; default_prefix]);
+   make ~family:"stack" "X86_PUSH64_MEM" ["address", word 64]
+     (call "dispatch_group5"
+       [int 6; memory_operand "address"; default_prefix])]
 
 (* Memory-operand forms: LEA, MOVSB without a REP prefix, and the VEX
    VMOVHPD store.
@@ -1405,9 +1448,6 @@ let stack =
    zero, and RM_mem with address ea, as for LEA. The store goes through
    seg_linear as above. *)
 let memory =
-  let memory_operand address =
-    call "RM_mem" [mk_exp (E_struct (SN_id (mk_id "MemRef"), [
-      mk_fexp (mk_id "seg") (id "DS"); mk_fexp (mk_id "addr") (id address)]))] in
   let lea name size =
     let lift = input_lift ~evaluate_arguments:true
       ~acquired:{callee="scan_prefixes"; fixed_binding="opcode",141}
@@ -1441,16 +1481,47 @@ let memory =
                          "has_adsize", bit_literal 1 0;
                          "seg_override", call "None" [unit]]) []); vmovhpd]
 
-let entries = arithmetic @ vector @ avx2 @ shift @ move @ select @ bit_family @
-  sse @ aes @ count_family @ pext_family @ stack @ avx512 @
-  memory
+(* Opcode98 has implicit accumulator operands, unlike the general MOVSX
+   selections. Keep each prefix/width and the actual opcode body. *)
+let accumulator_extend =
+  List.map (fun (name, width) ->
+    fst (decoded_selection ~family:"select" ~through:None name [] 152
+      (prefix_fields ["has_opsize",bool (width = 16);
+        "has_rex",bool (width = 64); "rex_w",bool (width = 64)])
+      [])
+  ) ["X86_CBW16",16; "X86_CWDE32",32; "X86_CDQE64",64]
+
+(* Plain 64-bit string forms retain both DF directions and the original
+   register updates. REP is separate: its per-iteration source events
+   cannot equal the target's aggregate event trace. *)
+let string =
+  [make ~family:"string" "X86_MOVSQ64" []
+     (call "exec_movs" [int 64; int 64; default_prefix]);
+   make ~family:"string" "X86_STOSQ64" []
+     (call "exec_stos" [int 64; int 64])]
+
+(* Near indirect JMP keeps the original next_rip option-register write.
+   It is an ordinary component parameter, not a translator branch hook.
+   The consumer must interpret that pending target and its jump event
+   explicitly in the comparison theorem. *)
+let control =
+  [make ~family:"control" "X86_JMP64_R" ["m", word 4]
+     (call "dispatch_group5"
+       [int 4; call "RM_reg" [reference "m"]; default_prefix]);
+   make ~family:"control" "X86_JMP64_MEM" ["address", word 64]
+     (call "dispatch_group5"
+       [int 4; memory_operand "address"; default_prefix])]
+
+let entries = arithmetic @ vector @ avx2 @ shift @ move @ select @
+  accumulator_extend @ bit_family @ sse @ aes @ count_family @ pext_family @
+  stack @ avx512 @ memory @ string @ control
 let family_roots =
   ["arithmetic", List.map (fun (entry : Entry.t) -> entry.name) arithmetic;
    "vector", List.map (fun (entry : Entry.t) -> entry.name) vector;
    "avx2", List.map (fun (entry : Entry.t) -> entry.name) avx2;
    "shift", List.map (fun (entry : Entry.t) -> entry.name) shift;
    "move", List.map (fun (entry : Entry.t) -> entry.name) move;
-   "select", List.map (fun (entry : Entry.t) -> entry.name) select;
+   "select", List.map (fun (entry : Entry.t) -> entry.name) (select @ accumulator_extend);
    "bit", List.map (fun (entry : Entry.t) -> entry.name) bit_family;
    "sse", List.map (fun (entry : Entry.t) -> entry.name) sse;
    "aes", List.map (fun (entry : Entry.t) -> entry.name) aes;
@@ -1458,7 +1529,9 @@ let family_roots =
    "pext", List.map (fun (entry : Entry.t) -> entry.name) pext_family;
    "stack", List.map (fun (entry : Entry.t) -> entry.name) stack;
    "avx512", List.map (fun (entry : Entry.t) -> entry.name) avx512;
-   "memory", List.map (fun (entry : Entry.t) -> entry.name) memory]
+   "memory", List.map (fun (entry : Entry.t) -> entry.name) memory;
+   "string", List.map (fun (entry : Entry.t) -> entry.name) string;
+   "control", List.map (fun (entry : Entry.t) -> entry.name) control]
 let contracts =
   ["read_simd", true; "write_simd", false; "read_mem_data", false;
    "read_mem_linear", false; "write_mem_linear", false]

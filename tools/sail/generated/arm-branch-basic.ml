@@ -89,6 +89,30 @@ let sail_hl_arm_5fBL = new_definition
     (let v49 = (write PC (v46:64 word) v43) in
     (v49 = t)))))))`;;
 
+(* Sail source "decode_br_aarch64_instrs_branch_unconditional_register declaration", "src/instrs64.sail:3891" *)
+(* Sail source "decode_br_aarch64_instrs_branch_unconditional_register", "src/instrs64.sail:3893" *)
+(* Sail source "execute_aarch64_instrs_branch_unconditional_register declaration", "src/instrs64.sail:3717" *)
+(* Sail source "execute_aarch64_instrs_branch_unconditional_register", "src/instrs64.sail:3721" *)
+(* Sail source "neq_int declaration", "sail/lib/flow.sail:77" *)
+(* Sail source "neq_int", "sail/lib/flow.sail:78" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_BR(n : bitvector(5)) = decode_br_aarch64_instrs_branch_unconditional_register(0b00000, n, 0b0, 0b0, 0b00, 0b0)|sail_entry}
+HOL parameters: v0 is n.
+*)
+let sail_hl_arm_5fBR = new_definition
+ `sail_hl_arm_5fBR (reg_InGuardedPage:(armstate,bool)component) (v0:5 word) =
+    \(s:armstate) (t:armstate). (let v14 = ((& (val (v0:5 word))):int) in
+    (let (v36,v34,v35) = (s,v14,(F:bool)) in
+    (let (v42,v39,v40,v41) = (v36,(sail_hl_ctor_BranchType_5fINDIR:sail_hl_type_BranchType),v34,(F:bool)) in
+    (let v63 = ((read (XREG (num_of_int (v40:int))) v42):64 word) in
+    (let (v70,v69) = (v42,v63) in
+    (let (v74,v73) = (v70,v69) in
+    (let (v126,v125) = (let (v157,v156) = (if ((read reg_InGuardedPage v74):bool) then (let (v171,v170) = (if (((v40:int) = ((& 16):int)):bool) then (v74,v73) else (if (((v40:int) = ((& 17):int)):bool) then (v74,v73) else (v74,v73))) in
+    (v171,v170)) else (v74,v73)) in
+    (v157,v156)) in
+    (let v131 = (write PC (v125:64 word) v126) in
+    (v131 = t)))))))))`;;
+
 (* Sail source "HaveGCS declaration", "src/v8_base.sail:7030" *)
 (* Sail source "HaveGCS", "src/v8_base.sail:7032" *)
 (* Sail source "decode_ret_aarch64_instrs_branch_unconditional_register declaration", "src/instrs64.sail:4005" *)
@@ -128,6 +152,11 @@ let sail_hl_arm_5fBL = CONV_RULE
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
 (REWRITE_RULE [sail_hl_shared_arm_2dbranch_2dbasic_neq_5fint_5f2; sail_hl_shared_arm_2dbranch_2dbasic_HaveGCS_5f1; sail_hl_shared_arm_2dbranch_2dbasic_PC_5fread_5f0] sail_hl_arm_5fBL);;
+let sail_hl_arm_5fBR = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dbranch_2dbasic_neq_5fint_5f2; sail_hl_shared_arm_2dbranch_2dbasic_HaveGCS_5f1; sail_hl_shared_arm_2dbranch_2dbasic_PC_5fread_5f0] sail_hl_arm_5fBR);;
 let sail_hl_arm_5fRET = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC

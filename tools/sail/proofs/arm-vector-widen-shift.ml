@@ -1,7 +1,8 @@
-(* All twelve decoded profiles quantify the complete immediate domain,
+(* All twelve immediate profiles quantify the complete immediate domain,
    including zero, and every vector register/value/overlap. The source
    helper retains low D64 versus high Q128 reads and original guards.
-   SHLL has no decoder mapping here; decoding and access-fault refinement
+   Six further SHLL/SHLL2 profiles use their original decoder and its
+   fixed shift=esize. Whole-opcode decoding and access-fault refinement
    are not claimed. No replacement effects or shift truth table is used. *)
 needs "tools/sail/proofs/report.ml";;
 loadt "tools/sail/_build/arm-vector-widen-shift.ml";;
@@ -16,6 +17,21 @@ let SAIL_HL_ARM_VECTOR_WIDEN_SHIFT_SX = prove
  (`!(x:M word) n.
    word_shl (word_sx x:N word) n = iword (ival x * &(2 EXP n))`,
   REWRITE_TAC[word_sx; WORD_SHL_IWORD; INT_OF_NUM_POW; INT_MUL_SYM]);;
+
+(* The SHLL decoder selects the signed source helper, but shifting an
+   E-bit value by E discards its sign extension at width 2*E. Retain
+   that helper and prove the cancellation, rather than changing its flag. *)
+let SAIL_HL_ARM_SHLL_SIGN_CANCEL = map (fun element ->
+  let statement = parse_term
+    ("!x:" ^ string_of_int element ^ " word. " ^
+     "(iword (ival x * &(2 EXP " ^ string_of_int element ^ ")):" ^
+     string_of_int (2 * element) ^ " word) = " ^
+     "iword (&(val x) * &(2 EXP " ^ string_of_int element ^ "))") in
+  CONV_RULE NUM_REDUCE_CONV (prove(statement,
+    GEN_TAC THEN REWRITE_TAC[IWORD_EQ; IVAL_VAL] THEN
+    CONV_TAC(DEPTH_CONV DIMINDEX_CONV) THEN
+    CONV_TAC NUM_REDUCE_CONV THEN CONV_TAC INT_REDUCE_CONV THEN
+    CONV_TAC INTEGER_RULE))) [8;16;32];;
 
 let SAIL_HL_ARM_VECTOR_WIDEN_SHIFT_VALUE_TAC =
   W(fun (_, goal) ->
@@ -45,6 +61,7 @@ let SAIL_HL_ARM_VECTOR_WIDEN_SHIFT_TAC definition =
   CONV_TAC INT_REDUCE_CONV THEN REWRITE_TAC[NUM_OF_INT_OF_NUM] THEN
   CONV_TAC WORD_REDUCE_CONV THEN CONV_TAC NUM_REDUCE_CONV THEN
   CONV_TAC(DEPTH_CONV WORD_SIMPLE_SUBWORD_CONV) THEN
+  REWRITE_TAC SAIL_HL_ARM_SHLL_SIGN_CANCEL THEN
   REWRITE_TAC[EQ_SYM_EQ] THEN
   SAIL_HL_ARM_VECTOR_WIDEN_SHIFT_VALUE_TAC THEN PRINT_GOAL_TAC;;
 
@@ -81,6 +98,32 @@ let SAIL_HL_ARM_VECTOR_WIDEN_SHIFT_CLAIMS = map
   "SSHLL2_VEC",8,sail_hl_arm_5fSSHLL2_5fVEC128E8;
   "SSHLL2_VEC",16,sail_hl_arm_5fSSHLL2_5fVEC128E16;
   "SSHLL2_VEC",32,sail_hl_arm_5fSSHLL2_5fVEC128E32;
+];;
+
+(* SHLL's shift=esize cannot be represented by the ordinary USHLL
+   immediate field, whose maximum is esize-1. Keep separate source roots
+   and claims rather than silently truncating that shift. *)
+let SAIL_HL_ARM_SHLL_CLAIMS = map
+  (fun (instruction, element_width, definition) ->
+    let _, body = strip_forall (concl definition) in
+    let source = fst(dest_const(fst(strip_comb(lhand body)))) in
+    let statement = parse_term
+      ("!d n:5 word. !s t:armstate. " ^ source ^
+       " d n s t <=> arm_" ^ instruction ^
+       " (QREG' d) (QREG' n) " ^ string_of_int element_width ^
+       " " ^ string_of_int element_width ^ " s t") in
+    let theorem = prove(statement,
+      SAIL_HL_ARM_VECTOR_WIDEN_SHIFT_TAC definition) in
+    let name = Printf.sprintf "SAIL_HL_ARM_%s128E%d_SHLL_EQ"
+      instruction element_width in
+    sail_hl_report (name, theorem);
+    name, theorem) [
+  "USHLL_VEC",8,sail_hl_arm_5fUSHLL_5fVEC128E8_5fSHLL;
+  "USHLL_VEC",16,sail_hl_arm_5fUSHLL_5fVEC128E16_5fSHLL;
+  "USHLL_VEC",32,sail_hl_arm_5fUSHLL_5fVEC128E32_5fSHLL;
+  "USHLL2_VEC",8,sail_hl_arm_5fUSHLL2_5fVEC128E8_5fSHLL;
+  "USHLL2_VEC",16,sail_hl_arm_5fUSHLL2_5fVEC128E16_5fSHLL;
+  "USHLL2_VEC",32,sail_hl_arm_5fUSHLL2_5fVEC128E32_5fSHLL;
 ];;
 check_axioms ();;
 print_endline "SAIL_HOL_LIGHT_ARM_VECTOR_WIDEN_SHIFT_PROOFS_OK";;

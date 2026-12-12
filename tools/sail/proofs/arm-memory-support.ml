@@ -513,11 +513,12 @@ let SAIL_HL_ARM_MEMORY_STRUCTURE_GPR_READ_RULES =
 let SAIL_HL_ARM_MEMORY_HOL_DEFINITIONS = [
   "arm_LDR",arm_LDR; "arm_STR",arm_STR; "arm_LDRB",arm_LDRB; "arm_STRB",arm_STRB;
   "arm_LDRH",arm_LDRH; "arm_STRH",arm_STRH;
-  "arm_LDRSB",arm_LDRSB; "arm_LDRSH",arm_LDRSH;
+  "arm_LDRSB",arm_LDRSB; "arm_LDRSH",arm_LDRSH; "arm_LDRSW",arm_LDRSW;
   "arm_LDP",arm_LDP; "arm_STP",arm_STP; "arm_LDP4",arm_LDP4; "arm_STP4",arm_STP4;
   "arm_LDP3",arm_LDP3; "arm_STP3",arm_STP3;
   "arm_LD1_LANE",arm_LD1_LANE; "arm_ST1_LANE",arm_ST1_LANE;
   "arm_LD2",arm_LD2; "arm_ST2",arm_ST2; "arm_LD3",arm_LD3; "arm_ST3",arm_ST3;
+  "arm_LD4",arm_LD4; "arm_ST4",arm_ST4;
   "arm_LD1R",arm_LD1R;
 ];;
 
@@ -580,7 +581,7 @@ let SAIL_HL_ARM_MEMORY_STATE_CBV_TAC ?(defer_read_state=false) extra_rules =
     word_compute_add_convs computations;
     Compute.add_thms
       [LET_END_DEF; FST; SND; NUM_OF_INT_OF_NUM; INT_OF_NUM_EQ;
-       INT_OF_NUM_LT; INT_OF_NUM_REM; WORD_VAL;
+       INT_OF_NUM_LT; INT_OF_NUM_REM; WORD_VAL; BITVAL_CLAUSES;
        SEQ; SEQ_ID; no_offset;
        offset_address; offset_writeback; offset_writesback]
       computations;
@@ -871,7 +872,7 @@ let SAIL_HL_ARM_MEMORY_STRUCTURE_STORE_TAC =
     el 1 args in
   let rule width element =
     try assoc (width,element) !rules with Failure _ ->
-    if not(mem width [64;128;192;256;384]) ||
+    if not(mem width [64;128;192;256;384;512]) ||
        not(mem element [8;16;32;64]) || width mod element <> 0 then
       failwith "unsupported structure-store lane layout";
     let positions = map (fun i -> i * element)
@@ -1051,7 +1052,7 @@ let SAIL_HL_ARM_MEMORY_INTERLEAVED_FORM count operation width element mode field
     "(QREG' " ^ (if index = 0 then "rt"
       else "(word_add rt (word " ^ string_of_int index ^ "))") ^ ")"
   ) (0--(count - 1)) in
-  let operands = if count = 3 then "[" ^ String.concat ";" registers ^ "]"
+  let operands = if count >= 3 then "[" ^ String.concat ";" registers ^ "]"
     else String.concat " " registers in
   let target = "arm_" ^ operation ^ " " ^ operands ^ " (XREG_SP n) (" ^
     SAIL_HL_ARM_MEMORY_POST mode (count * width / 8) ^ ") " ^
@@ -1094,7 +1095,8 @@ let SAIL_HL_ARM_MEMORY_GUARD_CONV =
       failwith "not a component equality";
     EQF_INTRO(EQT_ELIM
       (SAIL_HL_ARM_DISTINCT_WORD_COMPONENTS_CONV(mk_neg term))) in
-  let registers = [XREG'; WREG'; QREG'; DREG'; XREG_SP] in
+  let registers = [XREG'; WREG'; QREG'; DREG'; SREG'; HREG'; BREG';
+                   XREG_SP] in
   REWRITE_CONV registers THENC WORD_REDUCE_CONV THENC
   REWRITE_CONV(offset_writesback :: registers) THENC WORD_REDUCE_CONV THENC
   ONCE_DEPTH_CONV component_equality THENC

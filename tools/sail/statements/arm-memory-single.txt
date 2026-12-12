@@ -347,6 +347,56 @@ SAIL_HL_ARM_LDR16_SIMD_UIMM_SAFE_EQ
      arm_LDR (HREG' rt) (XREG_SP n) (Immediate_Offset (word (val imm * 2))) s =
      ASSIGNS entirety s
 
+SAIL_HL_ARM_LDR32_SIMD_POST_SAFE_EQ
+|- (exists rt n imm s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Postimmediate_Offset (word_sx imm)) ==>
+       orthogonal_components (SREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Postimmediate_Offset (word_sx imm)) ==>
+       orthogonal_components (SREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDR32_5fSIMD_5fPOST
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_LDR (SREG' rt) (XREG_SP n) (Postimmediate_Offset (word_sx imm)))
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Postimmediate_Offset (word_sx imm)) ==>
+        orthogonal_components (SREG' rt) (XREG_SP n))) ==>
+     arm_LDR (SREG' rt) (XREG_SP n) (Postimmediate_Offset (word_sx imm)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDR32_SIMD_PRE_SAFE_EQ
+|- (exists rt n imm s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Preimmediate_Offset (word_sx imm)) ==>
+       orthogonal_components (SREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Preimmediate_Offset (word_sx imm)) ==>
+       orthogonal_components (SREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDR32_5fSIMD_5fPRE
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_LDR (SREG' rt) (XREG_SP n) (Preimmediate_Offset (word_sx imm)))
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Preimmediate_Offset (word_sx imm)) ==>
+        orthogonal_components (SREG' rt) (XREG_SP n))) ==>
+     arm_LDR (SREG' rt) (XREG_SP n) (Preimmediate_Offset (word_sx imm)) s =
+     ASSIGNS entirety s
+
 SAIL_HL_ARM_LDR32_SIMD_UIMM_SAFE_EQ
 |- (exists rt n imm s.
       (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
@@ -371,6 +421,54 @@ SAIL_HL_ARM_LDR32_SIMD_UIMM_SAFE_EQ
        (offset_writesback (Immediate_Offset (word (val imm * 4))) ==>
         orthogonal_components (SREG' rt) (XREG_SP n))) ==>
      arm_LDR (SREG' rt) (XREG_SP n) (Immediate_Offset (word (val imm * 4))) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDR32_SIMD_REG0_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (SREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (SREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDR32_5fSIMD_5fREG0
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDR (SREG' rt) (XREG_SP n) (Register_Offset (XREG' m)))
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (XREG' m)) ==>
+        orthogonal_components (SREG' rt) (XREG_SP n))) ==>
+     arm_LDR (SREG' rt) (XREG_SP n) (Register_Offset (XREG' m)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDR32_SIMD_REGS_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 2) ==>
+       orthogonal_components (SREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 2) ==>
+       orthogonal_components (SREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDR32_5fSIMD_5fREGS
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDR (SREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 2))
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Shiftreg_Offset (XREG' m) 2) ==>
+        orthogonal_components (SREG' rt) (XREG_SP n))) ==>
+     arm_LDR (SREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 2) s =
      ASSIGNS entirety s
 
 SAIL_HL_ARM_LDR32_SIMD_UNSCALED_SAFE_EQ
@@ -472,6 +570,54 @@ SAIL_HL_ARM_LDR64_SIMD_UIMM_SAFE_EQ
        (offset_writesback (Immediate_Offset (word (val imm * 8))) ==>
         orthogonal_components (DREG' rt) (XREG_SP n))) ==>
      arm_LDR (DREG' rt) (XREG_SP n) (Immediate_Offset (word (val imm * 8))) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDR64_SIMD_REG0_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (DREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (DREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDR64_5fSIMD_5fREG0
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDR (DREG' rt) (XREG_SP n) (Register_Offset (XREG' m)))
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (XREG' m)) ==>
+        orthogonal_components (DREG' rt) (XREG_SP n))) ==>
+     arm_LDR (DREG' rt) (XREG_SP n) (Register_Offset (XREG' m)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDR64_SIMD_REGS_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 3) ==>
+       orthogonal_components (DREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 3) ==>
+       orthogonal_components (DREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDR64_5fSIMD_5fREGS
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDR (DREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 3))
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Shiftreg_Offset (XREG' m) 3) ==>
+        orthogonal_components (DREG' rt) (XREG_SP n))) ==>
+     arm_LDR (DREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 3) s =
      ASSIGNS entirety s
 
 SAIL_HL_ARM_LDR64_SIMD_UNSCALED_SAFE_EQ
@@ -1673,6 +1819,56 @@ SAIL_HL_ARM_STR16_SIMD_UIMM_SAFE_EQ
      arm_STR (HREG' rt) (XREG_SP n) (Immediate_Offset (word (val imm * 2))) s =
      ASSIGNS entirety s
 
+SAIL_HL_ARM_STR32_SIMD_POST_SAFE_EQ
+|- (exists rt n imm s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Postimmediate_Offset (word_sx imm)) ==>
+       orthogonal_components (SREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Postimmediate_Offset (word_sx imm)) ==>
+       orthogonal_components (SREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fSTR32_5fSIMD_5fPOST
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_STR (SREG' rt) (XREG_SP n) (Postimmediate_Offset (word_sx imm)))
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Postimmediate_Offset (word_sx imm)) ==>
+        orthogonal_components (SREG' rt) (XREG_SP n))) ==>
+     arm_STR (SREG' rt) (XREG_SP n) (Postimmediate_Offset (word_sx imm)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_STR32_SIMD_PRE_SAFE_EQ
+|- (exists rt n imm s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Preimmediate_Offset (word_sx imm)) ==>
+       orthogonal_components (SREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Preimmediate_Offset (word_sx imm)) ==>
+       orthogonal_components (SREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fSTR32_5fSIMD_5fPRE
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_STR (SREG' rt) (XREG_SP n) (Preimmediate_Offset (word_sx imm)))
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Preimmediate_Offset (word_sx imm)) ==>
+        orthogonal_components (SREG' rt) (XREG_SP n))) ==>
+     arm_STR (SREG' rt) (XREG_SP n) (Preimmediate_Offset (word_sx imm)) s =
+     ASSIGNS entirety s
+
 SAIL_HL_ARM_STR32_SIMD_UIMM_SAFE_EQ
 |- (exists rt n imm s.
       (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
@@ -1697,6 +1893,54 @@ SAIL_HL_ARM_STR32_SIMD_UIMM_SAFE_EQ
        (offset_writesback (Immediate_Offset (word (val imm * 4))) ==>
         orthogonal_components (SREG' rt) (XREG_SP n))) ==>
      arm_STR (SREG' rt) (XREG_SP n) (Immediate_Offset (word (val imm * 4))) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_STR32_SIMD_REG0_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (SREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (SREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fSTR32_5fSIMD_5fREG0
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_STR (SREG' rt) (XREG_SP n) (Register_Offset (XREG' m)))
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (XREG' m)) ==>
+        orthogonal_components (SREG' rt) (XREG_SP n))) ==>
+     arm_STR (SREG' rt) (XREG_SP n) (Register_Offset (XREG' m)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_STR32_SIMD_REGS_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 2) ==>
+       orthogonal_components (SREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 2) ==>
+       orthogonal_components (SREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fSTR32_5fSIMD_5fREGS
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_STR (SREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 2))
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Shiftreg_Offset (XREG' m) 2) ==>
+        orthogonal_components (SREG' rt) (XREG_SP n))) ==>
+     arm_STR (SREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 2) s =
      ASSIGNS entirety s
 
 SAIL_HL_ARM_STR32_SIMD_UNSCALED_SAFE_EQ
@@ -1798,6 +2042,54 @@ SAIL_HL_ARM_STR64_SIMD_UIMM_SAFE_EQ
        (offset_writesback (Immediate_Offset (word (val imm * 8))) ==>
         orthogonal_components (DREG' rt) (XREG_SP n))) ==>
      arm_STR (DREG' rt) (XREG_SP n) (Immediate_Offset (word (val imm * 8))) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_STR64_SIMD_REG0_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (DREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (DREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fSTR64_5fSIMD_5fREG0
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_STR (DREG' rt) (XREG_SP n) (Register_Offset (XREG' m)))
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (XREG' m)) ==>
+        orthogonal_components (DREG' rt) (XREG_SP n))) ==>
+     arm_STR (DREG' rt) (XREG_SP n) (Register_Offset (XREG' m)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_STR64_SIMD_REGS_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 3) ==>
+       orthogonal_components (DREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 3) ==>
+       orthogonal_components (DREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fSTR64_5fSIMD_5fREGS
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_STR (DREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 3))
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Shiftreg_Offset (XREG' m) 3) ==>
+        orthogonal_components (DREG' rt) (XREG_SP n))) ==>
+     arm_STR (DREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 3) s =
      ASSIGNS entirety s
 
 SAIL_HL_ARM_STR64_SIMD_UNSCALED_SAFE_EQ
@@ -2886,6 +3178,54 @@ SAIL_HL_ARM_LDRB32_GPR_REG_SXTWS_SAFE_EQ
        (WREG' rt) (XREG_SP n) (Register_Offset (Extendedreg (WREG' m) SXTW)) s =
      ASSIGNS entirety s
 
+SAIL_HL_ARM_LDRB32_GPR_REG_SXTX0_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRB32_5fGPR_5fREG_5fSXTX0
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDRB (WREG' rt) (XREG_SP n) (Register_Offset (XREG' m)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (XREG' m)) ==>
+        orthogonal_components (WREG' rt) (XREG_SP n))) ==>
+     arm_LDRB (WREG' rt) (XREG_SP n) (Register_Offset (XREG' m)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRB32_GPR_REG_SXTXS_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRB32_5fGPR_5fREG_5fSXTXS
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDRB (WREG' rt) (XREG_SP n) (Register_Offset (XREG' m)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (XREG' m)) ==>
+        orthogonal_components (WREG' rt) (XREG_SP n))) ==>
+     arm_LDRB (WREG' rt) (XREG_SP n) (Register_Offset (XREG' m)) s =
+     ASSIGNS entirety s
+
 SAIL_HL_ARM_STRB32_GPR_POST_SAFE_EQ
 |- (exists rt n imm s.
       (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
@@ -3120,6 +3460,54 @@ SAIL_HL_ARM_STRB32_GPR_REG_SXTWS_SAFE_EQ
         orthogonal_components (WREG' rt) (XREG_SP n))) ==>
      arm_STRB
        (WREG' rt) (XREG_SP n) (Register_Offset (Extendedreg (WREG' m) SXTW)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_STRB32_GPR_REG_SXTX0_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fSTRB32_5fGPR_5fREG_5fSXTX0
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_STRB (WREG' rt) (XREG_SP n) (Register_Offset (XREG' m)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (XREG' m)) ==>
+        orthogonal_components (WREG' rt) (XREG_SP n))) ==>
+     arm_STRB (WREG' rt) (XREG_SP n) (Register_Offset (XREG' m)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_STRB32_GPR_REG_SXTXS_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fSTRB32_5fGPR_5fREG_5fSXTXS
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_STRB (WREG' rt) (XREG_SP n) (Register_Offset (XREG' m)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (XREG' m)) ==>
+        orthogonal_components (WREG' rt) (XREG_SP n))) ==>
+     arm_STRB (WREG' rt) (XREG_SP n) (Register_Offset (XREG' m)) s =
      ASSIGNS entirety s
 
 SAIL_HL_ARM_LDRH32_GPR_POST_SAFE_EQ
@@ -3385,6 +3773,54 @@ SAIL_HL_ARM_LDRH32_GPR_REG_SXTWS_SAFE_EQ
        s =
      ASSIGNS entirety s
 
+SAIL_HL_ARM_LDRH32_GPR_REG_SXTX0_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRH32_5fGPR_5fREG_5fSXTX0
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDRH (WREG' rt) (XREG_SP n) (Register_Offset (XREG' m)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (XREG' m)) ==>
+        orthogonal_components (WREG' rt) (XREG_SP n))) ==>
+     arm_LDRH (WREG' rt) (XREG_SP n) (Register_Offset (XREG' m)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRH32_GPR_REG_SXTXS_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 1) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 1) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRH32_5fGPR_5fREG_5fSXTXS
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDRH (WREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 1))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Shiftreg_Offset (XREG' m) 1) ==>
+        orthogonal_components (WREG' rt) (XREG_SP n))) ==>
+     arm_LDRH (WREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 1) s =
+     ASSIGNS entirety s
+
 SAIL_HL_ARM_STRH32_GPR_POST_SAFE_EQ
 |- (exists rt n imm s.
       (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
@@ -3648,6 +4084,54 @@ SAIL_HL_ARM_STRH32_GPR_REG_SXTWS_SAFE_EQ
        s =
      ASSIGNS entirety s
 
+SAIL_HL_ARM_STRH32_GPR_REG_SXTX0_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fSTRH32_5fGPR_5fREG_5fSXTX0
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_STRH (WREG' rt) (XREG_SP n) (Register_Offset (XREG' m)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (XREG' m)) ==>
+        orthogonal_components (WREG' rt) (XREG_SP n))) ==>
+     arm_STRH (WREG' rt) (XREG_SP n) (Register_Offset (XREG' m)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_STRH32_GPR_REG_SXTXS_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 1) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 1) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fSTRH32_5fGPR_5fREG_5fSXTXS
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_STRH (WREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 1))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Shiftreg_Offset (XREG' m) 1) ==>
+        orthogonal_components (WREG' rt) (XREG_SP n))) ==>
+     arm_STRH (WREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 1) s =
+     ASSIGNS entirety s
+
 SAIL_HL_ARM_LDRSB32_GPR_POST_SAFE_EQ
 |- (exists rt n imm s.
       (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
@@ -3908,6 +4392,54 @@ SAIL_HL_ARM_LDRSB32_GPR_REG_SXTWS_SAFE_EQ
        (WREG' rt) (XREG_SP n) (Register_Offset (Extendedreg (WREG' m) SXTW)) s =
      ASSIGNS entirety s
 
+SAIL_HL_ARM_LDRSB32_GPR_REG_SXTX0_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSB32_5fGPR_5fREG_5fSXTX0
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDRSB (WREG' rt) (XREG_SP n) (Register_Offset (XREG' m)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (XREG' m)) ==>
+        orthogonal_components (WREG' rt) (XREG_SP n))) ==>
+     arm_LDRSB (WREG' rt) (XREG_SP n) (Register_Offset (XREG' m)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRSB32_GPR_REG_SXTXS_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSB32_5fGPR_5fREG_5fSXTXS
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDRSB (WREG' rt) (XREG_SP n) (Register_Offset (XREG' m)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (XREG' m)) ==>
+        orthogonal_components (WREG' rt) (XREG_SP n))) ==>
+     arm_LDRSB (WREG' rt) (XREG_SP n) (Register_Offset (XREG' m)) s =
+     ASSIGNS entirety s
+
 SAIL_HL_ARM_LDRSB64_GPR_POST_SAFE_EQ
 |- (exists rt n imm s.
       (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
@@ -4166,6 +4698,54 @@ SAIL_HL_ARM_LDRSB64_GPR_REG_SXTWS_SAFE_EQ
         orthogonal_components (XREG' rt) (XREG_SP n))) ==>
      arm_LDRSB
        (XREG' rt) (XREG_SP n) (Register_Offset (Extendedreg (WREG' m) SXTW)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRSB64_GPR_REG_SXTX0_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSB64_5fGPR_5fREG_5fSXTX0
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDRSB (XREG' rt) (XREG_SP n) (Register_Offset (XREG' m)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (XREG' m)) ==>
+        orthogonal_components (XREG' rt) (XREG_SP n))) ==>
+     arm_LDRSB (XREG' rt) (XREG_SP n) (Register_Offset (XREG' m)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRSB64_GPR_REG_SXTXS_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSB64_5fGPR_5fREG_5fSXTXS
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDRSB (XREG' rt) (XREG_SP n) (Register_Offset (XREG' m)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (XREG' m)) ==>
+        orthogonal_components (XREG' rt) (XREG_SP n))) ==>
+     arm_LDRSB (XREG' rt) (XREG_SP n) (Register_Offset (XREG' m)) s =
      ASSIGNS entirety s
 
 SAIL_HL_ARM_LDRSH32_GPR_POST_SAFE_EQ
@@ -4432,6 +5012,54 @@ SAIL_HL_ARM_LDRSH32_GPR_REG_SXTWS_SAFE_EQ
        s =
      ASSIGNS entirety s
 
+SAIL_HL_ARM_LDRSH32_GPR_REG_SXTX0_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSH32_5fGPR_5fREG_5fSXTX0
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDRSH (WREG' rt) (XREG_SP n) (Register_Offset (XREG' m)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (XREG' m)) ==>
+        orthogonal_components (WREG' rt) (XREG_SP n))) ==>
+     arm_LDRSH (WREG' rt) (XREG_SP n) (Register_Offset (XREG' m)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRSH32_GPR_REG_SXTXS_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 1) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 1) ==>
+       orthogonal_components (WREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSH32_5fGPR_5fREG_5fSXTXS
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDRSH (WREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 1))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Shiftreg_Offset (XREG' m) 1) ==>
+        orthogonal_components (WREG' rt) (XREG_SP n))) ==>
+     arm_LDRSH (WREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 1) s =
+     ASSIGNS entirety s
+
 SAIL_HL_ARM_LDRSH64_GPR_POST_SAFE_EQ
 |- (exists rt n imm s.
       (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
@@ -4694,5 +5322,365 @@ SAIL_HL_ARM_LDRSH64_GPR_REG_SXTWS_SAFE_EQ
      arm_LDRSH
        (XREG' rt) (XREG_SP n) (Shiftreg_Offset (Extendedreg (WREG' m) SXTW) 1)
        s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRSH64_GPR_REG_SXTX0_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSH64_5fGPR_5fREG_5fSXTX0
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDRSH (XREG' rt) (XREG_SP n) (Register_Offset (XREG' m)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (XREG' m)) ==>
+        orthogonal_components (XREG' rt) (XREG_SP n))) ==>
+     arm_LDRSH (XREG' rt) (XREG_SP n) (Register_Offset (XREG' m)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRSH64_GPR_REG_SXTXS_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 1) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 1) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSH64_5fGPR_5fREG_5fSXTXS
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDRSH (XREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 1))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Shiftreg_Offset (XREG' m) 1) ==>
+        orthogonal_components (XREG' rt) (XREG_SP n))) ==>
+     arm_LDRSH (XREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 1) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRSW64_GPR_POST_SAFE_EQ
+|- (exists rt n imm s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Postimmediate_Offset (word_sx imm)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Postimmediate_Offset (word_sx imm)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSW64_5fGPR_5fPOST
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_LDRSW (XREG' rt) (XREG_SP n) (Postimmediate_Offset (word_sx imm)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Postimmediate_Offset (word_sx imm)) ==>
+        orthogonal_components (XREG' rt) (XREG_SP n))) ==>
+     arm_LDRSW (XREG' rt) (XREG_SP n) (Postimmediate_Offset (word_sx imm)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRSW64_GPR_PRE_SAFE_EQ
+|- (exists rt n imm s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Preimmediate_Offset (word_sx imm)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Preimmediate_Offset (word_sx imm)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSW64_5fGPR_5fPRE
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_LDRSW (XREG' rt) (XREG_SP n) (Preimmediate_Offset (word_sx imm)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Preimmediate_Offset (word_sx imm)) ==>
+        orthogonal_components (XREG' rt) (XREG_SP n))) ==>
+     arm_LDRSW (XREG' rt) (XREG_SP n) (Preimmediate_Offset (word_sx imm)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRSW64_GPR_UIMM_SAFE_EQ
+|- (exists rt n imm s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Immediate_Offset (word (val imm * 4))) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Immediate_Offset (word (val imm * 4))) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSW64_5fGPR_5fUIMM
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_LDRSW
+            (XREG' rt) (XREG_SP n) (Immediate_Offset (word (val imm * 4))))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Immediate_Offset (word (val imm * 4))) ==>
+        orthogonal_components (XREG' rt) (XREG_SP n))) ==>
+     arm_LDRSW
+       (XREG' rt) (XREG_SP n) (Immediate_Offset (word (val imm * 4))) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRSW64_GPR_REG0_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSW64_5fGPR_5fREG0
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDRSW (XREG' rt) (XREG_SP n) (Register_Offset (XREG' m)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (XREG' m)) ==>
+        orthogonal_components (XREG' rt) (XREG_SP n))) ==>
+     arm_LDRSW (XREG' rt) (XREG_SP n) (Register_Offset (XREG' m)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRSW64_GPR_REGS_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 2) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 2) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSW64_5fGPR_5fREGS
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDRSW (XREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 2))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Shiftreg_Offset (XREG' m) 2) ==>
+        orthogonal_components (XREG' rt) (XREG_SP n))) ==>
+     arm_LDRSW (XREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 2) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRSW64_GPR_UNSCALED_SAFE_EQ
+|- (exists rt n imm s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Immediate_Offset (word_sx imm)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Immediate_Offset (word_sx imm)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSW64_5fGPR_5fUNSCALED
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_LDRSW (XREG' rt) (XREG_SP n) (Immediate_Offset (word_sx imm)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n imm s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Immediate_Offset (word_sx imm)) ==>
+        orthogonal_components (XREG' rt) (XREG_SP n))) ==>
+     arm_LDRSW (XREG' rt) (XREG_SP n) (Immediate_Offset (word_sx imm)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRSW64_GPR_REG_UXTW0_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (Extendedreg (WREG' m) UXTW)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (Extendedreg (WREG' m) UXTW)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSW64_5fGPR_5fREG_5fUXTW0
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_LDRSW
+            (XREG' rt) (XREG_SP n)
+            (Register_Offset (Extendedreg (WREG' m) UXTW)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (Extendedreg (WREG' m) UXTW)) ==>
+        orthogonal_components (XREG' rt) (XREG_SP n))) ==>
+     arm_LDRSW
+       (XREG' rt) (XREG_SP n) (Register_Offset (Extendedreg (WREG' m) UXTW)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRSW64_GPR_REG_UXTWS_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (Extendedreg (WREG' m) UXTW) 2) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (Extendedreg (WREG' m) UXTW) 2) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSW64_5fGPR_5fREG_5fUXTWS
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_LDRSW
+            (XREG' rt) (XREG_SP n)
+            (Shiftreg_Offset (Extendedreg (WREG' m) UXTW) 2))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Shiftreg_Offset (Extendedreg (WREG' m) UXTW) 2) ==>
+        orthogonal_components (XREG' rt) (XREG_SP n))) ==>
+     arm_LDRSW
+       (XREG' rt) (XREG_SP n) (Shiftreg_Offset (Extendedreg (WREG' m) UXTW) 2)
+       s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRSW64_GPR_REG_SXTW0_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (Extendedreg (WREG' m) SXTW)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (Extendedreg (WREG' m) SXTW)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSW64_5fGPR_5fREG_5fSXTW0
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_LDRSW
+            (XREG' rt) (XREG_SP n)
+            (Register_Offset (Extendedreg (WREG' m) SXTW)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (Extendedreg (WREG' m) SXTW)) ==>
+        orthogonal_components (XREG' rt) (XREG_SP n))) ==>
+     arm_LDRSW
+       (XREG' rt) (XREG_SP n) (Register_Offset (Extendedreg (WREG' m) SXTW)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRSW64_GPR_REG_SXTWS_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (Extendedreg (WREG' m) SXTW) 2) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (Extendedreg (WREG' m) SXTW) 2) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSW64_5fGPR_5fREG_5fSXTWS
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_LDRSW
+            (XREG' rt) (XREG_SP n)
+            (Shiftreg_Offset (Extendedreg (WREG' m) SXTW) 2))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Shiftreg_Offset (Extendedreg (WREG' m) SXTW) 2) ==>
+        orthogonal_components (XREG' rt) (XREG_SP n))) ==>
+     arm_LDRSW
+       (XREG' rt) (XREG_SP n) (Shiftreg_Offset (Extendedreg (WREG' m) SXTW) 2)
+       s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRSW64_GPR_REG_SXTX0_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Register_Offset (XREG' m)) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSW64_5fGPR_5fREG_5fSXTX0
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDRSW (XREG' rt) (XREG_SP n) (Register_Offset (XREG' m)))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Register_Offset (XREG' m)) ==>
+        orthogonal_components (XREG' rt) (XREG_SP n))) ==>
+     arm_LDRSW (XREG' rt) (XREG_SP n) (Register_Offset (XREG' m)) s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LDRSW64_GPR_REG_SXTXS_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 2) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback (Shiftreg_Offset (XREG' m) 2) ==>
+       orthogonal_components (XREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLDRSW64_5fGPR_5fREG_5fSXTXS
+            reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LDRSW (XREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 2))
+         s t)) /\
+   forall reg_FlatAccDescGPR reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback (Shiftreg_Offset (XREG' m) 2) ==>
+        orthogonal_components (XREG' rt) (XREG_SP n))) ==>
+     arm_LDRSW (XREG' rt) (XREG_SP n) (Shiftreg_Offset (XREG' m) 2) s =
      ASSIGNS entirety s
 
