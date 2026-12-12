@@ -479,6 +479,18 @@ SAIL_HL_X86_TEST64_RR_EQ
      sail_hl_X86_5fTEST64_5fRR d m s t <=>
      x86_TEST (registers :> element d) (registers :> element m) s t
 
+SAIL_HL_X86_IMUL16_RRI16_EQ
+|- forall d m imm s t.
+     sail_hl_X86_5fIMUL16_5fRRI16 d m imm s t <=>
+     x86_IMUL3 (GPR16 (Gpr d Lower_16)) (GPR16 (Gpr m Lower_16),rvalue imm) s t
+
+SAIL_HL_X86_IMUL16_RRI8_EQ
+|- forall d m imm s t.
+     sail_hl_X86_5fIMUL16_5fRRI8 d m imm s t <=>
+     x86_IMUL3
+       (GPR16 (Gpr d Lower_16)) (GPR16 (Gpr m Lower_16),rvalue (word_sx imm))
+       s t
+
 SAIL_HL_X86_IMUL64_RR_IMUL_EQ
 |- forall d m s t.
      sail_hl_X86_5fIMUL64_5fRR d m s t <=>

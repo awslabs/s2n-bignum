@@ -40,7 +40,7 @@ from x86_forms import (
 
 X86_FAMILIES = ("arithmetic", "shift", "vector", "avx2", "move", "select",
                 "bit", "sse", "aes", "count", "pext", "stack", "avx512",
-                "memory")
+                "memory", "string", "control")
 # The theorems a known x86 gap requires instead of _EQ (e.g. x86-bit.ml):
 # a closed counterexample and the exact relation between the two models.
 GAP_THEOREMS = ("_DIFF", "_EXACT")
@@ -255,7 +255,8 @@ def model_roots(name):
                 for row in required_forms()
                 if row["family"] == stem.removeprefix("x86-rems-") and
                 export_status(row, "rems") == "available"}
-    return {row["constant"]: row["argument_types"] for row in required_forms()
+    return {row["constant"]: [*row.get("components", []), *row["argument_types"]]
+            for row in required_forms()
             if row["family"] == stem.removeprefix("x86-")}
 
 

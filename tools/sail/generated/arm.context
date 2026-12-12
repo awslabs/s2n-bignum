@@ -61,6 +61,8 @@ Interpretations
     ~> read reg_FPSR s
   FPSR.bits = a
     ~> s' = s
+  InGuardedPage
+    ~> read reg_InGuardedPage s
   IsFeatureImplemented(FEAT_AA64EL0)
     ~> T
   IsFeatureImplemented(FEAT_AFP)

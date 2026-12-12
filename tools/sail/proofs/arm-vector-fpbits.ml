@@ -42,7 +42,9 @@ let SAIL_HL_ARM_VECTOR_FPBITS_MOVE_CLAIM operation width part definition =
   let target = if operation = "FMOV_FtoI" then
     "arm_FMOV_FtoI (" ^ (if width = 32 then "WREG' d" else "XREG' d") ^
     ") (QREG' n) " ^ string_of_int part ^ " " ^ string_of_int width
-    else "arm_FMOV_ItoF (QREG' d) (XREG' n) " ^ string_of_int part in
+   else "arm_FMOV_ItoF (QREG' d) (" ^
+     (if width = 32 then "WREG' n" else "XREG' n") ^ ") " ^
+     string_of_int part in
   let statement = parse_term(
     configuration ^ "!d n:5 word. !s t:armstate. " ^
     source ^ " d n s t <=> " ^
@@ -62,6 +64,7 @@ let SAIL_HL_ARM_VECTOR_FPBITS_MOVE_CLAIMS = map
   "FMOV_FtoI",64,1,sail_hl_arm_5fFMOV_5fFtoI64_5fHI;
   "FMOV_ItoF",64,0,sail_hl_arm_5fFMOV_5fItoF64_5fLO;
   "FMOV_ItoF",64,1,sail_hl_arm_5fFMOV_5fItoF64_5fHI;
+  "FMOV_ItoF",32,0,sail_hl_arm_5fFMOV_5fItoF32_5fLO;
 ];;
 check_axioms ();;
 print_endline "SAIL_HOL_LIGHT_ARM_VECTOR_FPBITS_PROOFS_OK";;

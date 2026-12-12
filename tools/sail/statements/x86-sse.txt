@@ -1,3 +1,168 @@
+SAIL_HL_X86_PADDW128_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fPADDW128_5fRR d m s t <=>
+     x86_VPADDW
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx m) Lower_128)) s t
+
+SAIL_HL_X86_PSUBW128_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fPSUBW128_5fRR d m s t <=>
+     x86_VPSUBW
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx m) Lower_128)) s t
+
+SAIL_HL_X86_PSUBD128_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fPSUBD128_5fRR d m s t <=>
+     x86_VPSUBD
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx m) Lower_128)) s t
+
+SAIL_HL_X86_PSUBQ128_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fPSUBQ128_5fRR d m s t <=>
+     x86_VPSUBQ
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx m) Lower_128)) s t
+
+SAIL_HL_X86_PMULLW128_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fPMULLW128_5fRR d m s t <=>
+     x86_VPMULLW
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx m) Lower_128)) s t
+
+SAIL_HL_X86_PMULHW128_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fPMULHW128_5fRR d m s t <=>
+     x86_VPMULHW
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx m) Lower_128)) s t
+
+SAIL_HL_X86_PMULHUW128_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fPMULHUW128_5fRR d m s t <=>
+     x86_VPMULHUW
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx m) Lower_128)) s t
+
+SAIL_HL_X86_POR128_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fPOR128_5fRR d m s t <=>
+     x86_VPOR
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx m) Lower_128)) s t
+
+SAIL_HL_X86_PACKUSWB128_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fPACKUSWB128_5fRR d m s t <=>
+     x86_VPACKUSWB
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx m) Lower_128)) s t
+
+SAIL_HL_X86_PUNPCKLQDQ128_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fPUNPCKLQDQ128_5fRR d m s t <=>
+     x86_VPUNPCKLQDQ
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx m) Lower_128)) s t
+
+SAIL_HL_X86_PUNPCKLBW128_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fPUNPCKLBW128_5fRR d m s t <=>
+     x86_PUNPCKLBW
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx m) Lower_128)) s t
+
+SAIL_HL_X86_PUNPCKLWD128_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fPUNPCKLWD128_5fRR d m s t <=>
+     x86_PUNPCKLWD
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx m) Lower_128)) s t
+
+SAIL_HL_X86_PUNPCKHWD128_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fPUNPCKHWD128_5fRR d m s t <=>
+     x86_PUNPCKHWD
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx m) Lower_128)) s t
+
+SAIL_HL_X86_PUNPCKLDQ128_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fPUNPCKLDQ128_5fRR d m s t <=>
+     x86_PUNPCKLDQ
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx m) Lower_128)) s t
+
+SAIL_HL_X86_PUNPCKHDQ128_RR_EQ
+|- forall d m s t.
+     sail_hl_X86_5fPUNPCKHDQ128_5fRR d m s t <=>
+     x86_PUNPCKHDQ
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx m) Lower_128)) s t
+
+SAIL_HL_X86_SHUFPS128_RRI_EQ
+|- forall d m imm s t.
+     sail_hl_X86_5fSHUFPS128_5fRRI d m imm s t <=>
+     x86_SHUFPS
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx m) Lower_128)) (rvalue imm) s t
+
+SAIL_HL_X86_PSLLD128_RI_EQ
+|- forall d imm s t.
+     sail_hl_X86_5fPSLLD128_5fRI d imm s t <=>
+     x86_VPSLLD
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128)) (rvalue imm) s t
+
+SAIL_HL_X86_PSRLD128_RI_EQ
+|- forall d imm s t.
+     sail_hl_X86_5fPSRLD128_5fRI d imm s t <=>
+     x86_VPSRLD
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128)) (rvalue imm) s t
+
+SAIL_HL_X86_PSLLQ128_RI_EQ
+|- forall d imm s t.
+     sail_hl_X86_5fPSLLQ128_5fRI d imm s t <=>
+     x86_VPSLLQ
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128)) (rvalue imm) s t
+
+SAIL_HL_X86_PSRLQ128_RI_EQ
+|- forall d imm s t.
+     sail_hl_X86_5fPSRLQ128_5fRI d imm s t <=>
+     x86_VPSRLQ
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128)) (rvalue imm) s t
+
+SAIL_HL_X86_PEXTRW128_RRI_EQ
+|- forall d m imm s t.
+     sail_hl_X86_5fPEXTRW128_5fRRI d m imm s t <=>
+     x86_VPEXTRW
+       (GPR32_Z (Gpr d Lower_32)) (SIMD128_SSE (Simdreg (word_zx m) Lower_128))
+       (rvalue imm) s t
+
+SAIL_HL_X86_PINSRW128_RRI_EQ
+|- forall d m imm s t.
+     sail_hl_X86_5fPINSRW128_5fRRI d m imm s t <=>
+     x86_VPINSRW
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128))
+       (SIMD128_SSE (Simdreg (word_zx d) Lower_128)) (GPR32_Z (Gpr m Lower_32))
+       (rvalue imm) s t
+
 SAIL_HL_X86_PADDD128_RR_EQ
 |- forall d m s t.
      sail_hl_X86_5fPADDD128_5fRR d m s t <=>

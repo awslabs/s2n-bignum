@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Check Arm's export requests using Sail's OCaml syntax-tree library.
 
-The fingerprint fixes all 1,550 names, operand types, modes and source
+The fingerprint fixes all 1,751 names, operand types, modes and source
 calls. Independent examples check aliases, field domains, operand order
-and feature/half selectors. All 392 memory forms and the 8
+and feature/half selectors. All 522 memory forms and the 8
 scalar DUP forms are checked exhaustively. This does not count
 instruction proofs or replace generation with the actual Sail model.
 """
@@ -22,10 +22,11 @@ from x86_forms import required_forms
 ROOT = _project.ROOT
 # Changes to operand types, encodings or Sail's AST rendering need a reviewed
 # update of this fingerprint, rather than being accepted silently.
-CATALOGUE_SHA256 = "3fd7fd24560e7d438db646cb587da94808206a4396b85a7e357cfbcdee9795c5"
+CATALOGUE_SHA256 = "f53fe626b75dea56ac9e8f47caec891bb1e25cb930cbfcb55e79708e8d5faf02"
 MEMORY_FAMILIES = (
     "memory-pair", "memory-three", "memory-four", "memory-lane",
-    "memory-structure2", "memory-structure3", "memory-replicate",
+    "memory-structure2", "memory-structure3", "memory-structure4",
+    "memory-replicate",
 )
 
 HARNESS = r'''
@@ -61,7 +62,7 @@ let check_closure requested expected =
     ("incorrect alias closure: " ^ String.concat "," requested)
 
 let audit_catalogue () =
-  require (List.length entries = 1550) "complete Arm catalogue root count changed";
+  require (List.length entries = 1751) "complete Arm catalogue root count changed";
   require (List.length (names entries) =
     List.length (List.sort_uniq String.compare (names entries))) "duplicate Arm root";
   List.iter (fun (entry : Entry.t) ->
@@ -87,7 +88,9 @@ let audit_catalogue () =
     "arm_MUL32", ["arm_MUL32"; "arm_MADD32"];
     "arm_MNEG64", ["arm_MNEG64"; "arm_MSUB64"];
     "arm_UMULL64", ["arm_UMULL64"; "arm_UMADDL64"];
-    "arm_UMNEGL64", ["arm_UMNEGL64"; "arm_UMSUBL64"]
+    "arm_UMNEGL64", ["arm_UMNEGL64"; "arm_UMSUBL64"];
+    "arm_SMULL64", ["arm_SMULL64"; "arm_SMADDL64"];
+    "arm_SMNEGL64", ["arm_SMNEGL64"; "arm_SMSUBL64"]
   ];
   check_closure ["ARM_ADC32"; "ARM_ADC64"] ["ARM_ADC32"; "ARM_ADC64"];
   List.iter (fun (family, roots) ->
@@ -105,16 +108,17 @@ let audit_catalogue () =
     require (List.assoc family Arm.family_roots = expected)
       ("family bundle changed: " ^ family)
   ) [
-    "branch-basic", ["arm_B"; "arm_BL"; "arm_RET"];
+    "branch-basic", ["arm_B"; "arm_BL"; "arm_RET"; "arm_BR"];
     "hints", ["arm_NOP"; "arm_BTI_C"];
     "fp-select", ["arm_FCSEL32"; "arm_FCSEL64"];
     "vector-polynomial-multiply", ["arm_PMUL_VEC64E8"; "arm_PMUL_VEC128E8"];
     "vector-poly", ["arm_PMULL_VEC128E8"; "arm_PMULL_VEC128E64";
       "arm_PMULL2_VEC128E8"; "arm_PMULL2_VEC128E64"];
     "vector-fpbits", ["arm_FMOV_FtoI32_LO"; "arm_FMOV_FtoI64_LO";
-      "arm_FMOV_FtoI64_HI"; "arm_FMOV_ItoF64_LO"; "arm_FMOV_ItoF64_HI"]
+      "arm_FMOV_FtoI64_HI"; "arm_FMOV_ItoF64_LO"; "arm_FMOV_ItoF64_HI";
+      "arm_FMOV_ItoF32_LO"]
   ];
-  Printf.printf "AUDIT\t1550 roots\t9 alias cases\t%d family bundles\n"
+  Printf.printf "AUDIT\t1751 roots\t11 alias cases\t%d family bundles\n"
     (List.length Arm.family_roots)
 
 (* Cut identities and value-effect permissions are separate choices. In
@@ -352,7 +356,8 @@ let audit_memory () =
               | _ -> unscaled, "immediate_signed_offset_normal" in
             (* Generic GPR/SIMD names put the view after imm; narrow
                scalar names have no view suffix in their mnemonic. *)
-            let decoder = if form = "UNSCALED" || size < 2 && view = "GPR"
+            let decoder = if form = "UNSCALED" ||
+                             (size < 2 || operation = "LDRSW") && view = "GPR"
               then decoder
               else decoder ^ (if view = "SIMD" then "_fpsimd" else "_gen") in
             "decode_" ^ decoder ^ "_aarch64_instrs_memory_single_" ^
@@ -364,9 +369,10 @@ let audit_memory () =
               | "REG0" -> 3,0 | "REGS" -> 3,1
               | "REG_UXTW0" -> 2,0 | "REG_UXTWS" -> 2,1
               | "REG_SXTW0" -> 6,0 | "REG_SXTWS" -> 6,1
+              | "REG_SXTX0" -> 7,0 | "REG_SXTXS" -> 7,1
               | _ -> failwith "unknown independent single-memory form" in
             let decoder = mnemonic ^ "_reg" ^
-              (if size < 2 && view = "GPR" then ""
+              (if (size < 2 || operation = "LDRSW") && view = "GPR" then ""
                else if view = "SIMD" then "_fpsimd" else "_gen") in
             "decode_" ^ decoder ^ "_aarch64_instrs_memory_single_" ^
               kind ^ "_register",fields ["t";"n";"m"],
@@ -375,7 +381,8 @@ let audit_memory () =
       check "memory-single" name parameters source arguments
     ) forms in
   let all = ["POST";"PRE";"UIMM";"REG0";"REGS";"UNSCALED"] in
-  let extended = ["REG_UXTW0";"REG_UXTWS";"REG_SXTW0";"REG_SXTWS"] in
+  let extended = ["REG_UXTW0";"REG_UXTWS";"REG_SXTW0";"REG_SXTWS";
+                  "REG_SXTX0";"REG_SXTXS"] in
   List.iter (fun (operation,mnemonic,unscaled,load) ->
     List.iter (fun (width,size) ->
       single operation width "GPR" size load mnemonic (unscaled ^ "_gen") all
@@ -384,8 +391,7 @@ let audit_memory () =
       single operation width "SIMD" size
         (if width = 128 then load + 2 else load)
         mnemonic (unscaled ^ "_fpsimd") forms
-    ) [8,0,["UIMM"];16,1,["UIMM"];32,2,["UIMM";"UNSCALED"];
-       64,3,["POST";"PRE";"UIMM";"UNSCALED"];128,0,all];
+    ) [8,0,["UIMM"];16,1,["UIMM"];32,2,all;64,3,all;128,0,all];
     List.iter (fun width -> List.iter (fun (element,size) ->
       List.iter (fun mode ->
         multiple "memory-single" operation width 1 7 element size mode load
@@ -400,7 +406,8 @@ let audit_memory () =
     single operation width "GPR" size opc mnemonic unscaled (all @ extended)
   ) ["LDRH","ldrh","ldurh",1,32,1;"STRH","strh","sturh",1,32,0;
      "LDRSB","ldrsb","ldursb",0,32,3;"LDRSB","ldrsb","ldursb",0,64,2;
-     "LDRSH","ldrsh","ldursh",1,32,3;"LDRSH","ldrsh","ldursh",1,64,2];
+     "LDRSH","ldrsh","ldursh",1,32,3;"LDRSH","ldrsh","ldursh",1,64,2;
+     "LDRSW","ldrsw","ldursw",2,64,2];
   (* Opcodes 6 and 2 give three/four whole registers. D64/E64 is legal:
      these are contiguous LD1 transfers, not interleaved LD3/LD4. *)
   List.iter (fun (family,opcode,operations) ->
@@ -411,21 +418,31 @@ let audit_memory () =
     ) [64;128]) operations
   ) ["memory-three",6,["LDP3",1;"STP3",0];
      "memory-four",2,["LDP4",1;"STP4",0]];
-  (* Q:S selects a lane, not a D/Q destination width. The nonreplicating
-     execute path always preserves the other 96 bits of the Q register. *)
-  List.iter (fun (operation,mnemonic,l) -> List.iter (fun mode ->
+  (* Q:S:size selects every lane, not a D/Q destination width. The
+     nonreplicating execute path preserves all unselected Q-register bits. *)
+  List.iter (fun (operation,mnemonic,l) -> List.iter (fun (element,index_bits) ->
+    List.iter (fun mode ->
     let source,parameters,offset = if mode = "NO" then
         "no_wb",fields ["t";"n"],literal 1 0
       else if mode = "POSTI" then
         "post_inc",fields ["t";"n"],literal 5 31
       else "post_inc",fields ["t";"n";"m"],id "m" in
-    check "memory-lane" ("arm_" ^ operation ^ "128_SIMD_E32_" ^ mode)
-      (parameters @ ["index",word 2])
+    let size,s,opcode = match element with
+      | 8 -> slice (id "index") 1 0,slice (id "index") 2 2,0
+      | 16 -> mk_exp (E_vector_append
+          (slice (id "index") 0 0,literal 1 0)),slice (id "index") 1 1,2
+      | 32 -> literal 2 0,slice (id "index") 0 0,4
+      | 64 -> literal 2 1,literal 1 0,4
+      | _ -> failwith "unsupported independent lane geometry" in
+    check "memory-lane"
+      (Printf.sprintf "arm_%s128_SIMD_E%d_%s" operation element mode)
+      (parameters @ ["index",word index_bits])
       ("decode_" ^ mnemonic ^
        "_advsimd_sngl_aarch64_instrs_memory_vector_single_" ^ source)
-      [id "t";id "n";literal 2 0;slice (id "index") 0 0;
-       literal 3 4;offset;literal 1 0;literal 1 l;slice (id "index") 1 1]
+      [id "t";id "n";size;s;literal 3 opcode;offset;literal 1 0;literal 1 l;
+       slice (id "index") (index_bits-1) (index_bits-1)]
   ) ["NO";"POSTI";"POSTR"]
+  ) [8,4;16,3;32,2;64,1]
   ) ["LD1_LANE","ld1",1;"ST1_LANE","st1",0];
   List.iter (fun (family, mnemonic, opcode, operations, modes) ->
     List.iter (fun (operation, l) ->
@@ -438,20 +455,27 @@ let audit_memory () =
       ) [64,[8,0;16,1;32,2]; 128,[8,0;16,1;32,2;64,3]]
     ) operations
   ) ["memory-structure2",2,8,["LD2",1;"ST2",0],["NO";"POSTI"];
-     "memory-structure3",3,4,["LD3",1;"ST3",0],["POSTI";"POSTR"]];
+     "memory-structure3",3,4,["LD3",1;"ST3",0],["NO";"POSTI";"POSTR"];
+     "memory-structure4",4,0,["LD4",1;"ST4",0],["NO";"POSTI";"POSTR"]];
   List.iter (fun width ->
-    List.iter (fun (element, size) ->
+    List.iter (fun (element, size) -> List.iter (fun mode ->
+      let parameters,offset =
+        if mode = "NO" then fields ["t";"n"],literal 1 0
+        else if mode = "POSTI" then fields ["t";"n"],literal 5 31
+        else fields ["t";"n";"m"],id "m" in
       check "memory-replicate"
-        (Printf.sprintf "arm_LD1R%d_SIMD_LD1R_E%d_POSTI" width element)
-        (fields ["t"; "n"])
-        "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc"
+        (Printf.sprintf "arm_LD1R%d_SIMD_LD1R_E%d_%s" width element mode)
+        parameters
+        ("decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_" ^
+         if mode = "NO" then "no_wb" else "post_inc")
         [id "t"; id "n"; literal 2 size; literal 1 0; literal 3 6;
-         literal 5 31; literal 1 0; literal 1 1;
+         offset; literal 1 0; literal 1 1;
          literal 1 (if width = 128 then 1 else 0)]
+    ) ["NO";"POSTI";"POSTR"]
     ) [8,0;16,1;32,2;64,3]
   ) [64;128];
-  require (List.length !checked = 392 &&
-           List.length (List.sort_uniq String.compare !checked) = 392)
+  require (List.length !checked = 522 &&
+           List.length (List.sort_uniq String.compare !checked) = 522)
     "missing or duplicate independently checked memory form";
   List.iter (fun (family, count) ->
     let actual = names (List.filter (fun (e : Entry.t) -> e.family = family) entries) in
@@ -459,10 +483,10 @@ let audit_memory () =
       actual = List.sort String.compare
         (List.filter (fun name -> (root name).family = family) !checked))
       ("memory family has an unaudited or missing form: " ^ family)
-  ) ["memory-single",178; "memory-pair",48; "memory-three",48;
-     "memory-four",48; "memory-lane",6; "memory-structure2",28;
-     "memory-structure3",28; "memory-replicate",8];
-  print_endline "MEMORY-AUDIT\t392 exact source calls and domains"
+  ) ["memory-single",218; "memory-pair",48; "memory-three",48;
+     "memory-four",48; "memory-lane",24; "memory-structure2",28;
+     "memory-structure3",42; "memory-structure4",42; "memory-replicate",24];
+  print_endline "MEMORY-AUDIT\t522 exact source calls and domains"
 
 (* The independent Python scope fixes every x86 name and operand domain.
    Check the decoded scalar choices here as actual Sail syntax trees:
@@ -591,6 +615,52 @@ let audit_x86 () =
       List.map text [Entry.unit;Entry.call "default_prefixes" [Entry.unit]] &&
     X86_shina.assumptions [leave] = [Initial_enum ("cur_mode","LongMode")])
     "incorrect LEAVE opcode, prefixes, operands or mode";
+  List.iter (fun (name,width) ->
+    let entry = root name in
+    let source,args = call entry in
+    let lift = List.hd entry.input_lifts in
+    require (entry.family = "select" && entry.parameters = [] &&
+      source = lifted_name lift && lift.source_function = "decode_execute" &&
+      lift.expected_inputs = 0 && lift.through = None &&
+      lift.acquired = Some {callee="scan_prefixes";fixed_binding="opcode",152} &&
+      X86_shina.assumptions [entry] = [Initial_enum ("cur_mode","LongMode")])
+      ("incorrect accumulator extension source/mode: " ^ name);
+    match args with
+    | [unit;prefix] when text unit = text Entry.unit ->
+        check_field prefix "has_opsize" (bool (width = 16));
+        check_field prefix "has_rex" (bool (width = 64));
+        check_field prefix "rex_w" (bool (width = 64))
+    | _ -> failwith ("incorrect accumulator extension operands: " ^ name)
+  ) ["X86_CBW16",16;"X86_CWDE32",32;"X86_CDQE64",64];
+  List.iter (fun (name,selector,memory) ->
+    let entry = root name in
+    let source,args = call entry in
+    require (source = "dispatch_group5" && entry.input_lifts = [] &&
+      X86_shina.assumptions [entry] = [Initial_enum ("cur_mode","LongMode")])
+      ("incorrect near branch/stack source/mode: " ^ name);
+    let operand = if memory then
+      Entry.call "RM_mem" [mk_exp (E_struct (SN_id (mk_id "MemRef"), [
+        mk_fexp (mk_id "seg") (id "DS");
+        mk_fexp (mk_id "addr") (id "address")]))]
+      else Entry.call "RM_reg" [mk_exp (E_struct (SN_id (mk_id "GPRRef"), [
+        mk_fexp (mk_id "gpr_idx") (unsigned "m");
+        mk_fexp (mk_id "has_rex") (bool true)]))] in
+    require (List.map text args =
+      List.map text [int selector;operand;Entry.call "default_prefixes" [Entry.unit]] &&
+      entry.parameters = (if memory then ["address",word 64] else ["m",word 4]))
+      ("incorrect near branch/stack operands: " ^ name)
+  ) ["X86_PUSH64_R",6,false;"X86_PUSH64_MEM",6,true;
+     "X86_JMP64_R",4,false;"X86_JMP64_MEM",4,true];
+  List.iter (fun (name,source_name,with_prefix) ->
+    let entry = root name in
+    let source,args = call entry in
+    require (source = source_name && entry.input_lifts = [] &&
+      entry.parameters = [] &&
+      List.map text args = List.map text ([int 64;int 64] @
+        if with_prefix then [Entry.call "default_prefixes" [Entry.unit]] else []) &&
+      X86_shina.assumptions [entry] = [Initial_enum ("cur_mode","LongMode")])
+      ("incorrect plain string source/operands/mode: " ^ name)
+  ) ["X86_MOVSQ64","exec_movs",true;"X86_STOSQ64","exec_stos",false];
   List.iter (fun (name,source_function,field_name,opcode,selector,vex) ->
     let entry = root name in
     let lift = List.hd entry.input_lifts in
@@ -726,7 +796,7 @@ class EntryCatalogueTests(unittest.TestCase):
     def test_catalogue_matches_the_audited_baseline(self):
         rows = sorted(line for line in self.output.splitlines()
                       if line.startswith("ENTRY\t"))
-        self.assertEqual(len(rows), 1550)
+        self.assertEqual(len(rows), 1751)
         fingerprint = hashlib.sha256(("\n".join(rows) + "\n").encode()).hexdigest()
         self.assertEqual(fingerprint, CATALOGUE_SHA256)
 
@@ -755,7 +825,7 @@ class EntryCatalogueTests(unittest.TestCase):
         self.assertEqual(actual, expected)
 
     def test_alias_closure_and_family_bundles(self):
-        self.assertIn("AUDIT\t1550 roots\t9 alias cases\t71 family bundles",
+        self.assertIn("AUDIT\t1751 roots\t11 alias cases\t75 family bundles",
                       self.output)
 
     def test_operand_domains_and_selectors_have_independent_examples(self):
@@ -766,7 +836,7 @@ class EntryCatalogueTests(unittest.TestCase):
         self.assertIn("CONTRACT-AUDIT\t22 Arm cuts\t13 RV32 cuts", self.output)
 
     def test_all_additional_memory_forms_have_exact_source_calls(self):
-        self.assertIn("MEMORY-AUDIT\t392 exact source calls and domains", self.output)
+        self.assertIn("MEMORY-AUDIT\t522 exact source calls and domains", self.output)
 
     def test_memory_coverage_profiles_match_every_typed_binding(self):
         families = ("memory-single", *MEMORY_FAMILIES)
@@ -788,7 +858,7 @@ class EntryCatalogueTests(unittest.TestCase):
             for name in specification["instructions"]:
                 for variant in coverage.arm_instruction_variants(family, name):
                     expected[variant["root"]] = (family, variant["argument_types"])
-        self.assertEqual(len(expected), 392)
+        self.assertEqual(len(expected), 522)
         self.assertEqual(actual, expected)
 
     def test_x86_catalogue_matches_every_required_name_and_operand_domain(self):

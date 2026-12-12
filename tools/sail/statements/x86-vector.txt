@@ -334,6 +334,22 @@ SAIL_HL_X86_VPSLLVD256_RRR_EQ
        (SIMD256 (Simdreg (word_zx n) Lower_256))
        (SIMD256 (Simdreg (word_zx m) Lower_256)) s t
 
+SAIL_HL_X86_VPSLLVQ128_RRR_EQ
+|- forall d n m s t.
+     sail_hl_X86_5fVPSLLVQ128_5fRRR d n m s t <=>
+     x86_VPSLLVQ
+       (SIMD128 (Simdreg (word_zx d) Lower_128))
+       (SIMD128 (Simdreg (word_zx n) Lower_128))
+       (SIMD128 (Simdreg (word_zx m) Lower_128)) s t
+
+SAIL_HL_X86_VPSLLVQ256_RRR_EQ
+|- forall d n m s t.
+     sail_hl_X86_5fVPSLLVQ256_5fRRR d n m s t <=>
+     x86_VPSLLVQ
+       (SIMD256 (Simdreg (word_zx d) Lower_256))
+       (SIMD256 (Simdreg (word_zx n) Lower_256))
+       (SIMD256 (Simdreg (word_zx m) Lower_256)) s t
+
 SAIL_HL_X86_VPSRLVD128_RRR_EQ
 |- forall d n m s t.
      sail_hl_X86_5fVPSRLVD128_5fRRR d n m s t <=>

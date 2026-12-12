@@ -312,6 +312,56 @@ let sail_hl_arm_5fFMOV_5fFtoI64_5fLO = new_definition
 (* Sail source "execute_aarch64_instrs_float_convert_int declaration", "src/instrs64.sail:14252" *)
 (* Sail source "execute_aarch64_instrs_float_convert_int", "src/instrs64.sail:14256" *)
 (* Selected Sail call, from the instruction table:
+{sail_entry|arm_FMOV_ItoF32_LO(d : bitvector(5), n : bitvector(5)) = execute_aarch64_instrs_float_convert_int(unsigned(d), 32, 32, unsigned(n), FPConvOp_MOV_ItoF, 0, FPRounding_TIEEVEN, false)|sail_entry}
+HOL parameters: v0 is d, v1 is n.
+*)
+let sail_hl_arm_5fFMOV_5fItoF32_5fLO = new_definition
+ `sail_hl_arm_5fFMOV_5fItoF32_5fLO (reg_FPCR:(armstate,(64 word))component) (v0:5 word) (v1:5 word) =
+    \(s:armstate) (t:armstate). (let v3 = ((& (val (v0:5 word))):int) in
+    (let v7 = ((& (val (v1:5 word))):int) in
+    (let (v26,v27) = (sail_hl_shared_arm_2dvector_2dfpbits_FPCR_5fread_5f3 reg_FPCR s s) in
+    (let (v33,v34) = (sail_hl_shared_arm_2dvector_2dfpbits_HaveSME_5f4 s v27) in
+    (let (v42,v43) = (sail_hl_shared_arm_2dvector_2dfpbits_HaveAltFP_5f6 s v34) in
+    (let (v46,v47) = (sail_hl_shared_arm_2dvector_2dfpbits_UsingAArch32_5f9 s v43) in
+    (let (v142,v140,v141) = (let (v145:32 word) = ((read (WREG (num_of_int (v7:int))) v47):32 word) in
+    (let (v165:32 word) = ((word_subword (v145:32 word) (0,32)):32 word) in
+    (let v202 = (let v222 = (write (QREG (num_of_int (v3:int))) ((word_zx (v165:32 word)):128 word) v47) in
+    v222) in
+    (v202,((word 0):32 word),((word 0):32 word))))) in
+    (v142 = t))))))))`;;
+
+(* Source assumptions: feature FEAT_AA64EL0=true; feature FEAT_AFP=true; feature FEAT_SME=true; initial-bit PSTATE.SM=0b0; initial-bit PSTATE.nRW=0b0.
+   These constrain Sail's processor/input state; specialization is trusted. *)
+(* Sail source "FPCR_read declaration", "src/v8_base.sail:3588" *)
+(* Sail source "FPCR_read", "src/v8_base.sail:3590" *)
+(* Sail source "HaveAArch32 declaration", "src/v8_base.sail:4022" *)
+(* Sail source "HaveAArch32", "src/impdefs.sail:848" *)
+(* Sail source "HaveAArch64 declaration", "src/v8_base.sail:3343" *)
+(* Sail source "HaveAArch64", "src/v8_base.sail:3345" *)
+(* Sail source "HaveAltFP declaration", "src/v8_base.sail:15636" *)
+(* Sail source "HaveAltFP", "src/v8_base.sail:15638" *)
+(* Sail source "HaveSME declaration", "src/v8_base.sail:6989" *)
+(* Sail source "HaveSME", "src/v8_base.sail:6991" *)
+(* Sail source "ImpDefBool declaration", "src/impdefs.sail:41" *)
+(* Sail source "ImpDefBool", "src/impdefs.sail:43" *)
+(* Sail source "IsMerging declaration", "src/v8_base.sail:16706" *)
+(* Sail source "IsMerging", "src/v8_base.sail:16708" *)
+(* Sail source "Mk_FPCRType generated from type FPCRType", "src/v8_base.sail:1340" *)
+(* Sail source "Mk_FPCR_Type generated from type FPCR_Type", "src/v8_base.sail:2743" *)
+(* Sail source "UsingAArch32 declaration", "src/v8_base.sail:4024" *)
+(* Sail source "UsingAArch32", "src/v8_base.sail:4026" *)
+(* Sail source "Vpart_set declaration", "src/v8_base.sail:22356" *)
+(* Sail source "Vpart_set", "src/v8_base.sail:22360" *)
+(* Sail source "__IMPDEF_boolean declaration", "src/prelude.sail:333" *)
+(* Sail source "__IMPDEF_boolean", "src/impdefs.sail:699" *)
+(* Sail source "__get_FPCR declaration", "src/v8_base.sail:3559" *)
+(* Sail source "__get_FPCR", "src/v8_base.sail:3561" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "_get_FPCRType_NEP generated from type FPCRType", "src/v8_base.sail:1340" *)
+(* Sail source "execute_aarch64_instrs_float_convert_int declaration", "src/instrs64.sail:14252" *)
+(* Sail source "execute_aarch64_instrs_float_convert_int", "src/instrs64.sail:14256" *)
+(* Selected Sail call, from the instruction table:
 {sail_entry|arm_FMOV_ItoF64_HI(d : bitvector(5), n : bitvector(5)) = execute_aarch64_instrs_float_convert_int(unsigned(d), 64, 64, unsigned(n), FPConvOp_MOV_ItoF, 1, FPRounding_TIEEVEN, false)|sail_entry}
 HOL parameters: v0 is d, v1 is n.
 *)
@@ -402,6 +452,11 @@ let sail_hl_arm_5fFMOV_5fFtoI64_5fLO = CONV_RULE
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
 (REWRITE_RULE [sail_hl_shared_arm_2dvector_2dfpbits__5f_5fid_5f10; sail_hl_shared_arm_2dvector_2dfpbits_UsingAArch32_5f9; sail_hl_shared_arm_2dvector_2dfpbits_HaveAArch64_5f8; sail_hl_shared_arm_2dvector_2dfpbits_HaveAArch32_5f7; sail_hl_shared_arm_2dvector_2dfpbits_HaveAltFP_5f6; sail_hl_shared_arm_2dvector_2dfpbits__5fget_5fFPCRType_5fNEP_5f5; sail_hl_shared_arm_2dvector_2dfpbits_HaveSME_5f4; sail_hl_shared_arm_2dvector_2dfpbits_FPCR_5fread_5f3; sail_hl_shared_arm_2dvector_2dfpbits_Mk_5fFPCRType_5f2; sail_hl_shared_arm_2dvector_2dfpbits__5f_5fget_5fFPCR_5f1; sail_hl_shared_arm_2dvector_2dfpbits_Mk_5fFPCR_5fType_5f0] sail_hl_arm_5fFMOV_5fFtoI64_5fLO);;
+let sail_hl_arm_5fFMOV_5fItoF32_5fLO = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dvector_2dfpbits__5f_5fid_5f10; sail_hl_shared_arm_2dvector_2dfpbits_UsingAArch32_5f9; sail_hl_shared_arm_2dvector_2dfpbits_HaveAArch64_5f8; sail_hl_shared_arm_2dvector_2dfpbits_HaveAArch32_5f7; sail_hl_shared_arm_2dvector_2dfpbits_HaveAltFP_5f6; sail_hl_shared_arm_2dvector_2dfpbits__5fget_5fFPCRType_5fNEP_5f5; sail_hl_shared_arm_2dvector_2dfpbits_HaveSME_5f4; sail_hl_shared_arm_2dvector_2dfpbits_FPCR_5fread_5f3; sail_hl_shared_arm_2dvector_2dfpbits_Mk_5fFPCRType_5f2; sail_hl_shared_arm_2dvector_2dfpbits__5f_5fget_5fFPCR_5f1; sail_hl_shared_arm_2dvector_2dfpbits_Mk_5fFPCR_5fType_5f0] sail_hl_arm_5fFMOV_5fItoF32_5fLO);;
 let sail_hl_arm_5fFMOV_5fItoF64_5fHI = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC

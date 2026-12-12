@@ -1,5 +1,5 @@
 (* Stack instructions in long mode with no operand-size override:
-   LEAVE, PUSH r64, POP r64, PUSH imm32, PUSH imm8, CALL rel32 and RET.
+   LEAVE, PUSH r64/m64, POP r64, PUSH imm32, PUSH imm8, CALL rel32 and RET.
 
    Each statement compares a generated Sail relation with the s2n-bignum
    function of the same instruction, on the complete state except the
@@ -49,6 +49,7 @@ needs "x86/proofs/base.ml";;
 needs "tools/sail/proofs/without-events.ml";;
 needs "tools/sail/proofs/report.ml";;
 needs "tools/sail/proofs/x86-scalar-lemmas.ml";;
+needs "tools/sail/proofs/x86-address-lemmas.ml";;
 needs "tools/sail/proofs/fresh-model.ml";;
 
 let sail_hl_stack_standard_new_definition = new_definition;;
@@ -108,16 +109,17 @@ let SAIL_HL_X86_STACK_ORDER_WRITES_CONV =
 
 (* [roots] unfolds the generated relation. [extras] unfolds s2n-bignum's
    function and anything else that one form needs. *)
-let SAIL_HL_X86_STACK_TAC roots extras =
+let SAIL_HL_X86_STACK_TAC ?(guards=ALL_TAC) roots extras =
   REPEAT GEN_TAC THEN
   REWRITE_TAC(sail_hl_without_events :: roots @ extras @
     [SAIL_HL_X86_NEXT_RIP_WRITE; SAIL_HL_X86_SUBWORD_64;
      SAIL_HL_X86_WRITE_BYTES64; assign; seq;
-     LET_DEF; LET_END_DEF; RSP; RBP; GPR64; FST; SND;
+     LET_DEF; LET_END_DEF; RSP; RBP; GPR64; FST; SND; OUTL; OUTR;
      GSYM WORD_IWORD; WORD_VAL; NUM_OF_INT_OF_NUM; WORD_ZX_TRIVIAL]) THEN
   CONV_TAC(DEPTH_CONV DIMINDEX_CONV) THEN
   CONV_TAC WORD_REDUCE_CONV THEN CONV_TAC INT_REDUCE_CONV THEN
   REWRITE_TAC[WORD_ADD_0] THEN
+  guards THEN
   REWRITE_TAC[UNWIND_THM1] THEN
   CONV_TAC(DEPTH_CONV NUM_DIV_CONV) THEN
   REWRITE_TAC[bytes64; READ_COMPONENT_COMPOSE; asword; through; read] THEN
@@ -132,7 +134,7 @@ let SAIL_HL_X86_LEAVE64_EQ = prove
      sail_hl_without_events events x86_LEAVE s t`,
   REPEAT GEN_TAC THEN
   REWRITE_TAC[sail_hl_without_events; sail_hl_X86_5fLEAVE64; x86_LEAVE; assign; seq;
-              LET_DEF; LET_END_DEF; RSP; RBP; GPR64; FST; SND;
+              LET_DEF; LET_END_DEF; RSP; RBP; GPR64; FST; SND; OUTL; OUTR;
               GSYM WORD_IWORD; WORD_VAL; NUM_OF_INT_OF_NUM;
               WORD_ZX_TRIVIAL] THEN
   CONV_TAC(DEPTH_CONV DIMINDEX_CONV) THEN
@@ -215,8 +217,36 @@ let SAIL_HL_X86_STACK_CLAIMS =
    "SAIL_HL_X86_PUSH64_I8_EQ",SAIL_HL_X86_PUSH64_I8_EQ;
    "SAIL_HL_X86_CALL64_REL32_EQ",SAIL_HL_X86_CALL64_REL32_EQ;
    "SAIL_HL_X86_RET64_EQ",SAIL_HL_X86_RET64_EQ];;
-if length SAIL_HL_X86_STACK_CLAIMS <> 21 ||
-   length(setify(map fst SAIL_HL_X86_STACK_CLAIMS)) <> 21 then
+(* FF /6 reads its register or resolved memory source before changing RSP.
+   The memory form keeps Sail's canonical-address check. *)
+let SAIL_HL_X86_PUSH64_R_EQ = prove
+ (`!m:4 word. !s t:x86state.
+   sail_hl_without_events events (sail_hl_X86_5fPUSH64_5fR m) s t <=>
+   sail_hl_without_events events (x86_PUSH (GPR64 (Gpr m Full_64))) s t`,
+  SAIL_HL_X86_STACK_TAC [sail_hl_X86_5fPUSH64_5fR] [x86_PUSH]);;
+
+let SAIL_HL_X86_PUSH64_MEM_EQ = prove
+ (`!cr4 pos disp address s t.
+   x86_sail_canonical cr4 address s
+   ==> (sail_hl_without_events events
+          (sail_hl_X86_5fPUSH64_5fMEM cr4 pos disp
+             sail_hl_x86_rip_rel_inactive address) s t <=>
+        sail_hl_without_events events (x86_PUSH (memory :> bytes64 address))
+          s t)`,
+  REPEAT GEN_TAC THEN
+  ASM_CASES_TAC `bit 12 (read cr4 (s:x86state):64 word)` THEN
+  ASM_REWRITE_TAC[x86_sail_canonical] THEN DISCH_TAC THEN
+  SAIL_HL_X86_STACK_TAC
+    ~guards:(ASM_REWRITE_TAC(SAIL_HL_X86_REDUCED_CANONICAL @
+      [SAIL_HL_X86_BIT1; SAIL_HL_X86_COND_NN; sail_hl_result_case;
+       distinctness "sum"]))
+    [sail_hl_X86_5fPUSH64_5fMEM] [x86_PUSH; SAIL_HL_X86_RIP_REL_READ]);;
+
+let SAIL_HL_X86_STACK_CLAIMS = SAIL_HL_X86_STACK_CLAIMS @
+  ["SAIL_HL_X86_PUSH64_R_EQ", SAIL_HL_X86_PUSH64_R_EQ;
+   "SAIL_HL_X86_PUSH64_MEM_EQ", SAIL_HL_X86_PUSH64_MEM_EQ];;
+if length SAIL_HL_X86_STACK_CLAIMS <> 23 ||
+   length(setify(map fst SAIL_HL_X86_STACK_CLAIMS)) <> 23 then
   failwith "wrong stack claim inventory";;
 List.iter sail_hl_report SAIL_HL_X86_STACK_CLAIMS;;
 check_axioms ();;

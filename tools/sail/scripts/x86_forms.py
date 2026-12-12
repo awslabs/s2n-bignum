@@ -23,7 +23,8 @@ VECTOR_BINARY = (
     "VPSUBB", "VPSUBW", "VPSUBD", "VPSUBQ",
     "VPMULLW", "VPMULLD", "VPMULHW", "VPMULHUW", "VPMULHRSW", "VPMULDQ",
     "VPMADDWD", "VPMADDUBSW", "VPAND", "VPANDN", "VPOR", "VPXOR",
-    "VPSLLVD", "VPSRLVD", "VPSRLVQ", "VPCMPGTW", "VPCMPGTD", "VPACKUSWB",
+    "VPSLLVD", "VPSLLVQ", "VPSRLVD", "VPSRLVQ",
+    "VPCMPGTW", "VPCMPGTD", "VPACKUSWB",
 )
 VECTOR_UNARY = ("VPABSD", "VPTEST", "VPMOVSXBD", "VPMOVZXBD", "VPMOVZXBW")
 VECTOR_IMMEDIATE = (
@@ -114,6 +115,28 @@ AVX2 = tuple(sorted({row[0] for row in AVX2_FORMS}))
 # VPEXTRD and VPEXTRQ write r/m, so their first operand is the general
 # register.
 SSE_FORMS = (
+    ("PADDW", (128,), "", "RR"),
+    ("PSUBW", (128,), "", "RR"),
+    ("PSUBD", (128,), "", "RR"),
+    ("PSUBQ", (128,), "", "RR"),
+    ("PMULLW", (128,), "", "RR"),
+    ("PMULHW", (128,), "", "RR"),
+    ("PMULHUW", (128,), "", "RR"),
+    ("POR", (128,), "", "RR"),
+    ("PACKUSWB", (128,), "", "RR"),
+    ("PUNPCKLQDQ", (128,), "", "RR"),
+    ("PUNPCKLBW", (128,), "", "RR"),
+    ("PUNPCKLWD", (128,), "", "RR"),
+    ("PUNPCKHWD", (128,), "", "RR"),
+    ("PUNPCKLDQ", (128,), "", "RR"),
+    ("PUNPCKHDQ", (128,), "", "RR"),
+    ("SHUFPS", (128,), "", "RRI"),
+    ("PSLLD", (128,), "", "RI"),
+    ("PSRLD", (128,), "", "RI"),
+    ("PSLLQ", (128,), "", "RI"),
+    ("PSRLQ", (128,), "", "RI"),
+    ("PEXTRW", (128,), "", "RRI"),
+    ("PINSRW", (128,), "", "RRI"),
     ("PADDD", (128,), "", "RR"),
     ("PADDQ", (128,), "", "RR"),
     ("PAND", (128,), "", "RR"),
@@ -207,6 +230,15 @@ AES_FORMS = (
 AES = tuple(sorted({row[0] for row in AES_FORMS}))
 # VZEROUPPER has no operand; its one root is X86_VZEROUPPER.
 SSE = tuple(sorted({row[0] for row in SSE_FORMS} | {"VZEROUPPER"}))
+# These legacy execution branches call VEX calculation relations, with
+# the destination also passed as the first source. Their instruction
+# constructors have no separate x86_PADDW-style definition.
+SSE_TARGETS = {
+    name: "V" + name for name in (
+        "PADDW", "PSUBW", "PSUBD", "PSUBQ", "PMULLW", "PMULHW",
+        "PMULHUW", "POR", "PACKUSWB", "PUNPCKLQDQ",
+        "PSLLD", "PSLLQ", "PSRLD", "PSRLQ", "PEXTRW", "PINSRW")
+}
 SHIFT = ("SHL", "SHR", "SAR", "SHLD", "SHRD", "ROL", "ROR", "RCL", "RCR")
 
 
@@ -247,7 +279,8 @@ def form(instruction, family, width, operands, legacy=False, variant=""):
         arguments = ["8 word" if letter == "I" else "4 word"
                      for letter in operands]
     return {
-        "hol": "x86_" + instruction,
+        "hol": "x86_" + (SSE_TARGETS.get(instruction, instruction)
+                         if family == "sse" else instruction),
         "family": family,
         "width": width,
         "encoding": "legacy-byte" if legacy else
@@ -365,6 +398,10 @@ def required_forms():
             rows.append(form(instruction, family, width, operands))
             if width == 8:
                 rows.append(form(instruction, family, width, operands, legacy=True))
+    for width in (16, 8):
+        rows.append(dict(extra_row("IMUL3", "arithmetic", f"X86_IMUL16_RRI{width}",
+                                   ["4 word", "4 word", f"{width} word"], 16),
+                         operands="RRI"))
     for names, operands in (
             (VECTOR_BINARY, "RRR"), (VECTOR_UNARY, "RR"),
             (VECTOR_IMMEDIATE, "RRI")):
@@ -422,6 +459,22 @@ def required_forms():
                           encoding="legacy"))
     rows.append(extra_row("VMOVHPD", "memory", "X86_VMOVHPD_MR",
                           linear + ["4 word", "64 word"], 64, encoding="VEX"))
+    rows.extend((
+        extra_row("PUSH", "stack", "X86_PUSH64_R", ["4 word"], 64),
+        dict(extra_row("PUSH", "stack", "X86_PUSH64_MEM", ["64 word"], 64),
+             components=linear),
+        dict(extra_row("MOVSQ", "string", "X86_MOVSQ64", [], 64, encoding="legacy"),
+             components=linear),
+        dict(extra_row("STOSQ", "string", "X86_STOSQ64", [], 64, encoding="legacy"),
+             components=linear),
+        dict(extra_row("JUMP_INDIRECT", "control", "X86_JMP64_R", ["4 word"], 64),
+             hol="x86_execute", components=[next_rip, vendor]),
+        dict(extra_row("JUMP_INDIRECT", "control", "X86_JMP64_MEM", ["64 word"], 64),
+             hol="x86_execute", components=[*linear[:2], next_rip, *linear[2:], vendor]),
+    ))
+    for mnemonic, width in (("CBW", 16), ("CWDE", 32), ("CDQE", 64)):
+        rows.append(extra_row("MOVSX", "select", f"X86_{mnemonic}{width}", [], width,
+                              encoding="REX" if width == 64 else "legacy"))
     return tuple(rows)
 
 
@@ -495,13 +548,15 @@ def source_body(row, source):
         return "present"
     if source != "rems":
         raise ValueError("unknown x86 source: " + source)
-    return REMS_BODIES.get(instruction)
+    return REMS_BODIES.get(instruction) if rems_comparison_scope(row) else None
 
 
 def rems_comparison_scope(row):
     """Whether a form belongs to the original REMS comparison scope."""
     instruction = row["hol"].removeprefix("x86_")
-    return instruction in GPR + VECTOR
+    return row["family"] in ("arithmetic", "shift", "vector") and \
+        instruction in GPR + VECTOR and \
+        (instruction != "IMUL3" or row["operands"] == "RR")
 
 
 def export_status(row, source):
@@ -545,11 +600,10 @@ def validate_public_scope(repo):
     from coverage import without_comments
     source = Path(repo) / "x86/proofs/x86.ml"
     names = set(re.findall(
-        r"^(?:let|and)\s+(x86_[A-Z][A-Za-z0-9_]*)\s*=\s*new_definition\b",
+        r"^(?:let|and)\s+(x86_(?:[A-Z][A-Za-z0-9_]*|execute))\s*=\s*"
+        r"(?:new_definition|define)\b",
         without_comments(source.read_text()), flags=re.MULTILINE))
-    expected = {"x86_" + instruction
-                for instruction in GPR + VECTOR + AVX2 + SSE + AES + AVX512 + EXTRA +
-                STACK + MEMORY}
+    expected = {row["hol"] for row in required_forms()}
     missing = expected - names
     if missing:
         raise ValueError("requested x86 HOL definitions missing: " +

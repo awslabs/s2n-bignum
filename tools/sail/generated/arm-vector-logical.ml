@@ -344,6 +344,46 @@ let sail_hl_arm_5fBIT64_5fREG = new_definition
 (* Sail source "sail_ones declaration", "sail/lib/vector.sail:394" *)
 (* Sail source "sail_ones", "sail/lib/vector.sail:396" *)
 (* Selected Sail call, from the instruction table:
+{sail_entry|arm_BSL128_REG(d : bitvector(5), n : bitvector(5), m : bitvector(5)) = execute_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor(unsigned(d), 128, unsigned(m), unsigned(n), VBitOp_VBSL)|sail_entry}
+HOL parameters: v0 is d, v1 is n, v2 is m.
+*)
+let sail_hl_arm_5fBSL128_5fREG = new_definition
+ `sail_hl_arm_5fBSL128_5fREG (v0:5 word) (v1:5 word) (v2:5 word) =
+    \(s:armstate) (t:armstate). (let v4 = ((& (val (v0:5 word))):int) in
+    (let v7 = ((& (val (v2:5 word))):int) in
+    (let v9 = ((& (val (v1:5 word))):int) in
+    (let (v16,v17) = (sail_hl_shared_arm_2dvector_2dlogical_execute_5faarch64_5finstrs_5fvector_5farithmetic_5fbinary_5funiform_5flogical_5fbsl_5feor_5f5 (v4:int) (v7:int) (v9:int) (sail_hl_ctor_VBitOp_5fVBSL:sail_hl_type_VBitOp) s s) in
+    (v17 = t)))))`;;
+
+(* Sail source "Ones declaration", "src/prelude.sail:154" *)
+(* Sail source "Ones", "src/prelude.sail:155" *)
+(* Sail source "Zeros declaration", "src/prelude.sail:157" *)
+(* Sail source "Zeros", "src/prelude.sail:158" *)
+(* Sail source "execute_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor declaration", "src/instrs64.sail:3527" *)
+(* Sail source "execute_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor", "src/instrs64.sail:3531" *)
+(* Sail source "sail_ones declaration", "sail/lib/vector.sail:394" *)
+(* Sail source "sail_ones", "sail/lib/vector.sail:396" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_BSL64_REG(d : bitvector(5), n : bitvector(5), m : bitvector(5)) = execute_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor(unsigned(d), 64, unsigned(m), unsigned(n), VBitOp_VBSL)|sail_entry}
+HOL parameters: v0 is d, v1 is n, v2 is m.
+*)
+let sail_hl_arm_5fBSL64_5fREG = new_definition
+ `sail_hl_arm_5fBSL64_5fREG (v0:5 word) (v1:5 word) (v2:5 word) =
+    \(s:armstate) (t:armstate). (let v4 = ((& (val (v0:5 word))):int) in
+    (let v7 = ((& (val (v2:5 word))):int) in
+    (let v9 = ((& (val (v1:5 word))):int) in
+    (let (v16,v17) = (sail_hl_shared_arm_2dvector_2dlogical_execute_5faarch64_5finstrs_5fvector_5farithmetic_5fbinary_5funiform_5flogical_5fbsl_5feor_5f6 (v4:int) (v7:int) (v9:int) (sail_hl_ctor_VBitOp_5fVBSL:sail_hl_type_VBitOp) s s) in
+    (v17 = t)))))`;;
+
+(* Sail source "Ones declaration", "src/prelude.sail:154" *)
+(* Sail source "Ones", "src/prelude.sail:155" *)
+(* Sail source "Zeros declaration", "src/prelude.sail:157" *)
+(* Sail source "Zeros", "src/prelude.sail:158" *)
+(* Sail source "execute_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor declaration", "src/instrs64.sail:3527" *)
+(* Sail source "execute_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor", "src/instrs64.sail:3531" *)
+(* Sail source "sail_ones declaration", "sail/lib/vector.sail:394" *)
+(* Sail source "sail_ones", "sail/lib/vector.sail:396" *)
+(* Selected Sail call, from the instruction table:
 {sail_entry|arm_EOR_VEC128_REG(d : bitvector(5), n : bitvector(5), m : bitvector(5)) = execute_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor(unsigned(d), 128, unsigned(m), unsigned(n), VBitOp_VEOR)|sail_entry}
 HOL parameters: v0 is d, v1 is n, v2 is m.
 *)
@@ -511,6 +551,16 @@ let sail_hl_arm_5fBIT64_5fREG = CONV_RULE
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
 (REWRITE_RULE [sail_hl_shared_arm_2dvector_2dlogical_arm_5fORR_5fVEC64_5fREG_5f8; sail_hl_shared_arm_2dvector_2dlogical_arm_5fORR_5fVEC128_5fREG_5f7; sail_hl_shared_arm_2dvector_2dlogical_execute_5faarch64_5finstrs_5fvector_5farithmetic_5fbinary_5funiform_5flogical_5fbsl_5feor_5f6; sail_hl_shared_arm_2dvector_2dlogical_execute_5faarch64_5finstrs_5fvector_5farithmetic_5fbinary_5funiform_5flogical_5fbsl_5feor_5f5; sail_hl_shared_arm_2dvector_2dlogical_Ones_5f4; sail_hl_shared_arm_2dvector_2dlogical_sail_5fones_5f3; sail_hl_shared_arm_2dvector_2dlogical_Zeros_5f2; sail_hl_shared_arm_2dvector_2dlogical_execute_5faarch64_5finstrs_5fvector_5flogical_5f1; sail_hl_shared_arm_2dvector_2dlogical_execute_5faarch64_5finstrs_5fvector_5flogical_5f0] sail_hl_arm_5fBIT64_5fREG);;
+let sail_hl_arm_5fBSL128_5fREG = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dvector_2dlogical_arm_5fORR_5fVEC64_5fREG_5f8; sail_hl_shared_arm_2dvector_2dlogical_arm_5fORR_5fVEC128_5fREG_5f7; sail_hl_shared_arm_2dvector_2dlogical_execute_5faarch64_5finstrs_5fvector_5farithmetic_5fbinary_5funiform_5flogical_5fbsl_5feor_5f6; sail_hl_shared_arm_2dvector_2dlogical_execute_5faarch64_5finstrs_5fvector_5farithmetic_5fbinary_5funiform_5flogical_5fbsl_5feor_5f5; sail_hl_shared_arm_2dvector_2dlogical_Ones_5f4; sail_hl_shared_arm_2dvector_2dlogical_sail_5fones_5f3; sail_hl_shared_arm_2dvector_2dlogical_Zeros_5f2; sail_hl_shared_arm_2dvector_2dlogical_execute_5faarch64_5finstrs_5fvector_5flogical_5f1; sail_hl_shared_arm_2dvector_2dlogical_execute_5faarch64_5finstrs_5fvector_5flogical_5f0] sail_hl_arm_5fBSL128_5fREG);;
+let sail_hl_arm_5fBSL64_5fREG = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dvector_2dlogical_arm_5fORR_5fVEC64_5fREG_5f8; sail_hl_shared_arm_2dvector_2dlogical_arm_5fORR_5fVEC128_5fREG_5f7; sail_hl_shared_arm_2dvector_2dlogical_execute_5faarch64_5finstrs_5fvector_5farithmetic_5fbinary_5funiform_5flogical_5fbsl_5feor_5f6; sail_hl_shared_arm_2dvector_2dlogical_execute_5faarch64_5finstrs_5fvector_5farithmetic_5fbinary_5funiform_5flogical_5fbsl_5feor_5f5; sail_hl_shared_arm_2dvector_2dlogical_Ones_5f4; sail_hl_shared_arm_2dvector_2dlogical_sail_5fones_5f3; sail_hl_shared_arm_2dvector_2dlogical_Zeros_5f2; sail_hl_shared_arm_2dvector_2dlogical_execute_5faarch64_5finstrs_5fvector_5flogical_5f1; sail_hl_shared_arm_2dvector_2dlogical_execute_5faarch64_5finstrs_5fvector_5flogical_5f0] sail_hl_arm_5fBSL64_5fREG);;
 let sail_hl_arm_5fEOR_5fVEC128_5fREG = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
