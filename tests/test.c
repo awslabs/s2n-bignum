@@ -219,6 +219,17 @@ uint64_t a_384[6] =
    UINT64_C(0xffffffffffffffff)
  };
 
+// (-3) mod p_384 - non-Montgomery form
+
+uint64_t aa_384[6] =
+ { UINT64_C(0x00000000fffffffc),
+   UINT64_C(0xffffffff00000000),
+   UINT64_C(0xfffffffffffffffe),
+   UINT64_C(0xffffffffffffffff),
+   UINT64_C(0xffffffffffffffff),
+   UINT64_C(0xffffffffffffffff)
+ };
+
 // Standard generator for P-384 curve
 
 static uint64_t gen_p384[12] =
@@ -9569,6 +9580,52 @@ int test_bignum_mul_p256k1_alt(void)
   return 0;
 }
 
+int test_bignum_mul_p384_specific(const char *name,
+                                  void (*f)(uint64_t *z, const uint64_t *x,
+                                            const uint64_t *y))
+{ uint64_t i, k;
+  printf("Testing %s with %d cases\n",name,tests);
+  uint64_t c;
+  for (i = 0; i < tests; ++i)
+   { k = 6;
+     random_bignum(k,b0);
+     random_bignum(k,b1);
+     f(b2,b0,b1);
+     reference_mul(2*k,b4,k,b0,k,b1);
+     reference_copy(2*k,b3,k,p_384);
+     reference_mod(2*k,b5,b4,b3);
+     reference_copy(k,b3,2*k,b5);
+     c = reference_compare(k,b3,k,b2);
+
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" * ...0x%016"PRIx64" mod ....0x%016"PRIx64" = "
+               "...0x%016"PRIx64" not ...0x%016"PRIx64"\n",
+               k,b0[0],b1[0],p_384[0],b2[0],b3[0]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { if (k == 0) printf("OK: [size %4"PRIu64"]\n",k);
+        else printf("OK: [size %4"PRIu64"] "
+                    "...0x%016"PRIx64" * ...0x%016"PRIx64" mod ....0x%016"PRIx64" = "
+                    "...0x%016"PRIx64"\n",
+                    k,b0[0],b1[0],p_384[0],b2[0]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_bignum_mul_p384(void) {
+  return test_bignum_mul_p384_specific("bignum_mul_p384",
+                                       bignum_mul_p384);
+}
+
+int test_bignum_mul_p384_alt(void) {
+  return test_bignum_mul_p384_specific("bignum_mul_p384_alt",
+                                       bignum_mul_p384_alt);
+}
+
 int test_bignum_mul_p521_specific(const char *name,
                                   void (*f)(uint64_t *z, const uint64_t *x,
                                             const uint64_t *y))
@@ -10855,6 +10912,49 @@ int test_bignum_sqr_p256k1_alt(void)
    }
   printf("All OK\n");
   return 0;
+}
+
+int test_bignum_sqr_p384_specific(const char *name, void (*f)(uint64_t*, const uint64_t*))
+{ uint64_t i, k;
+  printf("Testing %s with %d cases\n",name,tests);
+  uint64_t c;
+  for (i = 0; i < tests; ++i)
+   { k = 6;
+     random_bignum(k,b0);
+     f(b2,b0);
+     reference_mul(2*k,b4,k,b0,k,b0);
+     reference_copy(2*k,b3,k,p_384);
+     reference_mod(2*k,b5,b4,b3);
+     reference_copy(k,b3,2*k,b5);
+
+     c = reference_compare(k,b3,k,b2);
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" ^ 2 mod ....0x%016"PRIx64" = "
+               "...0x%016"PRIx64" not ...0x%016"PRIx64"\n",
+               k,b0[0],p_384[0],b2[0],b3[0]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { if (k == 0) printf("OK: [size %4"PRIu64"]\n",k);
+        else printf("OK: [size %4"PRIu64"] "
+                    "...0x%016"PRIx64" ^ 2 mod ....0x%016"PRIx64" = "
+                    "...0x%016"PRIx64"\n",
+                    k,b0[0],p_384[0],b2[0]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_bignum_sqr_p384(void) {
+  return test_bignum_sqr_p384_specific("bignum_sqr_p384",
+                                       bignum_sqr_p384);
+}
+
+int test_bignum_sqr_p384_alt(void) {
+  return test_bignum_sqr_p384_specific("bignum_sqr_p384_alt",
+                                       bignum_sqr_p384_alt);
 }
 
 int test_bignum_sqr_p521_specific(const char *name, void (*f)(uint64_t*, const uint64_t*))
@@ -15452,6 +15552,753 @@ int test_p256_scalarmulbase_alt(void)
   return 0;
 }
 
+int test_p384_jadd_specific(const char *name,
+                            void (*f)(uint64_t *p3, const uint64_t *p1,
+                                      const uint64_t *p2))
+{ uint64_t t, k;
+  printf("Testing %s with %d cases\n",name,tests);
+  k = 6;
+
+  int c;
+  for (t = 0; t < tests; ++t)
+   { random_bignum(k,b0); reference_mod(k,b1,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b1+k,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b1+2*k,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b2,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b2+k,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b2+2*k,b0,p_384);
+
+     f(b3,b1,b2);
+     reference_jadd(k,b4,b1,b2,p_384);
+
+     c = reference_compare(3*k,b3,3*k,b4);
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64"> + <...0x%016"PRIx64"> = "
+               "<...0x%016"PRIx64"> not <...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b3[0],b4[0]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { printf("OK: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64"> + <...0x%016"PRIx64"> = "
+               "<...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b3[0]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_p384_jadd(void)
+{ return test_p384_jadd_specific("p384_jadd",p384_jadd);
+}
+
+int test_p384_jadd_alt(void)
+{ return test_p384_jadd_specific("p384_jadd_alt",p384_jadd_alt);
+}
+
+int test_p384_jdouble_specific(const char *name,
+                               void (*f)(uint64_t *p3, const uint64_t *p1))
+{ uint64_t t, k;
+  printf("Testing %s with %d cases\n",name,tests);
+  k = 6;
+
+  int c;
+  for (t = 0; t < tests; ++t)
+   { random_bignum(k,b0); reference_mod(k,b1,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b1+k,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b1+2*k,b0,p_384);
+
+     f(b3,b1);
+     reference_jdouble(k,b4,b1,aa_384,p_384);
+
+     // The result only has to represent the same point as the reference,
+     // e.g. p384_jdouble_alt gives (X/4,-Y/8,-Z/2) for the reference
+     // (X,Y,Z). So check that it is reduced, that z = 0 exactly when the
+     // reference has z = 0, and otherwise compare the affine points.
+
+     c = !(bignum_lt(k,b3,k,p_384) && bignum_lt(k,b3+k,k,p_384) &&
+           bignum_lt(k,b3+2*k,k,p_384));
+     if (c == 0)
+       c = (bignum_iszero(k,b3+2*k) != 0) != (bignum_iszero(k,b4+2*k) != 0);
+     if (c == 0 && !bignum_iszero(k,b4+2*k))
+      { bignum_tomont_p384_alt(b5,b3);
+        bignum_tomont_p384_alt(b5+k,b3+k);
+        bignum_tomont_p384_alt(b5+2*k,b3+2*k);
+        reference_to_affine(k,b6,b5,p_384);
+        bignum_tomont_p384_alt(b5,b4);
+        bignum_tomont_p384_alt(b5+k,b4+k);
+        bignum_tomont_p384_alt(b5+2*k,b4+2*k);
+        reference_to_affine(k,b7,b5,p_384);
+        c = reference_compare(2*k,b6,2*k,b7);
+      }
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "2 * <...0x%016"PRIx64"> = "
+               "<...0x%016"PRIx64"> not <...0x%016"PRIx64">\n",
+               k,b1[0],b3[0],b4[0]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { printf("OK: [size %4"PRIu64"] "
+               "2 * <...0x%016"PRIx64"> = "
+               "<...0x%016"PRIx64">\n",
+               k,b1[0],b3[0]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_p384_jdouble(void)
+{ return test_p384_jdouble_specific("p384_jdouble",p384_jdouble);
+}
+
+int test_p384_jdouble_alt(void)
+{ return test_p384_jdouble_specific("p384_jdouble_alt",p384_jdouble_alt);
+}
+
+int test_p384_jmixadd_specific(const char *name,
+                               void (*f)(uint64_t *p3, const uint64_t *p1,
+                                         const uint64_t *p2))
+{ uint64_t t, k;
+  printf("Testing %s with %d cases\n",name,tests);
+  k = 6;
+
+  int c;
+  for (t = 0; t < tests; ++t)
+   { random_bignum(k,b0); reference_mod(k,b1,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b1+k,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b1+2*k,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b2,b0,p_384);
+     random_bignum(k,b0); reference_mod(k,b2+k,b0,p_384);
+
+     f(b3,b1,b2);
+     reference_jmixadd(k,b4,b1,b2,p_384);
+
+     c = reference_compare(3*k,b3,3*k,b4);
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64"> + <...0x%016"PRIx64"> = "
+               "<...0x%016"PRIx64"> not <...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b3[0],b4[0]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { printf("OK: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64"> + <...0x%016"PRIx64"> = "
+               "<...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b3[0]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_p384_jmixadd(void)
+{ return test_p384_jmixadd_specific("p384_jmixadd",p384_jmixadd);
+}
+
+int test_p384_jmixadd_alt(void)
+{ return test_p384_jmixadd_specific("p384_jmixadd_alt",p384_jmixadd_alt);
+}
+
+int test_p384_jscalarmul_specific(const char *name,
+                                  void (*f)(uint64_t *res,
+                                            const uint64_t *scalar,
+                                            const uint64_t *point))
+{ uint64_t t, k;
+  printf("Testing %s with %d cases\n",name,tests);
+  k = 6;
+
+  int c;
+  for (t = 0; t < tests; ++t)
+   {
+     // With reasonable probability try scalars near the group order
+     // and its negation
+
+     random_bignum(k,b1);
+     if ((rand() & 31) < 2)
+      { bignum_copy(k,b1,k,n_384);
+        if (rand() & 1)
+          b1[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+        else
+          b1[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+        if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+      }
+
+     // Sometimes use a small scalar, so that most of its signed digits
+     // are zero (all of them for a zero scalar)
+
+     if ((rand() & 31) < 2) bignum_of_word(k,b1,rand() & 63);
+
+     // Select an affine point actually on the curve to test.
+     // In general it may not agree for random (x,y)
+     // since algorithms often rely on points being on the curve.
+
+     random_bignum(k,b0);
+     reference_scalarmul(k,b2,b0,gen_p384,p_384,n_384,a_384);
+
+     // Pick a nonzero z coordinate and scale things, except if
+     // z = 0, in which case randomize x and y as well. This is
+     // a representation of the point at infinity (group identity).
+
+     random_bignum(k,b0);
+     reference_mod(k,b2+2*k,b0,p_384);
+     if ((rand() & 31) < 2) bignum_of_word(k,b2+2*k,0);
+     if (bignum_iszero(k,b2+2*k))
+      { random_bignum(k,b2);
+        random_bignum(k,b2+k);
+      }
+     else
+      { bignum_tomont_p384_alt(b0,b2+2*k);
+        bignum_montmul_p384_alt(b0,b0,b2+2*k);
+        bignum_tomont_p384_alt(b2,b2);
+        bignum_montmul_p384_alt(b2,b2,b0);
+        bignum_tomont_p384_alt(b0,b0);
+        bignum_montmul_p384_alt(b0,b0,b2+2*k);
+        bignum_tomont_p384_alt(b2+k,b2+k);
+        bignum_montmul_p384_alt(b2+k,b2+k,b0);
+      }
+
+     f(b5,b1,b2);
+
+     // The point at infinity as input must give the point at infinity
+
+     if (bignum_iszero(k,b2+2*k) && !bignum_iszero(k,b5+2*k))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64",-> * infinity gives nonzero z\n",
+               k,b1[0]);
+        return 1;
+      }
+
+     bignum_tomont_p384_alt(b5,b5);
+     bignum_tomont_p384_alt(b5+k,b5+k);
+     bignum_tomont_p384_alt(b5+2*k,b5+2*k);
+     reference_to_affine(k,b3,b5,p_384);
+
+     reference_jscalarmul(k,b6,b1,b2,p_384,n_384,aa_384);
+     bignum_tomont_p384_alt(b6,b6);
+     bignum_tomont_p384_alt(b6+k,b6+k);
+     bignum_tomont_p384_alt(b6+2*k,b6+2*k);
+     reference_to_affine(k,b4,b6,p_384);
+
+     c = reference_compare(2*k,b3,2*k,b4);
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64",-> * ...0x%016"PRIx64" = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64"> not "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b3[0],b3[k],b4[0],b4[k]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { printf("OK: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64",-> * ...0x%016"PRIx64" = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b3[0],b3[k]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_p384_jscalarmul(void)
+{ return test_p384_jscalarmul_specific("p384_jscalarmul",p384_jscalarmul);
+}
+
+int test_p384_jscalarmul_alt(void)
+{ return test_p384_jscalarmul_specific("p384_jscalarmul_alt",
+                                       p384_jscalarmul_alt);
+}
+
+int test_p384_jscalarmulbase(void)
+{
+  uint64_t t, k;
+  printf("Testing p384_jscalarmulbase with %d cases\n",tests);
+  k = 6;
+
+  int c;
+  for (t = 0; t < tests; ++t)
+   {
+     // With reasonable probability try scalars near the group order
+     // and its negation, and small scalars and their negations, i.e.
+     // scalars near 2^384, powers of 2 and their negations, and scalars
+     // near (n_384 - 1) / 2, where the folding of the scalar changes. Any
+     // 384-bit scalar is accepted (the function reduces it mod n_384), so
+     // unreduced scalars are worth testing too.
+
+     random_bignum(k,b1);
+     switch (rand() & 31)
+      { case 0:
+        case 1:
+          bignum_copy(k,b1,k,n_384);
+          if (rand() & 1)
+            b1[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b1[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 2:
+          bignum_of_word(k,b1,rand() & 255);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 3:
+          bignum_of_word(k,b1,rand() & 255);
+          for (c = 0; c < 6; ++c) b1[c] = ~b1[c];
+          break;
+        case 4:
+          bignum_of_word(k,b1,0);
+          b1[(rand() & 0xff) % 6] = UINT64_C(1) << (rand() & 63);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 5:
+          bignum_shr_small(k,b1,k,n_384,1);
+          if (rand() & 1)
+            b1[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b1[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+          break;
+      }
+
+     p384_jscalarmulbase(b5,b1);
+
+     // The output coordinates should all be reduced mod p_384
+
+     if (!bignum_lt(k,b5,k,p_384) ||
+         !bignum_lt(k,b5+k,k,p_384) ||
+         !bignum_lt(k,b5+2*k,k,p_384))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" has unreduced coordinates\n",
+               k,b1[0]);
+        return 1;
+      }
+
+     // The output is in plain Jacobian form, so map it into the
+     // Montgomery domain for the reference affine conversion
+
+     bignum_tomont_p384(b5,b5);
+     bignum_tomont_p384(b5+k,b5+k);
+     bignum_tomont_p384(b5+2*k,b5+2*k);
+     reference_to_affine(k,b3,b5,p_384);
+     reference_scalarmul(k,b4,b1,gen_p384,p_384,n_384,a_384);
+
+     c = reference_compare(2*k,b3,2*k,b4);
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64"> not "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b3[0],b3[k],b4[0],b4[k]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { printf("OK: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b3[0],b3[k]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_p384_jscalarmulbase_alt(void)
+{
+  uint64_t t, k;
+  printf("Testing p384_jscalarmulbase_alt with %d cases\n",tests);
+  k = 6;
+
+  int c;
+  for (t = 0; t < tests; ++t)
+   {
+     // With reasonable probability try scalars near the group order
+     // and its negation, and small scalars and their negations, i.e.
+     // scalars near 2^384, powers of 2 and their negations, and scalars
+     // near (n_384 - 1) / 2, where the folding of the scalar changes. Any
+     // 384-bit scalar is accepted (the function reduces it mod n_384), so
+     // unreduced scalars are worth testing too.
+
+     random_bignum(k,b1);
+     switch (rand() & 31)
+      { case 0:
+        case 1:
+          bignum_copy(k,b1,k,n_384);
+          if (rand() & 1)
+            b1[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b1[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 2:
+          bignum_of_word(k,b1,rand() & 255);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 3:
+          bignum_of_word(k,b1,rand() & 255);
+          for (c = 0; c < 6; ++c) b1[c] = ~b1[c];
+          break;
+        case 4:
+          bignum_of_word(k,b1,0);
+          b1[(rand() & 0xff) % 6] = UINT64_C(1) << (rand() & 63);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 5:
+          bignum_shr_small(k,b1,k,n_384,1);
+          if (rand() & 1)
+            b1[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b1[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+          break;
+      }
+
+     p384_jscalarmulbase_alt(b5,b1);
+
+     // The output coordinates should all be reduced mod p_384
+
+     if (!bignum_lt(k,b5,k,p_384) ||
+         !bignum_lt(k,b5+k,k,p_384) ||
+         !bignum_lt(k,b5+2*k,k,p_384))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" has unreduced coordinates\n",
+               k,b1[0]);
+        return 1;
+      }
+
+     // The output is in plain coordinates, so map it into the Montgomery
+     // domain before the conversion to affine form
+
+     bignum_tomont_p384_alt(b5,b5);
+     bignum_tomont_p384_alt(b5+k,b5+k);
+     bignum_tomont_p384_alt(b5+2*k,b5+2*k);
+     reference_to_affine(k,b3,b5,p_384);
+     reference_scalarmul(k,b4,b1,gen_p384,p_384,n_384,a_384);
+
+     c = reference_compare(2*k,b3,2*k,b4);
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64"> not "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b3[0],b3[k],b4[0],b4[k]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { printf("OK: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b3[0],b3[k]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_p384_jscalarmuldouble_VARIABLE_TIME(void)
+{ uint64_t t, k;
+  printf("Testing p384_jscalarmuldouble_VARIABLE_TIME with %d cases\n",
+         tests);
+  k = 6;
+
+  int c, special;
+  for (t = 0; t < tests; ++t)
+   {
+     // In 1/16 of the cases take the point P = G or -G and equal small
+     // scalars, so that the additions in the main loop hit equal points
+     // (needing a doubling) or opposite points (giving infinity).
+
+     special = ((rand() & 15) == 0);
+
+     // The scalar for the point, with reasonable probability near the
+     // group order or its negation, or small or the negation of small.
+
+     random_bignum(k,b1);
+     if (special) bignum_of_word(k,b1,1 + (rand() & 255));
+     else switch (rand() & 31)
+      { case 0:
+        case 1:
+          bignum_copy(k,b1,k,n_384);
+          if (rand() & 1)
+            b1[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b1[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 2:
+          bignum_of_word(k,b1,rand() & 255);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+      }
+
+     // The point is r * G with r random, or sometimes (and always in
+     // the special cases above) G or -G.
+
+     random_bignum(k,b0);
+     switch (special ? (rand() & 1) : (rand() & 15))
+      { case 0: bignum_of_word(k,b0,1); break;
+        case 1: bignum_copy(k,b0,k,n_384); b0[0] -= 1; break;
+      }
+     reference_scalarmul(k,b2,b0,gen_p384,p_384,n_384,a_384);
+
+     // Pick a nonzero z coordinate and scale things, except if z = 0
+     // or r = 0 (mod n_384), when the affine form returned above is not
+     // on the curve. In those cases use instead a representation of the
+     // point at infinity (group identity) with z = 0 and randomized
+     // x and y, and take r = 0 below.
+
+     random_bignum(k,b3);
+     reference_mod(k,b2+2*k,b3,p_384);
+     reference_mod(k,b7,b0,n_384);
+     if (bignum_iszero(k,b2+2*k) || bignum_iszero(k,b7))
+      { random_bignum(k,b2);
+        random_bignum(k,b2+k);
+        bignum_of_word(k,b2+2*k,0);
+        bignum_of_word(k,b0,0);
+      }
+     else
+      { bignum_sqr_p384(b3,b2+2*k);
+        bignum_mul_p384(b2,b2,b3);
+        bignum_mul_p384(b3,b3,b2+2*k);
+        bignum_mul_p384(b2+k,b2+k,b3);
+      }
+
+     // nr = scalar * r mod n_384, using double-length arithmetic
+
+     reference_mul(2*k,b7,k,b1,k,b0);
+     reference_copy(2*k,b9,k,n_384);
+     reference_mod(2*k,b8,b7,b9);
+
+     // The scalar for the generator, with similar special cases, and
+     // sometimes the same as the other scalar or n_384 - nr, giving
+     // the point at infinity as the result
+
+     random_bignum(k,b6);
+     if (special) bignum_copy(k,b6,k,b1);
+     else switch (rand() & 31)
+      { case 0:
+        case 1:
+          bignum_copy(k,b6,k,n_384);
+          if (rand() & 1)
+            b6[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b6[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+          if (rand() & 1) bignum_sub(k,b6,0,NULL,k,b6);
+          break;
+        case 2:
+          bignum_of_word(k,b6,rand() & 255);
+          if (rand() & 1) bignum_sub(k,b6,0,NULL,k,b6);
+          break;
+        case 3:
+        case 4:
+          bignum_copy(k,b6,k,b1);
+          break;
+        case 5:
+          bignum_sub(k,b6,k,n_384,k,b8);
+          break;
+      }
+
+     p384_jscalarmuldouble_VARIABLE_TIME(b5,b1,b2,b6);
+
+     // The output coordinates should all be reduced mod p_384
+
+     if (!bignum_lt(k,b5,k,p_384) ||
+         !bignum_lt(k,b5+k,k,p_384) ||
+         !bignum_lt(k,b5+2*k,k,p_384))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" * P + ...0x%016"PRIx64" * G "
+               "has unreduced coordinates\n",
+               k,b1[0],b6[0]);
+        return 1;
+      }
+
+     // The reference is (nr + bscalar) * G. The result is converted to
+     // Montgomery form to use reference_to_affine.
+
+     reference_copy(2*k,b7,k,b6);
+     reference_add_samelen(2*k,b7,b7,b8);
+     reference_mod(2*k,b10,b7,b9);
+
+     bignum_tomont_p384(b5,b5);
+     bignum_tomont_p384(b5+k,b5+k);
+     bignum_tomont_p384(b5+2*k,b5+2*k);
+     reference_to_affine(k,b3,b5,p_384);
+     reference_scalarmul(k,b4,b10,gen_p384,p_384,n_384,a_384);
+
+     c = reference_compare(2*k,b3,2*k,b4);
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" * <...0x%016"PRIx64",-> + "
+               "...0x%016"PRIx64" * G = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64"> not "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b6[0],b3[0],b3[k],b4[0],b4[k]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { printf("OK: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" * <...0x%016"PRIx64",-> + "
+               "...0x%016"PRIx64" * G = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b6[0],b3[0],b3[k]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_p384_jscalarmuldouble_VARIABLE_TIME_alt(void)
+{ uint64_t t, k;
+  printf("Testing p384_jscalarmuldouble_VARIABLE_TIME_alt with %d cases\n",
+         tests);
+  k = 6;
+
+  int c, special;
+  for (t = 0; t < tests; ++t)
+   {
+     // In 1/16 of the cases take the point P = G or -G and equal small
+     // scalars, so that the additions in the main loop hit equal points
+     // (needing a doubling) or opposite points (giving infinity).
+
+     special = ((rand() & 15) == 0);
+
+     // The scalar for the point, with reasonable probability near the
+     // group order or its negation, or small or the negation of small.
+
+     random_bignum(k,b1);
+     if (special) bignum_of_word(k,b1,1 + (rand() & 255));
+     else switch (rand() & 31)
+      { case 0:
+        case 1:
+          bignum_copy(k,b1,k,n_384);
+          if (rand() & 1)
+            b1[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b1[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 2:
+          bignum_of_word(k,b1,rand() & 255);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+      }
+
+     // The point is r * G with r random, or sometimes (and always in
+     // the special cases above) G or -G.
+
+     random_bignum(k,b0);
+     switch (special ? (rand() & 1) : (rand() & 15))
+      { case 0: bignum_of_word(k,b0,1); break;
+        case 1: bignum_copy(k,b0,k,n_384); b0[0] -= 1; break;
+      }
+     reference_scalarmul(k,b2,b0,gen_p384,p_384,n_384,a_384);
+
+     // Pick a nonzero z coordinate and scale things, except if z = 0
+     // or r = 0 (mod n_384), when the affine form returned above is not
+     // on the curve. In those cases use instead a representation of the
+     // point at infinity (group identity) with z = 0 and randomized
+     // x and y, and take r = 0 below.
+
+     random_bignum(k,b3);
+     reference_mod(k,b2+2*k,b3,p_384);
+     reference_mod(k,b7,b0,n_384);
+     if (bignum_iszero(k,b2+2*k) || bignum_iszero(k,b7))
+      { random_bignum(k,b2);
+        random_bignum(k,b2+k);
+        bignum_of_word(k,b2+2*k,0);
+        bignum_of_word(k,b0,0);
+      }
+     else
+      { bignum_sqr_p384_alt(b3,b2+2*k);
+        bignum_mul_p384_alt(b2,b2,b3);
+        bignum_mul_p384_alt(b3,b3,b2+2*k);
+        bignum_mul_p384_alt(b2+k,b2+k,b3);
+      }
+
+     // nr = scalar * r mod n_384, using double-length arithmetic
+
+     reference_mul(2*k,b7,k,b1,k,b0);
+     reference_copy(2*k,b9,k,n_384);
+     reference_mod(2*k,b8,b7,b9);
+
+     // The scalar for the generator, with similar special cases, and
+     // sometimes the same as the other scalar or n_384 - nr, giving
+     // the point at infinity as the result
+
+     random_bignum(k,b6);
+     if (special) bignum_copy(k,b6,k,b1);
+     else switch (rand() & 31)
+      { case 0:
+        case 1:
+          bignum_copy(k,b6,k,n_384);
+          if (rand() & 1)
+            b6[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b6[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+          if (rand() & 1) bignum_sub(k,b6,0,NULL,k,b6);
+          break;
+        case 2:
+          bignum_of_word(k,b6,rand() & 255);
+          if (rand() & 1) bignum_sub(k,b6,0,NULL,k,b6);
+          break;
+        case 3:
+        case 4:
+          bignum_copy(k,b6,k,b1);
+          break;
+        case 5:
+          bignum_sub(k,b6,k,n_384,k,b8);
+          break;
+      }
+
+     p384_jscalarmuldouble_VARIABLE_TIME_alt(b5,b1,b2,b6);
+
+     // The output coordinates should all be reduced mod p_384
+
+     if (!bignum_lt(k,b5,k,p_384) ||
+         !bignum_lt(k,b5+k,k,p_384) ||
+         !bignum_lt(k,b5+2*k,k,p_384))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" * P + ...0x%016"PRIx64" * G "
+               "has unreduced coordinates\n",
+               k,b1[0],b6[0]);
+        return 1;
+      }
+
+     // The reference is (nr + bscalar) * G. The result is converted to
+     // Montgomery form to use reference_to_affine.
+
+     reference_copy(2*k,b7,k,b6);
+     reference_add_samelen(2*k,b7,b7,b8);
+     reference_mod(2*k,b10,b7,b9);
+
+     bignum_tomont_p384_alt(b5,b5);
+     bignum_tomont_p384_alt(b5+k,b5+k);
+     bignum_tomont_p384_alt(b5+2*k,b5+2*k);
+     reference_to_affine(k,b3,b5,p_384);
+     reference_scalarmul(k,b4,b10,gen_p384,p_384,n_384,a_384);
+
+     c = reference_compare(2*k,b3,2*k,b4);
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" * <...0x%016"PRIx64",-> + "
+               "...0x%016"PRIx64" * G = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64"> not "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b6[0],b3[0],b3[k],b4[0],b4[k]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { printf("OK: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" * <...0x%016"PRIx64",-> + "
+               "...0x%016"PRIx64" * G = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b6[0],b3[0],b3[k]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
 int test_p384_montjadd(void)
 { uint64_t t, k;
   printf("Testing p384_montjadd with %d cases\n",tests);
@@ -15679,6 +16526,11 @@ int test_p384_montjscalarmul(void)
         if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
       }
 
+     // Sometimes use a small scalar, so that most of its signed digits
+     // are zero (all of them for a zero scalar)
+
+     if ((rand() & 31) < 2) bignum_of_word(k,b1,rand() & 63);
+
      // Select an affine point actually on the curve to test.
      // In general it may not agree for random (x,y)
      // since algorithms often rely on points being on the curve.
@@ -15696,6 +16548,7 @@ int test_p384_montjscalarmul(void)
 
      random_bignum(k,b0);
      reference_mod(k,b2+2*k,b0,p_384);
+     if ((rand() & 31) < 2) bignum_of_word(k,b2+2*k,0);
      if (bignum_iszero(k,b2+2*k))
       { random_bignum(k,b2);
         random_bignum(k,b2+k);
@@ -15708,6 +16561,16 @@ int test_p384_montjscalarmul(void)
       }
 
      p384_montjscalarmul(b5,b1,b2);
+
+     // The point at infinity as input must give the point at infinity
+
+     if (bignum_iszero(k,b2+2*k) && !bignum_iszero(k,b5+2*k))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64",-> * infinity gives nonzero z\n",
+               k,b1[0]);
+        return 1;
+      }
+
      reference_to_affine(k,b3,b5,p_384);
 
      reference_montjscalarmul(k,b5,b1,b2,p_384,n_384,a_384);
@@ -15754,6 +16617,11 @@ int test_p384_montjscalarmul_alt(void)
         if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
       }
 
+     // Sometimes use a small scalar, so that most of its signed digits
+     // are zero (all of them for a zero scalar)
+
+     if ((rand() & 31) < 2) bignum_of_word(k,b1,rand() & 63);
+
      // Select an affine point actually on the curve to test.
      // In general it may not agree for random (x,y)
      // since algorithms often rely on points being on the curve.
@@ -15771,6 +16639,7 @@ int test_p384_montjscalarmul_alt(void)
 
      random_bignum(k,b0);
      reference_mod(k,b2+2*k,b0,p_384);
+     if ((rand() & 31) < 2) bignum_of_word(k,b2+2*k,0);
      if (bignum_iszero(k,b2+2*k))
       { random_bignum(k,b2);
         random_bignum(k,b2+k);
@@ -15783,6 +16652,16 @@ int test_p384_montjscalarmul_alt(void)
       }
 
      p384_montjscalarmul_alt(b5,b1,b2);
+
+     // The point at infinity as input must give the point at infinity
+
+     if (bignum_iszero(k,b2+2*k) && !bignum_iszero(k,b5+2*k))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64",-> * infinity gives nonzero z\n",
+               k,b1[0]);
+        return 1;
+      }
+
      reference_to_affine(k,b3,b5,p_384);
 
      reference_montjscalarmul(k,b5,b1,b2,p_384,n_384,a_384);
@@ -15802,6 +16681,482 @@ int test_p384_montjscalarmul_alt(void)
                "<...0x%016"PRIx64",-> * ...0x%016"PRIx64" = "
                "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
                k,b1[0],b2[0],b3[0],b3[k]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_p384_montjscalarmulbase(void)
+{
+  uint64_t t, k;
+  printf("Testing p384_montjscalarmulbase with %d cases\n",tests);
+  k = 6;
+
+  int c;
+  for (t = 0; t < tests; ++t)
+   {
+     // With reasonable probability try scalars near the group order
+     // and its negation, and small scalars and their negations, i.e.
+     // scalars near 2^384, powers of 2 and their negations, and scalars
+     // near (n_384 - 1) / 2, where the folding of the scalar changes. Any
+     // 384-bit scalar is accepted (the function reduces it mod n_384), so
+     // unreduced scalars are worth testing too.
+
+     random_bignum(k,b1);
+     switch (rand() & 31)
+      { case 0:
+        case 1:
+          bignum_copy(k,b1,k,n_384);
+          if (rand() & 1)
+            b1[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b1[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 2:
+          bignum_of_word(k,b1,rand() & 255);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 3:
+          bignum_of_word(k,b1,rand() & 255);
+          for (c = 0; c < 6; ++c) b1[c] = ~b1[c];
+          break;
+        case 4:
+          bignum_of_word(k,b1,0);
+          b1[(rand() & 0xff) % 6] = UINT64_C(1) << (rand() & 63);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 5:
+          bignum_shr_small(k,b1,k,n_384,1);
+          if (rand() & 1)
+            b1[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b1[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+          break;
+      }
+
+     p384_montjscalarmulbase(b5,b1);
+
+     // The output coordinates should all be reduced mod p_384
+
+     if (!bignum_lt(k,b5,k,p_384) ||
+         !bignum_lt(k,b5+k,k,p_384) ||
+         !bignum_lt(k,b5+2*k,k,p_384))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" has unreduced coordinates\n",
+               k,b1[0]);
+        return 1;
+      }
+
+     reference_to_affine(k,b3,b5,p_384);
+     reference_scalarmul(k,b4,b1,gen_p384,p_384,n_384,a_384);
+
+     c = reference_compare(2*k,b3,2*k,b4);
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64"> not "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b3[0],b3[k],b4[0],b4[k]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { printf("OK: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b3[0],b3[k]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_p384_montjscalarmulbase_alt(void)
+{
+  uint64_t t, k;
+  printf("Testing p384_montjscalarmulbase_alt with %d cases\n",tests);
+  k = 6;
+
+  int c;
+  for (t = 0; t < tests; ++t)
+   {
+     // With reasonable probability try scalars near the group order
+     // and its negation, and small scalars and their negations, i.e.
+     // scalars near 2^384, powers of 2 and their negations, and scalars
+     // near (n_384 - 1) / 2, where the folding of the scalar changes. Any
+     // 384-bit scalar is accepted (the function reduces it mod n_384), so
+     // unreduced scalars are worth testing too.
+
+     random_bignum(k,b1);
+     switch (rand() & 31)
+      { case 0:
+        case 1:
+          bignum_copy(k,b1,k,n_384);
+          if (rand() & 1)
+            b1[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b1[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 2:
+          bignum_of_word(k,b1,rand() & 255);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 3:
+          bignum_of_word(k,b1,rand() & 255);
+          for (c = 0; c < 6; ++c) b1[c] = ~b1[c];
+          break;
+        case 4:
+          bignum_of_word(k,b1,0);
+          b1[(rand() & 0xff) % 6] = UINT64_C(1) << (rand() & 63);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 5:
+          bignum_shr_small(k,b1,k,n_384,1);
+          if (rand() & 1)
+            b1[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b1[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+          break;
+      }
+
+     p384_montjscalarmulbase_alt(b5,b1);
+
+     // The output coordinates should all be reduced mod p_384
+
+     if (!bignum_lt(k,b5,k,p_384) ||
+         !bignum_lt(k,b5+k,k,p_384) ||
+         !bignum_lt(k,b5+2*k,k,p_384))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" has unreduced coordinates\n",
+               k,b1[0]);
+        return 1;
+      }
+
+     reference_to_affine(k,b3,b5,p_384);
+     reference_scalarmul(k,b4,b1,gen_p384,p_384,n_384,a_384);
+
+     c = reference_compare(2*k,b3,2*k,b4);
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64"> not "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b3[0],b3[k],b4[0],b4[k]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { printf("OK: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b3[0],b3[k]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_p384_montjscalarmuldouble_VARIABLE_TIME(void)
+{ uint64_t t, k;
+  printf("Testing p384_montjscalarmuldouble_VARIABLE_TIME with %d cases\n",
+         tests);
+  k = 6;
+
+  int c, special;
+  for (t = 0; t < tests; ++t)
+   {
+     // In 1/16 of the cases take the point P = G or -G and equal small
+     // scalars, so that the additions in the main loop hit equal points
+     // (needing a doubling) or opposite points (giving infinity).
+
+     special = ((rand() & 15) == 0);
+
+     // The scalar for the point, with reasonable probability near the
+     // group order or its negation, or small or the negation of small.
+
+     random_bignum(k,b1);
+     if (special) bignum_of_word(k,b1,1 + (rand() & 255));
+     else switch (rand() & 31)
+      { case 0:
+        case 1:
+          bignum_copy(k,b1,k,n_384);
+          if (rand() & 1)
+            b1[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b1[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 2:
+          bignum_of_word(k,b1,rand() & 255);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+      }
+
+     // The point is r * G with r random, or sometimes (and always in
+     // the special cases above) G or -G.
+
+     random_bignum(k,b0);
+     switch (special ? (rand() & 1) : (rand() & 15))
+      { case 0: bignum_of_word(k,b0,1); break;
+        case 1: bignum_copy(k,b0,k,n_384); b0[0] -= 1; break;
+      }
+     reference_scalarmul(k,b2,b0,gen_p384,p_384,n_384,a_384);
+
+     // Map (x,y) into Montgomery form (x',y')
+
+     bignum_tomont_p384(b2,b2);
+     bignum_tomont_p384(b2+k,b2+k);
+
+     // Pick a nonzero z coordinate and scale things, except if z = 0
+     // or r = 0 (mod n_384), when the affine form returned above is not
+     // on the curve. In those cases use instead a representation of the
+     // point at infinity (group identity) with z = 0 and randomized
+     // x and y, and take r = 0 below.
+
+     random_bignum(k,b3);
+     reference_mod(k,b2+2*k,b3,p_384);
+     reference_mod(k,b7,b0,n_384);
+     if (bignum_iszero(k,b2+2*k) || bignum_iszero(k,b7))
+      { random_bignum(k,b2);
+        random_bignum(k,b2+k);
+        bignum_of_word(k,b2+2*k,0);
+        bignum_of_word(k,b0,0);
+      }
+     else
+      { bignum_montsqr_p384_alt(b3,b2+2*k);
+        bignum_montmul_p384_alt(b2,b2,b3);
+        bignum_montmul_p384_alt(b3,b3,b2+2*k);
+        bignum_montmul_p384_alt(b2+k,b2+k,b3);
+      }
+
+     // nr = scalar * r mod n_384, using double-length arithmetic
+
+     reference_mul(2*k,b7,k,b1,k,b0);
+     reference_copy(2*k,b9,k,n_384);
+     reference_mod(2*k,b8,b7,b9);
+
+     // The scalar for the generator, with similar special cases, and
+     // sometimes the same as the other scalar or n_384 - nr, giving
+     // the point at infinity as the result
+
+     random_bignum(k,b6);
+     if (special) bignum_copy(k,b6,k,b1);
+     else switch (rand() & 31)
+      { case 0:
+        case 1:
+          bignum_copy(k,b6,k,n_384);
+          if (rand() & 1)
+            b6[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b6[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+          if (rand() & 1) bignum_sub(k,b6,0,NULL,k,b6);
+          break;
+        case 2:
+          bignum_of_word(k,b6,rand() & 255);
+          if (rand() & 1) bignum_sub(k,b6,0,NULL,k,b6);
+          break;
+        case 3:
+        case 4:
+          bignum_copy(k,b6,k,b1);
+          break;
+        case 5:
+          bignum_sub(k,b6,k,n_384,k,b8);
+          break;
+      }
+
+     p384_montjscalarmuldouble_VARIABLE_TIME(b5,b1,b2,b6);
+
+     // The output coordinates should all be reduced mod p_384
+
+     if (!bignum_lt(k,b5,k,p_384) ||
+         !bignum_lt(k,b5+k,k,p_384) ||
+         !bignum_lt(k,b5+2*k,k,p_384))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" * P + ...0x%016"PRIx64" * G "
+               "has unreduced coordinates\n",
+               k,b1[0],b6[0]);
+        return 1;
+      }
+
+     // The reference is (nr + bscalar) * G
+
+     reference_copy(2*k,b7,k,b6);
+     reference_add_samelen(2*k,b7,b7,b8);
+     reference_mod(2*k,b10,b7,b9);
+
+     reference_to_affine(k,b3,b5,p_384);
+     reference_scalarmul(k,b4,b10,gen_p384,p_384,n_384,a_384);
+
+     c = reference_compare(2*k,b3,2*k,b4);
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" * <...0x%016"PRIx64",-> + "
+               "...0x%016"PRIx64" * G = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64"> not "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b6[0],b3[0],b3[k],b4[0],b4[k]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { printf("OK: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" * <...0x%016"PRIx64",-> + "
+               "...0x%016"PRIx64" * G = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b6[0],b3[0],b3[k]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+int test_p384_montjscalarmuldouble_VARIABLE_TIME_alt(void)
+{ uint64_t t, k;
+  printf("Testing p384_montjscalarmuldouble_VARIABLE_TIME_alt with %d cases\n",
+         tests);
+  k = 6;
+
+  int c, special;
+  for (t = 0; t < tests; ++t)
+   {
+     // In 1/16 of the cases take the point P = G or -G and equal small
+     // scalars, so that the additions in the main loop hit equal points
+     // (needing a doubling) or opposite points (giving infinity).
+
+     special = ((rand() & 15) == 0);
+
+     // The scalar for the point, with reasonable probability near the
+     // group order or its negation, or small or the negation of small.
+
+     random_bignum(k,b1);
+     if (special) bignum_of_word(k,b1,1 + (rand() & 255));
+     else switch (rand() & 31)
+      { case 0:
+        case 1:
+          bignum_copy(k,b1,k,n_384);
+          if (rand() & 1)
+            b1[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b1[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 2:
+          bignum_of_word(k,b1,rand() & 255);
+          if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+      }
+
+     // The point is r * G with r random, or sometimes (and always in
+     // the special cases above) G or -G.
+
+     random_bignum(k,b0);
+     switch (special ? (rand() & 1) : (rand() & 15))
+      { case 0: bignum_of_word(k,b0,1); break;
+        case 1: bignum_copy(k,b0,k,n_384); b0[0] -= 1; break;
+      }
+     reference_scalarmul(k,b2,b0,gen_p384,p_384,n_384,a_384);
+
+     // Map (x,y) into Montgomery form (x',y')
+
+     bignum_tomont_p384_alt(b2,b2);
+     bignum_tomont_p384_alt(b2+k,b2+k);
+
+     // Pick a nonzero z coordinate and scale things, except if z = 0
+     // or r = 0 (mod n_384), when the affine form returned above is not
+     // on the curve. In those cases use instead a representation of the
+     // point at infinity (group identity) with z = 0 and randomized
+     // x and y, and take r = 0 below.
+
+     random_bignum(k,b3);
+     reference_mod(k,b2+2*k,b3,p_384);
+     reference_mod(k,b7,b0,n_384);
+     if (bignum_iszero(k,b2+2*k) || bignum_iszero(k,b7))
+      { random_bignum(k,b2);
+        random_bignum(k,b2+k);
+        bignum_of_word(k,b2+2*k,0);
+        bignum_of_word(k,b0,0);
+      }
+     else
+      { bignum_montsqr_p384_alt(b3,b2+2*k);
+        bignum_montmul_p384_alt(b2,b2,b3);
+        bignum_montmul_p384_alt(b3,b3,b2+2*k);
+        bignum_montmul_p384_alt(b2+k,b2+k,b3);
+      }
+
+     // nr = scalar * r mod n_384, using double-length arithmetic
+
+     reference_mul(2*k,b7,k,b1,k,b0);
+     reference_copy(2*k,b9,k,n_384);
+     reference_mod(2*k,b8,b7,b9);
+
+     // The scalar for the generator, with similar special cases, and
+     // sometimes the same as the other scalar or n_384 - nr, giving
+     // the point at infinity as the result
+
+     random_bignum(k,b6);
+     if (special) bignum_copy(k,b6,k,b1);
+     else switch (rand() & 31)
+      { case 0:
+        case 1:
+          bignum_copy(k,b6,k,n_384);
+          if (rand() & 1)
+            b6[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b6[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
+          if (rand() & 1) bignum_sub(k,b6,0,NULL,k,b6);
+          break;
+        case 2:
+          bignum_of_word(k,b6,rand() & 255);
+          if (rand() & 1) bignum_sub(k,b6,0,NULL,k,b6);
+          break;
+        case 3:
+        case 4:
+          bignum_copy(k,b6,k,b1);
+          break;
+        case 5:
+          bignum_sub(k,b6,k,n_384,k,b8);
+          break;
+      }
+
+     p384_montjscalarmuldouble_VARIABLE_TIME_alt(b5,b1,b2,b6);
+
+     // The output coordinates should all be reduced mod p_384
+
+     if (!bignum_lt(k,b5,k,p_384) ||
+         !bignum_lt(k,b5+k,k,p_384) ||
+         !bignum_lt(k,b5+2*k,k,p_384))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" * P + ...0x%016"PRIx64" * G "
+               "has unreduced coordinates\n",
+               k,b1[0],b6[0]);
+        return 1;
+      }
+
+     // The reference is (nr + bscalar) * G
+
+     reference_copy(2*k,b7,k,b6);
+     reference_add_samelen(2*k,b7,b7,b8);
+     reference_mod(2*k,b10,b7,b9);
+
+     reference_to_affine(k,b3,b5,p_384);
+     reference_scalarmul(k,b4,b10,gen_p384,p_384,n_384,a_384);
+
+     c = reference_compare(2*k,b3,2*k,b4);
+     if (c != 0)
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" * <...0x%016"PRIx64",-> + "
+               "...0x%016"PRIx64" * G = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64"> not "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b6[0],b3[0],b3[k],b4[0],b4[k]);
+        return 1;
+      }
+     else if (VERBOSE)
+      { printf("OK: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" * <...0x%016"PRIx64",-> + "
+               "...0x%016"PRIx64" * G = "
+               "<...0x%016"PRIx64",...0x%016"PRIx64">\n",
+               k,b1[0],b2[0],b6[0],b3[0],b3[k]);
       }
    }
   printf("All OK\n");
@@ -18947,6 +20302,8 @@ int main(int argc, char *argv[])
   functionaltest(all,"bignum_mul_p25519_alt",test_bignum_mul_p25519_alt);
   functionaltest(bmi,"bignum_mul_p256k1",test_bignum_mul_p256k1);
   functionaltest(all,"bignum_mul_p256k1_alt",test_bignum_mul_p256k1_alt);
+  functionaltest(bmi,"bignum_mul_p384",test_bignum_mul_p384);
+  functionaltest(all,"bignum_mul_p384_alt",test_bignum_mul_p384_alt);
   functionaltest(bmi,"bignum_mul_p521",test_bignum_mul_p521);
   functionaltest(all,"bignum_mul_p521_alt",test_bignum_mul_p521_alt);
   functionaltest(all,"bignum_muladd10",test_bignum_muladd10);
@@ -18991,6 +20348,8 @@ int main(int argc, char *argv[])
   functionaltest(all,"bignum_sqr_p25519_alt",test_bignum_sqr_p25519_alt);
   functionaltest(bmi,"bignum_sqr_p256k1",test_bignum_sqr_p256k1);
   functionaltest(all,"bignum_sqr_p256k1_alt",test_bignum_sqr_p256k1_alt);
+  functionaltest(bmi,"bignum_sqr_p384",test_bignum_sqr_p384);
+  functionaltest(all,"bignum_sqr_p384_alt",test_bignum_sqr_p384_alt);
   functionaltest(bmi,"bignum_sqr_p521",test_bignum_sqr_p521);
   functionaltest(all,"bignum_sqr_p521_alt",test_bignum_sqr_p521_alt);
   functionaltest(bmi,"bignum_sqrt_p25519",test_bignum_sqrt_p25519);
@@ -19095,6 +20454,18 @@ int main(int argc, char *argv[])
   functionaltest(all,"p256_scalarmul_alt",test_p256_scalarmul_alt);
   functionaltest(bmi,"p256_scalarmulbase",test_p256_scalarmulbase);
   functionaltest(all,"p256_scalarmulbase_alt",test_p256_scalarmulbase_alt);
+  functionaltest(bmi,"p384_jadd",test_p384_jadd);
+  functionaltest(all,"p384_jadd_alt",test_p384_jadd_alt);
+  functionaltest(bmi,"p384_jdouble",test_p384_jdouble);
+  functionaltest(all,"p384_jdouble_alt",test_p384_jdouble_alt);
+  functionaltest(bmi,"p384_jmixadd",test_p384_jmixadd);
+  functionaltest(all,"p384_jmixadd_alt",test_p384_jmixadd_alt);
+  functionaltest(bmi,"p384_jscalarmul",test_p384_jscalarmul);
+  functionaltest(all,"p384_jscalarmul_alt",test_p384_jscalarmul_alt);
+  functionaltest(bmi && avx2,"p384_jscalarmulbase",test_p384_jscalarmulbase);
+  functionaltest(all,"p384_jscalarmulbase_alt",test_p384_jscalarmulbase_alt);
+  functionaltest(bmi,"p384_jscalarmuldouble_VARIABLE_TIME",test_p384_jscalarmuldouble_VARIABLE_TIME);
+  functionaltest(all,"p384_jscalarmuldouble_VARIABLE_TIME_alt",test_p384_jscalarmuldouble_VARIABLE_TIME_alt);
   functionaltest(bmi,"p384_montjadd",test_p384_montjadd);
   functionaltest(all,"p384_montjadd_alt",test_p384_montjadd_alt);
   functionaltest(bmi,"p384_montjdouble",test_p384_montjdouble);
@@ -19103,6 +20474,10 @@ int main(int argc, char *argv[])
   functionaltest(all,"p384_montjmixadd_alt",test_p384_montjmixadd_alt);
   functionaltest(bmi,"p384_montjscalarmul",test_p384_montjscalarmul);
   functionaltest(all,"p384_montjscalarmul_alt",test_p384_montjscalarmul_alt);
+  functionaltest(bmi && avx2,"p384_montjscalarmulbase",test_p384_montjscalarmulbase);
+  functionaltest(all,"p384_montjscalarmulbase_alt",test_p384_montjscalarmulbase_alt);
+  functionaltest(bmi,"p384_montjscalarmuldouble_VARIABLE_TIME",test_p384_montjscalarmuldouble_VARIABLE_TIME);
+  functionaltest(all,"p384_montjscalarmuldouble_VARIABLE_TIME_alt",test_p384_montjscalarmuldouble_VARIABLE_TIME_alt);
   functionaltest(bmi,"p521_jadd",test_p521_jadd);
   functionaltest(all,"p521_jadd_alt",test_p521_jadd_alt);
   functionaltest(bmi,"p521_jdouble",test_p521_jdouble);
