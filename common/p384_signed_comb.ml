@@ -22,9 +22,9 @@
 (*   u  = hmb_u s                    (kf DIV 2 + 2^384 = (k' - 1)/2 + 2^384) *)
 (*                                                                           *)
 (* so that k' = sum_{p<385} (2 * u_p - 1) * 2^p where hmb_sbit u p is the    *)
-(* signed digit 2 * u_p - 1 (HMB_KODD_SBIT). Bit p = 49 * m + 7 * t + i      *)
-(* (t < 7, i < 7) of u is tooth t of block m in iteration i; blocks          *)
-(* m = 0..6 have 7 teeth, the top block m = 7 has hmb_teeth 7 = 6.           *)
+(* signed digit 2 * u_p - 1. Bit p = 49 * m + 7 * t + i (t < 7, i < 7) of u  *)
+(* is tooth t of block m in iteration i; blocks m = 0..6 have 7 teeth, the   *)
+(* top block m = 7 has hmb_teeth 7 = 6.                                      *)
 (*                                                                           *)
 (*   hmb_comb u m i = sum_t (2 u_{49m+7t+i} - 1) 2^(49m+7t)  ("d(m,i)")      *)
 (*   hmb_acc u i m  = the accumulator scalar just after block m has been     *)
@@ -56,9 +56,7 @@
 (* 2^(7t)), b_t the bits of idx. The table point for (m,idx) is the group    *)
 (* element group_zpow p384_group G_384 (hmb_entry m idx); HMB_ENTRY_THM m    *)
 (* idx proves its affine coordinates by explicit tangents and chords         *)
-(* (lazily, with caching; about 3 minutes for all 480 entries), and          *)
-(* HMB_ENTRY_CONV, HMB_ENTRY_CHECK and hmb_entry_xy package that for layout  *)
-(* lemmas.                                                                   *)
+(* (lazily, with caching; about 40 seconds natively for all 480 entries).    *)
 (* ========================================================================= *)
 
 (* ------------------------------------------------------------------------- *)
@@ -80,11 +78,9 @@
 (*    HMB_KF_BOUND, HMB_KF_LT, HMB_KF_EQ_0  kf <= (n-1)/2 < 2^383; kf = 0    *)
 (*                     <=> s MOD n_384 = 0                                   *)
 (*    HMB_KODD_ALT     k' = kf + (if e then 1 else 0)                        *)
-(*    HMB_KODD_BOUNDS, HMB_KODD_LT   1 <= k' <= (n-1)/2 < 2^383              *)
 (*    HMB_U_BOUNDS     2^384 <= u < 2^384 + 2^382, i.e. "u ok"               *)
 (*    HMB_U_KODD       2 * (u - 2^384) + 1 = k'                              *)
 (*    HMB_U_TOPBITS    u ok ==> digits 384, 383, 382 are +1, -1, -1          *)
-(*    HMB_KODD_SBIT    &k' = sum_{p=0}^{384} hmb_sbit u p * 2^p              *)
 (*    HMB_FOLD_CONG    (if f then -- &kf else &kf) == &s (mod &n_384)        *)
 (*                                                                           *)
 (* 2. Comb decomposition and the accumulator, in the order of the code:      *)
@@ -100,7 +96,6 @@
 (*    zpow (hmb_acc u i (m+1)) and zpow (hmb_comb u m i) is                  *)
 (*    zpow (hmb_acc u i m)), HMB_ACC_DOUBLE_GROUP (the same with the         *)
 (*    doubling group_mul P P of P = zpow (hmb_acc u (i+1) 0)),               *)
-(*    HMB_ACC_NONTRIVIAL_GROUP (u ok ==> zpow (hmb_acc u i m) <> group_id),  *)
 (*    and the general HMB_ZPOW_ADD, HMB_ZPOW_DOUBLE, HMB_ZPOW_NEG and        *)
 (*    HMB_ZPOW_EQ (zpow a = zpow b <=> (a == b) (mod &n_384)).               *)
 (*                                                                           *)
@@ -135,13 +130,6 @@
 (*                     SOME(&x,&(if hmb_neg u m i then p_384 - y else y))    *)
 (*    HMB_WINDOW_BOUND hmb_window u m i < 2^T                                *)
 (*    HMB_IDX_BOUND    hmb_idx u m i < 2^(T-1)                               *)
-(*    HMB_NEG_TOPBIT   hmb_neg u m i <=> bit 49m + 7(T-1) + i of u is 0      *)
-(*    HMB_WINDOW_SHIFT hmb_window u m i = sum_{t<T} bit 7t of w * 2^t,       *)
-(*                     where w = u DIV 2 EXP (49m + i)                       *)
-(*    HMB_NEG_SHIFT    hmb_neg u m i <=> bit 7(T-1) of w is 0                *)
-(*    HMB_IDX_LOW      hmb_idx u m i = if hmb_neg u m i then 2^(T-1) - 1 - l *)
-(*                     else l, where l = sum_{t<T-1} bit 7t of w * 2^t (so   *)
-(*                     l XOR mask in T - 1 bits, mask all ones iff negative) *)
 (*    HMB_DIGIT_DECODE the bit-level identity behind HMB_COMB_ENTRY          *)
 (*    Each port proves that its digit computation gives hmb_neg u m i and    *)
 (*    hmb_idx u m i; any encoding of them (such as ARM's bf = idx + 1)       *)
@@ -159,22 +147,15 @@
 (* 7. Table entries. The point of entry (m,idx), m <= 7, idx < 2^(T-1), is   *)
 (*    zpow (hmb_entry m idx). ML functions (computed lazily and cached):     *)
 (*    HMB_ENTRY_THM m idx : thm   |- zpow (hmb_entry m idx) = SOME(&x,&y)    *)
-(*                     (numerals x, y < p_384; about 3 minutes in all for    *)
-(*                     the 480 entries, most of it the 378 doublings)        *)
-(*    HMB_ENTRY_CONV   conversion for zpow (hmb_entry m idx), m and idx      *)
-(*                     numerals                                              *)
-(*    hmb_entry_xy m idx : num * num   the coordinates                       *)
-(*    HMB_ENTRY_CHECK m idx (x,y)  the theorem if (x,y) are the right        *)
-(*                     coordinates, otherwise failure                        *)
-(*    HMB_ALL_ENTRY_THMS ()   all 480 theorems, rows m = 0..7 in order       *)
+(*                     (numerals x, y < p_384; about 40 seconds natively     *)
+(*                     for the 480 entries, most of it the 378 doublings)    *)
 (*    HMB_NEG_G_THM    |- zpow (-- &1) = SOME(&gx,&gy') with numerals        *)
 (*    HMB_G_THM, HMB_CHORD_RULE, HMB_TANGENT_RULE, HMB_NEG_RULE  the         *)
 (*                     building blocks, for other fixed points.              *)
 (*                                                                           *)
 (* Helper lemmas (HMB_SBIT_*, HMB_POS_*, HMB_COND_SPLIT*, HMB_COMB_FLAT,     *)
-(* HMB_ISUM_POW2_BOUND, HMB_RANGE_GEN, HMB_FLIP*, HMB_NOT_CONG,              *)
-(* HMB_IDX_LOW_GEN, ...) are also exported but are not meant as the          *)
-(* interface.                                                                *)
+(* HMB_ISUM_POW2_BOUND, HMB_RANGE_GEN, HMB_FLIP*, HMB_NOT_CONG, ...) are     *)
+(* also exported but are not meant as the interface.                         *)
 (* ------------------------------------------------------------------------- *)
 
 needs "EC/nistp384.ml";;
@@ -221,27 +202,20 @@ let HMB_MOD_REDUCE = prove
   MATCH_MP_TAC MOD_UNIQ THEN EXISTS_TAC `1` THEN
   MP_TAC HMB_N384_HALF THEN ASM_ARITH_TAC);;
 
-let HMB_KF_BOUND = prove
- (`!s. hmb_kf s <= (n_384 - 1) DIV 2`,
-  GEN_TAC THEN REWRITE_TAC[hmb_kf; hmb_fold] THEN
-  MP_TAC(SPECL [`s:num`; `n_384`] MOD_LT_EQ) THEN
-  MP_TAC HMB_N384_HALF THEN
-  SPEC_TAC(`(n_384 - 1) DIV 2`,`h:num`) THEN
-  SPEC_TAC(`s MOD n_384`,`k:num`) THEN REPEAT GEN_TAC THEN
-  REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_ARITH_TAC);;
+let HMB_KF_BOUND,HMB_KF_EQ_0 =
+  let tac =
+    GEN_TAC THEN REWRITE_TAC[hmb_kf; hmb_fold] THEN
+    MP_TAC(SPECL [`s:num`; `n_384`] MOD_LT_EQ) THEN
+    MP_TAC HMB_N384_HALF THEN
+    SPEC_TAC(`(n_384 - 1) DIV 2`,`h:num`) THEN
+    SPEC_TAC(`s MOD n_384`,`k:num`) THEN REPEAT GEN_TAC THEN
+    REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_ARITH_TAC in
+  prove(`!s. hmb_kf s <= (n_384 - 1) DIV 2`,tac),
+  prove(`!s. hmb_kf s = 0 <=> s MOD n_384 = 0`,tac);;
 
 let HMB_KF_LT = prove
  (`!s. hmb_kf s < 2 EXP 383`,
   MESON_TAC[HMB_KF_BOUND; HMB_N384_HALF; LET_TRANS]);;
-
-let HMB_KF_EQ_0 = prove
- (`!s. hmb_kf s = 0 <=> s MOD n_384 = 0`,
-  GEN_TAC THEN REWRITE_TAC[hmb_kf; hmb_fold] THEN
-  MP_TAC(SPECL [`s:num`; `n_384`] MOD_LT_EQ) THEN
-  MP_TAC HMB_N384_HALF THEN
-  SPEC_TAC(`(n_384 - 1) DIV 2`,`h:num`) THEN
-  SPEC_TAC(`s MOD n_384`,`k:num`) THEN REPEAT GEN_TAC THEN
-  REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_ARITH_TAC);;
 
 let HMB_KODD_ALT = prove
  (`!s. hmb_kodd s = hmb_kf s + (if hmb_even s then 1 else 0)`,
@@ -249,20 +223,6 @@ let HMB_KODD_ALT = prove
   MP_TAC(SPECL [`hmb_kf s`; `2`] DIVISION) THEN
   REWRITE_TAC[ARITH_EQ; MOD_2_CASES] THEN
   COND_CASES_TAC THEN ASM_ARITH_TAC);;
-
-let HMB_KODD_BOUNDS = prove
- (`!s. 1 <= hmb_kodd s /\ hmb_kodd s <= (n_384 - 1) DIV 2`,
-  GEN_TAC THEN REWRITE_TAC[hmb_kodd] THEN
-  CONJ_TAC THENL [ARITH_TAC; ALL_TAC] THEN
-  ASM_CASES_TAC `hmb_kf s = (n_384 - 1) DIV 2` THENL
-   [ASM_REWRITE_TAC[HMB_N384_HALF] THEN CONV_TAC NUM_REDUCE_CONV;
-    MP_TAC(SPEC `s:num` HMB_KF_BOUND) THEN
-    MP_TAC(SPECL [`hmb_kf s`; `2`] DIVISION) THEN
-    REWRITE_TAC[ARITH_EQ] THEN ASM_ARITH_TAC]);;
-
-let HMB_KODD_LT = prove
- (`!s. hmb_kodd s < 2 EXP 383`,
-  MESON_TAC[HMB_KODD_BOUNDS; HMB_N384_HALF; LET_TRANS]);;
 
 let HMB_U_BOUNDS = prove
  (`!s. 2 EXP 384 <= hmb_u s /\ hmb_u s < 2 EXP 384 + 2 EXP 382`,
@@ -491,14 +451,6 @@ let HMB_ACC_FINAL = prove
   REWRITE_TAC[GSYM HMB_U_KODD] THEN
   ASM_SIMP_TAC[GSYM INT_OF_NUM_SUB; GSYM INT_OF_NUM_CLAUSES] THEN
   CONV_TAC INT_REDUCE_CONV THEN INT_ARITH_TAC);;
-
-(* The signed-digit encoding of k' by the 385 digits of u. *)
-
-let HMB_KODD_SBIT = prove
- (`!s. &(hmb_kodd s) = isum (0..384) (\p. hmb_sbit (hmb_u s) p * &2 pow p)`,
-  GEN_TAC THEN
-  REWRITE_TAC[GSYM HMB_ACC_FINAL; hmb_acc; LE_0; SUB_0;
-              ARITH_RULE `0 < a \/ a = 0`]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Bounds on +/-1-digit sums over the positions of an accumulator.          *)
@@ -885,92 +837,6 @@ let HMB_IDX_BOUND = prove
    [REWRITE_TAC[EXP_EQ_0; ARITH_EQ]; ALL_TAC] THEN
   COND_CASES_TAC THEN ARITH_TAC);;
 
-(* The sign is given by the top tooth. *)
-
-let HMB_NEG_TOPBIT = prove
- (`!u m i. hmb_neg u m i <=>
-           (u DIV 2 EXP (49 * m + 7 * (hmb_teeth m - 1) + i)) MOD 2 = 0`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[hmb_neg; hmb_window] THEN
-  MP_TAC(SPEC `m:num` HMB_TEETH_CASES) THEN
-  DISCH_THEN(DISJ_CASES_THEN SUBST1_TAC o last o CONJUNCTS) THEN
-  CONV_TAC NUM_REDUCE_CONV THEN
-  CONV_TAC(ONCE_DEPTH_CONV EXPAND_NSUM_CONV) THEN
-  CONV_TAC NUM_REDUCE_CONV THEN
-  REPEAT(W(fun (asl,w) ->
-    let t = find_term (fun t -> is_comb t && is_comb(rator t) &&
-                                rator(rator t) = `(MOD)` &&
-                                rand t = `2` && not(is_var(lhand t))) w in
-    MP_TAC(SPECL [lhand t; `2`] MOD_LT_EQ) THEN
-    SPEC_TAC(t,genvar `:num`))) THEN
-  REWRITE_TAC[ARITH_EQ; ARITH_RULE `x < 2 <=> x = 0 \/ x = 1`] THEN
-  REPEAT(GEN_TAC ORELSE DISCH_THEN(DISJ_CASES_THEN SUBST1_TAC)) THEN
-  CONV_TAC NUM_REDUCE_CONV);;
-
-(* The window from u shifted right by 49 * m + i: bits 7 * t of that. *)
-
-let HMB_WINDOW_SHIFT = prove
- (`!u m i. hmb_window u m i =
-           nsum (0..hmb_teeth m - 1)
-                (\t. ((u DIV 2 EXP (49 * m + i)) DIV 2 EXP (7 * t)) MOD 2 *
-                     2 EXP t)`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[hmb_window; DIV_DIV; GSYM EXP_ADD] THEN
-  REWRITE_TAC[ARITH_RULE `(49 * m + i) + 7 * t = 49 * m + 7 * t + i`]);;
-
-(* The sign and the index from that shifted window w: the digit is negative *)
-(* iff bit 7 * (T - 1) of w is 0, and the index is the lower T - 1 teeth    *)
-(* (bits 0, 7, ..., 7 * (T - 2) of w), complemented in T - 1 bits if so.    *)
-
-let HMB_NEG_SHIFT = prove
- (`!u m i.
-     hmb_neg u m i <=>
-     ((u DIV 2 EXP (49 * m + i)) DIV 2 EXP (7 * (hmb_teeth m - 1))) MOD 2 = 0`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[HMB_NEG_TOPBIT; DIV_DIV; GSYM EXP_ADD] THEN
-  REWRITE_TAC[ARITH_RULE `(49 * m + i) + 7 * t = 49 * m + 7 * t + i`]);;
-
-let HMB_IDX_LOW_GEN = prove
- (`!n b. 2 <= n /\ (!t. b t < 2)
-         ==> (if nsum (0..n-1) (\t. b t * 2 EXP t) < 2 EXP (n - 1)
-              then 2 EXP (n - 1) - 1 - nsum (0..n-1) (\t. b t * 2 EXP t)
-              else nsum (0..n-1) (\t. b t * 2 EXP t) - 2 EXP (n - 1)) =
-             (if nsum (0..n-1) (\t. b t * 2 EXP t) < 2 EXP (n - 1)
-              then 2 EXP (n - 1) - 1 - nsum (0..n-2) (\t. b t * 2 EXP t)
-              else nsum (0..n-2) (\t. b t * 2 EXP t))`,
-  REPEAT STRIP_TAC THEN
-  SUBGOAL_THEN `n - 1 = SUC(n - 2)` SUBST1_TAC THENL
-   [ASM_ARITH_TAC; ALL_TAC] THEN
-  REWRITE_TAC[NSUM_CLAUSES_NUMSEG; LE_0] THEN
-  MP_TAC(ISPECL [`b:num->num`; `n - 2`] HMB_NSUM_BITS_BOUND) THEN
-  ASM_REWRITE_TAC[ADD1] THEN
-  SPEC_TAC(`nsum (0..n-2) (\t. b t * 2 EXP t)`,`l:num`) THEN
-  FIRST_X_ASSUM(MP_TAC o SPEC `n - 2 + 1`) THEN
-  SPEC_TAC(`(b:num->num)(n - 2 + 1)`,`c:num`) THEN
-  SPEC_TAC(`2 EXP (n - 2 + 1)`,`e:num`) THEN
-  REPEAT GEN_TAC THEN
-  REWRITE_TAC[ARITH_RULE `c < 2 <=> c = 0 \/ c = 1`] THEN
-  STRIP_TAC THEN ASM_REWRITE_TAC[MULT_CLAUSES; ADD_CLAUSES] THEN
-  REPEAT STRIP_TAC THEN REPEAT COND_CASES_TAC THEN ASM_ARITH_TAC);;
-
-let HMB_IDX_LOW = prove
- (`!u m i.
-     hmb_idx u m i =
-     if hmb_neg u m i
-     then 2 EXP (hmb_teeth m - 1) - 1 -
-          nsum (0..hmb_teeth m - 2)
-               (\t. ((u DIV 2 EXP (49 * m + i)) DIV 2 EXP (7 * t)) MOD 2 *
-                    2 EXP t)
-     else nsum (0..hmb_teeth m - 2)
-               (\t. ((u DIV 2 EXP (49 * m + i)) DIV 2 EXP (7 * t)) MOD 2 *
-                    2 EXP t)`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[hmb_idx; hmb_neg; HMB_WINDOW_SHIFT] THEN
-  MP_TAC(ISPECL
-   [`hmb_teeth m`;
-    `\t. ((u DIV 2 EXP (49 * m + i)) DIV 2 EXP (7 * t)) MOD 2`]
-   HMB_IDX_LOW_GEN) THEN
-  REWRITE_TAC[] THEN ANTS_TAC THENL
-   [REWRITE_TAC[MOD_LT_EQ; hmb_teeth] THEN
-    COND_CASES_TAC THEN CONV_TAC NUM_REDUCE_CONV;
-    DISCH_THEN(fun th -> REWRITE_TAC[th])]);;
-
 (* ------------------------------------------------------------------------- *)
 (* The group-level invariants, in the order of the code.                     *)
 (* ------------------------------------------------------------------------- *)
@@ -1056,15 +922,6 @@ let HMB_FOLD_GROUP = prove
   DISCH_THEN(SUBST1_TAC o SYM) THEN COND_CASES_TAC THEN
   REWRITE_TAC[HMB_ZPOW_NEG]);;
 
-let HMB_ACC_NONTRIVIAL_GROUP = prove
- (`!u i m. 2 EXP 384 <= u /\ u < 2 EXP 384 + 2 EXP 382 /\ i < 7 /\ m <= 7
-           ==> ~(group_zpow p384_group G_384 (hmb_acc u i m) =
-                 group_id p384_group)`,
-  REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP HMB_ACC_RANGE) THEN
-  SIMP_TAC[GROUP_ZPOW_EQ_ID; GENERATOR_IN_GROUP_CARRIER_384;
-           GROUP_ELEMENT_ORDER_G384] THEN
-  STRIP_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP INT_DIVIDES_LE) THEN
-  MP_TAC HMB_N384_GT THEN ASM_INT_ARITH_TAC);;
 (* The whole computation, from the final accumulator to s * G. *)
 
 let HMB_FINAL_GROUP = prove
@@ -1448,29 +1305,3 @@ let HMB_ENTRY_THM =
      (list_mk_comb(`hmb_entry`,[mk_small_numeral m; mk_small_numeral idx])) in
     let th' = CONV_RULE(LAND_CONV(RAND_CONV(REWR_CONV(SYM eth)))) th in
     Hashtbl.add cache (m,idx) th'; th';;
-
-(* Conversion for group_zpow p384_group G_384 (hmb_entry m idx) with m and  *)
-(* idx numerals, the coordinates as numbers, and a check of given data.     *)
-
-let HMB_ENTRY_CONV tm =
-  match tm with
-    Comb(Comb(Comb(Const("group_zpow",_),g),p),
-         Comb(Comb(Const("hmb_entry",_),m),idx))
-    when g = `p384_group` && p = `G_384` ->
-      HMB_ENTRY_THM (dest_small_numeral m) (dest_small_numeral idx)
-  | _ -> failwith "HMB_ENTRY_CONV";;
-
-let hmb_entry_xy m idx =
-  let _,x,y = hmb_dest_pt (HMB_ENTRY_THM m idx) in (x,y);;
-
-let HMB_ENTRY_CHECK m idx (x,y) =
-  let th = HMB_ENTRY_THM m idx in
-  let _,x',y' = hmb_dest_pt th in
-  if x' =/ x && y' =/ y then th else
-  failwith ("HMB_ENTRY_CHECK: wrong coordinates for entry (" ^
-            string_of_int m ^ "," ^ string_of_int idx ^ ")");;
-
-let HMB_ALL_ENTRY_THMS () =
-  flat(map (fun m -> map (HMB_ENTRY_THM m)
-                         (0--(1 lsl (hmb_teeth_ml m - 1) - 1)))
-           (0--7));;
