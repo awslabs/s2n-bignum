@@ -402,10 +402,12 @@ let SAIL_HL_ARM_UBFM64_EQ = prove
 
 (* These equalities reduce BOTH actual generated definitions. They establish
    that the exported alias enters the same original decoder with these
-   encoded fields; they do not supply replacement instruction semantics. *)
+   encoded fields; they do not supply replacement instruction semantics.
+   Word reduction can expose num_of_int(&31) from the generic imms field;
+   the alias's literal sign-bit index is already31. Normalize both. *)
 let SAIL_HL_BITFIELD_SOURCE_ALIAS_TAC definitions =
   REWRITE_TAC(definitions @ [LET_DEF; LET_END_DEF; FST; SND]) THEN
-  CONV_TAC WORD_REDUCE_CONV;;
+  CONV_TAC WORD_REDUCE_CONV THEN REWRITE_TAC[NUM_OF_INT_OF_NUM];;
 
 let SAIL_HL_BITFIELD_SOURCE_ASR32 = prove
  (`!d n:5 word. !amount:5 word.

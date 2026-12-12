@@ -54,6 +54,19 @@ let sail_hl_arm_5fMOVI128 = new_definition
 (* Sail source "execute_aarch64_instrs_vector_logical declaration", "src/instrs64.sail:3208" *)
 (* Sail source "execute_aarch64_instrs_vector_logical", "src/instrs64.sail:3212" *)
 (* Selected Sail call, from the instruction table:
+{sail_entry|arm_MOVI128_MVNI(d : bitvector(5), imm : bitvector(64)) = let expanded : bitvector(128) = Replicate(imm, 2) in execute_aarch64_instrs_vector_logical(128, expanded, ImmediateOp_MVNI, unsigned(d))|sail_entry}
+HOL parameters: v0 is d, v1 is imm.
+*)
+let sail_hl_arm_5fMOVI128_5fMVNI = new_definition
+ `sail_hl_arm_5fMOVI128_5fMVNI (v0:5 word) (v1:64 word) =
+    \(s:armstate) (t:armstate). (let (v4:128 word) = ((word_join (v1:64 word) (v1:64 word)):128 word) in
+    (let v9 = ((& (val (v0:5 word))):int) in
+    (let (v14,v15) = (sail_hl_shared_arm_2dvector_2dmove_execute_5faarch64_5finstrs_5fvector_5flogical_5f0 (v4:128 word) (sail_hl_ctor_ImmediateOp_5fMVNI:sail_hl_type_ImmediateOp) (v9:int) s s) in
+    (v15 = t))))`;;
+
+(* Sail source "execute_aarch64_instrs_vector_logical declaration", "src/instrs64.sail:3208" *)
+(* Sail source "execute_aarch64_instrs_vector_logical", "src/instrs64.sail:3212" *)
+(* Selected Sail call, from the instruction table:
 {sail_entry|arm_MOVI64(d : bitvector(5), imm : bitvector(64)) = let expanded : bitvector(64) = Replicate(imm, 1) in execute_aarch64_instrs_vector_logical(64, expanded, ImmediateOp_MOVI, unsigned(d))|sail_entry}
 HOL parameters: v0 is d, v1 is imm.
 *)
@@ -61,6 +74,18 @@ let sail_hl_arm_5fMOVI64 = new_definition
  `sail_hl_arm_5fMOVI64 (v0:5 word) (v1:64 word) =
     \(s:armstate) (t:armstate). (let v9 = ((& (val (v0:5 word))):int) in
     (let (v14,v15) = (sail_hl_shared_arm_2dvector_2dmove_execute_5faarch64_5finstrs_5fvector_5flogical_5f1 (v1:64 word) (sail_hl_ctor_ImmediateOp_5fMOVI:sail_hl_type_ImmediateOp) (v9:int) s s) in
+    (v15 = t)))`;;
+
+(* Sail source "execute_aarch64_instrs_vector_logical declaration", "src/instrs64.sail:3208" *)
+(* Sail source "execute_aarch64_instrs_vector_logical", "src/instrs64.sail:3212" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_MOVI64_MVNI(d : bitvector(5), imm : bitvector(64)) = let expanded : bitvector(64) = Replicate(imm, 1) in execute_aarch64_instrs_vector_logical(64, expanded, ImmediateOp_MVNI, unsigned(d))|sail_entry}
+HOL parameters: v0 is d, v1 is imm.
+*)
+let sail_hl_arm_5fMOVI64_5fMVNI = new_definition
+ `sail_hl_arm_5fMOVI64_5fMVNI (v0:5 word) (v1:64 word) =
+    \(s:armstate) (t:armstate). (let v9 = ((& (val (v0:5 word))):int) in
+    (let (v14,v15) = (sail_hl_shared_arm_2dvector_2dmove_execute_5faarch64_5finstrs_5fvector_5flogical_5f1 (v1:64 word) (sail_hl_ctor_ImmediateOp_5fMVNI:sail_hl_type_ImmediateOp) (v9:int) s s) in
     (v15 = t)))`;;
 
 (* Rebind each root's OCaml name to a theorem that the kernel derives
@@ -72,8 +97,18 @@ let sail_hl_arm_5fMOVI128 = CONV_RULE
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
 (REWRITE_RULE [sail_hl_shared_arm_2dvector_2dmove_execute_5faarch64_5finstrs_5fvector_5flogical_5f1; sail_hl_shared_arm_2dvector_2dmove_execute_5faarch64_5finstrs_5fvector_5flogical_5f0] sail_hl_arm_5fMOVI128);;
+let sail_hl_arm_5fMOVI128_5fMVNI = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dvector_2dmove_execute_5faarch64_5finstrs_5fvector_5flogical_5f1; sail_hl_shared_arm_2dvector_2dmove_execute_5faarch64_5finstrs_5fvector_5flogical_5f0] sail_hl_arm_5fMOVI128_5fMVNI);;
 let sail_hl_arm_5fMOVI64 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
 (REWRITE_RULE [sail_hl_shared_arm_2dvector_2dmove_execute_5faarch64_5finstrs_5fvector_5flogical_5f1; sail_hl_shared_arm_2dvector_2dmove_execute_5faarch64_5finstrs_5fvector_5flogical_5f0] sail_hl_arm_5fMOVI64);;
+let sail_hl_arm_5fMOVI64_5fMVNI = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dvector_2dmove_execute_5faarch64_5finstrs_5fvector_5flogical_5f1; sail_hl_shared_arm_2dvector_2dmove_execute_5faarch64_5finstrs_5fvector_5flogical_5f0] sail_hl_arm_5fMOVI64_5fMVNI);;

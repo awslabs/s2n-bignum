@@ -33,3 +33,19 @@ SAIL_HL_ARM_TBL3128_EQ
        (QREG' d) (QREG' n) (QREG' (word_add n (word 1)))
        (QREG' (word_add n (word 2))) (QREG' m) 128 s t
 
+SAIL_HL_ARM_TBL464_EQ
+|- forall d n m s t.
+     sail_hl_arm_5fTBL464 d n m s t <=>
+     arm_TBL4
+       (QREG' d) (QREG' n) (QREG' (word_add n (word 1)))
+       (QREG' (word_add n (word 2))) (QREG' (word_add n (word 3))) (QREG' m) 64
+       s t
+
+SAIL_HL_ARM_TBL4128_EQ
+|- forall d n m s t.
+     sail_hl_arm_5fTBL4128 d n m s t <=>
+     arm_TBL4
+       (QREG' d) (QREG' n) (QREG' (word_add n (word 1)))
+       (QREG' (word_add n (word 2))) (QREG' (word_add n (word 3))) (QREG' m) 128
+       s t
+

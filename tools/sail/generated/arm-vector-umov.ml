@@ -8,7 +8,8 @@
        at src/builtins.sail:195, in Elem_read
        fixed numeric reasoning proves it, validated by z3; no check
          remains
-       reached from arm_UMOV32E32 arm_UMOV64E64
+       reached from arm_UMOV32E16 arm_UMOV32E32 arm_UMOV32E8
+         arm_UMOV64E64
 *)
 
 (* Sail source "__id declaration", "corelib.sail:49" *)
@@ -17,6 +18,38 @@
 let sail_hl_shared_arm_2dvector_2dumov__5f_5fid_5f0 = new_definition
  `sail_hl_shared_arm_2dvector_2dumov__5f_5fid_5f0 (v0:int) =
     (v0:int)`;;
+
+(* Sail source "Elem_read declaration", "src/builtins.sail:190" *)
+(* Sail source "Elem_read", "src/builtins.sail:194" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "execute_aarch64_instrs_vector_transfer_integer_move_unsigned declaration", "src/instrs64.sail:52582" *)
+(* Sail source "execute_aarch64_instrs_vector_transfer_integer_move_unsigned", "src/instrs64.sail:52586" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_UMOV32E16(d : bitvector(5), n : bitvector(5), index : bitvector(3)) = let i = unsigned(index) in if (operator <)(i, 4) then execute_aarch64_instrs_vector_transfer_integer_move_unsigned(unsigned(d), 32, 16, 64, i, unsigned(n)) else execute_aarch64_instrs_vector_transfer_integer_move_unsigned(unsigned(d), 32, 16, 128, i, unsigned(n))|sail_entry}
+HOL parameters: v0 is d, v1 is n, v2 is index.
+*)
+let sail_hl_arm_5fUMOV32E16 = new_definition
+ `sail_hl_arm_5fUMOV32E16 (v0:5 word) (v1:5 word) (v2:3 word) =
+    \(s:armstate) (t:armstate). (let (v4:int) = ((& (val (v2:3 word))):int) in
+    (let v139 = (if (((v4:int) < ((& 4):int)):bool) then (let v209 = ((& (val (v0:5 word))):int) in
+    (let v215 = ((& (val (v1:5 word))):int) in
+    (let v226 = (if (((v4:int) = ((& 0):int)):bool) then s else s) in
+    (let (v229:64 word) = ((read (DREG (num_of_int (v215:int))) v226):64 word) in
+    (let v263 = (((v4:int) * ((& 16):int)):int) in
+    (let v264 = ((word_subword (v229:64 word) ((num_of_int (v263:int)),16)):16 word) in
+    (let v266 = ((word_zx (v264:16 word)):32 word) in
+    (let v267 = (write (WREG (num_of_int (v209:int))) (v266:32 word) v226) in
+    v267)))))))) else (let v143 = ((& (val (v0:5 word))):int) in
+    (let v149 = ((& (val (v1:5 word))):int) in
+    (let v160 = (if (((v4:int) = ((& 0):int)):bool) then s else s) in
+    (let (v163:128 word) = ((read (QREG (num_of_int (v149:int))) v160):128 word) in
+    (let v197 = (((v4:int) * ((& 16):int)):int) in
+    (let v198 = ((word_subword (v163:128 word) ((num_of_int (v197:int)),16)):16 word) in
+    (let v200 = ((word_zx (v198:16 word)):32 word) in
+    (let v201 = (write (WREG (num_of_int (v143:int))) (v200:32 word) v160) in
+    v201))))))))) in
+    (v139 = t)))`;;
 
 (* Sail source "Elem_read declaration", "src/builtins.sail:190" *)
 (* Sail source "Elem_read", "src/builtins.sail:194" *)
@@ -57,6 +90,38 @@ let sail_hl_arm_5fUMOV32E32 = new_definition
 (* Sail source "execute_aarch64_instrs_vector_transfer_integer_move_unsigned declaration", "src/instrs64.sail:52582" *)
 (* Sail source "execute_aarch64_instrs_vector_transfer_integer_move_unsigned", "src/instrs64.sail:52586" *)
 (* Selected Sail call, from the instruction table:
+{sail_entry|arm_UMOV32E8(d : bitvector(5), n : bitvector(5), index : bitvector(4)) = let i = unsigned(index) in if (operator <)(i, 8) then execute_aarch64_instrs_vector_transfer_integer_move_unsigned(unsigned(d), 32, 8, 64, i, unsigned(n)) else execute_aarch64_instrs_vector_transfer_integer_move_unsigned(unsigned(d), 32, 8, 128, i, unsigned(n))|sail_entry}
+HOL parameters: v0 is d, v1 is n, v2 is index.
+*)
+let sail_hl_arm_5fUMOV32E8 = new_definition
+ `sail_hl_arm_5fUMOV32E8 (v0:5 word) (v1:5 word) (v2:4 word) =
+    \(s:armstate) (t:armstate). (let (v4:int) = ((& (val (v2:4 word))):int) in
+    (let v139 = (if (((v4:int) < ((& 8):int)):bool) then (let v209 = ((& (val (v0:5 word))):int) in
+    (let v215 = ((& (val (v1:5 word))):int) in
+    (let v226 = (if (((v4:int) = ((& 0):int)):bool) then s else s) in
+    (let (v229:64 word) = ((read (DREG (num_of_int (v215:int))) v226):64 word) in
+    (let v263 = (((v4:int) * ((& 8):int)):int) in
+    (let v264 = ((word_subword (v229:64 word) ((num_of_int (v263:int)),8)):8 word) in
+    (let v266 = ((word_zx (v264:8 word)):32 word) in
+    (let v267 = (write (WREG (num_of_int (v209:int))) (v266:32 word) v226) in
+    v267)))))))) else (let v143 = ((& (val (v0:5 word))):int) in
+    (let v149 = ((& (val (v1:5 word))):int) in
+    (let v160 = (if (((v4:int) = ((& 0):int)):bool) then s else s) in
+    (let (v163:128 word) = ((read (QREG (num_of_int (v149:int))) v160):128 word) in
+    (let v197 = (((v4:int) * ((& 8):int)):int) in
+    (let v198 = ((word_subword (v163:128 word) ((num_of_int (v197:int)),8)):8 word) in
+    (let v200 = ((word_zx (v198:8 word)):32 word) in
+    (let v201 = (write (WREG (num_of_int (v143:int))) (v200:32 word) v160) in
+    v201))))))))) in
+    (v139 = t)))`;;
+
+(* Sail source "Elem_read declaration", "src/builtins.sail:190" *)
+(* Sail source "Elem_read", "src/builtins.sail:194" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "execute_aarch64_instrs_vector_transfer_integer_move_unsigned declaration", "src/instrs64.sail:52582" *)
+(* Sail source "execute_aarch64_instrs_vector_transfer_integer_move_unsigned", "src/instrs64.sail:52586" *)
+(* Selected Sail call, from the instruction table:
 {sail_entry|arm_UMOV64E64(d : bitvector(5), n : bitvector(5), index : bitvector(1)) = let i = unsigned(index) in if (operator ==)(i, 0) then execute_aarch64_instrs_vector_transfer_integer_move_unsigned(unsigned(d), 64, 64, 64, i, unsigned(n)) else execute_aarch64_instrs_vector_transfer_integer_move_unsigned(unsigned(d), 64, 64, 128, i, unsigned(n))|sail_entry}
 HOL parameters: v0 is d, v1 is n, v2 is index.
 *)
@@ -86,11 +151,21 @@ let sail_hl_arm_5fUMOV64E64 = new_definition
    from its definition, with the shared definitions above unfolded and
    numerals reduced. Proofs that use the name get this theorem; the
    constant is unchanged. *)
+let sail_hl_arm_5fUMOV32E16 = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dvector_2dumov__5f_5fid_5f0] sail_hl_arm_5fUMOV32E16);;
 let sail_hl_arm_5fUMOV32E32 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
 (REWRITE_RULE [sail_hl_shared_arm_2dvector_2dumov__5f_5fid_5f0] sail_hl_arm_5fUMOV32E32);;
+let sail_hl_arm_5fUMOV32E8 = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dvector_2dumov__5f_5fid_5f0] sail_hl_arm_5fUMOV32E8);;
 let sail_hl_arm_5fUMOV64E64 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC

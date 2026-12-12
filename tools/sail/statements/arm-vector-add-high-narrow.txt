@@ -1,0 +1,60 @@
+SAIL_HL_ARM_ADDHN64E8_EQ
+|- forall d n m s t.
+     sail_hl_arm_5fADDHN64E8 d n m s t <=>
+     arm_ADDHN (QREG' d) (QREG' n) (QREG' m) 8 s t
+
+SAIL_HL_ARM_ADDHN64E16_EQ
+|- forall d n m s t.
+     sail_hl_arm_5fADDHN64E16 d n m s t <=>
+     arm_ADDHN (QREG' d) (QREG' n) (QREG' m) 16 s t
+
+SAIL_HL_ARM_ADDHN64E32_EQ
+|- forall d n m s t.
+     sail_hl_arm_5fADDHN64E32 d n m s t <=>
+     arm_ADDHN (QREG' d) (QREG' n) (QREG' m) 32 s t
+
+SAIL_HL_ARM_ADDHN264E8_EQ
+|- forall d n m s t.
+     sail_hl_arm_5fADDHN264E8 d n m s t <=>
+     arm_ADDHN2 (QREG' d) (QREG' n) (QREG' m) 8 s t
+
+SAIL_HL_ARM_ADDHN264E16_EQ
+|- forall d n m s t.
+     sail_hl_arm_5fADDHN264E16 d n m s t <=>
+     arm_ADDHN2 (QREG' d) (QREG' n) (QREG' m) 16 s t
+
+SAIL_HL_ARM_ADDHN264E32_EQ
+|- forall d n m s t.
+     sail_hl_arm_5fADDHN264E32 d n m s t <=>
+     arm_ADDHN2 (QREG' d) (QREG' n) (QREG' m) 32 s t
+
+SAIL_HL_ARM_RADDHN64E8_EQ
+|- forall d n m s t.
+     sail_hl_arm_5fRADDHN64E8 d n m s t <=>
+     arm_RADDHN (QREG' d) (QREG' n) (QREG' m) 8 s t
+
+SAIL_HL_ARM_RADDHN64E16_EQ
+|- forall d n m s t.
+     sail_hl_arm_5fRADDHN64E16 d n m s t <=>
+     arm_RADDHN (QREG' d) (QREG' n) (QREG' m) 16 s t
+
+SAIL_HL_ARM_RADDHN64E32_EQ
+|- forall d n m s t.
+     sail_hl_arm_5fRADDHN64E32 d n m s t <=>
+     arm_RADDHN (QREG' d) (QREG' n) (QREG' m) 32 s t
+
+SAIL_HL_ARM_RADDHN264E8_EQ
+|- forall d n m s t.
+     sail_hl_arm_5fRADDHN264E8 d n m s t <=>
+     arm_RADDHN2 (QREG' d) (QREG' n) (QREG' m) 8 s t
+
+SAIL_HL_ARM_RADDHN264E16_EQ
+|- forall d n m s t.
+     sail_hl_arm_5fRADDHN264E16 d n m s t <=>
+     arm_RADDHN2 (QREG' d) (QREG' n) (QREG' m) 16 s t
+
+SAIL_HL_ARM_RADDHN264E32_EQ
+|- forall d n m s t.
+     sail_hl_arm_5fRADDHN264E32 d n m s t <=>
+     arm_RADDHN2 (QREG' d) (QREG' n) (QREG' m) 32 s t
+

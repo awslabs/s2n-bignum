@@ -290,7 +290,7 @@ let SAIL_HL_X86_IMUL18_LEGACY_R_EQ = prove
 (* Retained ModR/M decoding reconstructs both register fields. Strict-let
    normalization preserves intermediate captures before record projection;
    ordinary product and state identities finish the comparison. *)
-let SAIL_HL_X86_NARROW_DECODED_MULTIPLY_TAC width definitions =
+let SAIL_HL_X86_NARROW_DECODED_MULTIPLY_TAC ?(casts=[]) width definitions =
   let ty = mk_finty(num width) in
   let source_signed_value = REWRITE_RULE[]
     (CONV_RULE(DEPTH_CONV DIMINDEX_CONV THENC NUM_REDUCE_CONV)
@@ -320,7 +320,7 @@ let SAIL_HL_X86_NARROW_DECODED_MULTIPLY_TAC width definitions =
   REWRITE_TAC SAIL_HL_X86_GPR_SHORT_REWRITES THEN
   REWRITE_TAC[SAIL_HL_X86_LOW_SUBWORD ty; modulo; GSYM word_zx] THEN
   SAIL_HL_X86_NARROW_MULTIPLY_RESULT_TAC width
-    [IWORD_INT_MUL; IWORD_IVAL];;
+    (IWORD_INT_MUL :: IWORD_IVAL :: casts);;
 
 let SAIL_HL_X86_IMUL16_RR_EQ = prove
  (`!d m:4 word. !s t:x86state.
@@ -329,6 +329,36 @@ let SAIL_HL_X86_IMUL16_RR_EQ = prove
      (GPR16(Gpr d Lower_16),GPR16(Gpr m Lower_16)) s t`,
   SAIL_HL_X86_NARROW_DECODED_MULTIPLY_TAC 16
     [sail_hl_X86_5fIMUL16_5fRR; x86_IMUL3; GPR16]);;
+
+let SAIL_HL_X86_IMUL16_IMMEDIATE_CASTS = prove
+ (`(!x:16 word. word_zx (word_sx x:64 word):16 word = x) /\
+   (!x:8 word. word_zx (word_sx x:64 word):16 word = word_sx x) /\
+   (!x y:64 word. word_zx (word_mul x y):16 word =
+                    word_mul (word_zx x) (word_zx y))`,
+  REPEAT CONJ_TAC THEN REPEAT GEN_TAC THENL
+   [BITBLAST_TAC; BITBLAST_TAC;
+    MATCH_MP_TAC WORD_ZX_MUL THEN REWRITE_TAC[DIMINDEX_16; DIMINDEX_64] THEN
+    CONV_TAC NUM_REDUCE_CONV]);;
+
+let SAIL_HL_X86_IMUL16_RRI16_EQ = prove
+ (`!d m:4 word. !imm:16 word. !s t:x86state.
+   sail_hl_X86_5fIMUL16_5fRRI16 d m imm s t <=>
+   x86_IMUL3 (GPR16(Gpr d Lower_16))
+     (GPR16(Gpr m Lower_16),rvalue imm) s t`,
+  SAIL_HL_X86_NARROW_DECODED_MULTIPLY_TAC
+    ~casts:[GSYM word_sx; WORD_SX_TRIVIAL; SAIL_HL_X86_IMUL16_IMMEDIATE_CASTS]
+    16
+    [sail_hl_X86_5fIMUL16_5fRRI16; x86_IMUL3; GPR16; READ_RVALUE]);;
+
+let SAIL_HL_X86_IMUL16_RRI8_EQ = prove
+ (`!d m:4 word. !imm:8 word. !s t:x86state.
+   sail_hl_X86_5fIMUL16_5fRRI8 d m imm s t <=>
+   x86_IMUL3 (GPR16(Gpr d Lower_16))
+     (GPR16(Gpr m Lower_16),rvalue(word_sx imm:16 word)) s t`,
+  SAIL_HL_X86_NARROW_DECODED_MULTIPLY_TAC
+    ~casts:[GSYM word_sx; WORD_SX_TRIVIAL; SAIL_HL_X86_IMUL16_IMMEDIATE_CASTS]
+    16
+    [sail_hl_X86_5fIMUL16_5fRRI8; x86_IMUL3; GPR16; READ_RVALUE]);;
 
 let SAIL_HL_X86_IMUL32_RR_EQ = prove
  (`!d m:4 word. !s t:x86state.
@@ -374,6 +404,8 @@ let SAIL_HL_X86_MULTIPLY_CLAIMS =
   "SAIL_HL_X86_IMUL132_R_EQ",SAIL_HL_X86_IMUL132_R_EQ;
   "SAIL_HL_X86_IMUL164_R_EQ",SAIL_HL_X86_IMUL164_R_EQ;
   "SAIL_HL_X86_IMUL16_RR_EQ",SAIL_HL_X86_IMUL16_RR_EQ;
+  "SAIL_HL_X86_IMUL16_RRI16_EQ",SAIL_HL_X86_IMUL16_RRI16_EQ;
+  "SAIL_HL_X86_IMUL16_RRI8_EQ",SAIL_HL_X86_IMUL16_RRI8_EQ;
   "SAIL_HL_X86_IMUL32_RR_EQ",SAIL_HL_X86_IMUL32_RR_EQ;
   "SAIL_HL_X86_IMUL64_RR_EQ",SAIL_HL_X86_IMUL64_RR_EQ;
   "SAIL_HL_X86_MULX32_RRR_EQ",SAIL_HL_X86_MULX32_RRR_EQ;

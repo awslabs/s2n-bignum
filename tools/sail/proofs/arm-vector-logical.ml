@@ -24,6 +24,10 @@ let SAIL_HL_ARM_VECTOR_BIF = WORD_RULE
  `word_xor (d:N word) (word_and (word_xor d n) (word_not m)) =
   word_or (word_and d m) (word_and n (word_not m))`;;
 
+let SAIL_HL_ARM_VECTOR_BSL = WORD_RULE
+ `word_xor (m:N word) (word_and (word_xor m n) d) =
+  word_or (word_and n d) (word_and m (word_not d))`;;
+
 let SAIL_HL_ARM_VECTOR_EOR = WORD_RULE
  `word_xor (m:N word)
     (word_and (word_xor (word 0) n) (word_not(word 0))) =
@@ -36,13 +40,13 @@ let SAIL_HL_ARM_VECTOR_LOW64 = prove
 
 let SAIL_HL_ARM_VECTOR_LOGICAL_NORM definitions =
   REWRITE_TAC(definitions @
-    [arm_AND_VEC; arm_BIC_VEC; arm_ORR_VEC; arm_EOR_VEC; arm_BIT; arm_BIF;
+    [arm_AND_VEC; arm_BIC_VEC; arm_ORR_VEC; arm_EOR_VEC; arm_BIT; arm_BIF; arm_BSL;
      arm_MOV_VEC; assign; LET_DEF; LET_END_DEF; FST; SND;
      NUM_OF_INT_OF_NUM; QREG'; DREG; READ_ZEROTOP_64; WRITE_ZEROTOP_64;
      READ_RVALUE; DIMINDEX_64; DIMINDEX_128; WORD_ZX_TRIVIAL;
      SAIL_HL_ARM_VECTOR_ONES64; SAIL_HL_ARM_VECTOR_ONES128;
      SAIL_HL_ARM_VECTOR_EOR; SAIL_HL_ARM_VECTOR_BIT; SAIL_HL_ARM_VECTOR_BIF;
-     SAIL_HL_ARM_VECTOR_LOW64]) THEN
+     SAIL_HL_ARM_VECTOR_BSL; SAIL_HL_ARM_VECTOR_LOW64]) THEN
   SIMP_TAC[WORD_ZX_AND; WORD_ZX_OR; WORD_ZX_XOR; WORD_ZX_NOT;
            WORD_ZX_ZX; DIMINDEX_64; DIMINDEX_128; ARITH] THEN
   REWRITE_TAC[WORD_AND_SYM; WORD_OR_SYM; WORD_XOR_SYM] THEN
@@ -87,6 +91,8 @@ let SAIL_HL_ARM_VECTOR_LOGICAL_REGISTER_CLAIMS = map
   "BIT",128,sail_hl_arm_5fBIT128_5fREG;
   "BIF",64,sail_hl_arm_5fBIF64_5fREG;
   "BIF",128,sail_hl_arm_5fBIF128_5fREG;
+  "BSL",64,sail_hl_arm_5fBSL64_5fREG;
+  "BSL",128,sail_hl_arm_5fBSL128_5fREG;
   "MOV_VEC",64,sail_hl_arm_5fMOV_5fVEC64_5fREG;
   "MOV_VEC",128,sail_hl_arm_5fMOV_5fVEC128_5fREG;
 ];;

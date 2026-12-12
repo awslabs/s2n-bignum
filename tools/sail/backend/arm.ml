@@ -145,20 +145,22 @@ let multiply = both_widths (fun width ->
   [operation "MADD" false; operation "MSUB" true;
    alias "MUL" "MADD"; alias "MNEG" "MSUB"])
 
-(* Unsigned 32-bit multiplicands and 64-bit destination/accumulator. The last
-   literal selects unsigned arithmetic; the preceding one selects subtraction.
-   UMULL/UMNEGL replace the accumulator with register 31 through an entry alias. *)
+(* Signed/unsigned 32-bit multiplicands and 64-bit destination/accumulator.
+   The last literal selects unsigned arithmetic; the preceding one selects
+   subtraction. The two-operand aliases use accumulator register31. *)
 let multiply_long =
   let source = "execute_aarch64_instrs_integer_arithmetic_mul_widening_32_64" in
-  let operation operation subtract =
+  let operation operation subtract is_unsigned =
     entry "multiply-long" (scalar_name operation 64) (gprs ["d"; "n"; "m"; "a"])
       (call source [unsigned "a"; unsigned "d"; number 32; number 64;
-                    unsigned "m"; unsigned "n"; boolean subtract; boolean true]) in
+                    unsigned "m"; unsigned "n"; boolean subtract; boolean is_unsigned]) in
   let alias operation base =
     entry "multiply-long" (scalar_name operation 64) (gprs ["d"; "n"; "m"])
       (call (scalar_name base 64) [id "d"; id "n"; id "m"; bit_literal 5 31]) in
-  [operation "UMADDL" false; operation "UMSUBL" true;
-   alias "UMULL" "UMADDL"; alias "UMNEGL" "UMSUBL"]
+  [operation "UMADDL" false true; operation "UMSUBL" true true;
+   alias "UMULL" "UMADDL"; alias "UMNEGL" "UMSUBL";
+   operation "SMADDL" false false; operation "SMSUBL" true false;
+   alias "SMULL" "SMADDL"; alias "SMNEGL" "SMSUBL"]
 
 (* High half of a 64-by-64 multiply. The final boolean selects unsigned
    (UMULH) or signed (SMULH); both use the upstream 64-to-128-high helper. *)
@@ -168,6 +170,14 @@ let multiply_high =
       (call "execute_aarch64_instrs_integer_arithmetic_mul_widening_64_128hi"
         [unsigned "d"; number 64; unsigned "m"; unsigned "n"; boolean is_unsigned])
   ) ["SMULH", false; "UMULH", true]
+
+(* The original division body chooses zero for a zero divisor and otherwise
+   rounds a real quotient toward zero. Its conversion and rounding helpers
+   remain in the exported model; no replacement division body is supplied. *)
+let divide = both_widths (fun width ->
+  [entry "divide" (scalar_name "UDIV" width) (gprs ["d"; "n"; "m"])
+    (call "execute_aarch64_instrs_integer_arithmetic_div"
+      [unsigned "d"; number width; unsigned "m"; unsigned "n"; boolean true])])
 
 (* Conditional compare with flags-only output. use_immediate selects either
    a zero-extended five-bit immediate or a register index from the same field.
@@ -379,7 +389,7 @@ let vector_logical =
           [number width; id "imm"; id ("ImmediateOp_" ^ operation); unsigned "d"]) in
     [and_orr "AND_VEC" false "AND"; and_orr "BIC_VEC" true "AND";
      and_orr "ORR_VEC" false "ORR"; bitop "EOR_VEC" "VEOR";
-     bitop "BIT" "VBIT"; bitop "BIF" "VBIF";
+     bitop "BIT" "VBIT"; bitop "BIF" "VBIF"; bitop "BSL" "VBSL";
      entry "vector-logical" (root "MOV_VEC" "REG") (gprs ["d"; "n"])
        (call (root "ORR_VEC" "REG") [id "d"; id "n"; id "n"]);
      immediate "BIC"; immediate "ORR"]
@@ -405,17 +415,22 @@ let vector_abs =
    vectors; the row fixes equality and unsigned selectors. CMLE-zero uses
    the separate unary body with CompareOp_LE, not a synthetic zero register. *)
 let vector_compare =
-  vector_binary "vector-compare" ["CMGT_VEC"; "CMGE_VEC"; "CMHI_VEC"]
+  vector_binary "vector-compare" ["CMGT_VEC"; "CMGE_VEC"; "CMHI_VEC"; "CMHS_VEC"]
     "execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd"
     (fun operation width element ->
-      [boolean (operation = "CMGE_VEC"); unsigned "d"; number width;
+      [boolean (operation = "CMGE_VEC" || operation = "CMHS_VEC");
+       unsigned "d"; number width;
        number (width / element); number element; unsigned "m"; unsigned "n";
-       boolean (operation = "CMHI_VEC")]) @
+       boolean (operation = "CMHI_VEC" || operation = "CMHS_VEC")]) @
   vector_forms vector_geometries "vector-compare" "CMLE_VEC_ZERO" (gprs ["d"; "n"])
     "execute_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd"
     (fun width element ->
       [id "CompareOp_LE"; unsigned "d"; number width; number (width / element);
-       number element; unsigned "n"])
+       number element; unsigned "n"]) @
+  vector_forms vector_geometries "vector-compare" "CMTST_VEC" (gprs ["d"; "n"; "m"])
+    "execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_sisd"
+    (fun width element ->
+      boolean true :: lane_arguments width element @ [unsigned "m"; unsigned "n"])
 
 (* CNT counts bits in byte lanes: fix element width 8 and width/8 lanes for
    each 64/128-bit register form. *)
@@ -451,48 +466,73 @@ let vector_narrow =
     ) [8; 16; 32]
   ) [0; 1]
 
-(* MOVI receives an already expanded 64-bit immediate. Build a checked Sail
+(* ADDHN/RADDHN add double-width lanes, optionally round, then retain
+   their high halves. Part selects whether the other destination half is
+   cleared or preserved. All input registers remain symbolic. *)
+let vector_add_high_narrow =
+  List.concat_map (fun (operation, part, round) ->
+    List.map (fun element ->
+      vector_entry "vector-add-high-narrow" operation 64 element (gprs ["d"; "n"; "m"])
+        "execute_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_narrow"
+        [unsigned "d"; number 64; number (64 / element); number element;
+         unsigned "m"; unsigned "n"; number part; boolean round; boolean false]
+    ) [8;16;32]
+  ) ["ADDHN",0,false; "ADDHN2",1,false; "RADDHN",0,true; "RADDHN2",1,true]
+
+let vector_pair_add =
+  vector_forms vector_geometries "vector-pair-add" "ADDP_VEC" (gprs ["d"; "n"; "m"])
+    "execute_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_pair"
+    (fun width element ->
+      lane_arguments width element @ [unsigned "m"; unsigned "n"])
+
+(* MOVI/MVNI receive an already expanded 64-bit immediate. Build a checked Sail
    Replicate call and bind its explicitly sized result before the vector
-   logical instruction, duplicating it twice only for the 128-bit form. *)
+   logical instruction, duplicating it twice only for the 128-bit form.
+   MVNI is a decoder alias of public MOVI with the complemented immediate;
+   retain the source MVNI branch in separate roots. *)
 let vector_move =
-  List.map (fun width ->
+  List.concat_map (fun width -> List.map (fun operation ->
     let expanded = mk_pat (P_typ (bits width, mk_pat (P_id (mk_id "expanded")))) in
     let body = mk_exp (E_let (expanded,
       call "Replicate" [id "imm"; number (width / 64)],
       call "execute_aarch64_instrs_vector_logical"
-        [number width; id "expanded"; id "ImmediateOp_MOVI"; unsigned "d"])) in
-    entry "vector-move" (scalar_name "MOVI" width) [field "d" 5; field "imm" 64] body
+        [number width; id "expanded"; id ("ImmediateOp_" ^ operation); unsigned "d"])) in
+    let root = scalar_name "MOVI" width ^
+      (if operation = "MOVI" then "" else "_MVNI") in
+    entry "vector-move" root [field "d" 5; field "imm" 64] body
+  ) ["MOVI"; "MVNI"]
   ) [64; 128]
 
-(* REV32/REV64 on Q128: reverse within 32-/64-bit containers, respectively.
-   Only listed element widths divide those containers; pass container count,
-   elements per container and element width separately to the source body. *)
+(* REV32 on Q128 and REV64 on D64/Q128. Pass container count, elements
+   per container and element width separately to the source body. *)
 let vector_reverse =
   List.concat_map (fun (operation, container, elements) ->
-    List.map (fun element ->
-      vector_entry "vector-reverse" operation 128 element (gprs ["d"; "n"])
+    List.concat_map (fun width -> List.map (fun element ->
+      vector_entry "vector-reverse" operation width element (gprs ["d"; "n"])
         "execute_aarch64_instrs_vector_arithmetic_unary_rev"
-        [number (128 / container); unsigned "d"; number 128;
+        [number (width / container); unsigned "d"; number width;
          number (container / element); number element; unsigned "n"]
-    ) elements
+    ) elements) (if container = 64 then [64;128] else [128])
   ) ["REV32_VEC", 32, [8; 16]; "REV64_VEC", 64, [8; 16; 32]]
 
-(* Move one 32-/64-bit vector lane to a general register of the same width.
+(* Move one byte/halfword/word lane to W32, or one quadword lane to X64.
    The encoded index chooses a 64-bit source view for its lower half, or a
    128-bit view for upper lanes. Keep that selection as checked Sail control
    flow so every value of the exported index has the appropriate source type. *)
 let vector_umov =
-  List.map (fun width ->
+  List.map (fun (width, element) ->
     let body_for datasize =
       call "execute_aarch64_instrs_vector_transfer_integer_move_unsigned"
-        [unsigned "d"; number width; number width; number datasize; id "i"; unsigned "n"] in
+        [unsigned "d"; number width; number element; number datasize;
+         id "i"; unsigned "n"] in
     let condition = operator (if width = 32 then "<" else "==")
-      [id "i"; number (if width = 32 then 2 else 0)] in
+      [id "i"; number (if width = 32 then 64 / element else 0)] in
     let body = mk_exp (E_let (mk_pat (P_id (mk_id "i")), unsigned "index",
       mk_exp (E_if (condition, body_for 64, body_for 128)))) in
-    entry "vector-umov" (vector_name "UMOV" width width)
-      (gprs ["d"; "n"] @ [field "index" (if width = 32 then 2 else 1)]) body
-  ) [32; 64]
+    entry "vector-umov" (vector_name "UMOV" width element)
+      (gprs ["d"; "n"] @ [field "index" (match element with
+        8 -> 4 | 16 -> 3 | 32 -> 2 | _ -> 1)]) body
+  ) [32,8; 32,16; 32,32; 64,64]
 
 (* ADDV, unsigned widening UADDLV and unsigned UMAXV use the restricted
    reduction geometries. Each calls its own reduction body with literal widths,
@@ -535,8 +575,7 @@ let vector_pair =
   ) ["UADDLP", false, [128, 8; 128, 16; 128, 32];
      "UADALP", true, vector_small]
 
-(* UZP/ZIP/TRN fix part 0/1 for their first/second forms. UZP is selected only
-   for Q128; ZIP/TRN use all common geometries. The unzip interface takes total
+(* UZP/ZIP/TRN fix part 0/1 and use all common geometries. Unzip takes total
    lane count, while zip/transpose take half-count in a different position. *)
 let vector_permute =
   List.concat_map (fun (operation, source, geometries) ->
@@ -552,7 +591,7 @@ let vector_permute =
           ("execute_aarch64_instrs_vector_transfer_vector_permute_" ^ source) args
       ) geometries
     ) [0; 1]
-  ) ["UZP", "unzip", List.filter (fun (width, _) -> width = 128) vector_geometries;
+  ) ["UZP", "unzip", vector_geometries;
      "ZIP", "zip", vector_geometries; "TRN", "transpose", vector_geometries]
 
 (* SHA256/SHA512 hash and schedule operations select distinct upstream bodies.
@@ -650,7 +689,8 @@ let vector_right_shift =
          plus (unsigned "amount") (number 1); boolean is_unsigned]
     ) vector_geometries
   ) ["USHR_VEC", false, false, true; "SSHR_VEC", false, false, false;
-     "SRSHR_VEC", false, true, false; "USRA_VEC", true, false, true]
+     "SRSHR_VEC", false, true, false; "USRA_VEC", true, false, true;
+     "URSHR_VEC", false, true, true]
 
 (* SLI uses shifts 0..element-1; SRI uses 1..element via the same +1 convention.
    Separate left/right upstream bodies supply insertion into the destination. *)
@@ -679,7 +719,16 @@ let vector_widen_shift =
          unsigned "n"; number part; unsigned "amount"; boolean is_unsigned]
     ) [8; 16; 32]
   ) ["USHLL_VEC", 0, true; "USHLL2_VEC", 1, true;
-     "SSHLL_VEC", 0, false; "SSHLL2_VEC", 1, false]
+     "SSHLL_VEC", 0, false; "SSHLL2_VEC", 1, false] @
+  (* SHLL/SHLL2 are decoded as USHLL/USHLL2 with shift=esize, outside
+     the immediate range of their ordinary shift-long encoding. *)
+  List.concat_map (fun part -> List.map (fun element ->
+    entry "vector-widen-shift"
+      (vector_name (if part = 0 then "USHLL_VEC" else "USHLL2_VEC") 128 element ^ "_SHLL")
+      (gprs ["d"; "n"])
+      (call "decode_shll_advsimd_aarch64_instrs_vector_arithmetic_unary_shift"
+        [id "d"; id "n"; bit_literal 2 (log2 element - 3); bit_literal 1 part])
+  ) [8;16;32]) [0;1]
 
 (* SHRN/RSHRN and their second-half forms fix a 64-bit result-half view and
    result element widths 8/16/32. part chooses the destination half, round
@@ -919,7 +968,7 @@ let branch_unconditional =
       (call ("decode_" ^ decoder ^ "_aarch64_instrs_branch_unconditional_register")
         [bit_literal 5 0; id "n"; bit_literal 1 0; bit_literal 1 0;
          bit_literal 2 opcode; bit_literal 1 0])
-  ) ["RET", "ret", 2] @
+  ) ["RET", "ret", 2; "BR", "br", 0] @
   (* The hint decoders take (op2 : bits(3), CRm : bits(4)); BTI c is
      CRm:op2 = 0b0100:0b010, hint 34. *)
   List.map (fun (operation, op2, crm) ->
@@ -990,10 +1039,11 @@ let memory_single =
   let access_width operation width = match operation with
     | "LDRB" | "STRB" | "LDRSB" -> 8
     | "LDRH" | "STRH" | "LDRSH" -> 16
+    | "LDRSW" -> 32
     | _ -> width in
-  let narrow operation = access_width operation 32 < 32 in
+  let narrow operation = operation = "LDRSW" || access_width operation 32 < 32 in
   let opcode operation vector width =
-    bit_literal 2 (if operation = "LDRSB" || operation = "LDRSH" then
+    bit_literal 2 (if operation = "LDRSB" || operation = "LDRSH" || operation = "LDRSW" then
                      (if width = 32 then 3 else 2)
                    else if vector && width = 128 then (if is_load operation then 3 else 2)
                    else if is_load operation then 1 else 0) in
@@ -1020,7 +1070,8 @@ let memory_single =
       (if narrow operation then "_reg" else "_reg_" ^ if vector then "fpsimd" else "gen") in
     let form = if extension = "X" then (if shifted then "REGS" else "REG0")
       else "REG_" ^ extension ^ (if shifted then "S" else "0") in
-    let option = match extension with "X" -> 3 | "UXTW" -> 2 | "SXTW" -> 6
+    let option = match extension with
+      "X" -> 3 | "UXTW" -> 2 | "SXTW" -> 6 | "SXTX" -> 7
       | _ -> invalid_arg "unsupported memory register extension" in
     root operation width vector form (gprs ["t"; "n"; "m"])
       ("decode_" ^ mnemonic ^ "_aarch64_instrs_memory_single_" ^
@@ -1048,15 +1099,14 @@ let memory_single =
     (if narrow operation then
        List.concat_map (fun extension ->
          List.map (register ~extension operation width false) [false;true]
-       ) ["UXTW";"SXTW"]
+       ) ["UXTW";"SXTW";"SXTX"]
      else []) in
   let vector operation width =
     List.map (immediate operation width true)
-      (if width < 64 then ["UIMM"] else ["POST"; "PRE"; "UIMM"]) @
-    (if width = 128 then
+      (if width < 32 then ["UIMM"] else ["POST"; "PRE"; "UIMM"]) @
+    (if width >= 32 then
        [register operation width true false; register operation width true true;
         unscaled operation width true]
-     else if width = 32 || width = 64 then [unscaled operation width true]
      else []) @
     (if width < 64 then [] else List.concat_map (fun element ->
       List.map (structure operation width element) ["NO"; "POSTI"; "POSTR"]
@@ -1068,7 +1118,7 @@ let memory_single =
   List.concat_map (fun operation -> scalar operation 32)
     ["LDRB";"STRB";"LDRH";"STRH"] @
   List.concat_map (fun operation -> List.concat_map (scalar operation) [32;64])
-    ["LDRSB";"LDRSH"]
+    ["LDRSB";"LDRSH"] @ scalar "LDRSW" 64
 
 (* LDP/STP: W32/X64 GPR pairs and D64/Q128 SIMD pairs, plus the two-Q
    LD1/ST1 encodings represented by the same HOL definitions.
@@ -1129,26 +1179,34 @@ let memory_three =
     ) [64;128]
   ) ["LDP3";"STP3"]
 
-(* The two encoded Q:S bits choose one of four 32-bit lanes. Q is not
+(* The encoded Q:S:size bits select every 8/16/32/64-bit lane. Q is not
    the destination width: the original nonreplicating body always reads
    and updates all 128 bits, retaining the other lanes. *)
 let memory_lane =
   List.concat_map (fun operation ->
-    List.map (fun mode ->
+    List.concat_map (fun element -> List.map (fun mode ->
       let load = is_load operation in
+      let index_bits = log2 (128 / element) in
       let parameters = gprs (["t";"n"] @ if mode = "POSTR" then ["m"] else []) @
-        [field "index" 2] in
+        [field "index" index_bits] in
       let suffix = if mode = "NO" then "no_wb" else "post_inc" in
       let offset = if mode = "NO" then bit_literal 1 0
         else if mode = "POSTI" then bit_literal 5 31 else id "m" in
+      let size, s, opcode = match element with
+        | 8 -> slice (id "index") 1 0, slice (id "index") 2 2, 0
+        | 16 -> mk_exp (E_vector_append
+                  (slice (id "index") 0 0, bit_literal 1 0)),
+                slice (id "index") 1 1, 2
+        | 32 -> bit_literal 2 0, slice (id "index") 0 0, 4
+        | _ -> bit_literal 2 1, bit_literal 1 0, 4 in
       entry "memory-lane"
-        (Printf.sprintf "arm_%s128_SIMD_E32_%s" operation mode) parameters
+        (Printf.sprintf "arm_%s128_SIMD_E%d_%s" operation element mode) parameters
         (call ("decode_" ^ (if load then "ld1" else "st1") ^
           "_advsimd_sngl_aarch64_instrs_memory_vector_single_" ^ suffix)
-          [id "t";id "n";bit_literal 2 0;slice (id "index") 0 0;
-           bit_literal 3 4;offset;bit_literal 1 0;
-           bit_literal 1 (if load then 1 else 0);slice (id "index") 1 1])
-    ) ["NO";"POSTI";"POSTR"]
+          [id "t"; id "n"; size; s; bit_literal 3 opcode; offset;
+           bit_literal 1 0; bit_literal 1 (if load then 1 else 0);
+           slice (id "index") (index_bits - 1) (index_bits - 1)])
+    ) ["NO";"POSTI";"POSTR"]) [8;16;32;64]
   ) ["LD1_LANE";"ST1_LANE"]
 
 (* LD2/ST2 use opcode=8, LD3/ST3 opcode=4. These are lane-interleaved
@@ -1170,25 +1228,32 @@ let memory_structure2 =
   memory_interleaved "memory-structure2" "2" 8 ["LD2"; "ST2"] ["NO";"POSTI"]
 
 let memory_structure3 =
-  memory_interleaved "memory-structure3" "3" 4 ["LD3"; "ST3"] ["POSTI"; "POSTR"]
+  memory_interleaved "memory-structure3" "3" 4 ["LD3"; "ST3"] ["NO"; "POSTI"; "POSTR"]
 
-(* LD1R loads one lane and replicates it through D64/Q128. HOL's decoder
-   uses only immediate post-increment: Rm=31, increment=element width/8.
+let memory_structure4 =
+  memory_interleaved "memory-structure4" "4" 0 ["LD4"; "ST4"] ["NO"; "POSTI"; "POSTR"]
+
+(* LD1R loads one lane and replicates it through D64/Q128. The decoder
+   accepts no writeback or immediate/register post-increment.
    opcode=6, R=0, L=1 and S=0 select replication of one structure element.
    The original decoder's undefined lane index remains in its body; the
    replicate execution path never observes that index. Selecting a fixed
    index ourselves would disguise this required source-dataflow property. *)
 let memory_replicate =
   List.concat_map (fun width ->
-    List.map (fun element ->
+    List.concat_map (fun element -> List.map (fun mode ->
       entry "memory-replicate"
-        (Printf.sprintf "arm_LD1R%d_SIMD_LD1R_E%d_POSTI" width element)
-        (gprs ["t"; "n"])
-        (call "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc"
+        (Printf.sprintf "arm_LD1R%d_SIMD_LD1R_E%d_%s" width element mode)
+        (gprs (["t"; "n"] @ if mode = "POSTR" then ["m"] else []))
+        (call ("decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_" ^
+               if mode = "NO" then "no_wb" else "post_inc")
           [id "t"; id "n"; bit_literal 2 (log2 element - 3); bit_literal 1 0;
-           bit_literal 3 6; bit_literal 5 31; bit_literal 1 0;
+           bit_literal 3 6;
+           (if mode = "NO" then bit_literal 1 0
+            else if mode = "POSTI" then bit_literal 5 31 else id "m");
+           bit_literal 1 0;
            bit_literal 1 1; bit_literal 1 (if width = 128 then 1 else 0)])
-    ) [8; 16; 32; 64]
+    ) ["NO";"POSTI";"POSTR"]) [8; 16; 32; 64]
   ) [64; 128]
 
 (* Long subtraction reads the selected 64-bit half of both source vectors.
@@ -1279,9 +1344,9 @@ let vector_fpbits =
          number part; id "FPRounding_TIEEVEN"; boolean false])
   ) ["FMOV_FtoI", 32, 32, 0; "FMOV_FtoI", 64, 64, 0;
      "FMOV_FtoI", 64, 64, 1; "FMOV_ItoF", 64, 64, 0;
-     "FMOV_ItoF", 64, 64, 1]
+     "FMOV_ItoF", 64, 64, 1; "FMOV_ItoF", 32, 32, 0]
 
-(* Byte-table lookup reads one, two or three consecutive complete Q128
+(* Byte-table lookup reads one to four consecutive complete Q128
    registers, with source register wrapping supplied by the upstream body.
    Keep the first table index and every byte index symbolic; out-of-range
    handling is source control flow. D64/Q128 destination widths are both
@@ -1297,7 +1362,7 @@ let vector_table =
           [unsigned "d"; number width; number (width / 8); boolean true;
            unsigned "m"; unsigned "n"; number regs])
     ) [64; 128]
-  ) [1; 2; 3]
+  ) [1; 2; 3; 4]
 
 (* Signed-to-unsigned narrowing saturation uses the actual UnsignedSatQ
    helper and source FPSR.QC update. Low/high result halves have distinct
@@ -1367,10 +1432,11 @@ let vector_poly =
    The catalogue test fixes every name, operand domain, mode and source call
    in one reviewed fingerprint; selected risks also have independent checks. *)
 let entries =
-  carry @ select @ multiply @ multiply_long @ multiply_high @ compare @ address @
+  carry @ select @ multiply @ multiply_long @ multiply_high @ divide @ compare @ address @
   shift @ reverse @ count @ extract @ move @ logical @ crypto_bitwise @ aes @
   vector_logical @ vector_addsub @ vector_abs @ vector_compare @ vector_count @
-  vector_extract @ vector_narrow @ vector_move @ vector_reverse @ vector_umov @
+  vector_extract @ vector_narrow @ vector_add_high_narrow @ vector_pair_add @
+  vector_move @ vector_reverse @ vector_umov @
   vector_reduce @ vector_minmax @ vector_pair @ vector_permute @ sha2 @
   vector_duplicate_general @ vector_duplicate_element @
   vector_duplicate_element_scalar @ vector_left_shift @
@@ -1378,7 +1444,7 @@ let entries =
   vector_multiply @ vector_multiply_long @ vector_multiply_accumulate_long @
   addsub @ bitfield @ branch_conditional @ branch_unconditional @ memory_single @
   memory_pair @ memory_three @ memory_four @ memory_lane @
-  memory_structure2 @ memory_structure3 @ memory_replicate @
+  memory_structure2 @ memory_structure3 @ memory_structure4 @ memory_replicate @
   vector_addsub_widen @ vector_insert @ vector_round_halving @
   vector_variable_shift @ vector_fpbits @ vector_table @
   vector_saturating_narrow @ vector_doubling @ vector_poly
