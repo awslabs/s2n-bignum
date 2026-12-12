@@ -2125,7 +2125,7 @@ int main(int argc, char *argv[])
   timingtest(all,"p384_montjmixadd_alt",call_p384_montjmixadd_alt);
   timingtest(bmi,"p384_montjscalarmul",call_p384_montjscalarmul);
   timingtest(all,"p384_montjscalarmul_alt",call_p384_montjscalarmul_alt);
-  timingtest(bmi,"p384_montjscalarmulbase",call_p384_montjscalarmulbase);
+  timingtest(bmi && avx2,"p384_montjscalarmulbase",call_p384_montjscalarmulbase);
   timingtest(all,"p384_montjscalarmulbase_alt",call_p384_montjscalarmulbase_alt);
   timingtest(bmi,"p384_montjscalarmuldouble_VARIABLE_TIME",call_p384_montjscalarmuldouble_VARIABLE_TIME);
   timingtest(all,"p384_montjscalarmuldouble_VARIABLE_TIME_alt",call_p384_montjscalarmuldouble_VARIABLE_TIME_alt);

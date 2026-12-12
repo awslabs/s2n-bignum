@@ -16698,9 +16698,10 @@ int test_p384_montjscalarmulbase(void)
    {
      // With reasonable probability try scalars near the group order
      // and its negation, and small scalars and their negations, i.e.
-     // scalars near 2^384, and powers of 2 and their negations. The
-     // function does not reduce the scalar mod n_384, so unreduced
-     // scalars are worth testing too.
+     // scalars near 2^384, powers of 2 and their negations, and scalars
+     // near (n_384 - 1) / 2, where the folding of the scalar changes. Any
+     // 384-bit scalar is accepted (the function reduces it mod n_384), so
+     // unreduced scalars are worth testing too.
 
      random_bignum(k,b1);
      switch (rand() & 31)
@@ -16725,6 +16726,13 @@ int test_p384_montjscalarmulbase(void)
           bignum_of_word(k,b1,0);
           b1[(rand() & 0xff) % 6] = UINT64_C(1) << (rand() & 63);
           if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 5:
+          bignum_shr_small(k,b1,k,n_384,1);
+          if (rand() & 1)
+            b1[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b1[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
           break;
       }
 
@@ -16775,9 +16783,10 @@ int test_p384_montjscalarmulbase_alt(void)
    {
      // With reasonable probability try scalars near the group order
      // and its negation, and small scalars and their negations, i.e.
-     // scalars near 2^384, and powers of 2 and their negations. The
-     // function does not reduce the scalar mod n_384, so unreduced
-     // scalars are worth testing too.
+     // scalars near 2^384, powers of 2 and their negations, and scalars
+     // near (n_384 - 1) / 2, where the folding of the scalar changes. Any
+     // 384-bit scalar is accepted (the function reduces it mod n_384), so
+     // unreduced scalars are worth testing too.
 
      random_bignum(k,b1);
      switch (rand() & 31)
@@ -16802,6 +16811,13 @@ int test_p384_montjscalarmulbase_alt(void)
           bignum_of_word(k,b1,0);
           b1[(rand() & 0xff) % 6] = UINT64_C(1) << (rand() & 63);
           if (rand() & 1) bignum_sub(k,b1,0,NULL,k,b1);
+          break;
+        case 5:
+          bignum_shr_small(k,b1,k,n_384,1);
+          if (rand() & 1)
+            b1[0] += ((rand() & 1) ? random64d(5) : rand() & 63);
+          else
+            b1[0] -= ((rand() & 1) ? random64d(5) : rand() & 63);
           break;
       }
 
@@ -20458,7 +20474,7 @@ int main(int argc, char *argv[])
   functionaltest(all,"p384_montjmixadd_alt",test_p384_montjmixadd_alt);
   functionaltest(bmi,"p384_montjscalarmul",test_p384_montjscalarmul);
   functionaltest(all,"p384_montjscalarmul_alt",test_p384_montjscalarmul_alt);
-  functionaltest(bmi,"p384_montjscalarmulbase",test_p384_montjscalarmulbase);
+  functionaltest(bmi && avx2,"p384_montjscalarmulbase",test_p384_montjscalarmulbase);
   functionaltest(all,"p384_montjscalarmulbase_alt",test_p384_montjscalarmulbase_alt);
   functionaltest(bmi,"p384_montjscalarmuldouble_VARIABLE_TIME",test_p384_montjscalarmuldouble_VARIABLE_TIME);
   functionaltest(all,"p384_montjscalarmuldouble_VARIABLE_TIME_alt",test_p384_montjscalarmuldouble_VARIABLE_TIME_alt);

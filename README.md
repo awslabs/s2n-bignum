@@ -135,7 +135,8 @@ aware of:
     Some of the more highly optimized functions for specific elliptic
     curves etc. require the BMI and ADX instruction set extensions
     (specifically the `MULX`, `ADCX` and `ADOX` instructions).
-    The non-alt `p384_jscalarmulbase` also requires AVX2.
+    The non-alt `p384_jscalarmulbase` and `p384_montjscalarmulbase` also
+    require AVX2.
     In such cases, the `_alt` suffix forms are provided
     as a backup that will work for older platforms. In all cases where
     there is such an alt form provided, the non-alt form is likely to be

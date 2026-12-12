@@ -1371,6 +1371,7 @@ extern void p384_montjscalarmul(uint64_t res[S2N_BIGNUM_STATIC 18],const uint64_
 extern void p384_montjscalarmul_alt(uint64_t res[S2N_BIGNUM_STATIC 18],const uint64_t scalar[S2N_BIGNUM_STATIC 6],const uint64_t point[S2N_BIGNUM_STATIC 18]);
 
 // Montgomery-Jacobian form scalar multiplication for the P-384 generator
+// On x86 the non-alt form also requires AVX2 (the _alt form needs neither BMI/ADX nor AVX2)
 // Input scalar[6]; output res[18]
 extern void p384_montjscalarmulbase(uint64_t res[S2N_BIGNUM_STATIC 18],const uint64_t scalar[S2N_BIGNUM_STATIC 6]);
 extern void p384_montjscalarmulbase_alt(uint64_t res[S2N_BIGNUM_STATIC 18],const uint64_t scalar[S2N_BIGNUM_STATIC 6]);
