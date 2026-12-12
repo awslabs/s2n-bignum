@@ -590,7 +590,7 @@ p384/p384_montjscalarmul_alt.native: \
     p384/p384_montjadd_alt.native p384/p384_montjdouble_alt.native p384/p384_montjmixadd_alt.native \
     p384/bignum_montinv_p384.native p384/bignum_montmul_p384_alt.native
 p384/p384_montjscalarmulbase.native: p384/p384_montjdouble.native p384/p384_montjmixadd.native
-p384/p384_montjscalarmulbase_alt.native: p384/p384_montjmixadd_alt.native
+p384/p384_montjscalarmulbase_alt.native: p384/p384_montjdouble_alt.native p384/p384_montjmixadd_alt.native
 p384/p384_montjscalarmuldouble_VARIABLE_TIME.native: \
     p384/p384_montjadd.native p384/p384_montjdouble.native p384/p384_montjmixadd.native \
     p384/bignum_montinv_p384.native p384/bignum_montmul_p384.native
