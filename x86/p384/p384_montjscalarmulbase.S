@@ -11,11 +11,12 @@
 // Given a scalar n, returns a representation of n * G where G is the
 // standard generator of the NIST elliptic curve P-384. The output is in
 // Jacobian form with its coordinates in the Montgomery domain, like
-// p384_montjscalarmul: if priming indicates Montgomery form, the
-// triple (x',y',z') represents the affine point (x/z^2,y/z^3) when z' is
-// nonzero or the point at infinity (group identity) if z' = 0. If the
-// result is the point at infinity (the scalar is a multiple of n_384) then
-// the output has z coordinate zero. Any 384-bit scalar can be used.
+// p384_montjscalarmul: if priming indicates Montgomery form, i.e.
+// x' = (2^384 * x) mod p_384, the triple (x',y',z') represents the affine
+// point (x/z^2,y/z^3) when z' is nonzero or the point at infinity (group
+// identity) if z' = 0. If the result is the point at infinity (the scalar
+// is a multiple of n_384) then the output has z coordinate zero. Any
+// 384-bit scalar can be used.
 //
 // The method is the folded signed multi-comb of BoringSSL (after Mike
 // Hamburg, "Fast and compact elliptic-curve cryptography", Section 3.3).
@@ -29,15 +30,17 @@
 //
 //   acc := 2 * acc, then acc := acc + d(m,i) * G for m = 7, 6, ..., 0
 //
-// starting from the point at infinity, where d(m,i) is the signed sum
-// over the teeth of block m, sum_t (2 * u_{49m+7t+i} - 1) * 2^(49m+7t),
-// so that acc = (kf OR 1) * G at the end. Then G is subtracted if kf is
-// even, and the result negated if the scalar was folded. Each d(m,i) * G
-// is a precomputed affine point in Montgomery form (the digit with its top
-// tooth +1, indexed by the other teeth) or its negation. Folding keeps
-// every accumulator value distinct from the point added to it (as in
-// BoringSSL), so no mixed addition is a doubling; the point at infinity
-// and opposite points are handled by the mixed addition.
+// starting from the point at infinity, where d(m,i) is the signed sum over
+// the teeth of block m, sum_t (2 * u_{49m+7t+i} - 1) * 2^(49m+7t), so that
+// acc = (kf OR 1) * G at the end. Then G is subtracted if kf is even, and
+// the result negated if the scalar was folded. Flipping all the teeth of a
+// digit negates it, so the table holds the affine points d(m,i) * G (in
+// Montgomery form) only for the digits with top tooth +1 (32 for the top
+// block, 64 for each other), indexed by the other teeth; a digit with top
+// tooth -1 uses the entry of the complemented other teeth, negated. Folding
+// keeps every accumulator value distinct from the point added to it (as in
+// BoringSSL), so no mixed addition is a doubling; the point at infinity and
+// opposite points are handled by the mixed addition.
 //
 // Each table lookup scans the 32 entries of the top block's row or the 64
 // of another block's row in full, so the timing and memory access pattern
@@ -64,11 +67,6 @@
         .text
         .balign 32
 
-// Size of individual field elements
-
-#define NUMSIZE 48
-#define JACSIZE (3*NUMSIZE)
-
 // Intermediate variables on the stack: the accumulator, the selected table
 // entry (the next point to add), the accumulator minus G, the scalar word w
 // (7 words), the result pointer and the masks for an even and for a folded
@@ -85,6 +83,59 @@
 
 #define NSPACE 472
 
+// The comb digit of a block. rax = the 64 bits of w from bit 64 * q + R,
+// [rsp+LO] and [rsp+HI] being words q and q + 1 of w, has tooth t of the
+// block at bit 7 * t. The T teeth (7, or 6 for the top block) are gathered
+// in ecx (tooth t at bit t). The table holds the digits with top tooth
+// set, and a digit with top tooth clear is the negation of the one with
+// all its teeth flipped. So r9 = 1 - (top tooth) is the negation flag, the
+// entry index is idx = (ecx XOR -r9) AND (2^(T-1) - 1), and r8 = idx + 1
+// (the routines select entry r8 - 1 of the window, nothing if r8 = 0).
+
+#define combtooth(S,T)                          \
+        mov     rdx, rax;                       \
+        shr     rdx, S;                         \
+        and     edx, 1;                         \
+        shl     edx, T;                         \
+        or      ecx, edx
+
+#define combsign(T,M)                           \
+        mov     r9d, ecx;                       \
+        shr     r9d, T;                         \
+        xor     r9d, 1;                         \
+        mov     eax, r9d;                       \
+        neg     eax;                            \
+        xor     ecx, eax;                       \
+        and     ecx, M;                         \
+        lea     r8d, [rcx+1]
+
+#define combdigit6(LO,HI,R)                     \
+        mov     rax, [rsp+LO];                  \
+        mov     rdx, [rsp+HI];                  \
+        shrd    rax, rdx, R;                    \
+        mov     ecx, eax;                       \
+        and     ecx, 1;                         \
+        combtooth(7,1);                         \
+        combtooth(14,2);                        \
+        combtooth(21,3);                        \
+        combtooth(28,4);                        \
+        combtooth(35,5);                        \
+        combsign(5,31)
+
+#define combdigit7(LO,HI,R)                     \
+        mov     rax, [rsp+LO];                  \
+        mov     rdx, [rsp+HI];                  \
+        shrd    rax, rdx, R;                    \
+        mov     ecx, eax;                       \
+        and     ecx, 1;                         \
+        combtooth(7,1);                         \
+        combtooth(14,2);                        \
+        combtooth(21,3);                        \
+        combtooth(28,4);                        \
+        combtooth(35,5);                        \
+        combtooth(42,6);                        \
+        combsign(6,63)
+
 // Stable homes for the table pointer and the iteration counter. The local
 // point operations preserve rbx, rbp and r12-r15.
 
@@ -95,10 +146,10 @@ S2N_BN_SYMBOL(p384_montjscalarmulbase):
         CFI_START
         _CET_ENDBR
 
-// The Windows version literally calls the standard ABI version, saving
-// the callee-saved registers xmm6-xmm15. The table scan only uses
-// ymm11-ymm15, but saving all ten keeps the proof of this version simple.
-// This simplifies the proofs since subroutine offsets are fixed.
+// The Windows version literally calls the standard ABI version, saving the
+// callee-saved registers xmm6-xmm15. This simplifies the proofs since
+// subroutine offsets are fixed. Of these registers the table scan only uses
+// xmm11-xmm15, but saving all ten keeps the proof simple.
 
 #if WINDOWS_ABI
         CFI_PUSH(rdi)
@@ -242,13 +293,13 @@ Lp384_montjscalarmulbase_standard:
         shrd    r11, r12, 1
         shrd    r12, r13, 1
         shr     r13, 1
-        mov     [rsp+384], r8
-        mov     [rsp+392], r9
-        mov     [rsp+400], r10
-        mov     [rsp+408], r11
-        mov     [rsp+416], r12
-        mov     [rsp+424], r13
-        mov     qword ptr [rsp+432], 1
+        mov     [rsp+SCALARW], r8
+        mov     [rsp+SCALARW+8], r9
+        mov     [rsp+SCALARW+16], r10
+        mov     [rsp+SCALARW+24], r11
+        mov     [rsp+SCALARW+32], r12
+        mov     [rsp+SCALARW+40], r13
+        mov     qword ptr [rsp+SCALARW+48], 1
 
 // Initialize the accumulator to the point at infinity (all zeros)
 
@@ -277,421 +328,82 @@ Lp384_montjscalarmulbase_standard:
         lea     tab, [rip+S2N_BN_SYMBOL(p384_montjscalarmulbase_table)]
         mov     iter, 7
 
-// Main loop: iteration i = 6, 5, ..., 0 (iter = i + 1). At the start w = u * 2^(6 - i),
-// so tooth t of block m in this iteration is bit 6 + 49 * m + 7 * t of w.
-// Each point operation also selects the table entry for the next one.
+// Main loop: iteration i = 6, 5, ..., 0 (iter = i + 1). At its start
+// w = u * 2^(6 - i), so tooth t of block m is bit 6 + 49 * m + 7 * t
+// of w. Each point operation also selects the entry for the next one.
 
 Lp384_montjscalarmulbase_loop:
 
-// Double the accumulator, selecting the top block's entry
-
-// Digit of block 7 (the top block): teeth at bits 349, 356, ..., 384 of w
-        mov     rax, [rsp+424]
-        mov     rdx, [rsp+432]
-        shrd    rax, rdx, 29
-        mov     ecx, eax
-        and     ecx, 1
-        mov     rdx, rax
-        shr     rdx, 7
-        and     edx, 1
-        shl     edx, 1
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 14
-        and     edx, 1
-        shl     edx, 2
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 21
-        and     edx, 1
-        shl     edx, 3
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 28
-        and     edx, 1
-        shl     edx, 4
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 35
-        and     edx, 1
-        shl     edx, 5
-        or      ecx, edx
-        mov     r9d, ecx
-        shr     r9d, 5
-        xor     r9d, 1
-        mov     eax, r9d
-        neg     eax
-        xor     ecx, eax
-        and     ecx, 31
-        lea     r8d, [rcx+1]
+// Double the accumulator and select the entry for the digit of block 7
+// (the top block: teeth at bits 349, 356, ..., 384 of w)
+        combdigit6(SCALARW+40,SCALARW+48,29)
         mov     rcx, tab
-        lea     rdi, [rsp+0]
-        lea     rsi, [rsp+0]
-        lea     rdx, [rsp+144]
+        lea     rdi, [rsp+ACC]
+        lea     rsi, [rsp+ACC]
+        lea     rdx, [rsp+TABENT]
         CFI_CALL(Lp384_montjscalarmulbase_p384_montjdouble)
 
-// Add the entry of block 7 (the top block), selecting block 6's entry
-
-// Digit of block 6: teeth at bits 300, 307, ..., 342 of w
-        mov     rax, [rsp+416]
-        mov     rdx, [rsp+424]
-        shrd    rax, rdx, 44
-        mov     ecx, eax
-        and     ecx, 1
-        mov     rdx, rax
-        shr     rdx, 7
-        and     edx, 1
-        shl     edx, 1
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 14
-        and     edx, 1
-        shl     edx, 2
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 21
-        and     edx, 1
-        shl     edx, 3
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 28
-        and     edx, 1
-        shl     edx, 4
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 35
-        and     edx, 1
-        shl     edx, 5
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 42
-        and     edx, 1
-        shl     edx, 6
-        or      ecx, edx
-        mov     r9d, ecx
-        shr     r9d, 6
-        xor     r9d, 1
-        mov     eax, r9d
-        neg     eax
-        xor     ecx, eax
-        and     ecx, 63
-        lea     r8d, [rcx+1]
+// Add the entry of block 7 and select the entry for the digit of
+// block 6 (teeth at bits 300, 307, ..., 342 of w)
+        combdigit7(SCALARW+32,SCALARW+40,44)
         lea     rcx, [tab+3072]
-        lea     rdi, [rsp+0]
-        lea     rsi, [rsp+0]
-        lea     rdx, [rsp+144]
+        lea     rdi, [rsp+ACC]
+        lea     rsi, [rsp+ACC]
+        lea     rdx, [rsp+TABENT]
         CFI_CALL(Lp384_montjscalarmulbase_p384_montjmixadd)
 
-// Add the entry of block 6, selecting block 5's entry
-
-// Digit of block 5: teeth at bits 251, 258, ..., 293 of w
-        mov     rax, [rsp+408]
-        mov     rdx, [rsp+416]
-        shrd    rax, rdx, 59
-        mov     ecx, eax
-        and     ecx, 1
-        mov     rdx, rax
-        shr     rdx, 7
-        and     edx, 1
-        shl     edx, 1
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 14
-        and     edx, 1
-        shl     edx, 2
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 21
-        and     edx, 1
-        shl     edx, 3
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 28
-        and     edx, 1
-        shl     edx, 4
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 35
-        and     edx, 1
-        shl     edx, 5
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 42
-        and     edx, 1
-        shl     edx, 6
-        or      ecx, edx
-        mov     r9d, ecx
-        shr     r9d, 6
-        xor     r9d, 1
-        mov     eax, r9d
-        neg     eax
-        xor     ecx, eax
-        and     ecx, 63
-        lea     r8d, [rcx+1]
+// Add the entry of block 6 and select the entry for the digit of
+// block 5 (teeth at bits 251, 258, ..., 293 of w)
+        combdigit7(SCALARW+24,SCALARW+32,59)
         lea     rcx, [tab+9216]
-        lea     rdi, [rsp+0]
-        lea     rsi, [rsp+0]
-        lea     rdx, [rsp+144]
+        lea     rdi, [rsp+ACC]
+        lea     rsi, [rsp+ACC]
+        lea     rdx, [rsp+TABENT]
         CFI_CALL(Lp384_montjscalarmulbase_p384_montjmixadd)
 
-// Add the entry of block 5, selecting block 4's entry
-
-// Digit of block 4: teeth at bits 202, 209, ..., 244 of w
-        mov     rax, [rsp+408]
-        mov     rdx, [rsp+416]
-        shrd    rax, rdx, 10
-        mov     ecx, eax
-        and     ecx, 1
-        mov     rdx, rax
-        shr     rdx, 7
-        and     edx, 1
-        shl     edx, 1
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 14
-        and     edx, 1
-        shl     edx, 2
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 21
-        and     edx, 1
-        shl     edx, 3
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 28
-        and     edx, 1
-        shl     edx, 4
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 35
-        and     edx, 1
-        shl     edx, 5
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 42
-        and     edx, 1
-        shl     edx, 6
-        or      ecx, edx
-        mov     r9d, ecx
-        shr     r9d, 6
-        xor     r9d, 1
-        mov     eax, r9d
-        neg     eax
-        xor     ecx, eax
-        and     ecx, 63
-        lea     r8d, [rcx+1]
+// Add the entry of block 5 and select the entry for the digit of
+// block 4 (teeth at bits 202, 209, ..., 244 of w)
+        combdigit7(SCALARW+24,SCALARW+32,10)
         lea     rcx, [tab+15360]
-        lea     rdi, [rsp+0]
-        lea     rsi, [rsp+0]
-        lea     rdx, [rsp+144]
+        lea     rdi, [rsp+ACC]
+        lea     rsi, [rsp+ACC]
+        lea     rdx, [rsp+TABENT]
         CFI_CALL(Lp384_montjscalarmulbase_p384_montjmixadd)
 
-// Add the entry of block 4, selecting block 3's entry
-
-// Digit of block 3: teeth at bits 153, 160, ..., 195 of w
-        mov     rax, [rsp+400]
-        mov     rdx, [rsp+408]
-        shrd    rax, rdx, 25
-        mov     ecx, eax
-        and     ecx, 1
-        mov     rdx, rax
-        shr     rdx, 7
-        and     edx, 1
-        shl     edx, 1
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 14
-        and     edx, 1
-        shl     edx, 2
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 21
-        and     edx, 1
-        shl     edx, 3
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 28
-        and     edx, 1
-        shl     edx, 4
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 35
-        and     edx, 1
-        shl     edx, 5
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 42
-        and     edx, 1
-        shl     edx, 6
-        or      ecx, edx
-        mov     r9d, ecx
-        shr     r9d, 6
-        xor     r9d, 1
-        mov     eax, r9d
-        neg     eax
-        xor     ecx, eax
-        and     ecx, 63
-        lea     r8d, [rcx+1]
+// Add the entry of block 4 and select the entry for the digit of
+// block 3 (teeth at bits 153, 160, ..., 195 of w)
+        combdigit7(SCALARW+16,SCALARW+24,25)
         lea     rcx, [tab+21504]
-        lea     rdi, [rsp+0]
-        lea     rsi, [rsp+0]
-        lea     rdx, [rsp+144]
+        lea     rdi, [rsp+ACC]
+        lea     rsi, [rsp+ACC]
+        lea     rdx, [rsp+TABENT]
         CFI_CALL(Lp384_montjscalarmulbase_p384_montjmixadd)
 
-// Add the entry of block 3, selecting block 2's entry
-
-// Digit of block 2: teeth at bits 104, 111, ..., 146 of w
-        mov     rax, [rsp+392]
-        mov     rdx, [rsp+400]
-        shrd    rax, rdx, 40
-        mov     ecx, eax
-        and     ecx, 1
-        mov     rdx, rax
-        shr     rdx, 7
-        and     edx, 1
-        shl     edx, 1
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 14
-        and     edx, 1
-        shl     edx, 2
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 21
-        and     edx, 1
-        shl     edx, 3
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 28
-        and     edx, 1
-        shl     edx, 4
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 35
-        and     edx, 1
-        shl     edx, 5
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 42
-        and     edx, 1
-        shl     edx, 6
-        or      ecx, edx
-        mov     r9d, ecx
-        shr     r9d, 6
-        xor     r9d, 1
-        mov     eax, r9d
-        neg     eax
-        xor     ecx, eax
-        and     ecx, 63
-        lea     r8d, [rcx+1]
+// Add the entry of block 3 and select the entry for the digit of
+// block 2 (teeth at bits 104, 111, ..., 146 of w)
+        combdigit7(SCALARW+8,SCALARW+16,40)
         lea     rcx, [tab+27648]
-        lea     rdi, [rsp+0]
-        lea     rsi, [rsp+0]
-        lea     rdx, [rsp+144]
+        lea     rdi, [rsp+ACC]
+        lea     rsi, [rsp+ACC]
+        lea     rdx, [rsp+TABENT]
         CFI_CALL(Lp384_montjscalarmulbase_p384_montjmixadd)
 
-// Add the entry of block 2, selecting block 1's entry
-
-// Digit of block 1: teeth at bits 55, 62, ..., 97 of w
-        mov     rax, [rsp+384]
-        mov     rdx, [rsp+392]
-        shrd    rax, rdx, 55
-        mov     ecx, eax
-        and     ecx, 1
-        mov     rdx, rax
-        shr     rdx, 7
-        and     edx, 1
-        shl     edx, 1
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 14
-        and     edx, 1
-        shl     edx, 2
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 21
-        and     edx, 1
-        shl     edx, 3
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 28
-        and     edx, 1
-        shl     edx, 4
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 35
-        and     edx, 1
-        shl     edx, 5
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 42
-        and     edx, 1
-        shl     edx, 6
-        or      ecx, edx
-        mov     r9d, ecx
-        shr     r9d, 6
-        xor     r9d, 1
-        mov     eax, r9d
-        neg     eax
-        xor     ecx, eax
-        and     ecx, 63
-        lea     r8d, [rcx+1]
+// Add the entry of block 2 and select the entry for the digit of
+// block 1 (teeth at bits 55, 62, ..., 97 of w)
+        combdigit7(SCALARW,SCALARW+8,55)
         lea     rcx, [tab+33792]
-        lea     rdi, [rsp+0]
-        lea     rsi, [rsp+0]
-        lea     rdx, [rsp+144]
+        lea     rdi, [rsp+ACC]
+        lea     rsi, [rsp+ACC]
+        lea     rdx, [rsp+TABENT]
         CFI_CALL(Lp384_montjscalarmulbase_p384_montjmixadd)
 
-// Add the entry of block 1, selecting block 0's entry
-
-// Digit of block 0: teeth at bits 6, 13, ..., 48 of w
-        mov     rax, [rsp+384]
-        mov     rdx, [rsp+392]
-        shrd    rax, rdx, 6
-        mov     ecx, eax
-        and     ecx, 1
-        mov     rdx, rax
-        shr     rdx, 7
-        and     edx, 1
-        shl     edx, 1
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 14
-        and     edx, 1
-        shl     edx, 2
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 21
-        and     edx, 1
-        shl     edx, 3
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 28
-        and     edx, 1
-        shl     edx, 4
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 35
-        and     edx, 1
-        shl     edx, 5
-        or      ecx, edx
-        mov     rdx, rax
-        shr     rdx, 42
-        and     edx, 1
-        shl     edx, 6
-        or      ecx, edx
-        mov     r9d, ecx
-        shr     r9d, 6
-        xor     r9d, 1
-        mov     eax, r9d
-        neg     eax
-        xor     ecx, eax
-        and     ecx, 63
-        lea     r8d, [rcx+1]
+// Add the entry of block 1 and select the entry for the digit of
+// block 0 (teeth at bits 6, 13, ..., 48 of w)
+        combdigit7(SCALARW,SCALARW+8,6)
         lea     rcx, [tab+39936]
-        lea     rdi, [rsp+0]
-        lea     rsi, [rsp+0]
-        lea     rdx, [rsp+144]
+        lea     rdi, [rsp+ACC]
+        lea     rsi, [rsp+ACC]
+        lea     rdx, [rsp+TABENT]
         CFI_CALL(Lp384_montjscalarmulbase_p384_montjmixadd)
 
 // Add the entry of block 0, selecting nothing
@@ -699,9 +411,9 @@ Lp384_montjscalarmulbase_loop:
         xor     r8d, r8d
         xor     r9d, r9d
         mov     rcx, tab
-        lea     rdi, [rsp+0]
-        lea     rsi, [rsp+0]
-        lea     rdx, [rsp+144]
+        lea     rdi, [rsp+ACC]
+        lea     rsi, [rsp+ACC]
+        lea     rdx, [rsp+TABENT]
         CFI_CALL(Lp384_montjscalarmulbase_p384_montjmixadd)
 
 // Shift w left one bit for the next iteration
@@ -761,9 +473,9 @@ Lp384_montjscalarmulbase_loop:
         xor     r8d, r8d
         xor     r9d, r9d
         mov     rcx, tab
-        lea     rdi, [rsp+240]
-        lea     rsi, [rsp+0]
-        lea     rdx, [rsp+144]
+        lea     rdi, [rsp+TMPACC]
+        lea     rsi, [rsp+ACC]
+        lea     rdx, [rsp+TABENT]
         CFI_CALL(Lp384_montjscalarmulbase_p384_montjmixadd)
 
 // Take the accumulator minus G if kf was even
@@ -917,12 +629,11 @@ S2N_BN_SIZE_DIRECTIVE(p384_montjscalarmulbase)
 // ****************************************************************************
 // Local point operation: the code of p384_montjdouble with its field
 // multiplications and squarings as calls of the local copies below, and a
-// group of four entries of the scan of the 32-entry table window [rcx]
-// after each of its 8 multiplications and squarings. Arguments: rdi = output point,
-// rsi = input point, rcx = window, r8 = bf (entry bf - 1 is
-// selected, none if bf = 0), r9 = negation flag. At the end the selected
-// entry, with its y negated (p_384 - y) if r9 is nonzero, is stored at
-// [rdx].
+// group of four entries of the scan of the 32-entry table window [rcx] after
+// each of its 8 multiplications and squarings. Arguments: rdi = output point,
+// rsi = input point, rdx = where to store the selected entry, rcx = window,
+// r8 = bf (entry bf - 1 is selected, none if bf = 0), r9 = negation flag (if
+// nonzero the stored entry has y negated, p_384 - y).
 // ****************************************************************************
 
 S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_montjscalarmulbase_p384_montjdouble)
@@ -933,6 +644,10 @@ Lp384_montjscalarmulbase_p384_montjdouble:
         mov     [rsp], rcx
         mov     [rsp+8], r9
         mov     [rsp+16], rdx
+// Scan setup: ymm15 = bf in all 16-bit lanes; ymm14 = n + 1 for the
+// next entry n, stepped by ymm13 = 1 (all lanes); ymm0-ymm2 accumulate
+// the selected entry, the mask ymm12 = (ymm14 = ymm15) selecting the
+// three 32-byte words of each entry.
         vmovd   xmm15, r8d
         vpbroadcastw ymm15, xmm15
         mov     eax, 1
@@ -1672,7 +1387,8 @@ Lp384_montjscalarmulbase_p384_montjdouble:
         CFI_POP(r12)
         CFI_POP(rbp)
         CFI_POP(rbx)
-// Store the selected entry, negating its y if required
+// Store the selected entry, negating its y if required: y := p_384 - y,
+// reduced as no table entry has y = 0 (r9 = 0 if none is selected)
         mov     rsi, [rsp+16]
         vmovdqu [rsi+0], ymm0
         vmovdqu [rsi+32], ymm1
@@ -1712,12 +1428,12 @@ S2N_BN_SIZE_DIRECTIVE(Lp384_montjscalarmulbase_p384_montjdouble)
 // ****************************************************************************
 // Local point operation: the code of p384_montjmixadd with its field
 // multiplications and squarings as calls of the local copies below, and a
-// group of four entries of the scan of the 64-entry table window [rcx]
-// after each of the first 16 of its 18 field operations. Arguments: rdi = output point,
-// rsi = input point, rdx = affine point to add, rcx = window, r8 = bf (entry bf - 1 is
-// selected, none if bf = 0), r9 = negation flag. At the end the selected
-// entry, with its y negated (p_384 - y) if r9 is nonzero, is stored at
-// [rdx] (over that point, after its use).
+// group of four entries of the scan of the 64-entry table window [rcx] after
+// each of the first 16 of its 18 field operations. Arguments: rdi = output
+// point, rsi = input point, rdx = affine point to add, over which the
+// selected entry is stored after its use, rcx = window, r8 = bf (entry
+// bf - 1 is selected, none if bf = 0), r9 = negation flag (if nonzero the
+// stored entry has y negated, p_384 - y).
 // ****************************************************************************
 
 S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_montjscalarmulbase_p384_montjmixadd)
@@ -1728,6 +1444,7 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         mov     [rsp], rcx
         mov     [rsp+8], r9
         mov     [rsp+16], rdx
+// Scan setup, as in the local doubling
         vmovd   xmm15, r8d
         vpbroadcastw ymm15, xmm15
         mov     eax, 1
@@ -2604,6 +2321,9 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         mov     [rsp+0xe0], r10
         sbb     r11, 0x0
         mov     [rsp+0xe8], r11
+// Test if z_1 = 0, i.e. the accumulator is the point at infinity, and if
+// so return (x_2, y_2, 1) with 1 in Montgomery form (2^384 - p_384),
+// else the computed result
         mov     rdi, [rsp+0x130]
         mov     rsi, [rsp+0x120]
         mov     rax, [rsi+0x60]
@@ -2691,7 +2411,8 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         CFI_POP(r12)
         CFI_POP(rbp)
         CFI_POP(rbx)
-// Store the selected entry, negating its y if required
+// Store the selected entry, negating its y if required: y := p_384 - y,
+// reduced as no table entry has y = 0 (r9 = 0 if none is selected)
         mov     rsi, [rsp+16]
         vmovdqu [rsi+0], ymm0
         vmovdqu [rsi+32], ymm1

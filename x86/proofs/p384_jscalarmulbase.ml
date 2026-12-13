@@ -5,33 +5,15 @@
 
 (* ========================================================================= *)
 (* Scalar multiplication of the NIST P-384 generator by a folded signed comb *)
-(* (spacing 7, 8 blocks) with a precomputed table of affine multiples, all  *)
-(* in plain (non-Montgomery) coordinates. The point operations are local    *)
-(* routines that also scan the table for the next entry.                   *)
+(* (spacing 7, 8 blocks) with a precomputed table of affine multiples, all   *)
+(* in plain (non-Montgomery) coordinates. The point operations are local     *)
+(* routines that also scan the table for the next entry.                     *)
 (* ========================================================================= *)
 
 needs "x86/proofs/base.ml";;
-needs "common/ecencoding.ml";;
-needs "EC/jacobian.ml";;
-needs "EC/nistp384.ml";;
-needs "common/p384_signed_comb.ml";;
-
-prioritize_int();;
-prioritize_real();;
-prioritize_num();;
-
+needs "x86/proofs/utils/p384_scalarmulbase_common.ml";;
 needs "x86/proofs/bignum_mul_p384.ml";;
 needs "x86/proofs/bignum_sqr_p384.ml";;
-needs "x86/proofs/p384_jdouble.ml";;
-needs "x86/proofs/p384_jmixadd.ml";;
-
-(* The main code is the same as that of p384_jscalarmulbase_alt apart from
-   the call targets, and the table is the same, so the verification of the
-   table and the digits, and the lemmas and tactics for the main proof and
-   for the routine proofs, are shared with it. The local routines differ:
-   an AVX2 table scan and the MULX field operations. *)
-
-needs "x86/proofs/p384_jscalarmulbase_alt.ml";;
 
 (**** print_literal_relocs_from_elf "x86/p384/p384_jscalarmulbase.o";;
  ****)
@@ -4590,18 +4572,54 @@ let p384_jscalarmulbase_tmc =
 
 let P384_JSCALARMULBASE_EXEC = X86_MK_EXEC_RULE p384_jscalarmulbase_tmc;;
 
-(* ========================================================================= *)
-(* The local routines of p384_jscalarmulbase (AVX2 scan):                  *)
-(* the routines blob, the scan groups, the local call and macro tactics and *)
-(* the routine theorems P384_JSCALARMULBASE_JDOUBLESEL / _JMIXADDSEL.        *)
-(* ========================================================================= *)
+(* ------------------------------------------------------------------------- *)
+(* The precomputed table (see HMB_TABLE_TAC).                                *)
+(* ------------------------------------------------------------------------- *)
+
+let P384_JSCALARMULBASE_BYTES_LOADED_DATA = prove
+ (`bytes_loaded s tab p384_jscalarmulbase_table_data <=>
+   read (memory :> bytes(tab,46176)) s =
+   num_of_bytelist p384_jscalarmulbase_table_data`,
+  HMB_BYTES_LOADED_TAC p384_jscalarmulbase_table_data);;
+
+let P384_JSCALARMULBASE_TABLE_LEMMA = time prove
+ (`read (memory :> bytes(wpc,46176)) s =
+   num_of_bytelist p384_jscalarmulbase_table_data
+   ==> (!idx. idx < 32
+              ==> represents2_plain_p384
+                   (group_zpow p384_group G_384 (hmb_entry 7 idx))
+                   (bignum_from_memory (word_add wpc (word(96 * idx)),6) s,
+                    bignum_from_memory
+                     (word_add wpc (word(96 * idx + 48)),6) s) /\
+                  ~(bignum_from_memory
+                     (word_add wpc (word(96 * idx + 48)),6) s = 0)) /\
+       (!m. m < 7
+            ==> !idx. idx < 64
+                ==> represents2_plain_p384
+                     (group_zpow p384_group G_384 (hmb_entry m idx))
+                     (bignum_from_memory
+                       (word_add wpc
+                         (word(3072 + 6144 * (6 - m) + 96 * idx)),6) s,
+                      bignum_from_memory
+                       (word_add wpc
+                         (word(3072 + 6144 * (6 - m) + 96 * idx + 48)),6) s) /\
+                    ~(bignum_from_memory
+                       (word_add wpc
+                         (word(3072 + 6144 * (6 - m) + 96 * idx + 48)),6) s =
+                      0)) /\
+       represents2_plain_p384 (group_inv p384_group G_384)
+        (bignum_from_memory (word_add wpc (word 46080),6) s,
+         bignum_from_memory (word_add wpc (word 46128),6) s)`,
+  HMB_TABLE_TAC hmb_plain_repr P384_JSCALARMULBASE_BYTES_LOADED_DATA
+   p384_jscalarmulbase_table_data);;
 
 (* ------------------------------------------------------------------------- *)
-(* The local routines (p384_jdouble, p384_jmixadd and the local copies of    *)
-(* bignum_mul_p384 and bignum_sqr_p384) contain no relocations, so they are  *)
-(* verified on their own byte list: .text [0xb8f, 0x387c) of the object.     *)
-(* Offsets in this blob: jdouble 0x0, jmixadd 0xfb3, bignum_mul_p384 0x2567, *)
-(* bignum_sqr_p384 0x298c.                                                   *)
+(* The local routines, verified on the routines blob: the code from 0xb8f of *)
+(* the object (0xb8b of the trimmed code) to the end, which has no           *)
+(* relocations. JDOUBLESEL (at offset 0) doubles a point and scans the 32    *)
+(* entries of the top block, JMIXADDSEL (at 0xfb3) adds an affine point and  *)
+(* scans the 64 entries of a block, with AVX2; they call the local copies of *)
+(* bignum_mul_p384 (at 0x2567) and bignum_sqr_p384 (at 0x298c).              *)
 (* ------------------------------------------------------------------------- *)
 
 let p384_jscalarmulbase_routines_mc =
@@ -4612,249 +4630,17 @@ let p384_jscalarmulbase_routines_mc =
 let P384_JSCALARMULBASE_ROUTINES_EXEC =
   X86_MK_EXEC_RULE p384_jscalarmulbase_routines_mc;;
 
-(* ------------------------------------------------------------------------- *)
-(* The scan state. Lane counter cb_cvec n (all 16 lanes n), the broadcast    *)
-(* index bf in YMM15, and the accumulators YMM0..YMM2 holding chunk c of the *)
-(* selected entry once the first n entries have been scanned.                *)
-(* ------------------------------------------------------------------------- *)
+(* The inline field operations of the doubling (as in p384_jdouble.ml)
+   and of the mixed addition (as in p384_jmixadd.ml), with the local
+   variables of each. *)
 
-let cb_cvec = new_definition
- `cb_cvec n = (word_duplicate (word n:int16)):int256`;;
+let cb_blob =
+  (p384_jscalarmulbase_routines_mc,
+   P384_JSCALARMULBASE_ROUTINES_EXEC);;
 
-let cb_chunk = new_definition
- `cb_chunk (w:num) k = (word((w DIV 2 EXP (8 * k)) MOD 2 EXP 256):int256)`;;
+let cb_msim = X86_MACRO_SIM_ABBREV_TAC p384_jscalarmulbase_routines_mc;;
 
-let cb_scan = new_definition
- `cb_scan (w:num) (bf:int64) n c =
-    if 0 < val bf /\ val bf <= n then cb_chunk w (96 * (val bf - 1) + 32 * c)
-    else word 0`;;
-
-let CB_READ_BYTES256 = prove
- (`!win n w s k.
-     read (memory :> bytes(win,n)) s = w /\ k + 32 <= n
-     ==> read (memory :> bytes256 (word_add win (word k))) s = cb_chunk w k`,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[cb_chunk] THEN
-  REWRITE_TAC[bytes256; READ_COMPONENT_COMPOSE; asword; through; read] THEN
-  AP_TERM_TAC THEN FIRST_X_ASSUM(SUBST1_TAC o SYM) THEN
-  REWRITE_TAC[READ_COMPONENT_COMPOSE; READ_BYTES_DIV] THEN
-  REWRITE_TAC[ARITH_RULE `256 = 8 * 32`; READ_BYTES_MOD] THEN
-  AP_THM_TAC THEN AP_TERM_TAC THEN AP_TERM_TAC THEN
-  AP_TERM_TAC THEN ASM_ARITH_TAC);;
-
-let CB_WORD16_EQ = prove
- (`!bf:int64 n.
-        val bf < 65536 /\ n < 65536
-        ==> ((word n:int16) = word_zx bf <=> val bf = n)`,
-  REPEAT STRIP_TAC THEN
-  REWRITE_TAC[GSYM VAL_EQ; VAL_WORD_ZX_GEN; VAL_WORD; DIMINDEX_16] THEN
-  CONV_TAC NUM_REDUCE_CONV THEN ASM_SIMP_TAC[MOD_LT] THEN
-  REWRITE_TAC[EQ_SYM_EQ]);;
-
-let CB_SCAN_STEP = prove
- (`!w bf n c.
-     word_xor
-      (word_xor
-        (word_xor
-          (word_xor (cb_scan w bf n c)
-           (if val bf = n + 1 then cb_chunk w (96 * n + 32 * c)
-            else word 0))
-          (if val bf = n + 2 then cb_chunk w (96 * (n + 1) + 32 * c)
-           else word 0))
-        (if val bf = n + 3 then cb_chunk w (96 * (n + 2) + 32 * c)
-         else word 0))
-      (if val bf = n + 4 then cb_chunk w (96 * (n + 3) + 32 * c)
-       else word 0) =
-     cb_scan w bf (n + 4) c`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[cb_scan] THEN
-  SUBGOAL_THEN
-   `val(bf:int64) <= n \/ val bf = n + 1 \/ val bf = n + 2 \/
-    val bf = n + 3 \/ val bf = n + 4 \/ n + 4 < val bf`
-  MP_TAC THENL [ARITH_TAC; ALL_TAC] THEN STRIP_TAC THENL
-   [SUBGOAL_THEN
-     `~(val(bf:int64) = n + 1) /\ ~(val bf = n + 2) /\
-      ~(val bf = n + 3) /\ ~(val bf = n + 4) /\ val bf <= n + 4`
-    STRIP_ASSUME_TAC THENL [ASM_ARITH_TAC; ASM_REWRITE_TAC[WORD_XOR_0]];
-    ALL_TAC; ALL_TAC; ALL_TAC; ALL_TAC;
-    SUBGOAL_THEN
-     `~(val(bf:int64) = n + 1) /\ ~(val bf = n + 2) /\
-      ~(val bf = n + 3) /\ ~(val bf = n + 4) /\ ~(val bf <= n + 4) /\
-      ~(val bf <= n)`
-    STRIP_ASSUME_TAC THENL [ASM_ARITH_TAC; ASM_REWRITE_TAC[WORD_XOR_0]]] THEN
-  ASM_REWRITE_TAC[EQ_ADD_LCANCEL] THEN CONV_TAC NUM_REDUCE_CONV THEN
-  REWRITE_TAC[ARITH_RULE `~(n + 1 <= n) /\ ~(n + 2 <= n) /\
-                          ~(n + 3 <= n) /\ ~(n + 4 <= n)`;
-              ARITH_RULE `0 < n + 1 /\ 0 < n + 2 /\ 0 < n + 3 /\ 0 < n + 4`;
-              ARITH_RULE `n + 1 <= n + 4 /\ n + 2 <= n + 4 /\
-                          n + 3 <= n + 4 /\ n + 4 <= n + 4`;
-              ARITH_RULE `(n + 1) - 1 = n /\ (n + 2) - 1 = n + 1 /\
-                          (n + 3) - 1 = n + 2 /\ (n + 4) - 1 = n + 3`] THEN
-  REWRITE_TAC[WORD_XOR_0]);;
-
-(* The 16 lanes of a compare result with a common condition, and the mask
-   applied to a table word. *)
-
-let CB_BCAST16 = prove
- (`!b. (word_join:int128->int128->int256)
-        (word_join
-         (word_join
-          (word_join (if b then word 65535 else word 0:int16)
-                     (if b then word 65535 else word 0:int16):int32)
-          (word_join (if b then word 65535 else word 0:int16)
-                     (if b then word 65535 else word 0:int16):int32):int64)
-         (word_join
-          (word_join (if b then word 65535 else word 0:int16)
-                     (if b then word 65535 else word 0:int16):int32)
-          (word_join (if b then word 65535 else word 0:int16)
-                     (if b then word 65535 else word 0:int16):int32):int64))
-        (word_join
-         (word_join
-          (word_join (if b then word 65535 else word 0:int16)
-                     (if b then word 65535 else word 0:int16):int32)
-          (word_join (if b then word 65535 else word 0:int16)
-                     (if b then word 65535 else word 0:int16):int32):int64)
-         (word_join
-          (word_join (if b then word 65535 else word 0:int16)
-                     (if b then word 65535 else word 0:int16):int32)
-          (word_join (if b then word 65535 else word 0:int16)
-                     (if b then word 65535 else word 0:int16):int32):int64)) =
-       if b then word_not(word 0) else word 0`,
-  GEN_TAC THEN BOOL_CASES_TAC `b:bool` THEN REWRITE_TAC[] THEN
-  CONV_TAC WORD_REDUCE_CONV);;
-
-let CB_AND_MASK = prove
- (`!b x:int256.
-     word_and (if b then word_not(word 0) else word 0) x =
-     if b then x else word 0`,
-  REPEAT GEN_TAC THEN BOOL_CASES_TAC `b:bool` THEN
-  REWRITE_TAC[WORD_AND_0] THEN CONV_TAC WORD_BLAST);;
-
-(* ------------------------------------------------------------------------- *)
-(* One AVX2 scan group: entries 4g..4g+3 of the window, 33 instructions.     *)
-(* ------------------------------------------------------------------------- *)
-
-let cb_group_goal off len g nw nb =
-  let num n = mk_small_numeral n in
-  subst [num off,`off:num`; num (off+len),`offe:num`;
-         num (4*g),`n0:num`; num (4*g+1),`n1:num`;
-         num (4*g+4),`n4:num`; num (4*g+5),`n5:num`;
-         num nw,`nw:num`; num nb,`nb:num`]
-  `!pc sp win w bf.
-     val (bf:int64) <= nb
-     ==> ensures x86
-      (\s. bytes_loaded s (word pc) p384_jscalarmulbase_routines_mc /\
-           read RIP s = word(pc + off) /\
-           read RSP s = sp /\
-           read (memory :> bytes64 (word_add sp (word 408))) s = win /\
-           read (memory :> bytes(win,nw)) s = w /\
-           read YMM13 s = cb_cvec 1 /\
-           read YMM14 s = cb_cvec n1 /\
-           read YMM15 s = word_duplicate (word_zx bf:int16) /\
-           read YMM0 s = cb_scan w bf n0 0 /\
-           read YMM1 s = cb_scan w bf n0 1 /\
-           read YMM2 s = cb_scan w bf n0 2)
-      (\s. read RIP s = word(pc + offe) /\
-           read RAX s = win /\
-           read YMM14 s = cb_cvec n5 /\
-           read YMM0 s = cb_scan w bf n4 0 /\
-           read YMM1 s = cb_scan w bf n4 1 /\
-           read YMM2 s = cb_scan w bf n4 2)
-      (MAYCHANGE [RIP; RAX] ,,
-       MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM11; ZMM12; ZMM14] ,,
-       MAYCHANGE [events])`;;
-
-let CB_GROUP_READS_TAC g nw =
-  let mk (j,c) =
-    let k = 96 * (4 * g + j) + 32 * c in
-    let th0 = SPECL [`win:int64`; mk_small_numeral nw; `w:num`;
-                     `s0:x86state`; mk_small_numeral k] CB_READ_BYTES256 in
-    let th1 = CONV_RULE(LAND_CONV(RAND_CONV NUM_REDUCE_CONV)) th0 in
-    let th2 = REWRITE_RULE[] th1 in
-    k,CONV_RULE(ONCE_DEPTH_CONV NUM_MULT_CONV) th2 in
-  let pairs = List.concat (map (fun j -> map (fun c -> (j,c)) [0;1;2]) [0;1;2;3]) in
-  MAP_EVERY (fun p ->
-    FIRST_ASSUM(fun wth ->
-      if can (term_match [] `read (memory :> bytes(win,n)) s0 = w`) (concl wth)
-      then let k,ith = mk p in
-           let th = MP ith wth in
-           ASSUME_TAC th THEN
-           (if k = 0 then ASSUME_TAC(REWRITE_RULE[WORD_ADD_0] th) else ALL_TAC)
-      else NO_TAC)) pairs;;
-
-let CB_SCAN_STEP_INST g c =
-  let th = SPECL [`w:num`; `bf:int64`; mk_small_numeral (4 * g);
-                  mk_small_numeral c] CB_SCAN_STEP in
-  CONV_RULE(DEPTH_CONV(NUM_MULT_CONV ORELSEC NUM_ADD_CONV)) th;;
-
-let CB_GROUP_TAC g nw =
-  REPEAT GEN_TAC THEN DISCH_TAC THEN REWRITE_TAC[cb_cvec] THEN
-  ENSURES_INIT_TAC "s0" THEN
-  CB_GROUP_READS_TAC g nw THEN
-  X86_STEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC (1--33) THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-  CONJ_TAC THENL [CONV_TAC WORD_REDUCE_CONV; ALL_TAC] THEN
-  CONV_TAC(TOP_DEPTH_CONV WORD_SIMPLE_SUBWORD_CONV) THEN
-  REWRITE_TAC[CB_BCAST16; CB_AND_MASK] THEN
-  SUBGOAL_THEN `val(bf:int64) < 65536` ASSUME_TAC THENL
-   [ASM_ARITH_TAC; ALL_TAC] THEN
-  ASM_SIMP_TAC[CB_WORD16_EQ; ARITH] THEN
-  REWRITE_TAC[CB_SCAN_STEP_INST g 0; CB_SCAN_STEP_INST g 1;
-              CB_SCAN_STEP_INST g 2];;
-
-(* The 8 groups of the doubling (32-entry window) and the 16 of the mixed
-   addition (64-entry window): blob offset and byte length of each. *)
-
-let cb_jd_groups =
-  [0x011c,191; 0x030f,204; 0x03fa,204; 0x04e6,204;
-   0x05cc,204; 0x06ad,204; 0x09f6,204; 0x0ae1,204];;
-
-let cb_jm_groups =
-  [0x1034,191; 0x1125,204; 0x121a,204; 0x1388,204;
-   0x1477,204; 0x15ce,204; 0x16bb,204; 0x17a9,204;
-   0x18a1,204; 0x198f,204; 0x1b1a,204; 0x1c86,204;
-   0x1dfe,204; 0x1efb,204; 0x2086,204; 0x217d,204];;
-
-let CB_JD_GROUP =
-  Array.of_list
-   (map (fun (g,(off,len)) ->
-      prove(cb_group_goal off len g 3072 32, CB_GROUP_TAC g 3072))
-    (zip (0--7) cb_jd_groups));;
-
-let CB_JM_GROUP =
-  Array.of_list
-   (map (fun (g,(off,len)) ->
-      prove(cb_group_goal off len g 6144 64, CB_GROUP_TAC g 6144))
-    (zip (0--15) cb_jm_groups));;
-
-(* Local calls and inline macros (sed copies of p384_jdouble.ml /         *)
-(* p384_jmixadd.ml tactics on the blob, accumulating with CB_ACCSTEPS_TAC). *)
-
-let CB_LOCAL_MUL_TAC =
-  let th =
-    X86_SIMD_SHARPEN_RULE BIGNUM_MUL_P384_NOIBT_SUBROUTINE_CORRECT
-    (X86_PROMOTE_RETURN_STACK_TAC bignum_mul_p384_tmc
-      BIGNUM_MUL_P384_CORRECT `[RBX; RBP; R12; R13; R14; R15]` 96) in
-  X86_SUBROUTINE_SIM_TAC
-   (p384_jscalarmulbase_routines_mc,P384_JSCALARMULBASE_ROUTINES_EXEC,
-    0x2567,bignum_mul_p384_tmc,th)
-  [`read RDI s`; `read RSI s`; `read RDX s`;
-   `read(memory :> bytes(read RSI s,8 * 6)) s`;
-   `read(memory :> bytes(read RDX s,8 * 6)) s`;
-   `pc + 0x2567`; `read RSP s`; `read (memory :> bytes64(read RSP s)) s`];;
-
-let CB_LOCAL_SQR_TAC =
-  let th =
-    X86_SIMD_SHARPEN_RULE BIGNUM_SQR_P384_NOIBT_SUBROUTINE_CORRECT
-    (X86_PROMOTE_RETURN_STACK_TAC bignum_sqr_p384_tmc
-      BIGNUM_SQR_P384_CORRECT `[RBX; RBP; R12; R13; R14; R15]` 96) in
-  X86_SUBROUTINE_SIM_TAC
-   (p384_jscalarmulbase_routines_mc,P384_JSCALARMULBASE_ROUTINES_EXEC,
-    0x298c,bignum_sqr_p384_tmc,th)
-  [`read RDI s`; `read RSI s`;
-   `read(memory :> bytes(read RSI s,8 * 6)) s`;
-   `pc + 0x298c`; `read RSP s`; `read (memory :> bytes64(read RSP s)) s`];;
-
-(* --- the doubling's inline macros (from p384_jdouble.ml) --- *)
-
+let cb_macro tac = tac cb_msim P384_JSCALARMULBASE_ROUTINES_EXEC;;
 
 let jd_lvs =
  ["x_1",[`RSI`; `0`];
@@ -4877,983 +4663,72 @@ let jd_lvs =
   "x4p",[`RSP`; `240`];
   "d",[`RSP`; `240`]];;
 
-(* ------------------------------------------------------------------------- *)
-(* Instances of sub.                                                         *)
-(* ------------------------------------------------------------------------- *)
-
-let JD_SUB_P384_TAC =
-  X86_MACRO_SIM_ABBREV_TAC p384_jscalarmulbase_routines_mc 32 jd_lvs
-  `!(t:x86state) pcin pcout p3 n3 p1 n1 p2 n2.
-    !m. read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) t = m
-    ==>
-    !n. read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) t = n
-    ==>
-    nonoverlapping (word pc,0x2ced) (word_add (read p3 t) (word n3),48)
-    ==> ensures x86
-         (\s. bytes_loaded s (word pc) p384_jscalarmulbase_routines_mc /\
-              read RIP s = pcin /\
-              read RSP s = read RSP t /\
-              read RDI s = read RDI t /\
-              read RSI s = read RSI t /\
-              read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) s =
-              m /\
-              read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) s =
-              n)
-             (\s. read RIP s = pcout /\
-                  (m < p_384 /\ n < p_384
-                   ==> &(read(memory :> bytes(word_add (read p3 t) (word n3),
-                            8 * 6)) s) = (&m - &n) rem &p_384))
-            (MAYCHANGE [RIP; RAX; RBX; RCX; RDX; R8; R9; R10; R11] ,,
-             MAYCHANGE
-               [memory :> bytes(word_add (read p3 t) (word n3),8 * 6)] ,,
-              MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`
- (REWRITE_TAC[C_ARGUMENTS; C_RETURN; SOME_FLAGS; NONOVERLAPPING_CLAUSES] THEN
-  DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC) THEN
-
-  REWRITE_TAC[BIGNUM_FROM_MEMORY_BYTES] THEN ENSURES_INIT_TAC "s0" THEN
-  FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "n_" o lhand o concl) THEN
-  FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "m_" o lhand o concl) THEN
-
-  CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC (1--12) (1--12) THEN
-
-  SUBGOAL_THEN `carry_s12 <=> m < n` SUBST_ALL_TAC THENL
-   [MATCH_MP_TAC FLAG_FROM_CARRY_LT THEN EXISTS_TAC `384` THEN
-    MAP_EVERY EXPAND_TAC ["m"; "n"] THEN REWRITE_TAC[GSYM REAL_OF_NUM_ADD] THEN
-    REWRITE_TAC[GSYM REAL_OF_NUM_MUL; GSYM REAL_OF_NUM_POW] THEN
-    ACCUMULATOR_ASSUM_LIST(MP_TAC o end_itlist CONJ o DECARRY_RULE') THEN
-    DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN BOUNDER_TAC[];
-    ALL_TAC] THEN
-
-  CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC [18;20;25;27;29;31] (13--32) THEN
-
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-  CONV_TAC(LAND_CONV(RAND_CONV BIGNUM_EXPAND_CONV)) THEN
-  ASM_REWRITE_TAC[] THEN DISCARD_STATE_TAC "s32" THEN
-
-  CONV_TAC SYM_CONV THEN MATCH_MP_TAC INT_REM_UNIQ THEN
-
-  EXISTS_TAC `--(&(bitval(m < n))):int` THEN REWRITE_TAC[INT_ABS_NUM] THEN
-  REWRITE_TAC[INT_ARITH `m - n:int = --b * p + z <=> z = b * p + m - n`] THEN
-  REWRITE_TAC[int_eq; int_le; int_lt] THEN
-  REWRITE_TAC[int_add_th; int_mul_th; int_of_num_th; int_sub_th] THEN
-  REWRITE_TAC[GSYM REAL_OF_NUM_ADD; GSYM REAL_OF_NUM_MUL;
-              GSYM REAL_OF_NUM_POW] THEN
-  MATCH_MP_TAC(REAL_ARITH
-  `!t:real. p < t /\
-            (&0 <= a /\ a < p) /\
-            (&0 <= z /\ z < t) /\
-            ((&0 <= z /\ z < t) /\ (&0 <= a /\ a < t) ==> z = a)
-            ==> z = a /\ &0 <= z /\ z < p`) THEN
-  EXISTS_TAC `(&2:real) pow 384` THEN
-
-  CONJ_TAC THENL [REWRITE_TAC[p_384] THEN REAL_ARITH_TAC; ALL_TAC] THEN
-  CONJ_TAC THENL
-   [MAP_EVERY UNDISCH_TAC [`m < p_384`; `n < p_384`] THEN
-    REWRITE_TAC[GSYM REAL_OF_NUM_LT] THEN
-    ASM_CASES_TAC `&m:real < &n` THEN ASM_REWRITE_TAC[BITVAL_CLAUSES] THEN
-    POP_ASSUM MP_TAC THEN REWRITE_TAC[p_384] THEN REAL_ARITH_TAC;
-    ALL_TAC] THEN
-  CONJ_TAC THENL [BOUNDER_TAC[]; STRIP_TAC] THEN
-
-  MATCH_MP_TAC EQUAL_FROM_CONGRUENT_REAL THEN
-  MAP_EVERY EXISTS_TAC [`384`; `&0:real`] THEN
-  ASM_REWRITE_TAC[] THEN
-  CONJ_TAC THENL [REAL_INTEGER_TAC; ALL_TAC] THEN
-  ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o DESUM_RULE') THEN
-  REWRITE_TAC[WORD_AND_MASK] THEN
-  COND_CASES_TAC THEN ASM_REWRITE_TAC[BITVAL_CLAUSES] THEN
-  CONV_TAC WORD_REDUCE_CONV THEN
-  REWRITE_TAC[WORD_BITVAL_EQ_0; WORD_NEG_EQ_0] THEN
-  MAP_EVERY EXPAND_TAC ["m"; "n"] THEN REWRITE_TAC[GSYM REAL_OF_NUM_ADD] THEN
-  REWRITE_TAC[GSYM REAL_OF_NUM_MUL; GSYM REAL_OF_NUM_POW; p_384] THEN
-  DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN REAL_INTEGER_TAC);;
-
-(* ------------------------------------------------------------------------- *)
-(* Instances of weakadd                                                      *)
-(* ------------------------------------------------------------------------- *)
-
-let JD_WEAKADD_P384_TAC =
-  X86_MACRO_SIM_ABBREV_TAC p384_jscalarmulbase_routines_mc 31 jd_lvs
-  `!(t:x86state) pcin pcout p3 n3 p1 n1 p2 n2.
-    !m. read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) t = m
-    ==>
-    !n. read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) t = n
-    ==>
-    nonoverlapping (word pc,0x2ced) (word_add (read p3 t) (word n3),48)
-    ==> ensures x86
-         (\s. bytes_loaded s (word pc) p384_jscalarmulbase_routines_mc /\
-              read RIP s = pcin /\
-              read RSP s = read RSP t /\
-              read RDI s = read RDI t /\
-              read RSI s = read RSI t /\
-              read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) s =
-              m /\
-              read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) s =
-              n)
-             (\s. read RIP s = pcout /\
-                  (m + n < 2 EXP 384 + p_384
-                   ==> read(memory :> bytes(word_add (read p3 t) (word n3),
-                            8 * 6)) s < 2 EXP 384 /\
-                       (&(read(memory :> bytes(word_add (read p3 t) (word n3),
-                               8 * 6)) s):int == &m + &n) (mod &p_384)))
-            (MAYCHANGE [RIP; RAX; RBX; RCX; RDX; R8; R9; R10; R11; RBP] ,,
-             MAYCHANGE
-               [memory :> bytes(word_add (read p3 t) (word n3),8 * 6)] ,,
-              MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`
- (REWRITE_TAC[C_ARGUMENTS; C_RETURN; SOME_FLAGS; NONOVERLAPPING_CLAUSES] THEN
-  DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC) THEN
-
-  REWRITE_TAC[BIGNUM_FROM_MEMORY_BYTES] THEN ENSURES_INIT_TAC "s0" THEN
-  FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "n_" o lhand o concl) THEN
-  FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "m_" o lhand o concl) THEN
-  CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC (1--12) (1--12) THEN
-  SUBGOAL_THEN `carry_s12 <=> 2 EXP 384 <= m + n` SUBST_ALL_TAC THENL
-   [MATCH_MP_TAC FLAG_FROM_CARRY_LE THEN EXISTS_TAC `384` THEN
-    MAP_EVERY EXPAND_TAC ["m"; "n"] THEN REWRITE_TAC[GSYM REAL_OF_NUM_ADD] THEN
-    REWRITE_TAC[GSYM REAL_OF_NUM_MUL; GSYM REAL_OF_NUM_POW] THEN
-    ACCUMULATOR_ASSUM_LIST(MP_TAC o end_itlist CONJ o DECARRY_RULE') THEN
-    DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN BOUNDER_TAC[];
-    ALL_TAC] THEN
-  CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC [20;22;24;26;28;30] (13--31) THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-  MATCH_MP_TAC(MESON[]
-   `!x. (x < 2 EXP 384 /\ P x) /\ y = x ==> y < 2 EXP 384 /\ P y`) THEN
-  EXISTS_TAC `if m + n < 2 EXP 384 then m + n else (m + n) - p_384` THEN
-  REPEAT CONJ_TAC THENL
-   [UNDISCH_TAC `m + n < 2 EXP 384 + p_384` THEN
-    REWRITE_TAC[p_384] THEN ARITH_TAC;
-    COND_CASES_TAC THEN
-    ASM_REWRITE_TAC[GSYM INT_OF_NUM_CLAUSES; INT_CONG_REFL] THEN
-    MATCH_MP_TAC(INTEGER_RULE `y - p:int = x ==> (x == y) (mod p)`) THEN
-    REWRITE_TAC[INT_OF_NUM_CLAUSES] THEN MATCH_MP_TAC INT_OF_NUM_SUB THEN
-    FIRST_X_ASSUM(MP_TAC o GEN_REWRITE_RULE I [NOT_LT]) THEN
-    REWRITE_TAC[p_384] THEN ARITH_TAC;
-    ALL_TAC] THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[SYM(NUM_REDUCE_CONV `2 EXP 384`)]) THEN
-  ABBREV_TAC `b <=> 2 EXP 384 <= m + n` THEN
-  CONV_TAC(LAND_CONV BIGNUM_EXPAND_CONV) THEN
-  ASM_REWRITE_TAC[GSYM NOT_LE] THEN DISCARD_STATE_TAC "s27" THEN
-  REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES; COND_SWAP] THEN
-  MATCH_MP_TAC EQUAL_FROM_CONGRUENT_REAL THEN
-  MAP_EVERY EXISTS_TAC [`384`; `&0:real`] THEN
-  CONJ_TAC THENL [BOUNDER_TAC[]; ALL_TAC] THEN CONJ_TAC THENL
-   [REWRITE_TAC[REAL_OF_NUM_CLAUSES] THEN
-    UNDISCH_TAC `m + n < 2 EXP 384 + p_384` THEN
-    EXPAND_TAC "b" THEN ARITH_TAC;
-    REWRITE_TAC[INTEGER_CLOSED]] THEN
-  SUBGOAL_THEN
-   `&(if b then (m + n) - p_384 else m + n):real =
-    if b then (&m + &n) - &p_384 else &m + &n`
-  SUBST1_TAC THENL
-   [COND_CASES_TAC THEN ASM_REWRITE_TAC[REAL_OF_NUM_CLAUSES] THEN
-    MATCH_MP_TAC(GSYM REAL_OF_NUM_SUB) THEN
-    UNDISCH_TAC `b:bool` THEN EXPAND_TAC "b" THEN
-    REWRITE_TAC[p_384] THEN ARITH_TAC;
-    ALL_TAC] THEN
-  ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o DESUM_RULE') THEN
-  COND_CASES_TAC THEN ASM_REWRITE_TAC[BITVAL_CLAUSES] THEN
-  CONV_TAC WORD_REDUCE_CONV THEN
-  MAP_EVERY EXPAND_TAC ["m"; "n"] THEN REWRITE_TAC[GSYM REAL_OF_NUM_ADD] THEN
-  REWRITE_TAC[GSYM REAL_OF_NUM_MUL; GSYM REAL_OF_NUM_POW; p_384] THEN
-  DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN
-  CONV_TAC(RAND_CONV REAL_POLY_CONV) THEN REAL_INTEGER_TAC);;
-
-(* ------------------------------------------------------------------------- *)
-(* Instances of add.                                                         *)
-(* ------------------------------------------------------------------------- *)
-
-let JD_ADD_P384_TAC =
-  X86_MACRO_SIM_ABBREV_TAC p384_jscalarmulbase_routines_mc 40 jd_lvs
-  `!(t:x86state) pcin pcout p3 n3 p1 n1 p2 n2.
-    !m. read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) t = m
-    ==>
-    !n. read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) t = n
-    ==>
-    nonoverlapping (word pc,0x2ced) (word_add (read p3 t) (word n3),48)
-    ==> ensures x86
-         (\s. bytes_loaded s (word pc) p384_jscalarmulbase_routines_mc /\
-              read RIP s = pcin /\
-              read RSP s = read RSP t /\
-              read RDI s = read RDI t /\
-              read RSI s = read RSI t /\
-              read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) s =
-              m /\
-              read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) s =
-              n)
-         (\s. read RIP s = pcout /\
-              (m < p_384 /\ n < p_384
-               ==> read(memory :> bytes(word_add (read p3 t) (word n3),
-                        8 * 6)) s = (m + n) MOD p_384))
-            (MAYCHANGE [RIP; RAX; RBX; RBP; RCX; RDX; R8; R9; R10; R11] ,,
-             MAYCHANGE
-               [memory :> bytes(word_add (read p3 t) (word n3),8 * 6)] ,,
-              MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`
- (REWRITE_TAC[C_ARGUMENTS; C_RETURN; SOME_FLAGS; NONOVERLAPPING_CLAUSES] THEN
-  DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC) THEN
-
-  REWRITE_TAC[BIGNUM_FROM_MEMORY_BYTES] THEN ENSURES_INIT_TAC "s0" THEN
-  FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "n_" o lhand o concl) THEN
-  FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "m_" o lhand o concl) THEN
-
-  CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC (1--23) (1--23) THEN
-  CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC [29;31;33;35;37;39] (24--40) THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-
-  SUBGOAL_THEN
-   `sum_s23:int64 = word_neg(word(bitval(m + n < p_384))) /\
-    (carry_s23 <=> ~(m + n < p_384))`
-  (CONJUNCTS_THEN SUBST_ALL_TAC) THENL
-   [ONCE_REWRITE_TAC[TAUT `(p <=> ~q) <=> (~p <=> q)`] THEN
-    MATCH_MP_TAC FLAG_AND_MASK_FROM_CARRY_LT THEN
-    EXISTS_TAC `384` THEN REWRITE_TAC[GSYM REAL_OF_NUM_MUL] THEN
-    GEN_REWRITE_TAC I [CONJ_ASSOC] THEN CONJ_TAC THENL
-     [MAP_EVERY UNDISCH_TAC [`m < p_384`; `n < p_384`] THEN
-      REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES; p_384] THEN REAL_ARITH_TAC;
-      MAP_EVERY EXPAND_TAC ["m"; "n"] THEN
-      REWRITE_TAC[p_384; REAL_BITVAL_NOT; GSYM REAL_OF_NUM_CLAUSES] THEN
-      RULE_ASSUM_TAC(REWRITE_RULE[VAL_WORD_BITVAL; REAL_BITVAL_NOT]) THEN
-      ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o DECARRY_RULE') THEN
-      DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN BOUNDER_TAC[]];
-    ALL_TAC] THEN
-
-  CONV_TAC(LAND_CONV BIGNUM_EXPAND_CONV) THEN
-  ASM_REWRITE_TAC[] THEN DISCARD_STATE_TAC "s40" THEN
-  ASM_SIMP_TAC[MOD_CASES; ARITH_RULE `m < p /\ n < p ==> m + n < 2 * p`] THEN
-  REWRITE_TAC[GSYM REAL_OF_NUM_EQ; GSYM REAL_OF_NUM_ADD] THEN
-  ONCE_REWRITE_TAC[COND_RAND] THEN
-  SIMP_TAC[GSYM REAL_OF_NUM_SUB; GSYM NOT_LT] THEN
-  REWRITE_TAC[GSYM REAL_OF_NUM_MUL; GSYM REAL_OF_NUM_POW] THEN
-  MATCH_MP_TAC EQUAL_FROM_CONGRUENT_REAL THEN
-  MAP_EVERY EXISTS_TAC [`384`; `&0:real`] THEN ASM_REWRITE_TAC[] THEN
-  CONJ_TAC THENL [BOUNDER_TAC[]; ALL_TAC] THEN CONJ_TAC THENL
-   [MAP_EVERY UNDISCH_TAC [`m < p_384`; `n < p_384`] THEN
-    REWRITE_TAC[p_384; GSYM REAL_OF_NUM_CLAUSES] THEN REAL_ARITH_TAC;
-    ALL_TAC] THEN
-  CONJ_TAC THENL [REAL_INTEGER_TAC; ALL_TAC] THEN
-  MAP_EVERY EXPAND_TAC ["m"; "n"] THEN
-  REWRITE_TAC[GSYM REAL_OF_NUM_ADD] THEN ASM_REWRITE_TAC[] THEN
-  REWRITE_TAC[GSYM REAL_OF_NUM_MUL; GSYM REAL_OF_NUM_POW] THEN
-
-  ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ) THEN
-  REWRITE_TAC[WORD_BITVAL_EQ_0; WORD_NEG_EQ_0] THEN
-  COND_CASES_TAC THEN
-  ASM_REWRITE_TAC[VAL_WORD_BITVAL; BITVAL_CLAUSES; REAL_BITVAL_NOT] THEN
-  CONV_TAC WORD_REDUCE_CONV THENL
-   [ALL_TAC;
-    REWRITE_TAC[REAL_ARITH
-     `&2 pow 64 * (&1 - &0) + &0:real = b + &18446744073709551615 + c <=>
-      c = &1 - b`] THEN
-    ASM_CASES_TAC `&(bitval carry_s22):real = &1 - &(bitval carry_s12)` THEN
-    ASM_REWRITE_TAC[]] THEN
-  REWRITE_TAC[p_384] THEN
-  DISCH_THEN(MP_TAC o end_itlist CONJ o DESUM_RULE' o CONJUNCTS) THEN
-  DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN REAL_INTEGER_TAC);;
-
-(* ------------------------------------------------------------------------- *)
-(* Instance (12,9) of cmsub (the only one used in this code).                *)
-(* ------------------------------------------------------------------------- *)
-
-let JD_CMSUBC9_P384_TAC =
-  X86_MACRO_SIM_ABBREV_TAC p384_jscalarmulbase_routines_mc 81 jd_lvs
-  `!(t:x86state) pcin pcout p3 n3 p1 n1 p2 n2.
-    !m. read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) t = m
-    ==>
-    !n. read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) t = n
-    ==>
-    nonoverlapping (word pc,0x2ced) (word_add (read p3 t) (word n3),48)
-    ==> ensures x86
-         (\s. bytes_loaded s (word pc) p384_jscalarmulbase_routines_mc /\
-              read RIP s = pcin /\
-              read RSP s = read RSP t /\
-              read RDI s = read RDI t /\
-              read RSI s = read RSI t /\
-              read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) s =
-              m /\
-              read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) s =
-              n)
-         (\s. read RIP s = pcout /\
-              (n <= p_384
-               ==> &(read(memory :> bytes(word_add (read p3 t) (word n3),
-                     8 * 6)) s) = (&12 * &m - &9 * &n) rem &p_384))
-            (MAYCHANGE [RIP; RAX; RBX; RCX; RDX; R8; R9;
-                        R10; R11; R12; R13; R14] ,,
-             MAYCHANGE
-               [memory :> bytes(word_add (read p3 t) (word n3),8 * 6)] ,,
-              MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`
- (REWRITE_TAC[C_ARGUMENTS; C_RETURN; SOME_FLAGS; NONOVERLAPPING_CLAUSES] THEN
-  DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC) THEN
-
-  ASM_CASES_TAC `n <= p_384` THENL
-   [ASM_REWRITE_TAC[]; X86_SIM_TAC P384_JSCALARMULBASE_ROUTINES_EXEC (1--81)] THEN
-  REWRITE_TAC[BIGNUM_FROM_MEMORY_BYTES] THEN ENSURES_INIT_TAC "s0" THEN
-  FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "n_" o lhand o concl) THEN
-  FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "m_" o lhand o concl) THEN
-
-  SUBGOAL_THEN
-   `(&12 * &m - &9 * &n) rem &p_384 =
-    (&12 * &m + &9 * (&p_384 - &n)) rem &p_384`
-  SUBST1_TAC THENL
-   [REWRITE_TAC[INT_REM_EQ] THEN CONV_TAC INTEGER_RULE;
-    ASM_SIMP_TAC[INT_OF_NUM_CLAUSES; INT_OF_NUM_SUB; INT_OF_NUM_REM]] THEN
-
-  (*** Initial negation of n ***)
-
-  CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC (1--12) (1--12) THEN
-  ABBREV_TAC
-   `n' = bignum_of_wordlist
-           [sum_s2; sum_s4; sum_s6; sum_s8; sum_s10; sum_s12]` THEN
-  SUBGOAL_THEN `p_384 - n = n'` SUBST1_TAC THENL
-   [ASM_SIMP_TAC[GSYM REAL_OF_NUM_CLAUSES; GSYM REAL_OF_NUM_SUB] THEN
-    MATCH_MP_TAC EQUAL_FROM_CONGRUENT_REAL THEN
-    MAP_EVERY EXISTS_TAC [`384`; `&0:real`] THEN CONJ_TAC THENL
-     [UNDISCH_TAC `n <= p_384` THEN
-      REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES; p_384] THEN REAL_ARITH_TAC;
-      MAP_EVERY EXPAND_TAC ["n"; "n'"] THEN
-      REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES]] THEN
-    CONJ_TAC THENL [BOUNDER_TAC[]; REWRITE_TAC[INTEGER_CLOSED]] THEN
-    ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o DESUM_RULE') THEN
-    DISCH_THEN(fun th -> REWRITE_TAC[th; p_384]) THEN REAL_INTEGER_TAC;
-    ACCUMULATOR_POP_ASSUM_LIST(K ALL_TAC)] THEN
-
-  (*** Instantiate the quotient approximation lemma ***)
-
-  MP_TAC(SPEC `12 * m + 9 * n'` p384shortishredlemma) THEN ANTS_TAC THENL
-   [MAP_EVERY EXPAND_TAC ["m"; "n'"] THEN REWRITE_TAC[p_384] THEN
-    CONV_TAC NUM_REDUCE_CONV THEN BOUNDER_TAC[];
-    CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN STRIP_TAC] THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[ARITH_RULE
-   `x DIV 2 EXP 384 + 1 = (2 EXP 384 + x) DIV 2 EXP 384`]) THEN
-
-  (*** Main sum of products computation +1 ***)
-
-  CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC (13--46) (13--46) THEN
-  ABBREV_TAC `ca = bignum_of_wordlist
-   [sum_s29; sum_s32; sum_s35; sum_s38; sum_s41; sum_s44; sum_s46]` THEN
-  SUBGOAL_THEN `2 EXP 384 + 12 * m + 9 * n'= ca` MP_TAC THENL
-   [MAP_EVERY EXPAND_TAC ["m"; "n'"; "ca"] THEN
-    REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
-    ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o DECARRY_RULE') THEN
-    DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN REAL_ARITH_TAC;
-    DISCH_THEN(fun th -> POP_ASSUM MP_TAC THEN
-       SUBST_ALL_TAC th THEN ASSUME_TAC th THEN DISCH_TAC) THEN
-    ACCUMULATOR_POP_ASSUM_LIST(K ALL_TAC)] THEN
-
-  (*** Quotient estimate is just the top word after the +1 ***)
-
-  ABBREV_TAC `q:int64 = sum_s46` THEN
-  REPEAT(FIRST_X_ASSUM(K ALL_TAC o
-    check (vfree_in `sum_s46:int64` o concl))) THEN
-  SUBGOAL_THEN `ca DIV 2 EXP 384 = val(q:int64)` SUBST_ALL_TAC THENL
-   [EXPAND_TAC "ca" THEN CONV_TAC(LAND_CONV BIGNUM_OF_WORDLIST_DIV_CONV) THEN
-    REFL_TAC;
-    ALL_TAC] THEN
-
-  (*** The rest of the computation ***)
-
-  CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC
-    [49;50;51;53;54;55;56;59;60;61;62; 70;72;74;76;78;80]
-    (47--81) THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-  CONV_TAC(LAND_CONV BIGNUM_EXPAND_CONV) THEN ASM_REWRITE_TAC[] THEN
-  CONV_TAC SYM_CONV THEN MATCH_MP_TAC MOD_UNIQ_BALANCED_REAL THEN
-  MAP_EVERY EXISTS_TAC [`val(q:int64)`; `384`] THEN ASM_REWRITE_TAC[] THEN
-  CONJ_TAC THENL [REWRITE_TAC[p_384] THEN ARITH_TAC; ALL_TAC] THEN
-  CONJ_TAC THENL [BOUNDER_TAC[]; ALL_TAC] THEN
-
-  (*** Comparison computation and then the rest is easy ***)
-
-  SUBGOAL_THEN `12 * m + 9 * n' < val(q:int64) * p_384 <=> ~carry_s62`
-  SUBST1_TAC THENL
-   [ONCE_REWRITE_TAC[ARITH_RULE `a < b <=> 2 EXP 384 + a < b + 2 EXP 384`] THEN
-    ASM_REWRITE_TAC[] THEN
-    CONV_TAC SYM_CONV THEN MATCH_MP_TAC FLAG_FROM_CARRY_LT THEN
-    EXISTS_TAC `384` THEN EXPAND_TAC "ca" THEN
-    REWRITE_TAC[p_384; bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
-    REWRITE_TAC[REAL_BITVAL_NOT] THEN
-    ACCUMULATOR_ASSUM_LIST(MP_TAC o end_itlist CONJ o DECARRY_RULE') THEN
-    DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN BOUNDER_TAC[];
-    ONCE_REWRITE_TAC[REAL_ARITH
-     `&(12 * m + 9 * n'):real =
-      (&2 pow 384 + &(12 * m + 9 * n')) - &2 pow 384`] THEN
-    ASM_REWRITE_TAC[REAL_OF_NUM_CLAUSES] THEN EXPAND_TAC "ca" THEN
-    REWRITE_TAC[REAL_BITVAL_NOT] THEN
-    REWRITE_TAC[p_384; bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[WORD_UNMASK_64]) THEN
-    ACCUMULATOR_ASSUM_LIST(MP_TAC o end_itlist CONJ o DESUM_RULE') THEN
-    DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN
-    ASM_CASES_TAC `carry_s62:bool` THEN
-    ASM_REWRITE_TAC[BITVAL_CLAUSES] THEN CONV_TAC WORD_REDUCE_CONV THEN
-    REAL_INTEGER_TAC]);;
-
-(* ------------------------------------------------------------------------- *)
-(* Instance of cmsub41_p384 (actually there is only one).                    *)
-(* ------------------------------------------------------------------------- *)
-
-let JD_CMSUB41_P384_TAC =
-  X86_MACRO_SIM_ABBREV_TAC p384_jscalarmulbase_routines_mc 57 jd_lvs
-  `!(t:x86state) pcin pcout p3 n3 p1 n1 p2 n2.
-    !m. read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) t = m
-    ==>
-    !n. read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) t = n
-    ==>
-    nonoverlapping (word pc,0x2ced) (word_add (read p3 t) (word n3),48)
-    ==> ensures x86
-         (\s. bytes_loaded s (word pc) p384_jscalarmulbase_routines_mc /\
-              read RIP s = pcin /\
-              read RSP s = read RSP t /\
-              read RDI s = read RDI t /\
-              read RSI s = read RSI t /\
-              read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) s =
-              m /\
-              read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) s =
-              n)
-         (\s. read RIP s = pcout /\
-              (n <= p_384
-               ==> &(read(memory :> bytes(word_add (read p3 t) (word n3),
-                          8 * 6)) s) = (&4 * &m - &n) rem &p_384))
-         (MAYCHANGE [RIP; RAX; RBX; RCX; RDX; R8; R9;
-                     R10; R11; R12; R13; R14] ,,
-          MAYCHANGE
-            [memory :> bytes(word_add (read p3 t) (word n3),8 * 6)] ,,
-           MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`
- (REWRITE_TAC[C_ARGUMENTS; C_RETURN; SOME_FLAGS; NONOVERLAPPING_CLAUSES] THEN
-  DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC) THEN
-
-  (*** Globalize the n <= p_384 assumption ***)
-
-  ASM_CASES_TAC `n <= p_384` THENL
-   [ASM_REWRITE_TAC[]; X86_SIM_TAC P384_JSCALARMULBASE_ROUTINES_EXEC (1--57)] THEN
-  REWRITE_TAC[BIGNUM_FROM_MEMORY_BYTES] THEN ENSURES_INIT_TAC "s0" THEN
-  FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "n_" o lhand o concl) THEN
-  FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "m_" o lhand o concl) THEN
-
-  (*** Instantiate the (integer) quotient approximation lemma ***)
-
-  MP_TAC(SPEC `&4 * &m - &n:int` p384shortintredlemma) THEN ANTS_TAC THENL
-   [CONJ_TAC THENL
-     [UNDISCH_TAC `n <= p_384` THEN REWRITE_TAC[GSYM INT_OF_NUM_CLAUSES] THEN
-      INT_ARITH_TAC;
-      MAP_EVERY EXPAND_TAC ["m"; "n"] THEN REWRITE_TAC[p_384] THEN
-      CONV_TAC NUM_REDUCE_CONV THEN BOUNDER_TAC[]];
-    CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN STRIP_TAC] THEN
-
-  (*** Main shift-subtract block ***)
-
-  CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC (15--22) (1--22) THEN
-  ABBREV_TAC `ca = bignum_of_wordlist
-   [sum_s16; sum_s17; sum_s18; sum_s19; sum_s20; sum_s21; sum_s22]` THEN
-  SUBGOAL_THEN `&2 pow 384 + &4 * &m - &n:int = &ca`
-   (fun th -> SUBST_ALL_TAC th THEN ASSUME_TAC th)
-  THENL
-   [REWRITE_TAC[int_eq; int_add_th; int_sub_th; int_pow_th;
-                int_mul_th; int_of_num_th] THEN
-    MATCH_MP_TAC EQUAL_FROM_CONGRUENT_REAL THEN
-    MAP_EVERY EXISTS_TAC [`448`; `&0:real`] THEN
-    REPLICATE_TAC 2
-     (CONJ_TAC THENL
-       [MAP_EVERY EXPAND_TAC ["m"; "n"; "ca"] THEN
-        REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
-        BOUNDER_TAC[];
-        ALL_TAC]) THEN
-    REWRITE_TAC[INTEGER_CLOSED] THEN
-    SUBGOAL_THEN
-     `&4 * &m:real =
-      &(bignum_of_wordlist
-         [word_shl m_0 2;
-          word_subword ((word_join:int64->int64->int128) m_1 m_0) (62,64);
-          word_subword ((word_join:int64->int64->int128) m_2 m_1) (62,64);
-          word_subword ((word_join:int64->int64->int128) m_3 m_2) (62,64);
-          word_subword ((word_join:int64->int64->int128) m_4 m_3) (62,64);
-          word_subword ((word_join:int64->int64->int128) m_5 m_4) (62,64);
-          word_ushr m_5 62])`
-    SUBST1_TAC THENL
-     [EXPAND_TAC "m" THEN
-      REWRITE_TAC[bignum_of_wordlist; REAL_OF_NUM_CLAUSES] THEN
-      REWRITE_TAC[bignum_of_wordlist] THEN CONV_TAC WORD_BLAST;
-      MAP_EVERY EXPAND_TAC ["n"; "ca"] THEN
-      REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
-      ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o DESUM_RULE') THEN
-      DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN
-      REWRITE_TAC[REAL_BITVAL_NOT] THEN REAL_INTEGER_TAC];
-    ACCUMULATOR_POP_ASSUM_LIST(K ALL_TAC)] THEN
-
-  (*** Quotient estimate is just the top word after the +1 ***)
-
-  ABBREV_TAC `q:int64 = sum_s22` THEN
-  REPEAT(FIRST_X_ASSUM(K ALL_TAC o
-    check (vfree_in `sum_s22:int64` o concl))) THEN
-  SUBGOAL_THEN `&ca div &2 pow 384 = &(val(q:int64))` SUBST_ALL_TAC THENL
-   [REWRITE_TAC[INT_OF_NUM_CLAUSES; INT_OF_NUM_DIV] THEN
-    EXPAND_TAC "ca" THEN CONV_TAC(LAND_CONV BIGNUM_OF_WORDLIST_DIV_CONV) THEN
-    REFL_TAC;
-    ALL_TAC] THEN
-
-  (*** The rest of the computation ***)
-
-  CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC
-    [25;26;27;29;30;31;32;35;36;37;38; 46;48;50;52;54;56]
-    (23--57) THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-  CONV_TAC(ONCE_DEPTH_CONV BIGNUM_LEXPAND_CONV) THEN ASM_REWRITE_TAC[] THEN
-
-  CONV_TAC SYM_CONV THEN MATCH_MP_TAC INT_REM_UNIQ_BALANCED_MOD THEN
-  MAP_EVERY EXISTS_TAC [`&(val(q:int64)):int`; `384`] THEN
-  ASM_REWRITE_TAC[] THEN
-  REPEAT(CONJ_TAC THENL
-   [REWRITE_TAC[INT_OF_NUM_CLAUSES; p_384] THEN BOUNDER_TAC[]; ALL_TAC]) THEN
-  ONCE_REWRITE_TAC[INT_ARITH
-   `&4 * m - n:int = (&2 pow 384 + &4 * m - n) - &2 pow 384`] THEN
-  ASM_REWRITE_TAC[] THEN
-
-  (*** Comparison computation and then the rest is easy ***)
-
-  SUBGOAL_THEN
-    `(&ca - &2 pow 384):int < &(val(q:int64)) * &p_384 <=> ~carry_s38`
-  SUBST1_TAC THENL
-   [REWRITE_TAC[INT_LT_SUB_RADD; INT_OF_NUM_CLAUSES] THEN
-    CONV_TAC SYM_CONV THEN MATCH_MP_TAC FLAG_FROM_CARRY_LT THEN
-    EXISTS_TAC `384` THEN EXPAND_TAC "ca" THEN
-    REWRITE_TAC[p_384; bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
-    REWRITE_TAC[REAL_BITVAL_NOT] THEN
-    ACCUMULATOR_ASSUM_LIST(MP_TAC o end_itlist CONJ o DECARRY_RULE') THEN
-    DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN BOUNDER_TAC[];
-    REWRITE_TAC[INTEGER_RULE
-     `(a:int == b + c - p) (mod p) <=> (a == b + c) (mod p)`] THEN
-    REWRITE_TAC[INT_OF_NUM_CLAUSES; GSYM num_congruent] THEN
-    REWRITE_TAC[REAL_CONGRUENCE; EXP_EQ_0; ARITH_EQ] THEN
-    EXPAND_TAC "ca" THEN REWRITE_TAC[REAL_BITVAL_NOT] THEN
-    REWRITE_TAC[p_384; bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[WORD_UNMASK_64]) THEN
-    ACCUMULATOR_ASSUM_LIST(MP_TAC o end_itlist CONJ o DESUM_RULE') THEN
-    REWRITE_TAC[WORD_AND_MASK; WORD_XOR_MASK] THEN
-    DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN
-    ASM_CASES_TAC `carry_s38:bool` THEN
-    ASM_REWRITE_TAC[BITVAL_CLAUSES] THEN CONV_TAC WORD_REDUCE_CONV THEN
-    REAL_INTEGER_TAC]);;
-
-(* ------------------------------------------------------------------------- *)
-(* Instance of cmsub38 (there is only one).                                  *)
-(* ------------------------------------------------------------------------- *)
-
-let JD_CMSUB38_P384_TAC =
-  X86_MACRO_SIM_ABBREV_TAC p384_jscalarmulbase_routines_mc 77 jd_lvs
-  `!(t:x86state) pcin pcout p3 n3 p1 n1 p2 n2.
-    !m. read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) t = m
-    ==>
-    !n. read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) t = n
-    ==>
-    nonoverlapping (word pc,0x2ced) (word_add (read p3 t) (word n3),48)
-    ==> ensures x86
-         (\s. bytes_loaded s (word pc) p384_jscalarmulbase_routines_mc /\
-              read RIP s = pcin /\
-              read RSP s = read RSP t /\
-              read RDI s = read RDI t /\
-              read RSI s = read RSI t /\
-              read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) s =
-              m /\
-              read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) s =
-              n)
-             (\s. read RIP s = pcout /\
-                  (n <= p_384
-                   ==> &(read(memory :> bytes(word_add (read p3 t) (word n3),
-                            8 * 6)) s) = (&3 * &m - &8 * &n) rem &p_384))
-            (MAYCHANGE [RIP; RAX; RBX; RCX; RDX; R8; R9;
-                        R10; R11; R12; R13; R14] ,,
-             MAYCHANGE
-               [memory :> bytes(word_add (read p3 t) (word n3),8 * 6)] ,,
-              MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`
- (REWRITE_TAC[C_ARGUMENTS; C_RETURN; SOME_FLAGS; NONOVERLAPPING_CLAUSES] THEN
-  DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC) THEN
-
-  ASM_CASES_TAC `n <= p_384` THENL
-   [ASM_REWRITE_TAC[]; X86_SIM_TAC P384_JSCALARMULBASE_ROUTINES_EXEC (1--77)] THEN
-  REWRITE_TAC[BIGNUM_FROM_MEMORY_BYTES] THEN ENSURES_INIT_TAC "s0" THEN
-  FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "n_" o lhand o concl) THEN
-  FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "m_" o lhand o concl) THEN
-
-  SUBGOAL_THEN
-   `(&3 * &m - &8 * &n) rem &p_384 =
-    (&3 * &m + &8 * (&p_384 - &n)) rem &p_384`
-  SUBST1_TAC THENL
-   [REWRITE_TAC[INT_REM_EQ] THEN CONV_TAC INTEGER_RULE;
-    ASM_SIMP_TAC[INT_OF_NUM_CLAUSES; INT_OF_NUM_SUB; INT_OF_NUM_REM]] THEN
-
-  (*** Initial negation of n ***)
-
-  CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC (1--12) (1--12) THEN
-  ABBREV_TAC
-   `n' = bignum_of_wordlist
-           [sum_s2; sum_s4; sum_s6; sum_s8; sum_s10; sum_s12]` THEN
-  SUBGOAL_THEN `p_384 - n = n'` SUBST1_TAC THENL
-   [ASM_SIMP_TAC[GSYM REAL_OF_NUM_CLAUSES; GSYM REAL_OF_NUM_SUB] THEN
-    MATCH_MP_TAC EQUAL_FROM_CONGRUENT_REAL THEN
-    MAP_EVERY EXISTS_TAC [`384`; `&0:real`] THEN CONJ_TAC THENL
-     [UNDISCH_TAC `n <= p_384` THEN
-      REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES; p_384] THEN REAL_ARITH_TAC;
-      MAP_EVERY EXPAND_TAC ["n"; "n'"] THEN
-      REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES]] THEN
-    CONJ_TAC THENL [BOUNDER_TAC[]; REWRITE_TAC[INTEGER_CLOSED]] THEN
-    ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o DESUM_RULE') THEN
-    DISCH_THEN(fun th -> REWRITE_TAC[th; p_384]) THEN REAL_INTEGER_TAC;
-    ACCUMULATOR_POP_ASSUM_LIST(K ALL_TAC)] THEN
-
-  (*** Instantiate the quotient approximation lemma ***)
-
-  MP_TAC(SPEC `3 * m + 8 * n'` p384shortishredlemma) THEN ANTS_TAC THENL
-   [MAP_EVERY EXPAND_TAC ["m"; "n'"] THEN REWRITE_TAC[p_384] THEN
-    CONV_TAC NUM_REDUCE_CONV THEN BOUNDER_TAC[];
-    CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN STRIP_TAC] THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[ARITH_RULE
-   `x DIV 2 EXP 384 + 1 = (2 EXP 384 + x) DIV 2 EXP 384`]) THEN
-
-  (*** Main sum of products computation +1 ***)
-
-  CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC
-   (21::(24--42)) (13--42) THEN
-  ABBREV_TAC `ca = bignum_of_wordlist
-   [sum_s25; sum_s28; sum_s31; sum_s34; sum_s37; sum_s40; sum_s42]` THEN
-  SUBGOAL_THEN `2 EXP 384 + 3 * m + 8 * n'= ca` MP_TAC THENL
-   [REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES] THEN
-    MATCH_MP_TAC EQUAL_FROM_CONGRUENT_REAL THEN
-    MAP_EVERY EXISTS_TAC [`448`; `&0:real`] THEN
-    REPLICATE_TAC 2
-     (CONJ_TAC THENL
-       [MAP_EVERY EXPAND_TAC ["m"; "n'"; "ca"] THEN
-        REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
-        BOUNDER_TAC[];
-        ALL_TAC]) THEN
-    REWRITE_TAC[INTEGER_CLOSED] THEN
-    SUBGOAL_THEN
-     `&8 * &n':real =
-      &(bignum_of_wordlist
-      [word_shl sum_s2 3;
-       word_subword ((word_join:int64->int64->int128) sum_s4 sum_s2) (61,64);
-       word_subword ((word_join:int64->int64->int128) sum_s6 sum_s4) (61,64);
-       word_subword ((word_join:int64->int64->int128) sum_s8 sum_s6) (61,64);
-       word_subword ((word_join:int64->int64->int128) sum_s10 sum_s8) (61,64);
-       word_subword ((word_join:int64->int64->int128) sum_s12 sum_s10) (61,64);
-       word_ushr sum_s12 61])`
-    SUBST1_TAC THENL
-     [EXPAND_TAC "n'" THEN
-      REWRITE_TAC[bignum_of_wordlist; REAL_OF_NUM_CLAUSES] THEN
-      REWRITE_TAC[bignum_of_wordlist] THEN CONV_TAC WORD_BLAST;
-      MAP_EVERY EXPAND_TAC ["m"; "ca"] THEN
-      REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
-      ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o DESUM_RULE') THEN
-      DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN
-      REWRITE_TAC[REAL_BITVAL_NOT] THEN REAL_INTEGER_TAC];
-    DISCH_THEN(fun th -> POP_ASSUM MP_TAC THEN
-      SUBST_ALL_TAC th THEN ASSUME_TAC th THEN DISCH_TAC) THEN
-    ACCUMULATOR_POP_ASSUM_LIST(K ALL_TAC)] THEN
-
-  (*** Quotient estimate is just the top word after the +1 ***)
-
-  ABBREV_TAC `q:int64 = sum_s42` THEN
-  REPEAT(FIRST_X_ASSUM(K ALL_TAC o
-    check (vfree_in `sum_s42:int64` o concl))) THEN
-  SUBGOAL_THEN `ca DIV 2 EXP 384 = val(q:int64)` SUBST_ALL_TAC THENL
-   [EXPAND_TAC "ca" THEN CONV_TAC(LAND_CONV BIGNUM_OF_WORDLIST_DIV_CONV) THEN
-    REFL_TAC;
-    ALL_TAC] THEN
-
-  (*** The rest of the computation ***)
-
-  CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC
-   [45;46;47;49;50;51;52;55;56;57;58; 66;68;70;72;74;76]
-   (43--77) THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-  CONV_TAC(LAND_CONV BIGNUM_EXPAND_CONV) THEN ASM_REWRITE_TAC[] THEN
-  CONV_TAC SYM_CONV THEN MATCH_MP_TAC MOD_UNIQ_BALANCED_REAL THEN
-  MAP_EVERY EXISTS_TAC [`val(q:int64)`; `384`] THEN ASM_REWRITE_TAC[] THEN
-  CONJ_TAC THENL [REWRITE_TAC[p_384] THEN ARITH_TAC; ALL_TAC] THEN
-  CONJ_TAC THENL [BOUNDER_TAC[]; ALL_TAC] THEN
-
-  (*** Comparison computation and then the rest is easy ***)
-
-  SUBGOAL_THEN `3 * m + 8 * n' < val(q:int64) * p_384 <=> ~carry_s58`
-  SUBST1_TAC THENL
-   [ONCE_REWRITE_TAC[ARITH_RULE `a < b <=> 2 EXP 384 + a < b + 2 EXP 384`] THEN
-    ASM_REWRITE_TAC[] THEN
-    CONV_TAC SYM_CONV THEN MATCH_MP_TAC FLAG_FROM_CARRY_LT THEN
-    EXISTS_TAC `384` THEN EXPAND_TAC "ca" THEN
-    REWRITE_TAC[p_384; bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
-    REWRITE_TAC[REAL_BITVAL_NOT] THEN
-    ACCUMULATOR_ASSUM_LIST(MP_TAC o end_itlist CONJ o DECARRY_RULE') THEN
-    DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN BOUNDER_TAC[];
-    ONCE_REWRITE_TAC[REAL_ARITH
-     `&(3 * m + 8 * n'):real =
-      (&2 pow 384 + &(3 * m + 8 * n')) - &2 pow 384`] THEN
-    ASM_REWRITE_TAC[REAL_OF_NUM_CLAUSES] THEN EXPAND_TAC "ca" THEN
-    REWRITE_TAC[REAL_BITVAL_NOT] THEN
-    REWRITE_TAC[p_384; bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[WORD_UNMASK_64]) THEN
-    ACCUMULATOR_ASSUM_LIST(MP_TAC o end_itlist CONJ o DESUM_RULE') THEN
-    REWRITE_TAC[WORD_AND_MASK; WORD_XOR_MASK] THEN
-    DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN
-    ASM_CASES_TAC `carry_s58:bool` THEN
-    ASM_REWRITE_TAC[BITVAL_CLAUSES] THEN CONV_TAC WORD_REDUCE_CONV THEN
-    REAL_INTEGER_TAC]);;
-
-
-(* --- the mixed addition's inline sub (from p384_jmixadd.ml) --- *)
+let JD_SUB_P384_TAC = cb_macro CB_SUB_P384_TAC jd_lvs;;
+let JD_WEAKADD_P384_TAC = cb_macro CB_WEAKADD_P384_TAC jd_lvs;;
+let JD_ADD_P384_TAC = cb_macro CB_ADD_P384_TAC jd_lvs;;
+let JD_CMSUBC9_P384_TAC = cb_macro CB_CMSUBC9_P384_TAC jd_lvs;;
+let JD_CMSUB41_P384_TAC = cb_macro CB_CMSUB41_P384_TAC jd_lvs;;
+let JD_CMSUB38_P384_TAC = cb_macro CB_CMSUB38_P384_TAC jd_lvs;;
 
 let jm_lvs =
- ["x_1",[`RSI`;`0`];
-  "y_1",[`RSI`;`48`];
-  "z_1",[`RSI`;`96`];
-  "x_2",[`RCX`;`0`];
-  "y_2",[`RCX`;`48`];
-  "x_3",[`RDI`;`0`];
-  "y_3",[`RDI`;`48`];
-  "z_3",[`RDI`;`96`];
-  "zp2",[`RSP`;`0`];
-  "zz",[`RSP`;`0`];
-  "zzx2",[`RSP`;`0`];
-  "y2a",[`RSP`;`48`];
-  "yd",[`RSP`;`48`];
-  "x2a",[`RSP`;`96`];
-  "t1",[`RSP`;`96`];
-  "xd",[`RSP`;`144`];
-  "resz",[`RSP`;`144`];
-  "ww",[`RSP`;`192`];
-  "resx",[`RSP`;`192`];
-  "zzx1",[`RSP`;`240`];
-  "t2",[`RSP`;`240`];
-  "resy",[`RSP`;`240`]];;
+ ["x_1",[`RSI`; `0`];
+  "y_1",[`RSI`; `48`];
+  "z_1",[`RSI`; `96`];
+  "x_2",[`RCX`; `0`];
+  "y_2",[`RCX`; `48`];
+  "x_3",[`RDI`; `0`];
+  "y_3",[`RDI`; `48`];
+  "z_3",[`RDI`; `96`];
+  "zp2",[`RSP`; `0`];
+  "zz",[`RSP`; `0`];
+  "zzx2",[`RSP`; `0`];
+  "y2a",[`RSP`; `48`];
+  "yd",[`RSP`; `48`];
+  "x2a",[`RSP`; `96`];
+  "t1",[`RSP`; `96`];
+  "xd",[`RSP`; `144`];
+  "resz",[`RSP`; `144`];
+  "ww",[`RSP`; `192`];
+  "resx",[`RSP`; `192`];
+  "zzx1",[`RSP`; `240`];
+  "t2",[`RSP`; `240`];
+  "resy",[`RSP`; `240`]];;
+
+let JM_SUB_P384_TAC = cb_macro CB_MSUB_P384_TAC jm_lvs;;
+
+(* The calls of the local field multiplication and squaring. *)
+
+let BL_MUL_TAC =
+  CB_LOCAL_MUL_TAC cb_blob 0x2567
+   (bignum_mul_p384_tmc,
+    BIGNUM_MUL_P384_NOIBT_SUBROUTINE_CORRECT,
+    BIGNUM_MUL_P384_CORRECT,96);;
+
+let BL_SQR_TAC =
+  CB_LOCAL_SQR_TAC cb_blob 0x298c
+   (bignum_sqr_p384_tmc,
+    BIGNUM_SQR_P384_NOIBT_SUBROUTINE_CORRECT,
+    BIGNUM_SQR_P384_CORRECT,96);;
+
+(* The scan groups (offset and length in the blob) of the doubling, with
+   the window pointer at [rsp + 408], and of the mixed addition, with the
+   window pointer at [rsp + 408]. *)
+
+let CB_JD_GROUP =
+  CB256_GROUPS P384_JSCALARMULBASE_ROUTINES_EXEC
+   [0x011c,191; 0x030f,204; 0x03fa,204; 0x04e6,204;
+    0x05cc,204; 0x06ad,204; 0x09f6,204; 0x0ae1,204] 408 32;;
+
+let CB_JM_GROUP =
+  CB256_GROUPS P384_JSCALARMULBASE_ROUTINES_EXEC
+   [0x1034,191; 0x1125,204; 0x121a,204; 0x1388,204;
+    0x1477,204; 0x15ce,204; 0x16bb,204; 0x17a9,204;
+    0x18a1,204; 0x198f,204; 0x1b1a,204; 0x1c86,204;
+    0x1dfe,204; 0x1efb,204; 0x2086,204; 0x217d,204] 408 64;;
 
 (* ------------------------------------------------------------------------- *)
-(* Instances of sub.                                                          *)
+(* Correctness of the local routines.                                        *)
 (* ------------------------------------------------------------------------- *)
-
-let JM_SUB_P384_TAC =
-  X86_MACRO_SIM_ABBREV_TAC p384_jscalarmulbase_routines_mc 32 jm_lvs
-  `!(t:x86state) pcin pcout p3 n3 p1 n1 p2 n2.
-    !m. read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) t = m
-    ==>
-    !n. read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) t = n
-    ==>
-    nonoverlapping (word pc,0x2ced) (word_add (read p3 t) (word n3),48)
-    ==> ensures x86
-         (\s. bytes_loaded s (word pc) p384_jscalarmulbase_routines_mc /\
-              read RIP s = pcin /\
-              read RSP s = read RSP t /\
-              read RDI s = read RDI t /\
-              read RSI s = read RSI t /\
-              read RCX s = read RCX t /\
-              read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) s =
-              m /\
-              read(memory :> bytes(word_add (read p2 t) (word n2),8 * 6)) s =
-              n)
-             (\s. read RIP s = pcout /\
-                  (m < p_384 /\ n < p_384
-                   ==> &(read(memory :> bytes(word_add (read p3 t) (word n3),
-                            8 * 6)) s) = (&m - &n) rem &p_384))
-            (MAYCHANGE [RIP; RSI; RAX; RCX; RDX; R8; R9; R10; R11] ,,
-             MAYCHANGE
-               [memory :> bytes(word_add (read p3 t) (word n3),8 * 6)] ,,
-              MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`
- (REWRITE_TAC[C_ARGUMENTS; C_RETURN; SOME_FLAGS; NONOVERLAPPING_CLAUSES] THEN
-  DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC) THEN
-
-  REWRITE_TAC[BIGNUM_FROM_MEMORY_BYTES] THEN ENSURES_INIT_TAC "s0" THEN
-  FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "n_" o lhand o concl) THEN
-  FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "m_" o lhand o concl) THEN
-
-  CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC (1--12) (1--12) THEN
-
-  SUBGOAL_THEN `carry_s12 <=> m < n` SUBST_ALL_TAC THENL
-   [MATCH_MP_TAC FLAG_FROM_CARRY_LT THEN EXISTS_TAC `384` THEN
-    MAP_EVERY EXPAND_TAC ["m"; "n"] THEN REWRITE_TAC[GSYM REAL_OF_NUM_ADD] THEN
-    REWRITE_TAC[GSYM REAL_OF_NUM_MUL; GSYM REAL_OF_NUM_POW] THEN
-    ACCUMULATOR_ASSUM_LIST(MP_TAC o end_itlist CONJ o DECARRY_RULE') THEN
-    DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN BOUNDER_TAC[];
-    ALL_TAC] THEN
-
-  CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC [18;20;25;27;29;31] (13--32) THEN
-
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-  CONV_TAC(LAND_CONV(RAND_CONV BIGNUM_EXPAND_CONV)) THEN
-  ASM_REWRITE_TAC[] THEN DISCARD_STATE_TAC "s32" THEN
-
-  CONV_TAC SYM_CONV THEN MATCH_MP_TAC INT_REM_UNIQ THEN
-
-  EXISTS_TAC `--(&(bitval(m < n))):int` THEN REWRITE_TAC[INT_ABS_NUM] THEN
-  REWRITE_TAC[INT_ARITH `m - n:int = --b * p + z <=> z = b * p + m - n`] THEN
-  REWRITE_TAC[int_eq; int_le; int_lt] THEN
-  REWRITE_TAC[int_add_th; int_mul_th; int_of_num_th; int_sub_th] THEN
-  REWRITE_TAC[GSYM REAL_OF_NUM_ADD; GSYM REAL_OF_NUM_MUL;
-              GSYM REAL_OF_NUM_POW] THEN
-  MATCH_MP_TAC(REAL_ARITH
-  `!t:real. p < t /\
-            (&0 <= a /\ a < p) /\
-            (&0 <= z /\ z < t) /\
-            ((&0 <= z /\ z < t) /\ (&0 <= a /\ a < t) ==> z = a)
-            ==> z = a /\ &0 <= z /\ z < p`) THEN
-  EXISTS_TAC `(&2:real) pow 384` THEN
-
-  CONJ_TAC THENL [REWRITE_TAC[p_384] THEN REAL_ARITH_TAC; ALL_TAC] THEN
-  CONJ_TAC THENL
-   [MAP_EVERY UNDISCH_TAC [`m < p_384`; `n < p_384`] THEN
-    REWRITE_TAC[GSYM REAL_OF_NUM_LT] THEN
-    ASM_CASES_TAC `&m:real < &n` THEN ASM_REWRITE_TAC[BITVAL_CLAUSES] THEN
-    POP_ASSUM MP_TAC THEN REWRITE_TAC[p_384] THEN REAL_ARITH_TAC;
-    ALL_TAC] THEN
-  CONJ_TAC THENL [BOUNDER_TAC[]; STRIP_TAC] THEN
-
-  MATCH_MP_TAC EQUAL_FROM_CONGRUENT_REAL THEN
-  MAP_EVERY EXISTS_TAC [`384`; `&0:real`] THEN
-  ASM_REWRITE_TAC[] THEN
-  CONJ_TAC THENL [REAL_INTEGER_TAC; ALL_TAC] THEN
-  ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o DESUM_RULE') THEN
-  REWRITE_TAC[WORD_AND_MASK] THEN
-  COND_CASES_TAC THEN ASM_REWRITE_TAC[BITVAL_CLAUSES] THEN
-  CONV_TAC WORD_REDUCE_CONV THEN
-  REWRITE_TAC[WORD_BITVAL_EQ_0; WORD_NEG_EQ_0] THEN
-  MAP_EVERY EXPAND_TAC ["m"; "n"] THEN REWRITE_TAC[GSYM REAL_OF_NUM_ADD] THEN
-  REWRITE_TAC[GSYM REAL_OF_NUM_MUL; GSYM REAL_OF_NUM_POW; p_384] THEN
-  DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN REAL_INTEGER_TAC);;
-
-
-(* Put the scan registers into the canonical state for group 0. *)
-
-let CB_FIX_YMM_TAC (reg,target,tac) (asl,w) =
-  let n = cb_state_num (asl,w) in
-  let sv = mk_var("s"^string_of_int n,`:x86state`) in
-  let lt = list_mk_comb(`read:(x86state,int256)component->x86state->int256`,
-                        [reg; sv]) in
-  let th = find (fun th -> let c = concl th in is_eq c && lhs c = lt)
-                (map snd asl) in
-  let eqth = prove(mk_eq(rhs(concl th),target),tac) in
-  (FIRST_X_ASSUM(K ALL_TAC o check (fun t -> concl t = concl th)) THEN
-   ASSUME_TAC(TRANS th eqth)) (asl,w);;
-
-let CB_SCAN_INIT_TAC =
-  let cvtac = REWRITE_TAC[cb_cvec] THEN CONV_TAC WORD_REDUCE_CONV
-  and bftac = AP_TERM_TAC THEN CONV_TAC WORD_BLAST
-  and seltac = REWRITE_TAC[cb_scan; ARITH_RULE `~(0 < n /\ n <= 0)`] in
-  MAP_EVERY CB_FIX_YMM_TAC
-   [`YMM13`,`cb_cvec 1`,cvtac;
-    `YMM14`,`cb_cvec 1`,cvtac;
-    `YMM15`,`word_duplicate (word_zx (bf:int64):int16):int256`,bftac;
-    `YMM0`,`cb_scan w bf 0 0`,seltac;
-    `YMM1`,`cb_scan w bf 0 1`,seltac;
-    `YMM2`,`cb_scan w bf 0 2`,seltac];;
-
-let CB_DIGIT_LEMMA = prove
- (`!x a b. b <= a
-           ==> ((x MOD 2 EXP a) DIV 2 EXP b) MOD 2 EXP (a - b) =
-               (x DIV 2 EXP b) MOD 2 EXP (a - b)`,
-  REPEAT STRIP_TAC THEN
-  SUBGOAL_THEN `2 EXP a = 2 EXP b * 2 EXP (a - b)` SUBST1_TAC THENL
-   [REWRITE_TAC[GSYM EXP_ADD] THEN AP_TERM_TAC THEN ASM_ARITH_TAC;
-    REWRITE_TAC[GSYM DIV_MOD; MOD_MOD_REFL]]);;
-
-let CB_SCAN_ENTRY = prove
- (`!w bf n c. val(bf:int64) <= n /\ c < 3
-     ==> cb_scan w bf n c =
-         word(((if val bf = 0 then 0
-                else (w DIV 2 EXP (768 * (val bf - 1))) MOD 2 EXP 768)
-               DIV 2 EXP (256 * c)) MOD 2 EXP 256)`,
-  REPEAT STRIP_TAC THEN REWRITE_TAC[cb_scan; cb_chunk] THEN
-  ASM_CASES_TAC `val(bf:int64) = 0` THEN
-  ASM_REWRITE_TAC[LT_REFL; DIV_0; MOD_0] THEN
-  SUBGOAL_THEN `0 < val(bf:int64)` (fun th -> REWRITE_TAC[th]) THENL
-   [ASM_ARITH_TAC; ASM_REWRITE_TAC[]] THEN
-  AP_TERM_TAC THEN
-  REWRITE_TAC[ARITH_RULE `8 * (96 * b + 32 * c) = 768 * b + 256 * c`] THEN
-  REWRITE_TAC[EXP_ADD; GSYM DIV_DIV] THEN
-  SUBGOAL_THEN `2 EXP 768 = 2 EXP (256 * c) * 2 EXP (768 - 256 * c)`
-  SUBST1_TAC THENL
-   [REWRITE_TAC[GSYM EXP_ADD] THEN AP_TERM_TAC THEN ASM_ARITH_TAC;
-    ALL_TAC] THEN
-  REWRITE_TAC[GSYM DIV_MOD; MOD_MOD_EXP_MIN] THEN
-  AP_TERM_TAC THEN AP_TERM_TAC THEN REWRITE_TAC[MIN] THEN ASM_ARITH_TAC);;
-
-let CB_SUBWORD_ENTRY = prove
- (`!x p q. p + 128 <= 256 /\ q + 64 <= 128
-           ==> word_subword
-                (word_subword (word x:int256) (p,128):int128) (q,64):int64 =
-               word((x DIV 2 EXP (p + q)) MOD 2 EXP 64)`,
-  REPEAT STRIP_TAC THEN
-  REWRITE_TAC[word_subword; VAL_WORD; DIMINDEX_256; DIMINDEX_128] THEN
-  AP_TERM_TAC THEN REWRITE_TAC[MOD_MOD_REFL] THEN
-  ASM_SIMP_TAC[CB_MOD_DIV; ARITH_RULE `p + 128 <= 256 ==> p <= 256`] THEN
-  REWRITE_TAC[MOD_MOD_EXP_MIN] THEN
-  SUBGOAL_THEN `MIN (256 - p) 128 = 128` SUBST1_TAC THENL
-   [REWRITE_TAC[MIN] THEN ASM_ARITH_TAC; ALL_TAC] THEN
-  ASM_SIMP_TAC[CB_MOD_DIV; ARITH_RULE `q + 64 <= 128 ==> q <= 128`] THEN
-  REWRITE_TAC[MOD_MOD_EXP_MIN; DIV_DIV; GSYM EXP_ADD] THEN
-  AP_TERM_TAC THEN AP_TERM_TAC THEN REWRITE_TAC[MIN] THEN ASM_ARITH_TAC);;
-
-let CB_WORD_OF_ENTRY = prove
- (`!E c p q. c < 3 /\ p + 128 <= 256 /\ q + 64 <= 128
-             ==> word_subword
-                  (word_subword (word((E DIV 2 EXP (256 * c)) MOD 2 EXP 256)
-                                 :int256) (p,128):int128) (q,64):int64 =
-                 word((E DIV 2 EXP (256 * c + p + q)) MOD 2 EXP 64)`,
-  REPEAT STRIP_TAC THEN ASM_SIMP_TAC[CB_SUBWORD_ENTRY] THEN AP_TERM_TAC THEN
-  ASM_SIMP_TAC[CB_MOD_DIV; ARITH_RULE
-   `p + 128 <= 256 /\ q + 64 <= 128 ==> p + q <= 256`] THEN
-  REWRITE_TAC[MOD_MOD_EXP_MIN; DIV_DIV; GSYM EXP_ADD; ADD_ASSOC] THEN
-  AP_TERM_TAC THEN AP_TERM_TAC THEN REWRITE_TAC[MIN] THEN ASM_ARITH_TAC);;
-
-(* Turn the 12 split facts about the stored entry at out into facts
-   read(bytes64(out + 8 i)) = e_i with e_i abbreviating
-   word((E DIV 2 EXP (64 * i)) MOD 2 EXP 64). *)
-
-let CB_SEL_WORDS_TAC nb outv (asl,w) =
-  let n = cb_state_num (asl,w) in
-  let sv = mk_var("s"^string_of_int n,`:x86state`) in
-  let nbtm = mk_small_numeral nb in
-  let bound = subst [nbtm,`nb:num`] `val(bf:int64) <= nb` in
-  let bth = find (fun th -> concl th = bound) (map snd asl) in
-  let eabbr = find (fun th -> let c = concl th in
-                    is_eq c && rhs c = `E:num`) (map snd asl) in
-  let scans_tac =
-    MAP_EVERY (fun c ->
-      let ith = SPECL [`w:num`; `bf:int64`; nbtm; mk_small_numeral c]
-                      CB_SCAN_ENTRY in
-      let cth = ARITH_RULE(mk_binop `(<):num->num->bool`
-                           (mk_small_numeral c) `3`) in
-      MP_TAC(MP ith (CONJ (ASSUME bound) cth))) [0;1;2] THEN
-    REPEAT DISCH_TAC THEN
-    FIRST_X_ASSUM(fun th -> if rhs(concl th) = `E:num`
-                            then RULE_ASSUM_TAC(REWRITE_RULE[th])
-                            else NO_TAC) THEN
-    ASM_REWRITE_TAC[] in
-  let addr i = if i = 0 then outv
-               else mk_comb(mk_comb(`word_add:int64->int64->int64`,outv),
-                            mk_comb(`word:num->int64`,mk_small_numeral(8*i))) in
-  let fix i (asl,w) =
-    let lt = list_mk_comb(`read:(x86state,int64)component->x86state->int64`,
-              [mk_comb(mk_comb(`(:>):(x86state,(int64->byte))component->
-                                   ((int64->byte),int64)component->
-                                   (x86state,int64)component`,`memory`),
-                       mk_comb(`bytes64:int64->((int64->byte),int64)component`,
-                               addr i)); sv]) in
-    let th = find (fun th -> let c = concl th in is_eq c && lhs c = lt)
-                  (map snd asl) in
-    let tm = rhs(concl th) in
-    let ev = mk_var("e"^string_of_int i,`:int64`) in
-    let target = subst [mk_small_numeral(64*i),`k:num`]
-                   `word((E DIV 2 EXP k) MOD 2 EXP 64):int64` in
-    let gth = prove(mk_imp(mk_conj(bound,concl eabbr),mk_eq(tm,target)),
-       STRIP_TAC THEN scans_tac THEN
-       W(fun (_,g) ->
-         MP_TAC(PART_MATCH (lhs o rand) CB_WORD_OF_ENTRY (lhs g))) THEN
-       CONV_TAC(LAND_CONV(LAND_CONV NUM_REDUCE_CONV)) THEN
-       REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN
-       CONV_TAC(DEPTH_CONV(NUM_MULT_CONV ORELSEC NUM_ADD_CONV)) THEN
-       REFL_TAC) in
-    let eth = MP gth (CONJ bth eabbr) in
-    (FIRST_X_ASSUM(K ALL_TAC o check (fun t -> concl t = concl th)) THEN
-     ASSUME_TAC(TRANS th eth) THEN
-     ABBREV_TAC(mk_eq(ev,target))) (asl,w) in
-  MAP_EVERY fix (0--11) (asl,w);;
-
-let CB_ACTIONS_TAC =
-  CB_GEN_ACTIONS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC
-    CB_LOCAL_MUL_TAC CB_LOCAL_SQR_TAC;;
 
 let p384_jscalarmulbase_jdoublesel_goal =
  `!p3 p1 t1 out win w bf neg pc stackpointer returnaddress.
@@ -5881,36 +4756,15 @@ let p384_jscalarmulbase_jdoublesel_goal =
                     ==> represents_plain_p384 (group_mul p384_group P P)
                           (bignum_triple_from_memory(p3,6) s)) /\
                bignum_pair_from_memory (out,6) s =
-               bm_comb_sel w (val bf) (val neg))
+               hmb_comb_sel w (val bf) (val neg))
           (MAYCHANGE [RSP] ,,
            MAYCHANGE [RIP; RAX; RCX; RDX; RSI; RDI; R8; R9; R10; R11] ,,
            MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7;
                       ZMM8; ZMM9; ZMM10; ZMM11; ZMM12; ZMM13; ZMM14; ZMM15] ,,
            MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
-           MAYCHANGE [memory :> bytes(p3,144); memory :> bytes(out,96);
-                      memory :> bytes(word_sub stackpointer (word 544),544)])`;;
-
-(* The body of the doubling between the entry (22 steps: frame, argument
-   saves, vector setup, pushes, locals, pointer saves) and the exit. *)
-
-let cb_jd_body =
-  [Cbmacro(JD_ADD_P384_TAC,["t1b";"y_1";"z_1"]);
-   Cbsteps 3; Cbsqr("z2",48); Cbsteps 1; Cbgroup CB_JD_GROUP.(0);
-   Cbmacro(JD_WEAKADD_P384_TAC,["t1a";"x_1";"z2"]);
-   Cbmacro(JD_SUB_P384_TAC,["t2a";"x_1";"z2"]);
-   Cbsteps 3; Cbsqr("y2",192); Cbsteps 1; Cbgroup CB_JD_GROUP.(1);
-   Cbsteps 4; Cbmul("x2p",96); Cbsteps 1; Cbgroup CB_JD_GROUP.(2);
-   Cbsteps 4; Cbmul("xy2",144); Cbsteps 1; Cbgroup CB_JD_GROUP.(3);
-   Cbsteps 3; Cbsqr("x4p",240); Cbsteps 1; Cbgroup CB_JD_GROUP.(4);
-   Cbsteps 3; Cbsqr("t2b",0); Cbsteps 1; Cbgroup CB_JD_GROUP.(5);
-   Cbmacro(JD_CMSUBC9_P384_TAC,["d";"xy2";"x4p"]);
-   Cbmacro(JD_SUB_P384_TAC,["t1c";"t2b";"z2"]);
-   Cbsteps 3; Cbsqr("y4",48); Cbsteps 1; Cbgroup CB_JD_GROUP.(6);
-   Cbsteps 4; Cbmul("dx2",96); Cbsteps 1; Cbgroup CB_JD_GROUP.(7);
-   Cbsteps 1;
-   Cbmacro(JD_CMSUB41_P384_TAC,["x_3";"xy2";"d"]);
-   Cbmacro(JD_SUB_P384_TAC,["z_3";"t1c";"y2"]);
-   Cbmacro(JD_CMSUB38_P384_TAC,["y_3";"dx2";"y4"])];;
+           MAYCHANGE
+            [memory :> bytes(p3,144); memory :> bytes(out,96);
+             memory :> bytes(word_sub stackpointer (word 544),544)])`;;
 
 let p384_jscalarmulbase_jmixaddsel_goal =
  `!p3 p1 t1 p2 t2 win w bf neg pc stackpointer returnaddress.
@@ -5940,17 +4794,44 @@ let p384_jscalarmulbase_jmixaddsel_goal =
                         ==> represents_plain_p384 (group_mul p384_group P1 P2)
                               (bignum_triple_from_memory(p3,6) s)) /\
                bignum_pair_from_memory (p2,6) s =
-               bm_comb_sel w (val bf) (val neg))
+               hmb_comb_sel w (val bf) (val neg))
           (MAYCHANGE [RSP] ,,
            MAYCHANGE [RIP; RAX; RCX; RDX; RSI; RDI; R8; R9; R10; R11] ,,
            MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7;
                       ZMM8; ZMM9; ZMM10; ZMM11; ZMM12; ZMM13; ZMM14; ZMM15] ,,
            MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
-           MAYCHANGE [memory :> bytes(p3,144); memory :> bytes(p2,96);
-                      memory :> bytes(word_sub stackpointer (word 544),544)])`;;
+           MAYCHANGE
+            [memory :> bytes(p3,144); memory :> bytes(p2,96);
+             memory :> bytes(word_sub stackpointer (word 544),544)])`;;
 
-(* The body between the entry (23 steps: frame, argument saves, vector
-   setup, pushes, locals, pointer saves) and the final multiplex. *)
+(* The routines as lists of actions: steps, field operations (calls, with
+   the result named, and inline macros) and scan groups. *)
+
+(* The doubling: 22 entry steps, then these actions; 7 exit steps follow
+   (add rsp and the pops), then the 33 of the selected entry's store. *)
+
+let cb_jd_body =
+  [Cbmacro(JD_ADD_P384_TAC,["t1b";"y_1";"z_1"]);
+   Cbsteps 3; Cbsqr("z2",48); Cbsteps 1; Cbgroup CB_JD_GROUP.(0);
+   Cbmacro(JD_WEAKADD_P384_TAC,["t1a";"x_1";"z2"]);
+   Cbmacro(JD_SUB_P384_TAC,["t2a";"x_1";"z2"]);
+   Cbsteps 3; Cbsqr("y2",192); Cbsteps 1; Cbgroup CB_JD_GROUP.(1);
+   Cbsteps 4; Cbmul("x2p",96); Cbsteps 1; Cbgroup CB_JD_GROUP.(2);
+   Cbsteps 4; Cbmul("xy2",144); Cbsteps 1; Cbgroup CB_JD_GROUP.(3);
+   Cbsteps 3; Cbsqr("x4p",240); Cbsteps 1; Cbgroup CB_JD_GROUP.(4);
+   Cbsteps 3; Cbsqr("t2b",0); Cbsteps 1; Cbgroup CB_JD_GROUP.(5);
+   Cbmacro(JD_CMSUBC9_P384_TAC,["d";"xy2";"x4p"]);
+   Cbmacro(JD_SUB_P384_TAC,["t1c";"t2b";"z2"]);
+   Cbsteps 3; Cbsqr("y4",48); Cbsteps 1; Cbgroup CB_JD_GROUP.(6);
+   Cbsteps 4; Cbmul("dx2",96); Cbsteps 1; Cbgroup CB_JD_GROUP.(7);
+   Cbsteps 1;
+   Cbmacro(JD_CMSUB41_P384_TAC,["x_3";"xy2";"d"]);
+   Cbmacro(JD_SUB_P384_TAC,["z_3";"t1c";"y2"]);
+   Cbmacro(JD_CMSUB38_P384_TAC,["y_3";"dx2";"y4"])];;
+
+(* The mixed addition: 23 entry steps, then these actions; 85 steps of
+   the z_1 = 0 multiplex, output and exit follow, then the 33 of the
+   selected entry's store. *)
 
 let cb_jm_body =
   [Cbsteps 3; Cbsqr("zp2",0); Cbsteps 2; Cbgroup CB_JM_GROUP.(0);
@@ -5974,77 +4855,56 @@ let cb_jm_body =
    Cbsteps 4; Cbmul("t2",240); Cbsteps 2;
    Cbmacro(JM_SUB_P384_TAC,["resy";"t2";"t1"])];;
 
-let CB_JDOUBLESEL_TAC selth =
-  REWRITE_TAC[FORALL_PAIR_THM] THEN
-  MAP_EVERY X_GEN_TAC
-   [`p3:int64`; `p1:int64`; `x1:num`; `y1:num`; `z1:num`; `out:int64`;
-    `win:int64`; `w:num`; `bf:int64`; `neg:int64`; `pc:num`] THEN
-  WORD_FORALL_OFFSET_TAC 544 THEN
-  MAP_EVERY X_GEN_TAC [`stackpointer:int64`; `returnaddress:int64`] THEN
-  REWRITE_TAC[ALLPAIRS; ALL; NONOVERLAPPING_CLAUSES] THEN
-  REWRITE_TAC[fst P384_JSCALARMULBASE_ROUTINES_EXEC] THEN STRIP_TAC THEN
-  REWRITE_TAC[C_ARGUMENTS; SOME_FLAGS; PAIR_EQ; bignum_triple_from_memory;
-              bignum_pair_from_memory] THEN
-  CONV_TAC(ONCE_DEPTH_CONV NUM_MULT_CONV) THEN
-  CONV_TAC(ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV) THEN
-  REWRITE_TAC[BIGNUM_FROM_MEMORY_BYTES] THEN
-  MAP_EVERY (fun c -> ENSURES_PRESERVED_TAC ("init_"^fst(dest_const c)) c)
-   [`RBX`; `RBP`; `R12`; `R13`; `R14`; `R15`] THEN
-  ENSURES_INIT_TAC "s0" THEN
+let CB_BODY_TAC =
+  CB_ACTIONS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC
+   (BL_MUL_TAC,BL_SQR_TAC,104);;
 
-  (*** Entry: frame, argument saves, scan setup, pushes, locals ***)
+let P384_JSCALARMULBASE_JDOUBLESEL = time prove
+ (p384_jscalarmulbase_jdoublesel_goal,
+  CB_ROUTINE_INTRO_TAC P384_JSCALARMULBASE_ROUTINES_EXEC cb_jd_vars 544
+   ALL_TAC THEN
+
+  (*** Entry: frame, argument saves, AVX2 scan setup, pushes, locals ***)
 
   X86_STEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC (1--22) THEN
-  CB_SCAN_INIT_TAC THEN
+  CB256_SCAN_INIT_TAC THEN
 
   (*** The doubling with the scan of the 32-entry window ***)
 
-  CB_ACTIONS_TAC cb_jd_body THEN
+  CB_BODY_TAC cb_jd_body THEN
 
-  (*** Exit: locals, pops, stores of the selected entry ***)
+  (*** Exit, stores of the entry, conditional negation of y, return ***)
 
-  X86_STEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC (83--93) THEN
-  MEMORY_SPLIT_TAC 0 THEN MEMORY_SPLIT_TAC 1 THEN
-  ABBREV_TAC `E = if val(bf:int64) = 0 then 0
-                  else (w DIV 2 EXP (768 * (val bf - 1))) MOD 2 EXP 768` THEN
-  CB_SEL_WORDS_TAC 32 `out:int64` THEN
+  W(fun (asl,w) ->
+    let k = cb_state_num (asl,w) in
+    let blk0 = k + 7 in
+    X86_STEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC
+     ((k+1)--(blk0+4)) THEN
+    MEMORY_SPLIT_TAC 0 THEN MEMORY_SPLIT_TAC 1 THEN
+    ABBREV_TAC `E = if val(bf:int64) = 0 then 0
+                    else (w DIV 2 EXP (768 * (val bf - 1))) MOD 2 EXP 768` THEN
+    CB256_SEL_WORDS_TAC 32 `out:int64` THEN
+    CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC
+     (map (fun j -> blk0 + j) [8;10;12;15;17;18]) ((blk0+5)--(blk0+33)) THEN
+    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+    CONJ_TAC THENL
+     [CB_JD_POINT_TAC ("s"^string_of_int(blk0+33)); CB_SEL_TAC]));;
 
-  (*** The conditional negation of y and the return ***)
+let P384_JSCALARMULBASE_JMIXADDSEL = time prove
+ (p384_jscalarmulbase_jmixaddsel_goal,
+  CB_ROUTINE_INTRO_TAC P384_JSCALARMULBASE_ROUTINES_EXEC cb_jm_vars 544
+   ALL_TAC THEN
 
-  CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC
-   [97;99;101;104;106;107] (94--122) THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-  CONJ_TAC THENL [CB_JD_POINT_TAC "s122"; CB_SEL_TAC selth];;
-
-let CB_JMIXADDSEL_TAC selth =
-  REWRITE_TAC[FORALL_PAIR_THM] THEN
-  MAP_EVERY X_GEN_TAC
-   [`p3:int64`; `p1:int64`; `x1:num`; `y1:num`; `z1:num`; `p2:int64`;
-    `x2:num`; `y2:num`; `win:int64`; `w:num`; `bf:int64`; `neg:int64`;
-    `pc:num`] THEN
-  WORD_FORALL_OFFSET_TAC 544 THEN
-  MAP_EVERY X_GEN_TAC [`stackpointer:int64`; `returnaddress:int64`] THEN
-  REWRITE_TAC[ALLPAIRS; ALL; NONOVERLAPPING_CLAUSES] THEN
-  REWRITE_TAC[fst P384_JSCALARMULBASE_ROUTINES_EXEC] THEN STRIP_TAC THEN
-  REWRITE_TAC[C_ARGUMENTS; SOME_FLAGS; PAIR_EQ; bignum_triple_from_memory;
-              bignum_pair_from_memory] THEN
-  CONV_TAC(ONCE_DEPTH_CONV NUM_MULT_CONV) THEN
-  CONV_TAC(ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV) THEN
-  REWRITE_TAC[BIGNUM_FROM_MEMORY_BYTES] THEN
-  MAP_EVERY (fun c -> ENSURES_PRESERVED_TAC ("init_"^fst(dest_const c)) c)
-   [`RBX`; `RBP`; `R12`; `R13`; `R14`; `R15`] THEN
-  ENSURES_INIT_TAC "s0" THEN
-
-  (*** Entry: frame, argument saves, scan setup, pushes, locals ***)
+  (*** Entry: frame, argument saves, AVX2 scan setup, pushes, locals ***)
 
   X86_STEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC (1--23) THEN
-  CB_SCAN_INIT_TAC THEN
+  CB256_SCAN_INIT_TAC THEN
 
   (*** The mixed addition with the scan of the 64-entry window ***)
 
-  CB_ACTIONS_TAC cb_jm_body THEN
+  CB_BODY_TAC cb_jm_body THEN
 
-  (*** The z_1 = 0 multiplex, the exit, the stores of the entry ***)
+  (*** The z_1 = 0 multiplex, the exit, the stores, negation, return ***)
 
   W(fun (asl,w) ->
     let k = cb_state_num (asl,w) in
@@ -6056,50 +4916,41 @@ let CB_JMIXADDSEL_TAC selth =
     BIGNUM_LDIGITIZE_TAC "z1_" (rd `word_add p1 (word 96):int64`) THEN
     BIGNUM_LDIGITIZE_TAC "x2_" (rd `p2:int64`) THEN
     BIGNUM_LDIGITIZE_TAC "y2_" (rd `word_add p2 (word 48):int64`) THEN
-    BIGNUM_LDIGITIZE_TAC "resx_" (rd `word_add stackpointer (word 296):int64`) THEN
-    BIGNUM_LDIGITIZE_TAC "resy_" (rd `word_add stackpointer (word 344):int64`) THEN
-    BIGNUM_LDIGITIZE_TAC "resz_" (rd `word_add stackpointer (word 248):int64`) THEN
-    X86_STEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC ((k+1)--(blk0+4)) THEN
+    BIGNUM_LDIGITIZE_TAC "resx_"
+     (rd `word_add stackpointer (word 296):int64`) THEN
+    BIGNUM_LDIGITIZE_TAC "resy_"
+     (rd `word_add stackpointer (word 344):int64`) THEN
+    BIGNUM_LDIGITIZE_TAC "resz_"
+     (rd `word_add stackpointer (word 248):int64`) THEN
+    X86_STEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC
+     ((k+1)--(blk0+4)) THEN
     MEMORY_SPLIT_TAC 0 THEN MEMORY_SPLIT_TAC 1 THEN
     ABBREV_TAC `E = if val(bf:int64) = 0 then 0
                     else (w DIV 2 EXP (768 * (val bf - 1))) MOD 2 EXP 768` THEN
-    CB_SEL_WORDS_TAC 64 `p2:int64` THEN
+    CB256_SEL_WORDS_TAC 64 `p2:int64` THEN
     CB_ACCSTEPS_TAC P384_JSCALARMULBASE_ROUTINES_EXEC
      (map (fun j -> blk0 + j) [8;10;12;15;17;18]) ((blk0+5)--(blk0+33)) THEN
     CONV_TAC(ONCE_DEPTH_CONV BIGNUM_LEXPAND_CONV) THEN
     ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-    CONJ_TAC THENL [CB_JM_POINT_TAC (st(blk0+33)); CB_SEL_TAC selth]);;
+    CONJ_TAC THENL [CB_JM_POINT_TAC (st(blk0+33)); CB_SEL_TAC]));;
 
 (* ------------------------------------------------------------------------- *)
-(* The routine theorems (bm_comb_sel from the _alt file).                    *)
+(* Correctness of the main code.                                             *)
 (* ------------------------------------------------------------------------- *)
 
-let P384_JSCALARMULBASE_JDOUBLESEL = time prove
- (p384_jscalarmulbase_jdoublesel_goal, CB_JDOUBLESEL_TAC bm_comb_sel);;
+let p384_jscalarmulbase_config =
+  {hmb_tmc = p384_jscalarmulbase_tmc;
+   hmb_exec = P384_JSCALARMULBASE_EXEC;
+   hmb_routines = p384_jscalarmulbase_routines_mc;
+   hmb_jdsel = P384_JSCALARMULBASE_JDOUBLESEL;
+   hmb_jmsel = P384_JSCALARMULBASE_JMIXADDSEL;
+   hmb_fb = 600;
+   hmb_bytes_loaded = P384_JSCALARMULBASE_BYTES_LOADED_DATA;
+   hmb_table = P384_JSCALARMULBASE_TABLE_LEMMA;
+   hmb_repr = hmb_plain_repr};;
 
-let P384_JSCALARMULBASE_JMIXADDSEL = time prove
- (p384_jscalarmulbase_jmixaddsel_goal, CB_JMIXADDSEL_TAC bm_comb_sel);;
-
-(* ------------------------------------------------------------------------- *)
-(* The table in memory, the same as for p384_jscalarmulbase_alt. The        *)
-(* generic driver works with the _alt name of the table data.               *)
-(* ------------------------------------------------------------------------- *)
-
-let P384_JSCALARMULBASE_TABLE_DATA = TRANS p384_jscalarmulbase_table_data
-  (SYM p384_jscalarmulbase_alt_table_data);;
-
-let P384_JSCALARMULBASE_BYTES_LOADED_DATA =
-  GEN_REWRITE_RULE (LAND_CONV o RAND_CONV) [GSYM P384_JSCALARMULBASE_TABLE_DATA]
-    P384_JSCALARMULBASE_ALT_BYTES_LOADED_DATA;;
-
-(* ------------------------------------------------------------------------- *)
-(* The main correctness theorem of p384_jscalarmulbase.                      *)
-(* ------------------------------------------------------------------------- *)
-
-let p384_jscalarmulbase_tmc' =
-  SPECL [`pc:num`; `tables:num`] p384_jscalarmulbase_tmc;;
-
-let bm_nonalt_correct_goal = `!res scalar n tables pc stackpointer.
+let P384_JSCALARMULBASE_CORRECT = time prove
+ (`!res scalar n tables pc stackpointer.
         riprel32_within_bounds tables (pc + 0x213) /\
         ALL (nonoverlapping (stackpointer,1072))
             [(word pc,0x3878); (word tables,46176); (res,144); (scalar,48)] /\
@@ -6122,25 +4973,18 @@ let bm_nonalt_correct_goal = `!res scalar n tables pc stackpointer.
            MAYCHANGE [CF; PF; AF; ZF; SF; OF] ,, MAYCHANGE [events] ,,
            MAYCHANGE [RBX; RBP; R12; R13; R14; R15] ,,
            MAYCHANGE [memory :> bytes(res,144);
-                      memory :> bytes(stackpointer,1072)])`;;
-
-let BM_JDSEL_TAC,BM_JMSEL_TAC =
-  bm_call_tacs
-   (p384_jscalarmulbase_tmc',P384_JSCALARMULBASE_EXEC,
-    p384_jscalarmulbase_routines_mc,
-    P384_JSCALARMULBASE_JDOUBLESEL,P384_JSCALARMULBASE_JMIXADDSEL);;
-
-let P384_JSCALARMULBASE_CORRECT = time prove
- (bm_nonalt_correct_goal,
-  BM_DRIVER_TAC P384_JSCALARMULBASE_BYTES_LOADED_DATA
-   (P384_JSCALARMULBASE_EXEC,BM_JDSEL_TAC,BM_JMSEL_TAC));;
+                      memory :> bytes(stackpointer,1072)])`,
+  HMB_DRIVER_TAC p384_jscalarmulbase_config);;
 
 (* ------------------------------------------------------------------------- *)
 (* Correctness of the subroutine, including the stack frame.                 *)
 (* ------------------------------------------------------------------------- *)
 
-let P384_JSCALARMULBASE_NOIBT_SUBROUTINE_CORRECT = time prove
- (`!res scalar n tables pc stackpointer returnaddress.
+(* The standard ABI subroutine theorem, first with the precise SIMD frame
+   that the Windows wrapper needs, as it saves only xmm6-xmm15. *)
+
+let p384_jscalarmulbase_noibt_goal =
+ `!res scalar n tables pc stackpointer returnaddress.
     riprel32_within_bounds tables (pc + 531) /\
     ALL (nonoverlapping (word_sub stackpointer (word 1120),1120))
         [(word pc,LENGTH (p384_jscalarmulbase_tmc pc tables));
@@ -6165,7 +5009,11 @@ let P384_JSCALARMULBASE_NOIBT_SUBROUTINE_CORRECT = time prove
                    (bignum_triple_from_memory(res,6) s))
          (MAYCHANGE [RSP] ,, MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
           MAYCHANGE [memory :> bytes(res,144);
-                     memory :> bytes(word_sub stackpointer (word 1120),1120)])`,
+                     memory :>
+                     bytes(word_sub stackpointer (word 1120),1120)])`;;
+
+let P384_JSCALARMULBASE_NOIBT_SUBROUTINE_LEMMA = time prove
+ (hmb_simd_frame 15 p384_jscalarmulbase_noibt_goal,
   REWRITE_TAC[P384_JSCALARMULBASE_BYTES_LOADED_DATA;
               fst P384_JSCALARMULBASE_EXEC] THEN
   X86_ADD_RETURN_STACK_TAC P384_JSCALARMULBASE_EXEC
@@ -6173,6 +5021,10 @@ let P384_JSCALARMULBASE_NOIBT_SUBROUTINE_CORRECT = time prove
                  fst P384_JSCALARMULBASE_EXEC]
     P384_JSCALARMULBASE_CORRECT)
    `[RBX; RBP; R12; R13; R14; R15]` 1120);;
+
+let P384_JSCALARMULBASE_NOIBT_SUBROUTINE_CORRECT = time prove
+ (p384_jscalarmulbase_noibt_goal,
+  HMB_FRAME_WEAKEN_TAC P384_JSCALARMULBASE_NOIBT_SUBROUTINE_LEMMA);;
 
 (* Bridge equation relating the IBT mc to the trimmed mc, for ADD_IBT_RULE
    on these relocatable (pc- and table-parametrized) mcs. *)
@@ -6299,47 +5151,6 @@ let p384_jscalarmulbase_windows_tmc =
 let WINDOWS_P384_JSCALARMULBASE_EXEC =
   X86_MK_EXEC_RULE p384_jscalarmulbase_windows_tmc;;
 
-(* The standard ABI subroutine with the SIMD part of its frame made precise,
-   as needed for the Windows wrapper, which must preserve xmm6-xmm15. *)
-
-let BM_STD_CALL_CORRECT_NONALT = time prove
- (`!res scalar n tables pc stackpointer returnaddress.
-    riprel32_within_bounds tables (pc + 531) /\
-    ALL (nonoverlapping (word_sub stackpointer (word 1120),1120))
-        [(word pc,LENGTH (p384_jscalarmulbase_tmc pc tables));
-         (word tables,46176); (scalar,48)] /\
-    ALL (nonoverlapping (res,144))
-        [(word pc,LENGTH (p384_jscalarmulbase_tmc pc tables));
-         (word tables,46176);
-         (word_sub stackpointer (word 1120),1128)]
-    ==> ensures x86
-         (\s. bytes_loaded s (word pc)
-                (p384_jscalarmulbase_tmc pc tables) /\
-              read RIP s = word pc /\
-              read (memory :> bytes(word tables,46176)) s =
-              num_of_bytelist p384_jscalarmulbase_alt_table_data /\
-              read RSP s = stackpointer /\
-              read (memory :> bytes64 stackpointer) s = returnaddress /\
-              C_ARGUMENTS [res; scalar] s /\
-              bignum_from_memory (scalar,6) s = n)
-         (\s. read RIP s = returnaddress /\
-              read RSP s = word_add stackpointer (word 8) /\
-              represents_plain_p384 (group_pow p384_group G_384 n)
-                   (bignum_triple_from_memory(res,6) s))
-         (MAYCHANGE [RSP] ,, MAYCHANGE [RIP] ,,
-          MAYCHANGE [RAX; RCX; RDX; RSI; RDI; R8; R9; R10; R11] ,,
-          MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7;
-                     ZMM8; ZMM9; ZMM10; ZMM11; ZMM12; ZMM13; ZMM14; ZMM15] ,,
-          MAYCHANGE [CF; PF; AF; ZF; SF; OF] ,, MAYCHANGE [events] ,,
-          MAYCHANGE [memory :> bytes(res,144);
-                     memory :> bytes(word_sub stackpointer (word 1120),1120)])`,
-  REWRITE_TAC[fst P384_JSCALARMULBASE_EXEC] THEN
-  X86_ADD_RETURN_STACK_TAC P384_JSCALARMULBASE_EXEC
-   (REWRITE_RULE[P384_JSCALARMULBASE_BYTES_LOADED_DATA;
-                 fst P384_JSCALARMULBASE_EXEC]
-    P384_JSCALARMULBASE_CORRECT)
-   `[RBX; RBP; R12; R13; R14; R15]` 1120);;
-
 let P384_JSCALARMULBASE_NOIBT_WINDOWS_SUBROUTINE_CORRECT = time prove
  (`!res scalar n tables pc stackpointer returnaddress.
     riprel32_within_bounds tables (pc + 687) /\
@@ -6369,65 +5180,12 @@ let P384_JSCALARMULBASE_NOIBT_WINDOWS_SUBROUTINE_CORRECT = time prove
           MAYCHANGE [memory :> bytes(res,144);
                      memory :>
                      bytes(word_sub stackpointer (word 1312),1312)])`,
-  REWRITE_TAC[P384_JSCALARMULBASE_BYTES_LOADED_DATA;
-              fst WINDOWS_P384_JSCALARMULBASE_EXEC] THEN
-  REPLICATE_TAC 5 GEN_TAC THEN WORD_FORALL_OFFSET_TAC 1312 THEN
-  REWRITE_TAC[ALL; WINDOWS_C_ARGUMENTS; SOME_FLAGS;
-              WINDOWS_MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN
-  REWRITE_TAC[NONOVERLAPPING_CLAUSES] THEN REPEAT STRIP_TAC THEN
-  ENSURES_PRESERVED_TAC "rsi_init" `RSI` THEN
-  ENSURES_PRESERVED_TAC "rdi_init" `RDI` THEN
-  ENSURES_PRESERVED_TAC "init_xmm6" `ZMM6 :> bottomhalf :> bottomhalf` THEN
-  ENSURES_PRESERVED_TAC "init_xmm7" `ZMM7 :> bottomhalf :> bottomhalf` THEN
-  ENSURES_PRESERVED_TAC "init_xmm8" `ZMM8 :> bottomhalf :> bottomhalf` THEN
-  ENSURES_PRESERVED_TAC "init_xmm9" `ZMM9 :> bottomhalf :> bottomhalf` THEN
-  ENSURES_PRESERVED_TAC "init_xmm10" `ZMM10 :> bottomhalf :> bottomhalf` THEN
-  ENSURES_PRESERVED_TAC "init_xmm11" `ZMM11 :> bottomhalf :> bottomhalf` THEN
-  ENSURES_PRESERVED_TAC "init_xmm12" `ZMM12 :> bottomhalf :> bottomhalf` THEN
-  ENSURES_PRESERVED_TAC "init_xmm13" `ZMM13 :> bottomhalf :> bottomhalf` THEN
-  ENSURES_PRESERVED_TAC "init_xmm14" `ZMM14 :> bottomhalf :> bottomhalf` THEN
-  ENSURES_PRESERVED_TAC "init_xmm15" `ZMM15 :> bottomhalf :> bottomhalf` THEN
-  REWRITE_TAC[READ_ZMM_BOTTOM_QUARTER'] THEN
-  REWRITE_TAC(map GSYM [YMM6; YMM7; YMM8; YMM9; YMM10; YMM11; YMM12;
-                         YMM13; YMM14; YMM15]) THEN
-  GHOST_INTRO_TAC `init_ymm6:int256` `read YMM6` THEN
-  GHOST_INTRO_TAC `init_ymm7:int256` `read YMM7` THEN
-  GHOST_INTRO_TAC `init_ymm8:int256` `read YMM8` THEN
-  GHOST_INTRO_TAC `init_ymm9:int256` `read YMM9` THEN
-  GHOST_INTRO_TAC `init_ymm10:int256` `read YMM10` THEN
-  GHOST_INTRO_TAC `init_ymm11:int256` `read YMM11` THEN
-  GHOST_INTRO_TAC `init_ymm12:int256` `read YMM12` THEN
-  GHOST_INTRO_TAC `init_ymm13:int256` `read YMM13` THEN
-  GHOST_INTRO_TAC `init_ymm14:int256` `read YMM14` THEN
-  GHOST_INTRO_TAC `init_ymm15:int256` `read YMM15` THEN
-  GLOBALIZE_PRECONDITION_TAC THEN
-  REPEAT(FIRST_X_ASSUM(SUBST1_TAC o SYM)) THEN
-  REWRITE_TAC(!simulation_precanon_thms) THEN ENSURES_INIT_TAC "s0" THEN
-  X86_STEPS_TAC WINDOWS_P384_JSCALARMULBASE_EXEC (1--16) THEN
-  X86_SUBROUTINE_SIM_TAC
-    (p384_jscalarmulbase_windows_tmc,
-     WINDOWS_P384_JSCALARMULBASE_EXEC,
-     0x9c,p384_jscalarmulbase_tmc,BM_STD_CALL_CORRECT_NONALT)
-    [`read RDI s`; `read RSI s`;
-     `read (memory :> bytes (read RSI s,8 * 6)) s`; `tables:num`;
-     `pc + 0x9c`; `read RSP s`; `read (memory :> bytes64 (read RSP s)) s`]
-    17 THEN
-  MAP_EVERY ABBREV_TAC
-   [`ymm6_epilog = read YMM6 s17`;
-    `ymm7_epilog = read YMM7 s17`;
-    `ymm8_epilog = read YMM8 s17`;
-    `ymm9_epilog = read YMM9 s17`;
-    `ymm10_epilog = read YMM10 s17`;
-    `ymm11_epilog = read YMM11 s17`;
-    `ymm12_epilog = read YMM12 s17`;
-    `ymm13_epilog = read YMM13 s17`;
-    `ymm14_epilog = read YMM14 s17`;
-    `ymm15_epilog = read YMM15 s17`] THEN
-  X86_STEPS_TAC WINDOWS_P384_JSCALARMULBASE_EXEC (18--31) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[MAYCHANGE_ZMM_QUARTER]) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[MAYCHANGE_YMM_SSE_QUARTER]) THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-  REPEAT CONJ_TAC THEN CONV_TAC WORD_BLAST);;
+  HMB_WINDOWS_CORRECT_TAC
+   (p384_jscalarmulbase_windows_tmc,
+    WINDOWS_P384_JSCALARMULBASE_EXEC)
+   (p384_jscalarmulbase_tmc,P384_JSCALARMULBASE_EXEC,
+    P384_JSCALARMULBASE_NOIBT_SUBROUTINE_LEMMA)
+   P384_JSCALARMULBASE_BYTES_LOADED_DATA 1312 (15,0x9c,17,31));;
 
 let P384_JSCALARMULBASE_WINDOWS_MC_BRIDGE = prove
  (`!pc tables. p384_jscalarmulbase_windows_mc pc tables =
@@ -6485,94 +5243,10 @@ let P384_JSCALARMULBASE_WINDOWS_SUBROUTINE_CORRECT = time prove
 (* Constant-time and memory safety proof.                                    *)
 (* ------------------------------------------------------------------------- *)
 
-needs "x86/proofs/consttime.ml";;
-needs "x86/proofs/subroutine_signatures.ml";;
-
-(* ------------------------------------------------------------------------- *)
-(* Constant-time and memory safety of the two local routines of            *)
-(* p384_jscalarmulbase (the routines blob).                                 *)
-(*                                                                           *)
-(* Each routine is simulated instruction by instruction from its entry to   *)
-(* its return, the calls of the local field operations being simulated     *)
-(* with their safety theorems. No address and no branch depends on bf or   *)
-(* neg: the scan loads every table entry and bf only enters the masks.     *)
-(* ------------------------------------------------------------------------- *)
-
-(* The local copies of the field operations, sharpened in the same way as  *)
-(* the correctness theorems used for the calls.                             *)
-
-let CB_LOCAL_MUL_P384_SAFE = time
-  (X86_SIMD_SHARPEN_RULE BIGNUM_MUL_P384_NOIBT_SUBROUTINE_SAFE)
-  (X86_PROMOTE_RETURN_STACK_TAC bignum_mul_p384_tmc
-     BIGNUM_MUL_P384_SAFE `[RBX; RBP; R12; R13; R14; R15]` 96 THEN
-   DISCHARGE_SAFETY_PROPERTY_TAC);;
-
-let CB_LOCAL_SQR_P384_SAFE = time
-  (X86_SIMD_SHARPEN_RULE BIGNUM_SQR_P384_NOIBT_SUBROUTINE_SAFE)
-  (X86_PROMOTE_RETURN_STACK_TAC bignum_sqr_p384_tmc
-     BIGNUM_SQR_P384_SAFE `[RBX; RBP; R12; R13; R14; R15]` 96 THEN
-   DISCHARGE_SAFETY_PROPERTY_TAC);;
-
-(* The variables allowed in the event traces passed to the callees.        *)
-
-(* The calls of the non-alt routines: bignum_mul_p384 at blob offset      *)
-(* 0x2567 and bignum_sqr_p384 at 0x298c.                                  *)
-
-let CB_SAFE_CALLS =
-  let mc = p384_jscalarmulbase_routines_mc
-  and ex = P384_JSCALARMULBASE_ROUTINES_EXEC
-  and entry off =
-    mk_comb(`word:num->int64`,
-      mk_comb(mk_comb(`(+):num->num->num`,`pc:num`),mk_small_numeral off)) in
-  [entry 0x2567,
-   CB_SAFE_CALL_TAC mc ex 0x2567 bignum_mul_p384_tmc
-     [`read RDI s`; `read RSI s`; `read RDX s`] "H_MUL_SAFE";
-   entry 0x298c,
-   CB_SAFE_CALL_TAC mc ex 0x298c bignum_sqr_p384_tmc
-     [`read RDI s`; `read RSI s`] "H_SQR_SAFE"];;
-
-let CB_SAFE_CALLEES =
-  [CB_LOCAL_MUL_P384_SAFE,"H_MUL_SAFE";
-   CB_LOCAL_SQR_P384_SAFE,"H_SQR_SAFE"];;
-
-(* The statements: the frames of the correctness                            *)
-(* theorems, the read regions including the return address slot.          *)
-
-let p384_jscalarmulbase_jmixaddsel_safe_goal =
- `exists f_events.
-    forall e p3 p1 p2 win bf neg pc stackpointer returnaddress.
-     ALL (nonoverlapping (word_sub stackpointer (word 544),552))
-         [(word pc,LENGTH p384_jscalarmulbase_routines_mc);
-          (p1,144); (p2,96); (p3,144); (win,6144)] /\
-     ALL (nonoverlapping (p3,144))
-         [(word pc,LENGTH p384_jscalarmulbase_routines_mc);
-          (p2,96); (win,6144)] /\
-     ALL (nonoverlapping (p2,96))
-         [(word pc,LENGTH p384_jscalarmulbase_routines_mc); (win,6144)]
-     ==> ensures x86
-          (\s. bytes_loaded s (word pc) p384_jscalarmulbase_routines_mc /\
-               read RIP s = word(pc + 0xfb3) /\
-               read RSP s = stackpointer /\
-               read (memory :> bytes64 stackpointer) s = returnaddress /\
-               C_ARGUMENTS [p3; p1; p2; win; bf; neg] s /\
-               read events s = e)
-          (\s. read RIP s = returnaddress /\
-               read RSP s = word_add stackpointer (word 8) /\
-               (exists e2.
-                  read events s = APPEND e2 e /\
-                  e2 = f_events p3 p1 p2 win pc stackpointer returnaddress /\
-                  memaccess_inbounds e2
-                   [(p1,144); (p2,96); (p3,144); (win,6144);
-                    (word_sub stackpointer (word 544),552)]
-                   [(p3,144); (p2,96);
-                    (word_sub stackpointer (word 544),544)]))
-          (MAYCHANGE [RSP] ,,
-           MAYCHANGE [RIP; RAX; RCX; RDX; RSI; RDI; R8; R9; R10; R11] ,,
-           MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7;
-                      ZMM8; ZMM9; ZMM10; ZMM11; ZMM12; ZMM13; ZMM14; ZMM15] ,,
-           MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
-           MAYCHANGE [memory :> bytes(p3,144); memory :> bytes(p2,96);
-                      memory :> bytes(word_sub stackpointer (word 544),544)])`;;
+(* The local routines. Each is simulated instruction by instruction from
+   its entry to its return, the calls of the local field operations by
+   their safety theorems. No address and no branch depends on bf or neg:
+   the scan loads every table entry and bf only enters the masks. *)
 
 let p384_jscalarmulbase_jdoublesel_safe_goal =
  `exists f_events.
@@ -6608,18 +5282,69 @@ let p384_jscalarmulbase_jdoublesel_safe_goal =
            MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7;
                       ZMM8; ZMM9; ZMM10; ZMM11; ZMM12; ZMM13; ZMM14; ZMM15] ,,
            MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
-           MAYCHANGE [memory :> bytes(p3,144); memory :> bytes(out,96);
-                      memory :> bytes(word_sub stackpointer (word 544),544)])`;;
+           MAYCHANGE
+            [memory :> bytes(p3,144); memory :> bytes(out,96);
+             memory :> bytes(word_sub stackpointer (word 544),544)])`;;
+
+let p384_jscalarmulbase_jmixaddsel_safe_goal =
+ `exists f_events.
+    forall e p3 p1 p2 win bf neg pc stackpointer returnaddress.
+     ALL (nonoverlapping (word_sub stackpointer (word 544),552))
+         [(word pc,LENGTH p384_jscalarmulbase_routines_mc);
+          (p1,144); (p2,96); (p3,144); (win,6144)] /\
+     ALL (nonoverlapping (p3,144))
+         [(word pc,LENGTH p384_jscalarmulbase_routines_mc);
+          (p2,96); (win,6144)] /\
+     ALL (nonoverlapping (p2,96))
+         [(word pc,LENGTH p384_jscalarmulbase_routines_mc); (win,6144)]
+     ==> ensures x86
+          (\s. bytes_loaded s (word pc) p384_jscalarmulbase_routines_mc /\
+               read RIP s = word(pc + 0xfb3) /\
+               read RSP s = stackpointer /\
+               read (memory :> bytes64 stackpointer) s = returnaddress /\
+               C_ARGUMENTS [p3; p1; p2; win; bf; neg] s /\
+               read events s = e)
+          (\s. read RIP s = returnaddress /\
+               read RSP s = word_add stackpointer (word 8) /\
+               (exists e2.
+                  read events s = APPEND e2 e /\
+                  e2 = f_events p3 p1 p2 win pc stackpointer returnaddress /\
+                  memaccess_inbounds e2
+                   [(p1,144); (p2,96); (p3,144); (win,6144);
+                    (word_sub stackpointer (word 544),552)]
+                   [(p3,144); (p2,96);
+                    (word_sub stackpointer (word 544),544)]))
+          (MAYCHANGE [RSP] ,,
+           MAYCHANGE [RIP; RAX; RCX; RDX; RSI; RDI; R8; R9; R10; R11] ,,
+           MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7;
+                      ZMM8; ZMM9; ZMM10; ZMM11; ZMM12; ZMM13; ZMM14; ZMM15] ,,
+           MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
+           MAYCHANGE
+            [memory :> bytes(p3,144); memory :> bytes(p2,96);
+             memory :> bytes(word_sub stackpointer (word 544),544)])`;;
+
+let CB_LOCAL_ROUTINE_SAFE_TAC =
+  CB_SAFE_ROUTINE_TAC cb_blob
+   (0x2567,bignum_mul_p384_tmc,
+    CB_LOCAL_SAFE
+     (bignum_mul_p384_tmc,
+      BIGNUM_MUL_P384_NOIBT_SUBROUTINE_SAFE,
+      BIGNUM_MUL_P384_SAFE,96))
+   (0x298c,bignum_sqr_p384_tmc,
+    CB_LOCAL_SAFE
+     (bignum_sqr_p384_tmc,
+      BIGNUM_SQR_P384_NOIBT_SUBROUTINE_SAFE,
+      BIGNUM_SQR_P384_SAFE,96));;
 
 let P384_JSCALARMULBASE_JDOUBLESEL_SAFE = time prove
  (p384_jscalarmulbase_jdoublesel_safe_goal,
-  CB_SAFE_ROUTINE_TAC P384_JSCALARMULBASE_ROUTINES_EXEC
-    CB_SAFE_CALLEES CB_SAFE_CALLS 544);;
+  CB_LOCAL_ROUTINE_SAFE_TAC 544);;
 
 let P384_JSCALARMULBASE_JMIXADDSEL_SAFE = time prove
  (p384_jscalarmulbase_jmixaddsel_safe_goal,
-  CB_SAFE_ROUTINE_TAC P384_JSCALARMULBASE_ROUTINES_EXEC
-    CB_SAFE_CALLEES CB_SAFE_CALLS 544);;
+  CB_LOCAL_ROUTINE_SAFE_TAC 544);;
+
+(* The main code. *)
 
 let full_spec,public_vars = mk_safety_spec
     ~readonly_objects:[`word tables:int64`,`46176`]
@@ -6665,15 +5390,14 @@ let P384_JSCALARMULBASE_SAFE = time prove
                 [memory :> bytes (res,144);
                  memory :> bytes (stackpointer,1072)])`,
   ASSERT_CONCL_TAC full_spec THEN
-  BM_SAFE_TAC
-   (p384_jscalarmulbase_tmc',P384_JSCALARMULBASE_EXEC,
-    p384_jscalarmulbase_routines_mc)
-   P384_JSCALARMULBASE_BYTES_LOADED_DATA
+  HMB_SAFE_TAC p384_jscalarmulbase_config
    P384_JSCALARMULBASE_JDOUBLESEL_SAFE
    P384_JSCALARMULBASE_JMIXADDSEL_SAFE);;
 
-let P384_JSCALARMULBASE_NOIBT_SUBROUTINE_SAFE = time prove
- (`exists f_events.
+(* The subroutine, first with the precise SIMD frame. *)
+
+let p384_jscalarmulbase_noibt_safe_goal =
+ `exists f_events.
     forall e res scalar tables pc stackpointer returnaddress.
         riprel32_within_bounds tables (pc + 531) /\
         ALL (nonoverlapping (word_sub stackpointer (word 1120),1120))
@@ -6711,7 +5435,10 @@ let P384_JSCALARMULBASE_NOIBT_SUBROUTINE_SAFE = time prove
              MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
              MAYCHANGE
              [memory :> bytes (res,144);
-              memory :> bytes (word_sub stackpointer (word 1120),1120)])`,
+              memory :> bytes (word_sub stackpointer (word 1120),1120)])`;;
+
+let P384_JSCALARMULBASE_NOIBT_SAFE_SUBROUTINE_LEMMA = time prove
+ (hmb_simd_frame 15 p384_jscalarmulbase_noibt_safe_goal,
   REWRITE_TAC[P384_JSCALARMULBASE_BYTES_LOADED_DATA;
               fst P384_JSCALARMULBASE_EXEC] THEN
   X86_ADD_RETURN_STACK_TAC P384_JSCALARMULBASE_EXEC
@@ -6720,6 +5447,11 @@ let P384_JSCALARMULBASE_NOIBT_SUBROUTINE_SAFE = time prove
     P384_JSCALARMULBASE_SAFE)
    `[RBX; RBP; R12; R13; R14; R15]` 1120 THEN
   DISCHARGE_SAFETY_PROPERTY_TAC);;
+
+let P384_JSCALARMULBASE_NOIBT_SUBROUTINE_SAFE = time prove
+ (p384_jscalarmulbase_noibt_safe_goal,
+  HMB_FRAME_WEAKEN_SAFE_TAC
+   P384_JSCALARMULBASE_NOIBT_SAFE_SUBROUTINE_LEMMA);;
 
 let P384_JSCALARMULBASE_SUBROUTINE_SAFE = time prove
  (`exists f_events.
@@ -6771,27 +5503,6 @@ let P384_JSCALARMULBASE_SUBROUTINE_SAFE = time prove
 (* Constant-time and memory safety proof of Windows ABI version.             *)
 (* ------------------------------------------------------------------------- *)
 
-(* The safety counterpart of BM_STD_CALL_CORRECT_NONALT, with the same precise
-   SIMD frame for use in the Windows wrapper. *)
-
-let BM_STD_CALL_SAFE_NONALT = time prove
- (subst
-   [`MAYCHANGE [RIP] ,,
-     MAYCHANGE [RAX; RCX; RDX; RSI; RDI; R8; R9; R10; R11] ,,
-     MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7;
-                ZMM8; ZMM9; ZMM10; ZMM11; ZMM12; ZMM13; ZMM14; ZMM15] ,,
-     MAYCHANGE [CF; PF; AF; ZF; SF; OF] ,, MAYCHANGE [events]`,
-    `MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI`]
-   (concl P384_JSCALARMULBASE_NOIBT_SUBROUTINE_SAFE),
-  REWRITE_TAC[P384_JSCALARMULBASE_BYTES_LOADED_DATA;
-              fst P384_JSCALARMULBASE_EXEC] THEN
-  X86_ADD_RETURN_STACK_TAC P384_JSCALARMULBASE_EXEC
-   (REWRITE_RULE[P384_JSCALARMULBASE_BYTES_LOADED_DATA;
-                 fst P384_JSCALARMULBASE_EXEC]
-    P384_JSCALARMULBASE_SAFE)
-   `[RBX; RBP; R12; R13; R14; R15]` 1120 THEN
-  DISCHARGE_SAFETY_PROPERTY_TAC);;
-
 let P384_JSCALARMULBASE_NOIBT_WINDOWS_SUBROUTINE_SAFE = time prove
  (`exists f_events.
     forall e res scalar tables pc stackpointer returnaddress.
@@ -6832,73 +5543,12 @@ let P384_JSCALARMULBASE_NOIBT_WINDOWS_SUBROUTINE_SAFE = time prove
              MAYCHANGE
              [memory :> bytes (res,144);
               memory :> bytes (word_sub stackpointer (word 1312),1312)])`,
-  ASSUME_CALLEE_SAFETY_TAILED_TAC
-   (REWRITE_RULE[P384_JSCALARMULBASE_BYTES_LOADED_DATA;
-                 fst P384_JSCALARMULBASE_EXEC] BM_STD_CALL_SAFE_NONALT)
-   "H_CALLEE" THEN
-  META_EXISTS_TAC THEN GEN_TAC THEN
-  REWRITE_TAC[P384_JSCALARMULBASE_BYTES_LOADED_DATA;
-              fst WINDOWS_P384_JSCALARMULBASE_EXEC] THEN
-  REPLICATE_TAC 4 GEN_TAC THEN WORD_FORALL_OFFSET_TAC 1312 THEN
-  REWRITE_TAC[ALL; WINDOWS_C_ARGUMENTS; SOME_FLAGS;
-              WINDOWS_MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN
-  REWRITE_TAC[NONOVERLAPPING_CLAUSES] THEN REPEAT STRIP_TAC THEN
-  ENSURES_PRESERVED_TAC "rsi_init" `RSI` THEN
-  ENSURES_PRESERVED_TAC "rdi_init" `RDI` THEN
-  ENSURES_PRESERVED_TAC "init_xmm6" `ZMM6 :> bottomhalf :> bottomhalf` THEN
-  ENSURES_PRESERVED_TAC "init_xmm7" `ZMM7 :> bottomhalf :> bottomhalf` THEN
-  ENSURES_PRESERVED_TAC "init_xmm8" `ZMM8 :> bottomhalf :> bottomhalf` THEN
-  ENSURES_PRESERVED_TAC "init_xmm9" `ZMM9 :> bottomhalf :> bottomhalf` THEN
-  ENSURES_PRESERVED_TAC "init_xmm10" `ZMM10 :> bottomhalf :> bottomhalf` THEN
-  ENSURES_PRESERVED_TAC "init_xmm11" `ZMM11 :> bottomhalf :> bottomhalf` THEN
-  ENSURES_PRESERVED_TAC "init_xmm12" `ZMM12 :> bottomhalf :> bottomhalf` THEN
-  ENSURES_PRESERVED_TAC "init_xmm13" `ZMM13 :> bottomhalf :> bottomhalf` THEN
-  ENSURES_PRESERVED_TAC "init_xmm14" `ZMM14 :> bottomhalf :> bottomhalf` THEN
-  ENSURES_PRESERVED_TAC "init_xmm15" `ZMM15 :> bottomhalf :> bottomhalf` THEN
-  REWRITE_TAC[READ_ZMM_BOTTOM_QUARTER'] THEN
-  REWRITE_TAC(map GSYM [YMM6; YMM7; YMM8; YMM9; YMM10; YMM11; YMM12;
-                         YMM13; YMM14; YMM15]) THEN
-  GHOST_INTRO_TAC `init_ymm6:int256` `read YMM6` THEN
-  GHOST_INTRO_TAC `init_ymm7:int256` `read YMM7` THEN
-  GHOST_INTRO_TAC `init_ymm8:int256` `read YMM8` THEN
-  GHOST_INTRO_TAC `init_ymm9:int256` `read YMM9` THEN
-  GHOST_INTRO_TAC `init_ymm10:int256` `read YMM10` THEN
-  GHOST_INTRO_TAC `init_ymm11:int256` `read YMM11` THEN
-  GHOST_INTRO_TAC `init_ymm12:int256` `read YMM12` THEN
-  GHOST_INTRO_TAC `init_ymm13:int256` `read YMM13` THEN
-  GHOST_INTRO_TAC `init_ymm14:int256` `read YMM14` THEN
-  GHOST_INTRO_TAC `init_ymm15:int256` `read YMM15` THEN
-  GLOBALIZE_PRECONDITION_TAC THEN
-  REPEAT(FIRST_X_ASSUM(SUBST1_TAC o SYM)) THEN
-  REWRITE_TAC(!simulation_precanon_thms) THEN ENSURES_INIT_TAC "s0" THEN
-  X86_STEPS_TAC WINDOWS_P384_JSCALARMULBASE_EXEC (1--16) THEN
-  REMOVE_THEN "H_CALLEE" (fun subth ->
-    X86_SUBROUTINE_SIM_TAC ~is_safety_thm:true
-      (p384_jscalarmulbase_windows_tmc,
-       WINDOWS_P384_JSCALARMULBASE_EXEC,
-       0x9c,p384_jscalarmulbase_tmc,subth)
-      [`e:(uarch_event)list`; `read RDI s`; `read RSI s`; `tables:num`;
-       `pc + 0x9c`; `read RSP s`; `read (memory :> bytes64 (read RSP s)) s`]
-      17) THENL
-   [EXISTS_E2_TAC(ref [`tables:num`;`pc:num`;`stackpointer:int64`]);
-    ALL_TAC] THEN
-  MAP_EVERY ABBREV_TAC
-   [`ymm6_epilog = read YMM6 s17`;
-    `ymm7_epilog = read YMM7 s17`;
-    `ymm8_epilog = read YMM8 s17`;
-    `ymm9_epilog = read YMM9 s17`;
-    `ymm10_epilog = read YMM10 s17`;
-    `ymm11_epilog = read YMM11 s17`;
-    `ymm12_epilog = read YMM12 s17`;
-    `ymm13_epilog = read YMM13 s17`;
-    `ymm14_epilog = read YMM14 s17`;
-    `ymm15_epilog = read YMM15 s17`] THEN
-  X86_STEPS_TAC WINDOWS_P384_JSCALARMULBASE_EXEC (18--31) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[MAYCHANGE_ZMM_QUARTER]) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[MAYCHANGE_YMM_SSE_QUARTER]) THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-  REPEAT CONJ_TAC THEN TRY(CONV_TAC WORD_BLAST) THEN
-  DISCHARGE_SAFETY_PROPERTY_TAC);;
+  HMB_WINDOWS_SAFE_TAC
+   (p384_jscalarmulbase_windows_tmc,
+    WINDOWS_P384_JSCALARMULBASE_EXEC)
+   (p384_jscalarmulbase_tmc,P384_JSCALARMULBASE_EXEC,
+    P384_JSCALARMULBASE_NOIBT_SAFE_SUBROUTINE_LEMMA)
+   P384_JSCALARMULBASE_BYTES_LOADED_DATA 1312 (15,0x9c,17,31));;
 
 let P384_JSCALARMULBASE_WINDOWS_SUBROUTINE_SAFE = time prove
  (`exists f_events.

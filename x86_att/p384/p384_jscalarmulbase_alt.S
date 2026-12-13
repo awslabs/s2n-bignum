@@ -29,15 +29,17 @@
 //
 //   acc := 2 * acc, then acc := acc + d(m,i) * G for m = 7, 6, ..., 0
 //
-// starting from the point at infinity, where d(m,i) is the signed sum
-// over the teeth of block m, sum_t (2 * u_{49m+7t+i} - 1) * 2^(49m+7t),
-// so that acc = (kf OR 1) * G at the end. Then G is subtracted if kf is
-// even, and the result negated if the scalar was folded. Each d(m,i) * G
-// is a precomputed affine point (the digit with its top tooth +1, indexed
-// by the other teeth) or its negation. Folding keeps every accumulator
-// value distinct from the point added to it (as in BoringSSL), so no mixed
-// addition is a doubling; the point at infinity and opposite points are
-// handled by the mixed addition.
+// starting from the point at infinity, where d(m,i) is the signed sum over
+// the teeth of block m, sum_t (2 * u_{49m+7t+i} - 1) * 2^(49m+7t), so that
+// acc = (kf OR 1) * G at the end. Then G is subtracted if kf is even, and
+// the result negated if the scalar was folded. Flipping all the teeth of a
+// digit negates it, so the table holds the affine points d(m,i) * G only
+// for the digits with top tooth +1 (32 for the top block, 64 for each
+// other), indexed by the other teeth; a digit with top tooth -1 uses the
+// entry of the complemented other teeth, negated. Folding keeps every
+// accumulator value distinct from the point added to it (as in BoringSSL),
+// so no mixed addition is a doubling; the point at infinity and opposite
+// points are handled by the mixed addition.
 //
 // Each table lookup scans the 32 entries of the top block's row or the 64
 // of another block's row in full, so the timing and memory access pattern
@@ -64,11 +66,6 @@
         .text
         .balign 32
 
-// Size of individual field elements
-
-#define NUMSIZE 48
-#define JACSIZE (3*NUMSIZE)
-
 // Intermediate variables on the stack: the accumulator, the selected table
 // entry (the next point to add), the accumulator minus G, the scalar word w
 // (7 words), the result pointer and the masks for an even and for a folded
@@ -84,6 +81,59 @@
 #define FOLDM 456
 
 #define NSPACE 472
+
+// The comb digit of a block. %rax = the 64 bits of w from bit 64 * q + R,
+// [%rsp+LO] and [%rsp+HI] being words q and q + 1 of w, has tooth t of the
+// block at bit 7 * t. The T teeth (7, or 6 for the top block) are gathered
+// in %ecx (tooth t at bit t). The table holds the digits with top tooth
+// set, and a digit with top tooth clear is the negation of the one with
+// all its teeth flipped. So %r9 = 1 - (top tooth) is the negation flag, the
+// entry index is idx = (%ecx XOR -r9) AND (2^(T-1) - 1), and %r8 = idx + 1
+// (the routines select entry %r8 - 1 of the window, nothing if %r8 = 0).
+
+#define combtooth(S,T)                          \
+        movq    %rax, %rdx ;                       \
+        shrq    $S, %rdx ;                         \
+        andl    $1, %edx ;                         \
+        shll    $T, %edx ;                         \
+        orl     %edx, %ecx
+
+#define combsign(T,M)                           \
+        movl    %ecx, %r9d ;                       \
+        shrl    $T, %r9d ;                         \
+        xorl    $1, %r9d ;                         \
+        movl    %r9d, %eax ;                       \
+        negl    %eax;                            \
+        xorl    %eax, %ecx ;                       \
+        andl    $M, %ecx ;                         \
+        leal    1(%rcx), %r8d
+
+#define combdigit6(LO,HI,R)                     \
+        movq    LO(%rsp), %rax ;                  \
+        movq    HI(%rsp), %rdx ;                  \
+        shrdq   $R, %rdx, %rax ;                    \
+        movl    %eax, %ecx ;                       \
+        andl    $1, %ecx ;                         \
+        combtooth(7,1);                         \
+        combtooth(14,2);                        \
+        combtooth(21,3);                        \
+        combtooth(28,4);                        \
+        combtooth(35,5);                        \
+        combsign(5,31)
+
+#define combdigit7(LO,HI,R)                     \
+        movq    LO(%rsp), %rax ;                  \
+        movq    HI(%rsp), %rdx ;                  \
+        shrdq   $R, %rdx, %rax ;                    \
+        movl    %eax, %ecx ;                       \
+        andl    $1, %ecx ;                         \
+        combtooth(7,1);                         \
+        combtooth(14,2);                        \
+        combtooth(21,3);                        \
+        combtooth(28,4);                        \
+        combtooth(35,5);                        \
+        combtooth(42,6);                        \
+        combsign(6,63)
 
 // Stable homes for the table pointer and the iteration counter. The local
 // point operations preserve %rbx, %rbp and %r12-r15.
@@ -235,13 +285,13 @@ Lp384_jscalarmulbase_alt_standard:
         shrdq   $1, %r12, %r11
         shrdq   $1, %r13, %r12
         shrq    $1, %r13
-        movq    %r8, 384(%rsp)
-        movq    %r9, 392(%rsp)
-        movq    %r10, 400(%rsp)
-        movq    %r11, 408(%rsp)
-        movq    %r12, 416(%rsp)
-        movq    %r13, 424(%rsp)
-        movq    $1,  432(%rsp)
+        movq    %r8, SCALARW(%rsp)
+        movq    %r9, SCALARW+8(%rsp)
+        movq    %r10, SCALARW+16(%rsp)
+        movq    %r11, SCALARW+24(%rsp)
+        movq    %r12, SCALARW+32(%rsp)
+        movq    %r13, SCALARW+40(%rsp)
+        movq    $1,  SCALARW+48(%rsp)
 
 // Initialize the accumulator to the point at infinity (all zeros)
 
@@ -270,421 +320,82 @@ Lp384_jscalarmulbase_alt_standard:
         leaq    S2N_BN_SYMBOL(p384_jscalarmulbase_alt_table)(%rip), tab
         movq    $7, iter
 
-// Main loop: iteration i = 6, 5, ..., 0 (iter = i + 1). At the start w = u * 2^(6 - i),
-// so tooth t of block m in this iteration is bit 6 + 49 * m + 7 * t of w.
-// Each point operation also selects the table entry for the next one.
+// Main loop: iteration i = 6, 5, ..., 0 (iter = i + 1). At its start
+// w = u * 2^(6 - i), so tooth t of block m is bit 6 + 49 * m + 7 * t
+// of w. Each point operation also selects the entry for the next one.
 
 Lp384_jscalarmulbase_alt_loop:
 
-// Double the accumulator, selecting the top block's entry
-
-// Digit of block 7 (the top block): teeth at bits 349, 356, ..., 384 of w
-        movq    424(%rsp), %rax
-        movq    432(%rsp), %rdx
-        shrdq   $29, %rdx, %rax
-        movl    %eax, %ecx
-        andl    $1, %ecx
-        movq    %rax, %rdx
-        shrq    $7, %rdx
-        andl    $1, %edx
-        shll    $1, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $14, %rdx
-        andl    $1, %edx
-        shll    $2, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $21, %rdx
-        andl    $1, %edx
-        shll    $3, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $28, %rdx
-        andl    $1, %edx
-        shll    $4, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $35, %rdx
-        andl    $1, %edx
-        shll    $5, %edx
-        orl     %edx, %ecx
-        movl    %ecx, %r9d
-        shrl    $5, %r9d
-        xorl    $1, %r9d
-        movl    %r9d, %eax
-        negl    %eax
-        xorl    %eax, %ecx
-        andl    $31, %ecx
-        leal    1(%rcx), %r8d
+// Double the accumulator and select the entry for the digit of block 7
+// (the top block: teeth at bits 349, 356, ..., 384 of w)
+        combdigit6(SCALARW+40,SCALARW+48,29)
         movq    tab, %rcx
-        leaq    0(%rsp), %rdi
-        leaq    0(%rsp), %rsi
-        leaq    144(%rsp), %rdx
+        leaq    ACC(%rsp), %rdi
+        leaq    ACC(%rsp), %rsi
+        leaq    TABENT(%rsp), %rdx
         CFI_CALL(Lp384_jscalarmulbase_alt_p384_jdouble)
 
-// Add the entry of block 7 (the top block), selecting block 6's entry
-
-// Digit of block 6: teeth at bits 300, 307, ..., 342 of w
-        movq    416(%rsp), %rax
-        movq    424(%rsp), %rdx
-        shrdq   $44, %rdx, %rax
-        movl    %eax, %ecx
-        andl    $1, %ecx
-        movq    %rax, %rdx
-        shrq    $7, %rdx
-        andl    $1, %edx
-        shll    $1, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $14, %rdx
-        andl    $1, %edx
-        shll    $2, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $21, %rdx
-        andl    $1, %edx
-        shll    $3, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $28, %rdx
-        andl    $1, %edx
-        shll    $4, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $35, %rdx
-        andl    $1, %edx
-        shll    $5, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $42, %rdx
-        andl    $1, %edx
-        shll    $6, %edx
-        orl     %edx, %ecx
-        movl    %ecx, %r9d
-        shrl    $6, %r9d
-        xorl    $1, %r9d
-        movl    %r9d, %eax
-        negl    %eax
-        xorl    %eax, %ecx
-        andl    $63, %ecx
-        leal    1(%rcx), %r8d
+// Add the entry of block 7 and select the entry for the digit of
+// block 6 (teeth at bits 300, 307, ..., 342 of w)
+        combdigit7(SCALARW+32,SCALARW+40,44)
         leaq    3072(tab), %rcx
-        leaq    0(%rsp), %rdi
-        leaq    0(%rsp), %rsi
-        leaq    144(%rsp), %rdx
+        leaq    ACC(%rsp), %rdi
+        leaq    ACC(%rsp), %rsi
+        leaq    TABENT(%rsp), %rdx
         CFI_CALL(Lp384_jscalarmulbase_alt_p384_jmixadd)
 
-// Add the entry of block 6, selecting block 5's entry
-
-// Digit of block 5: teeth at bits 251, 258, ..., 293 of w
-        movq    408(%rsp), %rax
-        movq    416(%rsp), %rdx
-        shrdq   $59, %rdx, %rax
-        movl    %eax, %ecx
-        andl    $1, %ecx
-        movq    %rax, %rdx
-        shrq    $7, %rdx
-        andl    $1, %edx
-        shll    $1, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $14, %rdx
-        andl    $1, %edx
-        shll    $2, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $21, %rdx
-        andl    $1, %edx
-        shll    $3, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $28, %rdx
-        andl    $1, %edx
-        shll    $4, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $35, %rdx
-        andl    $1, %edx
-        shll    $5, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $42, %rdx
-        andl    $1, %edx
-        shll    $6, %edx
-        orl     %edx, %ecx
-        movl    %ecx, %r9d
-        shrl    $6, %r9d
-        xorl    $1, %r9d
-        movl    %r9d, %eax
-        negl    %eax
-        xorl    %eax, %ecx
-        andl    $63, %ecx
-        leal    1(%rcx), %r8d
+// Add the entry of block 6 and select the entry for the digit of
+// block 5 (teeth at bits 251, 258, ..., 293 of w)
+        combdigit7(SCALARW+24,SCALARW+32,59)
         leaq    9216(tab), %rcx
-        leaq    0(%rsp), %rdi
-        leaq    0(%rsp), %rsi
-        leaq    144(%rsp), %rdx
+        leaq    ACC(%rsp), %rdi
+        leaq    ACC(%rsp), %rsi
+        leaq    TABENT(%rsp), %rdx
         CFI_CALL(Lp384_jscalarmulbase_alt_p384_jmixadd)
 
-// Add the entry of block 5, selecting block 4's entry
-
-// Digit of block 4: teeth at bits 202, 209, ..., 244 of w
-        movq    408(%rsp), %rax
-        movq    416(%rsp), %rdx
-        shrdq   $10, %rdx, %rax
-        movl    %eax, %ecx
-        andl    $1, %ecx
-        movq    %rax, %rdx
-        shrq    $7, %rdx
-        andl    $1, %edx
-        shll    $1, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $14, %rdx
-        andl    $1, %edx
-        shll    $2, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $21, %rdx
-        andl    $1, %edx
-        shll    $3, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $28, %rdx
-        andl    $1, %edx
-        shll    $4, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $35, %rdx
-        andl    $1, %edx
-        shll    $5, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $42, %rdx
-        andl    $1, %edx
-        shll    $6, %edx
-        orl     %edx, %ecx
-        movl    %ecx, %r9d
-        shrl    $6, %r9d
-        xorl    $1, %r9d
-        movl    %r9d, %eax
-        negl    %eax
-        xorl    %eax, %ecx
-        andl    $63, %ecx
-        leal    1(%rcx), %r8d
+// Add the entry of block 5 and select the entry for the digit of
+// block 4 (teeth at bits 202, 209, ..., 244 of w)
+        combdigit7(SCALARW+24,SCALARW+32,10)
         leaq    15360(tab), %rcx
-        leaq    0(%rsp), %rdi
-        leaq    0(%rsp), %rsi
-        leaq    144(%rsp), %rdx
+        leaq    ACC(%rsp), %rdi
+        leaq    ACC(%rsp), %rsi
+        leaq    TABENT(%rsp), %rdx
         CFI_CALL(Lp384_jscalarmulbase_alt_p384_jmixadd)
 
-// Add the entry of block 4, selecting block 3's entry
-
-// Digit of block 3: teeth at bits 153, 160, ..., 195 of w
-        movq    400(%rsp), %rax
-        movq    408(%rsp), %rdx
-        shrdq   $25, %rdx, %rax
-        movl    %eax, %ecx
-        andl    $1, %ecx
-        movq    %rax, %rdx
-        shrq    $7, %rdx
-        andl    $1, %edx
-        shll    $1, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $14, %rdx
-        andl    $1, %edx
-        shll    $2, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $21, %rdx
-        andl    $1, %edx
-        shll    $3, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $28, %rdx
-        andl    $1, %edx
-        shll    $4, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $35, %rdx
-        andl    $1, %edx
-        shll    $5, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $42, %rdx
-        andl    $1, %edx
-        shll    $6, %edx
-        orl     %edx, %ecx
-        movl    %ecx, %r9d
-        shrl    $6, %r9d
-        xorl    $1, %r9d
-        movl    %r9d, %eax
-        negl    %eax
-        xorl    %eax, %ecx
-        andl    $63, %ecx
-        leal    1(%rcx), %r8d
+// Add the entry of block 4 and select the entry for the digit of
+// block 3 (teeth at bits 153, 160, ..., 195 of w)
+        combdigit7(SCALARW+16,SCALARW+24,25)
         leaq    21504(tab), %rcx
-        leaq    0(%rsp), %rdi
-        leaq    0(%rsp), %rsi
-        leaq    144(%rsp), %rdx
+        leaq    ACC(%rsp), %rdi
+        leaq    ACC(%rsp), %rsi
+        leaq    TABENT(%rsp), %rdx
         CFI_CALL(Lp384_jscalarmulbase_alt_p384_jmixadd)
 
-// Add the entry of block 3, selecting block 2's entry
-
-// Digit of block 2: teeth at bits 104, 111, ..., 146 of w
-        movq    392(%rsp), %rax
-        movq    400(%rsp), %rdx
-        shrdq   $40, %rdx, %rax
-        movl    %eax, %ecx
-        andl    $1, %ecx
-        movq    %rax, %rdx
-        shrq    $7, %rdx
-        andl    $1, %edx
-        shll    $1, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $14, %rdx
-        andl    $1, %edx
-        shll    $2, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $21, %rdx
-        andl    $1, %edx
-        shll    $3, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $28, %rdx
-        andl    $1, %edx
-        shll    $4, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $35, %rdx
-        andl    $1, %edx
-        shll    $5, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $42, %rdx
-        andl    $1, %edx
-        shll    $6, %edx
-        orl     %edx, %ecx
-        movl    %ecx, %r9d
-        shrl    $6, %r9d
-        xorl    $1, %r9d
-        movl    %r9d, %eax
-        negl    %eax
-        xorl    %eax, %ecx
-        andl    $63, %ecx
-        leal    1(%rcx), %r8d
+// Add the entry of block 3 and select the entry for the digit of
+// block 2 (teeth at bits 104, 111, ..., 146 of w)
+        combdigit7(SCALARW+8,SCALARW+16,40)
         leaq    27648(tab), %rcx
-        leaq    0(%rsp), %rdi
-        leaq    0(%rsp), %rsi
-        leaq    144(%rsp), %rdx
+        leaq    ACC(%rsp), %rdi
+        leaq    ACC(%rsp), %rsi
+        leaq    TABENT(%rsp), %rdx
         CFI_CALL(Lp384_jscalarmulbase_alt_p384_jmixadd)
 
-// Add the entry of block 2, selecting block 1's entry
-
-// Digit of block 1: teeth at bits 55, 62, ..., 97 of w
-        movq    384(%rsp), %rax
-        movq    392(%rsp), %rdx
-        shrdq   $55, %rdx, %rax
-        movl    %eax, %ecx
-        andl    $1, %ecx
-        movq    %rax, %rdx
-        shrq    $7, %rdx
-        andl    $1, %edx
-        shll    $1, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $14, %rdx
-        andl    $1, %edx
-        shll    $2, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $21, %rdx
-        andl    $1, %edx
-        shll    $3, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $28, %rdx
-        andl    $1, %edx
-        shll    $4, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $35, %rdx
-        andl    $1, %edx
-        shll    $5, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $42, %rdx
-        andl    $1, %edx
-        shll    $6, %edx
-        orl     %edx, %ecx
-        movl    %ecx, %r9d
-        shrl    $6, %r9d
-        xorl    $1, %r9d
-        movl    %r9d, %eax
-        negl    %eax
-        xorl    %eax, %ecx
-        andl    $63, %ecx
-        leal    1(%rcx), %r8d
+// Add the entry of block 2 and select the entry for the digit of
+// block 1 (teeth at bits 55, 62, ..., 97 of w)
+        combdigit7(SCALARW,SCALARW+8,55)
         leaq    33792(tab), %rcx
-        leaq    0(%rsp), %rdi
-        leaq    0(%rsp), %rsi
-        leaq    144(%rsp), %rdx
+        leaq    ACC(%rsp), %rdi
+        leaq    ACC(%rsp), %rsi
+        leaq    TABENT(%rsp), %rdx
         CFI_CALL(Lp384_jscalarmulbase_alt_p384_jmixadd)
 
-// Add the entry of block 1, selecting block 0's entry
-
-// Digit of block 0: teeth at bits 6, 13, ..., 48 of w
-        movq    384(%rsp), %rax
-        movq    392(%rsp), %rdx
-        shrdq   $6, %rdx, %rax
-        movl    %eax, %ecx
-        andl    $1, %ecx
-        movq    %rax, %rdx
-        shrq    $7, %rdx
-        andl    $1, %edx
-        shll    $1, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $14, %rdx
-        andl    $1, %edx
-        shll    $2, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $21, %rdx
-        andl    $1, %edx
-        shll    $3, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $28, %rdx
-        andl    $1, %edx
-        shll    $4, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $35, %rdx
-        andl    $1, %edx
-        shll    $5, %edx
-        orl     %edx, %ecx
-        movq    %rax, %rdx
-        shrq    $42, %rdx
-        andl    $1, %edx
-        shll    $6, %edx
-        orl     %edx, %ecx
-        movl    %ecx, %r9d
-        shrl    $6, %r9d
-        xorl    $1, %r9d
-        movl    %r9d, %eax
-        negl    %eax
-        xorl    %eax, %ecx
-        andl    $63, %ecx
-        leal    1(%rcx), %r8d
+// Add the entry of block 1 and select the entry for the digit of
+// block 0 (teeth at bits 6, 13, ..., 48 of w)
+        combdigit7(SCALARW,SCALARW+8,6)
         leaq    39936(tab), %rcx
-        leaq    0(%rsp), %rdi
-        leaq    0(%rsp), %rsi
-        leaq    144(%rsp), %rdx
+        leaq    ACC(%rsp), %rdi
+        leaq    ACC(%rsp), %rsi
+        leaq    TABENT(%rsp), %rdx
         CFI_CALL(Lp384_jscalarmulbase_alt_p384_jmixadd)
 
 // Add the entry of block 0, selecting nothing
@@ -692,9 +403,9 @@ Lp384_jscalarmulbase_alt_loop:
         xorl    %r8d, %r8d
         xorl    %r9d, %r9d
         movq    tab, %rcx
-        leaq    0(%rsp), %rdi
-        leaq    0(%rsp), %rsi
-        leaq    144(%rsp), %rdx
+        leaq    ACC(%rsp), %rdi
+        leaq    ACC(%rsp), %rsi
+        leaq    TABENT(%rsp), %rdx
         CFI_CALL(Lp384_jscalarmulbase_alt_p384_jmixadd)
 
 // Shift w left one bit for the next iteration
@@ -754,9 +465,9 @@ Lp384_jscalarmulbase_alt_loop:
         xorl    %r8d, %r8d
         xorl    %r9d, %r9d
         movq    tab, %rcx
-        leaq    240(%rsp), %rdi
-        leaq    0(%rsp), %rsi
-        leaq    144(%rsp), %rdx
+        leaq    TMPACC(%rsp), %rdi
+        leaq    ACC(%rsp), %rsi
+        leaq    TABENT(%rsp), %rdx
         CFI_CALL(Lp384_jscalarmulbase_alt_p384_jmixadd)
 
 // Take the accumulator minus G if kf was even
@@ -910,12 +621,11 @@ S2N_BN_SIZE_DIRECTIVE(p384_jscalarmulbase_alt)
 // ****************************************************************************
 // Local point operation: the code of p384_jdouble_alt with its field
 // multiplications and squarings as calls of the local copies below, and a
-// group of four entries of the scan of the 32-entry table window [%rcx]
-// after each of its 8 multiplications and squarings. Arguments: %rdi = output point,
-// %rsi = input point, %rcx = window, %r8 = bf (entry bf - 1 is
-// selected, none if bf = 0), %r9 = negation flag. At the end the selected
-// entry, with its y negated (p_384 - y) if %r9 is nonzero, is stored at
-// [%rdx].
+// group of four entries of the scan of the 32-entry table window [%rcx] after
+// each of its 8 multiplications and squarings. Arguments: %rdi = output point,
+// %rsi = input point, %rdx = where to store the selected entry, %rcx = window,
+// %r8 = bf (entry bf - 1 is selected, none if bf = 0), %r9 = negation flag (if
+// nonzero the stored entry has y negated, p_384 - y).
 // ****************************************************************************
 
 S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_jscalarmulbase_alt_p384_jdouble)
@@ -926,6 +636,13 @@ Lp384_jscalarmulbase_alt_p384_jdouble:
         movq    %rcx, (%rsp)
         movq    %r9, 8(%rsp)
         movq    %rdx, 16(%rsp)
+// Scan setup: %xmm6 = bf in all four dword lanes; %xmm7 = (n,n+1,n+2,n+3)
+// and %xmm12 = (n+1,...,n+4) for the first entry n of the current group
+// of four, both stepped by %xmm8 = (4,4,4,4); %xmm0-xmm5 accumulate the
+// selected entry. Lane k of (bf > n+k) XOR (bf > n+k+1) is all ones just
+// when bf = n+k+1, i.e. entry n+k is the selected one (the x86 model
+// of the proofs has no SSE2 pcmpeqd); pshufd spreads it into a mask
+// for the six 16-byte words of the entry.
         movd    %r8d, %xmm6
         pshufd  $0, %xmm6, %xmm6
         movq    $0x0000000100000000, %rax
@@ -2120,7 +1837,8 @@ Lp384_jscalarmulbase_alt_p384_jdouble:
         CFI_POP(%r12)
         CFI_POP(%rbp)
         CFI_POP(%rbx)
-// Store the selected entry, negating its y if required
+// Store the selected entry, negating its y if required: y := p_384 - y,
+// reduced as no table entry has y = 0 (%r9 = 0 if none is selected)
         movq    16(%rsp), %rsi
         movdqu  %xmm0, 0(%rsi)
         movdqu  %xmm1, 16(%rsi)
@@ -2162,12 +1880,12 @@ S2N_BN_SIZE_DIRECTIVE(Lp384_jscalarmulbase_alt_p384_jdouble)
 // ****************************************************************************
 // Local point operation: the code of p384_jmixadd_alt with its field
 // multiplications and squarings as calls of the local copies below, and a
-// group of four entries of the scan of the 64-entry table window [%rcx]
-// after each of the first 16 of its 18 field operations. Arguments: %rdi = output point,
-// %rsi = input point, %rdx = affine point to add, %rcx = window, %r8 = bf (entry bf - 1 is
-// selected, none if bf = 0), %r9 = negation flag. At the end the selected
-// entry, with its y negated (p_384 - y) if %r9 is nonzero, is stored at
-// [%rdx] (over that point, after its use).
+// group of four entries of the scan of the 64-entry table window [%rcx] after
+// each of the first 16 of its 18 field operations. Arguments: %rdi = output
+// point, %rsi = input point, %rdx = affine point to add, over which the
+// selected entry is stored after its use, %rcx = window, %r8 = bf (entry
+// bf - 1 is selected, none if bf = 0), %r9 = negation flag (if nonzero the
+// stored entry has y negated, p_384 - y).
 // ****************************************************************************
 
 S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_jscalarmulbase_alt_p384_jmixadd)
@@ -2178,6 +1896,7 @@ Lp384_jscalarmulbase_alt_p384_jmixadd:
         movq    %rcx, (%rsp)
         movq    %r9, 8(%rsp)
         movq    %rdx, 16(%rsp)
+// Scan setup, as in the local doubling
         movd    %r8d, %xmm6
         pshufd  $0, %xmm6, %xmm6
         movq    $0x0000000100000000, %rax
@@ -3883,6 +3602,8 @@ Lp384_jscalarmulbase_alt_p384_jmixadd:
         movq    %r10, 0x110(%rsp)
         sbbq    $0x0, %r11
         movq    %r11, 0x118(%rsp)
+// Test if z_1 = 0, i.e. the accumulator is the point at infinity, and if
+// so return (x_2, y_2, 1), else the computed result
         movq    0x160(%rsp), %rdi
         movq    0x120(%rsp), %rsi
         movq    0x60(%rsi), %rax
@@ -3968,7 +3689,8 @@ Lp384_jscalarmulbase_alt_p384_jmixadd:
         CFI_POP(%r12)
         CFI_POP(%rbp)
         CFI_POP(%rbx)
-// Store the selected entry, negating its y if required
+// Store the selected entry, negating its y if required: y := p_384 - y,
+// reduced as no table entry has y = 0 (%r9 = 0 if none is selected)
         movq    16(%rsp), %rsi
         movdqu  %xmm0, 0(%rsi)
         movdqu  %xmm1, 16(%rsi)

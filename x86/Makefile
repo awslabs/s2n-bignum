@@ -531,6 +531,12 @@ proofs/subroutine_signatures.ml: ../include/s2n-bignum.h ; cd .. && python3 tool
 
 # Cases where a proof uses other proofs for lemmas and/or subroutines
 
+# The four P-384 signed-comb fixed-base proofs share the proofs in
+# x86/proofs/utils/p384_scalarmulbase_common.ml, which loads the comb
+# mathematics in common/p384_signed_comb.ml.
+P384_SCALARMULBASE_PROOF_UTILS = proofs/utils/p384_scalarmulbase_common.ml \
+                                 ../common/p384_signed_comb.ml
+
 curve25519/curve25519_x25519.native: curve25519/bignum_inv_p25519.native
 curve25519/curve25519_x25519_alt.native: curve25519/bignum_inv_p25519.native
 curve25519/curve25519_x25519_byte.native: curve25519/bignum_inv_p25519.native
@@ -564,12 +570,9 @@ p384/p384_jscalarmul.native: \
 p384/p384_jscalarmul_alt.native: \
     p384/p384_jadd_alt.native p384/p384_jdouble_alt.native p384/p384_jmixadd_alt.native \
     p384/bignum_inv_p384.native p384/bignum_mul_p384_alt.native
-p384/p384_jscalarmulbase.native: \
-    p384/p384_jdouble.native p384/p384_jmixadd.native \
-    p384/bignum_mul_p384.native p384/bignum_sqr_p384.native \
-    p384/p384_jscalarmulbase_alt.native
-p384/p384_jscalarmulbase_alt.native: \
-    p384/p384_jdouble_alt.native p384/p384_jmixadd_alt.native \
+p384/p384_jscalarmulbase.native: $(P384_SCALARMULBASE_PROOF_UTILS) \
+    p384/bignum_mul_p384.native p384/bignum_sqr_p384.native
+p384/p384_jscalarmulbase_alt.native: $(P384_SCALARMULBASE_PROOF_UTILS) \
     p384/bignum_mul_p384_alt.native p384/bignum_sqr_p384_alt.native
 p384/p384_jscalarmuldouble_VARIABLE_TIME.native: \
     p384/bignum_inv_p384.native p384/bignum_mul_p384.native p384/bignum_sqr_p384.native
@@ -584,12 +587,9 @@ p384/p384_montjscalarmul.native: \
 p384/p384_montjscalarmul_alt.native: \
     p384/p384_montjadd_alt.native p384/p384_montjdouble_alt.native p384/p384_montjmixadd_alt.native \
     p384/bignum_montinv_p384.native p384/bignum_montmul_p384_alt.native
-p384/p384_montjscalarmulbase.native: \
-    p384/p384_montjdouble.native p384/p384_montjmixadd.native \
-    p384/bignum_montmul_p384.native p384/bignum_montsqr_p384.native \
-    p384/p384_montjscalarmulbase_alt.native
-p384/p384_montjscalarmulbase_alt.native: \
-    p384/p384_montjdouble_alt.native p384/p384_montjmixadd_alt.native \
+p384/p384_montjscalarmulbase.native: $(P384_SCALARMULBASE_PROOF_UTILS) \
+    p384/bignum_montmul_p384.native p384/bignum_montsqr_p384.native
+p384/p384_montjscalarmulbase_alt.native: $(P384_SCALARMULBASE_PROOF_UTILS) \
     p384/bignum_montmul_p384_alt.native p384/bignum_montsqr_p384_alt.native
 p384/p384_montjscalarmuldouble_VARIABLE_TIME.native: \
     p384/p384_montjdouble.native \
