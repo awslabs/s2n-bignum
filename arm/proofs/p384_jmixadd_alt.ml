@@ -2804,7 +2804,119 @@ let represents2_plain_p384 = new_definition
         x < p_384 /\ y < p_384 /\
         SOME(paired (modular_decode (384,p_384)) (x,y)) = P`;;
 
-let P384_JMIXADD_ALT_CORRECT = time prove
+(* ------------------------------------------------------------------------- *)
+(* Extra lemmas for the case P1 = P2 of the strong specification.            *)
+(* ------------------------------------------------------------------------- *)
+
+(*** If a Jacobian triple and an affine pair represent the same point, ***)
+(*** then z1 <> 0 and x1 == x2 * z1^2                                  ***)
+
+let samelemma = prove
+ (`!P x1 y1 z1 x2 y2.
+        represents_plain_p384 P (x1,y1,z1) /\
+        represents2_plain_p384 P (x2,y2)
+        ==> ~(z1 = 0) /\
+            (&x1:int == &x2 * &z1 pow 2) (mod &p_384)`,
+  REPEAT GEN_TAC THEN
+  REWRITE_TAC[represents_plain_p384; represents2_plain_p384; tripled; paired;
+              modular_decode] THEN
+  DISCH_THEN(CONJUNCTS_THEN2
+   (MP_TAC o last o CONJUNCTS) (SUBST1_TAC o SYM o last o CONJUNCTS)) THEN
+  REWRITE_TAC[GSYM weierstrass_of_affine_p384] THEN
+  W(MP_TAC o PART_MATCH (lhand o rand) WEIERSTRASS_OF_JACOBIAN_EQ o
+    lhand o snd) THEN
+  ANTS_TAC THENL
+   [REWRITE_TAC[FIELD_INTEGER_MOD_RING; PRIME_P384] THEN
+    REWRITE_TAC[jacobian_point; IN_INTEGER_MOD_RING_CARRIER] THEN
+    REWRITE_TAC[INT_REM_POS_EQ; INT_LT_REM_EQ] THEN
+    REWRITE_TAC[p_384] THEN CONV_TAC INT_REDUCE_CONV;
+    DISCH_THEN SUBST1_TAC] THEN
+  SUBGOAL_THEN `&1 rem &p_384 = &1` ASSUME_TAC THENL
+   [REWRITE_TAC[p_384] THEN CONV_TAC INT_REDUCE_CONV; ALL_TAC] THEN
+  ASM_REWRITE_TAC[jacobian_eq; INTEGER_MOD_RING_CLAUSES; INT_POW_ONE;
+                  INT_MUL_RID; INT_REM_REM; INT_OF_NUM_EQ; ARITH_EQ] THEN
+  CONV_TAC INT_REM_DOWN_CONV THEN REWRITE_TAC[INT_REM_EQ] THEN
+  STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
+  DISCH_THEN SUBST_ALL_TAC THEN
+  POP_ASSUM_LIST(MP_TAC o end_itlist CONJ) THEN
+  REWRITE_TAC[MULT_CLAUSES; INT_REM_ZERO]);;
+
+(*** The specific chain of field operations computing resz. By the end ***)
+(*** of the simulation the equations for zp2 = sqr(z1) and x2a =       ***)
+(*** mul(zp2,x2) have been substituted into the one for xd.            ***)
+
+let reszlemma = prove
+ (`!x1 x2 z1 xd resz.
+        (&x1:int == &x2 * &z1 pow 2) (mod &p_384) /\
+        &xd = (&((z1 EXP 2 MOD p_384 * x2) MOD p_384) - &x1) rem &p_384 /\
+        &resz = &(xd * z1) rem &p_384
+        ==> (&resz:int == &0) (mod &p_384)`,
+  REPEAT GEN_TAC THEN
+  REWRITE_TAC[GSYM INT_OF_NUM_CLAUSES; GSYM INT_OF_NUM_REM] THEN
+  DISCH_THEN(CONJUNCTS_THEN2 MP_TAC
+   (CONJUNCTS_THEN2 ASSUME_TAC ASSUME_TAC)) THEN
+  ASM_REWRITE_TAC[] THEN CONV_TAC INT_REM_DOWN_CONV THEN
+  REWRITE_TAC[INT_CONG_LREM] THEN INTEGER_TAC);;
+
+(* ------------------------------------------------------------------------- *)
+(* The extra part of the strong specification. At the final state of the     *)
+(* main proof, this proves                                                   *)
+(*                                                                           *)
+(*   P1 = P2                                                                 *)
+(*   ==> represents_plain_p384 P1 (x1,y1,z1) /\                              *)
+(*       represents2_plain_p384 P2 (x2,y2)                                   *)
+(*       ==> (z coordinate of the output) = 0                                *)
+(*                                                                           *)
+(* The output z coordinate is resz = mul(xd,z1), where xd = x2a - x1 and     *)
+(* x2a = mul(sqr(z1),x2), and z1 <> 0 so the final multiplexing selects      *)
+(* resz. When P1 = P2, x1 == x2 * z1^2, so xd == 0 and resz == 0             *)
+(* (mod p_384), and resz < p_384. The results of the multiplications and     *)
+(* squarings are unconditional equations x = a MOD p_384, which are first    *)
+(* turned into x < p_384 /\ &x = &a rem &p_384 so that they are not used to  *)
+(* rewrite the goal. The simulation has already substituted them into one    *)
+(* another, so the fact about xd is in terms of z1 and x2 themselves.        *)
+(* ------------------------------------------------------------------------- *)
+
+let SAMEPOINT_TAC =
+  REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o MATCH_MP unilemma0)) THEN
+  DISCH_THEN(SUBST1_TAC o SYM) THEN
+  DISCH_THEN(fun th ->
+    STRIP_ASSUME_TAC(MATCH_MP samelemma th) THEN MP_TAC th) THEN
+  REWRITE_TAC[represents_plain_p384; represents2_plain_p384;
+              tripled; paired] THEN
+  STRIP_TAC THEN
+  REPEAT(FIRST_X_ASSUM(MP_TAC o check (is_imp o concl))) THEN
+  REPEAT(ANTS_TAC THENL
+   [REWRITE_TAC[p_384] THEN RULE_ASSUM_TAC(REWRITE_RULE[p_384]) THEN
+    CONV_TAC NUM_REDUCE_CONV THEN ASM BOUNDER_TAC[];
+    (DISCH_THEN(STRIP_ASSUME_TAC o MATCH_MP unilemma0) ORELSE
+     DISCH_THEN(STRIP_ASSUME_TAC o MATCH_MP unilemma1) ORELSE
+     STRIP_TAC)]) THEN
+  REWRITE_TAC[WORD_SUB_0; VAL_EQ_0; WORD_OR_EQ_0] THEN
+  REWRITE_TAC[GSYM CONJ_ASSOC] THEN
+  MP_TAC(SPEC `[z1_0:int64;z1_1;z1_2;z1_3;z1_4;z1_5]`
+   BIGNUM_OF_WORDLIST_EQ_0) THEN
+  ASM_REWRITE_TAC[ALL] THEN
+  DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN
+  ASM_REWRITE_TAC[] THEN
+  REWRITE_TAC[GSYM INT_OF_NUM_EQ] THEN
+  MATCH_MP_TAC INT_CONG_IMP_EQ THEN EXISTS_TAC `&p_384:int` THEN
+  CONJ_TAC THENL
+   [REWRITE_TAC[INT_SUB_RZERO; INT_ABS_NUM; INT_OF_NUM_LT] THEN
+    FIRST_ASSUM ACCEPT_TAC;
+    MATCH_MP_TAC reszlemma THEN
+    MAP_EVERY EXISTS_TAC [`x1:num`; `x2:num`; `z1:num`; `xd:num`] THEN
+    REPEAT CONJ_TAC THEN FIRST_ASSUM ACCEPT_TAC];;
+
+(* ------------------------------------------------------------------------- *)
+(* The strong specification: as the standard one, plus the fact that the     *)
+(* output z coordinate is 0 when the inputs P1 and P2 are the same point (P2 *)
+(* is always finite, being affine, so this is the case of a finite P1 equal  *)
+(* to P2, where the mixed addition gives the wrong answer and the caller     *)
+(* must do a doubling instead). The standard specifications follow from it.  *)
+(* ------------------------------------------------------------------------- *)
+
+let P384_JMIXADD_ALT_STRONG_CORRECT = time prove
  (`!p3 p1 t1 p2 t2 pc stackpointer.
         aligned 16 stackpointer /\
         ALL (nonoverlapping (stackpointer,288))
@@ -2819,10 +2931,14 @@ let P384_JMIXADD_ALT_CORRECT = time prove
                   bignum_pair_from_memory (p2,6) s = t2)
              (\s. read PC s = word (pc + 0x272c) /\
                   !P1 P2. represents_plain_p384 P1 t1 /\
-                          represents2_plain_p384 P2 t2 /\
-                          ~(P1 = P2)
-                          ==> represents_plain_p384 (group_mul p384_group P1 P2)
-                               (bignum_triple_from_memory(p3,6) s))
+                          represents2_plain_p384 P2 t2
+                          ==> (~(P1 = P2)
+                               ==> represents_plain_p384
+                                    (group_mul p384_group P1 P2)
+                                    (bignum_triple_from_memory(p3,6) s)) /\
+                              (P1 = P2
+                               ==> bignum_from_memory
+                                     (word_add p3 (word 96),6) s = 0))
           (MAYCHANGE [PC; X0; X1; X2; X3; X4; X5; X6; X7; X8; X9; X10;
                       X11; X12; X13; X14; X15; X16; X17; X19; X20;
                       X21; X22; X23; X24; X25; X26; X27] ,,
@@ -2878,6 +2994,13 @@ let P384_JMIXADD_ALT_CORRECT = time prove
   DISCARD_MATCHING_ASSUMPTIONS [`nonoverlapping_modulo a b c`] THEN
 
   MAP_EVERY X_GEN_TAC [`P1:(int#int)option`; `P2:(int#int)option`] THEN
+  REWRITE_TAC[TAUT
+   `(a /\ b ==> (~q ==> r) /\ (q ==> s)) <=>
+    (a /\ b /\ ~q ==> r) /\ (q ==> a /\ b ==> s)`] THEN
+  CONJ_TAC THENL [ALL_TAC; SAMEPOINT_TAC] THEN
+
+  (*** The case ~(P1 = P2) ***)
+
   REWRITE_TAC[represents_plain_p384; represents2_plain_p384;
               tripled; paired] THEN
   REWRITE_TAC[modular_decode; INT_OF_NUM_CLAUSES; INT_OF_NUM_REM] THEN
@@ -2936,6 +3059,68 @@ let P384_JMIXADD_ALT_CORRECT = time prove
   CONV_TAC INT_REM_DOWN_CONV THEN
   REPEAT CONJ_TAC THEN AP_THM_TAC THEN AP_TERM_TAC THEN INT_ARITH_TAC);;
 
+let P384_JMIXADD_ALT_CORRECT = time prove
+ (`!p3 p1 t1 p2 t2 pc stackpointer.
+        aligned 16 stackpointer /\
+        ALL (nonoverlapping (stackpointer,288))
+            [(word pc,0x2748); (p1,144); (p2,96); (p3,144)] /\
+        nonoverlapping (p3,144) (word pc,0x2748)
+        ==> ensures arm
+             (\s. aligned_bytes_loaded s (word pc) p384_jmixadd_alt_mc /\
+                  read PC s = word(pc + 0x18) /\
+                  read SP s = stackpointer /\
+                  C_ARGUMENTS [p3; p1; p2] s /\
+                  bignum_triple_from_memory (p1,6) s = t1 /\
+                  bignum_pair_from_memory (p2,6) s = t2)
+             (\s. read PC s = word (pc + 0x272c) /\
+                  !P1 P2. represents_plain_p384 P1 t1 /\
+                          represents2_plain_p384 P2 t2 /\
+                          ~(P1 = P2)
+                          ==> represents_plain_p384 (group_mul p384_group P1 P2)
+                               (bignum_triple_from_memory(p3,6) s))
+          (MAYCHANGE [PC; X0; X1; X2; X3; X4; X5; X6; X7; X8; X9; X10;
+                      X11; X12; X13; X14; X15; X16; X17; X19; X20;
+                      X21; X22; X23; X24; X25; X26; X27] ,,
+           MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
+           MAYCHANGE [memory :> bytes(p3,144);
+                      memory :> bytes(stackpointer,288)])`,
+  MP_TAC P384_JMIXADD_ALT_STRONG_CORRECT THEN
+  REPEAT(MATCH_MP_TAC MONO_FORALL THEN GEN_TAC) THEN
+  MATCH_MP_TAC MONO_IMP THEN REWRITE_TAC[] THEN
+  MATCH_MP_TAC(REWRITE_RULE[IMP_CONJ] ENSURES_POSTCONDITION_THM) THEN
+  REWRITE_TAC[] THEN MESON_TAC[]);;
+
+let P384_JMIXADD_ALT_STRONG_SUBROUTINE_LEMMA = time prove
+ (`!p3 p1 t1 p2 t2 pc stackpointer returnaddress.
+        aligned 16 stackpointer /\
+        ALL (nonoverlapping (word_sub stackpointer (word 368),368))
+            [(word pc,0x2748); (p1,144); (p2,96); (p3,144)] /\
+        nonoverlapping (p3,144) (word pc,0x2748)
+        ==> ensures arm
+             (\s. aligned_bytes_loaded s (word pc) p384_jmixadd_alt_mc /\
+                  read PC s = word pc /\
+                  read SP s = stackpointer /\
+                  read X30 s = returnaddress /\
+                  C_ARGUMENTS [p3; p1; p2] s /\
+                  bignum_triple_from_memory (p1,6) s = t1 /\
+                  bignum_pair_from_memory (p2,6) s = t2)
+             (\s. read PC s = returnaddress /\
+                  !P1 P2. represents_plain_p384 P1 t1 /\
+                          represents2_plain_p384 P2 t2
+                          ==> (~(P1 = P2)
+                               ==> represents_plain_p384
+                                    (group_mul p384_group P1 P2)
+                                    (bignum_triple_from_memory(p3,6) s)) /\
+                              (P1 = P2
+                               ==> bignum_from_memory
+                                     (word_add p3 (word 96),6) s = 0))
+          (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+           MAYCHANGE [memory :> bytes(p3,144);
+                      memory :> bytes(word_sub stackpointer (word 368),368)])`,
+  ARM_ADD_RETURN_STACK_TAC P384_JMIXADD_ALT_EXEC
+   P384_JMIXADD_ALT_STRONG_CORRECT
+    `[X19; X20; X21; X22; X23; X24; X25; X26; X27]` 368);;
+
 let P384_JMIXADD_ALT_SUBROUTINE_CORRECT = time prove
  (`!p3 p1 t1 p2 t2 pc stackpointer returnaddress.
         aligned 16 stackpointer /\
@@ -2959,9 +3144,11 @@ let P384_JMIXADD_ALT_SUBROUTINE_CORRECT = time prove
           (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
            MAYCHANGE [memory :> bytes(p3,144);
                       memory :> bytes(word_sub stackpointer (word 368),368)])`,
-  ARM_ADD_RETURN_STACK_TAC P384_JMIXADD_ALT_EXEC
-   P384_JMIXADD_ALT_CORRECT
-    `[X19; X20; X21; X22; X23; X24; X25; X26; X27]` 368);;
+  MP_TAC P384_JMIXADD_ALT_STRONG_SUBROUTINE_LEMMA THEN
+  REPEAT(MATCH_MP_TAC MONO_FORALL THEN GEN_TAC) THEN
+  MATCH_MP_TAC MONO_IMP THEN REWRITE_TAC[] THEN
+  MATCH_MP_TAC(REWRITE_RULE[IMP_CONJ] ENSURES_POSTCONDITION_THM) THEN
+  REWRITE_TAC[] THEN MESON_TAC[]);;
 
 
 (* ------------------------------------------------------------------------- *)
