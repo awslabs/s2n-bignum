@@ -537,6 +537,15 @@ proofs/subroutine_signatures.ml: ../include/s2n-bignum.h ; cd .. && python3 tool
 P384_SCALARMULBASE_PROOF_UTILS = proofs/utils/p384_scalarmulbase_common.ml \
                                  ../common/p384_signed_comb.ml
 
+# The four P-384 double scalar multiplication proofs share the proofs in
+# x86/proofs/utils/p384_scalarmuldouble_common.ml and, with the ARM ones,
+# those in common/p384_scalarmuldouble.ml, which uses
+# common/p384_signed_comb.ml.
+P384_SCALARMULDOUBLE_PROOF_UTILS = \
+    proofs/utils/p384_scalarmuldouble_common.ml \
+    ../common/p384_scalarmuldouble.ml \
+    ../common/p384_signed_comb.ml
+
 curve25519/curve25519_x25519.native: curve25519/bignum_inv_p25519.native
 curve25519/curve25519_x25519_alt.native: curve25519/bignum_inv_p25519.native
 curve25519/curve25519_x25519_byte.native: curve25519/bignum_inv_p25519.native
@@ -575,8 +584,10 @@ p384/p384_jscalarmulbase.native: $(P384_SCALARMULBASE_PROOF_UTILS) \
 p384/p384_jscalarmulbase_alt.native: $(P384_SCALARMULBASE_PROOF_UTILS) \
     p384/bignum_mul_p384_alt.native p384/bignum_sqr_p384_alt.native
 p384/p384_jscalarmuldouble_VARIABLE_TIME.native: \
+    $(P384_SCALARMULDOUBLE_PROOF_UTILS) \
     p384/bignum_inv_p384.native p384/bignum_mul_p384.native p384/bignum_sqr_p384.native
 p384/p384_jscalarmuldouble_VARIABLE_TIME_alt.native: \
+    $(P384_SCALARMULDOUBLE_PROOF_UTILS) \
     p384/bignum_inv_p384.native p384/bignum_mul_p384_alt.native p384/bignum_sqr_p384_alt.native
 p384/p384_montjadd.native: p384/bignum_montsqr_p384.native p384/bignum_montmul_p384.native p384/bignum_sub_p384.native
 p384/p384_montjdouble.native: p384/bignum_montsqr_p384.native p384/bignum_montmul_p384.native p384/bignum_sub_p384.native p384/bignum_add_p384.native
@@ -592,9 +603,11 @@ p384/p384_montjscalarmulbase.native: $(P384_SCALARMULBASE_PROOF_UTILS) \
 p384/p384_montjscalarmulbase_alt.native: $(P384_SCALARMULBASE_PROOF_UTILS) \
     p384/bignum_montmul_p384_alt.native p384/bignum_montsqr_p384_alt.native
 p384/p384_montjscalarmuldouble_VARIABLE_TIME.native: \
+    $(P384_SCALARMULDOUBLE_PROOF_UTILS) \
     p384/p384_montjdouble.native \
     p384/bignum_montinv_p384.native p384/bignum_montmul_p384.native p384/bignum_montsqr_p384.native
 p384/p384_montjscalarmuldouble_VARIABLE_TIME_alt.native: \
+    $(P384_SCALARMULDOUBLE_PROOF_UTILS) \
     p384/bignum_montinv_p384.native p384/bignum_montmul_p384_alt.native p384/bignum_montsqr_p384_alt.native
 p521/p521_jadd.native: p521/bignum_mul_p521.native p521/bignum_sqr_p521.native
 p521/p521_jdouble.native: p521/bignum_mul_p521.native p521/bignum_sqr_p521.native
