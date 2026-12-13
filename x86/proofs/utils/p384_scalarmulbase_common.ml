@@ -2379,20 +2379,25 @@ let CB256_WORD16_EQ = prove
   CONV_TAC NUM_REDUCE_CONV THEN ASM_SIMP_TAC[MOD_LT] THEN
   REWRITE_TAC[EQ_SYM_EQ]);;
 
+(* One group of four entries. Each VPXOR adds a masked entry to an
+   accumulator, with the masked entry (YMM11) as the first source operand:
+   in that order both GNU as and clang use the two-byte VEX prefix. *)
+
 let CB256_SCAN_STEP = prove
  (`!w bf n c.
      word_xor
-      (word_xor
-        (word_xor
-          (word_xor (cb256_scan w bf n c)
-           (if val bf = n + 1 then cb256_chunk w (96 * n + 32 * c)
-            else word 0))
-          (if val bf = n + 2 then cb256_chunk w (96 * (n + 1) + 32 * c)
-           else word 0))
-        (if val bf = n + 3 then cb256_chunk w (96 * (n + 2) + 32 * c)
-         else word 0))
       (if val bf = n + 4 then cb256_chunk w (96 * (n + 3) + 32 * c)
-       else word 0) =
+       else word 0)
+      (word_xor
+        (if val bf = n + 3 then cb256_chunk w (96 * (n + 2) + 32 * c)
+         else word 0)
+        (word_xor
+          (if val bf = n + 2 then cb256_chunk w (96 * (n + 1) + 32 * c)
+           else word 0)
+          (word_xor
+            (if val bf = n + 1 then cb256_chunk w (96 * n + 32 * c)
+             else word 0)
+            (cb256_scan w bf n c)))) =
      cb256_scan w bf (n + 4) c`,
   REPEAT GEN_TAC THEN REWRITE_TAC[cb256_scan] THEN
   SUBGOAL_THEN

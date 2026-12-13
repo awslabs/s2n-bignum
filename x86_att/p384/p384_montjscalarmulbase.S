@@ -677,35 +677,35 @@ Lp384_montjscalarmulbase_p384_montjdouble:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   0(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   32(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   64(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   96(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   128(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   160(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   192(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   224(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   256(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   288(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   320(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   352(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
 // montsqr_p384(y2,y_1)
         leaq    0x30(%rsp), %rdi
         leaq    0x30(%rsi), %rsi
@@ -717,35 +717,35 @@ Lp384_montjscalarmulbase_p384_montjdouble:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   384(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   416(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   448(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   480(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   512(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   544(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   576(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   608(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   640(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   672(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   704(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   736(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
 // weakadd_p384(t1,x_1,z2)
         movq    (%rsi), %rax
         addq    (%rsp), %rax
@@ -823,35 +823,35 @@ Lp384_montjscalarmulbase_p384_montjdouble:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   768(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   800(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   832(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   864(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   896(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   928(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   960(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   992(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1024(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1056(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1088(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1120(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
 // add_p384(t1,y_1,z_1)
         movq    0x30(%rsi), %rax
         addq    0x60(%rsi), %rax
@@ -904,35 +904,35 @@ Lp384_montjscalarmulbase_p384_montjdouble:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1152(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1184(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1216(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1248(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1280(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1312(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1344(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1376(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1408(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1440(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1472(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1504(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
 // montmul_p384(xy2,x_1,y2)
         leaq    0x30(%rsp), %rdx
         leaq    0x90(%rsp), %rdi
@@ -945,35 +945,35 @@ Lp384_montjscalarmulbase_p384_montjdouble:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1536(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1568(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1600(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1632(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1664(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1696(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1728(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1760(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1792(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1824(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1856(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1888(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
 // montsqr_p384(t2,t1)
         leaq    0xc0(%rsp), %rdi
         leaq    0xf0(%rsp), %rsi
@@ -985,35 +985,35 @@ Lp384_montjscalarmulbase_p384_montjdouble:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1920(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1952(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1984(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2016(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2048(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2080(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2112(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2144(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2176(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2208(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2240(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2272(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
 // cmsub_p384(d,12,xy2,9,x4p)
         movq    $0x00000000ffffffff, %r8
         subq    0x120(%rsp), %r8
@@ -1140,35 +1140,35 @@ Lp384_montjscalarmulbase_p384_montjdouble:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2304(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2336(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2368(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2400(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2432(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2464(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2496(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2528(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2560(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2592(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2624(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2656(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         movq    0x150(%rsp), %rdi
 // sub_p384(z_3,t1,y2)
         movq    0xf0(%rsp), %rax
@@ -1215,35 +1215,35 @@ Lp384_montjscalarmulbase_p384_montjdouble:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2688(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2720(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2752(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2784(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2816(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2848(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2880(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2912(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2944(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2976(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   3008(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   3040(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
 // cmsub41_p384(x_3,xy2,d)
         movq    0xb8(%rsp), %rdx
         movq    %rdx, %r13
@@ -1475,35 +1475,35 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   0(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   32(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   64(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   96(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   128(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   160(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   192(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   224(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   256(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   288(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   320(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   352(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         movq    0x120(%rsp), %rsi
         movq    0x128(%rsp), %rcx
 // montmul_p384(y2a,z_1,y_2)
@@ -1518,35 +1518,35 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   384(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   416(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   448(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   480(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   512(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   544(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   576(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   608(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   640(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   672(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   704(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   736(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         movq    0x128(%rsp), %rcx
 // montmul_p384(x2a,zp2,x_2)
         leaq    (%rcx), %rdx
@@ -1560,35 +1560,35 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   768(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   800(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   832(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   864(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   896(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   928(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   960(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   992(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1024(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1056(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1088(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1120(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
 // montmul_p384(y2a,zp2,y2a)
         leaq    0x30(%rsp), %rdx
         leaq    0x30(%rsp), %rdi
@@ -1601,35 +1601,35 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1152(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1184(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1216(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1248(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1280(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1312(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1344(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1376(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1408(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1440(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1472(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1504(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         movq    0x120(%rsp), %rsi
 // sub_p384(xd,x2a,x_1)
         movq    0x60(%rsp), %rax
@@ -1669,35 +1669,35 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1536(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1568(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1600(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1632(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1664(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1696(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1728(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1760(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1792(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1824(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1856(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1888(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         movq    0x120(%rsp), %rsi
 // sub_p384(yd,y2a,y_1)
         movq    0x30(%rsp), %rax
@@ -1737,35 +1737,35 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   1920(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   1952(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   1984(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2016(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2048(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2080(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2112(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2144(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2176(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2208(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2240(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2272(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
 // amontsqr_p384(zz,xd)
         leaq    0x90(%rsp), %rdi
         leaq    0xf0(%rsp), %rsi
@@ -1777,35 +1777,35 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2304(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2336(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2368(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2400(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2432(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2464(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2496(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2528(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2560(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2592(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2624(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2656(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
 // montsqr_p384(ww,yd)
         leaq    (%rsp), %rdi
         leaq    0x30(%rsp), %rsi
@@ -1817,35 +1817,35 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2688(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2720(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2752(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2784(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2816(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2848(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2880(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   2912(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   2944(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   2976(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   3008(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   3040(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         movq    0x120(%rsp), %rsi
 // montmul_p384(zzx1,zz,x_1)
         leaq    (%rsi), %rdx
@@ -1859,35 +1859,35 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   3072(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   3104(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   3136(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   3168(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   3200(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   3232(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   3264(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   3296(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   3328(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   3360(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   3392(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   3424(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
 // montmul_p384(zzx2,zz,x2a)
         leaq    0x60(%rsp), %rdx
         leaq    0x60(%rsp), %rdi
@@ -1900,35 +1900,35 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   3456(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   3488(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   3520(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   3552(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   3584(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   3616(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   3648(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   3680(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   3712(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   3744(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   3776(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   3808(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
 // sub_p384(resx,ww,zzx1)
         movq    (%rsp), %rax
         subq    0xc0(%rsp), %rax
@@ -1967,35 +1967,35 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   3840(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   3872(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   3904(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   3936(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   3968(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   4000(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   4032(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   4064(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   4096(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   4128(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   4160(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   4192(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
 // sub_p384(t1,zzx2,zzx1)
         movq    0x60(%rsp), %rax
         subq    0xc0(%rsp), %rax
@@ -2034,35 +2034,35 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   4224(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   4256(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   4288(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   4320(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   4352(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   4384(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   4416(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   4448(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   4480(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   4512(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   4544(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   4576(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         movq    0x120(%rsp), %rsi
 // montmul_p384(resz,xd,z_1)
         leaq    0x60(%rsi), %rdx
@@ -2076,35 +2076,35 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   4608(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   4640(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   4672(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   4704(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   4736(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   4768(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   4800(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   4832(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   4864(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   4896(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   4928(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   4960(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
 // sub_p384(resx,resx,zzx2)
         movq    (%rsp), %rax
         subq    0x60(%rsp), %rax
@@ -2143,35 +2143,35 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   4992(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   5024(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   5056(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   5088(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   5120(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   5152(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   5184(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   5216(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   5248(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   5280(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   5312(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   5344(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
 // sub_p384(t2,zzx1,resx)
         movq    0xc0(%rsp), %rax
         subq    (%rsp), %rax
@@ -2210,35 +2210,35 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   5376(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   5408(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   5440(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   5472(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   5504(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   5536(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   5568(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   5600(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   5632(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   5664(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   5696(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   5728(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         movq    0x120(%rsp), %rsi
 // montmul_p384(t1,t1,y_1)
         leaq    0x30(%rsi), %rdx
@@ -2252,35 +2252,35 @@ Lp384_montjscalarmulbase_p384_montjmixadd:
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   5760(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   5792(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   5824(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   5856(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   5888(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   5920(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   5952(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   5984(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   6016(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
         vpcmpeqw %ymm15, %ymm14, %ymm12
         vpaddw  %ymm13, %ymm14, %ymm14
         vpand   6048(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm0, %ymm0
+        vpxor   %ymm0, %ymm11, %ymm0
         vpand   6080(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm1, %ymm1
+        vpxor   %ymm1, %ymm11, %ymm1
         vpand   6112(%rax), %ymm12, %ymm11
-        vpxor   %ymm11, %ymm2, %ymm2
+        vpxor   %ymm2, %ymm11, %ymm2
 // montmul_p384(t2,yd,t2)
         leaq    0xc0(%rsp), %rdx
         leaq    0xc0(%rsp), %rdi

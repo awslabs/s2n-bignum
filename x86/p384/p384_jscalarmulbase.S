@@ -716,35 +716,35 @@ Lp384_jscalarmulbase_p384_jdouble:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+0]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+32]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+64]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+96]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+128]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+160]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+192]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+224]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+256]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+288]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+320]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+352]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
 // weakadd_p384(t1a,x_1,z2)
         mov     rax, [rsi]
         add     rax, [rsp+0x30]
@@ -820,35 +820,35 @@ Lp384_jscalarmulbase_p384_jdouble:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+384]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+416]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+448]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+480]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+512]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+544]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+576]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+608]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+640]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+672]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+704]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+736]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
 // mul_p384(x2p,t1a,t2a)
         lea     rdx, [rsp+0x90]
         lea     rdi, [rsp+0x60]
@@ -860,35 +860,35 @@ Lp384_jscalarmulbase_p384_jdouble:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+768]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+800]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+832]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+864]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+896]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+928]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+960]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+992]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1024]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1056]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1088]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1120]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
 // mul_p384(xy2,x_1,y2)
         lea     rdx, [rsp+0xc0]
         lea     rdi, [rsp+0x90]
@@ -900,35 +900,35 @@ Lp384_jscalarmulbase_p384_jdouble:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1152]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1184]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1216]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1248]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1280]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1312]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1344]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1376]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1408]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1440]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1472]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1504]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
 // sqr_p384(x4p,x2p)
         lea     rdi, [rsp+0xf0]
         lea     rsi, [rsp+0x60]
@@ -939,35 +939,35 @@ Lp384_jscalarmulbase_p384_jdouble:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1536]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1568]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1600]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1632]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1664]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1696]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1728]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1760]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1792]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1824]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1856]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1888]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
 // sqr_p384(t2b,t1b)
         lea     rdi, [rsp]
         lea     rsi, [rsp]
@@ -978,35 +978,35 @@ Lp384_jscalarmulbase_p384_jdouble:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1920]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1952]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1984]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2016]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2048]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2080]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2112]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2144]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2176]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2208]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2240]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2272]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
 // cmsub_p384(d,12,xy2,9,x4p)
         mov     r8, 0x00000000ffffffff
         sub     r8, [rsp+0xf0]
@@ -1132,35 +1132,35 @@ Lp384_jscalarmulbase_p384_jdouble:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2304]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2336]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2368]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2400]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2432]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2464]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2496]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2528]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2560]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2592]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2624]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2656]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
 // mul_p384(dx2,d,x2p)
         lea     rdx, [rsp+0x60]
         lea     rdi, [rsp+0x60]
@@ -1172,35 +1172,35 @@ Lp384_jscalarmulbase_p384_jdouble:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2688]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2720]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2752]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2784]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2816]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2848]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2880]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2912]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2944]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2976]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+3008]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+3040]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         mov     rdi, [rsp+0x120]
 // cmsub41_p384(x_3,xy2,d)
         mov     rdx, [rsp+0xb8]
@@ -1466,35 +1466,35 @@ Lp384_jscalarmulbase_p384_jmixadd:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+0]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+32]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+64]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+96]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+128]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+160]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+192]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+224]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+256]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+288]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+320]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+352]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         mov     rsi, [rsp+0x120]
         mov     rcx, [rsp+0x128]
 // mul_p384(y2a,z_1,y_2)
@@ -1509,35 +1509,35 @@ Lp384_jscalarmulbase_p384_jmixadd:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+384]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+416]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+448]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+480]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+512]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+544]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+576]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+608]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+640]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+672]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+704]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+736]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         mov     rcx, [rsp+0x128]
 // mul_p384(x2a,zp2,x_2)
         lea     rdx, [rcx]
@@ -1551,35 +1551,35 @@ Lp384_jscalarmulbase_p384_jmixadd:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+768]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+800]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+832]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+864]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+896]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+928]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+960]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+992]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1024]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1056]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1088]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1120]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         mov     rsi, [rsp+0x120]
 // sub_p384(xd,x2a,x_1)
         mov     rax, [rsp+0x60]
@@ -1619,35 +1619,35 @@ Lp384_jscalarmulbase_p384_jmixadd:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1152]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1184]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1216]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1248]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1280]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1312]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1344]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1376]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1408]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1440]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1472]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1504]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
 // mul_p384(y2a,zp2,y2a)
         lea     rdx, [rsp+0x30]
         lea     rdi, [rsp+0x30]
@@ -1660,35 +1660,35 @@ Lp384_jscalarmulbase_p384_jmixadd:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1536]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1568]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1600]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1632]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1664]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1696]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1728]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1760]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1792]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1824]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1856]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1888]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         mov     rsi, [rsp+0x120]
 // sub_p384(yd,y2a,y_1)
         mov     rax, [rsp+0x30]
@@ -1728,35 +1728,35 @@ Lp384_jscalarmulbase_p384_jmixadd:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+1920]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+1952]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+1984]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2016]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2048]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2080]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2112]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2144]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2176]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2208]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2240]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2272]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
 // sqr_p384(zz,xd)
         lea     rdi, [rsp]
         lea     rsi, [rsp+0x90]
@@ -1768,35 +1768,35 @@ Lp384_jscalarmulbase_p384_jmixadd:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2304]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2336]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2368]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2400]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2432]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2464]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2496]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2528]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2560]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2592]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2624]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2656]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
 // sqr_p384(ww,yd)
         lea     rdi, [rsp+0xc0]
         lea     rsi, [rsp+0x30]
@@ -1808,35 +1808,35 @@ Lp384_jscalarmulbase_p384_jmixadd:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2688]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2720]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2752]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2784]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2816]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2848]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2880]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+2912]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+2944]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+2976]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+3008]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+3040]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         mov     rsi, [rsp+0x120]
 // mul_p384(zzx1,zz,x_1)
         lea     rdx, [rsi]
@@ -1850,35 +1850,35 @@ Lp384_jscalarmulbase_p384_jmixadd:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+3072]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+3104]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+3136]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+3168]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+3200]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+3232]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+3264]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+3296]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+3328]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+3360]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+3392]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+3424]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
 // mul_p384(zzx2,zz,x2a)
         lea     rdx, [rsp+0x60]
         lea     rdi, [rsp]
@@ -1891,35 +1891,35 @@ Lp384_jscalarmulbase_p384_jmixadd:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+3456]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+3488]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+3520]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+3552]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+3584]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+3616]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+3648]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+3680]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+3712]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+3744]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+3776]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+3808]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
 // sub_p384(resx,ww,zzx1)
         mov     rax, [rsp+0xc0]
         sub     rax, [rsp+0xf0]
@@ -1958,35 +1958,35 @@ Lp384_jscalarmulbase_p384_jmixadd:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+3840]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+3872]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+3904]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+3936]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+3968]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+4000]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+4032]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+4064]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+4096]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+4128]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+4160]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+4192]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
 // sub_p384(t1,zzx2,zzx1)
         mov     rax, [rsp]
         sub     rax, [rsp+0xf0]
@@ -2025,35 +2025,35 @@ Lp384_jscalarmulbase_p384_jmixadd:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+4224]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+4256]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+4288]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+4320]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+4352]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+4384]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+4416]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+4448]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+4480]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+4512]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+4544]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+4576]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
 // sub_p384(resx,resx,zzx2)
         mov     rax, [rsp+0xc0]
         sub     rax, [rsp]
@@ -2092,35 +2092,35 @@ Lp384_jscalarmulbase_p384_jmixadd:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+4608]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+4640]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+4672]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+4704]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+4736]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+4768]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+4800]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+4832]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+4864]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+4896]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+4928]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+4960]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         mov     rsi, [rsp+0x120]
 // mul_p384(resz,xd,z_1)
         lea     rdx, [rsi+0x60]
@@ -2134,35 +2134,35 @@ Lp384_jscalarmulbase_p384_jmixadd:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+4992]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+5024]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+5056]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+5088]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+5120]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+5152]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+5184]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+5216]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+5248]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+5280]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+5312]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+5344]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
 // sub_p384(t2,zzx1,resx)
         mov     rax, [rsp+0xf0]
         sub     rax, [rsp+0xc0]
@@ -2201,35 +2201,35 @@ Lp384_jscalarmulbase_p384_jmixadd:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+5376]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+5408]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+5440]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+5472]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+5504]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+5536]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+5568]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+5600]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+5632]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+5664]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+5696]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+5728]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         mov     rsi, [rsp+0x120]
 // mul_p384(t1,t1,y_1)
         lea     rdx, [rsi+0x30]
@@ -2243,35 +2243,35 @@ Lp384_jscalarmulbase_p384_jmixadd:
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+5760]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+5792]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+5824]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+5856]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+5888]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+5920]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+5952]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+5984]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+6016]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
         vpcmpeqw ymm12, ymm14, ymm15
         vpaddw  ymm14, ymm14, ymm13
         vpand   ymm11, ymm12, [rax+6048]
-        vpxor   ymm0, ymm0, ymm11
+        vpxor   ymm0, ymm11, ymm0
         vpand   ymm11, ymm12, [rax+6080]
-        vpxor   ymm1, ymm1, ymm11
+        vpxor   ymm1, ymm11, ymm1
         vpand   ymm11, ymm12, [rax+6112]
-        vpxor   ymm2, ymm2, ymm11
+        vpxor   ymm2, ymm11, ymm2
 // mul_p384(t2,yd,t2)
         lea     rdx, [rsp+0xf0]
         lea     rdi, [rsp+0xf0]

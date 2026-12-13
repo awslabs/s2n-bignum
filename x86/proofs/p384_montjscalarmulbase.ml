@@ -278,8 +278,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
   0x48; 0x8d; 0x34; 0x24;  (* LEA (% rsi) (%% (rsp,0)) *)
   0x48; 0x8d; 0x94; 0x24; 0x90; 0x00; 0x00; 0x00;
                            (* LEA (% rdx) (%% (rsp,144)) *)
-  0xe8; 0x8e; 0x18; 0x00; 0x00;
-                           (* CALL (Imm32 (word 6286)) *)
+  0xe8; 0x2e; 0x18; 0x00; 0x00;
+                           (* CALL (Imm32 (word 6190)) *)
   0x48; 0x8b; 0x84; 0x24; 0x98; 0x01; 0x00; 0x00;
                            (* MOV (% rax) (Memop Quadword (%% (rsp,408))) *)
   0x48; 0x8b; 0x94; 0x24; 0xa0; 0x01; 0x00; 0x00;
@@ -332,8 +332,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
   0x48; 0x8d; 0x34; 0x24;  (* LEA (% rsi) (%% (rsp,0)) *)
   0x48; 0x8d; 0x94; 0x24; 0x90; 0x00; 0x00; 0x00;
                            (* LEA (% rdx) (%% (rsp,144)) *)
-  0xe8; 0xe5; 0x17; 0x00; 0x00;
-                           (* CALL (Imm32 (word 6117)) *)
+  0xe8; 0x85; 0x17; 0x00; 0x00;
+                           (* CALL (Imm32 (word 6021)) *)
   0x48; 0x8b; 0x84; 0x24; 0x98; 0x01; 0x00; 0x00;
                            (* MOV (% rax) (Memop Quadword (%% (rsp,408))) *)
   0x48; 0x8b; 0x94; 0x24; 0xa0; 0x01; 0x00; 0x00;
@@ -386,8 +386,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
   0x48; 0x8d; 0x34; 0x24;  (* LEA (% rsi) (%% (rsp,0)) *)
   0x48; 0x8d; 0x94; 0x24; 0x90; 0x00; 0x00; 0x00;
                            (* LEA (% rdx) (%% (rsp,144)) *)
-  0xe8; 0x3c; 0x17; 0x00; 0x00;
-                           (* CALL (Imm32 (word 5948)) *)
+  0xe8; 0xdc; 0x16; 0x00; 0x00;
+                           (* CALL (Imm32 (word 5852)) *)
   0x48; 0x8b; 0x84; 0x24; 0x90; 0x01; 0x00; 0x00;
                            (* MOV (% rax) (Memop Quadword (%% (rsp,400))) *)
   0x48; 0x8b; 0x94; 0x24; 0x98; 0x01; 0x00; 0x00;
@@ -440,8 +440,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
   0x48; 0x8d; 0x34; 0x24;  (* LEA (% rsi) (%% (rsp,0)) *)
   0x48; 0x8d; 0x94; 0x24; 0x90; 0x00; 0x00; 0x00;
                            (* LEA (% rdx) (%% (rsp,144)) *)
-  0xe8; 0x93; 0x16; 0x00; 0x00;
-                           (* CALL (Imm32 (word 5779)) *)
+  0xe8; 0x33; 0x16; 0x00; 0x00;
+                           (* CALL (Imm32 (word 5683)) *)
   0x48; 0x8b; 0x84; 0x24; 0x88; 0x01; 0x00; 0x00;
                            (* MOV (% rax) (Memop Quadword (%% (rsp,392))) *)
   0x48; 0x8b; 0x94; 0x24; 0x90; 0x01; 0x00; 0x00;
@@ -494,8 +494,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
   0x48; 0x8d; 0x34; 0x24;  (* LEA (% rsi) (%% (rsp,0)) *)
   0x48; 0x8d; 0x94; 0x24; 0x90; 0x00; 0x00; 0x00;
                            (* LEA (% rdx) (%% (rsp,144)) *)
-  0xe8; 0xea; 0x15; 0x00; 0x00;
-                           (* CALL (Imm32 (word 5610)) *)
+  0xe8; 0x8a; 0x15; 0x00; 0x00;
+                           (* CALL (Imm32 (word 5514)) *)
   0x48; 0x8b; 0x84; 0x24; 0x80; 0x01; 0x00; 0x00;
                            (* MOV (% rax) (Memop Quadword (%% (rsp,384))) *)
   0x48; 0x8b; 0x94; 0x24; 0x88; 0x01; 0x00; 0x00;
@@ -548,8 +548,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
   0x48; 0x8d; 0x34; 0x24;  (* LEA (% rsi) (%% (rsp,0)) *)
   0x48; 0x8d; 0x94; 0x24; 0x90; 0x00; 0x00; 0x00;
                            (* LEA (% rdx) (%% (rsp,144)) *)
-  0xe8; 0x41; 0x15; 0x00; 0x00;
-                           (* CALL (Imm32 (word 5441)) *)
+  0xe8; 0xe1; 0x14; 0x00; 0x00;
+                           (* CALL (Imm32 (word 5345)) *)
   0x48; 0x8b; 0x84; 0x24; 0x80; 0x01; 0x00; 0x00;
                            (* MOV (% rax) (Memop Quadword (%% (rsp,384))) *)
   0x48; 0x8b; 0x94; 0x24; 0x88; 0x01; 0x00; 0x00;
@@ -602,8 +602,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
   0x48; 0x8d; 0x34; 0x24;  (* LEA (% rsi) (%% (rsp,0)) *)
   0x48; 0x8d; 0x94; 0x24; 0x90; 0x00; 0x00; 0x00;
                            (* LEA (% rdx) (%% (rsp,144)) *)
-  0xe8; 0x98; 0x14; 0x00; 0x00;
-                           (* CALL (Imm32 (word 5272)) *)
+  0xe8; 0x38; 0x14; 0x00; 0x00;
+                           (* CALL (Imm32 (word 5176)) *)
   0x45; 0x31; 0xc0;        (* XOR (% r8d) (% r8d) *)
   0x45; 0x31; 0xc9;        (* XOR (% r9d) (% r9d) *)
   0x4c; 0x89; 0xe1;        (* MOV (% rcx) (% r12) *)
@@ -611,8 +611,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
   0x48; 0x8d; 0x34; 0x24;  (* LEA (% rsi) (%% (rsp,0)) *)
   0x48; 0x8d; 0x94; 0x24; 0x90; 0x00; 0x00; 0x00;
                            (* LEA (% rdx) (%% (rsp,144)) *)
-  0xe8; 0x7a; 0x14; 0x00; 0x00;
-                           (* CALL (Imm32 (word 5242)) *)
+  0xe8; 0x1a; 0x14; 0x00; 0x00;
+                           (* CALL (Imm32 (word 5146)) *)
   0x48; 0x8b; 0x84; 0x24; 0x80; 0x01; 0x00; 0x00;
                            (* MOV (% rax) (Memop Quadword (%% (rsp,384))) *)
   0x48; 0x01; 0xc0;        (* ADD (% rax) (% rax) *)
@@ -707,8 +707,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
   0x48; 0x8d; 0x34; 0x24;  (* LEA (% rsi) (%% (rsp,0)) *)
   0x48; 0x8d; 0x94; 0x24; 0x90; 0x00; 0x00; 0x00;
                            (* LEA (% rdx) (%% (rsp,144)) *)
-  0xe8; 0x09; 0x13; 0x00; 0x00;
-                           (* CALL (Imm32 (word 4873)) *)
+  0xe8; 0xa9; 0x12; 0x00; 0x00;
+                           (* CALL (Imm32 (word 4777)) *)
   0x48; 0x8b; 0x84; 0x24; 0xc0; 0x01; 0x00; 0x00;
                            (* MOV (% rax) (Memop Quadword (%% (rsp,448))) *)
   0x48; 0x85; 0xc0;        (* TEST (% rax) (% rax) *)
@@ -953,8 +953,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* MOV (Memop Quadword (%% (rsp,344))) (% rsi) *)
   0x48; 0x8d; 0x3c; 0x24;  (* LEA (% rdi) (%% (rsp,0)) *)
   0x48; 0x8d; 0x76; 0x60;  (* LEA (% rsi) (%% (rsi,96)) *)
-  0xe8; 0x2c; 0x2a; 0x00; 0x00;
-                           (* CALL (Imm32 (word 10796)) *)
+  0xe8; 0x0c; 0x29; 0x00; 0x00;
+                           (* CALL (Imm32 (word 10508)) *)
   0x48; 0x8b; 0xb4; 0x24; 0x58; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,344))) *)
   0x48; 0x8b; 0xbc; 0x24; 0x50; 0x01; 0x00; 0x00;
@@ -966,69 +966,57 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x18;  (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,0))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x58; 0x20;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,32))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x58; 0x40;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,64))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x58; 0x60;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,96))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x00; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,128))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x00; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,160))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x00; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,192))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x00; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,224))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x01; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,256))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x01; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,288))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x01; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,320))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x01; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,352))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8d; 0x7c; 0x24; 0x30;
                            (* LEA (% rdi) (%% (rsp,48)) *)
   0x48; 0x8d; 0x76; 0x30;  (* LEA (% rsi) (%% (rsi,48)) *)
-  0xe8; 0x4f; 0x29; 0x00; 0x00;
-                           (* CALL (Imm32 (word 10575)) *)
+  0xe8; 0x3b; 0x28; 0x00; 0x00;
+                           (* CALL (Imm32 (word 10299)) *)
   0x48; 0x8b; 0xb4; 0x24; 0x58; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,344))) *)
   0x48; 0x8b; 0xbc; 0x24; 0x50; 0x01; 0x00; 0x00;
@@ -1041,64 +1029,52 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x01; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,384))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x01; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,416))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x01; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,448))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x01; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,480))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x02; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,512))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x02; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,544))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x02; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,576))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x02; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,608))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x02; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,640))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x02; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,672))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x02; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,704))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x02; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,736))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8b; 0x06;        (* MOV (% rax) (Memop Quadword (%% (rsi,0))) *)
   0x48; 0x03; 0x04; 0x24;  (* ADD (% rax) (Memop Quadword (%% (rsp,0))) *)
   0x48; 0x8b; 0x4e; 0x08;  (* MOV (% rcx) (Memop Quadword (%% (rsi,8))) *)
@@ -1193,8 +1169,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* LEA (% rdi) (%% (rsp,96)) *)
   0x48; 0x8d; 0xb4; 0x24; 0xf0; 0x00; 0x00; 0x00;
                            (* LEA (% rsi) (%% (rsp,240)) *)
-  0xe8; 0x82; 0x22; 0x00; 0x00;
-                           (* CALL (Imm32 (word 8834)) *)
+  0xe8; 0x7a; 0x21; 0x00; 0x00;
+                           (* CALL (Imm32 (word 8570)) *)
   0x48; 0x8b; 0xb4; 0x24; 0x58; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,344))) *)
   0x48; 0x8b; 0xbc; 0x24; 0x50; 0x01; 0x00; 0x00;
@@ -1207,64 +1183,52 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x03; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,768))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x03; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,800))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x03; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,832))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x03; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,864))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x03; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,896))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x03; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,928))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x03; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,960))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x03; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,992))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x04; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1024))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x04; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1056))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x04; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1088))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x04; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1120))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8b; 0x46; 0x30;  (* MOV (% rax) (Memop Quadword (%% (rsi,48))) *)
   0x48; 0x03; 0x46; 0x60;  (* ADD (% rax) (Memop Quadword (%% (rsi,96))) *)
   0x48; 0x8b; 0x4e; 0x38;  (* MOV (% rcx) (Memop Quadword (%% (rsi,56))) *)
@@ -1321,8 +1285,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* LEA (% rdi) (%% (rsp,288)) *)
   0x48; 0x8d; 0x74; 0x24; 0x60;
                            (* LEA (% rsi) (%% (rsp,96)) *)
-  0xe8; 0x89; 0x25; 0x00; 0x00;
-                           (* CALL (Imm32 (word 9609)) *)
+  0xe8; 0x8d; 0x24; 0x00; 0x00;
+                           (* CALL (Imm32 (word 9357)) *)
   0x48; 0x8b; 0xb4; 0x24; 0x58; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,344))) *)
   0x48; 0x8b; 0xbc; 0x24; 0x50; 0x01; 0x00; 0x00;
@@ -1335,71 +1299,59 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x04; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1152))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x04; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1184))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x04; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1216))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x04; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1248))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x05; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1280))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x05; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1312))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x05; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1344))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x05; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1376))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x05; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1408))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x05; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1440))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x05; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1472))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x05; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1504))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8d; 0x54; 0x24; 0x30;
                            (* LEA (% rdx) (%% (rsp,48)) *)
   0x48; 0x8d; 0xbc; 0x24; 0x90; 0x00; 0x00; 0x00;
                            (* LEA (% rdi) (%% (rsp,144)) *)
   0x48; 0x8d; 0x36;        (* LEA (% rsi) (%% (rsi,0)) *)
-  0xe8; 0xe6; 0x1f; 0x00; 0x00;
-                           (* CALL (Imm32 (word 8166)) *)
+  0xe8; 0xf6; 0x1e; 0x00; 0x00;
+                           (* CALL (Imm32 (word 7926)) *)
   0x48; 0x8b; 0xb4; 0x24; 0x58; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,344))) *)
   0x48; 0x8b; 0xbc; 0x24; 0x50; 0x01; 0x00; 0x00;
@@ -1412,70 +1364,58 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x06; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1536))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x06; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1568))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x06; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1600))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x06; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1632))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x06; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1664))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x06; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1696))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x06; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1728))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x06; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1760))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x07; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1792))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x07; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1824))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x07; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1856))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x07; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1888))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8d; 0xbc; 0x24; 0xc0; 0x00; 0x00; 0x00;
                            (* LEA (% rdi) (%% (rsp,192)) *)
   0x48; 0x8d; 0xb4; 0x24; 0xf0; 0x00; 0x00; 0x00;
                            (* LEA (% rsi) (%% (rsp,240)) *)
-  0xe8; 0xa7; 0x23; 0x00; 0x00;
-                           (* CALL (Imm32 (word 9127)) *)
+  0xe8; 0xc3; 0x22; 0x00; 0x00;
+                           (* CALL (Imm32 (word 8899)) *)
   0x48; 0x8b; 0xb4; 0x24; 0x58; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,344))) *)
   0x48; 0x8b; 0xbc; 0x24; 0x50; 0x01; 0x00; 0x00;
@@ -1488,64 +1428,52 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x07; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1920))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x07; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1952))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x07; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1984))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x07; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2016))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x08; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2048))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x08; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2080))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x08; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2112))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x08; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2144))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x08; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2176))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x08; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2208))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x08; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2240))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x08; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2272))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x49; 0xb8; 0xff; 0xff; 0xff; 0xff; 0x00; 0x00; 0x00; 0x00;
                            (* MOV (% r8) (Imm64 (word 4294967295)) *)
   0x4c; 0x2b; 0x84; 0x24; 0x20; 0x01; 0x00; 0x00;
@@ -1739,8 +1667,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* LEA (% rdi) (%% (rsp,192)) *)
   0x48; 0x8d; 0x74; 0x24; 0x30;
                            (* LEA (% rsi) (%% (rsp,48)) *)
-  0xe8; 0x31; 0x20; 0x00; 0x00;
-                           (* CALL (Imm32 (word 8241)) *)
+  0xe8; 0x59; 0x1f; 0x00; 0x00;
+                           (* CALL (Imm32 (word 8025)) *)
   0x48; 0x8b; 0xb4; 0x24; 0x58; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,344))) *)
   0x48; 0x8b; 0xbc; 0x24; 0x50; 0x01; 0x00; 0x00;
@@ -1753,64 +1681,52 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x09; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2304))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x09; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2336))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x09; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2368))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x09; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2400))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x09; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2432))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x09; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2464))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x09; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2496))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x09; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2528))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x0a; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2560))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x0a; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2592))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x0a; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2624))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x0a; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2656))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8b; 0xbc; 0x24; 0x50; 0x01; 0x00; 0x00;
                            (* MOV (% rdi) (Memop Quadword (%% (rsp,336))) *)
   0x48; 0x8b; 0x84; 0x24; 0xf0; 0x00; 0x00; 0x00;
@@ -1866,8 +1782,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* LEA (% rdi) (%% (rsp,240)) *)
   0x48; 0x8d; 0xb4; 0x24; 0x20; 0x01; 0x00; 0x00;
                            (* LEA (% rsi) (%% (rsp,288)) *)
-  0xe8; 0xe6; 0x19; 0x00; 0x00;
-                           (* CALL (Imm32 (word 6630)) *)
+  0xe8; 0x1a; 0x19; 0x00; 0x00;
+                           (* CALL (Imm32 (word 6426)) *)
   0x48; 0x8b; 0xb4; 0x24; 0x58; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,344))) *)
   0x48; 0x8b; 0xbc; 0x24; 0x50; 0x01; 0x00; 0x00;
@@ -1880,64 +1796,52 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x0a; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2688))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x0a; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2720))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x0a; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2752))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x0a; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2784))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x0b; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2816))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x0b; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2848))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x0b; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2880))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x0b; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2912))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x0b; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2944))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x0b; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2976))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x0b; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3008))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x0b; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3040))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8b; 0x94; 0x24; 0xb8; 0x00; 0x00; 0x00;
                            (* MOV (% rdx) (Memop Quadword (%% (rsp,184))) *)
   0x49; 0x89; 0xd5;        (* MOV (% r13) (% rdx) *)
@@ -2243,8 +2147,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* MOV (Memop Quadword (%% (rsp,304))) (% rdi) *)
   0x48; 0x8d; 0x3c; 0x24;  (* LEA (% rdi) (%% (rsp,0)) *)
   0x48; 0x8d; 0x76; 0x60;  (* LEA (% rsi) (%% (rsi,96)) *)
-  0xe8; 0xc9; 0x19; 0x00; 0x00;
-                           (* CALL (Imm32 (word 6601)) *)
+  0xe8; 0x09; 0x19; 0x00; 0x00;
+                           (* CALL (Imm32 (word 6409)) *)
   0x48; 0x8b; 0xb4; 0x24; 0x20; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,288))) *)
   0x48; 0x8b; 0x8c; 0x24; 0x28; 0x01; 0x00; 0x00;
@@ -2256,64 +2160,52 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x18;  (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,0))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x58; 0x20;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,32))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x58; 0x40;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,64))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x58; 0x60;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,96))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x00; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,128))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x00; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,160))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x00; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,192))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x00; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,224))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x01; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,256))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x01; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,288))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x01; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,320))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x01; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,352))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8b; 0xb4; 0x24; 0x20; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,288))) *)
   0x48; 0x8b; 0x8c; 0x24; 0x28; 0x01; 0x00; 0x00;
@@ -2322,8 +2214,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
   0x48; 0x8d; 0x7c; 0x24; 0x30;
                            (* LEA (% rdi) (%% (rsp,48)) *)
   0x48; 0x8d; 0x76; 0x60;  (* LEA (% rsi) (%% (rsi,96)) *)
-  0xe8; 0x26; 0x14; 0x00; 0x00;
-                           (* CALL (Imm32 (word 5158)) *)
+  0xe8; 0x72; 0x13; 0x00; 0x00;
+                           (* CALL (Imm32 (word 4978)) *)
   0x48; 0x8b; 0xb4; 0x24; 0x20; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,288))) *)
   0x48; 0x8b; 0x8c; 0x24; 0x28; 0x01; 0x00; 0x00;
@@ -2336,72 +2228,60 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x01; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,384))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x01; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,416))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x01; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,448))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x01; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,480))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x02; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,512))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x02; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,544))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x02; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,576))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x02; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,608))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x02; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,640))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x02; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,672))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x02; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,704))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x02; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,736))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8b; 0x8c; 0x24; 0x28; 0x01; 0x00; 0x00;
                            (* MOV (% rcx) (Memop Quadword (%% (rsp,296))) *)
   0x48; 0x8d; 0x11;        (* LEA (% rdx) (%% (rcx,0)) *)
   0x48; 0x8d; 0x7c; 0x24; 0x60;
                            (* LEA (% rdi) (%% (rsp,96)) *)
   0x48; 0x8d; 0x34; 0x24;  (* LEA (% rsi) (%% (rsp,0)) *)
-  0xe8; 0x31; 0x13; 0x00; 0x00;
-                           (* CALL (Imm32 (word 4913)) *)
+  0xe8; 0x89; 0x12; 0x00; 0x00;
+                           (* CALL (Imm32 (word 4745)) *)
   0x48; 0x8b; 0xb4; 0x24; 0x20; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,288))) *)
   0x48; 0x8b; 0x8c; 0x24; 0x28; 0x01; 0x00; 0x00;
@@ -2414,71 +2294,59 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x03; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,768))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x03; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,800))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x03; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,832))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x03; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,864))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x03; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,896))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x03; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,928))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x03; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,960))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x03; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,992))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x04; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1024))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x04; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1056))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x04; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1088))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x04; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1120))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8d; 0x54; 0x24; 0x30;
                            (* LEA (% rdx) (%% (rsp,48)) *)
   0x48; 0x8d; 0x7c; 0x24; 0x30;
                            (* LEA (% rdi) (%% (rsp,48)) *)
   0x48; 0x8d; 0x34; 0x24;  (* LEA (% rsi) (%% (rsp,0)) *)
-  0xe8; 0x42; 0x12; 0x00; 0x00;
-                           (* CALL (Imm32 (word 4674)) *)
+  0xe8; 0xa6; 0x11; 0x00; 0x00;
+                           (* CALL (Imm32 (word 4518)) *)
   0x48; 0x8b; 0xb4; 0x24; 0x20; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,288))) *)
   0x48; 0x8b; 0x8c; 0x24; 0x28; 0x01; 0x00; 0x00;
@@ -2491,64 +2359,52 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x04; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1152))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x04; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1184))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x04; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1216))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x04; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1248))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x05; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1280))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x05; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1312))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x05; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1344))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x05; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1376))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x05; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1408))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x05; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1440))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x05; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1472))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x05; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1504))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8b; 0xb4; 0x24; 0x20; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,288))) *)
   0x48; 0x8b; 0x44; 0x24; 0x60;
@@ -2604,64 +2460,52 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x06; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1536))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x06; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1568))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x06; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1600))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x06; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1632))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x06; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1664))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x06; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1696))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x06; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1728))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x06; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1760))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x07; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1792))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x07; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1824))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x07; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1856))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x07; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1888))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8b; 0xb4; 0x24; 0x20; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,288))) *)
   0x48; 0x8b; 0x44; 0x24; 0x30;
@@ -2717,70 +2561,58 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x07; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1920))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x07; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1952))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x07; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,1984))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x07; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2016))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x08; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2048))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x08; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2080))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x08; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2112))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x08; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2144))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x08; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2176))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x08; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2208))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x08; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2240))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x08; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2272))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8d; 0xbc; 0x24; 0x90; 0x00; 0x00; 0x00;
                            (* LEA (% rdi) (%% (rsp,144)) *)
   0x48; 0x8d; 0xb4; 0x24; 0xf0; 0x00; 0x00; 0x00;
                            (* LEA (% rsi) (%% (rsp,240)) *)
-  0xe8; 0x3e; 0x13; 0x00; 0x00;
-                           (* CALL (Imm32 (word 4926)) *)
+  0xe8; 0xc6; 0x12; 0x00; 0x00;
+                           (* CALL (Imm32 (word 4806)) *)
   0x48; 0x8b; 0xb4; 0x24; 0x20; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,288))) *)
   0x48; 0x8b; 0x8c; 0x24; 0x28; 0x01; 0x00; 0x00;
@@ -2793,69 +2625,57 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x09; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2304))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x09; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2336))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x09; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2368))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x09; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2400))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x09; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2432))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x09; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2464))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x09; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2496))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x09; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2528))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x0a; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2560))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x0a; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2592))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x0a; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2624))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x0a; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2656))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8d; 0x3c; 0x24;  (* LEA (% rdi) (%% (rsp,0)) *)
   0x48; 0x8d; 0x74; 0x24; 0x30;
                            (* LEA (% rsi) (%% (rsp,48)) *)
-  0xe8; 0x54; 0x12; 0x00; 0x00;
-                           (* CALL (Imm32 (word 4692)) *)
+  0xe8; 0xe8; 0x11; 0x00; 0x00;
+                           (* CALL (Imm32 (word 4584)) *)
   0x48; 0x8b; 0xb4; 0x24; 0x20; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,288))) *)
   0x48; 0x8b; 0x8c; 0x24; 0x28; 0x01; 0x00; 0x00;
@@ -2868,64 +2688,52 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x0a; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2688))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x0a; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2720))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x0a; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2752))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x0a; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2784))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x0b; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2816))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x0b; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2848))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x0b; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2880))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x0b; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2912))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x0b; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2944))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x0b; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,2976))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x0b; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3008))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x0b; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3040))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8b; 0xb4; 0x24; 0x20; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,288))) *)
   0x48; 0x8d; 0x16;        (* LEA (% rdx) (%% (rsi,0)) *)
@@ -2933,8 +2741,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* LEA (% rdi) (%% (rsp,192)) *)
   0x48; 0x8d; 0xb4; 0x24; 0x90; 0x00; 0x00; 0x00;
                            (* LEA (% rsi) (%% (rsp,144)) *)
-  0xe8; 0xa6; 0x0c; 0x00; 0x00;
-                           (* CALL (Imm32 (word 3238)) *)
+  0xe8; 0x46; 0x0c; 0x00; 0x00;
+                           (* CALL (Imm32 (word 3142)) *)
   0x48; 0x8b; 0xb4; 0x24; 0x20; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,288))) *)
   0x48; 0x8b; 0x8c; 0x24; 0x28; 0x01; 0x00; 0x00;
@@ -2947,72 +2755,60 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x0c; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3072))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x0c; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3104))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x0c; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3136))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x0c; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3168))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x0c; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3200))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x0c; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3232))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x0c; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3264))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x0c; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3296))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x0d; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3328))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x0d; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3360))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x0d; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3392))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x0d; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3424))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8d; 0x54; 0x24; 0x60;
                            (* LEA (% rdx) (%% (rsp,96)) *)
   0x48; 0x8d; 0x7c; 0x24; 0x60;
                            (* LEA (% rdi) (%% (rsp,96)) *)
   0x48; 0x8d; 0xb4; 0x24; 0x90; 0x00; 0x00; 0x00;
                            (* LEA (% rsi) (%% (rsp,144)) *)
-  0xe8; 0xb3; 0x0b; 0x00; 0x00;
-                           (* CALL (Imm32 (word 2995)) *)
+  0xe8; 0x5f; 0x0b; 0x00; 0x00;
+                           (* CALL (Imm32 (word 2911)) *)
   0x48; 0x8b; 0xb4; 0x24; 0x20; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,288))) *)
   0x48; 0x8b; 0x8c; 0x24; 0x28; 0x01; 0x00; 0x00;
@@ -3025,64 +2821,52 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x0d; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3456))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x0d; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3488))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x0d; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3520))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x0d; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3552))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x0e; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3584))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x0e; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3616))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x0e; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3648))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x0e; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3680))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x0e; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3712))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x0e; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3744))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x0e; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3776))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x0e; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3808))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8b; 0x04; 0x24;  (* MOV (% rax) (Memop Quadword (%% (rsp,0))) *)
   0x48; 0x2b; 0x84; 0x24; 0xc0; 0x00; 0x00; 0x00;
                            (* SUB (% rax) (Memop Quadword (%% (rsp,192))) *)
@@ -3140,64 +2924,52 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x0f; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3840))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x0f; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3872))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x0f; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3904))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x0f; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3936))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x0f; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,3968))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x0f; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4000))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x0f; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4032))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x0f; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4064))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x10; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4096))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x10; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4128))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x10; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4160))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x10; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4192))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8b; 0x44; 0x24; 0x60;
                            (* MOV (% rax) (Memop Quadword (%% (rsp,96))) *)
   0x48; 0x2b; 0x84; 0x24; 0xc0; 0x00; 0x00; 0x00;
@@ -3257,64 +3029,52 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x10; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4224))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x10; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4256))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x10; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4288))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x10; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4320))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x11; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4352))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x11; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4384))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x11; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4416))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x11; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4448))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x11; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4480))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x11; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4512))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x11; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4544))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x11; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4576))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8b; 0xb4; 0x24; 0x20; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,288))) *)
   0x48; 0x8d; 0x56; 0x60;  (* LEA (% rdx) (%% (rsi,96)) *)
@@ -3322,8 +3082,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* LEA (% rdi) (%% (rsp,240)) *)
   0x48; 0x8d; 0xb4; 0x24; 0xf0; 0x00; 0x00; 0x00;
                            (* LEA (% rsi) (%% (rsp,240)) *)
-  0xe8; 0xd2; 0x07; 0x00; 0x00;
-                           (* CALL (Imm32 (word 2002)) *)
+  0xe8; 0xa2; 0x07; 0x00; 0x00;
+                           (* CALL (Imm32 (word 1954)) *)
   0x48; 0x8b; 0xb4; 0x24; 0x20; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,288))) *)
   0x48; 0x8b; 0x8c; 0x24; 0x28; 0x01; 0x00; 0x00;
@@ -3336,64 +3096,52 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x12; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4608))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x12; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4640))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x12; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4672))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x12; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4704))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x12; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4736))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x12; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4768))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x12; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4800))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x12; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4832))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x13; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4864))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x13; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4896))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x13; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4928))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x13; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4960))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8b; 0x04; 0x24;  (* MOV (% rax) (Memop Quadword (%% (rsp,0))) *)
   0x48; 0x2b; 0x44; 0x24; 0x60;
                            (* SUB (% rax) (Memop Quadword (%% (rsp,96))) *)
@@ -3451,64 +3199,52 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x13; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,4992))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x13; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5024))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x13; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5056))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x13; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5088))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x14; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5120))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x14; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5152))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x14; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5184))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x14; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5216))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x14; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5248))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x14; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5280))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x14; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5312))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x14; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5344))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8b; 0x84; 0x24; 0xc0; 0x00; 0x00; 0x00;
                            (* MOV (% rax) (Memop Quadword (%% (rsp,192))) *)
   0x48; 0x2b; 0x04; 0x24;  (* SUB (% rax) (Memop Quadword (%% (rsp,0))) *)
@@ -3567,64 +3303,52 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x15; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5376))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x15; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5408))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x15; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5440))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x15; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5472))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x15; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5504))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x15; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5536))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x15; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5568))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x15; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5600))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x16; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5632))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x16; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5664))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x16; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5696))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x16; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5728))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8b; 0xb4; 0x24; 0x20; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,288))) *)
   0x48; 0x8d; 0x56; 0x30;  (* LEA (% rdx) (%% (rsi,48)) *)
@@ -3632,8 +3356,8 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* LEA (% rdi) (%% (rsp,144)) *)
   0x48; 0x8d; 0xb4; 0x24; 0x90; 0x00; 0x00; 0x00;
                            (* LEA (% rsi) (%% (rsp,144)) *)
-  0xe8; 0x04; 0x04; 0x00; 0x00;
-                           (* CALL (Imm32 (word 1028)) *)
+  0xe8; 0xf8; 0x03; 0x00; 0x00;
+                           (* CALL (Imm32 (word 1016)) *)
   0x48; 0x8b; 0xb4; 0x24; 0x20; 0x01; 0x00; 0x00;
                            (* MOV (% rsi) (Memop Quadword (%% (rsp,288))) *)
   0x48; 0x8b; 0x8c; 0x24; 0x28; 0x01; 0x00; 0x00;
@@ -3646,64 +3370,52 @@ let p384_montjscalarmulbase_body : 'a. int list -> (int list -> 'a) ->
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x16; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5760))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x16; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5792))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x16; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5824))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x16; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5856))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x00; 0x17; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5888))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x20; 0x17; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5920))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x40; 0x17; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5952))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x60; 0x17; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,5984))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0x80; 0x17; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,6016))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0xc4; 0x41; 0x0d; 0x75; 0xe7;
                            (* VPCMPEQW (%_% ymm12) (%_% ymm14) (%_% ymm15) *)
   0xc4; 0x41; 0x0d; 0xfd; 0xf5;
                            (* VPADDW (%_% ymm14) (%_% ymm14) (%_% ymm13) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xa0; 0x17; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,6048))) *)
-  0xc4; 0xc1; 0x7d; 0xef; 0xc3;
-                           (* VPXOR (%_% ymm0) (%_% ymm0) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc0;  (* VPXOR (%_% ymm0) (%_% ymm11) (%_% ymm0) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xc0; 0x17; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,6080))) *)
-  0xc4; 0xc1; 0x75; 0xef; 0xcb;
-                           (* VPXOR (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xc9;  (* VPXOR (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc5; 0x1d; 0xdb; 0x98; 0xe0; 0x17; 0x00; 0x00;
                            (* VPAND (%_% ymm11) (%_% ymm12) (Memop Word256 (%% (rax,6112))) *)
-  0xc4; 0xc1; 0x6d; 0xef; 0xd3;
-                           (* VPXOR (%_% ymm2) (%_% ymm2) (%_% ymm11) *)
+  0xc5; 0xa5; 0xef; 0xd2;  (* VPXOR (%_% ymm2) (%_% ymm11) (%_% ymm2) *)
   0x48; 0x8d; 0x94; 0x24; 0xc0; 0x00; 0x00; 0x00;
                            (* LEA (% rdx) (%% (rsp,192)) *)
   0x48; 0x8d; 0xbc; 0x24; 0xc0; 0x00; 0x00; 0x00;
@@ -4731,16 +4443,16 @@ let P384_MONTJSCALARMULBASE_TABLE_LEMMA = time prove
 (* The local routines, verified on the routines blob: the code from 0xb8f of *)
 (* the object (0xb8b of the trimmed code) to the end, which has no           *)
 (* relocations. JDOUBLESEL (at offset 0) doubles a point and scans the 32    *)
-(* entries of the top block, JMIXADDSEL (at 0x105b) adds an affine point and *)
+(* entries of the top block, JMIXADDSEL (at 0xffb) adds an affine point and *)
 (* scans the 64 entries of a block, with AVX2; they call the local copies of *)
-(* bignum_montmul_p384 (at 0x25e3) and bignum_montsqr_p384 (at 0x2a95).      *)
+(* bignum_montmul_p384 (at 0x24c3) and bignum_montsqr_p384 (at 0x2975).      *)
 (* ------------------------------------------------------------------------- *)
 
 let p384_montjscalarmulbase_routines_mc =
   let text,_,_ =
     load_elf_x86 (load_file "x86/p384/p384_montjscalarmulbase.o") in
   define_word_list "p384_montjscalarmulbase_routines_mc"
-   (term_of_bytes (Bytes.sub text 0xb8f (0x3a47 - 0xb8f)));;
+   (term_of_bytes (Bytes.sub text 0xb8f (0x3927 - 0xb8f)));;
 
 let P384_MONTJSCALARMULBASE_ROUTINES_EXEC =
   X86_MK_EXEC_RULE p384_montjscalarmulbase_routines_mc;;
@@ -4811,13 +4523,13 @@ let MJM_SUB_P384_TAC = cb_macro CB_MSUB_P384_TAC mjm_lvs;;
 (* The calls of the local field Montgomery multiplication and squaring. *)
 
 let MBL_MONTMUL_TAC =
-  CB_LOCAL_MUL_TAC cb_blob 0x25e3
+  CB_LOCAL_MUL_TAC cb_blob 0x24c3
    (bignum_montmul_p384_tmc,
     BIGNUM_MONTMUL_P384_NOIBT_SUBROUTINE_CORRECT,
     BIGNUM_MONTMUL_P384_CORRECT,48);;
 
 let MBL_MONTSQR_TAC =
-  CB_LOCAL_SQR_TAC cb_blob 0x2a95
+  CB_LOCAL_SQR_TAC cb_blob 0x2975
    (bignum_montsqr_p384_tmc,
     BIGNUM_MONTSQR_P384_NOIBT_SUBROUTINE_CORRECT,
     BIGNUM_MONTSQR_P384_CORRECT,48);;
@@ -4828,15 +4540,15 @@ let MBL_MONTSQR_TAC =
 
 let MCB_JD_GROUP =
   CB256_GROUPS P384_MONTJSCALARMULBASE_ROUTINES_EXEC
-   [0x0079,191; 0x0156,204; 0x0371,204; 0x051c,204;
-    0x060d,204; 0x06fe,204; 0x0a74,204; 0x0c0d,204] 408 32;;
+   [0x0079,179; 0x014a,192; 0x0359,192; 0x04f8,192;
+    0x05dd,192; 0x06c2,192; 0x0a2c,192; 0x0bb9,192] 408 32;;
 
 let MCB_JM_GROUP =
   CB256_GROUPS P384_MONTJSCALARMULBASE_ROUTINES_EXEC
-   [0x10dc,191; 0x11cd,204; 0x12c2,204; 0x13b1,204;
-    0x151f,204; 0x1676,204; 0x1767,204; 0x1851,204;
-    0x194d,204; 0x1a40,204; 0x1ba5,204; 0x1d24,204;
-    0x1e21,204; 0x1f7a,204; 0x20f2,204; 0x21ef,204] 360 64;;
+   [0x107c,179; 0x1161,192; 0x124a,192; 0x132d,192;
+    0x148f,192; 0x15da,192; 0x16bf,192; 0x179d,192;
+    0x188d,192; 0x1974,192; 0x1acd,192; 0x1c40,192;
+    0x1d31,192; 0x1e7e,192; 0x1fea,192; 0x20db,192] 360 64;;
 
 (* ------------------------------------------------------------------------- *)
 (* Correctness of the local routines.                                        *)
@@ -4891,7 +4603,7 @@ let p384_montjscalarmulbase_jmixaddsel_goal =
          [(word pc,LENGTH p384_montjscalarmulbase_routines_mc); (win,6144)]
      ==> ensures x86
           (\s. bytes_loaded s (word pc) p384_montjscalarmulbase_routines_mc /\
-               read RIP s = word(pc + 0x105b) /\
+               read RIP s = word(pc + 0xffb) /\
                read RSP s = stackpointer /\
                read (memory :> bytes64 stackpointer) s = returnaddress /\
                C_ARGUMENTS [p3; p1; p2; win; bf; neg] s /\
@@ -5066,8 +4778,8 @@ let P384_MONTJSCALARMULBASE_CORRECT = time prove
  (`!res scalar n tables pc stackpointer.
         riprel32_within_bounds tables (pc + 0x213) /\
         ALL (nonoverlapping (stackpointer,976))
-            [(word pc,0x3a43); (word tables,46176); (res,144); (scalar,48)] /\
-        ALL (nonoverlapping (res,144)) [(word pc,0x3a43)]
+            [(word pc,0x3923); (word tables,46176); (res,144); (scalar,48)] /\
+        ALL (nonoverlapping (res,144)) [(word pc,0x3923)]
         ==> ensures x86
              (\s. bytes_loaded s (word pc)
                     (p384_montjscalarmulbase_tmc pc tables) /\
@@ -5152,7 +4864,7 @@ let P384_MONTJSCALARMULBASE_MC_BRIDGE = prove
   REWRITE_TAC[INT_ARITH `(&pc + &4) + &531:int = &pc + &535`]);;
 
 let LENGTH_P384_MONTJSCALARMULBASE_MC = prove
- (`!pc tables. LENGTH (p384_montjscalarmulbase_mc pc tables) = 0x3a47`,
+ (`!pc tables. LENGTH (p384_montjscalarmulbase_mc pc tables) = 0x3927`,
   REWRITE_TAC[P384_MONTJSCALARMULBASE_MC_BRIDGE; LENGTH_APPEND; LENGTH;
               fst P384_MONTJSCALARMULBASE_EXEC] THEN ARITH_TAC);;
 
@@ -5309,7 +5021,7 @@ let P384_MONTJSCALARMULBASE_WINDOWS_MC_BRIDGE = prove
 
 let LENGTH_P384_MONTJSCALARMULBASE_WINDOWS_MC = prove
  (`!pc tables.
-     LENGTH (p384_montjscalarmulbase_windows_mc pc tables) = 0x3ae3`,
+     LENGTH (p384_montjscalarmulbase_windows_mc pc tables) = 0x39c3`,
   REWRITE_TAC[P384_MONTJSCALARMULBASE_WINDOWS_MC_BRIDGE; LENGTH_APPEND;
               LENGTH; fst WINDOWS_P384_MONTJSCALARMULBASE_EXEC] THEN
   ARITH_TAC);;
@@ -5408,7 +5120,7 @@ let p384_montjscalarmulbase_jmixaddsel_safe_goal =
          [(word pc,LENGTH p384_montjscalarmulbase_routines_mc); (win,6144)]
      ==> ensures x86
           (\s. bytes_loaded s (word pc) p384_montjscalarmulbase_routines_mc /\
-               read RIP s = word(pc + 0x105b) /\
+               read RIP s = word(pc + 0xffb) /\
                read RSP s = stackpointer /\
                read (memory :> bytes64 stackpointer) s = returnaddress /\
                C_ARGUMENTS [p3; p1; p2; win; bf; neg] s /\
@@ -5434,12 +5146,12 @@ let p384_montjscalarmulbase_jmixaddsel_safe_goal =
 
 let CB_LOCAL_ROUTINE_SAFE_TAC =
   CB_SAFE_ROUTINE_TAC cb_blob
-   (0x25e3,bignum_montmul_p384_tmc,
+   (0x24c3,bignum_montmul_p384_tmc,
     CB_LOCAL_SAFE
      (bignum_montmul_p384_tmc,
       BIGNUM_MONTMUL_P384_NOIBT_SUBROUTINE_SAFE,
       BIGNUM_MONTMUL_P384_SAFE,48))
-   (0x2a95,bignum_montsqr_p384_tmc,
+   (0x2975,bignum_montsqr_p384_tmc,
     CB_LOCAL_SAFE
      (bignum_montsqr_p384_tmc,
       BIGNUM_MONTSQR_P384_NOIBT_SUBROUTINE_SAFE,
@@ -5467,8 +5179,8 @@ let P384_MONTJSCALARMULBASE_SAFE = time prove
        forall e res scalar tables pc stackpointer.
            riprel32_within_bounds tables (pc + 531) /\
            ALL (nonoverlapping (stackpointer,976))
-           [word pc,14915; word tables,46176; res,144; scalar,48] /\
-           ALL (nonoverlapping (res,144)) [word pc,14915]
+           [word pc,14627; word tables,46176; res,144; scalar,48] /\
+           ALL (nonoverlapping (res,144)) [word pc,14627]
            ==> ensures x86
                (\s.
                     bytes_loaded s (word pc)
