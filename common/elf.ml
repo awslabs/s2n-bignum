@@ -396,6 +396,7 @@ let load_macho (cputype:int) (reloc_type:int -> 'a) (file:bytes):
      set if 64-bit *)
   if get_int_le file 0x4 4 <> cputype then
     failwith "unexpected CPU type" else
+  let is_x86_64 = (cputype = 0x01000007) in
 
   (* Get the Mach-O header. It is 32 bytes. *)
   (* Throw away CPU subtype and flags *)
@@ -406,9 +407,13 @@ let load_macho (cputype:int) (reloc_type:int -> 'a) (file:bytes):
 
   (* Now, read the following load commands *)
   let curr_file_offset = ref 0x20 in
-  let sections = ref [] in (* a list of (section name, begin ofs, len) *)
+  (* a list of (section name, file offset, size, address). In a relocatable
+     object the sections are laid out in one address space, with alignment
+     gaps between them, so a symbol's offset in its section is its address
+     minus the address of that section, not of the previous ones. *)
+  let sections = ref [] in
   (* a list of struct nlist_64:
-     (symbol name(string), n_type, n_sect, n_desc) *)
+     (symbol name(string), n_type, n_sect, n_desc, n_value) *)
   let raw_symbols = ref [] in
   (* a list of struct relocation_info:
      (section idx, r_address, r_data, r_symbolnum, r_pcrel, r_length, r_extern, r_type) list. *)
@@ -432,9 +437,11 @@ let load_macho (cputype:int) (reloc_type:int -> 'a) (file:bytes):
         let ofs = 72(*size of load command *) + 80(*size of section info*) * j +
                   !curr_file_offset in
         let section_name = get_string file ofs in
+        let section_addr = get_int_le file (32 + ofs) 8 in
         let file_offset = get_int_le file (48 + ofs) 4 in
         let section_size = get_int_le file (40 + ofs) 8 in
-        sections := !sections @ [(section_name,file_offset,section_size)];
+        sections := !sections @
+          [(section_name,file_offset,section_size,section_addr)];
 
         (* Read struct relocation_info[]. *)
         (* file offset and count of relocation entries *)
@@ -446,7 +453,7 @@ let load_macho (cputype:int) (reloc_type:int -> 'a) (file:bytes):
           let r_data = get_int_le file (4 + ofs) 4 in
           let r_symbolnum = r_data land 0xFFFFFF in
           let r_pcrel = (r_data lsr 24) land 1 in
-          let r_length = (r_data lsr 25) land 2 in
+          let r_length = (r_data lsr 25) land 3 in
           let r_extern = (r_data lsr 27) land 1 in
           let r_type = (r_data lsr 28) in
 
@@ -487,68 +494,111 @@ let load_macho (cputype:int) (reloc_type:int -> 'a) (file:bytes):
     curr_file_offset := next_file_offset)
   done;
 
-  (* Get the readonly symbols from raw_symbols. *)
-  let const_symbols = ref [] (* symbol name, byte offset *) in
+  (* Helper functions *)
+  (* n_sect and the section numbers of non-external relocations count the
+     sections of all segments from 1, in the order of the load commands. *)
+  let section_of_number n =
+    if n < 1 || n > length !sections then failwith "bad Mach-O section number"
+    else el (n - 1) !sections in
+  let section_name_of_number n =
+    let name,_,_,_ = section_of_number n in name in
+  let find_section_number (name:string): int =
+    let rec go i = function
+      | [] -> failwith ("Could not find a \"" ^ name ^ "\" section")
+      | (secname,_,_,_)::rest ->
+        if secname = name then i else go (i + 1) rest in
+    go 1 !sections in
+  let section_bytes n =
+    let _,file_offset,size,_ = section_of_number n in
+    Bytes.sub file file_offset size in
+  (* The bytes [start_ofs,end_ofs) of section n, offsets in the section *)
+  let section_sub n start_ofs end_ofs =
+    let _,file_offset,size,_ = section_of_number n in
+    if start_ofs < 0 || end_ofs < start_ofs || size < end_ofs then
+      failwith "Mach-O symbol outside its section"
+    else Bytes.sub file (file_offset + start_ofs) (end_ofs - start_ofs) in
+  (* C-level names get a leading underscore in Mach-O. The x86 proofs use
+     the same names as for ELF, so they are restored for x86-64; the ARM
+     proofs accept both forms. *)
+  let unmangle name =
+    if is_x86_64 && String.length name > 0 && name.[0] = '_'
+    then String.sub name 1 (String.length name - 1)
+    else name in
+  let const_section = catch find_section_number "__const" in
+
+  (* Get the readonly symbols from raw_symbols:
+     (symbol name, section number, offset in that section) *)
+  let const_symbols = ref [] in
   List.iter (fun symbol_name, n_type, n_sect, n_desc, n_value ->
     if n_type = 0xe (* N_SECT: The symbol is defined in a section at n_sect *) &&
       n_sect != 0 && (n_sect - 1) < List.length !sections &&
-      (let secname,_,_ = List.nth !sections (n_sect - 1) in secname = "__const") &&
+      section_name_of_number n_sect = "__const" &&
       (* Some symbols starting with "ltmp" are auto-generated. They are ignored by
         tools like:
         https://github.com/microsoft/llvm-mctoll/blob/master/MachODump.cpp#L228 *)
       not (starts_with "ltmp" symbol_name)
     then begin
-      const_symbols := !const_symbols @ [(symbol_name, n_value(*byte offset *))]
+      let _,_,_,addr = section_of_number n_sect in
+      const_symbols := !const_symbols @ [(symbol_name, n_sect, n_value - addr)]
     end) !raw_symbols;
 
   (* Sort the readonly symbols by their addresses.
      This is to 'infer' the sizes of each symbol. Mach-O symbol table does not
-     have symbol sizes. *)
-  const_symbols := sort (fun (_,addr1) (_,addr2) -> addr1 < addr2)
+     have symbol sizes: each symbol extends to the next symbol in the same
+     section, or to the end of the section. *)
+  const_symbols := sort (fun (_,_,ofs1) (_,_,ofs2) -> ofs1 < ofs2)
       !const_symbols;
 
-  (* Now get the final results *)
-  (* Helper functions *)
-  let find_section (name:string): int * bytes =
-    let res = find (fun section_name,_,_ -> section_name = name) !sections in
-    match res with
-    | _,beginofs,len -> (beginofs,Bytes.sub file beginofs len)
-    | _ -> failwith ("Could not find a unique \"" ^ name ^ "\" section") in
-  let rec extract_bytes (start_ofs:int) (end_ofs: int option) sections: bytes =
-    match sections with
-    | [] -> failwith "no available section"
-    | s::sections' ->
-      let symname,secofs,seclen = s in
-      if start_ofs < seclen then
-        let symbol_len = if end_ofs <> None
-          then (option_get end_ofs - start_ofs)
-          else seclen - start_ofs in
-        Bytes.sub file (secofs + start_ofs) symbol_len
-      else
-        let end_ofs = option_map (fun x -> x - seclen) end_ofs in
-        extract_bytes (start_ofs - seclen) end_ofs sections' in
+  (* For x86-64, the __text bytes with the implicit addends of relocated
+     fields cleared, as in an ELF object with RELA relocations *)
+  let text_number = find_section_number "__text" in
+  let text = section_bytes text_number in
 
-  (* 1. The __text section data *)
-  snd (find_section "__text"),
-
-  (* 2. The readonly constants for each symbol, followed by "WHOLE_READONLY" and
-        its whole byte contents *)
-  (let consts = if length !const_symbols = 0 then [] else begin
-    (* collect (symbol name, bytes) list *)
+  (* 3. Relocation entries, computed first since x86-64 updates the text *)
+  let relocations =
+   if is_x86_64 then
+    (* Only the relocations of __text matter (as for .rela.text in ELF); the
+       others are for unwind information. The supported one is
+       X86_64_RELOC_SIGNED (type 1), a 32-bit RIP-relative displacement
+       whose field holds the implicit addend. A reference to a local symbol
+       in __const, or a non-external reference to __const, is expressed
+       relative to the whole section (WHOLE_READONLY), as GNU as does for
+       ELF. The addend is normalized to the ELF R_X86_64_PC32 convention, so
+       that it is relative to the start of the field. *)
+    let _,_,_,text_addr = section_of_number text_number in
     let res = ref [] in
-    for j = 0 to (length !const_symbols - 1) do
-      let sname,ofs = List.nth !const_symbols j in
-      let ofs_end = if j = length !const_symbols - 1 then None
-        else Some (snd (List.nth !const_symbols (j+1))) in
-      res := !res @ [sname, extract_bytes ofs ofs_end !sections]
-    done;
-    !res end in
-    consts @ (match catch find_section "__const" with
-    | Some (_, b) -> ["WHOLE_READONLY", b]
-    | None -> [])),
-
-  (* 3. Relocation entries *)
-  (let res = ref [] in
+    List.iter (fun section_idx, r_address, r_data, r_symbolnum, r_pcrel, r_length, r_extern, r_type ->
+      if section_idx + 1 <> text_number then () else
+      if r_type <> 1 then
+        res := !res @ [reloc_type r_type, (r_address, "", 0)]
+      else if r_pcrel <> 1 || r_length <> 2 then
+        failwith "unexpected X86_64_RELOC_SIGNED relocation form"
+      else
+        let field = get_int_le text r_address 4 in
+        let implicit_addend =
+          if field >= 0x80000000 then field - 0x100000000 else field in
+        let name,addend =
+          if r_extern = 1 then
+            let symbol_name,n_type,n_sect,_,n_value =
+              if r_symbolnum < length !raw_symbols
+              then el r_symbolnum !raw_symbols
+              else failwith "bad Mach-O symbol index" in
+            if n_type = 0xe (* N_SECT, not N_EXT *) &&
+               const_section = Some n_sect then
+              let _,_,_,addr = section_of_number n_sect in
+              "WHOLE_READONLY", n_value - addr + implicit_addend - 4
+            else unmangle symbol_name, implicit_addend - 4
+          else if const_section = Some r_symbolnum then
+            let _,_,_,addr = section_of_number r_symbolnum in
+            "WHOLE_READONLY",
+            text_addr + r_address + 4 + implicit_addend - addr - 4
+          else failwith "unsupported non-external Mach-O relocation" in
+        Bytes.fill text r_address 4 '\000';
+        res := !res @ [reloc_type r_type, (r_address, name, addend)])
+      !raw_reloc_entries;
+    sort (fun (_,(i1,_,_)) (_,(i2,_,_)) -> i1 < i2) !res
+   else
+    let res = ref [] in
     List.iter (fun section_idx, r_address, r_data, r_symbolnum, r_pcrel, r_length, r_extern, r_type ->
       if r_type = 10 then
         (* ARM64_RELOC_ADDEND "Must be followed by ARM64_RELOC_PAGE21 or
@@ -577,8 +627,29 @@ let load_macho (cputype:int) (reloc_type:int -> 'a) (file:bytes):
          depends on it. *)
       (rev !raw_reloc_entries);
     (* sort the result *)
-    sort (fun (_,(i1,_,_)) (_,(i2,_,_)) -> i1 < i2) !res
-  );;
+    sort (fun (_,(i1,_,_)) (_,(i2,_,_)) -> i1 < i2) !res in
+
+  (* 1. The __text section data *)
+  text,
+
+  (* 2. The readonly constants for each symbol, followed by "WHOLE_READONLY" and
+        its whole byte contents *)
+  (let syms = !const_symbols in
+   let rec consts = function
+     | [] -> []
+     | (sname,sect,ofs)::rest ->
+       let _,_,size,_ = section_of_number sect in
+       let ofs_end =
+         match filter (fun (_,sect',_) -> sect' = sect) rest with
+         | (_,_,ofs')::_ -> ofs'
+         | [] -> size in
+       (unmangle sname, section_sub sect ofs ofs_end)::consts rest in
+   consts syms @
+   (match const_section with
+    | Some n -> ["WHOLE_READONLY", section_bytes n]
+    | None -> [])),
+
+  relocations;;
 
 let load_macho_code arch file =
   let code,_,_ = load_macho arch
