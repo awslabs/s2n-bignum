@@ -57,21 +57,25 @@
 #define res x25
 
 // Intermediate variables on the stack. The first five are the ones used by
-// the local subroutine "addchk" (checked mixed addition). Inside addchk the
-// stack pointer is 16 lower because of the pushed return address, so those
-// five also have "_c" versions with the offsets adjusted.
+// the local subroutine "addchk" (checked mixed addition), zz2 and zz3 only
+// there. Inside addchk the stack pointer is 16 lower because of the pushed
+// return address, so it uses the "_c" versions, with the offsets adjusted.
 
-#define acc sp, #0
-#define tmp sp, #144
-#define tabent sp, #288
-#define zz2 sp, #384
-#define zz3 sp, #432
+#define ACC 0
+#define TMP 144
+#define TABENT 288
+#define ZZ2 384
+#define ZZ3 432
 
-#define acc_c sp, #(16+0)
-#define tmp_c sp, #(16+144)
-#define tabent_c sp, #(16+288)
-#define zz2_c sp, #(16+384)
-#define zz3_c sp, #(16+432)
+#define acc sp, #ACC
+#define tmp sp, #TMP
+#define tabent sp, #TABENT
+
+#define acc_c sp, #(16+ACC)
+#define tmp_c sp, #(16+TMP)
+#define tabent_c sp, #(16+TABENT)
+#define zz2_c sp, #(16+ZZ2)
+#define zz3_c sp, #(16+ZZ3)
 
 // The Jacobian table of P, 3 * P, ..., 15 * P, the same points in affine form,
 // and the temporaries used for the conversion to affine form: the prefix
@@ -816,7 +820,12 @@ Lp384_montjscalarmuldouble_VARIABLE_TIME_addchk_end:
 
 S2N_BN_SIZE_DIRECTIVE(Lp384_montjscalarmuldouble_VARIABLE_TIME_addchk)
 
-// Local copies of subroutines, complete clones at the moment
+// Local copies of the library subroutines p384_montjadd,
+// p384_montjdouble, p384_montjmixadd, bignum_montinv_p384 and
+// bignum_montmul_p384, in that order. They are the same instructions as
+// the library code, so the proofs use the library theorems for them.
+
+// Copy of p384_montjadd
 
 S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_montjscalarmuldouble_VARIABLE_TIME_p384_montjadd)
 
@@ -7208,6 +7217,8 @@ Lp384_montjscalarmuldouble_VARIABLE_TIME_p384_montjadd:
 
 S2N_BN_SIZE_DIRECTIVE(Lp384_montjscalarmuldouble_VARIABLE_TIME_p384_montjadd)
 
+// Copy of p384_montjdouble
+
 S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_montjscalarmuldouble_VARIABLE_TIME_p384_montjdouble)
 
 Lp384_montjscalarmuldouble_VARIABLE_TIME_p384_montjdouble:
@@ -10313,6 +10324,8 @@ Lp384_montjscalarmuldouble_VARIABLE_TIME_p384_montjdouble:
         CFI_RET
 
 S2N_BN_SIZE_DIRECTIVE(Lp384_montjscalarmuldouble_VARIABLE_TIME_p384_montjdouble)
+
+// Copy of p384_montjmixadd
 
 S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_montjscalarmuldouble_VARIABLE_TIME_p384_montjmixadd)
 
@@ -14374,6 +14387,8 @@ Lp384_montjscalarmuldouble_VARIABLE_TIME_p384_montjmixadd:
 
 S2N_BN_SIZE_DIRECTIVE(Lp384_montjscalarmuldouble_VARIABLE_TIME_p384_montjmixadd)
 
+// Copy of bignum_montinv_p384
+
 S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_montjscalarmuldouble_VARIABLE_TIME_bignum_montinv_p384)
 
 Lp384_montjscalarmuldouble_VARIABLE_TIME_bignum_montinv_p384:
@@ -15654,6 +15669,8 @@ Lp384_montjscalarmuldouble_VARIABLE_TIME_inv_midloop:
         CFI_RET
 
 S2N_BN_SIZE_DIRECTIVE(Lp384_montjscalarmuldouble_VARIABLE_TIME_bignum_montinv_p384)
+
+// Copy of bignum_montmul_p384
 
 S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_montjscalarmuldouble_VARIABLE_TIME_bignum_montmul_p384)
 

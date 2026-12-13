@@ -614,6 +614,16 @@ p521/p521_jscalarmul_alt.native: p521/bignum_mod_n521_9.native
 sm2/sm2_montjscalarmul.native: sm2/sm2_montjadd.native sm2/sm2_montjdouble.native
 sm2/sm2_montjscalarmul_alt.native: sm2/sm2_montjadd_alt.native sm2/sm2_montjdouble_alt.native
 
+# The P-384 double scalar multiplications share the proofs in
+# arm/proofs/utils/p384_scalarmuldouble_common.ml and
+# common/p384_scalarmuldouble.ml, which loads common/p384_signed_comb.ml.
+P384_DMUL_UTILS = proofs/utils/p384_scalarmuldouble_common.ml \
+                  ../common/p384_scalarmuldouble.ml ../common/p384_signed_comb.ml
+p384/p384_jscalarmuldouble_VARIABLE_TIME.native: $(P384_DMUL_UTILS)
+p384/p384_jscalarmuldouble_VARIABLE_TIME_alt.native: $(P384_DMUL_UTILS)
+p384/p384_montjscalarmuldouble_VARIABLE_TIME.native: $(P384_DMUL_UTILS)
+p384/p384_montjscalarmuldouble_VARIABLE_TIME_alt.native: $(P384_DMUL_UTILS)
+
 # Tutorial
 
 # safety tutorial does not have safety.o and uses existing ones
