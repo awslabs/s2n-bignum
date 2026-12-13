@@ -50,13 +50,13 @@
 // No mixed addition is ever a doubling. At each addition A + B in the
 // comb, the multipliers A and B of G are sums of +/- powers of 2 with
 // disjoint exponents, so A != B, and |A - B| < n_384: the top digits of the
-// folded scalar (+2^384 - 2^383 - 2^382, as k < 2^383) all sit on the top
-// tooth of the top block and telescope, so the terms of A and B cannot add
-// up to more (see BoringSSL's comment for the details). In the final
-// subtraction of G, the accumulator is k * G with k odd and
-// 1 <= k <= (n_384 - 1) / 2, so it is not -G (mod n_384) either. The
-// accumulator may still be the point at infinity or the negation of the
-// table point, both of which the mixed addition handles.
+// folded scalar (+2^384 - 2^383 - 2^382, as k < 2^383) all lie on the top
+// tooth of the top block and sum to only 2^382, so the terms of A and B
+// cannot add up to more (see BoringSSL's comment for the details). In the
+// final subtraction of G, the accumulator is k * G with k odd and
+// 1 <= k <= (n_384 - 1) / 2, so it is not -G (mod n_384) either; it is G
+// when k = 1, and then the sum is the point at infinity, which the mixed
+// addition handles.
 //
 // Each lookup scans its whole table row with constant-time NEON
 // selection, so the timing and memory access pattern do not depend on the
@@ -84,7 +84,7 @@
 #define NUMSIZE 48
 
 // Stable homes for the result pointer and other values during the whole
-// computation (the local point operations preserve x19-x30): the table
+// computation (the local point operations preserve x19-x29): the table
 // base, the outer (position) and inner (row) loop counters, the pointer
 // into the digits array, the two flags of the scalar transformation, the
 // table row being scanned and the negation mask of the entry it gives.
@@ -156,10 +156,9 @@
         stp     x11, x12, [x0], #16
 
 // Store the selected table entry in v0-v5 to the affine point P, with
-// the y coordinate negated (p_384 - y) if flag is nonzero. No reduction
-// is needed since y is never zero for a table entry (in Montgomery
-// form as here, p_384 - y is the Montgomery form of the negation of
-// y). Uses x0, x1, x3-x13.
+// the y coordinate negated (p_384 - y) if flag is nonzero. In the
+// Montgomery domain this is still the negation, and no reduction is
+// needed since y is never zero for a table entry. Uses x0, x1, x3-x13.
 
 #define storeentry(P,flag)                          \
         stp     q0, q1, [P] __LF                    \
@@ -538,8 +537,9 @@ Lp384_montjscalarmulbase_alt_innerloop:
 // accumulator, with a dummy scan (bf = 1, scanning the top row and the
 // first half of row 6) whose result is not used. The accumulator is
 // k' * G with k' odd and 1 <= k' <= (n_384 - 1) / 2, so this is not a
-// doubling; k' = 1 (only if the scalar was 0 mod n_384, so waseven)
-// gives z = 0, the point at infinity. -G is just after the table.
+// doubling. If k' = 1 the sum is the point at infinity (z = 0); it is the
+// result only when the scalar was 0 mod n_384 (then k = 0, so waseven).
+// -G is just after the table.
 
         ldp     x0, x1, [acc]
         stp     x0, x1, [fixup]
@@ -4563,7 +4563,7 @@ Lp384_montjscalarmulbase_alt_p384_montjmixadd_scan:
 
 S2N_BN_SIZE_DIRECTIVE(Lp384_montjscalarmulbase_alt_p384_montjmixadd_scan)
 
-// Local copy of p384_montjdouble_alt, a complete clone
+// Local copy of p384_montjdouble_alt (the proof uses its theorems)
 
 S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_montjscalarmulbase_alt_p384_montjdouble)
 
@@ -9692,7 +9692,7 @@ S2N_BN_SYMBOL(p384_montjscalarmulbase_alt_table):
         .quad   0xa9ef7a48b739e463, 0x431321ce478c3628
         .quad   0xbb375740311b2378, 0xd6e482d88dd3326b
 
-// -G = (G_x, p_384 - G_y), offset 46080
+// -G = (G_x, p_384 - G_y) in Montgomery form, offset 46080
         .quad   0x3dd0756649c0b528, 0x20e378e2a0d6ce38
         .quad   0x879c3afc541b4d6e, 0x6454868459a30eff
         .quad   0x812ff723614ede2b, 0x4d3aadc2299e1513

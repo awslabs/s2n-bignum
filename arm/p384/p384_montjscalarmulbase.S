@@ -11,10 +11,11 @@
 // Given a scalar n, returns a representation of n * G where G is the
 // standard generator of the NIST elliptic curve P-384. The output is in
 // Jacobian form with its coordinates in the Montgomery domain, like
-// p384_montjscalarmul: if priming indicates Montgomery form,
-// x' = (2^384 * x) mod p_384 etc., the triple (x',y',z') represents the
-// affine point (x/z^2,y/z^3) when z' is nonzero or the point at infinity
-// (group identity) if z' = 0. Any 384-bit scalar can be used (it is
+// p384_montjscalarmul: if priming indicates Montgomery form, i.e.
+// x' = (2^384 * x) mod p_384, the triple (x',y',z') represents the affine
+// point (x/z^2,y/z^3) when z' is nonzero or the point at infinity (group
+// identity) if z' = 0. The coordinates are reduced mod p_384; the plain
+// analog is p384_jscalarmulbase. Any 384-bit scalar can be used (it is
 // reduced mod n_384 first). If the result is the point at infinity (the
 // scalar is a multiple of n_384) then the output has z coordinate zero.
 //
@@ -49,13 +50,13 @@
 // No mixed addition is ever a doubling. At each addition A + B in the
 // comb, the multipliers A and B of G are sums of +/- powers of 2 with
 // disjoint exponents, so A != B, and |A - B| < n_384: the top digits of the
-// folded scalar (+2^384 - 2^383 - 2^382, as k < 2^383) all sit on the top
-// tooth of the top block and telescope, so the terms of A and B cannot add
-// up to more (see BoringSSL's comment for the details). In the final
-// subtraction of G, the accumulator is k * G with k odd and
-// 1 <= k <= (n_384 - 1) / 2, so it is not -G (mod n_384) either. The
-// accumulator may still be the point at infinity or the negation of the
-// table point, both of which the mixed addition handles.
+// folded scalar (+2^384 - 2^383 - 2^382, as k < 2^383) all lie on the top
+// tooth of the top block and sum to only 2^382, so the terms of A and B
+// cannot add up to more (see BoringSSL's comment for the details). In the
+// final subtraction of G, the accumulator is k * G with k odd and
+// 1 <= k <= (n_384 - 1) / 2, so it is not -G (mod n_384) either; it is G
+// when k = 1, and then the sum is the point at infinity, which the mixed
+// addition handles.
 //
 // Each lookup scans its whole table row with constant-time NEON
 // selection, so the timing and memory access pattern do not depend on the
@@ -534,9 +535,10 @@ Lp384_montjscalarmulbase_innerloop:
 
 // Subtract G: fixup = acc + (-G), with a dummy scan (bf = 1) whose
 // result is not used. The accumulator is k' * G with k' odd and
-// 1 <= k' <= (n_384 - 1) / 2, so this is not a doubling; k' = 1 (only
-// if the scalar was 0 mod n_384, so waseven) gives z = 0, the point at
-// infinity. -G is just after the table.
+// 1 <= k' <= (n_384 - 1) / 2, so this is not a doubling. If k' = 1 the
+// sum is the point at infinity (z = 0); it is the result only when the
+// scalar was 0 mod n_384 (then k = 0, so waseven). -G is just after the
+// table.
 
         mov     v24.16b, v25.16b
         mov     v23.16b, v25.16b
@@ -5595,7 +5597,7 @@ Lp384_montjscalarmulbase_p384_montjmixadd_scan:
 
 S2N_BN_SIZE_DIRECTIVE(Lp384_montjscalarmulbase_p384_montjmixadd_scan)
 
-// Local copy of p384_montjdouble, a complete clone
+// Local copy of p384_montjdouble (the proof uses its theorems)
 
 S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lp384_montjscalarmulbase_p384_montjdouble)
 
