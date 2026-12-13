@@ -1347,6 +1347,7 @@ extern void p384_jscalarmulbase(uint64_t res[S2N_BIGNUM_STATIC 18],const uint64_
 extern void p384_jscalarmulbase_alt(uint64_t res[S2N_BIGNUM_STATIC 18],const uint64_t scalar[S2N_BIGNUM_STATIC 6]);
 
 // Jacobian form double scalar multiplication for P-384, scalar * point + bscalar * G, variable time
+// NOT constant-time: run time and memory accesses depend on the inputs, for public data only
 // Inputs scalar[6], point[18], bscalar[6]; output res[18]
 extern void p384_jscalarmuldouble_VARIABLE_TIME(uint64_t res[S2N_BIGNUM_STATIC 18],const uint64_t scalar[S2N_BIGNUM_STATIC 6],const uint64_t point[S2N_BIGNUM_STATIC 18],const uint64_t bscalar[S2N_BIGNUM_STATIC 6]);
 extern void p384_jscalarmuldouble_VARIABLE_TIME_alt(uint64_t res[S2N_BIGNUM_STATIC 18],const uint64_t scalar[S2N_BIGNUM_STATIC 6],const uint64_t point[S2N_BIGNUM_STATIC 18],const uint64_t bscalar[S2N_BIGNUM_STATIC 6]);
@@ -1378,6 +1379,7 @@ extern void p384_montjscalarmulbase(uint64_t res[S2N_BIGNUM_STATIC 18],const uin
 extern void p384_montjscalarmulbase_alt(uint64_t res[S2N_BIGNUM_STATIC 18],const uint64_t scalar[S2N_BIGNUM_STATIC 6]);
 
 // Double scalar multiplication for P-384, scalar * point + bscalar * G, variable time
+// NOT constant-time: run time and memory accesses depend on the inputs, for public data only
 // Inputs scalar[6], point[18], bscalar[6]; output res[18]
 extern void p384_montjscalarmuldouble_VARIABLE_TIME(uint64_t res[S2N_BIGNUM_STATIC 18],const uint64_t scalar[S2N_BIGNUM_STATIC 6],const uint64_t point[S2N_BIGNUM_STATIC 18],const uint64_t bscalar[S2N_BIGNUM_STATIC 6]);
 extern void p384_montjscalarmuldouble_VARIABLE_TIME_alt(uint64_t res[S2N_BIGNUM_STATIC 18],const uint64_t scalar[S2N_BIGNUM_STATIC 6],const uint64_t point[S2N_BIGNUM_STATIC 18],const uint64_t bscalar[S2N_BIGNUM_STATIC 6]);
