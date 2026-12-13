@@ -46,6 +46,7 @@ let iclasses =
   "xx0100010xxxxxxxxxxxxxxxx0xxx0xx";
   "xx0100010xxxxxxxxxxxxxxxx0xx0xxx";
   "xx0100010xxxxxxxxxxxxxxxx0xxxxx0";
+  "xx0100010xxxxxxxxxxxxxxx0xxxxx0x"; (* Rn bit2, Rd bit1: add x28, x19, n *)
   "10010001000000001000001100110110"; (* unmatched case... *)
   "1001000100xxxxxxxxxxxx1110100010"; (* another: add x2, x29, #xxx *)
   (*** Rd of ADDS/SUBS cannot be SP *)
