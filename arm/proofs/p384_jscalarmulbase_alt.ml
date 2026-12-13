@@ -11,14 +11,15 @@
 (* common/p384_signed_comb.ml.                                               *)
 (*                                                                           *)
 (* The code reduces the scalar mod n_384, folds it, and writes the 57        *)
-(* (index, mask) pairs of the comb digits to the stack. Then for positions   *)
-(* i = 6 downto 0 the accumulator is doubled (if i < 6) and the comb digits  *)
-(* d(7,i), d(6,i), ..., d(0,i) are added by mixed additions. Each table      *)
-(* lookup is a constant-time scan of a whole table row: the first two by     *)
-(* separate loops, the others interleaved with the preceding mixed addition  *)
-(* (the local subroutine p384_jmixadd_scan). The doubling is a local copy of *)
-(* p384_jdouble_alt. Finally -G is added, the sum being used if the folded   *)
-(* scalar is even, and the result is negated if the scalar was folded.       *)
+(* (bf, mask) pairs (bf = index + 1) of the comb digits to the stack. Then   *)
+(* for positions i = 6 downto 0 the accumulator is doubled (if i < 6) and    *)
+(* the comb digits d(7,i), d(6,i), ..., d(0,i) are added by mixed additions. *)
+(* Each table lookup is a constant-time scan of a whole table row: the first *)
+(* two by separate loops, the others interleaved with the preceding mixed    *)
+(* addition (the local subroutine p384_jmixadd_scan). The doubling is a      *)
+(* local copy of p384_jdouble_alt. Finally -G is added, the sum being used   *)
+(* if the folded scalar is even, and the result is negated if the scalar was *)
+(* folded.                                                                   *)
 (* ========================================================================= *)
 
 needs "arm/proofs/base.ml";;
@@ -31,12 +32,68 @@ prioritize_real();;
 prioritize_num();;
 
 needs "arm/proofs/p384_jdouble_alt.ml";;
-needs "arm/proofs/p384_jmixadd_alt.ml";;
 needs "common/p384_signed_comb.ml";;
+needs "arm/proofs/utils/p384_scalarmulbase_common.ml";;
 
-(* ARM-side bridging, not part of the common file: the plain affine pair    *)
-(* representation represents2_plain_p384 of arm/proofs/p384_jmixadd_alt.ml  *)
-(* in terms of the SOME(&x,&y) form of HMB_ENTRY_THM and HMB_NEG_G_THM.     *)
+(* ------------------------------------------------------------------------- *)
+(* Definitions and lemmas of arm/proofs/p384_jmixadd_alt.ml used below,      *)
+(* copied so as not to load that proof.                                      *)
+(* ------------------------------------------------------------------------- *)
+
+let unilemma1 = prove
+ (`&x = a rem &p_384 ==> x < p_384 /\ &x = a rem &p_384`,
+  SIMP_TAC[GSYM INT_OF_NUM_LT; INT_LT_REM_EQ; p_384] THEN INT_ARITH_TAC);;
+
+let weierstrass_of_affine_p384 = prove
+ (`weierstrass_of_jacobian (integer_mod_ring p_384)
+                           (x rem &p_384,y rem &p_384,&1 rem &p_384) =
+   SOME(x rem &p_384,y rem &p_384)`,
+  MP_TAC(ISPEC `integer_mod_ring p_384` RING_INV_1) THEN
+  REWRITE_TAC[weierstrass_of_jacobian; ring_div; INTEGER_MOD_RING_CLAUSES] THEN
+  REWRITE_TAC[p_384] THEN CONV_TAC INT_REDUCE_CONV THEN
+  SIMP_TAC[GSYM p_384; option_INJ; PAIR_EQ; INT_MUL_RID; INT_REM_REM]);;
+
+let weierstrass_of_jacobian_p384_add = prove
+ (`!P1 P2 x1 y1 z1 x2 y2 z2 x3 y3 z3.
+        ~(weierstrass_of_jacobian (integer_mod_ring p_384)
+           (x1 rem &p_384,y1 rem &p_384,z1 rem &p_384) =
+          weierstrass_of_jacobian (integer_mod_ring p_384)
+           (x2 rem &p_384,y2 rem &p_384,z2 rem &p_384)) /\
+        jacobian_add_unexceptional nistp384
+         (x1 rem &p_384,y1 rem &p_384,z1 rem &p_384)
+         (x2 rem &p_384,y2 rem &p_384,z2 rem &p_384) =
+        (x3 rem &p_384,y3 rem &p_384,z3 rem &p_384)
+        ==> weierstrass_of_jacobian (integer_mod_ring p_384)
+                (x1 rem &p_384,y1 rem &p_384,z1 rem &p_384) = P1 /\
+            weierstrass_of_jacobian (integer_mod_ring p_384)
+                (x2 rem &p_384,y2 rem &p_384,z2 rem &p_384) = P2
+            ==> weierstrass_of_jacobian (integer_mod_ring p_384)
+                  (x3 rem &p_384,y3 rem &p_384,z3 rem &p_384) =
+                group_mul p384_group P1 P2`,
+  REPEAT GEN_TAC THEN
+  DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC (SUBST1_TAC o SYM)) THEN
+  DISCH_THEN(CONJUNCTS_THEN(SUBST1_TAC o SYM)) THEN
+  REWRITE_TAC[nistp384; P384_GROUP] THEN
+  MATCH_MP_TAC WEIERSTRASS_OF_JACOBIAN_ADD_UNEXCEPTIONAL THEN
+  REWRITE_TAC[CONJ_ASSOC] THEN CONJ_TAC THENL
+   [ALL_TAC;
+    W(MP_TAC o PART_MATCH (rand o rand) WEIERSTRASS_OF_JACOBIAN_EQ o
+      rand o snd) THEN
+    ASM_REWRITE_TAC[] THEN DISCH_THEN MATCH_MP_TAC] THEN
+  ASM_REWRITE_TAC[FIELD_INTEGER_MOD_RING; PRIME_P384] THEN
+  ASM_REWRITE_TAC[jacobian_point; INTEGER_MOD_RING_CHAR;
+                  INTEGER_MOD_RING_CLAUSES; IN_INTEGER_MOD_RING_CARRIER] THEN
+  REWRITE_TAC[INT_REM_POS_EQ; INT_LT_REM_EQ; GSYM INT_OF_NUM_CLAUSES] THEN
+  REWRITE_TAC[p_384; b_384] THEN CONV_TAC INT_REDUCE_CONV);;
+
+let represents2_plain_p384 = new_definition
+ `represents2_plain_p384 P (x,y) <=>
+        x < p_384 /\ y < p_384 /\
+        SOME(paired (modular_decode (384,p_384)) (x,y)) = P`;;
+
+(* ARM-side bridging, not part of the common file: the plain affine pair     *)
+(* representation represents2_plain_p384 of arm/proofs/p384_jmixadd_alt.ml   *)
+(* in terms of the SOME(&x,&y) form of HMB_ENTRY_THM and HMB_NEG_G_THM.      *)
 
 let HMB_REPRESENTS2_PLAIN_P384 = prove
  (`!P x y. represents2_plain_p384 P (x,y) <=>
@@ -51,8 +108,8 @@ let HMB_REPRESENTS2_PLAIN_P384 = prove
   CONJ_TAC THEN MATCH_MP_TAC INT_REM_LT THEN
   ASM_REWRITE_TAC[INT_POS; INT_OF_NUM_LT]);;
 
-(* From |- P = SOME(&x,&y) with numerals x, y < p_384, prove               *)
-(* |- represents2_plain_p384 P (x,y).                                      *)
+(* From |- P = SOME(&x,&y) with numerals x, y < p_384, prove                 *)
+(* |- represents2_plain_p384 P (x,y).                                        *)
 
 let HMB_REPRESENTS2_RULE th =
   let p,r = dest_eq(concl th) in
@@ -69,8 +126,8 @@ let HMB_ENTRY_REPRESENTS2 m idx = HMB_REPRESENTS2_RULE (HMB_ENTRY_THM m idx);;
 
 let HMB_NEG_G_REPRESENTS2 = HMB_REPRESENTS2_RULE HMB_NEG_G_THM;;
 
-(* The selected, possibly negated, entry represents d(m,i) * G: the form   *)
-(* consumed by the mixed addition. The negation p_384 - y needs y <> 0.    *)
+(* The selected, possibly negated, entry represents d(m,i) * G: the form     *)
+(* consumed by the mixed addition. The negation p_384 - y needs y <> 0.      *)
 
 let HMB_COMB_REPRESENTS2 = prove
  (`!u m i x y.
@@ -6205,17 +6262,18 @@ let p384_jscalarmulbase_alt_table_data =
 let P384_JSCALARMULBASE_ALT_EXEC =
   ARM_MK_EXEC_RULE p384_jscalarmulbase_alt_mc;;
 
-
 (* ------------------------------------------------------------------------- *)
 (* The mixed addition with the base-point table scan interleaved:            *)
 (* Lp384_jscalarmulbase_alt_p384_jmixadd_scan in                             *)
-(* arm/p384/p384_jscalarmulbase_alt.S (offset 0xfac, 0x3528 bytes).          *)
+(* arm/p384/p384_jscalarmulbase_alt.S, the 3402 instructions (13608 bytes)   *)
+(* at .text offset 0xfac, read from arm/p384/p384_jscalarmulbase_alt.o. They *)
+(* have no relocations.                                                      *)
 (*                                                                           *)
 (* The routine is p384_jmixadd_alt, all 2514 of its instructions in order    *)
-(* (register saves and restores included), with the 888 NEON instructions    *)
-(* of the constant-time selection of entry bf - 1 of the 64-entry row at     *)
-(* x28 into v0-v5 interleaved one at a time: six direct loads of entry 0,    *)
-(* then for each entry 1..63 six ldr q, cmhi, add and six bit.               *)
+(* (register saves and restores included), with the 888 NEON instructions of *)
+(* the constant-time selection of entry bf - 1 of the 64-entry row at x28    *)
+(* into v0-v5 interleaved one at a time: six direct loads of entry 0, then   *)
+(* for each entry 1..63 six ldr q, cmhi, add and six bit.                    *)
 (*                                                                           *)
 (* Theorems, the subroutine forms named ..._LEMMA rather than                *)
 (* ..._SUBROUTINE_CORRECT / ..._SUBROUTINE_SAFE so that                      *)
@@ -6228,992 +6286,39 @@ let P384_JSCALARMULBASE_ALT_EXEC =
 (* Proof: that of P384_JMIXADD_ALT_CORRECT, with each field operation        *)
 (* instance (ARM_MACRO_SIM_ABBREV_TAC) extended by the scan state at its     *)
 (* ends, and the core tactics (copies of those of bignum_sqr_p384_alt,       *)
-(* bignum_mul_p384_alt and the sub instances) stepping the scan              *)
-(* instructions on the way (BMSCAN_STEPS_TAC, BMSCAN_ACCSTEPS_TAC). The      *)
-(* scan state at each point is computed from the code by abstract            *)
-(* interpretation of its scan instructions (bmscan_analyse).                 *)
-(* ------------------------------------------------------------------------- *)
-
-(* ------------------------------------------------------------------------- *)
-(* The code: Lp384_jscalarmulbase_alt_p384_jmixadd_scan, the 3402            *)
-(* instructions (13608 bytes) at .text offset 0xfac of                       *)
-(* arm/p384/p384_jscalarmulbase_alt.o, as a literal. It has no relocations.  *)
-(* Its 2514 non-scan instructions are exactly those of p384_jmixadd_alt.o.   *)
+(* bignum_mul_p384_alt and the sub instances) stepping the scan instructions *)
+(* on the way (HMB_SCAN_STEPS_TAC, HMB_SCAN_ACCSTEPS_TAC). The scan state at *)
+(* each point is computed from the code by abstract interpretation of its    *)
+(* scan instructions (hmb_scan_analyse in                                    *)
+(* arm/proofs/utils/p384_scalarmulbase_common.ml, with the other scan        *)
+(* machinery).                                                               *)
 (* ------------------------------------------------------------------------- *)
 
 let p384_jscalarmulbase_alt_mixadd_scan_mc =
-  let ops = [
-  0xd105c3ff; 0xa91253f3; 0xa9135bf5; 0xa91463f7; 0xa9156bf9; 0xa9167ffb; 0xaa0103fa; 0xaa0203fb;
-  0x3dc00380; 0xa9461343; 0xa9471b45; 0x3dc00781; 0xa9481f41; 0xd2800029; 0x9b057c6a; 0x3dc00b82;
-  0x9bc47c6b; 0x9b067c6c; 0x9bc57c6d; 0x3dc00f83; 0x9b017c6e; 0x9bc67c6f; 0x9bc17c70; 0x3dc01384;
-  0x9b057c91; 0xab0b014a; 0xba0d018b; 0x3dc01785; 0xba0f01cc; 0x9b077c6d; 0x3dc01b90; 0xba1001ad;
-  0x9bc77c6e; 0x9a1f01ce; 0x3dc01f91; 0x9b067c8f; 0x9bc57c90; 0xab11016b; 0x3dc02392; 0xba0f018c;
-  0x9b017c8f; 0xba0f01ad; 0x3dc02793; 0x9b077c8f; 0xba0f01ce; 0x9a1f03ef; 0x3dc02b94; 0x9bc67c91;
-  0x9bc17c93; 0x3dc02f95; 0x9bc77c94; 0x9b067cb5; 0xab10018c; 0x6ef73716; 0xba1101ad; 0xba1301ce;
-  0x9a1401ef; 0x4ef986f7; 0x9b017cb0; 0x9bc67cb1; 0x9b047c73; 0x6eb61e00; 0x9b077cb4; 0xab1501ad;
-  0xba1001ce; 0x6eb61e21; 0xba1401ef; 0x9a1f03f0; 0x9bc17cb4; 0x6eb61e42; 0x9bc37c75; 0x9bc77cb6;
-  0x6eb61e63; 0x9b017cd7; 0xab1101ce; 0xba1401ef; 0x6eb61e84; 0x9a160210; 0x9b047c91; 0x9bc47c84;
-  0x6eb61ea5; 0xab1701ef; 0x9b077cd4; 0xba140210; 0x3dc03390; 0x9a1f03f4; 0x9bc17cd6; 0xab160210;
-  0x3dc03791; 0x9bc77cd6; 0x9a160294; 0x3dc03b92; 0x9b077c36; 0xab160294; 0x9a1f03f6; 0x3dc03f93;
-  0xab130273; 0xba0a014a; 0xba0b016b; 0x3dc04394; 0xba0c018c; 0xba0d01ad; 0xba0e01ce; 0x3dc04795;
-  0xba0f01ef; 0xba100210; 0xba140294; 0x6ef73716; 0x9bc77c37; 0x8b1702d6; 0x4ef986f7; 0xba1602d6;
-  0x9a1f03f7; 0xab150273; 0x6eb61e00; 0xba11014a; 0xba040164; 0x9b057cab; 0x6eb61e21; 0xba0b018b;
-  0x9bc57ca5; 0xba0501a5; 0x6eb61e42; 0x9b067ccc; 0xba0c01cc; 0x9bc67cc6; 0x6eb61e63; 0xba0601e6;
-  0x9b017c2d; 0xba0d020d; 0x6eb61e84; 0x9bc17c21; 0xba010281; 0x6eb61ea5; 0x9b077cee; 0xba0e02ce;
-  0x9bc77ce7; 0x3dc04b90; 0x9a0702e7; 0x9b037c63; 0xd3607d8f; 0x3dc04f91; 0x93cc80d0; 0x93c681b1;
-  0xab0c0063; 0x3dc05392; 0xba060273; 0xba0d014a; 0xba010084; 0x3dc05793; 0xba0e016b; 0xba0700a5;
-  0x3dc05b94; 0x9a1f0134; 0xeb0f0063; 0xfa100273; 0x3dc05f95; 0xfa11014a; 0x93cd8035; 0xfa150084;
-  0x6ef73716; 0x93c181d6; 0xfa16016b; 0x93ce80f7; 0x4ef986f7; 0xfa1700a5; 0xd360fcf8; 0xfa180294;
-  0x6eb61e00; 0xda1f03f9; 0xab0c020c; 0xba060226; 0x6eb61e21; 0xba0d02ad; 0xba0102c1; 0x6eb61e42;
-  0xba0e02ee; 0xba070307; 0x9a1f03f0; 0x6eb61e63; 0xab0f026f; 0xba0c014a; 0xba060084; 0x6eb61e84;
-  0xba0d0166; 0xba0100a1; 0xba0e0285; 0x6eb61ea5; 0xba070327; 0x9a10032b; 0xd3607cac; 0x3dc06390;
-  0x93c580ed; 0xab0c00ee; 0x3dc06791; 0xba0d00b0; 0x93c78171; 0xba1100e7; 0x3dc06b92; 0x9a1f0173;
-  0xeb0c00a5; 0xfa0d01cc; 0x3dc06f93; 0xcb0b022b; 0xfa0b020b; 0xfa1f00e7; 0x3dc07394; 0xda1f026d;
-  0xab050063; 0xba0c01e5; 0x3dc07795; 0xba0b014a; 0xba070084; 0x6ef73716; 0xba0d00c6; 0xba1f0021;
-  0xda9f23e8; 0x4ef986f7; 0x92407d09; 0x92607d0b; 0x927ff90c; 0x6eb61e00; 0xab090063; 0xba0b00a5;
-  0xba0c0147; 0x6eb61e21; 0xba080084; 0xba0800c6; 0x9a080021; 0x6eb61e42; 0xa90017e3; 0xa90113e7;
-  0xa90207e6; 0x6eb61e63; 0xa9461343; 0xa9471b45; 0x6eb61e84; 0xa9432367; 0xd280002a; 0xa9482f41;
-  0x6eb61ea5; 0xa944376c; 0xa9453b62; 0x9b077c8f; 0x3dc07b90; 0x9bc77c70; 0x9b077cb1; 0x9bc77c93;
-  0x3dc07f91; 0x9bc77cb4; 0x9b087c75; 0x9b087c96; 0x3dc08392; 0xab1001ef; 0xba130230; 0x3dc08793;
-  0x9b077cd1; 0xba140231; 0x9b077c33; 0x3dc08b94; 0x9bc77cd4; 0xba140273; 0x9b077d74; 0x3dc08f95;
-  0x9bc77c37; 0xba170294; 0x9bc77d77; 0x6ef73716; 0x9a1f02f7; 0x9b087cb8; 0xab1501ef; 0x4ef986f7;
-  0xba160210; 0xba180231; 0x6eb61e00; 0x9b087cd5; 0xba150273; 0x9b087c35; 0x6eb61e21; 0xba150294;
-  0x9b087d75; 0xba1502f5; 0x6eb61e42; 0x9a1f03f6; 0x9b0c7c77; 0x9b0c7c98; 0x6eb61e63; 0x9bc87c79;
-  0xab190210; 0x9bc87c99; 0x6eb61e84; 0xba190231; 0x9bc87cb9; 0xba190273; 0x6eb61ea5; 0x9bc87cd9;
-  0xba190294; 0x3dc09390; 0x9bc87c39; 0xba1902b5; 0x9bc87d68; 0x3dc09791; 0x9a0802c8; 0xab170210;
-  0xba180231; 0x3dc09b92; 0x9b0c7cb6; 0xba160273; 0x9b0c7cd6; 0x3dc09f93; 0xba160294; 0x9b0c7c36;
-  0xba1602b5; 0x3dc0a394; 0x9b0c7d76; 0xba160108; 0x3dc0a795; 0x9a1f03f6; 0x9b0d7c77; 0x9b077c67;
-  0x6ef73716; 0x9bcc7c78; 0xab180231; 0x9bcc7c98; 0x4ef986f7; 0xba180273; 0x9bcc7cb8; 0xba180294;
-  0x6eb61e00; 0x9bcc7cd8; 0xba1802b5; 0x9bcc7c38; 0x6eb61e21; 0xba180108; 0x9bcc7d6c; 0x9a0c02cc;
-  0x6eb61e42; 0xab170231; 0x9b0d7c96; 0x6eb61e63; 0xba160273; 0x9b0d7cb6; 0xba160294; 0x6eb61e84;
-  0x9b0d7cd6; 0xba1602b5; 0x9b0d7c36; 0x6eb61ea5; 0xba160108; 0x9b0d7d76; 0xba16018c; 0x3dc0ab90;
-  0x9a1f03f6; 0x9bcd7c77; 0xab170273; 0x3dc0af91; 0x9bcd7c97; 0xba170294; 0x3dc0b392; 0x9bcd7cb7;
-  0xba1702b5; 0x9bcd7cd7; 0x3dc0b793; 0xba170108; 0x9bcd7c37; 0xba17018c; 0x3dc0bb94; 0x9bcd7d6d;
-  0x9a0d02cd; 0x9b027c76; 0x3dc0bf95; 0xab160273; 0x9b027c96; 0xba160294; 0x6ef73716; 0x9b027cb6;
-  0xba1602b5; 0x4ef986f7; 0x9b027cd6; 0xba160108; 0x9b027c36; 0x6eb61e00; 0xba16018c; 0x9b027d76;
-  0xba1601ad; 0x6eb61e21; 0x9a1f03f6; 0x9bc27c77; 0xab170294; 0x6eb61e42; 0x9bc27c97; 0xba1702b5;
-  0x9bc27cb7; 0x6eb61e63; 0xba170108; 0x9bc27cd7; 0xba17018c; 0x6eb61e84; 0x9bc27c37; 0xba1701ad;
-  0x6eb61ea5; 0x9bc27d62; 0x9a0202c2; 0x9b0e7c76; 0x3dc0c390; 0x9bce7c63; 0xab160294; 0x9b0e7c96;
-  0x3dc0c791; 0xba1602b5; 0x9b0e7cb6; 0xba160108; 0x3dc0cb92; 0x9b0e7cd6; 0xba16018c; 0x9b0e7c36;
-  0x3dc0cf93; 0xba1601ad; 0x9b0e7d76; 0x3dc0d394; 0xba160042; 0x9a1f03f6; 0x9bce7c84; 0x3dc0d795;
-  0xab0302a3; 0xba040104; 0x9bce7ca5; 0x6ef73716; 0xba050185; 0x9bce7cc6; 0xba0601a6; 0x4ef986f7;
-  0x9bce7c21; 0xba010041; 0x9bce7d62; 0x6eb61e00; 0x9a0202c2; 0xab0300e7; 0xba0401e8; 0x6eb61e21;
-  0xba05020b; 0xba06022c; 0x6eb61e42; 0xba01026d; 0xba02028e; 0x9a1f014f; 0x6eb61e63; 0xd3607c70;
-  0x93c38091; 0xab030223; 0x6eb61e84; 0x93c480b3; 0xba040264; 0x93c580d4; 0x6eb61ea5; 0xba050285;
-  0x93c68035; 0xba0602a6; 0x3dc0db90; 0x93c18056; 0xba0102c1; 0x3dc0df91; 0xd360fc57; 0xba0202e2;
-  0x9a1f03f8; 0x3dc0e392; 0xab100108; 0xba030163; 0xba040184; 0x3dc0e793; 0xba0501a5; 0xba0601c6;
-  0xba0101e1; 0x3dc0eb94; 0xba1f0042; 0x9a1f030b; 0xeb1000e7; 0x3dc0ef95; 0xfa110108; 0xfa130063;
-  0x6ef73716; 0xfa140084; 0xfa1500a5; 0xfa1600c6; 0x4ef986f7; 0xfa170021; 0xfa1f0042; 0xda1f016b;
-  0x6eb61e00; 0xd3607c2c; 0x93c1804d; 0xab0c004e; 0x6eb61e21; 0xba0d002f; 0x93c28170; 0xba100042;
-  0x6eb61e42; 0x9a1f0171; 0xeb0c0021; 0xfa0d01cc; 0x6eb61e63; 0xcb0b020b; 0xfa0b01eb; 0x6eb61e84;
-  0xfa1f0042; 0xda1f022d; 0xab0100e1; 0x6eb61ea5; 0xba0c0107; 0xba0b0063; 0xba020082; 0x3dc0f390;
-  0xba0d00a4; 0xba1f00c5; 0xda9f23e8; 0x3dc0f791; 0x92407d09; 0x92607d0a; 0x927ff90b; 0x3dc0fb92;
-  0xab090021; 0xba0a00e6; 0x3dc0ff93; 0xba0b0063; 0xba080042; 0xba080084; 0x3dc10394; 0x9a0800a5;
-  0xa9031be1; 0xa9040be3; 0x3dc10795; 0xa90517e4; 0xa94013e3; 0xa9411be5; 0x6ef73716; 0xa9402367;
-  0xd280002a; 0xa9422fe1; 0x4ef986f7; 0xa941376c; 0xa9423b62; 0x6eb61e00; 0x9b077c8f; 0x9bc77c70;
-  0x9b077cb1; 0x6eb61e21; 0x9bc77c93; 0x9bc77cb4; 0x9b087c75; 0x6eb61e42; 0x9b087c96; 0xab1001ef;
-  0xba130230; 0x6eb61e63; 0x9b077cd1; 0xba140231; 0x9b077c33; 0x6eb61e84; 0x9bc77cd4; 0xba140273;
-  0x9b077d74; 0x6eb61ea5; 0x9bc77c37; 0xba170294; 0x3dc10b90; 0x9bc77d77; 0x9a1f02f7; 0x9b087cb8;
-  0x3dc10f91; 0xab1501ef; 0xba160210; 0xba180231; 0x3dc11392; 0x9b087cd5; 0xba150273; 0x9b087c35;
-  0x3dc11793; 0xba150294; 0x9b087d75; 0xba1502f5; 0x3dc11b94; 0x9a1f03f6; 0x9b0c7c77; 0x3dc11f95;
-  0x9b0c7c98; 0x9bc87c79; 0xab190210; 0x6ef73716; 0x9bc87c99; 0xba190231; 0x9bc87cb9; 0x4ef986f7;
-  0xba190273; 0x9bc87cd9; 0xba190294; 0x6eb61e00; 0x9bc87c39; 0xba1902b5; 0x9bc87d68; 0x6eb61e21;
-  0x9a0802c8; 0xab170210; 0xba180231; 0x6eb61e42; 0x9b0c7cb6; 0xba160273; 0x6eb61e63; 0x9b0c7cd6;
-  0xba160294; 0x9b0c7c36; 0x6eb61e84; 0xba1602b5; 0x9b0c7d76; 0xba160108; 0x6eb61ea5; 0x9a1f03f6;
-  0x9b0d7c77; 0x9b077c67; 0x3dc12390; 0x9bcc7c78; 0xab180231; 0x9bcc7c98; 0x3dc12791; 0xba180273;
-  0x9bcc7cb8; 0x3dc12b92; 0xba180294; 0x9bcc7cd8; 0xba1802b5; 0x3dc12f93; 0x9bcc7c38; 0xba180108;
-  0x9bcc7d6c; 0x3dc13394; 0x9a0c02cc; 0xab170231; 0x9b0d7c96; 0x3dc13795; 0xba160273; 0x9b0d7cb6;
-  0xba160294; 0x6ef73716; 0x9b0d7cd6; 0xba1602b5; 0x4ef986f7; 0x9b0d7c36; 0xba160108; 0x9b0d7d76;
-  0x6eb61e00; 0xba16018c; 0x9a1f03f6; 0x9bcd7c77; 0x6eb61e21; 0xab170273; 0x9bcd7c97; 0xba170294;
-  0x6eb61e42; 0x9bcd7cb7; 0xba1702b5; 0x9bcd7cd7; 0x6eb61e63; 0xba170108; 0x9bcd7c37; 0xba17018c;
-  0x6eb61e84; 0x9bcd7d6d; 0x9a0d02cd; 0x6eb61ea5; 0x9b027c76; 0xab160273; 0x9b027c96; 0x3dc13b90;
-  0xba160294; 0x9b027cb6; 0xba1602b5; 0x3dc13f91; 0x9b027cd6; 0xba160108; 0x9b027c36; 0x3dc14392;
-  0xba16018c; 0x9b027d76; 0xba1601ad; 0x3dc14793; 0x9a1f03f6; 0x9bc27c77; 0x3dc14b94; 0xab170294;
-  0x9bc27c97; 0xba1702b5; 0x3dc14f95; 0x9bc27cb7; 0xba170108; 0x9bc27cd7; 0x6ef73716; 0xba17018c;
-  0x9bc27c37; 0xba1701ad; 0x4ef986f7; 0x9bc27d62; 0x9a0202c2; 0x9b0e7c76; 0x6eb61e00; 0x9bce7c63;
-  0xab160294; 0x6eb61e21; 0x9b0e7c96; 0xba1602b5; 0x9b0e7cb6; 0x6eb61e42; 0xba160108; 0x9b0e7cd6;
-  0xba16018c; 0x6eb61e63; 0x9b0e7c36; 0xba1601ad; 0x9b0e7d76; 0x6eb61e84; 0xba160042; 0x9a1f03f6;
-  0x9bce7c84; 0x6eb61ea5; 0xab0302a3; 0xba040104; 0x9bce7ca5; 0x3dc15390; 0xba050185; 0x9bce7cc6;
-  0x3dc15791; 0xba0601a6; 0x9bce7c21; 0xba010041; 0x3dc15b92; 0x9bce7d62; 0x9a0202c2; 0xab0300e7;
-  0x3dc15f93; 0xba0401e8; 0xba05020b; 0xba06022c; 0x3dc16394; 0xba01026d; 0xba02028e; 0x9a1f014f;
-  0x3dc16795; 0xd3607c70; 0x93c38091; 0x6ef73716; 0xab030223; 0x93c480b3; 0xba040264; 0x4ef986f7;
-  0x93c580d4; 0xba050285; 0x93c68035; 0x6eb61e00; 0xba0602a6; 0x93c18056; 0xba0102c1; 0x6eb61e21;
-  0xd360fc57; 0xba0202e2; 0x9a1f03f8; 0x6eb61e42; 0xab100108; 0xba030163; 0xba040184; 0x6eb61e63;
-  0xba0501a5; 0xba0601c6; 0x6eb61e84; 0xba0101e1; 0xba1f0042; 0x9a1f030b; 0x6eb61ea5; 0xeb1000e7;
-  0xfa110108; 0xfa130063; 0x3dc16b90; 0xfa140084; 0xfa1500a5; 0xfa1600c6; 0x3dc16f91; 0xfa170021;
-  0xfa1f0042; 0xda1f016b; 0x3dc17392; 0xd3607c2c; 0x93c1804d; 0x3dc17793; 0xab0c004e; 0xba0d002f;
-  0x93c28170; 0x3dc17b94; 0xba100042; 0x9a1f0171; 0xeb0c0021; 0x3dc17f95; 0xfa0d01cc; 0xcb0b020b;
-  0xfa0b01eb; 0x6ef73716; 0xfa1f0042; 0xda1f022d; 0xab0100e1; 0x4ef986f7; 0xba0c0107; 0xba0b0063;
-  0x6eb61e00; 0xba020082; 0xba0d00a4; 0xba1f00c5; 0x6eb61e21; 0xda9f23e8; 0x92407d09; 0x92607d0a;
-  0x6eb61e42; 0x927ff90b; 0xab090021; 0xba0a00e6; 0x6eb61e63; 0xba0b0063; 0xba080042; 0xba080084;
-  0x6eb61e84; 0x9a0800a5; 0xa9061be1; 0xa9070be3; 0x6eb61ea5; 0xa90817e4; 0xa94013e3; 0x3dc18390;
-  0xa9411be5; 0xa94323e7; 0xd280002a; 0x3dc18791; 0xa9422fe1; 0xa94437ec; 0xa9453be2; 0x3dc18b92;
-  0x9b077c8f; 0x9bc77c70; 0x9b077cb1; 0x3dc18f93; 0x9bc77c93; 0x9bc77cb4; 0x9b087c75; 0x3dc19394;
-  0x9b087c96; 0xab1001ef; 0x3dc19795; 0xba130230; 0x9b077cd1; 0xba140231; 0x6ef73716; 0x9b077c33;
-  0x9bc77cd4; 0xba140273; 0x4ef986f7; 0x9b077d74; 0x9bc77c37; 0xba170294; 0x6eb61e00; 0x9bc77d77;
-  0x9a1f02f7; 0x9b087cb8; 0x6eb61e21; 0xab1501ef; 0xba160210; 0xba180231; 0x6eb61e42; 0x9b087cd5;
-  0xba150273; 0x6eb61e63; 0x9b087c35; 0xba150294; 0x9b087d75; 0x6eb61e84; 0xba1502f5; 0x9a1f03f6;
-  0x9b0c7c77; 0x6eb61ea5; 0x9b0c7c98; 0x9bc87c79; 0xab190210; 0x3dc19b90; 0x9bc87c99; 0xba190231;
-  0x9bc87cb9; 0x3dc19f91; 0xba190273; 0x9bc87cd9; 0x3dc1a392; 0xba190294; 0x9bc87c39; 0xba1902b5;
-  0x3dc1a793; 0x9bc87d68; 0x9a0802c8; 0xab170210; 0x3dc1ab94; 0xba180231; 0x9b0c7cb6; 0xba160273;
-  0x3dc1af95; 0x9b0c7cd6; 0xba160294; 0x9b0c7c36; 0x6ef73716; 0xba1602b5; 0x9b0c7d76; 0x4ef986f7;
-  0xba160108; 0x9a1f03f6; 0x9b0d7c77; 0x6eb61e00; 0x9b077c67; 0x9bcc7c78; 0xab180231; 0x6eb61e21;
-  0x9bcc7c98; 0xba180273; 0x9bcc7cb8; 0x6eb61e42; 0xba180294; 0x9bcc7cd8; 0xba1802b5; 0x6eb61e63;
-  0x9bcc7c38; 0xba180108; 0x9bcc7d6c; 0x6eb61e84; 0x9a0c02cc; 0xab170231; 0x6eb61ea5; 0x9b0d7c96;
-  0xba160273; 0x9b0d7cb6; 0x3dc1b390; 0xba160294; 0x9b0d7cd6; 0xba1602b5; 0x3dc1b791; 0x9b0d7c36;
-  0xba160108; 0x9b0d7d76; 0x3dc1bb92; 0xba16018c; 0x9a1f03f6; 0x9bcd7c77; 0x3dc1bf93; 0xab170273;
-  0x9bcd7c97; 0x3dc1c394; 0xba170294; 0x9bcd7cb7; 0xba1702b5; 0x3dc1c795; 0x9bcd7cd7; 0xba170108;
-  0x9bcd7c37; 0x6ef73716; 0xba17018c; 0x9bcd7d6d; 0x9a0d02cd; 0x4ef986f7; 0x9b027c76; 0xab160273;
-  0x9b027c96; 0x6eb61e00; 0xba160294; 0x9b027cb6; 0x6eb61e21; 0xba1602b5; 0x9b027cd6; 0xba160108;
-  0x6eb61e42; 0x9b027c36; 0xba16018c; 0x9b027d76; 0x6eb61e63; 0xba1601ad; 0x9a1f03f6; 0x9bc27c77;
-  0x6eb61e84; 0xab170294; 0x9bc27c97; 0xba1702b5; 0x6eb61ea5; 0x9bc27cb7; 0xba170108; 0x9bc27cd7;
-  0x3dc1cb90; 0xba17018c; 0x9bc27c37; 0x3dc1cf91; 0xba1701ad; 0x9bc27d62; 0x9a0202c2; 0x3dc1d392;
-  0x9b0e7c76; 0x9bce7c63; 0xab160294; 0x3dc1d793; 0x9b0e7c96; 0xba1602b5; 0x9b0e7cb6; 0x3dc1db94;
-  0xba160108; 0x9b0e7cd6; 0xba16018c; 0x3dc1df95; 0x9b0e7c36; 0xba1601ad; 0x6ef73716; 0x9b0e7d76;
-  0xba160042; 0x9a1f03f6; 0x4ef986f7; 0x9bce7c84; 0xab0302a3; 0xba040104; 0x6eb61e00; 0x9bce7ca5;
-  0xba050185; 0x9bce7cc6; 0x6eb61e21; 0xba0601a6; 0x9bce7c21; 0xba010041; 0x6eb61e42; 0x9bce7d62;
-  0x9a0202c2; 0xab0300e7; 0x6eb61e63; 0xba0401e8; 0xba05020b; 0x6eb61e84; 0xba06022c; 0xba01026d;
-  0xba02028e; 0x6eb61ea5; 0x9a1f014f; 0xd3607c70; 0x93c38091; 0x3dc1e390; 0xab030223; 0x93c480b3;
-  0xba040264; 0x3dc1e791; 0x93c580d4; 0xba050285; 0x93c68035; 0x3dc1eb92; 0xba0602a6; 0x93c18056;
-  0x3dc1ef93; 0xba0102c1; 0xd360fc57; 0xba0202e2; 0x3dc1f394; 0x9a1f03f8; 0xab100108; 0xba030163;
-  0x3dc1f795; 0xba040184; 0xba0501a5; 0xba0601c6; 0x6ef73716; 0xba0101e1; 0xba1f0042; 0x9a1f030b;
-  0x4ef986f7; 0xeb1000e7; 0xfa110108; 0x6eb61e00; 0xfa130063; 0xfa140084; 0xfa1500a5; 0x6eb61e21;
-  0xfa1600c6; 0xfa170021; 0xfa1f0042; 0x6eb61e42; 0xda1f016b; 0xd3607c2c; 0x93c1804d; 0x6eb61e63;
-  0xab0c004e; 0xba0d002f; 0x93c28170; 0x6eb61e84; 0xba100042; 0x9a1f0171; 0xeb0c0021; 0x6eb61ea5;
-  0xfa0d01cc; 0xcb0b020b; 0x3dc1fb90; 0xfa0b01eb; 0xfa1f0042; 0xda1f022d; 0x3dc1ff91; 0xab0100e1;
-  0xba0c0107; 0xba0b0063; 0x3dc20392; 0xba020082; 0xba0d00a4; 0xba1f00c5; 0x3dc20793; 0xda9f23e8;
-  0x92407d09; 0x92607d0a; 0x3dc20b94; 0x927ff90b; 0xab090021; 0x3dc20f95; 0xba0a00e6; 0xba0b0063;
-  0xba080042; 0x6ef73716; 0xba080084; 0x9a0800a5; 0xa9031be1; 0x4ef986f7; 0xa9040be3; 0xa90517e4;
-  0xa9461be5; 0x6eb61e00; 0xa9400f44; 0xeb0400a5; 0xfa0300c6; 0x6eb61e21; 0xa94723e7; 0xa9410f44;
-  0xfa0400e7; 0x6eb61e42; 0xfa030108; 0xa9482be9; 0x6eb61e63; 0xa9420f44; 0xfa040129; 0xfa03014a;
-  0x6eb61e84; 0xda9f23e3; 0xb2407fe4; 0x8a030084; 0x6eb61ea5; 0xab0400a5; 0xca030084; 0xba0400c6;
-  0x3dc21390; 0x92800024; 0x8a030084; 0xba0400e7; 0x3dc21791; 0xba030108; 0xba030129; 0x3dc21b92;
-  0x9a03014a; 0xa90f1be5; 0xa91023e7; 0x3dc21f93; 0xa9112be9; 0xa9431be5; 0xa9430f44; 0x3dc22394;
-  0xeb0400a5; 0xfa0300c6; 0xa94423e7; 0x3dc22795; 0xa9440f44; 0xfa0400e7; 0xfa030108; 0x6ef73716;
-  0xa9452be9; 0xa9450f44; 0x4ef986f7; 0xfa040129; 0xfa03014a; 0xda9f23e3; 0x6eb61e00; 0xb2407fe4;
-  0x8a030084; 0xab0400a5; 0x6eb61e21; 0xca030084; 0xba0400c6; 0x92800024; 0x6eb61e42; 0x8a030084;
-  0xba0400e7; 0xba030108; 0x6eb61e63; 0xba030129; 0x9a03014a; 0xa9031be5; 0x6eb61e84; 0xa90423e7;
-  0xa9052be9; 0x6eb61ea5; 0xa94f13e3; 0xa9501be5; 0xa9511fe1; 0x3dc22b90; 0xd2800029; 0x9b057c6a;
-  0x9bc47c6b; 0x3dc22f91; 0x9b067c6c; 0x9bc57c6d; 0x9b017c6e; 0x3dc23392; 0x9bc67c6f; 0x9bc17c70;
-  0x9b057c91; 0x3dc23793; 0xab0b014a; 0xba0d018b; 0x3dc23b94; 0xba0f01cc; 0x9b077c6d; 0xba1001ad;
-  0x3dc23f95; 0x9bc77c6e; 0x9a1f01ce; 0x9b067c8f; 0x6ef73716; 0x9bc57c90; 0xab11016b; 0xba0f018c;
-  0x4ef986f7; 0x9b017c8f; 0xba0f01ad; 0x9b077c8f; 0x6eb61e00; 0xba0f01ce; 0x9a1f03ef; 0x6eb61e21;
-  0x9bc67c91; 0x9bc17c93; 0x9bc77c94; 0x6eb61e42; 0x9b067cb5; 0xab10018c; 0xba1101ad; 0x6eb61e63;
-  0xba1301ce; 0x9a1401ef; 0x9b017cb0; 0x6eb61e84; 0x9bc67cb1; 0x9b047c73; 0x9b077cb4; 0x6eb61ea5;
-  0xab1501ad; 0xba1001ce; 0xba1401ef; 0x3dc24390; 0x9a1f03f0; 0x9bc17cb4; 0x3dc24791; 0x9bc37c75;
-  0x9bc77cb6; 0x9b017cd7; 0x3dc24b92; 0xab1101ce; 0xba1401ef; 0x9a160210; 0x3dc24f93; 0x9b047c91;
-  0x9bc47c84; 0xab1701ef; 0x3dc25394; 0x9b077cd4; 0xba140210; 0x9a1f03f4; 0x3dc25795; 0x9bc17cd6;
-  0xab160210; 0x6ef73716; 0x9bc77cd6; 0x9a160294; 0x9b077c36; 0x4ef986f7; 0xab160294; 0x9a1f03f6;
-  0xab130273; 0x6eb61e00; 0xba0a014a; 0xba0b016b; 0xba0c018c; 0x6eb61e21; 0xba0d01ad; 0xba0e01ce;
-  0xba0f01ef; 0x6eb61e42; 0xba100210; 0xba140294; 0x9bc77c37; 0x6eb61e63; 0x8b1702d6; 0xba1602d6;
-  0x6eb61e84; 0x9a1f03f7; 0xab150273; 0xba11014a; 0x6eb61ea5; 0xba040164; 0x9b057cab; 0xba0b018b;
-  0x3dc25b90; 0x9bc57ca5; 0xba0501a5; 0x9b067ccc; 0x3dc25f91; 0xba0c01cc; 0x9bc67cc6; 0xba0601e6;
-  0x3dc26392; 0x9b017c2d; 0xba0d020d; 0x3dc26793; 0x9bc17c21; 0xba010281; 0x9b077cee; 0x3dc26b94;
-  0xba0e02ce; 0x9bc77ce7; 0x9a0702e7; 0x3dc26f95; 0x9b037c63; 0xd3607d8f; 0x93cc80d0; 0x6ef73716;
-  0x93c681b1; 0xab0c0063; 0xba060273; 0x4ef986f7; 0xba0d014a; 0xba010084; 0x6eb61e00; 0xba0e016b;
-  0xba0700a5; 0x9a1f0134; 0x6eb61e21; 0xeb0f0063; 0xfa100273; 0xfa11014a; 0x6eb61e42; 0x93cd8035;
-  0xfa150084; 0x93c181d6; 0x6eb61e63; 0xfa16016b; 0x93ce80f7; 0xfa1700a5; 0x6eb61e84; 0xd360fcf8;
-  0xfa180294; 0xda1f03f9; 0x6eb61ea5; 0xab0c020c; 0xba060226; 0x3dc27390; 0xba0d02ad; 0xba0102c1;
-  0xba0e02ee; 0x3dc27791; 0xba070307; 0x9a1f03f0; 0xab0f026f; 0x3dc27b92; 0xba0c014a; 0xba060084;
-  0xba0d0166; 0x3dc27f93; 0xba0100a1; 0xba0e0285; 0xba070327; 0x3dc28394; 0x9a10032b; 0xd3607cac;
-  0x3dc28795; 0x93c580ed; 0xab0c00ee; 0xba0d00b0; 0x6ef73716; 0x93c78171; 0xba1100e7; 0x9a1f0173;
-  0x4ef986f7; 0xeb0c00a5; 0xfa0d01cc; 0xcb0b022b; 0x6eb61e00; 0xfa0b020b; 0xfa1f00e7; 0xda1f026d;
-  0x6eb61e21; 0xab050063; 0xba0c01e5; 0x6eb61e42; 0xba0b014a; 0xba070084; 0xba0d00c6; 0x6eb61e63;
-  0xba1f0021; 0xda9f23e8; 0x92407d09; 0x6eb61e84; 0x92607d0b; 0x927ff90c; 0xab090063; 0x6eb61ea5;
-  0xba0b00a5; 0xba0c0147; 0xba080084; 0x3dc28b90; 0xba0800c6; 0x9a080021; 0xa90917e3; 0x3dc28f91;
-  0xa90a13e7; 0xa90b07e6; 0x3dc29392; 0xa94313e3; 0xa9441be5; 0xa9451fe1; 0x3dc29793; 0xd2800029;
-  0x9b057c6a; 0x9bc47c6b; 0x3dc29b94; 0x9b067c6c; 0x9bc57c6d; 0x9b017c6e; 0x3dc29f95; 0x9bc67c6f;
-  0x9bc17c70; 0x9b057c91; 0x6ef73716; 0xab0b014a; 0xba0d018b; 0x4ef986f7; 0xba0f01cc; 0x9b077c6d;
-  0xba1001ad; 0x6eb61e00; 0x9bc77c6e; 0x9a1f01ce; 0x9b067c8f; 0x6eb61e21; 0x9bc57c90; 0xab11016b;
-  0xba0f018c; 0x6eb61e42; 0x9b017c8f; 0xba0f01ad; 0x9b077c8f; 0x6eb61e63; 0xba0f01ce; 0x9a1f03ef;
-  0x9bc67c91; 0x6eb61e84; 0x9bc17c93; 0x9bc77c94; 0x6eb61ea5; 0x9b067cb5; 0xab10018c; 0xba1101ad;
-  0x3dc2a390; 0xba1301ce; 0x9a1401ef; 0x9b017cb0; 0x3dc2a791; 0x9bc67cb1; 0x9b047c73; 0x9b077cb4;
-  0x3dc2ab92; 0xab1501ad; 0xba1001ce; 0xba1401ef; 0x3dc2af93; 0x9a1f03f0; 0x9bc17cb4; 0x3dc2b394;
-  0x9bc37c75; 0x9bc77cb6; 0x9b017cd7; 0x3dc2b795; 0xab1101ce; 0xba1401ef; 0x9a160210; 0x6ef73716;
-  0x9b047c91; 0x9bc47c84; 0xab1701ef; 0x4ef986f7; 0x9b077cd4; 0xba140210; 0x9a1f03f4; 0x6eb61e00;
-  0x9bc17cd6; 0xab160210; 0x6eb61e21; 0x9bc77cd6; 0x9a160294; 0x9b077c36; 0x6eb61e42; 0xab160294;
-  0x9a1f03f6; 0xab130273; 0x6eb61e63; 0xba0a014a; 0xba0b016b; 0xba0c018c; 0x6eb61e84; 0xba0d01ad;
-  0xba0e01ce; 0xba0f01ef; 0x6eb61ea5; 0xba100210; 0xba140294; 0x9bc77c37; 0x3dc2bb90; 0x8b1702d6;
-  0xba1602d6; 0x3dc2bf91; 0x9a1f03f7; 0xab150273; 0xba11014a; 0x3dc2c392; 0xba040164; 0x9b057cab;
-  0xba0b018b; 0x3dc2c793; 0x9bc57ca5; 0xba0501a5; 0x9b067ccc; 0x3dc2cb94; 0xba0c01cc; 0x9bc67cc6;
-  0xba0601e6; 0x3dc2cf95; 0x9b017c2d; 0xba0d020d; 0x6ef73716; 0x9bc17c21; 0xba010281; 0x9b077cee;
-  0x4ef986f7; 0xba0e02ce; 0x9bc77ce7; 0x9a0702e7; 0x6eb61e00; 0x9b037c63; 0xd3607d8f; 0x93cc80d0;
-  0x6eb61e21; 0x93c681b1; 0xab0c0063; 0xba060273; 0x6eb61e42; 0xba0d014a; 0xba010084; 0xba0e016b;
-  0x6eb61e63; 0xba0700a5; 0x9a1f0134; 0x6eb61e84; 0xeb0f0063; 0xfa100273; 0xfa11014a; 0x6eb61ea5;
-  0x93cd8035; 0xfa150084; 0x93c181d6; 0x3dc2d390; 0xfa16016b; 0x93ce80f7; 0xfa1700a5; 0x3dc2d791;
-  0xd360fcf8; 0xfa180294; 0xda1f03f9; 0x3dc2db92; 0xab0c020c; 0xba060226; 0x3dc2df93; 0xba0d02ad;
-  0xba0102c1; 0xba0e02ee; 0x3dc2e394; 0xba070307; 0x9a1f03f0; 0xab0f026f; 0x3dc2e795; 0xba0c014a;
-  0xba060084; 0xba0d0166; 0x6ef73716; 0xba0100a1; 0xba0e0285; 0xba070327; 0x4ef986f7; 0x9a10032b;
-  0xd3607cac; 0x6eb61e00; 0x93c580ed; 0xab0c00ee; 0xba0d00b0; 0x6eb61e21; 0x93c78171; 0xba1100e7;
-  0x9a1f0173; 0x6eb61e42; 0xeb0c00a5; 0xfa0d01cc; 0xcb0b022b; 0x6eb61e63; 0xfa0b020b; 0xfa1f00e7;
-  0xda1f026d; 0x6eb61e84; 0xab050063; 0xba0c01e5; 0xba0b014a; 0x6eb61ea5; 0xba070084; 0xba0d00c6;
-  0x3dc2eb90; 0xba1f0021; 0xda9f23e8; 0x92407d09; 0x3dc2ef91; 0x92607d0b; 0x927ff90c; 0xab090063;
-  0x3dc2f392; 0xba0b00a5; 0xba0c0147; 0xba080084; 0x3dc2f793; 0xba0800c6; 0x9a080021; 0xa90017e3;
-  0x3dc2fb94; 0xa90113e7; 0xa90207e6; 0x3dc2ff95; 0xa94913e3; 0xa94a1be5; 0xa9402347; 0x6ef73716;
-  0xd280002a; 0xa94b2fe1; 0xa941374c; 0x4ef986f7; 0xa9423b42; 0x9b077c8f; 0x9bc77c70; 0x6eb61e00;
-  0x9b077cb1; 0x9bc77c93; 0x9bc77cb4; 0x6eb61e21; 0x9b087c75; 0x9b087c96; 0x6eb61e42; 0xab1001ef;
-  0xba130230; 0x9b077cd1; 0x6eb61e63; 0xba140231; 0x9b077c33; 0x9bc77cd4; 0x6eb61e84; 0xba140273;
-  0x9b077d74; 0x9bc77c37; 0x6eb61ea5; 0xba170294; 0x9bc77d77; 0x9a1f02f7; 0x3dc30390; 0x9b087cb8;
-  0xab1501ef; 0xba160210; 0x3dc30791; 0xba180231; 0x9b087cd5; 0x3dc30b92; 0xba150273; 0x9b087c35;
-  0xba150294; 0x3dc30f93; 0x9b087d75; 0xba1502f5; 0x9a1f03f6; 0x3dc31394; 0x9b0c7c77; 0x9b0c7c98;
-  0x9bc87c79; 0x3dc31795; 0xab190210; 0x9bc87c99; 0xba190231; 0x6ef73716; 0x9bc87cb9; 0xba190273;
-  0x4ef986f7; 0x9bc87cd9; 0xba190294; 0x9bc87c39; 0x6eb61e00; 0xba1902b5; 0x9bc87d68; 0x9a0802c8;
-  0x6eb61e21; 0xab170210; 0xba180231; 0x9b0c7cb6; 0x6eb61e42; 0xba160273; 0x9b0c7cd6; 0xba160294;
-  0x6eb61e63; 0x9b0c7c36; 0xba1602b5; 0x9b0c7d76; 0x6eb61e84; 0xba160108; 0x9a1f03f6; 0x6eb61ea5;
-  0x9b0d7c77; 0x9b077c67; 0x9bcc7c78; 0x3dc31b90; 0xab180231; 0x9bcc7c98; 0xba180273; 0x3dc31f91;
-  0x9bcc7cb8; 0xba180294; 0x9bcc7cd8; 0x3dc32392; 0xba1802b5; 0x9bcc7c38; 0xba180108; 0x3dc32793;
-  0x9bcc7d6c; 0x9a0c02cc; 0x3dc32b94; 0xab170231; 0x9b0d7c96; 0xba160273; 0x3dc32f95; 0x9b0d7cb6;
-  0xba160294; 0x9b0d7cd6; 0x6ef73716; 0xba1602b5; 0x9b0d7c36; 0xba160108; 0x4ef986f7; 0x9b0d7d76;
-  0xba16018c; 0x9a1f03f6; 0x6eb61e00; 0x9bcd7c77; 0xab170273; 0x6eb61e21; 0x9bcd7c97; 0xba170294;
-  0x9bcd7cb7; 0x6eb61e42; 0xba1702b5; 0x9bcd7cd7; 0xba170108; 0x6eb61e63; 0x9bcd7c37; 0xba17018c;
-  0x9bcd7d6d; 0x6eb61e84; 0x9a0d02cd; 0x9b027c76; 0xab160273; 0x6eb61ea5; 0x9b027c96; 0xba160294;
-  0x9b027cb6; 0x3dc33390; 0xba1602b5; 0x9b027cd6; 0x3dc33791; 0xba160108; 0x9b027c36; 0xba16018c;
-  0x3dc33b92; 0x9b027d76; 0xba1601ad; 0x9a1f03f6; 0x3dc33f93; 0x9bc27c77; 0xab170294; 0x9bc27c97;
-  0x3dc34394; 0xba1702b5; 0x9bc27cb7; 0xba170108; 0x3dc34795; 0x9bc27cd7; 0xba17018c; 0x6ef73716;
-  0x9bc27c37; 0xba1701ad; 0x9bc27d62; 0x4ef986f7; 0x9a0202c2; 0x9b0e7c76; 0x9bce7c63; 0x6eb61e00;
-  0xab160294; 0x9b0e7c96; 0xba1602b5; 0x6eb61e21; 0x9b0e7cb6; 0xba160108; 0x9b0e7cd6; 0x6eb61e42;
-  0xba16018c; 0x9b0e7c36; 0x6eb61e63; 0xba1601ad; 0x9b0e7d76; 0xba160042; 0x6eb61e84; 0x9a1f03f6;
-  0x9bce7c84; 0xab0302a3; 0x6eb61ea5; 0xba040104; 0x9bce7ca5; 0xba050185; 0x3dc34b90; 0x9bce7cc6;
-  0xba0601a6; 0x9bce7c21; 0x3dc34f91; 0xba010041; 0x9bce7d62; 0x9a0202c2; 0x3dc35392; 0xab0300e7;
-  0xba0401e8; 0x3dc35793; 0xba05020b; 0xba06022c; 0xba01026d; 0x3dc35b94; 0xba02028e; 0x9a1f014f;
-  0xd3607c70; 0x3dc35f95; 0x93c38091; 0xab030223; 0x93c480b3; 0x6ef73716; 0xba040264; 0x93c580d4;
-  0xba050285; 0x4ef986f7; 0x93c68035; 0xba0602a6; 0x6eb61e00; 0x93c18056; 0xba0102c1; 0xd360fc57;
-  0x6eb61e21; 0xba0202e2; 0x9a1f03f8; 0xab100108; 0x6eb61e42; 0xba030163; 0xba040184; 0xba0501a5;
-  0x6eb61e63; 0xba0601c6; 0xba0101e1; 0xba1f0042; 0x6eb61e84; 0x9a1f030b; 0xeb1000e7; 0xfa110108;
-  0x6eb61ea5; 0xfa130063; 0xfa140084; 0x3dc36390; 0xfa1500a5; 0xfa1600c6; 0xfa170021; 0x3dc36791;
-  0xfa1f0042; 0xda1f016b; 0xd3607c2c; 0x3dc36b92; 0x93c1804d; 0xab0c004e; 0xba0d002f; 0x3dc36f93;
-  0x93c28170; 0xba100042; 0x9a1f0171; 0x3dc37394; 0xeb0c0021; 0xfa0d01cc; 0x3dc37795; 0xcb0b020b;
-  0xfa0b01eb; 0xfa1f0042; 0x6ef73716; 0xda1f022d; 0xab0100e1; 0xba0c0107; 0x4ef986f7; 0xba0b0063;
-  0xba020082; 0xba0d00a4; 0x6eb61e00; 0xba1f00c5; 0xda9f23e8; 0x92407d09; 0x6eb61e21; 0x92607d0a;
-  0x927ff90b; 0x6eb61e42; 0xab090021; 0xba0a00e6; 0xba0b0063; 0x6eb61e63; 0xba080042; 0xba080084;
-  0x9a0800a5; 0x6eb61e84; 0xa90c1be1; 0xa90d0be3; 0xa90e17e4; 0x6eb61ea5; 0xa94913e3; 0xa94a1be5;
-  0xa94623e7; 0x3dc37b90; 0xd280002a; 0xa94b2fe1; 0xa94737ec; 0x3dc37f91; 0xa9483be2; 0x9b077c8f;
-  0x3dc38392; 0x9bc77c70; 0x9b077cb1; 0x9bc77c93; 0x3dc38793; 0x9bc77cb4; 0x9b087c75; 0x9b087c96;
-  0x3dc38b94; 0xab1001ef; 0xba130230; 0x9b077cd1; 0x3dc38f95; 0xba140231; 0x9b077c33; 0x9bc77cd4;
-  0x6ef73716; 0xba140273; 0x9b077d74; 0x4ef986f7; 0x9bc77c37; 0xba170294; 0x9bc77d77; 0x6eb61e00;
-  0x9a1f02f7; 0x9b087cb8; 0xab1501ef; 0x6eb61e21; 0xba160210; 0xba180231; 0x9b087cd5; 0x6eb61e42;
-  0xba150273; 0x9b087c35; 0xba150294; 0x6eb61e63; 0x9b087d75; 0xba1502f5; 0x9a1f03f6; 0x6eb61e84;
-  0x9b0c7c77; 0x9b0c7c98; 0x6eb61ea5; 0x9bc87c79; 0xab190210; 0x9bc87c99; 0x3dc39390; 0xba190231;
-  0x9bc87cb9; 0xba190273; 0x3dc39791; 0x9bc87cd9; 0xba190294; 0x9bc87c39; 0x3dc39b92; 0xba1902b5;
-  0x9bc87d68; 0x9a0802c8; 0x3dc39f93; 0xab170210; 0xba180231; 0x3dc3a394; 0x9b0c7cb6; 0xba160273;
-  0x9b0c7cd6; 0x3dc3a795; 0xba160294; 0x9b0c7c36; 0xba1602b5; 0x6ef73716; 0x9b0c7d76; 0xba160108;
-  0x9a1f03f6; 0x4ef986f7; 0x9b0d7c77; 0x9b077c67; 0x9bcc7c78; 0x6eb61e00; 0xab180231; 0x9bcc7c98;
-  0x6eb61e21; 0xba180273; 0x9bcc7cb8; 0xba180294; 0x6eb61e42; 0x9bcc7cd8; 0xba1802b5; 0x9bcc7c38;
-  0x6eb61e63; 0xba180108; 0x9bcc7d6c; 0x9a0c02cc; 0x6eb61e84; 0xab170231; 0x9b0d7c96; 0xba160273;
-  0x6eb61ea5; 0x9b0d7cb6; 0xba160294; 0x9b0d7cd6; 0x3dc3ab90; 0xba1602b5; 0x9b0d7c36; 0x3dc3af91;
-  0xba160108; 0x9b0d7d76; 0xba16018c; 0x3dc3b392; 0x9a1f03f6; 0x9bcd7c77; 0xab170273; 0x3dc3b793;
-  0x9bcd7c97; 0xba170294; 0x9bcd7cb7; 0x3dc3bb94; 0xba1702b5; 0x9bcd7cd7; 0xba170108; 0x3dc3bf95;
-  0x9bcd7c37; 0xba17018c; 0x6ef73716; 0x9bcd7d6d; 0x9a0d02cd; 0x9b027c76; 0x4ef986f7; 0xab160273;
-  0x9b027c96; 0xba160294; 0x6eb61e00; 0x9b027cb6; 0xba1602b5; 0x9b027cd6; 0x6eb61e21; 0xba160108;
-  0x9b027c36; 0xba16018c; 0x6eb61e42; 0x9b027d76; 0xba1601ad; 0x6eb61e63; 0x9a1f03f6; 0x9bc27c77;
-  0xab170294; 0x6eb61e84; 0x9bc27c97; 0xba1702b5; 0x9bc27cb7; 0x6eb61ea5; 0xba170108; 0x9bc27cd7;
-  0xba17018c; 0x3dc3c390; 0x9bc27c37; 0xba1701ad; 0x9bc27d62; 0x3dc3c791; 0x9a0202c2; 0x9b0e7c76;
-  0x9bce7c63; 0x3dc3cb92; 0xab160294; 0x9b0e7c96; 0x3dc3cf93; 0xba1602b5; 0x9b0e7cb6; 0xba160108;
-  0x3dc3d394; 0x9b0e7cd6; 0xba16018c; 0x9b0e7c36; 0x3dc3d795; 0xba1601ad; 0x9b0e7d76; 0xba160042;
-  0x6ef73716; 0x9a1f03f6; 0x9bce7c84; 0xab0302a3; 0x4ef986f7; 0xba040104; 0x9bce7ca5; 0x6eb61e00;
-  0xba050185; 0x9bce7cc6; 0xba0601a6; 0x6eb61e21; 0x9bce7c21; 0xba010041; 0x9bce7d62; 0x6eb61e42;
-  0x9a0202c2; 0xab0300e7; 0xba0401e8; 0x6eb61e63; 0xba05020b; 0xba06022c; 0xba01026d; 0x6eb61e84;
-  0xba02028e; 0x9a1f014f; 0xd3607c70; 0x6eb61ea5; 0x93c38091; 0xab030223; 0x3dc3db90; 0x93c480b3;
-  0xba040264; 0x93c580d4; 0x3dc3df91; 0xba050285; 0x93c68035; 0xba0602a6; 0x3dc3e392; 0x93c18056;
-  0xba0102c1; 0xd360fc57; 0x3dc3e793; 0xba0202e2; 0x9a1f03f8; 0xab100108; 0x3dc3eb94; 0xba030163;
-  0xba040184; 0x3dc3ef95; 0xba0501a5; 0xba0601c6; 0xba0101e1; 0x6ef73716; 0xba1f0042; 0x9a1f030b;
-  0xeb1000e7; 0x4ef986f7; 0xfa110108; 0xfa130063; 0xfa140084; 0x6eb61e00; 0xfa1500a5; 0xfa1600c6;
-  0xfa170021; 0x6eb61e21; 0xfa1f0042; 0xda1f016b; 0x6eb61e42; 0xd3607c2c; 0x93c1804d; 0xab0c004e;
-  0x6eb61e63; 0xba0d002f; 0x93c28170; 0xba100042; 0x6eb61e84; 0x9a1f0171; 0xeb0c0021; 0xfa0d01cc;
-  0x6eb61ea5; 0xcb0b020b; 0xfa0b01eb; 0xfa1f0042; 0x3dc3f390; 0xda1f022d; 0xab0100e1; 0xba0c0107;
-  0x3dc3f791; 0xba0b0063; 0xba020082; 0x3dc3fb92; 0xba0d00a4; 0xba1f00c5; 0xda9f23e8; 0x3dc3ff93;
-  0x92407d09; 0x92607d0a; 0x927ff90b; 0x3dc40394; 0xab090021; 0xba0a00e6; 0xba0b0063; 0x3dc40795;
-  0xba080042; 0xba080084; 0x9a0800a5; 0x6ef73716; 0xa9061be1; 0xa9070be3; 0x4ef986f7; 0xa90817e4;
-  0xa9401be5; 0xa94c0fe4; 0x6eb61e00; 0xeb0400a5; 0xfa0300c6; 0xa94123e7; 0x6eb61e21; 0xa94d0fe4;
-  0xfa0400e7; 0xfa030108; 0x6eb61e42; 0xa9422be9; 0xa94e0fe4; 0xfa040129; 0x6eb61e63; 0xfa03014a;
-  0xda9f23e3; 0xb2407fe4; 0x6eb61e84; 0x8a030084; 0xab0400a5; 0x6eb61ea5; 0xca030084; 0xba0400c6;
-  0x92800024; 0x3dc40b90; 0x8a030084; 0xba0400e7; 0xba030108; 0x3dc40f91; 0xba030129; 0x9a03014a;
-  0xa9001be5; 0x3dc41392; 0xa90123e7; 0xa9022be9; 0xa9461be5; 0x3dc41793; 0xa94c0fe4; 0xeb0400a5;
-  0x3dc41b94; 0xfa0300c6; 0xa94723e7; 0xa94d0fe4; 0x3dc41f95; 0xfa0400e7; 0xfa030108; 0xa9482be9;
-  0x6ef73716; 0xa94e0fe4; 0xfa040129; 0xfa03014a; 0x4ef986f7; 0xda9f23e3; 0xb2407fe4; 0x8a030084;
-  0x6eb61e00; 0xab0400a5; 0xca030084; 0x6eb61e21; 0xba0400c6; 0x92800024; 0x8a030084; 0x6eb61e42;
-  0xba0400e7; 0xba030108; 0xba030129; 0x6eb61e63; 0x9a03014a; 0xa9091be5; 0xa90a23e7; 0x6eb61e84;
-  0xa90b2be9; 0xa94f13e3; 0xa9501be5; 0x6eb61ea5; 0xa9462347; 0xd280002a; 0xa9512fe1; 0x3dc42390;
-  0xa947374c; 0xa9483b42; 0x3dc42791; 0x9b077c8f; 0x9bc77c70; 0x9b077cb1; 0x3dc42b92; 0x9bc77c93;
-  0x9bc77cb4; 0x9b087c75; 0x3dc42f93; 0x9b087c96; 0xab1001ef; 0xba130230; 0x3dc43394; 0x9b077cd1;
-  0xba140231; 0x9b077c33; 0x3dc43795; 0x9bc77cd4; 0xba140273; 0x6ef73716; 0x9b077d74; 0x9bc77c37;
-  0xba170294; 0x4ef986f7; 0x9bc77d77; 0x9a1f02f7; 0x9b087cb8; 0x6eb61e00; 0xab1501ef; 0xba160210;
-  0xba180231; 0x6eb61e21; 0x9b087cd5; 0xba150273; 0x9b087c35; 0x6eb61e42; 0xba150294; 0x9b087d75;
-  0x6eb61e63; 0xba1502f5; 0x9a1f03f6; 0x9b0c7c77; 0x6eb61e84; 0x9b0c7c98; 0x9bc87c79; 0xab190210;
-  0x6eb61ea5; 0x9bc87c99; 0xba190231; 0x9bc87cb9; 0x3dc43b90; 0xba190273; 0x9bc87cd9; 0xba190294;
-  0x3dc43f91; 0x9bc87c39; 0xba1902b5; 0x9bc87d68; 0x3dc44392; 0x9a0802c8; 0xab170210; 0x3dc44793;
-  0xba180231; 0x9b0c7cb6; 0xba160273; 0x3dc44b94; 0x9b0c7cd6; 0xba160294; 0x9b0c7c36; 0x3dc44f95;
-  0xba1602b5; 0x9b0c7d76; 0xba160108; 0x6ef73716; 0x9a1f03f6; 0x9b0d7c77; 0x9b077c67; 0x4ef986f7;
-  0x9bcc7c78; 0xab180231; 0x6eb61e00; 0x9bcc7c98; 0xba180273; 0x9bcc7cb8; 0x6eb61e21; 0xba180294;
-  0x9bcc7cd8; 0xba1802b5; 0x6eb61e42; 0x9bcc7c38; 0xba180108; 0x9bcc7d6c; 0x6eb61e63; 0x9a0c02cc;
-  0xab170231; 0x9b0d7c96; 0x6eb61e84; 0xba160273; 0x9b0d7cb6; 0xba160294; 0x6eb61ea5; 0x9b0d7cd6;
-  0xba1602b5; 0x3dc45390; 0x9b0d7c36; 0xba160108; 0x9b0d7d76; 0x3dc45791; 0xba16018c; 0x9a1f03f6;
-  0x9bcd7c77; 0x3dc45b92; 0xab170273; 0x9bcd7c97; 0xba170294; 0x3dc45f93; 0x9bcd7cb7; 0xba1702b5;
-  0x9bcd7cd7; 0x3dc46394; 0xba170108; 0x9bcd7c37; 0x3dc46795; 0xba17018c; 0x9bcd7d6d; 0x9a0d02cd;
-  0x6ef73716; 0x9b027c76; 0xab160273; 0x9b027c96; 0x4ef986f7; 0xba160294; 0x9b027cb6; 0xba1602b5;
-  0x6eb61e00; 0x9b027cd6; 0xba160108; 0x9b027c36; 0x6eb61e21; 0xba16018c; 0x9b027d76; 0x6eb61e42;
-  0xba1601ad; 0x9a1f03f6; 0x9bc27c77; 0x6eb61e63; 0xab170294; 0x9bc27c97; 0xba1702b5; 0x6eb61e84;
-  0x9bc27cb7; 0xba170108; 0x9bc27cd7; 0x6eb61ea5; 0xba17018c; 0x9bc27c37; 0xba1701ad; 0x3dc46b90;
-  0x9bc27d62; 0x9a0202c2; 0x9b0e7c76; 0x3dc46f91; 0x9bce7c63; 0xab160294; 0x3dc47392; 0x9b0e7c96;
-  0xba1602b5; 0x9b0e7cb6; 0x3dc47793; 0xba160108; 0x9b0e7cd6; 0xba16018c; 0x3dc47b94; 0x9b0e7c36;
-  0xba1601ad; 0x9b0e7d76; 0x3dc47f95; 0xba160042; 0x9a1f03f6; 0x9bce7c84; 0x6ef73716; 0xab0302a3;
-  0xba040104; 0x4ef986f7; 0x9bce7ca5; 0xba050185; 0x9bce7cc6; 0x6eb61e00; 0xba0601a6; 0x9bce7c21;
-  0xba010041; 0x6eb61e21; 0x9bce7d62; 0x9a0202c2; 0xab0300e7; 0x6eb61e42; 0xba0401e8; 0xba05020b;
-  0xba06022c; 0x6eb61e63; 0xba01026d; 0xba02028e; 0x6eb61e84; 0x9a1f014f; 0xd3607c70; 0x93c38091;
-  0x6eb61ea5; 0xab030223; 0x93c480b3; 0xba040264; 0x3dc48390; 0x93c580d4; 0xba050285; 0x93c68035;
-  0x3dc48791; 0xba0602a6; 0x93c18056; 0xba0102c1; 0x3dc48b92; 0xd360fc57; 0xba0202e2; 0x9a1f03f8;
-  0x3dc48f93; 0xab100108; 0xba030163; 0x3dc49394; 0xba040184; 0xba0501a5; 0xba0601c6; 0x3dc49795;
-  0xba0101e1; 0xba1f0042; 0x9a1f030b; 0x6ef73716; 0xeb1000e7; 0xfa110108; 0xfa130063; 0x4ef986f7;
-  0xfa140084; 0xfa1500a5; 0xfa1600c6; 0x6eb61e00; 0xfa170021; 0xfa1f0042; 0x6eb61e21; 0xda1f016b;
-  0xd3607c2c; 0x93c1804d; 0x6eb61e42; 0xab0c004e; 0xba0d002f; 0x93c28170; 0x6eb61e63; 0xba100042;
-  0x9a1f0171; 0xeb0c0021; 0x6eb61e84; 0xfa0d01cc; 0xcb0b020b; 0xfa0b01eb; 0x6eb61ea5; 0xfa1f0042;
-  0xda1f022d; 0xab0100e1; 0x3dc49b90; 0xba0c0107; 0xba0b0063; 0x3dc49f91; 0xba020082; 0xba0d00a4;
-  0xba1f00c5; 0x3dc4a392; 0xda9f23e8; 0x92407d09; 0x92607d0a; 0x3dc4a793; 0x927ff90b; 0xab090021;
-  0xba0a00e6; 0x3dc4ab94; 0xba0b0063; 0xba080042; 0xba080084; 0x3dc4af95; 0x9a0800a5; 0xa90f1be1;
-  0x6ef73716; 0xa9100be3; 0xa91117e4; 0xa9401be5; 0x4ef986f7; 0xa9460fe4; 0xeb0400a5; 0xfa0300c6;
-  0x6eb61e00; 0xa94123e7; 0xa9470fe4; 0xfa0400e7; 0x6eb61e21; 0xfa030108; 0xa9422be9; 0xa9480fe4;
-  0x6eb61e42; 0xfa040129; 0xfa03014a; 0x6eb61e63; 0xda9f23e3; 0xb2407fe4; 0x8a030084; 0x6eb61e84;
-  0xab0400a5; 0xca030084; 0xba0400c6; 0x6eb61ea5; 0x92800024; 0x8a030084; 0xba0400e7; 0x3dc4b390;
-  0xba030108; 0xba030129; 0x9a03014a; 0x3dc4b791; 0xa9001be5; 0xa90123e7; 0xa9022be9; 0x3dc4bb92;
-  0xa94c1be5; 0xa9400fe4; 0x3dc4bf93; 0xeb0400a5; 0xfa0300c6; 0xa94d23e7; 0x3dc4c394; 0xa9410fe4;
-  0xfa0400e7; 0xfa030108; 0x3dc4c795; 0xa94e2be9; 0xa9420fe4; 0xfa040129; 0x6ef73716; 0xfa03014a;
-  0xda9f23e3; 0xb2407fe4; 0x4ef986f7; 0x8a030084; 0xab0400a5; 0x6eb61e00; 0xca030084; 0xba0400c6;
-  0x92800024; 0x6eb61e21; 0x8a030084; 0xba0400e7; 0xba030108; 0x6eb61e42; 0xba030129; 0x9a03014a;
-  0xa90c1be5; 0x6eb61e63; 0xa90d23e7; 0xa90e2be9; 0xa94913e3; 0x6eb61e84; 0xa94a1be5; 0xa9432347;
-  0xd280002a; 0x6eb61ea5; 0xa94b2fe1; 0xa944374c; 0x3dc4cb90; 0xa9453b42; 0x9b077c8f; 0x9bc77c70;
-  0x3dc4cf91; 0x9b077cb1; 0x9bc77c93; 0x9bc77cb4; 0x3dc4d392; 0x9b087c75; 0x9b087c96; 0xab1001ef;
-  0x3dc4d793; 0xba130230; 0x9b077cd1; 0xba140231; 0x3dc4db94; 0x9b077c33; 0x9bc77cd4; 0x3dc4df95;
-  0xba140273; 0x9b077d74; 0x9bc77c37; 0x6ef73716; 0xba170294; 0x9bc77d77; 0x9a1f02f7; 0x4ef986f7;
-  0x9b087cb8; 0xab1501ef; 0xba160210; 0x6eb61e00; 0xba180231; 0x9b087cd5; 0xba150273; 0x6eb61e21;
-  0x9b087c35; 0xba150294; 0x6eb61e42; 0x9b087d75; 0xba1502f5; 0x9a1f03f6; 0x6eb61e63; 0x9b0c7c77;
-  0x9b0c7c98; 0x9bc87c79; 0x6eb61e84; 0xab190210; 0x9bc87c99; 0xba190231; 0x6eb61ea5; 0x9bc87cb9;
-  0xba190273; 0x9bc87cd9; 0x3dc4e390; 0xba190294; 0x9bc87c39; 0xba1902b5; 0x3dc4e791; 0x9bc87d68;
-  0x9a0802c8; 0x3dc4eb92; 0xab170210; 0xba180231; 0x9b0c7cb6; 0x3dc4ef93; 0xba160273; 0x9b0c7cd6;
-  0xba160294; 0x3dc4f394; 0x9b0c7c36; 0xba1602b5; 0x9b0c7d76; 0x3dc4f795; 0xba160108; 0x9a1f03f6;
-  0x9b0d7c77; 0x6ef73716; 0x9b077c67; 0x9bcc7c78; 0x4ef986f7; 0xab180231; 0x9bcc7c98; 0xba180273;
-  0x6eb61e00; 0x9bcc7cb8; 0xba180294; 0x9bcc7cd8; 0x6eb61e21; 0xba1802b5; 0x9bcc7c38; 0xba180108;
-  0x6eb61e42; 0x9bcc7d6c; 0x9a0c02cc; 0xab170231; 0x6eb61e63; 0x9b0d7c96; 0xba160273; 0x6eb61e84;
-  0x9b0d7cb6; 0xba160294; 0x9b0d7cd6; 0x6eb61ea5; 0xba1602b5; 0x9b0d7c36; 0xba160108; 0x3dc4fb90;
-  0x9b0d7d76; 0xba16018c; 0x9a1f03f6; 0x3dc4ff91; 0x9bcd7c77; 0xab170273; 0x9bcd7c97; 0x3dc50392;
-  0xba170294; 0x9bcd7cb7; 0xba1702b5; 0x3dc50793; 0x9bcd7cd7; 0xba170108; 0x3dc50b94; 0x9bcd7c37;
-  0xba17018c; 0x9bcd7d6d; 0x3dc50f95; 0x9a0d02cd; 0x9b027c76; 0xab160273; 0x6ef73716; 0x9b027c96;
-  0xba160294; 0x9b027cb6; 0x4ef986f7; 0xba1602b5; 0x9b027cd6; 0xba160108; 0x6eb61e00; 0x9b027c36;
-  0xba16018c; 0x6eb61e21; 0x9b027d76; 0xba1601ad; 0x9a1f03f6; 0x6eb61e42; 0x9bc27c77; 0xab170294;
-  0x9bc27c97; 0x6eb61e63; 0xba1702b5; 0x9bc27cb7; 0xba170108; 0x6eb61e84; 0x9bc27cd7; 0xba17018c;
-  0x9bc27c37; 0x6eb61ea5; 0xba1701ad; 0x9bc27d62; 0x9a0202c2; 0x3dc51390; 0x9b0e7c76; 0x9bce7c63;
-  0x3dc51791; 0xab160294; 0x9b0e7c96; 0xba1602b5; 0x3dc51b92; 0x9b0e7cb6; 0xba160108; 0x9b0e7cd6;
-  0x3dc51f93; 0xba16018c; 0x9b0e7c36; 0xba1601ad; 0x3dc52394; 0x9b0e7d76; 0xba160042; 0x9a1f03f6;
-  0x3dc52795; 0x9bce7c84; 0xab0302a3; 0x6ef73716; 0xba040104; 0x9bce7ca5; 0xba050185; 0x4ef986f7;
-  0x9bce7cc6; 0xba0601a6; 0x9bce7c21; 0x6eb61e00; 0xba010041; 0x9bce7d62; 0x9a0202c2; 0x6eb61e21;
-  0xab0300e7; 0xba0401e8; 0xba05020b; 0x6eb61e42; 0xba06022c; 0xba01026d; 0x6eb61e63; 0xba02028e;
-  0x9a1f014f; 0xd3607c70; 0x6eb61e84; 0x93c38091; 0xab030223; 0x93c480b3; 0x6eb61ea5; 0xba040264;
-  0x93c580d4; 0xba050285; 0x3dc52b90; 0x93c68035; 0xba0602a6; 0x93c18056; 0x3dc52f91; 0xba0102c1;
-  0xd360fc57; 0xba0202e2; 0x3dc53392; 0x9a1f03f8; 0xab100108; 0x3dc53793; 0xba030163; 0xba040184;
-  0xba0501a5; 0x3dc53b94; 0xba0601c6; 0xba0101e1; 0xba1f0042; 0x3dc53f95; 0x9a1f030b; 0xeb1000e7;
-  0xfa110108; 0x6ef73716; 0xfa130063; 0xfa140084; 0xfa1500a5; 0x4ef986f7; 0xfa1600c6; 0xfa170021;
-  0x6eb61e00; 0xfa1f0042; 0xda1f016b; 0xd3607c2c; 0x6eb61e21; 0x93c1804d; 0xab0c004e; 0xba0d002f;
-  0x6eb61e42; 0x93c28170; 0xba100042; 0x9a1f0171; 0x6eb61e63; 0xeb0c0021; 0xfa0d01cc; 0xcb0b020b;
-  0x6eb61e84; 0xfa0b01eb; 0xfa1f0042; 0x6eb61ea5; 0xda1f022d; 0xab0100e1; 0xba0c0107; 0x3dc54390;
-  0xba0b0063; 0xba020082; 0xba0d00a4; 0x3dc54791; 0xba1f00c5; 0xda9f23e8; 0x92407d09; 0x3dc54b92;
-  0x92607d0a; 0x927ff90b; 0xab090021; 0x3dc54f93; 0xba0a00e6; 0xba0b0063; 0xba080042; 0x3dc55394;
-  0xba080084; 0x9a0800a5; 0x3dc55795; 0xa9091be1; 0xa90a0be3; 0xa90b17e4; 0x6ef73716; 0xa94313e3;
-  0xa9441be5; 0xa94c23e7; 0x4ef986f7; 0xd280002a; 0xa9452fe1; 0xa94d37ec; 0x6eb61e00; 0xa94e3be2;
-  0x9b077c8f; 0x9bc77c70; 0x6eb61e21; 0x9b077cb1; 0x9bc77c93; 0x6eb61e42; 0x9bc77cb4; 0x9b087c75;
-  0x9b087c96; 0x6eb61e63; 0xab1001ef; 0xba130230; 0x9b077cd1; 0x6eb61e84; 0xba140231; 0x9b077c33;
-  0x9bc77cd4; 0x6eb61ea5; 0xba140273; 0x9b077d74; 0x9bc77c37; 0x3dc55b90; 0xba170294; 0x9bc77d77;
-  0x9a1f02f7; 0x3dc55f91; 0x9b087cb8; 0xab1501ef; 0x3dc56392; 0xba160210; 0xba180231; 0x9b087cd5;
-  0x3dc56793; 0xba150273; 0x9b087c35; 0xba150294; 0x3dc56b94; 0x9b087d75; 0xba1502f5; 0x9a1f03f6;
-  0x3dc56f95; 0x9b0c7c77; 0x9b0c7c98; 0x9bc87c79; 0x6ef73716; 0xab190210; 0x9bc87c99; 0x4ef986f7;
-  0xba190231; 0x9bc87cb9; 0xba190273; 0x6eb61e00; 0x9bc87cd9; 0xba190294; 0x9bc87c39; 0x6eb61e21;
-  0xba1902b5; 0x9bc87d68; 0x9a0802c8; 0x6eb61e42; 0xab170210; 0xba180231; 0x9b0c7cb6; 0x6eb61e63;
-  0xba160273; 0x9b0c7cd6; 0x6eb61e84; 0xba160294; 0x9b0c7c36; 0xba1602b5; 0x6eb61ea5; 0x9b0c7d76;
-  0xba160108; 0x9a1f03f6; 0x3dc57390; 0x9b0d7c77; 0x9b077c67; 0x9bcc7c78; 0x3dc57791; 0xab180231;
-  0x9bcc7c98; 0xba180273; 0x3dc57b92; 0x9bcc7cb8; 0xba180294; 0x9bcc7cd8; 0x3dc57f93; 0xba1802b5;
-  0x9bcc7c38; 0x3dc58394; 0xba180108; 0x9bcc7d6c; 0x9a0c02cc; 0x3dc58795; 0xab170231; 0x9b0d7c96;
-  0xba160273; 0x6ef73716; 0x9b0d7cb6; 0xba160294; 0x9b0d7cd6; 0x4ef986f7; 0xba1602b5; 0x9b0d7c36;
-  0xba160108; 0x6eb61e00; 0x9b0d7d76; 0xba16018c; 0x6eb61e21; 0x9a1f03f6; 0x9bcd7c77; 0xab170273;
-  0x6eb61e42; 0x9bcd7c97; 0xba170294; 0x9bcd7cb7; 0x6eb61e63; 0xba1702b5; 0x9bcd7cd7; 0xba170108;
-  0x6eb61e84; 0x9bcd7c37; 0xba17018c; 0x9bcd7d6d; 0x6eb61ea5; 0x9a0d02cd; 0x9b027c76; 0xab160273;
-  0x3dc58b90; 0x9b027c96; 0xba160294; 0x3dc58f91; 0x9b027cb6; 0xba1602b5; 0x9b027cd6; 0x3dc59392;
-  0xba160108; 0x9b027c36; 0xba16018c; 0x3dc59793; 0x9b027d76; 0xba1601ad; 0x9a1f03f6; 0x3dc59b94;
-  0x9bc27c77; 0xab170294; 0x9bc27c97; 0x3dc59f95; 0xba1702b5; 0x9bc27cb7; 0x6ef73716; 0xba170108;
-  0x9bc27cd7; 0xba17018c; 0x4ef986f7; 0x9bc27c37; 0xba1701ad; 0x9bc27d62; 0x6eb61e00; 0x9a0202c2;
-  0x9b0e7c76; 0x9bce7c63; 0x6eb61e21; 0xab160294; 0x9b0e7c96; 0xba1602b5; 0x6eb61e42; 0x9b0e7cb6;
-  0xba160108; 0x6eb61e63; 0x9b0e7cd6; 0xba16018c; 0x9b0e7c36; 0x6eb61e84; 0xba1601ad; 0x9b0e7d76;
-  0xba160042; 0x6eb61ea5; 0x9a1f03f6; 0x9bce7c84; 0xab0302a3; 0x3dc5a390; 0xba040104; 0x9bce7ca5;
-  0xba050185; 0x3dc5a791; 0x9bce7cc6; 0xba0601a6; 0x9bce7c21; 0x3dc5ab92; 0xba010041; 0x9bce7d62;
-  0x3dc5af93; 0x9a0202c2; 0xab0300e7; 0xba0401e8; 0x3dc5b394; 0xba05020b; 0xba06022c; 0xba01026d;
-  0x3dc5b795; 0xba02028e; 0x9a1f014f; 0xd3607c70; 0x6ef73716; 0x93c38091; 0xab030223; 0x93c480b3;
-  0x4ef986f7; 0xba040264; 0x93c580d4; 0x6eb61e00; 0xba050285; 0x93c68035; 0xba0602a6; 0x6eb61e21;
-  0x93c18056; 0xba0102c1; 0xd360fc57; 0x6eb61e42; 0xba0202e2; 0x9a1f03f8; 0xab100108; 0x6eb61e63;
-  0xba030163; 0xba040184; 0xba0501a5; 0x6eb61e84; 0xba0601c6; 0xba0101e1; 0x6eb61ea5; 0xba1f0042;
-  0x9a1f030b; 0xeb1000e7; 0x3dc5bb90; 0xfa110108; 0xfa130063; 0xfa140084; 0x3dc5bf91; 0xfa1500a5;
-  0xfa1600c6; 0xfa170021; 0x3dc5c392; 0xfa1f0042; 0xda1f016b; 0xd3607c2c; 0x3dc5c793; 0x93c1804d;
-  0xab0c004e; 0xba0d002f; 0x3dc5cb94; 0x93c28170; 0xba100042; 0x3dc5cf95; 0x9a1f0171; 0xeb0c0021;
-  0xfa0d01cc; 0x6ef73716; 0xcb0b020b; 0xfa0b01eb; 0xfa1f0042; 0x4ef986f7; 0xda1f022d; 0xab0100e1;
-  0xba0c0107; 0x6eb61e00; 0xba0b0063; 0xba020082; 0xba0d00a4; 0x6eb61e21; 0xba1f00c5; 0xda9f23e8;
-  0x6eb61e42; 0x92407d09; 0x92607d0a; 0x927ff90b; 0x6eb61e63; 0xab090021; 0xba0a00e6; 0xba0b0063;
-  0x6eb61e84; 0xba080042; 0xba080084; 0x9a0800a5; 0x6eb61ea5; 0xa90c1be1; 0xa90d0be3; 0xa90e17e4;
-  0x3dc5d390; 0xa94c1be5; 0xa9490fe4; 0xeb0400a5; 0x3dc5d791; 0xfa0300c6; 0xa94d23e7; 0x3dc5db92;
-  0xa94a0fe4; 0xfa0400e7; 0xfa030108; 0x3dc5df93; 0xa94e2be9; 0xa94b0fe4; 0xfa040129; 0x3dc5e394;
-  0xfa03014a; 0xda9f23e3; 0xb2407fe4; 0x3dc5e795; 0x8a030084; 0xab0400a5; 0xca030084; 0x6ef73716;
-  0xba0400c6; 0x92800024; 0x4ef986f7; 0x8a030084; 0xba0400e7; 0xba030108; 0x6eb61e00; 0xba030129;
-  0x9a03014a; 0xa90c1be5; 0x6eb61e21; 0xa90d23e7; 0xa90e2be9; 0xa9460758; 0x6eb61e42; 0xa9470f42;
-  0xa9481744; 0xaa010306; 0x6eb61e63; 0xaa030047; 0xaa050088; 0x6eb61e84; 0xaa0700c6; 0xaa0800c6;
-  0xeb1f00df; 0x6eb61ea5; 0xa94007f8; 0xa9405373; 0x9a931318; 0x3dc5eb90; 0x9a941021; 0xa9410fe2;
-  0xa9415373; 0x3dc5ef91; 0x9a931042; 0x9a941063; 0xa94217e4; 0x3dc5f392; 0xa9425373; 0x9a931084;
-  0x9a9410a5; 0x3dc5f793; 0xa94c1fe6; 0xa9435373; 0x3dc5fb94; 0x9a9310c6; 0x9a9410e7; 0xa94d27e8;
-  0x3dc5ff95; 0xa9445373; 0x9a931108; 0x9a941129; 0x6ef73716; 0xa94e2fea; 0xa9455373; 0x9a93114a;
-  0x4ef986f7; 0x9a94116b; 0xa94f37ec; 0xd2800033; 0x6eb61e00; 0x9a93118c; 0x9a9f11ad; 0x6eb61e21;
-  0xa9503fee; 0x9a9f11ce; 0x9a9f11ef; 0x6eb61e42; 0xa95147f0; 0x9a9f1210; 0x9a9f1231; 0x6eb61e63;
-  0xa9000418; 0xa9010c02; 0xa9021404; 0x6eb61e84; 0xa9031c06; 0xa9042408; 0xa9052c0a; 0x6eb61ea5;
-  0xa906340c; 0xa9073c0e; 0xa9084410; 0xa95253f3; 0xa9535bf5; 0xa95463f7; 0xa9556bf9; 0xa9567ffb;
-  0x9105c3ff; 0xd65f03c0
-  ] in
-  let bs = Bytes.create (4 * List.length ops) in
-  List.iteri (fun i w ->
-    Bytes.set bs (4 * i) (Char.chr (w land 255));
-    Bytes.set bs (4 * i + 1) (Char.chr ((w lsr 8) land 255));
-    Bytes.set bs (4 * i + 2) (Char.chr ((w lsr 16) land 255));
-    Bytes.set bs (4 * i + 3) (Char.chr ((w lsr 24) land 255))) ops;
+  let text,_,_ =
+    load_elf_arm (load_file "arm/p384/p384_jscalarmulbase_alt.o") in
   define_word_list "p384_jscalarmulbase_alt_mixadd_scan_mc"
-    (term_of_bytes bs);;
-
+    (term_of_bytes (Bytes.sub text 0xfac 0x3528));;
 
 let P384_JSCALARMULBASE_ALT_MIXADD_SCAN_EXEC =
   ARM_MK_EXEC_RULE p384_jscalarmulbase_alt_mixadd_scan_mc;;
 
 (* ------------------------------------------------------------------------- *)
-(* The scan: closed forms of the selected entry.                             *)
+(* The core tactics of bignum_sqr_p384_alt.ml and bignum_mul_p384_alt.ml     *)
+(* (BIGNUM_SQR_P384_ALT_TAC, BIGNUM_MUL_P384_ALT_TAC), copied unchanged      *)
+(* except for the names, the scan description sc in place of the EXEC, and   *)
+(* ARM_ACCSTEPS_TAC / ARM_STEPS_TAC replaced by the scan-aware               *)
+(* HMB_SCAN_ACCSTEPS_TAC / HMB_SCAN_STEPS_TAC. The lemmas they use           *)
+(* (p384_shl32_lemma etc.) are the ones loaded with those files.             *)
 (* ------------------------------------------------------------------------- *)
 
-(* Copied unchanged from arm/proofs/p384_jscalarmulbase_alt.ml *)
-
-let bm_sel_entry = new_definition
- `bm_sel_entry (tab:int64) e c s =
-    read (memory :> bytes128 (word_add tab (word(96 * (e - 1) + 16 * c)))) s`;;
-
-(* Chunk k (k = 0..5, 16 bytes) of entry e (e = 0..63) of a row whose
-   6144 bytes, read as a number, are t *)
-
-let bmscan_ent = new_definition
- `bmscan_ent (t:num) (e:num) (k:num) : int128 =
-    word (t DIV 2 EXP (128 * (6 * e + k)))`;;
-
-(* Chunk k of the entry held in v_k once entries 0 .. e-1 have been
-   scanned with magnitude bf: entry 0 is loaded directly and entry e'
-   (e' >= 1) replaces it iff bf > e', so this is entry MIN bf e - 1
-   (natural subtraction: entry 0 when bf = 0) *)
-
-let bmscan_sel = new_definition
- `bmscan_sel (t:num) (bf:int64) (e:num) (k:num) : int128 =
-    bmscan_ent t (MIN (val bf) e - 1) k`;;
-
-let BMSCAN_READ_BYTES_SLICE16 = prove
- (`!(a:A word) n m s t.
-      read (bytes(a,m)) s = t /\ n + 16 <= m
-      ==> read (bytes(word_add a (word n),16)) s =
-          (t DIV 2 EXP (8 * n)) MOD 2 EXP 128`,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN
-  MP_TAC(ISPECL [`word_add a (word n):A word`; `m - n:num`; `16`;
-                 `s:A word->byte`] READ_BYTES_MOD) THEN
-  MP_TAC(ISPECL [`a:A word`; `m:num`; `n:num`; `s:A word->byte`]
-    READ_BYTES_DIV) THEN
-  ASM_SIMP_TAC[ARITH_RULE `n + 16 <= m ==> MIN (m - n) 16 = 16`] THEN
-  DISCH_THEN(SUBST1_TAC o SYM) THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
-  REWRITE_TAC[ARITH_RULE `8 * 16 = 128`]);;
-
-let BMSCAN_ROW_READ = prove
- (`!(tab:int64) t s e k.
-     read (memory :> bytes(tab,6144)) s = t /\ 6 * e + k < 384
-     ==> read (memory :> bytes128 (word_add tab (word (96 * e + 16 * k)))) s =
-         bmscan_ent t e k`,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[bmscan_ent] THEN
-  REWRITE_TAC[bytes128; READ_COMPONENT_COMPOSE; asword; through; read] THEN
-  MP_TAC(ISPECL [`tab:int64`; `96 * e + 16 * k`; `6144`; `read memory s`;
-                 `t:num`] BMSCAN_READ_BYTES_SLICE16) THEN
-  ANTS_TAC THENL
-   [CONJ_TAC THENL
-     [FIRST_X_ASSUM(ACCEPT_TAC o REWRITE_RULE[READ_COMPONENT_COMPOSE]);
-      ASM_ARITH_TAC];
-    DISCH_THEN SUBST1_TAC] THEN
-  REWRITE_TAC[ARITH_RULE `8 * (96 * e + 16 * k) = 128 * (6 * e + k)`] THEN
-  ONCE_REWRITE_TAC[GSYM WORD_MOD_SIZE] THEN
-  REWRITE_TAC[DIMINDEX_128; MOD_MOD_REFL]);;
-
-(* Normalizing the cmhi mask: v24 is word_duplicate bf, v23 a numeral or
-   word_duplicate (word 1) *)
-
-let BMSCAN_DUP_SUBWORD = prove
- (`!x:int64. word_subword (word_duplicate x:int128) (64,64):int64 = x /\
-             word_subword (word_duplicate x:int128) (0,64):int64 = x`,
-  CONV_TAC WORD_BLAST);;
-
-let BMSCAN_JOIN_SUBWORD = prove
- (`!x y:int64. word_subword (word_join x y:int128) (64,64):int64 = x /\
-               word_subword (word_join x y:int128) (0,64):int64 = y`,
-  CONV_TAC WORD_BLAST);;
-
-let BMSCAN_BIT_MASK = prove
- (`!b (d:int128) (n:int128).
-     word_or (word_and d
-               (word_not (word_join (word_neg (word (bitval b)):int64)
-                                    (word_neg (word (bitval b)):int64))))
-             (word_and n (word_join (word_neg (word (bitval b)):int64)
-                                    (word_neg (word (bitval b)):int64))) =
-     if b then n else d`,
-  GEN_TAC THEN BOOL_CASES_TAC `b:bool` THEN REWRITE_TAC[BITVAL_CLAUSES] THEN
-  CONV_TAC WORD_BLAST);;
-
-(* Entry 0 loaded directly is the closed form after one entry *)
-
-let BMSCAN_SEL_1 = prove
- (`!t bf k. bmscan_ent t 0 k = bmscan_sel t bf 1 k`,
-  REWRITE_TAC[bmscan_sel] THEN
-  REPEAT GEN_TAC THEN AP_THM_TAC THEN AP_TERM_TAC THEN ARITH_TAC);;
-
-(* One bit v_k, v_(16+j), v22 with the mask for counter e *)
-
-let BMSCAN_SEL_STEP = prove
- (`!t bf e k.
-     e < 2 EXP 64
-     ==> word_or
-          (word_and (bmscan_sel t bf e k)
-            (word_not
-              (word_join
-                (word_neg (word (bitval (word_ugt bf (word e:int64)))):int64)
-                (word_neg (word (bitval (word_ugt bf (word e:int64)))):int64)
-               :int128)))
-          (word_and (bmscan_ent t e k)
-              (word_join
-                (word_neg (word (bitval (word_ugt bf (word e:int64)))):int64)
-                (word_neg (word (bitval (word_ugt bf (word e:int64)))):int64)
-               :int128)) =
-         bmscan_sel t bf (e + 1) k`,
-  REPEAT STRIP_TAC THEN REWRITE_TAC[BMSCAN_BIT_MASK] THEN
-  REWRITE_TAC[WORD_UGT; GT] THEN
-  SUBGOAL_THEN `val(word e:int64) = e` SUBST1_TAC THENL
-   [MATCH_MP_TAC VAL_WORD_EQ THEN ASM_REWRITE_TAC[DIMINDEX_64]; ALL_TAC] THEN
-  REWRITE_TAC[bmscan_sel] THEN COND_CASES_TAC THENL
-   [SUBGOAL_THEN `MIN (val(bf:int64)) (e + 1) - 1 = e` SUBST1_TAC THENL
-     [ASM_ARITH_TAC; REWRITE_TAC[]];
-    SUBGOAL_THEN `MIN (val(bf:int64)) (e + 1) = MIN (val bf) e` SUBST1_TAC
-    THENL [ASM_ARITH_TAC; REWRITE_TAC[]]]);;
-
-(* After all 64 entries: entry bf - 1 (entry 0 if bf = 0), as a memory
-   read and in the form bm_sel_entry of the old proof *)
-
-let BMSCAN_SEL_64 = prove
- (`!(tab:int64) t s bf k.
-     read (memory :> bytes(tab,6144)) s = t /\ val bf <= 64 /\ k < 6
-     ==> bmscan_sel t bf 64 k =
-         read (memory :> bytes128
-                (word_add tab (word (96 * (val bf - 1) + 16 * k)))) s`,
-  REPEAT STRIP_TAC THEN REWRITE_TAC[bmscan_sel] THEN
-  SUBGOAL_THEN `MIN (val(bf:int64)) 64 = val bf` SUBST1_TAC THENL
-   [ASM_ARITH_TAC; ALL_TAC] THEN
-  CONV_TAC SYM_CONV THEN MATCH_MP_TAC BMSCAN_ROW_READ THEN
-  ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC);;
-
-let BMSCAN_SEL_64_BM = prove
- (`!(tab:int64) t s bf k.
-     read (memory :> bytes(tab,6144)) s = t /\ val bf <= 64 /\ k < 6
-     ==> bmscan_sel t bf 64 k = bm_sel_entry tab (val bf) k s`,
-  REWRITE_TAC[bm_sel_entry; BMSCAN_SEL_64]);;
-
-(* ------------------------------------------------------------------------- *)
-(* The scan state at each point of the code, by abstract interpretation of  *)
-(* the scan instructions (any instruction mentioning a Q register) in code  *)
-(* order. A scan instruction is one of                                       *)
-(*   ldr q_d, [x_row, #96e+16k]   q_d := chunk k of entry e                  *)
-(*                                (d < 6: only entry 0, k = d, the direct    *)
-(*                                load, giving bmscan_sel tt bf 1 d)         *)
-(*   cmhi v_d, v24, v23           v_d := mask "bf > counter"                 *)
-(*   add v23, v23, v25            counter := counter + 1                     *)
-(*   bit v_k, v_j, v_m            v_k := bmscan_sel tt bf (e+1) k, needing   *)
-(*                                v_k = bmscan_sel tt bf e k, v_j = chunk k  *)
-(*                                of entry e and v_m the mask for e          *)
-(* with v24 = word_duplicate bf and v25 = word_duplicate (word 1) fixed.     *)
-(* The generated conjuncts mention the variables row (the row pointer, in   *)
-(* x_row), tt (the row's 6144 bytes) and bf, which must be the names used   *)
-(* in the goal.                                                              *)
-(* ------------------------------------------------------------------------- *)
-
-type bmscan_val =
-    Bmscan_sel of int         (* v_k = bmscan_sel tt bf e k *)
-  | Bmscan_ent of int * int   (* bmscan_ent tt e k *)
-  | Bmscan_mask of int        (* the mask for counter e *)
-  | Bmscan_cnt0               (* counter 1 as word_duplicate (word 1) *)
-  | Bmscan_cnt of int         (* counter c as the numeral c * (2^64 + 1) *)
-  | Bmscan_bf                 (* word_duplicate bf *)
-  | Bmscan_one;;              (* word_duplicate (word 1) *)
-
-(* The state at the entry of the mixed addition: counter 1 (entry 0 is
-   loaded directly) *)
-
-let bmscan_init_state =
-  [23,Bmscan_cnt0; 24,Bmscan_bf; 25,Bmscan_one];;
-
-let bmscan_dup_num c =
-  Num.mult_num (Num.num_of_int c) (Num.num_of_string "18446744073709551617");;
-
-let bmscan_is_qreg t =
-  match t with
-    Const(c,_) ->
-      String.length c >= 2 && c.[0] = 'Q' &&
-      (try ignore(int_of_string (String.sub c 1 (String.length c - 1))); true
-       with _ -> false)
-  | _ -> false;;
-
-let bmscan_qnum t =
-  if bmscan_is_qreg t then
-    let c = fst(dest_const t) in int_of_string (String.sub c 1 (String.length c - 1))
-  else failwith "bmscan_qnum";;
-
-let bmscan_is_scan_inst inst = can (find_term bmscan_is_qreg) inst;;
-
-let bmscan_inst_at execth off =
-  if off < 0 || off >= Array.length (snd execth) then None else
-  match (snd execth).(off) with
-    Some th -> Some (rand (snd (dest_imp (snd (strip_forall (concl th))))))
-  | None -> None;;
-
-(* The scan instructions of the code, in order, as (byte offset, inst) *)
-
-let bmscan_scan_insts execth =
-  let n = Array.length (snd execth) in
-  let rec go off acc =
-    if off >= n then rev acc else
-    match bmscan_inst_at execth off with
-      Some i -> go (off + 4) (if bmscan_is_scan_inst i then (off,i)::acc
-                              else acc)
-    | None -> go (off + 4) acc in
-  go 0 [];;
-
-let bmscan_counter v =
-  match v with
-    Bmscan_cnt0 -> 1
-  | Bmscan_cnt c -> c
-  | _ -> failwith "bmscan_counter";;
-
-let bmscan_update st r v = (r,v) :: filter (fun (r',_) -> r' <> r) st;;
-
-let bmscan_get st r =
-  try assoc r st with Failure _ ->
-    failwith ("bmscan: Q" ^ string_of_int r ^ " undefined");;
-
-let bmscan_absstep rowreg st inst =
-  let f,args = strip_comb inst in
-  let opc = fst(dest_const f) in
-  let q i = bmscan_qnum (el i args) in
-  if opc = "arm_LDR" then
-    let d = q 0 in
-    let _ = if fst(dest_const(el 1 args)) <> rowreg
-            then failwith "bmscan_absstep: ldr base" else () in
-    let off = dest_small_numeral (rand(rand(el 2 args))) in
-    let e = off / 96 and k = (off mod 96) / 16 in
-    if off mod 16 <> 0 || e >= 64 then failwith "bmscan_absstep: ldr offset"
-    else if d < 6 then
-      if e = 0 && k = d then bmscan_update st d (Bmscan_sel 1)
-      else failwith "bmscan_absstep: ldr into v0-v5"
-    else bmscan_update st d (Bmscan_ent(e,k))
-  else if opc = "arm_CMHI_VEC" then
-    let d = q 0 and n = q 1 and m = q 2 in
-    if bmscan_get st n <> Bmscan_bf then failwith "bmscan_absstep: cmhi"
-    else bmscan_update st d (Bmscan_mask(bmscan_counter(bmscan_get st m)))
-  else if opc = "arm_ADD_VEC" then
-    let d = q 0 and n = q 1 and m = q 2 in
-    if bmscan_get st m <> Bmscan_one then failwith "bmscan_absstep: add"
-    else bmscan_update st d (Bmscan_cnt(bmscan_counter(bmscan_get st n) + 1))
-  else if opc = "arm_BIT" then
-    let d = q 0 and n = q 1 and m = q 2 in
-    (match bmscan_get st d, bmscan_get st n, bmscan_get st m with
-       Bmscan_sel e, Bmscan_ent(e',k), Bmscan_mask e''
-         when e' = e && e'' = e && k = d ->
-           bmscan_update st d (Bmscan_sel(e + 1))
-     | _ -> failwith "bmscan_absstep: bit")
-  else failwith ("bmscan_absstep: unexpected " ^ opc);;
-
-(* Registers read and written by a scan instruction *)
-
-let bmscan_rw inst =
-  let f,args = strip_comb inst in
-  let opc = fst(dest_const f) in
-  let q i = bmscan_qnum (el i args) in
-  if opc = "arm_LDR" then [],[q 0]
-  else if opc = "arm_BIT" then [q 0; q 1; q 2],[q 0]
-  else [q 1; q 2],[q 0];;
-
-(* A scan description: the instructions (as an array) and the abstract
-   state before each, sts.(p) being the state after p scan instructions *)
-
-let bmscan_analyse rowreg init execth =
-  let scans = bmscan_scan_insts execth in
-  let insts = Array.of_list (map snd scans) in
-  let n = Array.length insts in
-  let sts = Array.make (n + 1) init in
-  for p = 0 to n - 1 do
-    sts.(p+1) <- bmscan_absstep rowreg sts.(p) insts.(p)
-  done;
-  insts,sts;;
-
-let bmscan_live insts p r =
-  let n = Array.length insts in
-  let rec go q =
-    if q >= n then false else
-    let rd,wr = bmscan_rw insts.(q) in
-    if mem r rd then true else if mem r wr then false else go (q + 1) in
-  go p;;
-
-(* The state after p scan instructions as conjuncts for state variable sv.
-   v0-v5, v24 and v25 are always given; the temporaries, the mask and the
-   counter only while some later scan instruction reads them. *)
-
-let bmscan_conjs rowreg (insts,sts) p sv =
-  let st = sts.(p) in
-  let one r =
-    match bmscan_get st r with
-      Bmscan_sel e ->
-        Some(sprintf "read Q%d %s = bmscan_sel tt bf %d %d" r sv e r)
-    | Bmscan_bf ->
-        Some(sprintf "read Q%d %s = word_duplicate (bf:int64)" r sv)
-    | Bmscan_one ->
-        Some(sprintf "read Q%d %s = word_duplicate (word 1:int64)" r sv)
-    | _ when not (bmscan_live insts p r) -> None
-    | Bmscan_ent(e,k) ->
-        Some(sprintf "read Q%d %s = bmscan_ent tt %d %d" r sv e k)
-    | Bmscan_mask e ->
-        Some(sprintf "read Q%d %s = word_join (word_neg (word (bitval (word_ugt (bf:int64) (word %d)))):int64) (word_neg (word (bitval (word_ugt bf (word %d)))):int64)" r sv e e)
-    | Bmscan_cnt0 ->
-        Some(sprintf "read Q%d %s = word_duplicate (word 1:int64)" r sv)
-    | Bmscan_cnt c ->
-        Some(sprintf "read Q%d %s = word %s" r sv
-               (Num.string_of_num (bmscan_dup_num c))) in
-  let regs = sort (<) (map fst st) in
-  [sprintf "read %s %s = row" rowreg sv;
-   sprintf "read (memory :> bytes(row,6144)) %s = tt" sv] @
-  mapfilter (fun r -> match one r with Some x -> x | None -> failwith "") regs;;
-
-let bmscan_string rowreg scan p sv =
-  String.concat " /\\\n " (bmscan_conjs rowreg scan p sv);;
-
-(* ------------------------------------------------------------------------- *)
-(* Scan-aware stepping. BMSCAN_SCAN_PENDING_TAC steps every scan            *)
-(* instruction at the current PC, keeping v0-v5 in the closed form and the  *)
-(* other scan registers canonical; BMSCAN_ACCSTEPS_TAC and BMSCAN_STEPS_TAC *)
-(* replace ARM_ACCSTEPS_TAC and ARM_STEPS_TAC, calling it before each       *)
-(* step, so a core tactic written with them works unchanged on code with    *)
-(* scan instructions interleaved. Scan steps name their states v<n>, n the  *)
-(* instruction index.                                                        *)
-(* ------------------------------------------------------------------------- *)
-
-let bmscan_pc_offset (asl,w) =
-  let s = rand w in
-  let pcth = snd (find (fun (_,th) ->
-    let c = concl th in
-    is_eq c && is_read_pc (lhs c) && rand (lhs c) = s) asl) in
-  match rand (concl pcth) with
-    Comb(Const("word",_),Var("pc",_)) -> 0
-  | Comb(Const("word",_),Comb(Comb(Const("+",_),Var("pc",_)),n)) ->
-      dest_small_numeral n
-  | _ -> failwith "bmscan_pc_offset";;
-
-let bmscan_next_inst execth (asl,w) =
-  match bmscan_inst_at execth (bmscan_pc_offset (asl,w)) with
-    Some i -> i
-  | None -> failwith "bmscan_next_inst";;
-
-let bmscan_find_row (asl:(string*thm) list) (s:term) =
-  let pat = `read (memory :> bytes(p:int64,6144)) s = t:num` in
-  let ok th =
-    try let i = term_match [] pat (concl th) in
-        rand(lhand(instantiate i pat)) = s
-    with Failure _ -> false in
-  snd (find (fun (_,th) -> ok th) asl);;
-
-let bmscan_is_read_of names tm =
-  is_eq tm &&
-  (match lhs tm with
-     Comb(Comb(Const("read",_),Const(c,_)),Var(_,_)) -> mem c names
-   | _ -> false);;
-
-(* Before ldr q_d,[x_row,#96e+16k]: the read of that chunk *)
-
-let BMSCAN_READ_CHUNK_TAC e k : tactic =
-  fun (asl,w) ->
-    let s = rand w in
-    let rowth = bmscan_find_row asl s in
-    let ptr = lhand(rand(rand(lhand(lhand(concl rowth))))) in
-    let th = MATCH_MP (SPECL [mk_small_numeral e; mk_small_numeral k]
-                        (SPECL [ptr; rand(concl rowth); s] BMSCAN_ROW_READ))
-               (CONJ rowth (EQT_ELIM (NUM_REDUCE_CONV
-                  (mk_binary "<" (mk_binary "+" (mk_binary "*"
-                    (`6`, mk_small_numeral e), mk_small_numeral k), `384`))))) in
-    ASSUME_TAC (CONV_RULE (LAND_CONV (ONCE_DEPTH_CONV NUM_REDUCE_CONV THENC
-                                      REWRITE_CONV[WORD_ADD_0])) th) (asl,w);;
-
-let bmscan_is_entry_read tm =
-  is_eq tm &&
-  (match lhs tm, rhs tm with
-     Comb(Comb(Const("read",_),Comb(Comb(Const(":>",_),Const("memory",_)),
-          Comb(Const("bytes128",_),_))),_),
-     Comb(Comb(Comb(Const("bmscan_ent",_),_),_),_) -> true
-   | _ -> false);;
-
-let BMSCAN_DROP_READS_TAC =
-  DISCARD_ASSUMPTIONS_TAC (bmscan_is_entry_read o concl);;
-
-(* After cmhi: the mask in canonical form *)
-
-let BMSCAN_NORM_MASK_TAC d =
-  let qd = "Q" ^ string_of_int d in
-  RULE_ASSUM_TAC (fun th ->
-    if bmscan_is_read_of [qd] (concl th) then
-      CONV_RULE (RAND_CONV (REWRITE_CONV[BMSCAN_DUP_SUBWORD;
-                                         BMSCAN_JOIN_SUBWORD])) th
-    else th);;
-
-(* After bit v_k: fold v_k into the closed form for one more entry *)
-
-let BMSCAN_FOLD_CONV tm =
-  let th = PART_MATCH (lhs o rand) BMSCAN_SEL_STEP tm in
-  let th' = MP th (EQT_ELIM (NUM_REDUCE_CONV (lhand (concl th)))) in
-  CONV_RULE (RAND_CONV (ONCE_DEPTH_CONV NUM_ADD_CONV)) th';;
-
-let BMSCAN_FOLD_TAC d =
-  let qd = "Q" ^ string_of_int d in
-  let is_wor tm = match tm with
-      Comb(Comb(Const("word_or",_),_),_) -> true | _ -> false in
-  RULE_ASSUM_TAC (fun th ->
-    let c = concl th in
-    if bmscan_is_read_of [qd] c && is_wor (rhs c) then
-      (try CONV_RULE (RAND_CONV BMSCAN_FOLD_CONV) th with Failure _ ->
-        (Printf.printf "BMSCAN_FOLD_TAC: cannot fold %s\n%!"
-           (string_of_term c); th))
-    else th);;
-
-(* After ldr q_k,[x_row,#16k], k < 6: entry 0 loaded directly is the
-   closed form bmscan_sel tt bf 1 k; bf is read off v24 *)
-
-let bmscan_find_bf (asl:(string*thm) list) s =
-  let c = concl (snd (find (fun (_,th) ->
-            bmscan_is_read_of ["Q24"] (concl th) && rand(lhs(concl th)) = s)
-            asl)) in
-  match rhs c with
-    Comb(Const("word_duplicate",_),a) -> a
-  | Comb(Comb(Const("word_join",_),a),_) -> a
-  | _ -> failwith "bmscan_find_bf";;
-
-let BMSCAN_DIRECT_TAC k : tactic =
-  fun (asl,w) ->
-    let s = rand w in
-    let bf = bmscan_find_bf asl s in
-    let qk = "Q" ^ string_of_int k in
-    RULE_ASSUM_TAC (fun th ->
-      let c = concl th in
-      if bmscan_is_read_of [qk] c && rand(lhs c) = s then
-        match rhs c with
-          Comb(Comb(Comb(Const("bmscan_ent",_),tt),e),kk) when e = `0` ->
-            TRANS th (SPECL [tt; bf; kk] BMSCAN_SEL_1)
-        | _ -> th
-      else th) (asl,w);;
-
-(* One scan instruction *)
-
-let BMSCAN_SCAN_STEP_TAC execth : tactic =
-  fun (asl,w) ->
-    let n = bmscan_pc_offset (asl,w) in
-    let inst = bmscan_next_inst execth (asl,w) in
-    let sname = "v" ^ string_of_int (n / 4) in
-    let f,args = strip_comb inst in
-    let opc = fst(dest_const f) in
-    let pre,post =
-      if opc = "arm_LDR" then
-        let off = dest_small_numeral (rand(rand(el 2 args))) in
-        let d = bmscan_qnum (el 0 args) in
-        BMSCAN_READ_CHUNK_TAC (off / 96) ((off mod 96) / 16),
-        (BMSCAN_DROP_READS_TAC THEN
-         (if d < 6 then BMSCAN_DIRECT_TAC d else ALL_TAC))
-      else if opc = "arm_CMHI_VEC" then
-        ALL_TAC, BMSCAN_NORM_MASK_TAC (bmscan_qnum (el 0 args))
-      else if opc = "arm_BIT" then
-        ALL_TAC, BMSCAN_FOLD_TAC (bmscan_qnum (el 0 args))
-      else ALL_TAC, ALL_TAC in
-    (pre THEN ARM_SINGLE_STEP_TAC execth sname THEN post) (asl,w);;
-
-let rec BMSCAN_SCAN_PENDING_TAC execth : tactic =
-  fun (asl,w) ->
-    let scan = try bmscan_is_scan_inst (bmscan_next_inst execth (asl,w))
-               with Failure _ -> false in
-    if scan then
-      (BMSCAN_SCAN_STEP_TAC execth THEN BMSCAN_SCAN_PENDING_TAC execth) (asl,w)
-    else ALL_TAC (asl,w);;
-
-let BMSCAN_ACCSTEPS_TAC execth anums snums =
-  MAP_EVERY (fun n ->
-    BMSCAN_SCAN_PENDING_TAC execth THEN
-    ARM_XACCSTEP_TAC execth [`SP`] (mem n anums) ("s"^string_of_int n)) snums;;
-
-let BMSCAN_STEPS_TAC execth snums =
-  MAP_EVERY (fun n ->
-    BMSCAN_SCAN_PENDING_TAC execth THEN
-    ARM_SINGLE_STEP_TAC execth ("s"^string_of_int n)) snums;;
-
-(* For the macro templates: the number of scan instructions before byte
-   offset off, and the extent of the macro instance of nmacro (non-scan)
-   instructions starting at off as (scan instructions in it, total
-   instructions). An instance ends right after its last macro instruction,
-   so scan instructions between two instances belong to the second. *)
-
-let bmscan_scan_before execth off =
-  let rec count p acc =
-    if p >= off then acc else
-    match bmscan_inst_at execth p with
-      Some i -> count (p + 4) (if bmscan_is_scan_inst i then acc + 1 else acc)
-    | None -> count (p + 4) acc in
-  count 0 0;;
-
-let bmscan_instance_extent execth off nmacro =
-  let rec walk p nm ns =
-    if nm = nmacro then (ns, nm + ns) else
-    match bmscan_inst_at execth p with
-      Some i -> if bmscan_is_scan_inst i then walk (p + 4) nm (ns + 1)
-                else walk (p + 4) (nm + 1) ns
-    | None -> failwith "bmscan_instance_extent: no instruction" in
-  walk off 0 0;;
-
-(* A macro instance with the scan state at its ends: template_fn p0 p1
-   gives the template for scan positions p0 (start) and p1 (end); prep
-   (non-scan) instructions are stepped first, as ARM_MACRO_SIM_ABBREV_TAC
-   does. *)
-
-let BMSCAN_MACRO_SIM_ABBREV_TAC execth mc lvs nmacro template_fn core_tac =
-  fun prep ilist (asl,w) ->
-    let off0 = bmscan_pc_offset (asl,w) in
-    let off = off0 + 4 * prep in
-    let p0 = bmscan_scan_before execth off in
-    let _ = if bmscan_scan_before execth off0 <> p0
-            then failwith "BMSCAN_MACRO_SIM_ABBREV_TAC: scan in prep" else () in
-    let nscan,total = bmscan_instance_extent execth off nmacro in
-    let template = template_fn p0 (p0 + nscan) in
-    ARM_MACRO_SIM_ABBREV_TAC execth mc total lvs template core_tac
-      prep ilist (asl,w);;
-
-(* ------------------------------------------------------------------------- *)
-(* The core tactics of bignum_sqr_p384_alt.ml and bignum_mul_p384_alt.ml    *)
-(* (BIGNUM_SQR_P384_ALT_TAC, BIGNUM_MUL_P384_ALT_TAC), copied unchanged     *)
-(* except for the names and ARM_ACCSTEPS_TAC / ARM_STEPS_TAC replaced by    *)
-(* the scan-aware BMSCAN_ACCSTEPS_TAC / BMSCAN_STEPS_TAC. The lemmas they   *)
-(* use (p384_shl32_lemma etc.) are the ones loaded with those files.        *)
-(* ------------------------------------------------------------------------- *)
-
-let BMSCAN_SQR_P384_ALT_TAC execth =
+let HMB_SCAN_SQR_P384_ALT_TAC sc =
   ENSURES_INIT_TAC "s0" THEN
   FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "x_" o lhand o concl) THEN
 
   (*** The 12-word square l + 2^384 * h, doubling the cross products ***)
 
-  BMSCAN_ACCSTEPS_TAC execth (1--97) (1--97) THEN
+  HMB_SCAN_ACCSTEPS_TAC sc (1--97) (1--97) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ADD_CLAUSES; VAL_WORD_BITVAL]) THEN
   SUBGOAL_THEN
    `n EXP 2 =
@@ -7232,7 +6337,7 @@ let BMSCAN_SQR_P384_ALT_TAC execth =
   (*** from l + h + 2^384 - s and the top carry are in effect discarded, ***)
   (*** which is justified by both sides being < 2^576.                   ***)
 
-  BMSCAN_ACCSTEPS_TAC execth
+  HMB_SCAN_ACCSTEPS_TAC sc
    ((101--106) @ [108;109;110;112;114;116;118] @ (120--125) @ (127--134))
    (98--134) THEN
   RULE_ASSUM_TAC(REWRITE_RULE
@@ -7286,7 +6391,7 @@ let BMSCAN_SQR_P384_ALT_TAC execth =
 
   (*** The second fold t = r + c * g where r = r1 MOD 2^384 ***)
 
-  BMSCAN_ACCSTEPS_TAC execth
+  HMB_SCAN_ACCSTEPS_TAC sc
    [137;138;140;141;142;143;145;146;147;148;149;150;151;152;153]
    (135--153) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ADD_CLAUSES; VAL_WORD_BITVAL]) THEN
@@ -7352,7 +6457,7 @@ let BMSCAN_SQR_P384_ALT_TAC execth =
   (*** The final correction, a masked addition of p_384 modulo 2^384 ***)
   (*** giving t - c if t < 2^384 and t - 2^384 otherwise             ***)
 
-  BMSCAN_ACCSTEPS_TAC execth (158--163) (154--166) THEN
+  HMB_SCAN_ACCSTEPS_TAC sc (158--163) (154--166) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
   CONV_TAC(LAND_CONV BIGNUM_EXPAND_CONV) THEN ASM_REWRITE_TAC[] THEN
   CONV_TAC SYM_CONV THEN MATCH_MP_TAC p384_offset_lemma THEN
@@ -7370,14 +6475,14 @@ let BMSCAN_SQR_P384_ALT_TAC execth =
   CONV_TAC WORD_REDUCE_CONV THEN
   DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN REAL_INTEGER_TAC;;
 
-let BMSCAN_MUL_P384_ALT_TAC execth =
+let HMB_SCAN_MUL_P384_ALT_TAC sc =
   ENSURES_INIT_TAC "s0" THEN
   FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "y_" o lhand o concl) THEN
   FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "x_" o lhand o concl) THEN
 
   (*** The 12-word product l + 2^384 * h, by operand scanning ***)
 
-  BMSCAN_ACCSTEPS_TAC execth (1--150) (1--150) THEN
+  HMB_SCAN_ACCSTEPS_TAC sc (1--150) (1--150) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ADD_CLAUSES; VAL_WORD_BITVAL]) THEN
   SUBGOAL_THEN
    `m * n =
@@ -7397,7 +6502,7 @@ let BMSCAN_MUL_P384_ALT_TAC execth =
   (*** carries are in effect discarded, which is justified by both sides ***)
   (*** being < 2^576 (they are in fact both zero here).                  ***)
 
-  BMSCAN_ACCSTEPS_TAC execth
+  HMB_SCAN_ACCSTEPS_TAC sc
    ((151--157) @ [160;162;164;166;168;170] @ (172--188))
    (151--188) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ADD_CLAUSES; VAL_WORD_BITVAL]) THEN
@@ -7466,7 +6571,7 @@ let BMSCAN_MUL_P384_ALT_TAC execth =
 
   (*** The second fold t = r + c * g where r = r1 MOD 2^384 ***)
 
-  BMSCAN_ACCSTEPS_TAC execth
+  HMB_SCAN_ACCSTEPS_TAC sc
    [191;192;194;195;196;197;199;200;201;202;203;204;205;206;207]
    (189--207) THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ADD_CLAUSES; VAL_WORD_BITVAL]) THEN
@@ -7496,9 +6601,9 @@ let BMSCAN_MUL_P384_ALT_TAC execth =
   (*** out of t is clear, i.e. returning t - c if t < 2^384, else     ***)
   (*** t - 2^384. The mask from csetm is turned into a bitval form.   ***)
 
-  BMSCAN_STEPS_TAC execth [208] THEN
+  HMB_SCAN_STEPS_TAC sc [208] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[WORD_UNMASK_64]) THEN
-  BMSCAN_ACCSTEPS_TAC execth (212--217) (209--220) THEN
+  HMB_SCAN_ACCSTEPS_TAC sc (212--217) (209--220) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
   CONV_TAC(LAND_CONV BIGNUM_EXPAND_CONV) THEN ASM_REWRITE_TAC[] THEN
 
@@ -7570,30 +6675,29 @@ let BMSCAN_MUL_P384_ALT_TAC execth =
   CONV_TAC(RAND_CONV REAL_POLY_CONV) THEN REAL_INTEGER_TAC;;
 
 (* ------------------------------------------------------------------------- *)
-(* The scan state of this code: 888 scan instructions, row pointer in x28.  *)
+(* The scan registers: the selected entry in v0-v5, the mask in v22, the     *)
+(* counter in v23, bf in v24 and 1 in v25, and the entries loaded by the two *)
+(* scan loops of the main code in v16-v21. The scan of the mixed addition:   *)
+(* its 888 scan instructions, with the row pointer in x28.                   *)
 (* ------------------------------------------------------------------------- *)
 
-let bmscan_mixadd_scan =
-  bmscan_analyse "X28" bmscan_init_state P384_JSCALARMULBASE_ALT_MIXADD_SCAN_EXEC;;
+let hmb_regs =
+  {scan_acc = 0; scan_ld = 16; scan_mask = 22; scan_cnt = 23;
+   scan_bf = 24; scan_one = 25};;
 
-let () =
-  let insts,sts = bmscan_mixadd_scan in
-  let n = Array.length insts in
-  if n <> 888 ||
-     map (fun k -> assoc k sts.(n)) (0--5) <> replicate (Bmscan_sel 64) 6
-  then failwith "bmscan_mixadd_scan: not the expected scan" else ();;
+let hmb_mixadd_scan =
+  hmb_scan_analyse hmb_regs "X28" p384_jscalarmulbase_alt_mixadd_scan_mc
+    P384_JSCALARMULBASE_ALT_MIXADD_SCAN_EXEC 888;;
 
-let bmscan_mixadd_state p sv = bmscan_string "X28" bmscan_mixadd_scan p sv;;
-
-let bmscan_qmaych =
+let hmb_scan_qmaych =
   "MAYCHANGE [Q0; Q1; Q2; Q3; Q4; Q5; Q16; Q17; Q18; Q19; Q20; Q21; Q22; Q23]";;
 
 (* ------------------------------------------------------------------------- *)
-(* Local variables and field operation instances, as in p384_jmixadd_alt.ml *)
+(* Local variables and field operation instances, as in p384_jmixadd_alt.ml  *)
 (* with the scan state at the ends of each instance.                         *)
 (* ------------------------------------------------------------------------- *)
 
-let bmscan_lvs =
+let hmb_scan_lvs =
  ["x_1",[`X26`;`0`];
   "y_1",[`X26`;`48`];
   "z_1",[`X26`;`96`];
@@ -7617,10 +6721,7 @@ let bmscan_lvs =
   "xd",[`SP`;`240`];
   "resz",[`SP`;`240`]];;
 
-let BMSCAN_DESUM_RULE = cache DESUM_RULE
-and BMSCAN_DECARRY_RULE = cache DECARRY_RULE;;
-
-let bmscan_sqr_template p0 p1 = parse_term (sprintf
+let hmb_scan_sqr_template p0 p1 = parse_term (sprintf
  "!(t:armstate) pcin pcout p3 n3 p1 n1.
     !n. read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) t = n
     ==>
@@ -7648,9 +6749,10 @@ let bmscan_sqr_template p0 p1 = parse_term (sprintf
           MAYCHANGE
            [memory :> bytes(word_add (read p3 t) (word n3),8 * 6)] ,,
           MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])"
-  (bmscan_mixadd_state p0 "s") (bmscan_mixadd_state p1 "s") bmscan_qmaych);;
+  (hmb_scan_state hmb_mixadd_scan p0 "s")
+  (hmb_scan_state hmb_mixadd_scan p1 "s") hmb_scan_qmaych);;
 
-let bmscan_mul_template p0 p1 = parse_term (sprintf
+let hmb_scan_mul_template p0 p1 = parse_term (sprintf
  "!(t:armstate) pcin pcout p3 n3 p1 n1 p2 n2.
     !m. read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) t = m
     ==>
@@ -7682,9 +6784,10 @@ let bmscan_mul_template p0 p1 = parse_term (sprintf
           MAYCHANGE
            [memory :> bytes(word_add (read p3 t) (word n3),8 * 6)] ,,
           MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])"
-  (bmscan_mixadd_state p0 "s") (bmscan_mixadd_state p1 "s") bmscan_qmaych);;
+  (hmb_scan_state hmb_mixadd_scan p0 "s")
+  (hmb_scan_state hmb_mixadd_scan p1 "s") hmb_scan_qmaych);;
 
-let bmscan_sub_template p0 p1 = parse_term (sprintf
+let hmb_scan_sub_template p0 p1 = parse_term (sprintf
  "!(t:armstate) pcin pcout p3 n3 p1 n1 p2 n2.
     !m. read(memory :> bytes(word_add (read p1 t) (word n1),8 * 6)) t = m
     ==>
@@ -7715,30 +6818,32 @@ let bmscan_sub_template p0 p1 = parse_term (sprintf
           MAYCHANGE
            [memory :> bytes(word_add (read p3 t) (word n3),8 * 6)] ,,
           MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])"
-  (bmscan_mixadd_state p0 "s") (bmscan_mixadd_state p1 "s") bmscan_qmaych);;
+  (hmb_scan_state hmb_mixadd_scan p0 "s")
+  (hmb_scan_state hmb_mixadd_scan p1 "s") hmb_scan_qmaych);;
 
 (* The core of LOCAL_SUB_P384_TAC in p384_jmixadd_alt.ml, with the
    scan-aware stepping *)
 
-let BMSCAN_SUB_P384_TAC execth =
+let HMB_SCAN_SUB_P384_TAC sc =
   REWRITE_TAC[BIGNUM_FROM_MEMORY_BYTES] THEN ENSURES_INIT_TAC "s0" THEN
   FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "n_" o lhand o concl) THEN
   FIRST_ASSUM(BIGNUM_DIGITIZE_TAC "m_" o lhand o concl) THEN
 
-  BMSCAN_ACCSTEPS_TAC execth (1--12) (1--12) THEN
+  HMB_SCAN_ACCSTEPS_TAC sc (1--12) (1--12) THEN
 
   SUBGOAL_THEN `carry_s12 <=> m < n` SUBST_ALL_TAC THENL
    [MATCH_MP_TAC FLAG_FROM_CARRY_LT THEN EXISTS_TAC `384` THEN
     MAP_EVERY EXPAND_TAC ["m"; "n"] THEN REWRITE_TAC[GSYM REAL_OF_NUM_ADD] THEN
     REWRITE_TAC[GSYM REAL_OF_NUM_MUL; GSYM REAL_OF_NUM_POW] THEN
-    ACCUMULATOR_ASSUM_LIST(MP_TAC o end_itlist CONJ o BMSCAN_DECARRY_RULE) THEN
+    ACCUMULATOR_ASSUM_LIST
+     (MP_TAC o end_itlist CONJ o HMB_SCAN_DECARRY_RULE) THEN
     DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN BOUNDER_TAC[];
     ALL_TAC] THEN
 
-  BMSCAN_STEPS_TAC execth [13] THEN
+  HMB_SCAN_STEPS_TAC sc [13] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[WORD_UNMASK_64; NOT_LE]) THEN
 
-  BMSCAN_ACCSTEPS_TAC execth (14--27) (14--27) THEN
+  HMB_SCAN_ACCSTEPS_TAC sc (14--27) (14--27) THEN
 
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   CONV_TAC(LAND_CONV(RAND_CONV BIGNUM_EXPAND_CONV)) THEN
@@ -7772,7 +6877,8 @@ let BMSCAN_SUB_P384_TAC execth =
   MAP_EVERY EXISTS_TAC [`384`; `&0:real`] THEN
   ASM_REWRITE_TAC[] THEN
   CONJ_TAC THENL [REAL_INTEGER_TAC; ALL_TAC] THEN
-  ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o BMSCAN_DESUM_RULE) THEN
+  ACCUMULATOR_POP_ASSUM_LIST
+   (MP_TAC o end_itlist CONJ o HMB_SCAN_DESUM_RULE) THEN
   REWRITE_TAC[WORD_AND_MASK] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[BITVAL_CLAUSES] THEN
   CONV_TAC WORD_REDUCE_CONV THEN
@@ -7781,53 +6887,26 @@ let BMSCAN_SUB_P384_TAC execth =
   DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN
   CONV_TAC(RAND_CONV REAL_POLY_CONV) THEN REAL_INTEGER_TAC;;
 
-let BMSCAN_CORE_PREP_TAC =
-  REWRITE_TAC[C_ARGUMENTS; C_RETURN; SOME_FLAGS; NONOVERLAPPING_CLAUSES] THEN
-  DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC);;
-
 let LOCAL_SQR_SCAN_TAC =
-  BMSCAN_MACRO_SIM_ABBREV_TAC P384_JSCALARMULBASE_ALT_MIXADD_SCAN_EXEC
-    p384_jscalarmulbase_alt_mixadd_scan_mc bmscan_lvs 166 bmscan_sqr_template
-    (BMSCAN_CORE_PREP_TAC THEN
-     BMSCAN_SQR_P384_ALT_TAC P384_JSCALARMULBASE_ALT_MIXADD_SCAN_EXEC);;
+  HMB_SCAN_MACRO_SIM_ABBREV_TAC hmb_mixadd_scan hmb_scan_lvs 166
+    hmb_scan_sqr_template
+    (HMB_SCAN_CORE_PREP_TAC THEN
+     HMB_SCAN_SQR_P384_ALT_TAC hmb_mixadd_scan);;
 
 let LOCAL_MUL_SCAN_TAC =
-  BMSCAN_MACRO_SIM_ABBREV_TAC P384_JSCALARMULBASE_ALT_MIXADD_SCAN_EXEC
-    p384_jscalarmulbase_alt_mixadd_scan_mc bmscan_lvs 220 bmscan_mul_template
-    (BMSCAN_CORE_PREP_TAC THEN
-     BMSCAN_MUL_P384_ALT_TAC P384_JSCALARMULBASE_ALT_MIXADD_SCAN_EXEC);;
+  HMB_SCAN_MACRO_SIM_ABBREV_TAC hmb_mixadd_scan hmb_scan_lvs 220
+    hmb_scan_mul_template
+    (HMB_SCAN_CORE_PREP_TAC THEN
+     HMB_SCAN_MUL_P384_ALT_TAC hmb_mixadd_scan);;
 
 let LOCAL_SUB_SCAN_TAC =
-  BMSCAN_MACRO_SIM_ABBREV_TAC P384_JSCALARMULBASE_ALT_MIXADD_SCAN_EXEC
-    p384_jscalarmulbase_alt_mixadd_scan_mc bmscan_lvs 27 bmscan_sub_template
-    (BMSCAN_CORE_PREP_TAC THEN
-     BMSCAN_SUB_P384_TAC P384_JSCALARMULBASE_ALT_MIXADD_SCAN_EXEC);;
-
-(* At the end: v0-v5 = bmscan_sel tt bf 64 k becomes the old proof's
-   bm_sel_entry row (val bf) k in the current state *)
-
-let BMSCAN_SEL_TO_BM_TAC : tactic =
-  fun (asl,w) ->
-    let s = rand w in
-    let rowth = bmscan_find_row asl s in
-    let row = lhand(rand(rand(lhand(lhand(concl rowth))))) in
-    let bfth bf =
-      snd(find (fun (_,th) ->
-        concl th = mk_binary "<=" (mk_comb(`val:int64->num`,bf),`64`)) asl) in
-    RULE_ASSUM_TAC (fun th ->
-      let c = concl th in
-      if is_eq c && is_comb(lhs c) && rand(lhs c) = s then
-        match rhs c with
-          Comb(Comb(Comb(Comb(Const("bmscan_sel",_),tt),bf),e),k)
-            when e = `64` ->
-             let kth = EQT_ELIM(NUM_REDUCE_CONV(mk_binary "<" (k,`6`))) in
-             TRANS th (MP (SPECL [row; tt; s; bf; k] BMSCAN_SEL_64_BM)
-                          (CONJ rowth (CONJ (bfth bf) kth)))
-        | _ -> th
-      else th) (asl,w);;
+  HMB_SCAN_MACRO_SIM_ABBREV_TAC hmb_mixadd_scan hmb_scan_lvs 27
+    hmb_scan_sub_template
+    (HMB_SCAN_CORE_PREP_TAC THEN
+     HMB_SCAN_SUB_P384_TAC hmb_mixadd_scan);;
 
 (* ------------------------------------------------------------------------- *)
-(* The mixed addition with the scan, the body (after the register saves).   *)
+(* The mixed addition with the scan, the body (after the register saves).    *)
 (* ------------------------------------------------------------------------- *)
 
 let P384_JSCALARMULBASE_ALT_MIXADD_SCAN_CORRECT = time prove
@@ -7857,12 +6936,12 @@ let P384_JSCALARMULBASE_ALT_MIXADD_SCAN_CORRECT = time prove
                            ==> represents_plain_p384
                                 (group_mul p384_group P1 P2)
                                 (bignum_triple_from_memory(p3,6) s)) /\
-                  read Q0 s = bm_sel_entry row (val bf) 0 s /\
-                  read Q1 s = bm_sel_entry row (val bf) 1 s /\
-                  read Q2 s = bm_sel_entry row (val bf) 2 s /\
-                  read Q3 s = bm_sel_entry row (val bf) 3 s /\
-                  read Q4 s = bm_sel_entry row (val bf) 4 s /\
-                  read Q5 s = bm_sel_entry row (val bf) 5 s /\
+                  read Q0 s = hmb_sel_entry row (val bf) 0 s /\
+                  read Q1 s = hmb_sel_entry row (val bf) 1 s /\
+                  read Q2 s = hmb_sel_entry row (val bf) 2 s /\
+                  read Q3 s = hmb_sel_entry row (val bf) 3 s /\
+                  read Q4 s = hmb_sel_entry row (val bf) 4 s /\
+                  read Q5 s = hmb_sel_entry row (val bf) 5 s /\
                   read Q24 s = word_duplicate bf /\
                   read Q25 s = word_duplicate (word 1:int64))
           (MAYCHANGE [PC; X0; X1; X2; X3; X4; X5; X6; X7; X8; X9; X10;
@@ -7917,8 +6996,8 @@ let P384_JSCALARMULBASE_ALT_MIXADD_SCAN_CORRECT = time prove
    `read (memory :> bytes (word_add stackpointer (word 192),8 * 6)) s20` THEN
   BIGNUM_LDIGITIZE_TAC "resz_"
    `read (memory :> bytes (word_add stackpointer (word 240),8 * 6)) s20` THEN
-  BMSCAN_STEPS_TAC P384_JSCALARMULBASE_ALT_MIXADD_SCAN_EXEC (21--72) THEN
-  BMSCAN_SEL_TO_BM_TAC THEN
+  HMB_SCAN_STEPS_TAC hmb_mixadd_scan (21--72) THEN
+  HMB_SCAN_SEL_TO_ENTRY_TAC THEN
   CONV_TAC(ONCE_DEPTH_CONV BIGNUM_LEXPAND_CONV) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
   DISCARD_STATE_TAC "s72" THEN
@@ -7984,13 +7063,12 @@ let P384_JSCALARMULBASE_ALT_MIXADD_SCAN_CORRECT = time prove
   CONV_TAC INT_REM_DOWN_CONV THEN
   REPEAT CONJ_TAC THEN AP_THM_TAC THEN AP_TERM_TAC THEN INT_ARITH_TAC);;
 
-
 (* ------------------------------------------------------------------------- *)
-(* The subroutine form, with the register saves and restores. (Named        *)
+(* The subroutine form, with the register saves and restores. (Named         *)
 (* ..._SUBROUTINE_LEMMA, not ..._SUBROUTINE_CORRECT, so that it is not       *)
-(* taken by tools/collect-specs.sh for the specification of a function.)    *)
-(* bm_sel_entry is expanded in both the goal and the body theorem first, so *)
-(* that the epilogue steps carry the memory reads to the final state.       *)
+(* taken by tools/collect-specs.sh for the specification of a function.)     *)
+(* hmb_sel_entry is expanded in both the goal and the body theorem first, so *)
+(* that the epilogue steps carry the memory reads to the final state.        *)
 (* ------------------------------------------------------------------------- *)
 
 let P384_JSCALARMULBASE_ALT_MIXADD_SCAN_SUBROUTINE_LEMMA = time prove
@@ -8016,772 +7094,57 @@ let P384_JSCALARMULBASE_ALT_MIXADD_SCAN_SUBROUTINE_LEMMA = time prove
                          represents2_plain_p384 P2 t2 /\ ~(P1 = P2)
                          ==> represents_plain_p384 (group_mul p384_group P1 P2)
                                (bignum_triple_from_memory(p3,6) s)) /\
-                read Q0 s = bm_sel_entry row (val bf) 0 s /\
-                read Q1 s = bm_sel_entry row (val bf) 1 s /\
-                read Q2 s = bm_sel_entry row (val bf) 2 s /\
-                read Q3 s = bm_sel_entry row (val bf) 3 s /\
-                read Q4 s = bm_sel_entry row (val bf) 4 s /\
-                read Q5 s = bm_sel_entry row (val bf) 5 s /\
+                read Q0 s = hmb_sel_entry row (val bf) 0 s /\
+                read Q1 s = hmb_sel_entry row (val bf) 1 s /\
+                read Q2 s = hmb_sel_entry row (val bf) 2 s /\
+                read Q3 s = hmb_sel_entry row (val bf) 3 s /\
+                read Q4 s = hmb_sel_entry row (val bf) 4 s /\
+                read Q5 s = hmb_sel_entry row (val bf) 5 s /\
                 read Q24 s = word_duplicate bf /\
                 read Q25 s = word_duplicate (word 1:int64))
            (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
             MAYCHANGE [memory :> bytes(p3,144);
                        memory :> bytes(word_sub stackpointer (word 368),368)])`,
-  REWRITE_TAC[bm_sel_entry] THEN
+  REWRITE_TAC[hmb_sel_entry] THEN
   ARM_ADD_RETURN_STACK_TAC P384_JSCALARMULBASE_ALT_MIXADD_SCAN_EXEC
-   (REWRITE_RULE[bm_sel_entry] P384_JSCALARMULBASE_ALT_MIXADD_SCAN_CORRECT)
+   (REWRITE_RULE[hmb_sel_entry] P384_JSCALARMULBASE_ALT_MIXADD_SCAN_CORRECT)
    `[X19; X20; X21; X22; X23; X24; X25; X26; X27]` 368);;
 
-
 (* ------------------------------------------------------------------------- *)
-(* The comb digit computation (combdigit7 / combdigit6 in the code).         *)
-(* ------------------------------------------------------------------------- *)
-
-(* Bit k of a 64-bit window of u starting at bit p. *)
-
-let HMB_BIT_OF_WINDOW = prove
- (`!u p (x:int64) k.
-        val x = (u DIV 2 EXP p) MOD 2 EXP 64 /\ k < 64
-        ==> (u DIV 2 EXP (p + k)) MOD 2 = bitval(bit k x)`,
-  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[BIT_VAL; BITVAL_ODD] THEN
-  REWRITE_TAC[EXP_ADD; GSYM DIV_DIV] THEN
-  SPEC_TAC(`u DIV 2 EXP p`,`a:num`) THEN GEN_TAC THEN
-  REWRITE_TAC[DIV_MOD] THEN
-  SUBGOAL_THEN `2 EXP k * 2 = 2 EXP (k + 1)` SUBST1_TAC THENL
-   [REWRITE_TAC[EXP_ADD; EXP_1]; ALL_TAC] THEN
-  REWRITE_TAC[MOD_MOD_EXP_MIN] THEN
-  ASM_SIMP_TAC[ARITH_RULE `k < 64 ==> MIN 64 (k + 1) = k + 1`]);;
-
-(* The terms computed by the code from the window x = word_subword ...    *)
-
-let hmb_cd_terms nt =
-  let mask = if nt = 7 then `word 63:int64` else `word 31:int64` in
-  let topb = if nt = 7 then `42` else `35` in
-  let x = `x:int64` in
-  let v = mk_binop `word_and:int64->int64->int64` x `word 34630287489:int64` in
-  let orsh v n = mk_binop `word_or:int64->int64->int64` v
-                   (mk_binop `word_ushr:int64->num->int64` v
-                             (mk_small_numeral n)) in
-  let v3 = orsh (orsh (orsh v 6) 12) 24 in
-  let m = mk_binop `word_sub:int64->int64->int64`
-            (mk_comb(mk_comb(`word_subword:int64->num#num->int64`,x),
-                     mk_pair(topb,`1`))) `word 1:int64` in
-  let r = mk_binop `word_add:int64->int64->int64`
-           (mk_binop `word_and:int64->int64->int64`
-             (mk_binop `word_xor:int64->int64->int64` v3 m) mask)
-           `word 1:int64` in
-  r,m;;
-
-let HMB_COMBDIGIT_PROVE nt =
-  let r,m = hmb_cd_terms nt in
-  let tb = if nt = 7 then 42 else 35 in
-  let ntm = mk_small_numeral nt in
-  let w = end_itlist (fun a b -> mk_binop `(+):num->num->num` a b)
-    (map (fun t -> let bt = subst [mk_small_numeral(7*t),`k:num`]
-                     `bitval(bit k (x:int64))` in
-                   if t = 0 then bt else
-                   mk_binop `( * ):num->num->num` (mk_small_numeral(1 lsl t)) bt)
-         (0--(nt-1))) in
-  let h = mk_small_numeral(1 lsl (nt-1)) and h1 = mk_small_numeral(1 lsl (nt-1) - 1) in
-  let top = subst [mk_small_numeral tb,`k:num`] `bit k (x:int64)` in
-  let ra = lhand r in
-  let tha = BITBLAST_RULE
-    (subst [ra,`r:int64`; w,`w:num`; top,`b:bool`; h,`h:num`]
-      `b ==> val(r:int64) + h = w`)
-  and thb = BITBLAST_RULE
-    (subst [ra,`r:int64`; w,`w:num`; top,`b:bool`; h1,`h1:num`]
-      `~b ==> val(r:int64) + w = h1`)
-  and thc = BITBLAST_RULE
-    (subst [m,`m:int64`; top,`b:bool`]
-      `m:int64 = if b then word 0 else word 18446744073709551615`)
-  and thw = BITBLAST_RULE
-    (subst [w,`w:num`; top,`b:bool`; h,`h:num`] `w < h <=> ~b`) in
-  let mcond = if nt = 7 then `m < 7` else `m = 7` in
-  let mt = if nt = 7 then `m:num` else `7` in
-  let goal = list_mk_forall([`u:num`; `m:num`; `i:num`; `x:int64`],
-   subst [mcond,`c:bool`; r,`r:int64`; m,`mm:int64`]
-   `c /\ val (x:int64) = (u DIV 2 EXP (49 * m + i)) MOD 2 EXP 64
-    ==> r:int64 = word(hmb_idx u m i + 1) /\
-        mm:int64 = if hmb_neg u m i then word 18446744073709551615 else word 0`) in
-  prove(goal,
-    REPEAT GEN_TAC THEN STRIP_TAC THEN
-    (if nt = 6 then
-       FIRST_X_ASSUM(SUBST_ALL_TAC o check (is_var o lhs o concl)) THEN
-       RULE_ASSUM_TAC(CONV_RULE(ONCE_DEPTH_CONV NUM_MULT_CONV))
-     else ALL_TAC) THEN
-    SUBGOAL_THEN (subst [ntm,`n:num`; mt,`m:num`] `hmb_teeth m = n`)
-    ASSUME_TAC THENL
-     [REWRITE_TAC[hmb_teeth] THEN ASM_ARITH_TAC; ALL_TAC] THEN
-    SUBGOAL_THEN (mk_eq(subst [mt,`m:num`] `hmb_window u m i`,w))
-    ASSUME_TAC THENL
-     [ASM_REWRITE_TAC[hmb_window] THEN
-      REWRITE_TAC[ARITH_RULE `a + 7 * t + i = (a + i) + 7 * t`] THEN
-      CONV_TAC NUM_REDUCE_CONV THEN
-      CONV_TAC(LAND_CONV EXPAND_NSUM_CONV) THEN
-      CONV_TAC NUM_REDUCE_CONV THEN
-      FIRST_ASSUM(fun th ->
-        REWRITE_TAC(map (fun k -> MP (SPEC (mk_small_numeral k)
-           (MATCH_MP (MESON[HMB_BIT_OF_WINDOW]
-             `val (x:int64) = (u DIV 2 EXP p) MOD 2 EXP 64
-              ==> !k. k < 64 ==> (u DIV 2 EXP (p + k)) MOD 2 = bitval(bit k x)`) th))
-           (EQT_ELIM(NUM_REDUCE_CONV(mk_binop `(<):num->num->bool`
-              (mk_small_numeral k) `64`))))
-          (map (fun t -> 7 * t) (0--(nt-1))))) THEN
-      REWRITE_TAC[ADD_CLAUSES; MULT_CLAUSES; ADD_AC; MULT_AC];
-      ALL_TAC] THEN
-    ASM_REWRITE_TAC[hmb_idx; hmb_neg] THEN CONV_TAC NUM_REDUCE_CONV THEN
-    REWRITE_TAC[thw] THEN CONJ_TAC THENL
-     [GEN_REWRITE_TAC (LAND_CONV o LAND_CONV) [GSYM WORD_VAL] THEN
-      REWRITE_TAC[GSYM WORD_ADD] THEN AP_TERM_TAC THEN
-      MP_TAC tha THEN MP_TAC thb THEN
-      ASM_CASES_TAC top THEN ASM_REWRITE_TAC[BITVAL_CLAUSES] THEN ARITH_TAC;
-      REWRITE_TAC[thc] THEN ASM_CASES_TAC top THEN ASM_REWRITE_TAC[]]);;
-
-let HMB_COMBDIGIT7 = time HMB_COMBDIGIT_PROVE 7;;
-let HMB_COMBDIGIT6 = time HMB_COMBDIGIT_PROVE 6;;
-
-(* ------------------------------------------------------------------------- *)
-(* The array of (bf,mask) pairs written by the code: pair j < 56 is for      *)
-(* block m = 7 - j MOD 8 at position i = 6 - j DIV 8, and pair 56 is the     *)
-(* dummy (1,0). Word k of the array is the bf (k even) or the mask (k odd)   *)
-(* of pair k DIV 2.                                                          *)
+(* The straight-line pieces of the main code, by the proofs of the shared    *)
+(* file: the scalar preparation (HMB_PREP_A, HMB_PREP_B), the digit          *)
+(* computation (HMB_DIGITS), the two scan loops for the first two lookups    *)
+(* (HMB_SEL_TOP, HMB_SEL_ROW6) and the five storeentry blocks, which store   *)
+(* the selected entry in v0-v5 to the stack, negating y (p_384 - y) if the   *)
+(* mask is all ones: to acc after the first scan loop, to tabent after the   *)
+(* second, at the head of the outer loop and after its first addition, and   *)
+(* in the inner loop. The last two follow a mixed addition with scan, so     *)
+(* they are in the form of HMB_STOREENTRY_RULE.                              *)
 (* ------------------------------------------------------------------------- *)
 
-let hmb_pbf = new_definition
- `hmb_pbf u j:int64 =
-    if j = 56 then word 1
-    else word(hmb_idx u (7 - j MOD 8) (6 - j DIV 8) + 1)`;;
+let HMB_PREP_A = HMB_PREP_A_PROVE P384_JSCALARMULBASE_ALT_EXEC;;
+let HMB_PREP_B = HMB_PREP_B_PROVE P384_JSCALARMULBASE_ALT_EXEC;;
+let HMB_DIGITS = HMB_DIGITS_PROVE P384_JSCALARMULBASE_ALT_EXEC;;
 
-let hmb_pmask = new_definition
- `hmb_pmask u j:int64 =
-    if j = 56 then word 0
-    else if hmb_neg u (7 - j MOD 8) (6 - j DIV 8)
-    then word 18446744073709551615 else word 0`;;
+let HMB_SEL_TOP =
+  HMB_SEL_PROVE hmb_regs P384_JSCALARMULBASE_ALT_EXEC 0xb30 32;;
+let HMB_SEL_ROW6 =
+  HMB_SEL_PROVE hmb_regs P384_JSCALARMULBASE_ALT_EXEC 0xc0c 64;;
 
-let hmb_dword = new_definition
- `hmb_dword u k = if EVEN k then hmb_pbf u (k DIV 2) else hmb_pmask u (k DIV 2)`;;
-
-let hmb_digits = new_definition
- `hmb_digits u = bignum_of_wordlist (list_of_seq (hmb_dword u) 114)`;;
-
-(* ------------------------------------------------------------------------- *)
-(* The digit computation: from u in x3..x9, the 57 (bf,mask) pairs.          *)
-(* ------------------------------------------------------------------------- *)
-
-let HMB_EXTR_WINDOW = prove
- (`!u p l (lo:int64) (hi:int64) sh.
-        u DIV 2 EXP p = bignum_of_wordlist (CONS lo (CONS hi l)) /\ sh < 64
-        ==> val(word_subword (word_join hi lo:int128) (sh,64):int64) =
-            (u DIV 2 EXP (p + sh)) MOD 2 EXP 64`,
-  REPEAT STRIP_TAC THEN
-  SIMP_TAC[VAL_WORD_SUBWORD_JOIN; DIMINDEX_64; LE_REFL] THEN
-  REWRITE_TAC[EXP_ADD; GSYM DIV_DIV] THEN ASM_REWRITE_TAC[] THEN
-  REWRITE_TAC[bignum_of_wordlist] THEN
-  ONCE_REWRITE_TAC[ARITH_RULE
-   `a + b * (c + d * e):num = (a + b * c) + (b * d) * e`] THEN
-  REWRITE_TAC[GSYM EXP_ADD] THEN
-  SUBGOAL_THEN `2 EXP (64 + 64) = 2 EXP sh * 2 EXP (128 - sh)`
-  SUBST1_TAC THENL
-   [REWRITE_TAC[GSYM EXP_ADD] THEN AP_TERM_TAC THEN ASM_ARITH_TAC;
-    ALL_TAC] THEN
-  REWRITE_TAC[GSYM MULT_ASSOC] THEN
-  SIMP_TAC[DIV_MULT_ADD; EXP_EQ_0; ARITH_EQ] THEN
-  REWRITE_TAC[GSYM ADD_ASSOC] THEN
-  ONCE_REWRITE_TAC[ADD_SYM] THEN
-  SUBGOAL_THEN `2 EXP (128 - sh) = 2 EXP 64 * 2 EXP (64 - sh)` SUBST1_TAC THENL
-   [REWRITE_TAC[GSYM EXP_ADD] THEN AP_TERM_TAC THEN ASM_ARITH_TAC;
-    ALL_TAC] THEN
-  REWRITE_TAC[GSYM MULT_ASSOC; MOD_MULT_ADD] THEN
-  REWRITE_TAC[ADD_SYM; MULT_SYM]);;
-
-(* The 7 words of u and the facts u DIV 2^(64k) = words k.. of u. *)
-
-let hmb_hs = [`h0:int64`; `h1:int64`; `h2:int64`; `h3:int64`;
-              `h4:int64`; `h5:int64`; `h6:int64`];;
-
-let hmb_u_tm = mk_comb(`bignum_of_wordlist`,mk_list(hmb_hs,`:int64`));;
-
-let HMB_U_DIV_THMS =
-  let mk_th k =
-    let p = mk_small_numeral(64 * k) in
-    let tm = mk_eq(mk_binop `DIV` hmb_u_tm (mk_binop `EXP` `2` p),
-                   mk_comb(`bignum_of_wordlist`,
-                           mk_list(snd(chop_list k hmb_hs),`:int64`))) in
-    if k = 0 then prove(tm,REWRITE_TAC[EXP; DIV_1]) else
-    let prod = end_itlist (fun a b -> mk_binop `( * ):num->num->num` a b)
-                 (replicate `2 EXP 64` k) in
-    prove(tm,
-      SUBST1_TAC(EQT_ELIM(NUM_REDUCE_CONV(mk_eq(mk_binop `EXP` `2` p,prod)))) THEN
-      REWRITE_TAC[GSYM DIV_DIV; BIGNUM_OF_WORDLIST_DIV]) in
-  map mk_th (0--5);;
-
-(* The theorem for the digit pair j < 56: the two stored terms are bf and
-   mask. *)
-
-let HMB_EXP_REDUCE_CONV =
-  DEPTH_CONV(NUM_MULT_CONV ORELSEC NUM_ADD_CONV);;
-
-let hmb_digit_thm j =
-  let m = 7 - j mod 8 and i = 6 - j / 8 in
-  let p = 49 * m + i in
-  let k = p / 64 and sh = p mod 64 in
-  let lo = el k hmb_hs and hi = el (k + 1) hmb_hs in
-  let dth = el k HMB_U_DIV_THMS in
-  let x = subst [hi,`hi:int64`; lo,`lo:int64`; mk_small_numeral sh,`sh:num`]
-           `word_subword (word_join (hi:int64) (lo:int64):int128) (sh,64):int64` in
-  let eth = MP (SPECL [hmb_u_tm; mk_small_numeral(64 * k);
-                       mk_list(snd(chop_list (k + 2) hmb_hs),`:int64`);
-                       lo; hi; mk_small_numeral sh] HMB_EXTR_WINDOW)
-               (CONJ dth (EQT_ELIM(NUM_REDUCE_CONV
-                  (mk_binop `(<):num->num->bool` (mk_small_numeral sh) `64`)))) in
-  let eth' = CONV_RULE(RAND_CONV(LAND_CONV(RAND_CONV(RAND_CONV NUM_ADD_CONV)))) eth in
-  let cth = SPECL [hmb_u_tm; mk_small_numeral m; mk_small_numeral i; x]
-                  (if m = 7 then HMB_COMBDIGIT6 else HMB_COMBDIGIT7) in
-  let cth' = CONV_RULE(LAND_CONV HMB_EXP_REDUCE_CONV THENC
-                       LAND_CONV(LAND_CONV NUM_REDUCE_CONV) THENC
-                       REWRITE_CONV[]) cth in
-  MP cth' eth';;
-
-let HMB_ASSOC_CONV ths =
-  let prs = map (fun th -> lhs(concl th),th) ths in
-  fun tm -> try assoc tm prs with Failure _ -> failwith "HMB_ASSOC_CONV";;
-
-let hmb_digit_thms = map hmb_digit_thm (0--55);;
-
-let HMB_DIGITS = time prove
- (`!pc tables stackpointer (h0:int64) h1 h2 h3 h4 h5 h6.
-    nonoverlapping (word pc,0x5f3c) (word_add stackpointer (word 384),912)
-    ==> ensures arm
-     (\s. aligned_bytes_loaded s (word pc)
-            (p384_jscalarmulbase_alt_mc pc tables) /\
-          read PC s = word(pc + 0x134) /\ read SP s = stackpointer /\
-          read X3 s = h0 /\ read X4 s = h1 /\ read X5 s = h2 /\
-          read X6 s = h3 /\ read X7 s = h4 /\ read X8 s = h5 /\
-          read X9 s = h6)
-     (\s. read PC s = word(pc + 0xaf0) /\
-          read (memory :> bytes(word_add stackpointer (word 384),912)) s =
-          hmb_digits (bignum_of_wordlist [h0;h1;h2;h3;h4;h5;h6]))
-     (MAYCHANGE [PC; X0; X10; X11; X12; X13] ,, MAYCHANGE [events] ,,
-      MAYCHANGE [memory :> bytes(word_add stackpointer (word 384),912)])`,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN ENSURES_INIT_TAC "s0" THEN
-  ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (1--623) THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-  REWRITE_TAC[hmb_digits] THEN
-  CONV_TAC(RAND_CONV(RAND_CONV LIST_OF_SEQ_CONV)) THEN
-  SUBST1_TAC(ARITH_RULE `912 = 8 * 114`) THEN
-  REWRITE_TAC[GSYM BIGNUM_FROM_MEMORY_BYTES] THEN
-  CONV_TAC(LAND_CONV BIGNUM_LEXPAND_CONV) THEN
-  CONV_TAC(LAND_CONV(ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV)) THEN
-  ASM_REWRITE_TAC[] THEN
-  CONV_TAC(ONCE_DEPTH_CONV(HMB_ASSOC_CONV(map CONJUNCT1 hmb_digit_thms))) THEN
-  CONV_TAC(ONCE_DEPTH_CONV(HMB_ASSOC_CONV(map CONJUNCT2 hmb_digit_thms))) THEN
-  REWRITE_TAC[hmb_dword] THEN CONV_TAC NUM_REDUCE_CONV THEN
-  REWRITE_TAC[hmb_pbf; hmb_pmask] THEN CONV_TAC NUM_REDUCE_CONV THEN
-  REWRITE_TAC[]);;
-
-(* Reading one pair back from the array. *)
-
-let HMB_DIGITS_READ = prove
- (`!d u s j.
-     read (memory :> bytes(d,912)) s = hmb_digits u /\ j < 57
-     ==> read (memory :> bytes64 (word_add d (word(16 * j)))) s =
-         hmb_pbf u j /\
-         read (memory :> bytes64 (word_add d (word(16 * j + 8)))) s =
-         hmb_pmask u j`,
-  REPEAT GEN_TAC THEN
-  SUBST1_TAC(ARITH_RULE `912 = 8 * 114`) THEN
-  REWRITE_TAC[GSYM BIGNUM_FROM_MEMORY_BYTES] THEN STRIP_TAC THEN
-  MP_TAC(SPECL [`114`; `d:int64`; `s:armstate`] BIGDIGIT_BIGNUM_FROM_MEMORY) THEN
-  ASM_REWRITE_TAC[hmb_digits] THEN DISCH_TAC THEN
-  MP_TAC(ISPEC `list_of_seq (hmb_dword u) 114` BIGDIGIT_BIGNUM_OF_WORDLIST) THEN
-  ASM_REWRITE_TAC[LENGTH_LIST_OF_SEQ] THEN DISCH_TAC THEN
-  CONJ_TAC THEN REWRITE_TAC[GSYM VAL_EQ] THENL
-   [FIRST_X_ASSUM(MP_TAC o SPEC `2 * j`) THEN
-    FIRST_X_ASSUM(MP_TAC o SPEC `2 * j`);
-    FIRST_X_ASSUM(MP_TAC o SPEC `2 * j + 1`) THEN
-    FIRST_X_ASSUM(MP_TAC o SPEC `2 * j + 1`)] THEN
-  ASM_SIMP_TAC[EL_LIST_OF_SEQ; ARITH_RULE `j < 57 ==> 2 * j < 114`;
-               ARITH_RULE `j < 57 ==> 2 * j + 1 < 114`] THEN
-  REWRITE_TAC[hmb_dword; EVEN_ADD; EVEN_MULT; ARITH_EVEN] THEN
-  REWRITE_TAC[ARITH_RULE `(2 * j) DIV 2 = j /\ (2 * j + 1) DIV 2 = j`] THEN
-  REWRITE_TAC[ARITH_RULE `8 * 2 * j = 16 * j /\
-                          8 * (2 * j + 1) = 16 * j + 8`] THEN
-  MESON_TAC[]);;
-
-(* ------------------------------------------------------------------------- *)
-(* The scalar preparation: k = n mod n_384, the fold, the parity and u.      *)
-(* ------------------------------------------------------------------------- *)
-
-let HMB_SUBWORD1 = REWRITE_RULE[EXP_1; ARITH_RULE `64 - 1 = 63`]
-  (MATCH_MP VAL_WORD_SUBWORD_JOIN_64 (ARITH_RULE `1 <= 64`));;
-
-let HMB_HALVE = prove
- (`!a0 a1 a2 a3 a4 a5:int64.
-        bignum_of_wordlist
-         [word_subword (word_join a1 a0:int128) (1,64);
-          word_subword (word_join a2 a1:int128) (1,64);
-          word_subword (word_join a3 a2:int128) (1,64);
-          word_subword (word_join a4 a3:int128) (1,64);
-          word_subword (word_join a5 a4:int128) (1,64);
-          word_ushr a5 1] =
-        bignum_of_wordlist [a0;a1;a2;a3;a4;a5] DIV 2`,
-  REPEAT GEN_TAC THEN CONV_TAC SYM_CONV THEN MATCH_MP_TAC DIV_UNIQ THEN
-  EXISTS_TAC `val(a0:int64) MOD 2` THEN
-  REWRITE_TAC[bignum_of_wordlist; VAL_WORD_USHR; HMB_SUBWORD1; EXP_1] THEN
-  CONJ_TAC THENL [ALL_TAC; ARITH_TAC] THEN
-  MAP_EVERY (fun t -> MP_TAC(SPECL [mk_comb(`val:int64->num`,t); `2`]
-                                   (CONJUNCT1 DIVISION_SIMP)))
-   [`a0:int64`; `a1:int64`; `a2:int64`; `a3:int64`; `a4:int64`; `a5:int64`] THEN
-  MAP_EVERY (fun t -> SPEC_TAC(mk_binop `MOD` (mk_comb(`val:int64->num`,t)) `2`,
-                               mk_var("r"^fst(dest_var t),`:num`)) THEN
-                      SPEC_TAC(mk_binop `DIV` (mk_comb(`val:int64->num`,t)) `2`,
-                               mk_var("q"^fst(dest_var t),`:num`)))
-   [`a0:int64`; `a1:int64`; `a2:int64`; `a3:int64`; `a4:int64`; `a5:int64`] THEN
-  SPEC_TAC(`val(a0:int64)`,`b0:num`) THEN SPEC_TAC(`val(a1:int64)`,`b1:num`) THEN
-  SPEC_TAC(`val(a2:int64)`,`b2:num`) THEN SPEC_TAC(`val(a3:int64)`,`b3:num`) THEN
-  SPEC_TAC(`val(a4:int64)`,`b4:num`) THEN SPEC_TAC(`val(a5:int64)`,`b5:num`) THEN
-  ARITH_TAC);;
-
-let HMB_EVEN_BIT = prove
- (`!a:int64.
-     word_xor (word_and a (word 1)) (word 1):int64 =
-     word(bitval(~bit 0 a))`,
-  GEN_TAC THEN REWRITE_TAC[WORD_AND_1_BITVAL] THEN
-  BOOL_CASES_TAC `bit 0 (a:int64)` THEN REWRITE_TAC[BITVAL_CLAUSES] THEN
-  CONV_TAC WORD_REDUCE_CONV);;
-
-let HMB_BIGNUM_TOP1 = prove
- (`!a0 a1 a2 a3 a4 a5:int64.
-     bignum_of_wordlist [a0;a1;a2;a3;a4;a5;word 1] =
-     bignum_of_wordlist [a0;a1;a2;a3;a4;a5] + 2 EXP 384`,
-  REWRITE_TAC[bignum_of_wordlist; VAL_WORD_1] THEN ARITH_TAC);;
-
-let HMB_EVEN_BIGNUM = prove
- (`!(a:int64) l. EVEN(bignum_of_wordlist (CONS a l)) <=> ~bit 0 a`,
-  REWRITE_TAC[bignum_of_wordlist; BIT_LSB; GSYM NOT_EVEN; EVEN_ADD; EVEN_MULT;
-              EVEN_EXP; ARITH_EVEN; ARITH_EQ]);;
-
-(* Part B: from k = n mod n_384 in X3..X8 to kf DIV 2, the parity and the
-   fold flag. *)
-
-let HMB_PREP_B = prove
- (`!res n pc tables.
-     ensures arm
-      (\s. aligned_bytes_loaded s (word pc)
-             (p384_jscalarmulbase_alt_mc pc tables) /\
-           read PC s = word(pc + 0x8c) /\
-           read X21 s = res /\
-           bignum_of_wordlist [read X3 s; read X4 s; read X5 s; read X6 s;
-                               read X7 s; read X8 s] = n MOD n_384 /\
-           read X15 s = word 0xecec196accc52973 /\
-           read X16 s = word 0x581a0db248b0a77a /\
-           read X17 s = word 0xc7634d81f4372ddf)
-      (\s. read PC s = word(pc + 0x134) /\
-           read X21 s = res /\
-           bignum_of_wordlist [read X3 s; read X4 s; read X5 s; read X6 s;
-                               read X7 s; read X8 s] = hmb_kf n DIV 2 /\
-           read X9 s = word 1 /\
-           read X24 s = word(bitval(hmb_even n)) /\
-           read X25 s = word(bitval(hmb_fold n)))
-      (MAYCHANGE [PC; X0; X1; X3; X4; X5; X6; X7; X8; X9; X10; X11; X12;
-                  X13; X14; X15; X16; X17; X24; X25] ,,
-       MAYCHANGE SOME_FLAGS)`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[SOME_FLAGS] THEN ENSURES_INIT_TAC "s0" THEN
-  MAP_EVERY (fun (v,r) -> ABBREV_TAC (mk_eq(mk_var(v,`:int64`),r)))
-   [("k0",`read X3 s0`); ("k1",`read X4 s0`); ("k2",`read X5 s0`);
-    ("k3",`read X6 s0`); ("k4",`read X7 s0`); ("k5",`read X8 s0`)] THEN
-  ABBREV_TAC `k = n MOD n_384` THEN
-  SUBGOAL_THEN `k < n_384` ASSUME_TAC THENL
-   [EXPAND_TAC "k" THEN REWRITE_TAC[MOD_LT_EQ; n_384] THEN ARITH_TAC;
-    ALL_TAC] THEN
-  ARM_ACCSTEPS_TAC P384_JSCALARMULBASE_ALT_EXEC
-   [2;3;4;5;6;7;21;22;23;24;25;26] (1--42) THEN
-  SUBGOAL_THEN `carry_s26 <=> (n_384 - 1) DIV 2 < k` SUBST_ALL_TAC THENL
-   [MATCH_MP_TAC FLAG_FROM_CARRY_LT THEN EXISTS_TAC `384` THEN
-    UNDISCH_THEN `bignum_of_wordlist [k0; k1; k2; k3; k4; k5] = k`
-     (SUBST1_TAC o SYM) THEN
-    REWRITE_TAC[HMB_N384_HALF; bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
-    ACCUMULATOR_ASSUM_LIST(MP_TAC o end_itlist CONJ o DECARRY_RULE) THEN
-    DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN BOUNDER_TAC[];
-    ALL_TAC] THEN
-  SUBGOAL_THEN `carry_s7 <=> n_384 < k` SUBST_ALL_TAC THENL
-   [MATCH_MP_TAC FLAG_FROM_CARRY_LT THEN EXISTS_TAC `384` THEN
-    UNDISCH_THEN `bignum_of_wordlist [k0; k1; k2; k3; k4; k5] = k`
-     (SUBST1_TAC o SYM) THEN
-    REWRITE_TAC[n_384; bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
-    ACCUMULATOR_ASSUM_LIST(MP_TAC o end_itlist CONJ o DECARRY_RULE) THEN
-    DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN BOUNDER_TAC[];
-    ALL_TAC] THEN
-  SUBGOAL_THEN `~(n_384 < k)`
-   (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th; BITVAL_CLAUSES])) THENL
-   [ASM_ARITH_TAC; ALL_TAC] THEN
-  SUBGOAL_THEN
-   `bignum_of_wordlist [sum_s2; sum_s3; sum_s4; sum_s5; sum_s6; sum_s7] =
-    n_384 - k`
-  ASSUME_TAC THENL
-   [ASM_SIMP_TAC[GSYM REAL_OF_NUM_EQ; GSYM REAL_OF_NUM_SUB; LT_IMP_LE] THEN
-    UNDISCH_THEN `bignum_of_wordlist [k0; k1; k2; k3; k4; k5] = k`
-     (SUBST1_TAC o SYM) THEN
-    REWRITE_TAC[n_384; bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
-    ACCUMULATOR_ASSUM_LIST(MP_TAC o end_itlist CONJ o DESUM_RULE) THEN
-    REAL_ARITH_TAC;
-    ALL_TAC] THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-  REWRITE_TAC[hmb_kf; hmb_even; hmb_fold] THEN ASM_REWRITE_TAC[] THEN
-  ASM_CASES_TAC `(n_384 - 1) DIV 2 < k` THEN
-  ASM_REWRITE_TAC[BITVAL_CLAUSES; HMB_HALVE; HMB_EVEN_BIT] THENL
-   [UNDISCH_THEN
-     `bignum_of_wordlist [sum_s2; sum_s3; sum_s4; sum_s5; sum_s6; sum_s7] =
-      n_384 - k` (SUBST1_TAC o SYM);
-    UNDISCH_THEN `bignum_of_wordlist [k0; k1; k2; k3; k4; k5] = k`
-     (SUBST1_TAC o SYM)] THEN
-  REWRITE_TAC[HMB_EVEN_BIGNUM]);;
-
-(* Part A: k = n mod n_384 in X3..X8. *)
-
-let HMB_PREP_A = prove
- (`!res scalar n pc tables.
-     ensures arm
-      (\s. aligned_bytes_loaded s (word pc)
-             (p384_jscalarmulbase_alt_mc pc tables) /\
-           read PC s = word(pc + 0x1c) /\
-           C_ARGUMENTS [res; scalar] s /\
-           bignum_from_memory (scalar,6) s = n)
-      (\s. read PC s = word(pc + 0x8c) /\
-           read X21 s = res /\
-           bignum_of_wordlist [read X3 s; read X4 s; read X5 s; read X6 s;
-                               read X7 s; read X8 s] = n MOD n_384 /\
-           read X15 s = word 0xecec196accc52973 /\
-           read X16 s = word 0x581a0db248b0a77a /\
-           read X17 s = word 0xc7634d81f4372ddf)
-      (MAYCHANGE [PC; X3; X4; X5; X6; X7; X8; X9; X10; X11; X12; X13;
-                  X14; X15; X16; X17; X21] ,,
-       MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`,
-  MAP_EVERY X_GEN_TAC
-   [`res:int64`; `scalar:int64`; `n:num`; `pc:num`; `tables:num`] THEN
-  REWRITE_TAC[C_ARGUMENTS; SOME_FLAGS] THEN
-  BIGNUM_TERMRANGE_TAC `6` `n:num` THEN
-  REWRITE_TAC[BIGNUM_FROM_MEMORY_BYTES] THEN ENSURES_INIT_TAC "s0" THEN
-  BIGNUM_DIGITIZE_TAC "n_" `read (memory :> bytes (scalar,8 * 6)) s0` THEN
-  ARM_ACCSTEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (17--22) (1--28) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE
-   [REAL_BITVAL_NOT; ADD_CLAUSES; VAL_WORD_BITVAL]) THEN
-  SUBGOAL_THEN `carry_s22 <=> n_384 <= n` SUBST_ALL_TAC THENL
-   [MATCH_MP_TAC FLAG_FROM_CARRY_LE THEN EXISTS_TAC `384` THEN
-    EXPAND_TAC "n" THEN REWRITE_TAC[n_384; GSYM REAL_OF_NUM_CLAUSES] THEN
-    ACCUMULATOR_ASSUM_LIST(MP_TAC o end_itlist CONJ o DECARRY_RULE) THEN
-    DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN BOUNDER_TAC[];
-    ALL_TAC] THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-  ASM_REWRITE_TAC[NOT_LE] THEN DISCARD_STATE_TAC "s28" THEN
-  ASM_CASES_TAC `n < n_384` THEN ASM_SIMP_TAC[MOD_LT] THENL
-   [EXPAND_TAC "n" THEN REWRITE_TAC[bignum_of_wordlist] THEN ARITH_TAC;
-    ALL_TAC] THEN
-  SUBGOAL_THEN `n MOD n_384 = n - n_384` SUBST1_TAC THENL
-   [MATCH_MP_TAC MOD_UNIQ THEN EXISTS_TAC `1` THEN
-    UNDISCH_TAC `n < 2 EXP (64 * 6)` THEN UNDISCH_TAC `~(n < n_384)` THEN
-    REWRITE_TAC[n_384] THEN ARITH_TAC;
-    ALL_TAC] THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[NOT_LT]) THEN
-  ASM_SIMP_TAC[GSYM REAL_OF_NUM_EQ; GSYM REAL_OF_NUM_SUB] THEN
-  EXPAND_TAC "n" THEN
-  REWRITE_TAC[bignum_of_wordlist; n_384; GSYM REAL_OF_NUM_CLAUSES] THEN
-  ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o DESUM_RULE) THEN
-  ASM_REWRITE_TAC[BITVAL_CLAUSES] THEN REAL_ARITH_TAC);;
-
-(* ------------------------------------------------------------------------- *)
-(* The two constant-time scan loops for the first two lookups: entry e is    *)
-(* taken iff bf > e, so the last one taken is entry bf - 1.                  *)
-(* ------------------------------------------------------------------------- *)
-
-let BM_DUP0 = prove
- (`word_duplicate (word 0:int64):int128 = word 0`, CONV_TAC WORD_BLAST);;
-
-let BM_DUP_JOIN = prove
- (`!x:int64. (word_duplicate x:int128) = word_join x x`, CONV_TAC WORD_BLAST);;
-
-let BM_SUBWORD_JOIN_HI = prove
- (`!x y:int64. word_subword (word_join x y:int128) (64,64):int64 = x`,
-  CONV_TAC WORD_BLAST);;
-
-let BM_SUBWORD_JOIN_LO = prove
- (`!x y:int64. word_subword (word_join x y:int128) (0,64):int64 = y`,
-  CONV_TAC WORD_BLAST);;
-
-let BM_BIT_MASK = prove
- (`!b (d:int128) (n:int128).
-     word_or (word_and d
-               (word_not (word_join (word_neg (word (bitval b)):int64)
-                                    (word_neg (word (bitval b)):int64))))
-             (word_and n (word_join (word_neg (word (bitval b)):int64)
-                                    (word_neg (word (bitval b)):int64))) =
-     if b then n else d`,
-  GEN_TAC THEN BOOL_CASES_TAC `b:bool` THEN REWRITE_TAC[BITVAL_CLAUSES] THEN
-  CONV_TAC WORD_BLAST);;
-
-let BM_DUP1 = prove
- (`word_duplicate (word 1:int64):int128 = word 18446744073709551617`,
-  REWRITE_TAC[BM_DUP_JOIN] THEN CONV_TAC WORD_REDUCE_CONV);;
-
-(* The loop invariant, for a loop of k iterations. *)
-
-let hmb_sel_inv k =
-  subst [mk_small_numeral k,`k:num`]
-  `\i s.
-   read X0 s = word_add tab (word(96 * i)) /\
-   read X3 s = word(k - i) /\
-   read Q23 s = word_duplicate (word i:int64) /\
-   read Q24 s = word_duplicate (bf:int64) /\
-   read Q25 s = word_duplicate (word 1:int64) /\
-   read Q0 s = (if MIN (val bf) i = 0 then word 0
-                else bm_sel_entry tab (MIN (val bf) i) 0 s) /\
-   read Q1 s = (if MIN (val bf) i = 0 then word 0
-                else bm_sel_entry tab (MIN (val bf) i) 1 s) /\
-   read Q2 s = (if MIN (val bf) i = 0 then word 0
-                else bm_sel_entry tab (MIN (val bf) i) 2 s) /\
-   read Q3 s = (if MIN (val bf) i = 0 then word 0
-                else bm_sel_entry tab (MIN (val bf) i) 3 s) /\
-   read Q4 s = (if MIN (val bf) i = 0 then word 0
-                else bm_sel_entry tab (MIN (val bf) i) 4 s) /\
-   read Q5 s = (if MIN (val bf) i = 0 then word 0
-                else bm_sel_entry tab (MIN (val bf) i) 5 s) /\
-   (0 < i ==> (read ZF s <=> i = k))`;;
-
-let hmb_sel_goal off k =
-  subst [mk_small_numeral off,`off:num`; mk_small_numeral (off + 0x38),`fin:num`;
-         mk_small_numeral k,`k:num`]
-  `!pc tables tab bf.
-     val bf <= k
-     ==> ensures arm
-          (\s. aligned_bytes_loaded s (word pc)
-                 (p384_jscalarmulbase_alt_mc pc tables) /\
-               read PC s = word(pc + off) /\
-               read X0 s = tab /\ read X3 s = word k /\
-               read Q23 s = word 0 /\
-               read Q24 s = word_duplicate (bf:int64) /\
-               read Q25 s = word_duplicate (word 1:int64) /\
-               read Q0 s = word 0 /\ read Q1 s = word 0 /\ read Q2 s = word 0 /\
-               read Q3 s = word 0 /\ read Q4 s = word 0 /\ read Q5 s = word 0)
-          (\s. read PC s = word(pc + fin) /\
-               read Q0 s = (if val bf = 0 then word 0
-                            else bm_sel_entry tab (val bf) 0 s) /\
-               read Q1 s = (if val bf = 0 then word 0
-                            else bm_sel_entry tab (val bf) 1 s) /\
-               read Q2 s = (if val bf = 0 then word 0
-                            else bm_sel_entry tab (val bf) 2 s) /\
-               read Q3 s = (if val bf = 0 then word 0
-                            else bm_sel_entry tab (val bf) 3 s) /\
-               read Q4 s = (if val bf = 0 then word 0
-                            else bm_sel_entry tab (val bf) 4 s) /\
-               read Q5 s = (if val bf = 0 then word 0
-                            else bm_sel_entry tab (val bf) 5 s))
-          (MAYCHANGE [PC; X0; X3] ,,
-           MAYCHANGE [Q0; Q1; Q2; Q3; Q4; Q5; Q16; Q17; Q18; Q19; Q20; Q21;
-                      Q22; Q23] ,,
-           MAYCHANGE [NF; ZF; CF; VF] ,, MAYCHANGE [events])`;;
-
-(* Abbreviate the six 128-bit reads of entry i in state s0. *)
-
-let BM_SEL_ABBREV_TAC prefix =
-  MAP_EVERY (fun c ->
-    let v = mk_var(prefix ^ string_of_int c, `:int128`) in
-    let rhs =
-      if c = 0 then
-        `read (memory :> bytes128 (word_add tab (word (96 * i)):int64)) s0`
-      else subst [mk_small_numeral(16 * c),`ofs:num`]
-        `read (memory :> bytes128
-                (word_add tab (word (96 * i + ofs)):int64)) s0` in
-    ABBREV_TAC (mk_eq(v,rhs))) (0--5);;
-
-(* Abbreviate the six 128-bit reads at word_add tab (word (base + 16 * c))
-   in state s0 (the form used in the invariant). *)
-
-let BM_SEL_OLD_ABBREV_TAC prefix base =
-  MAP_EVERY (fun c ->
-    let v = mk_var(prefix ^ string_of_int c, `:int128`) in
-    let rhs = subst [base,`b:num`; mk_small_numeral c,`c:num`]
-      `read (memory :> bytes128 (word_add tab (word (b + 16 * c)):int64)) s0` in
-    ABBREV_TAC (mk_eq(v,rhs))) (0--5);;
-
-let BM_MASK_TAC =
-  REWRITE_TAC[BM_DUP_JOIN; BM_SUBWORD_JOIN_HI; BM_SUBWORD_JOIN_LO] THEN
-  REWRITE_TAC[BM_BIT_MASK];;
-
-let BM_SEL_CASE_TAC =
-  ASM_CASES_TAC `i < val(bf:int64)` THENL
-   [SUBGOAL_THEN `MIN (val(bf:int64)) (i + 1) = i + 1` SUBST1_TAC THENL
-     [ASM_ARITH_TAC; ALL_TAC] THEN
-    REWRITE_TAC[ADD_EQ_0; ARITH_EQ; ADD_SUB] THEN
-    CONV_TAC(ONCE_DEPTH_CONV NUM_MULT_CONV) THEN REWRITE_TAC[ADD_CLAUSES] THEN
-    ASM_REWRITE_TAC[] THEN BM_MASK_TAC THEN ASM_REWRITE_TAC[WORD_UGT; GT];
-    SUBGOAL_THEN `MIN (val(bf:int64)) (i + 1) = MIN (val bf) i` SUBST1_TAC THENL
-     [ASM_ARITH_TAC; ALL_TAC] THEN
-    ASM_REWRITE_TAC[] THEN BM_MASK_TAC THEN ASM_REWRITE_TAC[WORD_UGT; GT]];;
-
-let HMB_SEL_PROVE off k =
-  let kt = mk_small_numeral k in
-  let pc1 = mk_binop `(+):num->num->num` `pc:num` (mk_small_numeral off)
-  and pc2 = mk_binop `(+):num->num->num` `pc:num` (mk_small_numeral (off+0x34)) in
-  prove
-  (hmb_sel_goal off k,
-   REPEAT STRIP_TAC THEN
-   ENSURES_WHILE_UP_TAC kt pc1 pc2 (hmb_sel_inv k) THEN
-   REPEAT CONJ_TAC THENL
-    [ARITH_TAC;
-
-     ENSURES_INIT_TAC "s0" THEN ENSURES_FINAL_STATE_TAC THEN
-     ASM_REWRITE_TAC[] THEN
-     REWRITE_TAC[MULT_CLAUSES; WORD_ADD_0; SUB_0; LT_REFL;
-                 ARITH_RULE `MIN m 0 = 0`; BM_DUP0];
-
-     X_GEN_TAC `i:num` THEN STRIP_TAC THEN REWRITE_TAC[bm_sel_entry] THEN
-     ENSURES_INIT_TAC "s0" THEN BM_SEL_ABBREV_TAC "t" THEN
-     BM_SEL_OLD_ABBREV_TAC "m" `96 * (MIN (val(bf:int64)) i - 1)` THEN
-     ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (1--13) THEN
-     ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-     SUBGOAL_THEN (subst [kt,`k:num`]
-       `word_sub (word (k - i)) (word 1):int64 = word(k - (i + 1))`)
-      SUBST1_TAC THENL
-      [REWRITE_TAC[ARITH_RULE `k - (i + 1) = (k - i) - 1`] THEN
-       GEN_REWRITE_TAC RAND_CONV [WORD_SUB] THEN
-       ASM_SIMP_TAC[ARITH_RULE `i < k ==> 1 <= k - i`];
-       REWRITE_TAC[]] THEN
-     SUBGOAL_THEN `val(word i:int64) = i` ASSUME_TAC THENL
-      [MATCH_MP_TAC VAL_WORD_EQ THEN REWRITE_TAC[DIMINDEX_64] THEN
-       UNDISCH_TAC (subst [kt,`k:num`] `i < k`) THEN ARITH_TAC; ALL_TAC] THEN
-     REPEAT CONJ_TAC THENL
-      [CONV_TAC WORD_RULE;
-       REWRITE_TAC[BM_DUP_JOIN; BM_SUBWORD_JOIN_HI; BM_SUBWORD_JOIN_LO;
-                   WORD_ADD];
-       BM_SEL_CASE_TAC; BM_SEL_CASE_TAC; BM_SEL_CASE_TAC;
-       BM_SEL_CASE_TAC; BM_SEL_CASE_TAC; BM_SEL_CASE_TAC;
-       SIMP_TAC[VAL_WORD_EQ; DIMINDEX_64;
-                ARITH_RULE (subst [kt,`k:num`] `k - (i + 1) < 2 EXP 64`)] THEN
-       UNDISCH_TAC (subst [kt,`k:num`] `i < k`) THEN ARITH_TAC];
-
-     X_GEN_TAC `i:num` THEN STRIP_TAC THEN REWRITE_TAC[bm_sel_entry] THEN
-     SUBGOAL_THEN (subst [kt,`k:num`] `~(i:num = k)`) ASSUME_TAC THENL
-      [ASM_ARITH_TAC; ALL_TAC] THEN
-     ASM_REWRITE_TAC[] THEN
-     ENSURES_INIT_TAC "s0" THEN
-     BM_SEL_OLD_ABBREV_TAC "m" `96 * (MIN (val(bf:int64)) i - 1)` THEN
-     ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (1--1) THEN
-     ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[];
-
-     REWRITE_TAC[bm_sel_entry] THEN
-     SUBGOAL_THEN (subst [kt,`k:num`] `MIN (val(bf:int64)) k = val bf`)
-      SUBST1_TAC THENL
-      [ASM_ARITH_TAC; ALL_TAC] THEN
-     CONV_TAC(ONCE_DEPTH_CONV NUM_REDUCE_CONV) THEN REWRITE_TAC[] THEN
-     ENSURES_INIT_TAC "s0" THEN
-     BM_SEL_OLD_ABBREV_TAC "m" `96 * (val(bf:int64) - 1)` THEN
-     ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (1--1) THEN
-     ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[]]);;
-
-let HMB_SEL_TOP = time (HMB_SEL_PROVE 0xb30) 32;;
-let HMB_SEL_ROW6 = time (HMB_SEL_PROVE 0xc0c) 64;;
-
-(* ------------------------------------------------------------------------- *)
-(* The storeentry blocks: store the selected entry in v0-v5 to the stack,    *)
-(* negating y (p_384 - y) if the mask is all ones.                           *)
-(* ------------------------------------------------------------------------- *)
-
-let hmb_stack_addr ofs =
-  if ofs = 0 then `stackpointer:int64`
-  else mk_comb(mk_comb(`word_add:int64->int64->int64`,`stackpointer:int64`),
-               mk_comb(`word:num->int64`,mk_small_numeral ofs));;
-
-let hmb_storeentry_goal off pofs flag =
-  let pt = hmb_stack_addr pofs and pt48 = hmb_stack_addr (pofs + 48) in
-  list_mk_forall
-   ([`pc:num`; `tables:num`; `stackpointer:int64`; `row:int64`; `idx:num`;
-     `x:num`; `y:num`; `b:bool`],
-  subst [mk_small_numeral off,`off:num`; mk_small_numeral (off + 0x68),`fin:num`;
-         pt,`pt:int64`; pt48,`pt48:int64`;
-         flag,`FLAGREG:(armstate,int64)component`]
-  `aligned 16 stackpointer /\
-   nonoverlapping (word pc,0x5f3c) (pt:int64,96) /\ y < p_384
-     ==> ensures arm
-          (\s. aligned_bytes_loaded s (word pc)
-                 (p384_jscalarmulbase_alt_mc pc tables) /\
-               read PC s = word(pc + off) /\ read SP s = stackpointer /\
-               read Q0 s = bm_sel_entry row (idx + 1) 0 s /\
-               read Q1 s = bm_sel_entry row (idx + 1) 1 s /\
-               read Q2 s = bm_sel_entry row (idx + 1) 2 s /\
-               read Q3 s = bm_sel_entry row (idx + 1) 3 s /\
-               read Q4 s = bm_sel_entry row (idx + 1) 4 s /\
-               read Q5 s = bm_sel_entry row (idx + 1) 5 s /\
-               bignum_from_memory (word_add row (word(96 * idx)),6) s = x /\
-               bignum_from_memory (word_add row (word(96 * idx + 48)),6) s = y /\
-               read FLAGREG s =
-               (if b then word 18446744073709551615 else word 0:int64))
-          (\s. read PC s = word(pc + fin) /\
-               bignum_from_memory (pt,6) s = x /\
-               bignum_from_memory (pt48,6) s = (if b then p_384 - y else y))
-          (MAYCHANGE [PC; X0; X1; X3; X4; X5; X6; X7; X8; X9; X10; X11; X12;
-                      X13] ,,
-           MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
-           MAYCHANGE [memory :> bytes(pt,96)])`);;
-
-let hmb_is_qread tm =
-  is_eq tm &&
-  (match lhs tm with
-     Comb(Comb(Const("read",_),Const(c,_)),_) ->
-       String.length c >= 2 && c.[0] = 'Q'
-   | _ -> false);;
-
-let HMB_QRULE_TAC rule =
-  RULE_ASSUM_TAC(fun th -> if hmb_is_qread(concl th) then rule th else th);;
-
-let HMB_STOREENTRY_PROVE off pofs flag =
-  prove(hmb_storeentry_goal off pofs flag,
-    REPEAT GEN_TAC THEN STRIP_TAC THEN
-    REWRITE_TAC[SOME_FLAGS; bm_sel_entry; ADD_SUB; BIGNUM_FROM_MEMORY_BYTES] THEN
-    BOOL_CASES_TAC `b:bool` THEN REWRITE_TAC[] THEN
-    (ENSURES_INIT_TAC "s0" THEN
-    ABBREV_TAC `ent = word_add row (word(96 * idx)):int64` THEN
-    SUBGOAL_THEN
-     `!c. word_add row (word (96 * idx + 16 * c)):int64 =
-          word_add ent (word (16 * c))`
-    (fun th -> HMB_QRULE_TAC(REWRITE_RULE[th])) THENL
-     [GEN_TAC THEN EXPAND_TAC "ent" THEN CONV_TAC WORD_RULE; ALL_TAC] THEN
-    SUBGOAL_THEN
-     `word_add row (word (96 * idx + 48)):int64 = word_add ent (word 48)`
-    (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th])) THENL
-     [EXPAND_TAC "ent" THEN CONV_TAC WORD_RULE; ALL_TAC] THEN
-    HMB_QRULE_TAC(REWRITE_RULE[WORD_ADD_0] o
-                  CONV_RULE(ONCE_DEPTH_CONV NUM_MULT_CONV)) THEN
-    HMB_QRULE_TAC(REWRITE_RULE[el 1 (CONJUNCTS READ_MEMORY_BYTESIZED_SPLIT)]) THEN
-    HMB_QRULE_TAC(CONV_RULE(ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV)) THEN
-    BIGNUM_LDIGITIZE_TAC "x_" `read (memory :> bytes(ent,8 * 6)) s0` THEN
-    BIGNUM_LDIGITIZE_TAC "y_"
-     `read (memory :> bytes(word_add ent (word 48),8 * 6)) s0` THEN
-    ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (1--3) THEN
-    MEMORY_SPLIT_TAC 1 THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[BM_SUBWORD_JOIN_LO; BM_SUBWORD_JOIN_HI]) THEN
-    ARM_ACCSTEPS_TAC P384_JSCALARMULBASE_ALT_EXEC
-      [8;10;12;14;15;16] (4--26) THEN
-    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-    CONV_TAC(ONCE_DEPTH_CONV BIGNUM_LEXPAND_CONV) THEN ASM_REWRITE_TAC[] THEN
-    TRY(MATCH_MP_TAC CONG_IMP_EQ THEN
-        EXISTS_TAC `2 EXP 384` THEN
-        CONJ_TAC THENL [BOUNDER_TAC[]; ALL_TAC] THEN
-        CONJ_TAC THENL [REWRITE_TAC[p_384] THEN ARITH_TAC; ALL_TAC] THEN
-        ASM_SIMP_TAC[num_congruent; GSYM INT_OF_NUM_SUB; LT_IMP_LE] THEN
-        REWRITE_TAC[REAL_INT_CONGRUENCE] THEN
-        REWRITE_TAC[GSYM REAL_OF_INT_CLAUSES] THEN
-        REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES; REAL_POW_EQ_0] THEN
-        REWRITE_TAC[REAL_OF_NUM_EQ; ARITH_EQ] THEN
-        EXPAND_TAC "y" THEN
-        REWRITE_TAC[bignum_of_wordlist; p_384; GSYM REAL_OF_NUM_CLAUSES] THEN
-        ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o DESUM_RULE) THEN
-        DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN REAL_INTEGER_TAC)));;
-
-let HMB_STOREENTRY_B68 = time (HMB_STOREENTRY_PROVE 0xb68 0) `X2`;;
-let HMB_STOREENTRY_C44 = time (HMB_STOREENTRY_PROVE 0xc44 144) `X2`;;
-let HMB_STOREENTRY_CB8 = time (HMB_STOREENTRY_PROVE 0xcb8 144) `X29`;;
-let HMB_STOREENTRY_D4C = time (HMB_STOREENTRY_PROVE 0xd4c 144) `X29`;;
-let HMB_STOREENTRY_DDC = time (HMB_STOREENTRY_PROVE 0xddc 144) `X29`;;
+let HMB_STOREENTRY_ACC =
+  HMB_STOREENTRY_PROVE hmb_regs P384_JSCALARMULBASE_ALT_EXEC 0xb68 0 `X2`;;
+let HMB_STOREENTRY_ROW6 =
+  HMB_STOREENTRY_PROVE hmb_regs P384_JSCALARMULBASE_ALT_EXEC 0xc44 144 `X2`;;
+let HMB_STOREENTRY_HEAD =
+  HMB_STOREENTRY_PROVE hmb_regs P384_JSCALARMULBASE_ALT_EXEC 0xcb8 144 `X29`;;
+let HMB_STOREENTRY_OUTER =
+  HMB_STOREENTRY_RULE
+   (HMB_STOREENTRY_PROVE hmb_regs P384_JSCALARMULBASE_ALT_EXEC 0xd4c 144
+     `X29`);;
+let HMB_STOREENTRY_INNER =
+  HMB_STOREENTRY_RULE
+   (HMB_STOREENTRY_PROVE hmb_regs P384_JSCALARMULBASE_ALT_EXEC 0xddc 144
+     `X29`);;
 
 (* ------------------------------------------------------------------------- *)
 (* The precomputed table: the top row (block 7, 32 entries), rows for the    *)
@@ -8795,30 +7158,6 @@ let P384_JSCALARMULBASE_ALT_BYTES_LOADED_DATA = prove
   REWRITE_TAC[bytes_loaded; READ_BYTELIST_EQ_BYTES;
     CONV_RULE (RAND_CONV LENGTH_CONV)
      (AP_TERM `LENGTH:byte list->num` p384_jscalarmulbase_alt_table_data)]);;
-
-(* Rewriting with the 5772 read facts by REWRITE_TAC is slow, so the reads
-   are resolved by a hash table keyed on the read term. *)
-
-let hmb_read_tbl : (string, thm) Hashtbl.t = Hashtbl.create 10000;;
-
-let hmb_is_read64 tm =
-  match tm with
-    Comb(Comb(Const("read",_),Comb(Comb(Const(":>",_),Const("memory",_)),
-                                   Comb(Const("bytes64",_),_))),_) -> true
-  | _ -> false;;
-
-let HMB_READ_CONV tm =
-  if hmb_is_read64 tm then
-    try Hashtbl.find hmb_read_tbl (string_of_term tm)
-    with Not_found -> failwith "HMB_READ_CONV: not found"
-  else failwith "HMB_READ_CONV";;
-
-let HMB_FILL_READ_TABLE_TAC (asl,w) =
-  Hashtbl.clear hmb_read_tbl;
-  List.iter
-   (fun c -> Hashtbl.replace hmb_read_tbl (string_of_term(lhs(concl c))) c)
-   (CONJUNCTS(snd(hd asl)));
-  ALL_TAC (asl,w);;
 
 let hmb_entry_represents2_thms =
   HMB_NEG_G_REPRESENTS2 ::
@@ -8848,24 +7187,15 @@ let P384_JSCALARMULBASE_ALT_TABLE_LEMMA = time prove
        represents2_plain_p384 (group_zpow p384_group G_384 (-- &1))
         (bignum_from_memory (word_add wpc (word 46080),6) s,
          bignum_from_memory (word_add wpc (word 46128),6) s)`,
-  REWRITE_TAC[GSYM P384_JSCALARMULBASE_ALT_BYTES_LOADED_DATA;
-              p384_jscalarmulbase_alt_table_data] THEN
-  SUBST1_TAC(WORD_RULE `wpc:int64 = word(val wpc + 0)`) THEN
-  SPEC_TAC(`val(wpc:int64)`,`pc:num`) THEN GEN_TAC THEN
-  CONV_TAC(LAND_CONV DATA64_CONV) THEN
-  REWRITE_TAC[GSYM WORD_ADD; ADD_CLAUSES; bytes_loaded_nil] THEN DISCH_TAC THEN
-  HMB_FILL_READ_TABLE_TAC THEN
-  CONV_TAC(LAND_CONV EXPAND_CASES_CONV) THEN
-  CONV_TAC(RAND_CONV(LAND_CONV(BINDER_CONV(RAND_CONV EXPAND_CASES_CONV)))) THEN
-  CONV_TAC(RAND_CONV(LAND_CONV EXPAND_CASES_CONV)) THEN
-  CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[WORD_ADD] THEN
-  CONV_TAC(ONCE_DEPTH_CONV BIGNUM_LEXPAND_CONV) THEN
-  REWRITE_TAC[GSYM WORD_ADD] THEN
-  REWRITE_TAC[ADD_CLAUSES; GSYM ADD_ASSOC] THEN CONV_TAC NUM_REDUCE_CONV THEN
-  CONV_TAC(ONCE_DEPTH_CONV HMB_READ_CONV) THEN POP_ASSUM_LIST(K ALL_TAC) THEN
-  REWRITE_TAC[bignum_of_wordlist] THEN
-  CONV_TAC(DEPTH_CONV WORD_NUM_RED_CONV) THEN
-  REWRITE_TAC hmb_entry_represents2_thms);;
+  HMB_TABLE_TAC P384_JSCALARMULBASE_ALT_BYTES_LOADED_DATA
+    p384_jscalarmulbase_alt_table_data hmb_entry_represents2_thms);;
+
+(* The storeentry blocks of the main proof (HMB_STORE_ENTRY_TAC), with this  *)
+(* table and the frame at stackpointer + 368.                                *)
+
+let HMB_STORE_TAC =
+  HMB_STORE_ENTRY_TAC P384_JSCALARMULBASE_ALT_EXEC
+   P384_JSCALARMULBASE_ALT_TABLE_LEMMA represents2_plain_p384 368;;
 
 (* ------------------------------------------------------------------------- *)
 (* The two local subroutines: the copy of p384_jdouble_alt and the mixed     *)
@@ -8925,8 +7255,8 @@ let LOCAL_JDOUBLE_TAC =
 let LOCAL_MIXADD_SCAN_TAC =
   let th =
     CONV_RULE(ONCE_DEPTH_CONV NUM_MULT_CONV)
-      (REWRITE_RULE[bm_sel_entry; bignum_triple_from_memory;
-                    bignum_pair_from_memory; BM_DUP1]
+      (REWRITE_RULE[hmb_sel_entry; bignum_triple_from_memory;
+                    bignum_pair_from_memory; HMB_DUP1]
        P384_JSCALARMULBASE_ALT_MIXADD_SCAN_SUBROUTINE_LEMMA) in
   fun bf ->
     ARM_SUBROUTINE_SIM_TAC
@@ -8944,173 +7274,30 @@ let LOCAL_MIXADD_SCAN_TAC =
               (mk_small_numeral hmb_mixadd_scan_offset);
      `read SP s`; `read X30 s`];;
 
-(* The storeentry lemmas in the form used after a mixadd_scan, whose Q
-   facts have bm_sel_entry unfolded and (idx + 1) - 1 simplified. *)
-
-let HMB_STOREENTRY_RULE =
-  CONV_RULE(ONCE_DEPTH_CONV NUM_MULT_CONV) o REWRITE_RULE[bm_sel_entry; ADD_SUB];;
-
-(* Instantiate a storeentry lemma and normalize its addresses. *)
-
-let HMB_STOREENTRY_INST th tms =
-  CONV_RULE(ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV)
-   (SPECL tms (HMB_STOREENTRY_RULE th));;
-
 (* ------------------------------------------------------------------------- *)
-(* The (bf,mask) pairs at the indices used by the loops.                     *)
+(* The stack frame of the main body, whose stack pointer is stackpointer +   *)
+(* 368: acc (XA, YA, ZA), tabent (XT, YT), fixup (XB, YB, ZB) and the        *)
+(* digits, at the offsets 0, 144, 240 and 384 from it as in the code.        *)
 (* ------------------------------------------------------------------------- *)
 
-let HMB_PAIR_GEN = prove
- (`!u i m. i < 7 /\ m < 8
-           ==> hmb_pbf u (8 * (6 - i) + (7 - m)) = word(hmb_idx u m i + 1) /\
-               hmb_pmask u (8 * (6 - i) + (7 - m)) =
-               (if hmb_neg u m i then word 18446744073709551615 else word 0)`,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[hmb_pbf; hmb_pmask] THEN
-  SUBGOAL_THEN `~(8 * (6 - i) + (7 - m) = 56)` (fun th -> REWRITE_TAC[th]) THENL
-   [ASM_ARITH_TAC; ALL_TAC] THEN
-  SUBGOAL_THEN `(8 * (6 - i) + (7 - m)) MOD 8 = 7 - m /\
-                (8 * (6 - i) + (7 - m)) DIV 8 = 6 - i`
-   (fun th -> REWRITE_TAC[th]) THENL
-   [CONJ_TAC THENL
-     [MATCH_MP_TAC MOD_UNIQ THEN EXISTS_TAC `6 - i`;
-      MATCH_MP_TAC DIV_UNIQ THEN EXISTS_TAC `7 - m`] THEN
-    ASM_ARITH_TAC;
-    ALL_TAC] THEN
-  SUBGOAL_THEN `7 - (7 - m) = m /\ 6 - (6 - i) = i`
-   (fun th -> REWRITE_TAC[th]) THEN ASM_ARITH_TAC);;
-
-let HMB_PAIR_INNER = prove
- (`!u i t. i < 7 /\ t < 6
-           ==> hmb_pbf u (8 * (6 - i) + 2 + t) = word(hmb_idx u (5 - t) i + 1) /\
-               hmb_pmask u (8 * (6 - i) + 2 + t) =
-               (if hmb_neg u (5 - t) i
-                then word 18446744073709551615 else word 0)`,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN
-  MP_TAC(SPECL [`u:num`; `i:num`; `5 - t`] HMB_PAIR_GEN) THEN
-  ANTS_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
-  SUBGOAL_THEN `8 * (6 - i) + (7 - (5 - t)) = 8 * (6 - i) + 2 + t`
-   (fun th -> REWRITE_TAC[th]) THEN ASM_ARITH_TAC);;
-
-let HMB_PAIR_TOP = prove
- (`!u j. j < 6
-         ==> hmb_pbf u (8 * (j + 1)) = word(hmb_idx u 7 (5 - j) + 1) /\
-             hmb_pmask u (8 * (j + 1)) =
-             (if hmb_neg u 7 (5 - j)
-              then word 18446744073709551615 else word 0)`,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN
-  MP_TAC(SPECL [`u:num`; `5 - j`; `7`] HMB_PAIR_GEN) THEN
-  ANTS_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
-  SUBGOAL_THEN `8 * (6 - (5 - j)) + (7 - 7) = 8 * (j + 1)`
-   (fun th -> REWRITE_TAC[th]) THEN ASM_ARITH_TAC);;
-
-let HMB_PAIR_ROW6 = prove
- (`!u j. j < 6
-         ==> hmb_pbf u (8 * (j + 1) + 1) = word(hmb_idx u 6 (5 - j) + 1) /\
-             hmb_pmask u (8 * (j + 1) + 1) =
-             (if hmb_neg u 6 (5 - j)
-              then word 18446744073709551615 else word 0)`,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN
-  MP_TAC(SPECL [`u:num`; `5 - j`; `6`] HMB_PAIR_GEN) THEN
-  ANTS_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
-  SUBGOAL_THEN `8 * (6 - (5 - j)) + (7 - 6) = 8 * (j + 1) + 1`
-   (fun th -> REWRITE_TAC[th]) THEN ASM_ARITH_TAC);;
-
-(* The value of a bf word, and its range for the scans. *)
-
-let HMB_IDX_BOUND_ROW = prove
- (`!u m i. hmb_idx u m i < (if m = 7 then 32 else 64)`,
-  REPEAT GEN_TAC THEN MP_TAC(SPECL [`u:num`; `m:num`; `i:num`] HMB_IDX_BOUND) THEN
-  REWRITE_TAC[hmb_teeth] THEN COND_CASES_TAC THEN CONV_TAC NUM_REDUCE_CONV);;
-
-let HMB_VAL_BF = prove
- (`!u m i. val(word(hmb_idx u m i + 1):int64) = hmb_idx u m i + 1 /\
-           1 <= val(word(hmb_idx u m i + 1):int64) /\
-           val(word(hmb_idx u m i + 1):int64) <= 64`,
-  REPEAT GEN_TAC THEN MP_TAC(SPECL [`u:num`; `m:num`; `i:num`] HMB_IDX_BOUND_ROW) THEN
-  SUBGOAL_THEN `val(word(hmb_idx u m i + 1):int64) = hmb_idx u m i + 1`
-   SUBST1_TAC THENL
-   [MATCH_MP_TAC VAL_WORD_EQ THEN REWRITE_TAC[DIMINDEX_64] THEN
-    MP_TAC(SPECL [`u:num`; `m:num`; `i:num`] HMB_IDX_BOUND_ROW) THEN
-    COND_CASES_TAC THEN ARITH_TAC;
-    COND_CASES_TAC THEN ARITH_TAC]);;
-
-(* The digit pair reads in the address form of the ldp at the digit pointer
-   word_add sp (word(752 + 16 * j)). *)
-
-let HMB_DIGITS_READ_SP = prove
- (`!sp u s j.
-      read (memory :> bytes(word_add sp (word 752),912)) s = hmb_digits u /\
-      j < 57
-      ==> read (memory :> bytes64 (word_add sp (word(752 + 16 * j)))) s =
-          hmb_pbf u j /\
-          read (memory :> bytes64 (word_add sp (word((752 + 16 * j) + 8)))) s =
-          hmb_pmask u j`,
-  REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP HMB_DIGITS_READ) THEN
-  REWRITE_TAC[WORD_RULE
-   `word_add (word_add sp (word 752)) (word(16 * j)):int64 =
-    word_add sp (word(752 + 16 * j))`;
-   WORD_RULE
-   `word_add (word_add sp (word 752)) (word(16 * j + 8)):int64 =
-    word_add sp (word((752 + 16 * j) + 8))`]);;
-
-let HMB_PBF_RANGE = prove
- (`!u j. 1 <= val(hmb_pbf u j) /\ val(hmb_pbf u j) <= 64`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[hmb_pbf] THEN COND_CASES_TAC THEN
-  REWRITE_TAC[HMB_VAL_BF; VAL_WORD_1] THEN CONV_TAC NUM_REDUCE_CONV);;
-
-let HMB_PAIR0 = prove
- (`!u. hmb_pbf u 0 = word(hmb_idx u 7 6 + 1) /\
-       hmb_pmask u 0 =
-       (if hmb_neg u 7 6 then word 18446744073709551615 else word 0)`,
-  GEN_TAC THEN MP_TAC(SPECL [`u:num`; `6`; `7`] HMB_PAIR_GEN) THEN
-  CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[]);;
-
-let HMB_PAIR1 = prove
- (`!u. hmb_pbf u 1 = word(hmb_idx u 6 6 + 1) /\
-       hmb_pmask u 1 =
-       (if hmb_neg u 6 6 then word 18446744073709551615 else word 0)`,
-  GEN_TAC THEN MP_TAC(SPECL [`u:num`; `6`; `6`] HMB_PAIR_GEN) THEN
-  CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[]);;
-
-(* ------------------------------------------------------------------------- *)
-(* Common tactics for the loop bodies.                                       *)
-(* ------------------------------------------------------------------------- *)
-
-let HMB_SEL_OFFSETS = ARITH_RULE
-  `16 * 0 = 0 /\ 16 * 1 = 16 /\ 16 * 2 = 32 /\ 16 * 3 = 48 /\
-   16 * 4 = 64 /\ 16 * 5 = 80`;;
-
-(* Abbreviate the accumulator and the stored entry in state s0. *)
+let HMB_DIGITS_READ_SP = SPEC `752` HMB_DIGITS_READ_OFFSET;;
 
 let HMB_ABBREV_ACC_TAB_TAC =
-  MAP_EVERY (fun (v,r) -> ABBREV_TAC (mk_eq(mk_var(v,`:num`),r)))
-   [("XA",`read (memory :> bytes(word_add stackpointer (word 368),8 * 6)) s0`);
-    ("YA",`read (memory :> bytes(word_add stackpointer (word 416),8 * 6)) s0`);
-    ("ZA",`read (memory :> bytes(word_add stackpointer (word 464),8 * 6)) s0`);
-    ("XT",`read (memory :> bytes(word_add stackpointer (word 512),8 * 6)) s0`);
-    ("YT",`read (memory :> bytes(word_add stackpointer (word 560),8 * 6)) s0`)];;
+  HMB_ABBREV_STACK_TAC "s0"
+   [("XA",368); ("YA",416); ("ZA",464); ("XT",512); ("YT",560)];;
 
-(* Given the mixadd_scan result assumption, prove the represents goal for
-   group_zpow G (hmb_acc u i m) from p1 = group_zpow G (hmb_acc u i (m + 1))
-   (in the form a1) and p2 = group_zpow G (hmb_comb u m i). The arithmetic
-   facts needed to put the lemma instances in the right form are given. *)
+let HMB_ABBREV_ACC_TAC sname suffix =
+  HMB_ABBREV_STACK_TAC sname
+   (map (fun (v,ofs) -> v ^ suffix,ofs)
+        [("XA",368); ("YA",416); ("ZA",464)]);;
 
-let hmb_is_mixadd_result th =
-  is_forall(concl th) &&
-  can (find_term (fun t -> try fst(dest_const t) = "group_mul" with Failure _ -> false))
-      (concl th);;
-
-let HMB_MIXADD_RESULT_TAC p1 p2 nodbl accstep arith =
-  FIRST_X_ASSUM(MP_TAC o SPECL [p1; p2] o check hmb_is_mixadd_result) THEN
-  MP_TAC nodbl THEN MP_TAC accstep THEN
-  REWRITE_TAC arith THEN ASM_REWRITE_TAC[ADD_CLAUSES; ARITH] THEN
-  DISCH_THEN(fun th -> REWRITE_TAC[GSYM th]) THEN
-  DISCH_TAC THEN DISCH_THEN MATCH_MP_TAC THEN ASM_REWRITE_TAC[];;
+let HMB_ABBREV_ACCB_TAC sname =
+  HMB_ABBREV_STACK_TAC sname [("XB",608); ("YB",656); ("ZB",704)];;
 
 (* ------------------------------------------------------------------------- *)
 (* The inner loop over the blocks 6, ..., 1 at position i: the additions of  *)
-(* d(6,i), ..., d(1,i) with the scans for d(5,i), ..., d(0,i), then the     *)
-(* addition of d(0,i) with the scan of the top row for the next position.   *)
+(* d(6,i), ..., d(1,i) with the scans for d(5,i), ..., d(0,i), then the      *)
+(* addition of d(0,i) with the scan of the top row for the next position.    *)
 (* ------------------------------------------------------------------------- *)
 
 let HMB_INNER = prove
@@ -9147,17 +7334,17 @@ let HMB_INNER = prove
                read X22 s =
                word_add stackpointer (word(752 + 16 * (8 * (7 - i) + 1))) /\
                read X29 s = hmb_pmask u (8 * (7 - i)) /\
-               read Q0 s = bm_sel_entry (word tables)
+               read Q0 s = hmb_sel_entry (word tables)
                              (val(hmb_pbf u (8 * (7 - i)))) 0 s /\
-               read Q1 s = bm_sel_entry (word tables)
+               read Q1 s = hmb_sel_entry (word tables)
                              (val(hmb_pbf u (8 * (7 - i)))) 1 s /\
-               read Q2 s = bm_sel_entry (word tables)
+               read Q2 s = hmb_sel_entry (word tables)
                              (val(hmb_pbf u (8 * (7 - i)))) 2 s /\
-               read Q3 s = bm_sel_entry (word tables)
+               read Q3 s = hmb_sel_entry (word tables)
                              (val(hmb_pbf u (8 * (7 - i)))) 3 s /\
-               read Q4 s = bm_sel_entry (word tables)
+               read Q4 s = hmb_sel_entry (word tables)
                              (val(hmb_pbf u (8 * (7 - i)))) 4 s /\
-               read Q5 s = bm_sel_entry (word tables)
+               read Q5 s = hmb_sel_entry (word tables)
                              (val(hmb_pbf u (8 * (7 - i)))) 5 s /\
                read Q25 s = word_duplicate (word 1:int64) /\
                represents_plain_p384
@@ -9207,7 +7394,7 @@ let HMB_INNER = prove
     (*** The loop body ***)
 
     X_GEN_TAC `t:num` THEN STRIP_TAC THEN ENSURES_INIT_TAC "s0" THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[BM_DUP1]) THEN HMB_ABBREV_ACC_TAB_TAC THEN
+    RULE_ASSUM_TAC(REWRITE_RULE[HMB_DUP1]) THEN HMB_ABBREV_ACC_TAB_TAC THEN
     MP_TAC(SPECL [`stackpointer:int64`; `u:num`; `s0:armstate`;
                   `8 * (6 - i) + 2 + t`] HMB_DIGITS_READ_SP) THEN
     ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC; ALL_TAC] THEN
@@ -9225,48 +7412,14 @@ let HMB_INNER = prove
                (word 16):int64 =
       word_add stackpointer (word(752 + 16 * (8 * (6 - i) + 2 + (t + 1))))`
      (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th])) THENL
-     [REWRITE_TAC[GSYM WORD_ADD_ASSOC; GSYM WORD_ADD] THEN
-      CONJ_TAC THEN AP_TERM_TAC THEN AP_TERM_TAC THEN ARITH_TAC;
-      ALL_TAC] THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[GSYM BM_DUP_JOIN]) THEN
+     [CONJ_TAC THEN HMB_PTR_EQ_TAC; ALL_TAC] THEN
+    RULE_ASSUM_TAC(REWRITE_RULE[GSYM HMB_DUP_JOIN]) THEN
     MP_TAC(SPECL [`u:num`; `5 - t`; `i:num`] HMB_VAL_BF) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
     LOCAL_MIXADD_SCAN_TAC `bf:int64` 10 THEN
     RULE_ASSUM_TAC(REWRITE_RULE[ADD_SUB]) THEN
-    FIRST_ASSUM(MP_TAC o MATCH_MP P384_JSCALARMULBASE_ALT_TABLE_LEMMA o
-      check (fun th -> free_in `s10:armstate` (concl th) &&
-                       free_in `p384_jscalarmulbase_alt_table_data`
-                               (concl th))) THEN
-    DISCH_THEN(MP_TAC o SPEC `t + 1` o CONJUNCT1 o CONJUNCT2) THEN
-    ANTS_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
-    DISCH_THEN(MP_TAC o SPEC `hmb_idx u (5 - t) i`) THEN
-    ANTS_TAC THENL
-     [MP_TAC(SPECL [`u:num`; `5 - t`; `i:num`] HMB_IDX_BOUND_ROW) THEN
-      SUBGOAL_THEN `~(5 - t = 7)` (fun th -> REWRITE_TAC[th]) THEN
-      ASM_ARITH_TAC;
-      ALL_TAC] THEN
-    REWRITE_TAC[BIGNUM_FROM_MEMORY_BYTES] THEN
-    CONV_TAC(LAND_CONV(ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV)) THEN
-    SUBGOAL_THEN `6 - (t + 1) = 5 - t` SUBST1_TAC THENL
-     [ASM_ARITH_TAC; ALL_TAC] THEN
-    DISCH_TAC THEN
-    ABBREV_TAC `xe = read (memory :> bytes (word_add (word tables)
-       (word ((3072 + 6144 * (t + 1)) + 96 * hmb_idx u (5 - t) i)),8 * 6)) s10` THEN
-    ABBREV_TAC `ye = read (memory :> bytes (word_add (word tables)
-       (word ((3072 + 6144 * (t + 1)) + 96 * hmb_idx u (5 - t) i + 48)),8 * 6))
-       s10` THEN
-    MP_TAC(HMB_STOREENTRY_INST HMB_STOREENTRY_DDC
-     [`pc:num`; `tables:num`; `word_add stackpointer (word 368):int64`;
-      `word_add (word tables) (word(3072 + 6144 * (t + 1))):int64`;
-      `hmb_idx u (5 - t) i`; `xe:num`; `ye:num`; `hmb_neg u (5 - t) i`]) THEN
-    ANTS_TAC THENL
-     [REPEAT CONJ_TAC THENL
-       [ALIGNED_WORD_TAC; NONOVERLAPPING_TAC;
-        FIRST_X_ASSUM(MP_TAC o check (fun th -> free_in `hmb_entry` (concl th))) THEN
-        SIMP_TAC[represents2_plain_p384]];
-      ALL_TAC] THEN
-    REWRITE_TAC[SOME_FLAGS] THEN
-    ARM_BIGSTEP_TAC P384_JSCALARMULBASE_ALT_EXEC "s11" THEN
+    HMB_STORE_TAC HMB_STOREENTRY_INNER "s10" `u:num` (`5 - t`,`i:num`)
+      (Some `t + 1`) THEN
     ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (12--12) THEN
     ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
     SUBGOAL_THEN `word_sub (word (6 - t)) (word 1):int64 = word(5 - t)`
@@ -9275,7 +7428,7 @@ let HMB_INNER = prove
        [ASM_ARITH_TAC; ALL_TAC] THEN
       REWRITE_TAC[WORD_ADD] THEN CONV_TAC WORD_RULE;
       ALL_TAC] THEN
-    REWRITE_TAC[BM_DUP1] THEN
+    REWRITE_TAC[HMB_DUP1] THEN
     SIMP_TAC[VAL_WORD_EQ; DIMINDEX_64; ARITH_RULE `5 - t < 2 EXP 64`] THEN
     CONJ_TAC THENL [ALL_TAC; CONJ_TAC THENL
      [MATCH_MP_TAC HMB_COMB_REPRESENTS2 THEN ASM_REWRITE_TAC[];
@@ -9301,7 +7454,7 @@ let HMB_INNER = prove
      [ASM_ARITH_TAC; ALL_TAC] THEN
     REWRITE_TAC[ARITH_RULE `7 - 6 = 1 /\ 6 - 6 = 0`] THEN
     ENSURES_INIT_TAC "s0" THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[BM_DUP1]) THEN HMB_ABBREV_ACC_TAB_TAC THEN
+    RULE_ASSUM_TAC(REWRITE_RULE[HMB_DUP1]) THEN HMB_ABBREV_ACC_TAB_TAC THEN
     MP_TAC(SPECL [`stackpointer:int64`; `u:num`; `s0:armstate`;
                   `8 * (7 - i)`] HMB_DIGITS_READ_SP) THEN
     ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC; ALL_TAC] THEN
@@ -9310,11 +7463,11 @@ let HMB_INNER = prove
     MP_TAC(SPECL [`u:num`; `8 * (7 - i)`] HMB_PBF_RANGE) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
     ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (1--9) THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[GSYM BM_DUP_JOIN]) THEN
+    RULE_ASSUM_TAC(REWRITE_RULE[GSYM HMB_DUP_JOIN]) THEN
     LOCAL_MIXADD_SCAN_TAC `bf:int64` 10 THEN
     ENSURES_FINAL_STATE_TAC THEN
-    ASM_REWRITE_TAC[bm_sel_entry; HMB_SEL_OFFSETS] THEN
-    ASM_REWRITE_TAC[BM_DUP1] THEN
+    ASM_REWRITE_TAC[hmb_sel_entry; HMB_SEL_OFFSETS] THEN
+    ASM_REWRITE_TAC[HMB_DUP1] THEN
     CONJ_TAC THENL [CONV_TAC WORD_RULE; ALL_TAC] THEN
     HMB_MIXADD_RESULT_TAC
      `group_zpow p384_group G_384 (hmb_acc u i 1)`
@@ -9397,7 +7550,7 @@ let HMB_REPRESENTS_NEG = prove
   REWRITE_TAC[n_384] THEN ARITH_TAC);;
 
 (* ------------------------------------------------------------------------- *)
-(* The invariant of the outer loop over positions 5, ..., 0.              *)
+(* The invariant of the outer loop over positions 5, ..., 0.                 *)
 (* ------------------------------------------------------------------------- *)
 
 let hmb_outer_inv =
@@ -9411,17 +7564,17 @@ let hmb_outer_inv =
          read X25 s = word(bitval(hmb_fold n)) /\
          read X28 s = word tables /\
          read X29 s = hmb_pmask (hmb_u n) (8 * (j + 1)) /\
-         read Q0 s = bm_sel_entry (word tables)
+         read Q0 s = hmb_sel_entry (word tables)
                        (val(hmb_pbf (hmb_u n) (8 * (j + 1)))) 0 s /\
-         read Q1 s = bm_sel_entry (word tables)
+         read Q1 s = hmb_sel_entry (word tables)
                        (val(hmb_pbf (hmb_u n) (8 * (j + 1)))) 1 s /\
-         read Q2 s = bm_sel_entry (word tables)
+         read Q2 s = hmb_sel_entry (word tables)
                        (val(hmb_pbf (hmb_u n) (8 * (j + 1)))) 2 s /\
-         read Q3 s = bm_sel_entry (word tables)
+         read Q3 s = hmb_sel_entry (word tables)
                        (val(hmb_pbf (hmb_u n) (8 * (j + 1)))) 3 s /\
-         read Q4 s = bm_sel_entry (word tables)
+         read Q4 s = hmb_sel_entry (word tables)
                        (val(hmb_pbf (hmb_u n) (8 * (j + 1)))) 4 s /\
-         read Q5 s = bm_sel_entry (word tables)
+         read Q5 s = hmb_sel_entry (word tables)
                        (val(hmb_pbf (hmb_u n) (8 * (j + 1)))) 5 s /\
          read Q25 s = word_duplicate (word 1:int64) /\
          read (memory :> bytes(word_add stackpointer (word 752),912)) s =
@@ -9438,13 +7591,6 @@ let hmb_outer_inv =
 (* ------------------------------------------------------------------------- *)
 (* Helpers for the main proof.                                               *)
 (* ------------------------------------------------------------------------- *)
-
-(* Rewrite only the assumptions that mention the given state. *)
-
-let HMB_STATE_ASM_REWRITE_TAC sname ths =
-  let sv = mk_var(sname,`:armstate`) in
-  RULE_ASSUM_TAC(fun th -> if free_in sv (concl th) then REWRITE_RULE ths th
-                           else th);;
 
 let hmb_is_tabmem sname th =
   free_in (mk_var(sname,`:armstate`)) (concl th) &&
@@ -9495,13 +7641,13 @@ let HMB_MAIN_INIT_TAC =
   ABBREV_TAC `bf0:int64 = word(hmb_idx (hmb_u n) 7 6 + 1)` THEN
   ABBREV_TAC `bf1:int64 = word(hmb_idx (hmb_u n) 6 6 + 1)` THEN
   ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (6--19) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[GSYM BM_DUP_JOIN]) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE[GSYM HMB_DUP_JOIN]) THEN
   MP_TAC(SPECL [`hmb_u n`; `7`; `6`] HMB_VAL_BF) THEN
   MP_TAC(SPECL [`hmb_u n`; `7`; `6`] HMB_IDX_BOUND_ROW) THEN
   MP_TAC(SPECL [`hmb_u n`; `6`; `6`] HMB_VAL_BF) THEN
   MP_TAC(SPECL [`hmb_u n`; `6`; `6`] HMB_IDX_BOUND_ROW) THEN
   ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV THEN REPEAT STRIP_TAC THEN
-  MP_TAC(REWRITE_RULE[BM_DUP1]
+  MP_TAC(REWRITE_RULE[HMB_DUP1]
    (SPECL [`pc:num`; `tables:num`; `word tables:int64`; `bf0:int64`]
           HMB_SEL_TOP)) THEN
   ANTS_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
@@ -9512,27 +7658,7 @@ let HMB_MAIN_INIT_TAC =
 
   (*** Store d(7,6) as the initial accumulator, with z = 1 ***)
 
-  FIRST_ASSUM(MP_TAC o MATCH_MP P384_JSCALARMULBASE_ALT_TABLE_LEMMA o
-              check (hmb_is_tabmem "s20")) THEN
-  DISCH_THEN(MP_TAC o SPEC `hmb_idx (hmb_u n) 7 6` o CONJUNCT1) THEN
-  ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
-  REWRITE_TAC[BIGNUM_FROM_MEMORY_BYTES] THEN DISCH_TAC THEN
-  ABBREV_TAC `xe0 = read (memory :> bytes (word_add (word tables)
-     (word (96 * hmb_idx (hmb_u n) 7 6)),8 * 6)) s20` THEN
-  ABBREV_TAC `ye0 = read (memory :> bytes (word_add (word tables)
-     (word (96 * hmb_idx (hmb_u n) 7 6 + 48)),8 * 6)) s20` THEN
-  MP_TAC(CONV_RULE(ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV)
-   (REWRITE_RULE[SOME_FLAGS]
-    (SPECL [`pc:num`; `tables:num`; `word_add stackpointer (word 368):int64`;
-            `word tables:int64`; `hmb_idx (hmb_u n) 7 6`; `xe0:num`; `ye0:num`;
-            `hmb_neg (hmb_u n) 7 6`] HMB_STOREENTRY_B68))) THEN
-  ANTS_TAC THENL
-   [REPEAT CONJ_TAC THENL
-     [ALIGNED_WORD_TAC; NONOVERLAPPING_TAC;
-      FIRST_X_ASSUM(MP_TAC o check (fun th -> free_in `hmb_entry` (concl th))) THEN
-      SIMP_TAC[represents2_plain_p384]];
-    ALL_TAC] THEN
-  ARM_BIGSTEP_TAC P384_JSCALARMULBASE_ALT_EXEC "s21" THEN
+  HMB_STORE_TAC HMB_STOREENTRY_ACC "s20" `hmb_u n` (`7`,`6`) None THEN
   ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (22--25) THEN
   SUBGOAL_THEN
    `read (memory :> bytes (word_add stackpointer (word 464),8 * 6)) s25 = 1`
@@ -9554,8 +7680,8 @@ let HMB_MAIN_INIT_TAC =
   (*** The scan of row 6 for d(6,6) ***)
 
   ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (26--36) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[GSYM BM_DUP_JOIN]) THEN
-  MP_TAC(REWRITE_RULE[BM_DUP1] (SPECL [`pc:num`; `tables:num`;
+  RULE_ASSUM_TAC(REWRITE_RULE[GSYM HMB_DUP_JOIN]) THEN
+  MP_TAC(REWRITE_RULE[HMB_DUP1] (SPECL [`pc:num`; `tables:num`;
          `word_add (word tables) (word 3072):int64`; `bf1:int64`]
          HMB_SEL_ROW6)) THEN
   ANTS_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
@@ -9565,32 +7691,7 @@ let HMB_MAIN_INIT_TAC =
 
   (*** Store d(6,6) as the table entry ***)
 
-  FIRST_ASSUM(MP_TAC o MATCH_MP P384_JSCALARMULBASE_ALT_TABLE_LEMMA o
-              check (hmb_is_tabmem "s37")) THEN
-  DISCH_THEN(MP_TAC o SPEC `0` o CONJUNCT1 o CONJUNCT2) THEN
-  REWRITE_TAC[ARITH_RULE `0 < 7 /\ 3072 + 6144 * 0 = 3072 /\ 6 - 0 = 6`] THEN
-  DISCH_THEN(MP_TAC o SPEC `hmb_idx (hmb_u n) 6 6`) THEN
-  ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
-  REWRITE_TAC[BIGNUM_FROM_MEMORY_BYTES] THEN
-  CONV_TAC(LAND_CONV(ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV)) THEN
-  DISCH_TAC THEN
-  ABBREV_TAC `xe1 = read (memory :> bytes (word_add (word tables)
-     (word (3072 + 96 * hmb_idx (hmb_u n) 6 6)),8 * 6)) s37` THEN
-  ABBREV_TAC `ye1 = read (memory :> bytes (word_add (word tables)
-     (word (3072 + 96 * hmb_idx (hmb_u n) 6 6 + 48)),8 * 6)) s37` THEN
-  MP_TAC(CONV_RULE(ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV)
-   (REWRITE_RULE[SOME_FLAGS]
-    (SPECL [`pc:num`; `tables:num`; `word_add stackpointer (word 368):int64`;
-            `word_add (word tables) (word 3072):int64`;
-            `hmb_idx (hmb_u n) 6 6`; `xe1:num`; `ye1:num`;
-            `hmb_neg (hmb_u n) 6 6`] HMB_STOREENTRY_C44))) THEN
-  ANTS_TAC THENL
-   [REPEAT CONJ_TAC THENL
-     [ALIGNED_WORD_TAC; NONOVERLAPPING_TAC;
-      FIRST_X_ASSUM(MP_TAC o check (fun th -> free_in `hmb_entry 6` (concl th))) THEN
-      SIMP_TAC[represents2_plain_p384]];
-    ALL_TAC] THEN
-  ARM_BIGSTEP_TAC P384_JSCALARMULBASE_ALT_EXEC "s38" THEN
+  HMB_STORE_TAC HMB_STOREENTRY_ROW6 "s37" `hmb_u n` (`6`,`6`) (Some `0`) THEN
   SUBGOAL_THEN
    `represents2_plain_p384
      (group_zpow p384_group G_384 (hmb_comb (hmb_u n) 6 6))
@@ -9604,7 +7705,7 @@ let HMB_MAIN_INIT_TAC =
 
   (*** The inner loop for position 6 ***)
 
-  MP_TAC(REWRITE_RULE[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; BM_DUP1;
+  MP_TAC(REWRITE_RULE[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; HMB_DUP1;
    ARITH_RULE `6 - 6 = 0 /\ 7 - 6 = 1 /\ 8 * 0 + 2 = 2 /\ 8 * 1 = 8 /\
                8 + 1 = 9 /\ 16 * 2 = 32 /\ 16 * 9 = 144 /\ 752 + 32 = 784 /\
                752 + 144 = 896`]
@@ -9615,10 +7716,10 @@ let HMB_MAIN_INIT_TAC =
     ARITH_TAC;
     ALL_TAC] THEN
   ARM_BIGSTEP_TAC P384_JSCALARMULBASE_ALT_EXEC "s42" THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[bm_sel_entry]) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE[hmb_sel_entry]) THEN
   ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (43--44) THEN
   ENSURES_FINAL_STATE_TAC THEN
-  REWRITE_TAC[bm_sel_entry; BM_DUP1] THEN
+  REWRITE_TAC[hmb_sel_entry; HMB_DUP1] THEN
   RULE_ASSUM_TAC(CONV_RULE(ONCE_DEPTH_CONV NUM_MULT_CONV)) THEN
   CONV_TAC(ONCE_DEPTH_CONV NUM_MULT_CONV) THEN
   ASM_REWRITE_TAC[];;
@@ -9629,14 +7730,6 @@ let HMB_MAIN_INIT_TAC =
 (* loop for position 5 - j.                                                  *)
 (* ------------------------------------------------------------------------- *)
 
-let HMB_ABBREV_ACC_TAC sname suffix =
-  let sv = mk_var(sname,`:armstate`) in
-  MAP_EVERY (fun (v,ofs) ->
-    ABBREV_TAC (mk_eq(mk_var(v ^ suffix,`:num`),
-      subst [mk_small_numeral ofs,`ofs:num`; sv,`s:armstate`]
-       `read (memory :> bytes(word_add stackpointer (word ofs),8 * 6)) s`)))
-   [("XA",368); ("YA",416); ("ZA",464)];;
-
 let HMB_MAIN_BODY_TAC =
   X_GEN_TAC `j:num` THEN STRIP_TAC THEN
   MP_TAC(SPECL [`hmb_u n`; `j:num`] HMB_PAIR_TOP) THEN
@@ -9644,7 +7737,7 @@ let HMB_MAIN_BODY_TAC =
   DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN
   REWRITE_TAC[HMB_VAL_BF] THEN
   ENSURES_INIT_TAC "s0" THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[BM_DUP1]) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE[HMB_DUP1]) THEN
   HMB_ABBREV_ACC_TAC "s0" "" THEN
   MP_TAC(SPECL [`stackpointer:int64`; `hmb_u n`; `s0:armstate`;
                 `8 * (j + 1) + 1`] HMB_DIGITS_READ_SP) THEN
@@ -9660,28 +7753,7 @@ let HMB_MAIN_BODY_TAC =
 
   (*** Store d(7,5-j) as the table entry ***)
 
-  FIRST_ASSUM(MP_TAC o MATCH_MP P384_JSCALARMULBASE_ALT_TABLE_LEMMA o
-              check (hmb_is_tabmem "s0")) THEN
-  DISCH_THEN(MP_TAC o SPEC `hmb_idx (hmb_u n) 7 (5 - j)` o CONJUNCT1) THEN
-  ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
-  REWRITE_TAC[BIGNUM_FROM_MEMORY_BYTES] THEN DISCH_TAC THEN
-  ABBREV_TAC `xe = read (memory :> bytes (word_add (word tables)
-     (word (96 * hmb_idx (hmb_u n) 7 (5 - j))),8 * 6)) s0` THEN
-  ABBREV_TAC `ye = read (memory :> bytes (word_add (word tables)
-     (word (96 * hmb_idx (hmb_u n) 7 (5 - j) + 48)),8 * 6)) s0` THEN
-  MP_TAC(CONV_RULE(ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV)
-   (REWRITE_RULE[SOME_FLAGS]
-    (SPECL [`pc:num`; `tables:num`; `word_add stackpointer (word 368):int64`;
-            `word tables:int64`; `hmb_idx (hmb_u n) 7 (5 - j)`;
-            `xe:num`; `ye:num`; `hmb_neg (hmb_u n) 7 (5 - j)`]
-           HMB_STOREENTRY_CB8))) THEN
-  ANTS_TAC THENL
-   [REPEAT CONJ_TAC THENL
-     [ALIGNED_WORD_TAC; NONOVERLAPPING_TAC;
-      FIRST_X_ASSUM(MP_TAC o check (fun th -> free_in `hmb_entry 7` (concl th))) THEN
-      SIMP_TAC[represents2_plain_p384]];
-    ALL_TAC] THEN
-  ARM_BIGSTEP_TAC P384_JSCALARMULBASE_ALT_EXEC "s1" THEN
+  HMB_STORE_TAC HMB_STOREENTRY_HEAD "s0" `hmb_u n` (`7`,`5 - j`) None THEN
 
   (*** The doubling ***)
 
@@ -9703,10 +7775,8 @@ let HMB_MAIN_BODY_TAC =
              (word 16):int64 =
     word_add stackpointer (word(752 + 16 * (8 * (j + 1) + 2)))`
    (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th])) THENL
-   [REWRITE_TAC[GSYM WORD_ADD_ASSOC; GSYM WORD_ADD] THEN
-    AP_TERM_TAC THEN AP_TERM_TAC THEN ARITH_TAC;
-    ALL_TAC] THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[GSYM BM_DUP_JOIN]) THEN
+   [HMB_PTR_EQ_TAC; ALL_TAC] THEN
+  RULE_ASSUM_TAC(REWRITE_RULE[GSYM HMB_DUP_JOIN]) THEN
   LOCAL_MIXADD_SCAN_TAC `bf:int64` 14 THEN
   RULE_ASSUM_TAC(REWRITE_RULE[ADD_SUB]) THEN
   SUBGOAL_THEN
@@ -9729,32 +7799,8 @@ let HMB_MAIN_BODY_TAC =
 
   (*** Store d(6,5-j) as the table entry ***)
 
-  FIRST_ASSUM(MP_TAC o MATCH_MP P384_JSCALARMULBASE_ALT_TABLE_LEMMA o
-              check (hmb_is_tabmem "s14")) THEN
-  DISCH_THEN(MP_TAC o SPEC `0` o CONJUNCT1 o CONJUNCT2) THEN
-  REWRITE_TAC[ARITH_RULE `0 < 7 /\ 3072 + 6144 * 0 = 3072 /\ 6 - 0 = 6`] THEN
-  DISCH_THEN(MP_TAC o SPEC `hmb_idx (hmb_u n) 6 (5 - j)`) THEN
-  ANTS_TAC THENL [ASM_REWRITE_TAC[]; ALL_TAC] THEN
-  REWRITE_TAC[BIGNUM_FROM_MEMORY_BYTES] THEN
-  CONV_TAC(LAND_CONV(ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV)) THEN
-  DISCH_TAC THEN
-  ABBREV_TAC `xf = read (memory :> bytes (word_add (word tables)
-     (word (3072 + 96 * hmb_idx (hmb_u n) 6 (5 - j))),8 * 6)) s14` THEN
-  ABBREV_TAC `yf = read (memory :> bytes (word_add (word tables)
-     (word (3072 + 96 * hmb_idx (hmb_u n) 6 (5 - j) + 48)),8 * 6)) s14` THEN
-  MP_TAC(HMB_STOREENTRY_INST HMB_STOREENTRY_D4C
-   [`pc:num`; `tables:num`; `word_add stackpointer (word 368):int64`;
-    `word_add (word tables) (word 3072):int64`;
-    `hmb_idx (hmb_u n) 6 (5 - j)`; `xf:num`; `yf:num`;
-    `hmb_neg (hmb_u n) 6 (5 - j)`]) THEN
-  ANTS_TAC THENL
-   [REPEAT CONJ_TAC THENL
-     [ALIGNED_WORD_TAC; NONOVERLAPPING_TAC;
-      FIRST_X_ASSUM(MP_TAC o check (fun th -> free_in `hmb_entry 6` (concl th))) THEN
-      SIMP_TAC[represents2_plain_p384]];
-    ALL_TAC] THEN
-  REWRITE_TAC[SOME_FLAGS] THEN
-  ARM_BIGSTEP_TAC P384_JSCALARMULBASE_ALT_EXEC "s15" THEN
+  HMB_STORE_TAC HMB_STOREENTRY_OUTER "s14" `hmb_u n` (`6`,`5 - j`)
+    (Some `0`) THEN
   SUBGOAL_THEN
    `represents2_plain_p384
      (group_zpow p384_group G_384 (hmb_comb (hmb_u n) 6 (5 - j)))
@@ -9767,7 +7813,7 @@ let HMB_MAIN_BODY_TAC =
 
   (*** The inner loop for position 5 - j ***)
 
-  MP_TAC(REWRITE_RULE[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; BM_DUP1;
+  MP_TAC(REWRITE_RULE[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; HMB_DUP1;
    MP (ARITH_RULE `j < 6 ==> 6 - (5 - j) = j + 1 /\ 7 - (5 - j) = (j + 1) + 1`)
       (ASSUME `j < 6`)]
      (SPECL [`pc:num`; `tables:num`; `stackpointer:int64`; `hmb_u n`; `5 - j`]
@@ -9777,10 +7823,10 @@ let HMB_MAIN_BODY_TAC =
     ASM_ARITH_TAC;
     ALL_TAC] THEN
   ARM_BIGSTEP_TAC P384_JSCALARMULBASE_ALT_EXEC "s16" THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[bm_sel_entry]) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE[hmb_sel_entry]) THEN
   ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (17--17) THEN
   ENSURES_FINAL_STATE_TAC THEN
-  REWRITE_TAC[bm_sel_entry; BM_DUP1] THEN
+  REWRITE_TAC[hmb_sel_entry; HMB_DUP1] THEN
   RULE_ASSUM_TAC(CONV_RULE(ONCE_DEPTH_CONV NUM_MULT_CONV)) THEN
   CONV_TAC(ONCE_DEPTH_CONV NUM_MULT_CONV) THEN
   REWRITE_TAC[MP (ARITH_RULE `j < 6 ==> 6 - (j + 1) = 5 - j`)
@@ -9794,19 +7840,6 @@ let HMB_MAIN_BODY_TAC =
   ASM_REWRITE_TAC[] THEN
   SIMP_TAC[VAL_WORD_EQ; DIMINDEX_64; ARITH_RULE `5 - j < 2 EXP 64`] THEN
   ASM_ARITH_TAC;;
-
-(* ------------------------------------------------------------------------- *)
-(* The outer loop back edge.                                                 *)
-(* ------------------------------------------------------------------------- *)
-
-let HMB_MAIN_BACK_TAC =
-  X_GEN_TAC `j:num` THEN STRIP_TAC THEN
-  REWRITE_TAC[bm_sel_entry] THEN
-  SUBGOAL_THEN `~(j = 6)` (fun th -> REWRITE_TAC[th]) THENL
-   [ASM_ARITH_TAC; ALL_TAC] THEN
-  ENSURES_INIT_TAC "s0" THEN
-  ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (1--1) THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[];;
 
 (* ------------------------------------------------------------------------- *)
 (* The postlude: the fixup addition of -G, which is used if the folded       *)
@@ -9824,8 +7857,8 @@ let LOCAL_MIXADD_SCAN1_TAC =
                 vs) th0) in
   let th =
     CONV_RULE(ONCE_DEPTH_CONV NUM_MULT_CONV)
-      (REWRITE_RULE[bm_sel_entry; bignum_triple_from_memory;
-                    bignum_pair_from_memory; BM_DUP1; VAL_WORD_1; LE_REFL;
+      (REWRITE_RULE[hmb_sel_entry; bignum_triple_from_memory;
+                    bignum_pair_from_memory; HMB_DUP1; VAL_WORD_1; LE_REFL;
                     ARITH_RULE `1 <= 64`] th1) in
   ARM_SUBROUTINE_SIM_TAC
    (hmb_mc,P384_JSCALARMULBASE_ALT_EXEC,hmb_mixadd_scan_offset,
@@ -9842,25 +7875,9 @@ let LOCAL_MIXADD_SCAN1_TAC =
             (mk_small_numeral hmb_mixadd_scan_offset);
    `read SP s`; `read X30 s`];;
 
-let HMB_TRIPLE_BYTES = prove
- (`!a s. bignum_triple_from_memory (a,6) s =
-         (read (memory :> bytes(a,8 * 6)) s,
-          read (memory :> bytes(word_add a (word 48),8 * 6)) s,
-          read (memory :> bytes(word_add a (word 96),8 * 6)) s)`,
-  REWRITE_TAC[bignum_triple_from_memory; BIGNUM_FROM_MEMORY_BYTES] THEN
-  CONV_TAC(ONCE_DEPTH_CONV NUM_MULT_CONV) THEN REWRITE_TAC[]);;
-
-let HMB_ABBREV_ACCB_TAC sname =
-  let sv = mk_var(sname,`:armstate`) in
-  MAP_EVERY (fun (v,ofs) ->
-    ABBREV_TAC (mk_eq(mk_var(v,`:num`),
-      subst [mk_small_numeral ofs,`ofs:num`; sv,`s:armstate`]
-       `read (memory :> bytes(word_add stackpointer (word ofs),8 * 6)) s`)))
-   [("XB",608); ("YB",656); ("ZB",704)];;
-
 let HMB_POST_COMMON_TAC =
   ENSURES_INIT_TAC "s0" THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[BM_DUP1]) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE[HMB_DUP1]) THEN
   HMB_ABBREV_ACC_TAC "s0" "" THEN
   FIRST_ASSUM(MP_TAC o MATCH_MP P384_JSCALARMULBASE_ALT_TABLE_LEMMA o
               check (hmb_is_tabmem "s0")) THEN
@@ -9951,8 +7968,8 @@ let HMB_MAIN_POST_TAC =
     HMB_POST_NEG_TAC `YA:num`; HMB_POST_PLAIN_TAC];;
 
 (* ------------------------------------------------------------------------- *)
-(* Correctness of the main body (from after the register pushes and stack   *)
-(* allocation to just before the stack deallocation).                       *)
+(* Correctness of the main body (from after the register pushes and stack    *)
+(* allocation to just before the stack deallocation).                        *)
 (* ------------------------------------------------------------------------- *)
 
 let P384_JSCALARMULBASE_ALT_CORRECT = time prove
@@ -9989,8 +8006,8 @@ let P384_JSCALARMULBASE_ALT_CORRECT = time prove
   MP_TAC(SPEC `n:num` HMB_U_BOUNDS) THEN STRIP_TAC THEN
   ENSURES_WHILE_PUP_TAC `6` `pc + 0xcb8` `pc + 0xe70` hmb_outer_inv THEN
   REPEAT CONJ_TAC THENL
-   [ARITH_TAC; HMB_MAIN_INIT_TAC; HMB_MAIN_BODY_TAC; HMB_MAIN_BACK_TAC;
-    HMB_MAIN_POST_TAC]);;
+   [ARITH_TAC; HMB_MAIN_INIT_TAC; HMB_MAIN_BODY_TAC;
+    HMB_MAIN_BACK_TAC P384_JSCALARMULBASE_ALT_EXEC; HMB_MAIN_POST_TAC]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Correctness of the subroutine, including the stack frame.                 *)
@@ -10034,9 +8051,9 @@ let P384_JSCALARMULBASE_ALT_SUBROUTINE_CORRECT = time prove
 needs "arm/proofs/consttime.ml";;
 needs "arm/proofs/subroutine_signatures.ml";;
 
-(* The mixed addition with the interleaved table scan. The addresses depend *)
-(* only on the pointers: the scan reads [x28, #96e+16k] for fixed e and k.  *)
-(* (..._SAFE_SUBROUTINE_LEMMA, not ..._SUBROUTINE_SAFE, for the same reason *)
+(* The mixed addition with the interleaved table scan. The addresses depend  *)
+(* only on the pointers: the scan reads [x28, #96e+16k] for fixed e and k.   *)
+(* (..._SAFE_SUBROUTINE_LEMMA, not ..._SUBROUTINE_SAFE, for the same reason  *)
 (* as ..._SUBROUTINE_LEMMA above.)                                           *)
 
 let P384_JSCALARMULBASE_ALT_MIXADD_SCAN_SAFE = time prove
@@ -10113,61 +8130,13 @@ let P384_JSCALARMULBASE_ALT_MIXADD_SCAN_SAFE_SUBROUTINE_LEMMA = time prove
   DISCHARGE_SAFETY_PROPERTY_TAC);;
 
 (* ------------------------------------------------------------------------- *)
-(* Safety of the main function. The event trace is split along the control  *)
+(* Safety of the main function. The event trace is split along the control   *)
 (* flow: the initialization (straight-line code with the two scan loops and  *)
 (* the inner loop for position 6), then the outer loop over the positions    *)
 (* 5, ..., 0 with the inner loop nested in each iteration, then the final    *)
 (* correction and the copy to the output. Each segment of straight-line code *)
 (* contains at most one subroutine call.                                     *)
 (* ------------------------------------------------------------------------- *)
-
-let BM_APPEND_REASSOC = prove
- (`!a b l p:(A)list.
-    APPEND (APPEND (APPEND a b) l) p = APPEND (APPEND a b) (APPEND l p)`,
-  REWRITE_TAC[APPEND_ASSOC]);;
-
-(* The PC after the conditional branch closing a loop counted down in a
-   register from k: back to the start unless i + 1 = k. *)
-
-let BM_LOOP_PC_TAC k =
-  let tm = subst [k,`k:num`]
-    `~(val (word_sub (word (k - i)) (word 1):int64) = 0) <=> i + 1 < k` in
-  fun i ->
-    let tm' = subst [i,`i:num`] tm in
-    SUBGOAL_THEN tm' SUBST1_TAC THENL
-     [REWRITE_TAC[VAL_WORD_SUB_EQ_0; VAL_WORD_1] THEN
-      W(fun (asl,w) ->
-        let t = lhand(rand(lhand w)) in
-        SUBGOAL_THEN (mk_eq(t,rand(rand t))) SUBST1_TAC) THENL
-       [MATCH_MP_TAC VAL_WORD_EQ THEN REWRITE_TAC[DIMINDEX_64] THEN
-        ASM_ARITH_TAC;
-        ASM_ARITH_TAC];
-      GEN_REWRITE_TAC RAND_CONV [COND_RAND] THEN REFL_TAC];;
-
-let BM_COUNTER_TAC =
-  IMP_REWRITE_TAC[WORD_SUB2] THEN CONJ_TAC THENL
-   [AP_TERM_TAC THEN SIMPLE_ARITH_TAC; SIMPLE_ARITH_TAC];;
-
-(* word_add (word_add x (word a)) (word b) = word_add x (word c), a + b = c *)
-
-let HMB_PTR_EQ_TAC =
-  REWRITE_TAC[GSYM WORD_ADD_ASSOC; GSYM WORD_ADD] THEN
-  AP_TERM_TAC THEN AP_TERM_TAC THEN ARITH_TAC;;
-
-(* Rewrite only the postcondition of an ensures goal. *)
-
-let HMB_POST_CONV_TAC conv = CONV_TAC(RATOR_CONV(RAND_CONV conv));;
-
-(* The calls of the two local subroutines. The trace before a call may use *)
-(* the public arguments, the loop counters and the f_ev* functions.        *)
-
-let HMB_EXISTS_E2_TAC : tactic =
-  fun (asl,w) ->
-    let ok v =
-      let n = name_of v in
-      mem n ["scalar"; "res"; "tables"; "pc"; "stackpointer"; "i"; "j"] ||
-      (String.length n >= 4 && String.sub n 0 4 = "f_ev") in
-    EXISTS_E2_TAC (ref (filter ok (frees w))) (asl,w);;
 
 let HMB_MIXADD_SAFE_TAC n =
   REMOVE_THEN "H_MIXADD_SAFE" (fun th ->
@@ -10192,37 +8161,9 @@ let HMB_JDOUBLE_SAFE_TAC n =
        `read SP s`; `read X30 s`] n THENL
      [HMB_EXISTS_E2_TAC; LABEL_TAC "H_JDOUBLE_SAFE" th]);;
 
-(* The event trace: f_ev_i1 up to the first scan loop (the scalar        *)
-(* preparation and the digit recoding), f_ev_i2 between the two scan     *)
-(* loops, f_ev_i4 up to the inner loop for position 6 and f_ev_i5 after   *)
-(* it. In an iteration i of the outer loop, f_ev_obpre1 is the code up to *)
-(* the doubling, f_ev_obpre2 the code up to the inner loop and          *)
-(* f_ev_obpost the code after it; f_ev_post follows the outer loop.     *)
-
-let hmb_safe_events =
- `\(scalar:int64) (res:int64) (tables:num) (pc:num) (stackpointer:int64).
-  APPEND (f_ev_post scalar res tables pc stackpointer)
-   (APPEND
-     (ENUMERATEL 6 (\i.
-        APPEND (f_ev_obpost scalar res tables pc stackpointer i)
-         (APPEND
-           (ENUMERATEL 6 (\j. f_ev_ib scalar res tables pc stackpointer i j))
-           (APPEND (f_ev_obpre2 scalar res tables pc stackpointer i)
-                   (f_ev_obpre1 scalar res tables pc stackpointer i)))))
-     (APPEND (f_ev_i5 scalar res tables pc stackpointer)
-      (APPEND (ENUMERATEL 6 (\j. f_ev_ib0 scalar res tables pc stackpointer j))
-       (APPEND (f_ev_i4 scalar res tables pc stackpointer)
-        (APPEND
-          (ENUMERATEL 64 (\j. f_ev_s64 scalar res tables pc stackpointer j))
-         (APPEND (f_ev_i2 scalar res tables pc stackpointer)
-          (APPEND
-            (ENUMERATEL 32 (\j. f_ev_s32 scalar res tables pc stackpointer j))
-            (f_ev_i1 scalar res tables pc stackpointer))))))))
-  :(uarch_event)list`;;
-
-(* The invariants: the outer loop, the inner loop for position 6, the two *)
-(* scan loops, the inner loop of the outer loop and the point after the  *)
-(* doubling in the outer loop.                                           *)
+(* The invariants: the outer loop, the inner loop for position 6, the two    *)
+(* scan loops, the inner loop of the outer loop and the point after the      *)
+(* doubling in the outer loop.                                               *)
 
 let hmb_safe_outer_inv =
  `\i s. read SP s = word_add stackpointer (word 368) /\
@@ -10274,79 +8215,6 @@ let hmb_safe_mid_inv =
       read X21 s = res /\
       read X22 s = word_add stackpointer (word(896 + 128 * i))`;;
 
-(* Normalize the X28 and X22 updates of an inner iteration, where the X22 *)
-(* offset is base + 16 * j.                                              *)
-
-let HMB_SAFE_IB_NORM_TAC base =
-  let tm = subst [base,`b:num`]
-   `word_add (word_add (word tables) (word (3072 + 6144 * j)))
-             (word 6144):int64 =
-    word_add (word tables) (word(3072 + 6144 * (j + 1))) /\
-    word_add (word_add stackpointer (word (b + 16 * j))) (word 16):int64 =
-    word_add stackpointer (word(b + 16 * (j + 1)))` in
-  SUBGOAL_THEN tm (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th])) THENL
-   [REWRITE_TAC[GSYM WORD_ADD_ASSOC; GSYM WORD_ADD] THEN
-    CONJ_TAC THEN AP_TERM_TAC THEN AP_TERM_TAC THEN ARITH_TAC;
-    ALL_TAC];;
-
-(* The scalar preparation, the digit recoding and the setup of the scan of *)
-(* the top row: 709 instructions without branches.                        *)
-
-let HMB_SAFE_INIT_S32_TAC =
-  ENSURES_INIT_TAC "s0" THEN
-  ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (1--695) THEN
-  FIRST_ASSUM(SUBST_ALL_TAC o MATCH_MP ADRP_ADD_FOLD) THEN
-  ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (696--709) THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-  DISCHARGE_SAFETY_PROPERTY_TAC;;
-
-(* One step of a scan loop of k iterations: every entry is loaded. *)
-
-let HMB_SAFE_SCAN_BODY_TAC k =
-  X_GEN_TAC `j:num` THEN STRIP_TAC THEN
-  ENSURES_INIT_TAC "s0" THEN STRIP_EXISTS_ASSUM_TAC THEN
-  ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (1--14) THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-  CONJ_TAC THENL [BM_LOOP_PC_TAC k `j:num`; ALL_TAC] THEN
-  CONJ_TAC THENL [CONV_TAC WORD_RULE; ALL_TAC] THEN
-  CONJ_TAC THENL [BM_COUNTER_TAC; ALL_TAC] THEN
-  DISCHARGE_SAFETY_PROPERTY_TAC;;
-
-(* Straight-line code of n instructions without calls. *)
-
-let HMB_SAFE_STRAIGHT_TAC n =
-  ENSURES_INIT_TAC "s0" THEN STRIP_EXISTS_ASSUM_TAC THEN
-  ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (1--n) THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-  DISCHARGE_SAFETY_PROPERTY_TAC;;
-
-(* One iteration of an inner loop: the mixed addition with the scan of the *)
-(* next row, and the store of the selected entry.                         *)
-
-let HMB_SAFE_IB_BODY_TAC base =
-  X_GEN_TAC `j:num` THEN STRIP_TAC THEN
-  ENSURES_INIT_TAC "s0" THEN STRIP_EXISTS_ASSUM_TAC THEN
-  ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (1--9) THEN
-  HMB_SAFE_IB_NORM_TAC base THEN
-  HMB_MIXADD_SAFE_TAC 10 THEN
-  ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (11--38) THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-  CONJ_TAC THENL [BM_LOOP_PC_TAC `6` `j:num`; ALL_TAC] THEN
-  CONJ_TAC THENL [BM_COUNTER_TAC; ALL_TAC] THEN
-  DISCHARGE_SAFETY_PROPERTY_TAC;;
-
-(* After the inner loop for position 6: the mixed addition with the scan *)
-(* of the top row, then the branch to the outer loop.                    *)
-
-let HMB_SAFE_POST_IB0_TAC =
-  CONV_TAC NUM_REDUCE_CONV THEN
-  ENSURES_INIT_TAC "s0" THEN STRIP_EXISTS_ASSUM_TAC THEN
-  ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (1--8) THEN
-  HMB_MIXADD_SAFE_TAC 9 THEN
-  ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (10--11) THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-  DISCHARGE_SAFETY_PROPERTY_TAC;;
-
 (* The initialization, up to the outer loop. *)
 
 let HMB_SAFE_INIT_TAC =
@@ -10366,24 +8234,14 @@ let HMB_SAFE_INIT_TAC =
       REPEAT CONJ_TAC THENL
        [ARITH_TAC;
         REWRITE_TAC[ENUMERATEL_APPEND_ZERO] THEN CONV_TAC NUM_REDUCE_CONV THEN
-        HMB_SAFE_INIT_S32_TAC;
-        HMB_SAFE_SCAN_BODY_TAC `32`;
-        HMB_SAFE_STRAIGHT_TAC 41];
-      HMB_SAFE_SCAN_BODY_TAC `64`;
-      HMB_SAFE_STRAIGHT_TAC 30];
-    HMB_SAFE_IB_BODY_TAC `784`;
-    HMB_SAFE_POST_IB0_TAC];;
-
-(* An iteration of the outer loop: the doubling, then the mixed addition *)
-(* with the scan of row 6, the inner loop, and the last mixed addition   *)
-(* with the scan of the top row.                                         *)
-
-let HMB_SAFE_OBPRE1_TAC =
-  ENSURES_INIT_TAC "s0" THEN STRIP_EXISTS_ASSUM_TAC THEN
-  ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (1--29) THEN
-  HMB_JDOUBLE_SAFE_TAC 30 THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-  DISCHARGE_SAFETY_PROPERTY_TAC;;
+        HMB_SAFE_INIT_S32_TAC P384_JSCALARMULBASE_ALT_EXEC;
+        HMB_SAFE_SCAN_BODY_TAC P384_JSCALARMULBASE_ALT_EXEC `32`;
+        HMB_SAFE_STRAIGHT_TAC P384_JSCALARMULBASE_ALT_EXEC 41];
+      HMB_SAFE_SCAN_BODY_TAC P384_JSCALARMULBASE_ALT_EXEC `64`;
+      HMB_SAFE_STRAIGHT_TAC P384_JSCALARMULBASE_ALT_EXEC 30];
+    HMB_SAFE_IB_BODY_TAC P384_JSCALARMULBASE_ALT_EXEC HMB_MIXADD_SAFE_TAC
+      `784`;
+    HMB_SAFE_POST_IB0_TAC P384_JSCALARMULBASE_ALT_EXEC HMB_MIXADD_SAFE_TAC];;
 
 let HMB_SAFE_OBPRE2_TAC =
   ENSURES_INIT_TAC "s0" THEN STRIP_EXISTS_ASSUM_TAC THEN
@@ -10396,21 +8254,10 @@ let HMB_SAFE_OBPRE2_TAC =
   CONJ_TAC THENL [CONV_TAC NUM_REDUCE_CONV THEN REFL_TAC; ALL_TAC] THEN
   DISCHARGE_SAFETY_PROPERTY_TAC;;
 
-let HMB_SAFE_OBPOST_TAC =
-  ENSURES_INIT_TAC "s0" THEN STRIP_EXISTS_ASSUM_TAC THEN
-  ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (1--8) THEN
-  HMB_MIXADD_SAFE_TAC 9 THEN
-  ARM_STEPS_TAC P384_JSCALARMULBASE_ALT_EXEC (10--11) THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-  CONJ_TAC THENL [BM_LOOP_PC_TAC `6` `i:num`; ALL_TAC] THEN
-  CONJ_TAC THENL [BM_COUNTER_TAC; ALL_TAC] THEN
-  CONJ_TAC THENL [HMB_PTR_EQ_TAC; ALL_TAC] THEN
-  DISCHARGE_SAFETY_PROPERTY_TAC;;
-
 let HMB_SAFE_OUTER_BODY_TAC =
   X_GEN_TAC `i:num` THEN STRIP_TAC THEN
   REWRITE_TAC[ENUMERATEL_ADD1] THEN
-  HMB_POST_CONV_TAC(ONCE_REWRITE_CONV[BM_APPEND_REASSOC]) THEN
+  HMB_POST_CONV_TAC(ONCE_REWRITE_CONV[HMB_APPEND_REASSOC]) THEN
   ENSURES_EVENTS_WHILE_UP2_TAC `6` `pc + 0xdb8` `pc + 0xe4c`
     hmb_safe_ib_inv THEN
   REPEAT CONJ_TAC THENL
@@ -10418,12 +8265,15 @@ let HMB_SAFE_OUTER_BODY_TAC =
     HMB_POST_CONV_TAC(REWRITE_CONV[ENUMERATEL_APPEND_ZERO] THENC
                       ONCE_REWRITE_CONV[GSYM APPEND_ASSOC]) THEN
     ENSURES_EVENTS_SEQUENCE_TAC `pc + 0xd2c` hmb_safe_mid_inv THEN
-    CONJ_TAC THENL [HMB_SAFE_OBPRE1_TAC; HMB_SAFE_OBPRE2_TAC];
-    HMB_SAFE_IB_BODY_TAC `912 + 128 * i`;
-    HMB_SAFE_OBPOST_TAC];;
+    CONJ_TAC THENL
+     [HMB_SAFE_OBPRE1_TAC P384_JSCALARMULBASE_ALT_EXEC HMB_JDOUBLE_SAFE_TAC;
+      HMB_SAFE_OBPRE2_TAC];
+    HMB_SAFE_IB_BODY_TAC P384_JSCALARMULBASE_ALT_EXEC HMB_MIXADD_SAFE_TAC
+      `912 + 128 * i`;
+    HMB_SAFE_OBPOST_TAC P384_JSCALARMULBASE_ALT_EXEC HMB_MIXADD_SAFE_TAC];;
 
-(* After the outer loop: the addition of -G for an even scalar, the        *)
-(* negation for a folded scalar and the copy to the output.               *)
+(* After the outer loop: the addition of -G for an even scalar, the          *)
+(* negation for a folded scalar and the copy to the output.                  *)
 
 let HMB_SAFE_POST_TAC =
   ENSURES_INIT_TAC "s0" THEN STRIP_EXISTS_ASSUM_TAC THEN
@@ -10433,7 +8283,7 @@ let HMB_SAFE_POST_TAC =
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
   DISCHARGE_SAFETY_PROPERTY_TAC;;
 
-let full_spec,public_vars = mk_safety_spec
+let full_spec,_ = mk_safety_spec
     ~readonly_objects:[`word tables:int64`,`46176`]
     ~keep_maychanges:true
     (assoc "p384_jscalarmulbase_alt" subroutine_signatures)
@@ -10501,7 +8351,7 @@ let P384_JSCALARMULBASE_ALT_SAFE = time prove
 (* Safety of the subroutine, including the stack frame.                      *)
 (* ------------------------------------------------------------------------- *)
 
-let full_subr_spec,public_vars = mk_safety_spec
+let full_subr_spec,_ = mk_safety_spec
     ~readonly_objects:[`word tables:int64`,`46176`]
     ~keep_maychanges:true
     (assoc "p384_jscalarmulbase_alt" subroutine_signatures)
