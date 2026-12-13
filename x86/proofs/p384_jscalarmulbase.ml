@@ -4954,7 +4954,7 @@ let P384_JSCALARMULBASE_CORRECT = time prove
         riprel32_within_bounds tables (pc + 0x213) /\
         ALL (nonoverlapping (stackpointer,1072))
             [(word pc,0x3878); (word tables,46176); (res,144); (scalar,48)] /\
-        ALL (nonoverlapping (res,144)) [(word pc,0x3878); (word tables,46176)]
+        ALL (nonoverlapping (res,144)) [(word pc,0x3878)]
         ==> ensures x86
              (\s. bytes_loaded s (word pc)
                     (p384_jscalarmulbase_tmc pc tables) /\
@@ -4991,7 +4991,6 @@ let p384_jscalarmulbase_noibt_goal =
          (word tables,46176); (scalar,48)] /\
     ALL (nonoverlapping (res,144))
         [(word pc,LENGTH (p384_jscalarmulbase_tmc pc tables));
-         (word tables,46176);
          (word_sub stackpointer (word 1120),1128)]
     ==> ensures x86
          (\s. bytes_loaded s (word pc)
@@ -5052,7 +5051,6 @@ let P384_JSCALARMULBASE_SUBROUTINE_CORRECT = time prove
          (word tables,46176); (scalar,48)] /\
     ALL (nonoverlapping (res,144))
         [(word pc,LENGTH (p384_jscalarmulbase_mc pc tables));
-         (word tables,46176);
          (word_sub stackpointer (word 1120),1128)]
     ==> ensures x86
          (\s. bytes_loaded s (word pc)
@@ -5159,7 +5157,6 @@ let P384_JSCALARMULBASE_NOIBT_WINDOWS_SUBROUTINE_CORRECT = time prove
          (word tables,46176); (scalar,48)] /\
     ALL (nonoverlapping (res,144))
         [(word pc,LENGTH (p384_jscalarmulbase_windows_tmc pc tables));
-         (word tables,46176);
          (word_sub stackpointer (word 1312),1320)]
     ==> ensures x86
          (\s. bytes_loaded s (word pc)
@@ -5212,7 +5209,6 @@ let P384_JSCALARMULBASE_WINDOWS_SUBROUTINE_CORRECT = time prove
          (word tables,46176); (scalar,48)] /\
     ALL (nonoverlapping (res,144))
         [(word pc,LENGTH (p384_jscalarmulbase_windows_mc pc tables));
-         (word tables,46176);
          (word_sub stackpointer (word 1312),1320)]
     ==> ensures x86
          (\s. bytes_loaded s (word pc)
@@ -5359,7 +5355,7 @@ let P384_JSCALARMULBASE_SAFE = time prove
            riprel32_within_bounds tables (pc + 531) /\
            ALL (nonoverlapping (stackpointer,1072))
            [word pc,14456; word tables,46176; res,144; scalar,48] /\
-           ALL (nonoverlapping (res,144)) [word pc,14456; word tables,46176]
+           ALL (nonoverlapping (res,144)) [word pc,14456]
            ==> ensures x86
                (\s.
                     bytes_loaded s (word pc)
@@ -5405,7 +5401,7 @@ let p384_jscalarmulbase_noibt_safe_goal =
          word tables,46176; scalar,48] /\
         ALL (nonoverlapping (res,144))
         [word pc,LENGTH (p384_jscalarmulbase_tmc pc tables);
-         word tables,46176; word_sub stackpointer (word 1120),1128]
+         word_sub stackpointer (word 1120),1128]
         ==> ensures x86
             (\s.
                  bytes_loaded s (word pc)
@@ -5462,7 +5458,7 @@ let P384_JSCALARMULBASE_SUBROUTINE_SAFE = time prove
          word tables,46176; scalar,48] /\
         ALL (nonoverlapping (res,144))
         [word pc,LENGTH (p384_jscalarmulbase_mc pc tables);
-         word tables,46176; word_sub stackpointer (word 1120),1128]
+         word_sub stackpointer (word 1120),1128]
         ==> ensures x86
             (\s.
                  bytes_loaded s (word pc)
@@ -5512,7 +5508,7 @@ let P384_JSCALARMULBASE_NOIBT_WINDOWS_SUBROUTINE_SAFE = time prove
          word tables,46176; scalar,48] /\
         ALL (nonoverlapping (res,144))
         [word pc,LENGTH (p384_jscalarmulbase_windows_tmc pc tables);
-         word tables,46176; word_sub stackpointer (word 1312),1320]
+         word_sub stackpointer (word 1312),1320]
         ==> ensures x86
             (\s.
                  bytes_loaded s (word pc)
@@ -5559,7 +5555,7 @@ let P384_JSCALARMULBASE_WINDOWS_SUBROUTINE_SAFE = time prove
          word tables,46176; scalar,48] /\
         ALL (nonoverlapping (res,144))
         [word pc,LENGTH (p384_jscalarmulbase_windows_mc pc tables);
-         word tables,46176; word_sub stackpointer (word 1312),1320]
+         word_sub stackpointer (word 1312),1320]
         ==> ensures x86
             (\s.
                  bytes_loaded s (word pc)

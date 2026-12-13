@@ -7535,7 +7535,7 @@ let P384_MONTJSCALARMULBASE_ALT_CORRECT = time prove
         riprel32_within_bounds tables (pc + 0x213) /\
         ALL (nonoverlapping (stackpointer,976))
             [(word pc,0x58ae); (word tables,46176); (res,144); (scalar,48)] /\
-        ALL (nonoverlapping (res,144)) [(word pc,0x58ae); (word tables,46176)]
+        ALL (nonoverlapping (res,144)) [(word pc,0x58ae)]
         ==> ensures x86
              (\s. bytes_loaded s (word pc)
                     (p384_montjscalarmulbase_alt_tmc pc tables) /\
@@ -7572,7 +7572,6 @@ let p384_montjscalarmulbase_alt_noibt_goal =
          (word tables,46176); (scalar,48)] /\
     ALL (nonoverlapping (res,144))
         [(word pc,LENGTH (p384_montjscalarmulbase_alt_tmc pc tables));
-         (word tables,46176);
          (word_sub stackpointer (word 1024),1032)]
     ==> ensures x86
          (\s. bytes_loaded s (word pc)
@@ -7633,7 +7632,6 @@ let P384_MONTJSCALARMULBASE_ALT_SUBROUTINE_CORRECT = time prove
          (word tables,46176); (scalar,48)] /\
     ALL (nonoverlapping (res,144))
         [(word pc,LENGTH (p384_montjscalarmulbase_alt_mc pc tables));
-         (word tables,46176);
          (word_sub stackpointer (word 1024),1032)]
     ==> ensures x86
          (\s. bytes_loaded s (word pc)
@@ -7726,7 +7724,6 @@ let P384_MONTJSCALARMULBASE_ALT_NOIBT_WINDOWS_SUBROUTINE_CORRECT = time prove
          (word tables,46176); (scalar,48)] /\
     ALL (nonoverlapping (res,144))
         [(word pc,LENGTH (p384_montjscalarmulbase_alt_windows_tmc pc tables));
-         (word tables,46176);
          (word_sub stackpointer (word 1168),1176)]
     ==> ensures x86
          (\s. bytes_loaded s (word pc)
@@ -7779,7 +7776,6 @@ let P384_MONTJSCALARMULBASE_ALT_WINDOWS_SUBROUTINE_CORRECT = time prove
          (word tables,46176); (scalar,48)] /\
     ALL (nonoverlapping (res,144))
         [(word pc,LENGTH (p384_montjscalarmulbase_alt_windows_mc pc tables));
-         (word tables,46176);
          (word_sub stackpointer (word 1168),1176)]
     ==> ensures x86
          (\s. bytes_loaded s (word pc)
@@ -7928,7 +7924,7 @@ let P384_MONTJSCALARMULBASE_ALT_SAFE = time prove
            riprel32_within_bounds tables (pc + 531) /\
            ALL (nonoverlapping (stackpointer,976))
            [word pc,22702; word tables,46176; res,144; scalar,48] /\
-           ALL (nonoverlapping (res,144)) [word pc,22702; word tables,46176]
+           ALL (nonoverlapping (res,144)) [word pc,22702]
            ==> ensures x86
                (\s.
                     bytes_loaded s (word pc)
@@ -7974,7 +7970,7 @@ let p384_montjscalarmulbase_alt_noibt_safe_goal =
          word tables,46176; scalar,48] /\
         ALL (nonoverlapping (res,144))
         [word pc,LENGTH (p384_montjscalarmulbase_alt_tmc pc tables);
-         word tables,46176; word_sub stackpointer (word 1024),1032]
+         word_sub stackpointer (word 1024),1032]
         ==> ensures x86
             (\s.
                  bytes_loaded s (word pc)
@@ -8031,7 +8027,7 @@ let P384_MONTJSCALARMULBASE_ALT_SUBROUTINE_SAFE = time prove
          word tables,46176; scalar,48] /\
         ALL (nonoverlapping (res,144))
         [word pc,LENGTH (p384_montjscalarmulbase_alt_mc pc tables);
-         word tables,46176; word_sub stackpointer (word 1024),1032]
+         word_sub stackpointer (word 1024),1032]
         ==> ensures x86
             (\s.
                  bytes_loaded s (word pc)
@@ -8081,7 +8077,7 @@ let P384_MONTJSCALARMULBASE_ALT_NOIBT_WINDOWS_SUBROUTINE_SAFE = time prove
          word tables,46176; scalar,48] /\
         ALL (nonoverlapping (res,144))
         [word pc,LENGTH (p384_montjscalarmulbase_alt_windows_tmc pc tables);
-         word tables,46176; word_sub stackpointer (word 1168),1176]
+         word_sub stackpointer (word 1168),1176]
         ==> ensures x86
             (\s.
                  bytes_loaded s (word pc)
@@ -8128,7 +8124,7 @@ let P384_MONTJSCALARMULBASE_ALT_WINDOWS_SUBROUTINE_SAFE = time prove
          word tables,46176; scalar,48] /\
         ALL (nonoverlapping (res,144))
         [word pc,LENGTH (p384_montjscalarmulbase_alt_windows_mc pc tables);
-         word tables,46176; word_sub stackpointer (word 1168),1176]
+         word_sub stackpointer (word 1168),1176]
         ==> ensures x86
             (\s.
                  bytes_loaded s (word pc)
