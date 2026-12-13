@@ -15552,6 +15552,101 @@ int test_p256_scalarmulbase_alt(void)
   return 0;
 }
 
+// Helpers for the P-384 point-operation tests.
+
+// A random field element, fully reduced as the specifications require.
+
+static void p384_random_coord(uint64_t *x)
+{ uint64_t t[6];
+  random_bignum(6,t);
+  reference_mod(6,x,t,p_384);
+}
+
+// A representation of the point at infinity: z = 0 with random (but
+// reduced) x and y, in either plain or Montgomery form.
+
+static void p384_infinity(uint64_t *p)
+{ p384_random_coord(p);
+  p384_random_coord(p+6);
+  bignum_of_word(6,p+12,0);
+}
+
+// With probability 1/8, replace the random inputs of a point addition test
+// by a directed case that random inputs essentially never hit: the point
+// at infinity as either input or both, or P1 = -P2 for finite points, with
+// P1 an independently scaled representation of -P2. Equal finite inputs
+// are excluded by the specifications of jadd and jmixadd, so y2 is made
+// nonzero, ensuring -P2 /= P2. For the mixed addition (mixed != 0) p2 is
+// an affine pair (x,y), and only p1 can be at infinity. The coordinates
+// are plain or, if mont != 0, in the Montgomery domain, and the scaling is
+// done in the matching form. Returns nonzero if a directed case was set up.
+
+static int p384_directed_points(uint64_t *p1,uint64_t *p2,int mixed,int mont)
+{ uint64_t l[6], l2[6], l3[6];
+  int which;
+  if ((rand() & 7) != 0) return 0;
+
+  // 0: p1 at infinity, 1: p2 at infinity, 2: both, 3: P1 = -P2
+
+  if (mixed) which = (rand() & 1) ? 0 : 3;
+  else which = rand() & 3;
+  if (which == 0 || which == 2) p384_infinity(p1);
+  if (which == 1 || which == 2) p384_infinity(p2);
+  if (which == 3)
+   { if (bignum_iszero(6,p2+6)) bignum_of_word(6,p2+6,1);
+     if (!mixed && bignum_iszero(6,p2+12)) bignum_of_word(6,p2+12,1);
+     do p384_random_coord(l); while (bignum_iszero(6,l));
+     if (mont)
+      { bignum_montsqr_p384_alt(l2,l);
+        bignum_montmul_p384_alt(l3,l2,l);
+        bignum_montmul_p384_alt(p1,p2,l2);
+        bignum_montmul_p384_alt(p1+6,p2+6,l3);
+        if (mixed) bignum_copy(6,p1+12,6,l);
+        else bignum_montmul_p384_alt(p1+12,p2+12,l);
+      }
+     else
+      { bignum_sqr_p384_alt(l2,l);
+        bignum_mul_p384_alt(l3,l2,l);
+        bignum_mul_p384_alt(p1,p2,l2);
+        bignum_mul_p384_alt(p1+6,p2+6,l3);
+        if (mixed) bignum_copy(6,p1+12,6,l);
+        else bignum_mul_p384_alt(p1+12,p2+12,l);
+      }
+     bignum_neg_p384(p1+6,p1+6);
+   }
+  return 1;
+}
+
+// Compare a P-384 point-operation result with the reference result as
+// points, for cases where the representation need not be the reference's
+// (e.g. the directed cases above): the result must have reduced
+// coordinates and z = 0 exactly when the reference has z = 0, and must
+// otherwise give the same affine point. The coordinates are plain or, if
+// mont != 0, in the Montgomery domain. Returns nonzero on a disparity.
+
+static int p384_point_disparity(uint64_t *res,uint64_t *ref,int mont)
+{ uint64_t a[18], b[18], aa[12], ab[12];
+  int i;
+  if (!(bignum_lt(6,res,6,p_384) && bignum_lt(6,res+6,6,p_384) &&
+        bignum_lt(6,res+12,6,p_384))) return 1;
+  if ((bignum_iszero(6,res+12) != 0) != (bignum_iszero(6,ref+12) != 0))
+    return 1;
+  if (bignum_iszero(6,ref+12)) return 0;
+  for (i = 0; i < 3; ++i)
+   { if (mont)
+      { bignum_copy(6,a+6*i,6,res+6*i);
+        bignum_copy(6,b+6*i,6,ref+6*i);
+      }
+     else
+      { bignum_tomont_p384_alt(a+6*i,res+6*i);
+        bignum_tomont_p384_alt(b+6*i,ref+6*i);
+      }
+   }
+  reference_to_affine(6,aa,a,p_384);
+  reference_to_affine(6,ab,b,p_384);
+  return reference_compare(12,aa,12,ab) != 0;
+}
+
 int test_p384_jadd_specific(const char *name,
                             void (*f)(uint64_t *p3, const uint64_t *p1,
                                       const uint64_t *p2))
@@ -15559,7 +15654,7 @@ int test_p384_jadd_specific(const char *name,
   printf("Testing %s with %d cases\n",name,tests);
   k = 6;
 
-  int c;
+  int c, special;
   for (t = 0; t < tests; ++t)
    { random_bignum(k,b0); reference_mod(k,b1,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b1+k,b0,p_384);
@@ -15568,10 +15663,16 @@ int test_p384_jadd_specific(const char *name,
      random_bignum(k,b0); reference_mod(k,b2+k,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b2+2*k,b0,p_384);
 
+     special = p384_directed_points(b1,b2,0,0);
+
      f(b3,b1,b2);
      reference_jadd(k,b4,b1,b2,p_384);
 
-     c = reference_compare(3*k,b3,3*k,b4);
+     // Directed cases need not give the reference's representation of the
+     // result, e.g. with both inputs at infinity, so compare them as points
+
+     if (special) c = p384_point_disparity(b3,b4,0);
+     else c = reference_compare(3*k,b3,3*k,b4);
      if (c != 0)
       { printf("### Disparity: [size %4"PRIu64"] "
                "<...0x%016"PRIx64"> + <...0x%016"PRIx64"> = "
@@ -15609,6 +15710,7 @@ int test_p384_jdouble_specific(const char *name,
    { random_bignum(k,b0); reference_mod(k,b1,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b1+k,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b1+2*k,b0,p_384);
+     if ((rand() & 7) == 0) p384_infinity(b1);
 
      f(b3,b1);
      reference_jdouble(k,b4,b1,aa_384,p_384);
@@ -15666,7 +15768,7 @@ int test_p384_jmixadd_specific(const char *name,
   printf("Testing %s with %d cases\n",name,tests);
   k = 6;
 
-  int c;
+  int c, special;
   for (t = 0; t < tests; ++t)
    { random_bignum(k,b0); reference_mod(k,b1,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b1+k,b0,p_384);
@@ -15674,10 +15776,16 @@ int test_p384_jmixadd_specific(const char *name,
      random_bignum(k,b0); reference_mod(k,b2,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b2+k,b0,p_384);
 
+     special = p384_directed_points(b1,b2,1,0);
+
      f(b3,b1,b2);
      reference_jmixadd(k,b4,b1,b2,p_384);
 
-     c = reference_compare(3*k,b3,3*k,b4);
+     // Directed cases need not give the reference's representation of the
+     // result, e.g. with both inputs at infinity, so compare them as points
+
+     if (special) c = p384_point_disparity(b3,b4,0);
+     else c = reference_compare(3*k,b3,3*k,b4);
      if (c != 0)
       { printf("### Disparity: [size %4"PRIu64"] "
                "<...0x%016"PRIx64"> + <...0x%016"PRIx64"> = "
@@ -15736,20 +15844,27 @@ int test_p384_jscalarmul_specific(const char *name,
      // Select an affine point actually on the curve to test.
      // In general it may not agree for random (x,y)
      // since algorithms often rely on points being on the curve.
+     // The point is r * G for a random r, which is kept (mod n_384):
+     // if r = 0 (mod n_384) the affine form returned for the point at
+     // infinity is (0,0), which is not on the curve.
 
      random_bignum(k,b0);
      reference_scalarmul(k,b2,b0,gen_p384,p_384,n_384,a_384);
+     reference_mod(k,b7,b0,n_384);
 
      // Pick a nonzero z coordinate and scale things, except if
-     // z = 0, in which case randomize x and y as well. This is
-     // a representation of the point at infinity (group identity).
+     // z = 0 or r * G is the point at infinity: then take z = 0 and
+     // randomize x and y as well (reduced mod p_384, as the
+     // specification requires). This is a representation of the
+     // point at infinity (group identity).
 
      random_bignum(k,b0);
      reference_mod(k,b2+2*k,b0,p_384);
-     if ((rand() & 31) < 2) bignum_of_word(k,b2+2*k,0);
+     if ((rand() & 31) < 2 || bignum_iszero(k,b7))
+       bignum_of_word(k,b2+2*k,0);
      if (bignum_iszero(k,b2+2*k))
-      { random_bignum(k,b2);
-        random_bignum(k,b2+k);
+      { random_bignum(k,b0); reference_mod(k,b2,b0,p_384);
+        random_bignum(k,b0); reference_mod(k,b2+k,b0,p_384);
       }
      else
       { bignum_tomont_p384_alt(b0,b2+2*k);
@@ -15763,13 +15878,27 @@ int test_p384_jscalarmul_specific(const char *name,
       }
 
      f(b5,b1,b2);
+     reference_jscalarmul(k,b6,b1,b2,p_384,n_384,aa_384);
 
-     // The point at infinity as input must give the point at infinity
+     // The output coordinates should all be reduced mod p_384, and z
+     // should be zero exactly when the reference result is the point at
+     // infinity (e.g. for the point at infinity as input), which the
+     // affine comparison below cannot tell from (0,0,1)
 
-     if (bignum_iszero(k,b2+2*k) && !bignum_iszero(k,b5+2*k))
+     if (!bignum_lt(k,b5,k,p_384) ||
+         !bignum_lt(k,b5+k,k,p_384) ||
+         !bignum_lt(k,b5+2*k,k,p_384))
       { printf("### Disparity: [size %4"PRIu64"] "
-               "<...0x%016"PRIx64",-> * infinity gives nonzero z\n",
-               k,b1[0]);
+               "<...0x%016"PRIx64",-> * ...0x%016"PRIx64" "
+               "has unreduced coordinates\n",
+               k,b1[0],b2[0]);
+        return 1;
+      }
+     if ((bignum_iszero(k,b5+2*k) != 0) != (bignum_iszero(k,b6+2*k) != 0))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64",-> * ...0x%016"PRIx64" "
+               "has z %s0 unlike the reference\n",
+               k,b1[0],b2[0],bignum_iszero(k,b5+2*k) ? "= " : "/= ");
         return 1;
       }
 
@@ -15778,7 +15907,6 @@ int test_p384_jscalarmul_specific(const char *name,
      bignum_tomont_p384_alt(b5+2*k,b5+2*k);
      reference_to_affine(k,b3,b5,p_384);
 
-     reference_jscalarmul(k,b6,b1,b2,p_384,n_384,aa_384);
      bignum_tomont_p384_alt(b6,b6);
      bignum_tomont_p384_alt(b6+k,b6+k);
      bignum_tomont_p384_alt(b6+2*k,b6+2*k);
@@ -15875,6 +16003,18 @@ int test_p384_jscalarmulbase(void)
         return 1;
       }
 
+     // z should be zero exactly when the scalar is 0 mod n_384, i.e. for
+     // the point at infinity, which the affine comparison below cannot
+     // tell from (0,0,1)
+
+     reference_mod(k,b6,b1,n_384);
+     if ((bignum_iszero(k,b5+2*k) != 0) != (bignum_iszero(k,b6) != 0))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" has z %s0\n",
+               k,b1[0],bignum_iszero(k,b5+2*k) ? "= " : "/= ");
+        return 1;
+      }
+
      // The output is in plain Jacobian form, so map it into the
      // Montgomery domain for the reference affine conversion
 
@@ -15966,6 +16106,18 @@ int test_p384_jscalarmulbase_alt(void)
         return 1;
       }
 
+     // z should be zero exactly when the scalar is 0 mod n_384, i.e. for
+     // the point at infinity, which the affine comparison below cannot
+     // tell from (0,0,1)
+
+     reference_mod(k,b6,b1,n_384);
+     if ((bignum_iszero(k,b5+2*k) != 0) != (bignum_iszero(k,b6) != 0))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" has z %s0\n",
+               k,b1[0],bignum_iszero(k,b5+2*k) ? "= " : "/= ");
+        return 1;
+      }
+
      // The output is in plain coordinates, so map it into the Montgomery
      // domain before the conversion to affine form
 
@@ -16045,14 +16197,15 @@ int test_p384_jscalarmuldouble_VARIABLE_TIME(void)
      // or r = 0 (mod n_384), when the affine form returned above is not
      // on the curve. In those cases use instead a representation of the
      // point at infinity (group identity) with z = 0 and randomized
-     // x and y, and take r = 0 below.
+     // x and y (reduced mod p_384, as the specification requires), and
+     // take r = 0 below.
 
      random_bignum(k,b3);
      reference_mod(k,b2+2*k,b3,p_384);
      reference_mod(k,b7,b0,n_384);
      if (bignum_iszero(k,b2+2*k) || bignum_iszero(k,b7))
-      { random_bignum(k,b2);
-        random_bignum(k,b2+k);
+      { random_bignum(k,b3); reference_mod(k,b2,b3,p_384);
+        random_bignum(k,b3); reference_mod(k,b2+k,b3,p_384);
         bignum_of_word(k,b2+2*k,0);
         bignum_of_word(k,b0,0);
       }
@@ -16118,6 +16271,18 @@ int test_p384_jscalarmuldouble_VARIABLE_TIME(void)
      reference_copy(2*k,b7,k,b6);
      reference_add_samelen(2*k,b7,b7,b8);
      reference_mod(2*k,b10,b7,b9);
+
+     // z should be zero exactly when nr + bscalar = 0 (mod n_384), i.e.
+     // for the point at infinity, which the affine comparison below
+     // cannot tell from (0,0,1)
+
+     if ((bignum_iszero(k,b5+2*k) != 0) != (bignum_iszero(2*k,b10) != 0))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" * P + ...0x%016"PRIx64" * G "
+               "has z %s0\n",
+               k,b1[0],b6[0],bignum_iszero(k,b5+2*k) ? "= " : "/= ");
+        return 1;
+      }
 
      bignum_tomont_p384(b5,b5);
      bignum_tomont_p384(b5+k,b5+k);
@@ -16197,14 +16362,15 @@ int test_p384_jscalarmuldouble_VARIABLE_TIME_alt(void)
      // or r = 0 (mod n_384), when the affine form returned above is not
      // on the curve. In those cases use instead a representation of the
      // point at infinity (group identity) with z = 0 and randomized
-     // x and y, and take r = 0 below.
+     // x and y (reduced mod p_384, as the specification requires), and
+     // take r = 0 below.
 
      random_bignum(k,b3);
      reference_mod(k,b2+2*k,b3,p_384);
      reference_mod(k,b7,b0,n_384);
      if (bignum_iszero(k,b2+2*k) || bignum_iszero(k,b7))
-      { random_bignum(k,b2);
-        random_bignum(k,b2+k);
+      { random_bignum(k,b3); reference_mod(k,b2,b3,p_384);
+        random_bignum(k,b3); reference_mod(k,b2+k,b3,p_384);
         bignum_of_word(k,b2+2*k,0);
         bignum_of_word(k,b0,0);
       }
@@ -16271,6 +16437,18 @@ int test_p384_jscalarmuldouble_VARIABLE_TIME_alt(void)
      reference_add_samelen(2*k,b7,b7,b8);
      reference_mod(2*k,b10,b7,b9);
 
+     // z should be zero exactly when nr + bscalar = 0 (mod n_384), i.e.
+     // for the point at infinity, which the affine comparison below
+     // cannot tell from (0,0,1)
+
+     if ((bignum_iszero(k,b5+2*k) != 0) != (bignum_iszero(2*k,b10) != 0))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" * P + ...0x%016"PRIx64" * G "
+               "has z %s0\n",
+               k,b1[0],b6[0],bignum_iszero(k,b5+2*k) ? "= " : "/= ");
+        return 1;
+      }
+
      bignum_tomont_p384_alt(b5,b5);
      bignum_tomont_p384_alt(b5+k,b5+k);
      bignum_tomont_p384_alt(b5+2*k,b5+2*k);
@@ -16304,7 +16482,7 @@ int test_p384_montjadd(void)
   printf("Testing p384_montjadd with %d cases\n",tests);
   k = 6;
 
-  int c;
+  int c, special;
   for (t = 0; t < tests; ++t)
    { random_bignum(k,b0); reference_mod(k,b1,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b1+k,b0,p_384);
@@ -16313,10 +16491,16 @@ int test_p384_montjadd(void)
      random_bignum(k,b0); reference_mod(k,b2+k,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b2+2*k,b0,p_384);
 
+     special = p384_directed_points(b1,b2,0,1);
+
      p384_montjadd(b3,b1,b2);
      reference_montjadd(k,b4,b1,b2,p_384);
 
-     c = reference_compare(3*k,b3,3*k,b4);
+     // Directed cases need not give the reference's representation of the
+     // result, e.g. with both inputs at infinity, so compare them as points
+
+     if (special) c = p384_point_disparity(b3,b4,1);
+     else c = reference_compare(3*k,b3,3*k,b4);
      if (c != 0)
       { printf("### Disparity: [size %4"PRIu64"] "
                "<...0x%016"PRIx64"> + <...0x%016"PRIx64"> = "
@@ -16340,7 +16524,7 @@ int test_p384_montjadd_alt(void)
   printf("Testing p384_montjadd_alt with %d cases\n",tests);
   k = 6;
 
-  int c;
+  int c, special;
   for (t = 0; t < tests; ++t)
    { random_bignum(k,b0); reference_mod(k,b1,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b1+k,b0,p_384);
@@ -16349,10 +16533,16 @@ int test_p384_montjadd_alt(void)
      random_bignum(k,b0); reference_mod(k,b2+k,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b2+2*k,b0,p_384);
 
+     special = p384_directed_points(b1,b2,0,1);
+
      p384_montjadd_alt(b3,b1,b2);
      reference_montjadd(k,b4,b1,b2,p_384);
 
-     c = reference_compare(3*k,b3,3*k,b4);
+     // Directed cases need not give the reference's representation of the
+     // result, e.g. with both inputs at infinity, so compare them as points
+
+     if (special) c = p384_point_disparity(b3,b4,1);
+     else c = reference_compare(3*k,b3,3*k,b4);
      if (c != 0)
       { printf("### Disparity: [size %4"PRIu64"] "
                "<...0x%016"PRIx64"> + <...0x%016"PRIx64"> = "
@@ -16376,16 +16566,22 @@ int test_p384_montjdouble(void)
   printf("Testing p384_montjdouble with %d cases\n",tests);
   k = 6;
 
-  int c;
+  int c, special;
   for (t = 0; t < tests; ++t)
    { random_bignum(k,b0); reference_mod(k,b1,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b1+k,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b1+2*k,b0,p_384);
+     special = ((rand() & 7) == 0);
+     if (special) p384_infinity(b1);
 
      reference_montjdouble(k,b4,b1,a_384,p_384);
      p384_montjdouble(b3,b1);
 
-     c = reference_compare(3*k,b3,3*k,b4);
+     // The point at infinity as input need not give the reference's
+     // representation of the result, so compare it as a point
+
+     if (special) c = p384_point_disparity(b3,b4,1);
+     else c = reference_compare(3*k,b3,3*k,b4);
      if (c != 0)
       { printf("### Disparity: [size %4"PRIu64"] "
                "2 * <...0x%016"PRIx64"> = "
@@ -16409,16 +16605,22 @@ int test_p384_montjdouble_alt(void)
   printf("Testing p384_montjdouble_alt with %d cases\n",tests);
   k = 6;
 
-  int c;
+  int c, special;
   for (t = 0; t < tests; ++t)
    { random_bignum(k,b0); reference_mod(k,b1,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b1+k,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b1+2*k,b0,p_384);
+     special = ((rand() & 7) == 0);
+     if (special) p384_infinity(b1);
 
      reference_montjdouble(k,b4,b1,a_384,p_384);
      p384_montjdouble_alt(b3,b1);
 
-     c = reference_compare(3*k,b3,3*k,b4);
+     // The point at infinity as input need not give the reference's
+     // representation of the result, so compare it as a point
+
+     if (special) c = p384_point_disparity(b3,b4,1);
+     else c = reference_compare(3*k,b3,3*k,b4);
      if (c != 0)
       { printf("### Disparity: [size %4"PRIu64"] "
                "2 * <...0x%016"PRIx64"> = "
@@ -16442,17 +16644,23 @@ int test_p384_montjmixadd(void)
   printf("Testing p384_montjmixadd with %d cases\n",tests);
   k = 6;
 
-  int c;
+  int c, special;
   for (t = 0; t < tests; ++t)
    { random_bignum(k,b0); reference_mod(k,b1,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b1+k,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b1+2*k,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b2,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b2+k,b0,p_384);
+     special = p384_directed_points(b1,b2,1,1);
+
      p384_montjmixadd(b3,b1,b2);
      reference_montjmixadd(k,b4,b1,b2,p_384);
 
-     c = reference_compare(3*k,b3,3*k,b4);
+     // Directed cases need not give the reference's representation of the
+     // result, e.g. with both inputs at infinity, so compare them as points
+
+     if (special) c = p384_point_disparity(b3,b4,1);
+     else c = reference_compare(3*k,b3,3*k,b4);
      if (c != 0)
       { printf("### Disparity: [size %4"PRIu64"] "
                "<...0x%016"PRIx64"> + <...0x%016"PRIx64"> = "
@@ -16476,17 +16684,23 @@ int test_p384_montjmixadd_alt(void)
   printf("Testing p384_montjmixadd_alt with %d cases\n",tests);
   k = 6;
 
-  int c;
+  int c, special;
   for (t = 0; t < tests; ++t)
    { random_bignum(k,b0); reference_mod(k,b1,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b1+k,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b1+2*k,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b2,b0,p_384);
      random_bignum(k,b0); reference_mod(k,b2+k,b0,p_384);
+     special = p384_directed_points(b1,b2,1,1);
+
      p384_montjmixadd_alt(b3,b1,b2);
      reference_montjmixadd(k,b4,b1,b2,p_384);
 
-     c = reference_compare(3*k,b3,3*k,b4);
+     // Directed cases need not give the reference's representation of the
+     // result, e.g. with both inputs at infinity, so compare them as points
+
+     if (special) c = p384_point_disparity(b3,b4,1);
+     else c = reference_compare(3*k,b3,3*k,b4);
      if (c != 0)
       { printf("### Disparity: [size %4"PRIu64"] "
                "<...0x%016"PRIx64"> + <...0x%016"PRIx64"> = "
@@ -16534,24 +16748,31 @@ int test_p384_montjscalarmul(void)
      // Select an affine point actually on the curve to test.
      // In general it may not agree for random (x,y)
      // since algorithms often rely on points being on the curve.
+     // The point is r * G for a random r, which is kept (mod n_384):
+     // if r = 0 (mod n_384) the affine form returned for the point at
+     // infinity is (0,0), which is not on the curve.
 
      random_bignum(k,b0);
      reference_scalarmul(k,b2,b0,gen_p384,p_384,n_384,a_384);
+     reference_mod(k,b7,b0,n_384);
 
      // Map (x,y) into Montgomery form (x',y')
      bignum_tomont_p384(b2,b2);
      bignum_tomont_p384(b2+k,b2+k);
 
      // Pick a nonzero z coordinate and scale things, except if
-     // z = 0, in which case randomize x and y as well. This is
-     // a representation of the point at infinity (group identity).
+     // z = 0 or r * G is the point at infinity: then take z = 0 and
+     // randomize x and y as well (reduced mod p_384, as the
+     // specification requires). This is a representation of the
+     // point at infinity (group identity).
 
      random_bignum(k,b0);
      reference_mod(k,b2+2*k,b0,p_384);
-     if ((rand() & 31) < 2) bignum_of_word(k,b2+2*k,0);
+     if ((rand() & 31) < 2 || bignum_iszero(k,b7))
+       bignum_of_word(k,b2+2*k,0);
      if (bignum_iszero(k,b2+2*k))
-      { random_bignum(k,b2);
-        random_bignum(k,b2+k);
+      { random_bignum(k,b0); reference_mod(k,b2,b0,p_384);
+        random_bignum(k,b0); reference_mod(k,b2+k,b0,p_384);
       }
      else
       { bignum_montsqr_p384_alt(b0,b2+2*k);
@@ -16561,20 +16782,32 @@ int test_p384_montjscalarmul(void)
       }
 
      p384_montjscalarmul(b5,b1,b2);
+     reference_montjscalarmul(k,b6,b1,b2,p_384,n_384,a_384);
 
-     // The point at infinity as input must give the point at infinity
+     // The output coordinates should all be reduced mod p_384, and z
+     // should be zero exactly when the reference result is the point at
+     // infinity (e.g. for the point at infinity as input), which the
+     // affine comparison below cannot tell from (0,0,1)
 
-     if (bignum_iszero(k,b2+2*k) && !bignum_iszero(k,b5+2*k))
+     if (!bignum_lt(k,b5,k,p_384) ||
+         !bignum_lt(k,b5+k,k,p_384) ||
+         !bignum_lt(k,b5+2*k,k,p_384))
       { printf("### Disparity: [size %4"PRIu64"] "
-               "<...0x%016"PRIx64",-> * infinity gives nonzero z\n",
-               k,b1[0]);
+               "<...0x%016"PRIx64",-> * ...0x%016"PRIx64" "
+               "has unreduced coordinates\n",
+               k,b1[0],b2[0]);
+        return 1;
+      }
+     if ((bignum_iszero(k,b5+2*k) != 0) != (bignum_iszero(k,b6+2*k) != 0))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64",-> * ...0x%016"PRIx64" "
+               "has z %s0 unlike the reference\n",
+               k,b1[0],b2[0],bignum_iszero(k,b5+2*k) ? "= " : "/= ");
         return 1;
       }
 
      reference_to_affine(k,b3,b5,p_384);
-
-     reference_montjscalarmul(k,b5,b1,b2,p_384,n_384,a_384);
-     reference_to_affine(k,b4,b5,p_384);
+     reference_to_affine(k,b4,b6,p_384);
 
      c = reference_compare(2*k,b3,2*k,b4);
      if (c != 0)
@@ -16625,24 +16858,31 @@ int test_p384_montjscalarmul_alt(void)
      // Select an affine point actually on the curve to test.
      // In general it may not agree for random (x,y)
      // since algorithms often rely on points being on the curve.
+     // The point is r * G for a random r, which is kept (mod n_384):
+     // if r = 0 (mod n_384) the affine form returned for the point at
+     // infinity is (0,0), which is not on the curve.
 
      random_bignum(k,b0);
      reference_scalarmul(k,b2,b0,gen_p384,p_384,n_384,a_384);
+     reference_mod(k,b7,b0,n_384);
 
      // Map (x,y) into Montgomery form (x',y')
      bignum_tomont_p384_alt(b2,b2);
      bignum_tomont_p384_alt(b2+k,b2+k);
 
      // Pick a nonzero z coordinate and scale things, except if
-     // z = 0, in which case randomize x and y as well. This is
-     // a representation of the point at infinity (group identity).
+     // z = 0 or r * G is the point at infinity: then take z = 0 and
+     // randomize x and y as well (reduced mod p_384, as the
+     // specification requires). This is a representation of the
+     // point at infinity (group identity).
 
      random_bignum(k,b0);
      reference_mod(k,b2+2*k,b0,p_384);
-     if ((rand() & 31) < 2) bignum_of_word(k,b2+2*k,0);
+     if ((rand() & 31) < 2 || bignum_iszero(k,b7))
+       bignum_of_word(k,b2+2*k,0);
      if (bignum_iszero(k,b2+2*k))
-      { random_bignum(k,b2);
-        random_bignum(k,b2+k);
+      { random_bignum(k,b0); reference_mod(k,b2,b0,p_384);
+        random_bignum(k,b0); reference_mod(k,b2+k,b0,p_384);
       }
      else
       { bignum_montsqr_p384_alt(b0,b2+2*k);
@@ -16652,20 +16892,32 @@ int test_p384_montjscalarmul_alt(void)
       }
 
      p384_montjscalarmul_alt(b5,b1,b2);
+     reference_montjscalarmul(k,b6,b1,b2,p_384,n_384,a_384);
 
-     // The point at infinity as input must give the point at infinity
+     // The output coordinates should all be reduced mod p_384, and z
+     // should be zero exactly when the reference result is the point at
+     // infinity (e.g. for the point at infinity as input), which the
+     // affine comparison below cannot tell from (0,0,1)
 
-     if (bignum_iszero(k,b2+2*k) && !bignum_iszero(k,b5+2*k))
+     if (!bignum_lt(k,b5,k,p_384) ||
+         !bignum_lt(k,b5+k,k,p_384) ||
+         !bignum_lt(k,b5+2*k,k,p_384))
       { printf("### Disparity: [size %4"PRIu64"] "
-               "<...0x%016"PRIx64",-> * infinity gives nonzero z\n",
-               k,b1[0]);
+               "<...0x%016"PRIx64",-> * ...0x%016"PRIx64" "
+               "has unreduced coordinates\n",
+               k,b1[0],b2[0]);
+        return 1;
+      }
+     if ((bignum_iszero(k,b5+2*k) != 0) != (bignum_iszero(k,b6+2*k) != 0))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "<...0x%016"PRIx64",-> * ...0x%016"PRIx64" "
+               "has z %s0 unlike the reference\n",
+               k,b1[0],b2[0],bignum_iszero(k,b5+2*k) ? "= " : "/= ");
         return 1;
       }
 
      reference_to_affine(k,b3,b5,p_384);
-
-     reference_montjscalarmul(k,b5,b1,b2,p_384,n_384,a_384);
-     reference_to_affine(k,b4,b5,p_384);
+     reference_to_affine(k,b4,b6,p_384);
 
      c = reference_compare(2*k,b3,2*k,b4);
      if (c != 0)
@@ -16746,6 +16998,18 @@ int test_p384_montjscalarmulbase(void)
       { printf("### Disparity: [size %4"PRIu64"] "
                "base * ...0x%016"PRIx64" has unreduced coordinates\n",
                k,b1[0]);
+        return 1;
+      }
+
+     // z should be zero exactly when the scalar is 0 mod n_384, i.e. for
+     // the point at infinity, which the affine comparison below cannot
+     // tell from (0,0,1)
+
+     reference_mod(k,b6,b1,n_384);
+     if ((bignum_iszero(k,b5+2*k) != 0) != (bignum_iszero(k,b6) != 0))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" has z %s0\n",
+               k,b1[0],bignum_iszero(k,b5+2*k) ? "= " : "/= ");
         return 1;
       }
 
@@ -16834,6 +17098,18 @@ int test_p384_montjscalarmulbase_alt(void)
         return 1;
       }
 
+     // z should be zero exactly when the scalar is 0 mod n_384, i.e. for
+     // the point at infinity, which the affine comparison below cannot
+     // tell from (0,0,1)
+
+     reference_mod(k,b6,b1,n_384);
+     if ((bignum_iszero(k,b5+2*k) != 0) != (bignum_iszero(k,b6) != 0))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "base * ...0x%016"PRIx64" has z %s0\n",
+               k,b1[0],bignum_iszero(k,b5+2*k) ? "= " : "/= ");
+        return 1;
+      }
+
      reference_to_affine(k,b3,b5,p_384);
      reference_scalarmul(k,b4,b1,gen_p384,p_384,n_384,a_384);
 
@@ -16912,14 +17188,15 @@ int test_p384_montjscalarmuldouble_VARIABLE_TIME(void)
      // or r = 0 (mod n_384), when the affine form returned above is not
      // on the curve. In those cases use instead a representation of the
      // point at infinity (group identity) with z = 0 and randomized
-     // x and y, and take r = 0 below.
+     // x and y (reduced mod p_384, as the specification requires), and
+     // take r = 0 below.
 
      random_bignum(k,b3);
      reference_mod(k,b2+2*k,b3,p_384);
      reference_mod(k,b7,b0,n_384);
      if (bignum_iszero(k,b2+2*k) || bignum_iszero(k,b7))
-      { random_bignum(k,b2);
-        random_bignum(k,b2+k);
+      { random_bignum(k,b3); reference_mod(k,b2,b3,p_384);
+        random_bignum(k,b3); reference_mod(k,b2+k,b3,p_384);
         bignum_of_word(k,b2+2*k,0);
         bignum_of_word(k,b0,0);
       }
@@ -16984,6 +17261,18 @@ int test_p384_montjscalarmuldouble_VARIABLE_TIME(void)
      reference_copy(2*k,b7,k,b6);
      reference_add_samelen(2*k,b7,b7,b8);
      reference_mod(2*k,b10,b7,b9);
+
+     // z should be zero exactly when nr + bscalar = 0 (mod n_384), i.e.
+     // for the point at infinity, which the affine comparison below
+     // cannot tell from (0,0,1)
+
+     if ((bignum_iszero(k,b5+2*k) != 0) != (bignum_iszero(2*k,b10) != 0))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" * P + ...0x%016"PRIx64" * G "
+               "has z %s0\n",
+               k,b1[0],b6[0],bignum_iszero(k,b5+2*k) ? "= " : "/= ");
+        return 1;
+      }
 
      reference_to_affine(k,b3,b5,p_384);
      reference_scalarmul(k,b4,b10,gen_p384,p_384,n_384,a_384);
@@ -17065,14 +17354,15 @@ int test_p384_montjscalarmuldouble_VARIABLE_TIME_alt(void)
      // or r = 0 (mod n_384), when the affine form returned above is not
      // on the curve. In those cases use instead a representation of the
      // point at infinity (group identity) with z = 0 and randomized
-     // x and y, and take r = 0 below.
+     // x and y (reduced mod p_384, as the specification requires), and
+     // take r = 0 below.
 
      random_bignum(k,b3);
      reference_mod(k,b2+2*k,b3,p_384);
      reference_mod(k,b7,b0,n_384);
      if (bignum_iszero(k,b2+2*k) || bignum_iszero(k,b7))
-      { random_bignum(k,b2);
-        random_bignum(k,b2+k);
+      { random_bignum(k,b3); reference_mod(k,b2,b3,p_384);
+        random_bignum(k,b3); reference_mod(k,b2+k,b3,p_384);
         bignum_of_word(k,b2+2*k,0);
         bignum_of_word(k,b0,0);
       }
@@ -17137,6 +17427,18 @@ int test_p384_montjscalarmuldouble_VARIABLE_TIME_alt(void)
      reference_copy(2*k,b7,k,b6);
      reference_add_samelen(2*k,b7,b7,b8);
      reference_mod(2*k,b10,b7,b9);
+
+     // z should be zero exactly when nr + bscalar = 0 (mod n_384), i.e.
+     // for the point at infinity, which the affine comparison below
+     // cannot tell from (0,0,1)
+
+     if ((bignum_iszero(k,b5+2*k) != 0) != (bignum_iszero(2*k,b10) != 0))
+      { printf("### Disparity: [size %4"PRIu64"] "
+               "...0x%016"PRIx64" * P + ...0x%016"PRIx64" * G "
+               "has z %s0\n",
+               k,b1[0],b6[0],bignum_iszero(k,b5+2*k) ? "= " : "/= ");
+        return 1;
+      }
 
      reference_to_affine(k,b3,b5,p_384);
      reference_scalarmul(k,b4,b10,gen_p384,p_384,n_384,a_384);
