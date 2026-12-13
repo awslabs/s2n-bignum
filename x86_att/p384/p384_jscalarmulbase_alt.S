@@ -50,8 +50,8 @@
 // addition. The field multiplications and squarings are calls of local
 // copies of bignum_mul_p384_alt and bignum_sqr_p384_alt.
 //
-// This version uses only the base x86-64 instruction set and SSE2,
-// like bignum_mul_p384_alt.
+// Like bignum_mul_p384_alt, this version uses only the base x86-64
+// instruction set; the table scan uses SSE2, which every x86-64 machine has.
 //
 // Standard x86-64 ABI: RDI = res, RSI = scalar
 // Microsoft x64 ABI:   RCX = res, RDX = scalar

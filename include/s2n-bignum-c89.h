@@ -18,7 +18,8 @@
  * non-"alt" versions, but can be better suited to some microarchitectures:
  *
  *      - On x86, the "_alt" forms avoid BMI and ADX instruction set
- *        extensions, so will run on any x86_64 machine, even older ones
+ *        extensions, so will run on any x86_64 machine, even older ones.
+ *        Where a non-"alt" form also needs AVX2, its comment says so.
  *
  *      - On ARM, the "_alt" forms target machines with higher multiplier
  *        throughput, generally offering higher performance there.
@@ -1335,6 +1336,7 @@ extern void p384_jscalarmul(uint64_t res[18],const uint64_t scalar[6],const uint
 extern void p384_jscalarmul_alt(uint64_t res[18],const uint64_t scalar[6],const uint64_t point[18]);
 
 /* Jacobian form scalar multiplication for the P-384 generator */
+/* On x86 the non-alt form also requires AVX2 (the _alt form needs neither BMI/ADX nor AVX2) */
 /* Input scalar[6]; output res[18] */
 extern void p384_jscalarmulbase(uint64_t res[18],const uint64_t scalar[6]);
 extern void p384_jscalarmulbase_alt(uint64_t res[18],const uint64_t scalar[6]);
@@ -1365,6 +1367,7 @@ extern void p384_montjscalarmul(uint64_t res[18],const uint64_t scalar[6],const 
 extern void p384_montjscalarmul_alt(uint64_t res[18],const uint64_t scalar[6],const uint64_t point[18]);
 
 /* Montgomery-Jacobian form scalar multiplication for the P-384 generator */
+/* On x86 the non-alt form also requires AVX2 (the _alt form needs neither BMI/ADX nor AVX2) */
 /* Input scalar[6]; output res[18] */
 extern void p384_montjscalarmulbase(uint64_t res[18],const uint64_t scalar[6]);
 extern void p384_montjscalarmulbase_alt(uint64_t res[18],const uint64_t scalar[6]);

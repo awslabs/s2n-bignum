@@ -69,11 +69,11 @@
 #define ZZ2 384
 #define ZZ3 432
 
-#define ACC_C (8+0)
-#define TMP_C (8+144)
-#define TABENT_C (8+288)
-#define ZZ2_C (8+384)
-#define ZZ3_C (8+432)
+#define ACC_C (8+ACC)
+#define TMP_C (8+TMP)
+#define TABENT_C (8+TABENT)
+#define ZZ2_C (8+ZZ2)
+#define ZZ3_C (8+ZZ3)
 
 // The Jacobian table of P, 3 * P, ..., 15 * P, the same points in affine form,
 // and the temporaries used for the conversion to affine form: the prefix
