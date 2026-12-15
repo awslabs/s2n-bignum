@@ -42,7 +42,7 @@ Only this single advance-and-extend outcome is described here, on goals of the
 above symbolic-execution shape. LOCAL_AMONTSQR_P384_TAC may behave differently
 on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 2 proof files defines its own version, for its own code:
 {arm/proofs/p384_montjadd_alt.ml}
 {arm/proofs/p384_montjmixadd_alt.ml}

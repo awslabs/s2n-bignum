@@ -49,7 +49,7 @@ existential statements about a pc constrained by nonoverlapping and alignment
 conjuncts under numeric bound assumptions. {TRY_CONST_PCS_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

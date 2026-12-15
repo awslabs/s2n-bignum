@@ -32,7 +32,7 @@ conclusion is an {eventually}-style machine-state property and whose
 assumptions include exactly one such {MAYCHANGE} term.
 {EXPAND_MAYCHANGE_YMM_REGS_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/consttime.ml}
 
 \ENDDOC

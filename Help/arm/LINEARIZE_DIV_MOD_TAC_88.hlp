@@ -66,7 +66,7 @@ conclusions are equations or disequations involving its quotient and remainder
 by a fixed modulus. LINEARIZE_DIV_MOD_TAC_88 may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/mldsa_poly_use_hint_88.ml}
 
 \ENDDOC

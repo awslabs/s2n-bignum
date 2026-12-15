@@ -66,7 +66,7 @@ Only these two outcomes — zero or one subgoal — are described here, on goals
 this subroutine-wrapping shape and with no prior assumptions.
 X86_ADD_RETURN_NOSTACK_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

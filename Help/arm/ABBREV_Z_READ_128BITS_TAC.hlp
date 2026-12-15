@@ -31,7 +31,7 @@ introduce a name for a 128-bit destination-buffer read.
 Only this one kind of outcome is described here, on goals of that form.
 {ABBREV_Z_READ_128BITS_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/bignum_copy_row_from_table_8n.ml}
 
 \ENDDOC

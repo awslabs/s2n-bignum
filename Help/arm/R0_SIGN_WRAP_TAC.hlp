@@ -58,7 +58,7 @@ shape: a two-sided comparison equivalence accompanied by a fixed family of
 arithmetic bound assumptions. {R0_SIGN_WRAP_TAC} may behave differently on
 other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/mldsa_poly_use_hint_32.ml}
 
 \ENDDOC

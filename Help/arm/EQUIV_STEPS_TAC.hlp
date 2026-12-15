@@ -45,7 +45,7 @@ Only this one kind of outcome is described here — a single subgoal, on goals
 that are nested {eventually_n} statements relating two programs.
 {EQUIV_STEPS_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

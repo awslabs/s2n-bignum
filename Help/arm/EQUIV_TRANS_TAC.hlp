@@ -38,7 +38,7 @@ Only this one kind of outcome is described here, on goals of this {ensures2}
 form with assumptions of the kinds described. {EQUIV_TRANS_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

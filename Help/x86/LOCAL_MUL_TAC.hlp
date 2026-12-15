@@ -38,7 +38,7 @@ past the call and obtain assumptions about the resulting state.
 Only this one kind of transformation is described here, on goals of the shape
 shown.
 
-\DEFINED
+\LOCATION
 Each of these 10 proof files defines its own version, for its own code:
 {x86/proofs/bignum_invsqrt_p25519.ml}
 {x86/proofs/bignum_invsqrt_p25519_alt.ml}

@@ -30,7 +30,7 @@ keeping the rest of the context and the conclusion.
 Only this one kind of outcome is described here, on goals that do have
 assumptions. {DISCARD_STATE_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

@@ -36,7 +36,7 @@ an {eventually} machine-state claim and whose assumptions contain exactly one
 matching read-assumption for the given component. XTSDEC_TAC may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/aes_xts_decrypt.ml}
 
 \ENDDOC

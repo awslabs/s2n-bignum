@@ -34,7 +34,7 @@ down to those relevant to the named state.
 Only this one kind of outcome is described here, always on goals of that shape.
 {DISCARD_OLDSTATE_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

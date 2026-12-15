@@ -45,7 +45,7 @@ Only this one kind of transformation is described here, on goals of this
 {eventually} shape. {ARM_GEN_ACCSTEPS_TAC} may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

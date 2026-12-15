@@ -41,7 +41,7 @@ Only this one kind of transformation is described here, on goals whose
 conclusion is an {eventually} statement about an ARM machine state.
 LOCAL_AMONTSQR_P256_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 2 proof files defines its own version, for its own code:
 {arm/proofs/p256_montjadd_alt.ml}
 {arm/proofs/p256_montjmixadd_alt.ml}

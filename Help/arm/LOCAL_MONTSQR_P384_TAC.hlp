@@ -45,7 +45,7 @@ Only this single-subgoal state-advancing outcome is described here, on goals of
 the {eventually} form carrying a symbolic machine state. LOCAL_MONTSQR_P384_TAC
 may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 6 proof files defines its own version, for its own code:
 {arm/proofs/p384_montjadd.ml}
 {arm/proofs/p384_montjadd_alt.ml}

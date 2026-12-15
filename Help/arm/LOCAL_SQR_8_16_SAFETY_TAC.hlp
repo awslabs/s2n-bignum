@@ -41,7 +41,7 @@ Only this single kind of transformation is described here, on goals of the
 {eventually}-with-pending-call shape using the same labelled lemma.
 LOCAL_SQR_8_16_SAFETY_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/bignum_ksqr_32_64.ml}
 
 \ENDDOC

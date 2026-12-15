@@ -51,7 +51,7 @@ Only this one kind of successful outcome is described here, and only with an
 empty theorem list. {BOUNDER_TAC} may behave differently on other goals or with
 a supplied list of theorems.
 
-\DEFINED
+\LOCATION
 {common/interval.ml}
 
 \ENDDOC

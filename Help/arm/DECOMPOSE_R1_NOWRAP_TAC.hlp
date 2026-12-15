@@ -27,7 +27,7 @@ Only this one closing behaviour is described here, on conclusions of the fixed
 form above (differing only in the numeric literal) with assumptions of the kind
 just described. DECOMPOSE_R1_NOWRAP_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/mldsa_poly_use_hint_32.ml}
 
 \ENDDOC

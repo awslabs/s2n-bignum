@@ -64,7 +64,7 @@ to an {ensures} property of the inner program.
 Only this one kind of outcome is described here, on {ensures} goals of the
 appended-prefix shape. {IBT_WRAP_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

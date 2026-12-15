@@ -42,7 +42,7 @@ machine-code programs whose postconditions carry an existentially quantified
 event trace. {ENSURES_EVENTS_WHILE_UP2_TAC} may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 {common/consttime.ml}
 
 \ENDDOC

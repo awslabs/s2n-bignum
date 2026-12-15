@@ -30,7 +30,7 @@ Only this one kind of outcome is described here, on {ensures} goals for ARM
 code whose postcondition is an implication whose antecedent is negated among
 the assumptions. {ARM_QUICKSIM_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

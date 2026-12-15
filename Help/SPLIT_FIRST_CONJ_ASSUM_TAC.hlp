@@ -33,7 +33,7 @@ Only this one kind of transformation is described here, on goals having at
 least one assumption. SPLIT_FIRST_CONJ_ASSUM_TAC may behave differently on
 other goals.
 
-\DEFINED
+\LOCATION
 {common/misc.ml}
 
 These proof files define their own version:

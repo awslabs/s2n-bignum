@@ -40,7 +40,7 @@ Only this one kind of outcome is described here: goals closed, with inequality
 conclusions over the reals and a large list of bound theorems. Nothing can be
 concluded about PURE_BOUNDER_TAC on other goal shapes.
 
-\DEFINED
+\LOCATION
 {common/interval.ml}
 
 \ENDDOC

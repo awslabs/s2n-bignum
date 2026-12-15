@@ -31,7 +31,7 @@ Only this one assumption-pruning outcome is described here, on goals whose
 assumptions are machine-state facts about two parallel execution traces.
 {STASH_ASMS_OF_READ_STATES} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/equiv.ml}
 
 \ENDDOC

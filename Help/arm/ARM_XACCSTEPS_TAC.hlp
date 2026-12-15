@@ -46,7 +46,7 @@ Only this one kind of outcome is described here: the goal is always transformed
 in place into a single subgoal of this shape, never split or closed.
 {ARM_XACCSTEPS_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

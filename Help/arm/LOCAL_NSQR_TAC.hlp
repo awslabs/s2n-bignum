@@ -40,7 +40,7 @@ Only this single-subgoal transformation is described here, on goals whose
 conclusion is an {eventually} property about an ARM machine state.
 LOCAL_NSQR_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 6 proof files defines its own version, for its own code:
 {arm/proofs/bignum_invsqrt_p25519.ml}
 {arm/proofs/bignum_invsqrt_p25519_alt.ml}

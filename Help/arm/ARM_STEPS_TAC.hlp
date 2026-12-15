@@ -43,7 +43,7 @@ of instructions, so that reasoning continues from the reached state.
 Only this one kind of transformation is described here, on goals of the above
 {eventually} form. {ARM_STEPS_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

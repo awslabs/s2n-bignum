@@ -42,7 +42,7 @@ Only this single kind of transformation, on goals of this {eventually} form, is
 described here; {BIGNUM_KMUL_16_32_LEMMA_SAFETY_TAC} may behave differently on
 other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/bignum_kmul_16_32.ml}
 
 \ENDDOC

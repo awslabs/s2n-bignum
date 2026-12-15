@@ -72,7 +72,7 @@ final symbolic state.
 Only these two outcomes are described here, on {ensures} goals for the ARM
 model. {ARM_SIM_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

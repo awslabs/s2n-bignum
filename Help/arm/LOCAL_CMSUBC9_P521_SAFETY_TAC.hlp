@@ -41,7 +41,7 @@ Only this single-subgoal state-advancing behaviour is described here, on goals
 of this one shape arising from closely related elliptic-curve safety proofs.
 LOCAL_CMSUBC9_P521_SAFETY_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 4 proof files defines its own version, for its own code:
 {arm/proofs/p521_jdouble.ml}
 {arm/proofs/p521_jdouble_alt.ml}

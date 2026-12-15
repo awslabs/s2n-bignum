@@ -44,7 +44,7 @@ Only this one outcome, on goals of this single conclusion shape, is described
 here; DISCHARGE_MEMACCESS_INBOUNDS_TAC is not described as transforming or
 splitting a goal, and may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/consttime.ml}
 
 \ENDDOC

@@ -60,7 +60,7 @@ subterms are replaced by constrained quotient and remainder variables.
 Only this all-or-nothing outcome is described here; LINEARIZE_DIV_MOD_TAC may
 behave differently on inputs not of this kind.
 
-\DEFINED
+\LOCATION
 {arm/proofs/mldsa_poly_use_hint_32.ml}
 
 \ENDDOC

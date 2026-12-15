@@ -28,7 +28,7 @@ Only this one kind of outcome is described here, with the predicate holding and
 the inner antecedent fully discharged by the supplied tactic. {APPLY_IF} may
 behave differently on other goals or with other arguments.
 
-\DEFINED
+\LOCATION
 {common/relational2.ml}
 
 \ENDDOC

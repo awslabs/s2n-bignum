@@ -57,7 +57,7 @@ Only this one kind of transformation is described here, on goals of the above
 shape with a concrete final state supplied. ENSURES_FINAL_STATE_TAC may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

@@ -43,7 +43,7 @@ Only this one kind of transformation is described here, on goals of this single
 symbolic-execution shape. BIGNUM_KSQR_32_64_SUBLEMMA_TAC may behave differently
 on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/bignum_ksqr_32_64.ml}
 
 \ENDDOC

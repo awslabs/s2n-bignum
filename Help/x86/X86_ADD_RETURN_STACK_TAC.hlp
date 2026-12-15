@@ -81,7 +81,7 @@ Only these two outcomes are described here, on goals of the stated universally
 quantified {ensures} form. X86_ADD_RETURN_STACK_TAC may behave differently on
 other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

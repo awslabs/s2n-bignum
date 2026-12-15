@@ -52,7 +52,7 @@ Only this single-step transformation on step-counted {eventually_n} goals,
 always leaving one subgoal, is described here. {ARM_N_STEP_AND_ABBREV_TAC} may
 behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

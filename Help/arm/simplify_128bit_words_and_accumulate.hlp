@@ -38,7 +38,7 @@ Only this one kind of transformation is described here, on goals of the form
 just described. {simplify_128bit_words_and_accumulate} may behave differently
 on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 2 proof files defines its own version, for its own code:
 {arm/proofs/bignum_kmul_16_32.ml}
 {arm/proofs/bignum_kmul_32_64.ml}

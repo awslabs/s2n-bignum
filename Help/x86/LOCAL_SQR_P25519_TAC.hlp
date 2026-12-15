@@ -40,7 +40,7 @@ of this assembly-verification shape, always with one and the same integer
 argument value and a two-name list. {LOCAL_SQR_P25519_TAC} may behave
 differently on other goals or arguments.
 
-\DEFINED
+\LOCATION
 Each of these 4 proof files defines its own version, for its own code:
 {x86/proofs/curve25519_ladderstep.ml}
 {x86/proofs/curve25519_ladderstep_alt.ml}

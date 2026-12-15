@@ -62,7 +62,7 @@ Only this one kind of behaviour is described here, on goals carrying a long
 assumption list. CASES_FIRST_DISJ_ASSUM_TAC may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 {common/misc.ml}
 
 These proof files define their own version:

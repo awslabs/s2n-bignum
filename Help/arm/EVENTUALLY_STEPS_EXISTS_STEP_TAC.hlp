@@ -66,7 +66,7 @@ Only this one kind of transformation is described here, on goals of the above
 {steps ... ==> exists ...} shape with a bound of the form {1 + n}.
 {EVENTUALLY_STEPS_EXISTS_STEP_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

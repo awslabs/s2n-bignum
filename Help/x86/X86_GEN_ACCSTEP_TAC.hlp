@@ -47,7 +47,7 @@ Only this one kind of outcome is described here, on goals whose conclusion is
 an {eventually x86} statement about a named state. {X86_GEN_ACCSTEP_TAC} may
 behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

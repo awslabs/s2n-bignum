@@ -47,7 +47,7 @@ two-program {eventually_n} shape and with {snums} the full range of the
 instruction map. {ARM_N_STEPS_AND_ABBREV_TAC} may behave differently on other
 goals or other step index lists.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

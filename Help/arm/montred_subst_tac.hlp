@@ -45,7 +45,7 @@ Only this one kind of transformation is described here, on goals whose
 conclusion is such an {eventually} statement with a large assumption list.
 {montred_subst_tac} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 6 proof files defines its own version, for its own code:
 {arm/proofs/bignum_deamont_p384.ml}
 {arm/proofs/bignum_demont_p384.ml}

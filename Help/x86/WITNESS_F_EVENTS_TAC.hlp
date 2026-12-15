@@ -34,7 +34,7 @@ Only this one kind of outcome is described here, on goals with no assumptions
 whose conclusion is a single existential over a function used in event-list
 equations. {WITNESS_F_EVENTS_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

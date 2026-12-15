@@ -68,7 +68,7 @@ this single event-trace subgoal — and only for goals of this
 wrapper-specification shape with no prior assumptions.
 {WINDOWS_X86_WRAP_NOSTACK_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

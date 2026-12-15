@@ -45,7 +45,7 @@ Only these two outcomes are described here, on goals whose conclusion is an
 {ensures} triple for x86 code. {X86_ACCSIM_TAC} may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

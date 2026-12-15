@@ -36,7 +36,7 @@ Only this one kind of outcome is described here, on goals whose assumptions are
 machine-state facts of this shape. SIMD_SIMPLIFY_TAC may behave differently on
 other goals.
 
-\DEFINED
+\LOCATION
 {common/mlkem_mldsa.ml}
 
 \ENDDOC

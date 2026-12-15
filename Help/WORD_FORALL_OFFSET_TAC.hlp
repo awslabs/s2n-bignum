@@ -35,7 +35,7 @@ Only this single kind of in-place transformation is described here, on goals of
 this quantified stack-pointer shape. {WORD_FORALL_OFFSET_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/misc.ml}
 
 \ENDDOC

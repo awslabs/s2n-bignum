@@ -41,7 +41,7 @@ Only this single kind of forward step is described here, on {eventually} goals
 carrying a full symbolic-execution assumption set. {LOCAL_SUB_4_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 8 proof files defines its own version, for its own code:
 {arm/proofs/curve25519_ladderstep.ml}
 {arm/proofs/curve25519_ladderstep_alt.ml}

@@ -42,7 +42,7 @@ available as assumptions.
 Only this one transformation, on {ensures2} goals, is described here.
 {ENSURES2_INIT_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/relational2.ml}
 
 \ENDDOC

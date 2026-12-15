@@ -28,7 +28,7 @@ Only this one kind of change is described here, on goals containing at least
 one such existentially quantified, conjunctive assumption.
 STRIP_EXISTS_ASSUM_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 4 proof files defines its own version, for its own code:
 {arm/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
 {arm/proofs/mldsa_rej_uniform_eta2_VARIABLE_TIME.ml}

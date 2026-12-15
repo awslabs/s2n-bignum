@@ -37,7 +37,7 @@ Only this one kind of transformation is described here, on goals of this
 {eventually} form carrying a symbolic-state assumption block. LOCAL_SQR_4_TAC
 may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 12 proof files defines its own version, for its own code:
 {x86/proofs/curve25519_ladderstep.ml}
 {x86/proofs/curve25519_ladderstep_alt.ml}

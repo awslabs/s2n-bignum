@@ -58,7 +58,7 @@ whose conclusions are universally quantified correctness statements (sometimes
 under a leading existential) of the form "side conditions imply an {ensures}
 property". {ADD_IBT_OPEN_EXISTS} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

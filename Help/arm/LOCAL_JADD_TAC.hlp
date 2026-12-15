@@ -42,7 +42,7 @@ Only this single kind of transformation is described here, on goals of this
 {eventually} shape carrying a large block of state-read assumptions.
 LOCAL_JADD_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 10 proof files defines its own version, for its own code:
 {arm/proofs/p256_montjscalarmul.ml}
 {arm/proofs/p256_montjscalarmul_alt.ml}

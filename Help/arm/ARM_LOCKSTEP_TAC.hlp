@@ -49,7 +49,7 @@ Only this single-subgoal stepping behaviour is described here, on paired nested
 {eventually_n} goals whose assumptions fully describe both machine states.
 {ARM_LOCKSTEP_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

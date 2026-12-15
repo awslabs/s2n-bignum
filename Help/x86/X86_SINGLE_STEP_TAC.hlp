@@ -44,7 +44,7 @@ Only this single-goal, single-step outcome is described here, on goals of the
 above {eventually} shape. {X86_SINGLE_STEP_TAC} may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

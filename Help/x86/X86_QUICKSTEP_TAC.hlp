@@ -39,7 +39,7 @@ Only this single-subgoal state-advancing behaviour is described here, on goals
 of this x86 symbolic-execution shape. {X86_QUICKSTEP_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

@@ -50,7 +50,7 @@ Only these two kinds of outcome are described here, on goals whose conclusions
 are numeric equations with a nonempty assumption list of arithmetic facts.
 DIV_MOD_TO_DIV_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/mldsa_poly_use_hint_32.ml}
 
 \ENDDOC

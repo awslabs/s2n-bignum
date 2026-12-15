@@ -55,7 +55,7 @@ described here, on goals that are equations between a {read} in a written state
 and the same {read} in the unwritten state. READ_OVER_WRITE_ORTHOGONAL_TAC may
 behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/components.ml}
 
 \ENDDOC

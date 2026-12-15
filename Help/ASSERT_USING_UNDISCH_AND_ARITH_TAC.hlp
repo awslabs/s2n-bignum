@@ -31,7 +31,7 @@ Only this one kind of outcome is described here: a single resulting subgoal
 with one arithmetic assumption appended, never a goal closed or split.
 ASSERT_USING_UNDISCH_AND_ARITH_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/misc.ml}
 
 \ENDDOC

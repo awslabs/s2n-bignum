@@ -59,7 +59,7 @@ Only this one kind of outcome is described here, on goals of this one shape,
 differing in the particular numeral and in the range bounds assumed.
 {DECOMPOSE_R1_UPPER_TAC_88} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/mldsa_poly_use_hint_88.ml}
 
 \ENDDOC

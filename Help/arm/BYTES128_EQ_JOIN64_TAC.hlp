@@ -32,7 +32,7 @@ Only this one kind of outcome is described here, on goals whose assumptions
 already contain the corresponding 64-bit memory read facts.
 {BYTES128_EQ_JOIN64_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/neon_helper.ml}
 
 \ENDDOC

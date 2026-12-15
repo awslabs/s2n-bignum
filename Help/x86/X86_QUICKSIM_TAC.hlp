@@ -36,7 +36,7 @@ Only this one outcome is described here, on goals of this single shape with the
 full assumption context present. {X86_QUICKSIM_TAC} may behave differently on
 other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

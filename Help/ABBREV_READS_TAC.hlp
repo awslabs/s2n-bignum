@@ -36,7 +36,7 @@ common value.
 Only this one kind of transformation is described here, on goals of that form.
 ABBREV_READS_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/equiv.ml}
 
 \ENDDOC

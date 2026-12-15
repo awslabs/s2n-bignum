@@ -39,7 +39,7 @@ Only this one transforming outcome is described here, on goals of this
 {eventually}-with-machine-state shape. {LOCAL_SQR_P256K1_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 6 proof files defines its own version, for its own code:
 {arm/proofs/secp256k1_jadd.ml}
 {arm/proofs/secp256k1_jadd_alt.ml}

@@ -42,7 +42,7 @@ multiplications, accumulating one arithmetic characterisation of each result.
 Only this single-subgoal state-advancing outcome is described here, on goals of
 this one shape. {LOCAL_MONTMUL_P256_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 6 proof files defines its own version, for its own code:
 {arm/proofs/p256_montjadd.ml}
 {arm/proofs/p256_montjadd_alt.ml}

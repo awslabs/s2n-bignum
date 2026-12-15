@@ -39,7 +39,7 @@ Only this one kind of outcome is described here, on goals whose conclusion is
 such a state-machine predicate and whose assumptions describe an initial state.
 {WHILE_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/consttime.ml}
 
 \ENDDOC

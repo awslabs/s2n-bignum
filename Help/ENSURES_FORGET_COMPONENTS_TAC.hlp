@@ -32,7 +32,7 @@ Only this one kind of transformation is described here, on goals whose
 conclusion is such a specification and with component lists naming memory
 regions. ENSURES_FORGET_COMPONENTS_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

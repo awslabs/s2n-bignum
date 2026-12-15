@@ -32,7 +32,7 @@ Only this one combination of extraction function, pattern and theorem-tactic is
 described here, with the matching assumption being the highest-numbered one;
 {FIND_ASM_THEN} may behave differently with other arguments or on other goals.
 
-\DEFINED
+\LOCATION
 {common/misc.ml}
 
 \ENDDOC

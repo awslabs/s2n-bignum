@@ -32,7 +32,7 @@ Only this one kind of transformation is described here, on goals whose
 conclusion begins with a universal quantifier. X86_UNDEFINED_GEN_TAC may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

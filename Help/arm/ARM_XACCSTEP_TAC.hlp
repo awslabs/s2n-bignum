@@ -45,7 +45,7 @@ Only this single-subgoal, step-advancing outcome is described here, on goals of
 the {eventually} form carrying a full set of state assumptions.
 {ARM_XACCSTEP_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

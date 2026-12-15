@@ -46,7 +46,7 @@ already carry many assumptions and with theorem arguments of the
 multi-digit-region form. BIGNUM_EXPAND_AND_DIGITIZE_TAC may behave differently
 on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

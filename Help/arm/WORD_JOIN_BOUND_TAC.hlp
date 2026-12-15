@@ -54,7 +54,7 @@ Only this one kind of outcome is described here, on conclusions of this one
 shape, with the low argument a byte and the high argument a word of growing
 width. {WORD_JOIN_BOUND_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/utils/aes_xts_common.ml}
 
 \ENDDOC

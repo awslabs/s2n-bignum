@@ -40,7 +40,7 @@ Only this single-subgoal state-advancing outcome is described here, on goals of
 the above {eventually} shape carrying a full set of state assumptions.
 {LOCAL_SUB_P521_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 8 proof files defines its own version, for its own code:
 {x86/proofs/p521_jadd.ml}
 {x86/proofs/p521_jadd_alt.ml}

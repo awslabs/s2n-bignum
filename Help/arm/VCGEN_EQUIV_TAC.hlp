@@ -39,7 +39,7 @@ Only this one kind of transformation is described here, on goals whose
 conclusion is an {ensures} statement. {VCGEN_EQUIV_TAC} may behave differently
 on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

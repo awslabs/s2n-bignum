@@ -34,7 +34,7 @@ Only this one kind of transformation is described here, on goals carrying
 exactly one such {MAYCHANGE} assumption and a conclusion of the above form.
 MAYCHANGE_STATE_UPDATE_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

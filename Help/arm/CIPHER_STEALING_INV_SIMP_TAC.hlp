@@ -45,7 +45,7 @@ numeral agreeing with the index in the conclusion, on goals carrying a large
 assumption list of this shape. {CIPHER_STEALING_INV_SIMP_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/utils/aes_xts_common.ml}
 
 \ENDDOC

@@ -41,7 +41,7 @@ accumulation steps.
 Only this one kind of transformation is described here, on goals of that form.
 {ARM_REWRITE_ASSUM_AND_ACCSTEPS_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/neon_helper.ml}
 
 \ENDDOC

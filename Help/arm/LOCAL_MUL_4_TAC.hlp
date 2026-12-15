@@ -40,7 +40,7 @@ Only this single kind of step is described here, on goals whose conclusion is
 an {eventually arm} statement and whose assumptions describe one machine state.
 {LOCAL_MUL_4_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 18 proof files defines its own version, for its own code:
 {arm/proofs/curve25519_ladderstep.ml}
 {arm/proofs/curve25519_ladderstep_alt.ml}

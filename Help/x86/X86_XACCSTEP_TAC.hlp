@@ -39,7 +39,7 @@ large assumption sets about machine state.
 Only this single-step, one-subgoal behaviour on goals of the above {eventually}
 form is described here. X86_XACCSTEP_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

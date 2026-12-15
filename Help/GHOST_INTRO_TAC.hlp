@@ -31,7 +31,7 @@ to a named variable constrained by an explicit equation.
 Only this one kind of transformation is described here, on {ensures} goals.
 GHOST_INTRO_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 These proof files define their own version:

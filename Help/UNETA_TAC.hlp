@@ -39,7 +39,7 @@ Only this one kind of rewriting is described here, on goals with no assumptions
 whose conclusions are universally quantified predicate applications of
 partially applied functions. {UNETA_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/for_hollight.ml}
 
 \ENDDOC

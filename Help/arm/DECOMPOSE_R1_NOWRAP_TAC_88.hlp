@@ -60,7 +60,7 @@ shape with assumption lists of the same arithmetic form, differing in how many
 bound assumptions they contain. DECOMPOSE_R1_NOWRAP_TAC_88 may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/mldsa_poly_use_hint_88.ml}
 
 \ENDDOC

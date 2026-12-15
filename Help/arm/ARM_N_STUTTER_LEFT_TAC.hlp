@@ -45,7 +45,7 @@ Only this one kind of transformation on nested {eventually_n} equivalence goals
 is described here; the goal being closed or split is not covered.
 {ARM_N_STUTTER_LEFT_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

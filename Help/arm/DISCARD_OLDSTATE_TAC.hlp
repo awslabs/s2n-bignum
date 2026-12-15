@@ -36,7 +36,7 @@ Only this filtering of assumptions is described here, on goals that carry at
 least one state-indexed assumption, and never with more than one resulting
 subgoal. {DISCARD_OLDSTATE_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

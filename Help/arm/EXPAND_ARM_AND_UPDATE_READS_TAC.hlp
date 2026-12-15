@@ -72,7 +72,7 @@ a labelled step assumption together with loaded-program and register-read
 assumptions about the predecessor state. EXPAND_ARM_AND_UPDATE_READS_TAC may
 behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

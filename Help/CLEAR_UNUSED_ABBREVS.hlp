@@ -24,7 +24,7 @@ goal is wanted.
 Only this no-change outcome is described here, on goals with large assumption
 lists of that kind. CLEAR_UNUSED_ABBREVS may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/equiv.ml}
 
 \ENDDOC

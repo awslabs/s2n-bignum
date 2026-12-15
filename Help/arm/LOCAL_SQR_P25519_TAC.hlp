@@ -40,7 +40,7 @@ Only this one kind of outcome is described here, on goals whose conclusion is
 an {eventually} statement and whose assumptions include a full machine-state
 description. {LOCAL_SQR_P25519_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 4 proof files defines its own version, for its own code:
 {arm/proofs/curve25519_ladderstep.ml}
 {arm/proofs/curve25519_ladderstep_alt.ml}

@@ -40,7 +40,7 @@ Only this single-binder-stripping behaviour is described here, on goals whose
 antecedent begins with an existential quantifier. X86_UNDEFINED_CHOOSE_TAC may
 behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

@@ -64,7 +64,7 @@ a bound on a further numeric variable.
 Only this one kind of outcome is described here. {BIGNUM_RANGE_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/bignum.ml}
 
 \ENDDOC

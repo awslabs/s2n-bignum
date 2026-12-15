@@ -47,7 +47,7 @@ Only this one kind of outcome is described here, on goals of this single
 existential shape with assumption lists of that form. {SOLVE_EXISTS_ARM_TAC}
 may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

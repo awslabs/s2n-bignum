@@ -44,7 +44,7 @@ into the non-triviality, entry, body, back-branch and exit obligations.
 Only this single-subgoal transformation is described here, on {ensures} goals
 of this shape. ENSURES_WHILE_DOWN_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

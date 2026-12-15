@@ -50,7 +50,7 @@ Only this one kind of outcome is described here — one subgoal, one quantifier
 stripped — on goals whose conclusion begins with an existential quantifier.
 {SAFE_META_EXISTS_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/misc.ml}
 
 \ENDDOC

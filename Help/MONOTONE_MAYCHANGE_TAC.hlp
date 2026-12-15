@@ -60,7 +60,7 @@ Only this one kind of outcome — closing the goal, with no partial progress —
 described here, on {MAYCHANGE} goals of the above form. MONOTONE_MAYCHANGE_TAC
 may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

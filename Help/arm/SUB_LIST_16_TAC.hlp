@@ -54,7 +54,7 @@ and a {SUB_LIST} of a list variable under a length hypothesis, to expand the
 Only this one kind of step is described here. {SUB_LIST_16_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/utils/aes_xts_common.ml}
 
 \ENDDOC

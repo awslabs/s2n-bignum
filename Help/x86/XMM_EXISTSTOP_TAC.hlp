@@ -31,7 +31,7 @@ the whole register.
 Only this one kind of transformation is described here, on goals of that form.
 {XMM_EXISTSTOP_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/mlkem_rej_uniform_VARIABLE_TIME.ml}
 
 \ENDDOC

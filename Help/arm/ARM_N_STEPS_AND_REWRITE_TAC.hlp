@@ -50,7 +50,7 @@ Only this one kind of transformation is described here, on goals of this nested
 {eventually_n} equivalence shape. {ARM_N_STEPS_AND_REWRITE_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

@@ -37,7 +37,7 @@ conclusion is an {eventually} statement over a symbolic machine state with a
 full set of state assumptions present. LOCAL_EPADD_SAFETY_TAC may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 2 proof files defines its own version, for its own code:
 {arm/proofs/edwards25519_scalarmuldouble.ml}
 {arm/proofs/edwards25519_scalarmuldouble_alt.ml}

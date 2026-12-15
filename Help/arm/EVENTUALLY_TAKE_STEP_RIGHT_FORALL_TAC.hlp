@@ -68,7 +68,7 @@ goals of this {eventually}/{steps} implication shape with assumption sets
 describing a loaded machine state. {EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC} may
 behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

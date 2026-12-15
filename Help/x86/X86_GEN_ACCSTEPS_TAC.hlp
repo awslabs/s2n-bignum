@@ -46,7 +46,7 @@ Only this single-goal state-advancing outcome is described here, on goals whose
 conclusion is an {eventually} statement about an x86 machine state.
 {X86_GEN_ACCSTEPS_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

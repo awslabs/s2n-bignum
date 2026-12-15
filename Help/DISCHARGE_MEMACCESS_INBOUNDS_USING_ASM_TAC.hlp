@@ -53,7 +53,7 @@ shape with at least one {memaccess_inbounds} assumption present.
 DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 {common/consttime.ml}
 
 \ENDDOC

@@ -55,7 +55,7 @@ of the same tactic differing only in which constant they target.
 ENSURES_OR_ENSURES_N_TAC may behave differently on other goals or with other
 arguments.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

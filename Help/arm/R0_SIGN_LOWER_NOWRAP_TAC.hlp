@@ -60,7 +60,7 @@ one shape with a fixed set of arithmetic assumptions; this is too narrow to
 generalise from, and R0_SIGN_LOWER_NOWRAP_TAC may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/mldsa_poly_use_hint_32.ml}
 
 \ENDDOC

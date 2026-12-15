@@ -42,7 +42,7 @@ Only this one goal-closing outcome is described here, on conclusions of this
 single shape with no assumptions present. {ORTHOGONAL_COMPONENTS_BYTES64_TAC}
 may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/components.ml}
 
 \ENDDOC

@@ -65,7 +65,7 @@ machine-code execution goals.
 Only this single-goal outcome is described here, on goals of that machine-code
 execution form. {REPEAT_I_N} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/misc.ml}
 
 \ENDDOC

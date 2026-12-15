@@ -64,7 +64,7 @@ Only this one kind of outcome is described here, always yielding exactly one
 subgoal with the same conclusion. {DISCARD_MATCHING_ASSUMPTIONS} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/misc.ml}
 
 These proof files define their own version:

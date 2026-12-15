@@ -39,7 +39,7 @@ Only applications leaving a single goal are described here. {REPEAT_N} may
 behave differently when {t} produces more than one subgoal or finishes a
 branch.
 
-\DEFINED
+\LOCATION
 {common/misc.ml}
 
 \ENDDOC

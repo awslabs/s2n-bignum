@@ -31,7 +31,7 @@ Only this single-subgoal, assumption-pruning behaviour is described here, on
 goals arising from x86 machine-state reasoning. DISCARD_FLAGS_TAC may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

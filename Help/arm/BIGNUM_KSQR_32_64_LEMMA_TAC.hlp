@@ -38,7 +38,7 @@ fresh successor state.
 Only this one kind of transformation is described here, on goals of the shape
 above. BIGNUM_KSQR_32_64_LEMMA_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/bignum_ksqr_32_64.ml}
 
 \ENDDOC

@@ -43,7 +43,7 @@ Only this one kind of transformation is described here, on {ensures} goals for
 ARM machine-code loops. {ENSURES_WHILE_AUP_TAC} may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

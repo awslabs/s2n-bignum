@@ -32,7 +32,7 @@ assumption lists and with {t} a numeric variable or a simple arithmetic
 expression over such variables. {VAL_INT64_TAC} may behave differently on other
 goals or arguments.
 
-\DEFINED
+\LOCATION
 {common/components.ml}
 
 \ENDDOC

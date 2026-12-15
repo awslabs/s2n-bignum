@@ -48,7 +48,7 @@ Only this single kind of step-and-advance transformation is described here, on
 goals whose conclusion is an {eventually} statement about an ARM state.
 {ARM_GEN_ACCSTEP_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

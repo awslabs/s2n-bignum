@@ -33,7 +33,7 @@ simplification yielding one goal, on goals that are large machine-state
 verification states with many {read}-equation assumptions.
 simplify_128bit_words may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 2 proof files defines its own version, for its own code:
 {arm/proofs/bignum_kmul_16_32.ml}
 {arm/proofs/bignum_kmul_32_64.ml}

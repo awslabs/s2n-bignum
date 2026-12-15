@@ -77,7 +77,7 @@ Only these outcomes are described here, on goals whose assumptions include many
 such accumulation equations. {ACCUMULATOR_POP_ASSUM_LIST} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/interval.ml}
 
 \ENDDOC

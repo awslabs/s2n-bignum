@@ -53,7 +53,7 @@ Only this single kind of in-place advance is described here, on equivalence
 goals between two assembly programs. {EQUIV_STEP_TAC} may behave differently on
 other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

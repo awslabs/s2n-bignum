@@ -47,7 +47,7 @@ Only this one kind of successful outcome is described here, on goals of that
 containment form with such assumption lists. {CONTAINED_ASM_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
 
 \ENDDOC

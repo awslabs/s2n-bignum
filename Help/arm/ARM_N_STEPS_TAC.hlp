@@ -47,7 +47,7 @@ Only this one kind of transformation is described here, on goals whose
 conclusion is an {eventually_n} claim about a machine state. ARM_N_STEPS_TAC
 may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

@@ -32,7 +32,7 @@ assumptions for the components listed in {dead_regs}.
 Only this one kind of outcome is described here, on goals of that form.
 DISCARD_REGS_WITH_DEAD_VALUE_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

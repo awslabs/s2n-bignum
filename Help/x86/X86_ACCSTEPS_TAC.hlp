@@ -50,7 +50,7 @@ Only this one kind of transformation is described here, on goals about
 {eventually x86} carrying a state-describing assumption set. {X86_ACCSTEPS_TAC}
 may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

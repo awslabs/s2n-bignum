@@ -40,7 +40,7 @@ Only this one kind of outcome — closing the goal — is described here, for
 conclusions of this {subsumed} shape on goals with no assumptions.
 SUBSUMED_ASSIGNS_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

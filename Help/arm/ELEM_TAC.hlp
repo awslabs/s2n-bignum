@@ -31,7 +31,7 @@ Only this one kind of in-place transformation is described here, on goals of
 this single list/{bytelist_of_num} form with no assumptions. {ELEM_TAC} may
 behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/utils/aes_xts_common.ml}
 
 \ENDDOC

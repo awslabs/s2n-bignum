@@ -44,7 +44,7 @@ Only this one kind of transformation is described here, with the labelled
 assumption being the highest-numbered one in the printed assumption list.
 {UNDISCH_LABEL_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/misc.ml}
 
 \ENDDOC

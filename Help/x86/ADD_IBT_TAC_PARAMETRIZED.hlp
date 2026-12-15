@@ -66,7 +66,7 @@ Only this one outcome is described here, on goals with no assumptions and of
 this specific {ensures}-specification shape. {ADD_IBT_TAC_PARAMETRIZED} may
 behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

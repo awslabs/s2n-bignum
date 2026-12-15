@@ -50,7 +50,7 @@ arising in machine-state reasoning.
 Only this closing behaviour is described here; SUBSUMED_MAYCHANGE_TAC never
 yields a transformed or split goal in what this entry covers.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

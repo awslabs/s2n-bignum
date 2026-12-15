@@ -65,7 +65,7 @@ Only this one kind of outcome is described here — selective deletion of
 assumptions with the conclusion preserved — on goals carrying a non-empty
 assumption list. The tactic may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/misc.ml}
 
 \ENDDOC

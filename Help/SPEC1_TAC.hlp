@@ -40,7 +40,7 @@ described here, with the argument an ordinary variable occurring in the
 conclusion but not in the assumptions. {SPEC1_TAC} may behave differently on
 other goals or arguments.
 
-\DEFINED
+\LOCATION
 {common/for_hollight.ml}
 
 \ENDDOC

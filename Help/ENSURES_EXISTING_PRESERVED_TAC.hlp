@@ -34,7 +34,7 @@ Only this one transformation is described here, on goals whose conclusion is an
 {ensures} triple with the named component already read in the precondition.
 ENSURES_EXISTING_PRESERVED_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

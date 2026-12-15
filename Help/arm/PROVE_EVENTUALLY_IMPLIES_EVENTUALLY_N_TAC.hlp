@@ -50,7 +50,7 @@ Only this one kind of outcome is described here, on goals of this single
 implication shape. {PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

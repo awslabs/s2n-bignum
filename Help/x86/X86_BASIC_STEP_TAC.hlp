@@ -36,7 +36,7 @@ Only this one kind of transformation is described here, on goals whose
 conclusion is an {eventually x86} statement about an x86 machine state.
 {X86_BASIC_STEP_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

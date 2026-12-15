@@ -36,7 +36,7 @@ Only this single-subgoal, assumption-adding behaviour is described here, on
 goals of the stated form. {ASSUME_CALLEE_SAFETY_TAILED_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/safety.ml}
 
 \ENDDOC

@@ -31,7 +31,7 @@ Only this one kind of transformation, always yielding one goal, is described
 here. {DISCARD_NONMATCHING_ASSUMPTIONS} may behave differently in other
 situations.
 
-\DEFINED
+\LOCATION
 {common/misc.ml}
 
 \ENDDOC

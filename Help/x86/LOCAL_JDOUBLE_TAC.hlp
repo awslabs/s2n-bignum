@@ -42,7 +42,7 @@ Only this one kind of transformation is described here, on goals of the above
 shape with a large assumption list describing a machine state.
 LOCAL_JDOUBLE_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 10 proof files defines its own version, for its own code:
 {x86/proofs/p256_montjscalarmul.ml}
 {x86/proofs/p256_montjscalarmul_alt.ml}

@@ -60,7 +60,7 @@ Only this one kind of transformation is described here, on goals whose
 conclusion begins with a state-update equation.
 NONSELFMODIFYING_STATE_UPDATE_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/components.ml}
 
 \ENDDOC

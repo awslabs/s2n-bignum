@@ -40,7 +40,7 @@ Only this one kind of transformation is described here, on goals of the
 zero-step implication shape over machine-state assumptions.
 SIMPLIFY_STEPS_0_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

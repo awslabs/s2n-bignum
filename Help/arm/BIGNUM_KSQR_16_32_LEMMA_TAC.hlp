@@ -38,7 +38,7 @@ subroutine call, obtaining the corresponding goal at the successor state.
 Only this one kind of transformation is described here, on goals of this single
 shape. BIGNUM_KSQR_16_32_LEMMA_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/bignum_ksqr_16_32.ml}
 
 \ENDDOC

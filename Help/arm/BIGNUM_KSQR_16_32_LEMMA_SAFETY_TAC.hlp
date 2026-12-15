@@ -39,7 +39,7 @@ carrying the named specification assumption and a symbolic state at a call
 site. {BIGNUM_KSQR_16_32_LEMMA_SAFETY_TAC} may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/bignum_ksqr_16_32.ml}
 
 \ENDDOC

@@ -25,7 +25,7 @@ Only this one kind of outcome is described here, on goals with no assumptions
 and with the argument term equal to the existing conclusion. ASSERT_CONCL_TAC
 may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/consttime.ml}
 
 \ENDDOC

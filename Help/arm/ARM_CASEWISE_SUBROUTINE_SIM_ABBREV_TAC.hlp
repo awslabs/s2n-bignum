@@ -47,7 +47,7 @@ Only this one kind of transformation is described here, on goals of the above
 {eventually arm} shape with a large state-describing assumption list.
 {ARM_CASEWISE_SUBROUTINE_SIM_ABBREV_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/bignum_modexp.ml}
 
 \ENDDOC

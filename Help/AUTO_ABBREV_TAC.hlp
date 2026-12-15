@@ -29,7 +29,7 @@ Only this one kind of outcome is described here, with the argument a subterm
 occurring in the conclusion only. {AUTO_ABBREV_TAC} may behave differently on
 other goals or arguments.
 
-\DEFINED
+\LOCATION
 {common/mlkem_mldsa.ml}
 
 \ENDDOC

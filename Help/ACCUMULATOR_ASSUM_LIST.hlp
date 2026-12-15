@@ -41,7 +41,7 @@ subgoal with the assumption list untouched, on goals carrying a long list of
 assumptions of the accumulator form. {ACCUMULATOR_ASSUM_LIST} may behave
 differently with other arguments or on other goals.
 
-\DEFINED
+\LOCATION
 {common/interval.ml}
 
 \ENDDOC

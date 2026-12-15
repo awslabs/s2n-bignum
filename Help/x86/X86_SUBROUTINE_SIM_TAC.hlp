@@ -54,7 +54,7 @@ an already-proved correctness or safety theorem for the callee.
 Only these two shapes of success are described here. {X86_SUBROUTINE_SIM_TAC}
 may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

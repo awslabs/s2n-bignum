@@ -45,7 +45,7 @@ of machine-state and carry-propagation assumptions.
 Only this one kind of outcome is described here, on goals of this single shape.
 {KARATSUBA12_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 22 proof files defines its own version, for its own code:
 {arm/proofs/bignum_invsqrt_p25519.ml}
 {arm/proofs/bignum_madd_n25519.ml}

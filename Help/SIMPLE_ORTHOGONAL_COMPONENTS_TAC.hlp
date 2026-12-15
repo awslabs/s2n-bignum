@@ -34,7 +34,7 @@ Only this one kind of outcome is described here, on goals of this single form
 and with no assumptions present. SIMPLE_ORTHOGONAL_COMPONENTS_TAC may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/components.ml}
 
 \ENDDOC

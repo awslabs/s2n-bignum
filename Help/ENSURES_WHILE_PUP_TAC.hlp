@@ -40,7 +40,7 @@ postamble specifications in terms of a chosen invariant.
 Only this single transformation of {ensures} goals for machine-code loops is
 described here. ENSURES_WHILE_PUP_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

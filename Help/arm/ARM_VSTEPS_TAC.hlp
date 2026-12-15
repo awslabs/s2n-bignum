@@ -40,7 +40,7 @@ Only this one kind of transformation is described here, on {eventually}-form
 goals stepped over a block of several instructions. {ARM_VSTEPS_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

@@ -59,7 +59,7 @@ Only this one outcome is described here, with the conclusion always of the
 above conjunctive {MAYCHANGE} shape. MONOTONE_MAYCHANGE_CONJ_TAC may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/relational2.ml}
 
 \ENDDOC

@@ -39,7 +39,7 @@ Only this one kind of transformation is described here, on goals of this
 {eventually} shape with a full symbolic-state assumption list.
 LOCAL_DOUBLE_4_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 4 proof files defines its own version, for its own code:
 {arm/proofs/edwards25519_epadd.ml}
 {arm/proofs/edwards25519_epadd_alt.ml}

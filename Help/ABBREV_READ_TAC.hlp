@@ -35,7 +35,7 @@ Only this one kind of outcome is described here, on goals whose conclusion is a
 nested {eventually_n} statement with a large assumption list of state-read
 equations. ABBREV_READ_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/equiv.ml}
 
 \ENDDOC

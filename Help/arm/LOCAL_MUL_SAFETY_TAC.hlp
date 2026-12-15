@@ -42,7 +42,7 @@ Only this one kind of transformation is described here, on goals whose
 conclusion is a single {eventually} claim about a numbered state.
 {LOCAL_MUL_SAFETY_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 2 proof files defines its own version, for its own code:
 {arm/proofs/edwards25519_decode.ml}
 {arm/proofs/edwards25519_decode_alt.ml}

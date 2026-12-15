@@ -34,7 +34,7 @@ Only this one kind of transformation is described here, on {ensures} goals
 whose frame is a {,,}-chain of {MAYCHANGE} blocks. {ENSURES_PRESERVED_DREG_TAC}
 may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

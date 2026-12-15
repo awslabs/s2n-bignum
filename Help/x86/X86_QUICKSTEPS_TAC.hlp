@@ -35,7 +35,7 @@ by {pats}.
 Only this one kind of transformation, yielding exactly one subgoal, is
 described here, on goals of this single {eventually}-with-{MAYCHANGE} shape.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

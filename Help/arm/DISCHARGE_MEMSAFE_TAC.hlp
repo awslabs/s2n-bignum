@@ -46,7 +46,7 @@ Only this one outcome — outright closure of the goal — is described here, on
 goals of the existential trace-splitting shape above. DISCHARGE_MEMSAFE_TAC may
 behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 4 proof files defines its own version, for its own code:
 {arm/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
 {arm/proofs/mldsa_rej_uniform_eta2_VARIABLE_TIME.ml}

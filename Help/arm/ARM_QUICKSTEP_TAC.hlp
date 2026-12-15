@@ -40,7 +40,7 @@ Only this single-step, single-subgoal behaviour is described here, on goals
 already in this symbolic-execution form. {ARM_QUICKSTEP_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

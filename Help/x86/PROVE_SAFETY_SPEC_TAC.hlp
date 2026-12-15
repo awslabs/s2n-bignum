@@ -58,7 +58,7 @@ Only this one kind of outcome is described here, on goals with no assumptions
 and of this one shape. PROVE_SAFETY_SPEC_TAC may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/consttime.ml}
 
 \ENDDOC

@@ -39,7 +39,7 @@ carry the proof forward across one modular-reduction step of the code.
 Only this one kind of transformation is described here, on goals of this shape.
 {modstep384_tac} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/bignum_tomont_p384.ml}
 
 \ENDDOC

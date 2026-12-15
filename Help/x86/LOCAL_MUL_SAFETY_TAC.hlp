@@ -47,7 +47,7 @@ an {eventually} statement at a subroutine call site with a large body of state
 assumptions present. {LOCAL_MUL_SAFETY_TAC} may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 Each of these 2 proof files defines its own version, for its own code:
 {x86/proofs/edwards25519_decode.ml}
 {x86/proofs/edwards25519_decode_alt.ml}

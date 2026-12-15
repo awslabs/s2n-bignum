@@ -41,7 +41,7 @@ This entry covers application to goals whose conclusion is an {ensures}
 statement, with the two outcomes described (one residual goal, or no goals).
 ARM_ACCSIM_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

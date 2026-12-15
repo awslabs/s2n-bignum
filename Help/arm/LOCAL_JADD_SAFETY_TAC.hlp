@@ -43,7 +43,7 @@ Only this one single-goal state-advancing outcome is described here, on goals
 whose conclusion is an {eventually} statement about an assembly machine state.
 LOCAL_JADD_SAFETY_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 6 proof files defines its own version, for its own code:
 {arm/proofs/p256_montjscalarmul.ml}
 {arm/proofs/p256_montjscalarmul_alt.ml}

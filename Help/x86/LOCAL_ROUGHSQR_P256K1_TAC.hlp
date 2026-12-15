@@ -42,7 +42,7 @@ Only this single-subgoal, state-advancing outcome is described here, on goals
 of this one form and with the integer argument {0}. LOCAL_ROUGHSQR_P256K1_TAC
 may behave differently on other goals or with other integer arguments.
 
-\DEFINED
+\LOCATION
 Each of these 2 proof files defines its own version, for its own code:
 {x86/proofs/secp256k1_jdouble.ml}
 {x86/proofs/secp256k1_jdouble_alt.ml}

@@ -45,7 +45,7 @@ conclusion is an {eventually} statement about a symbolic machine state; for the
 selecting {int}, offsets {0} and {2} are covered. {LOCAL_ADD_TWICE4_TAC} may
 behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 16 proof files defines its own version, for its own code:
 {x86/proofs/curve25519_x25519.ml}
 {x86/proofs/curve25519_x25519_alt.ml}

@@ -35,7 +35,7 @@ Only this one kind of transformation is described here, on goals of this
 {eventually} form with a machine-state context. LOCAL_AMONTMUL_TAC may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/bignum_modexp.ml}
 
 \ENDDOC

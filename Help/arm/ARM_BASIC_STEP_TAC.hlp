@@ -68,7 +68,7 @@ Only this single transformation is described here, on goals whose conclusion is
 an eventuality about a machine state. {ARM_BASIC_STEP_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

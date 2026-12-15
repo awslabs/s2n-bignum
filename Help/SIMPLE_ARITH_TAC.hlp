@@ -53,7 +53,7 @@ assumptions.
 Only this closing behaviour and these failures are described here;
 SIMPLE_ARITH_TAC is not described as transforming or splitting a goal.
 
-\DEFINED
+\LOCATION
 {common/components.ml}
 
 \ENDDOC

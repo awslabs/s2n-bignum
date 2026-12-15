@@ -44,7 +44,7 @@ Only this single-subgoal, one-step behaviour on goals of this {eventually arm}
 shape is described here. {ARM_SINGLE_STEP_TAC} may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

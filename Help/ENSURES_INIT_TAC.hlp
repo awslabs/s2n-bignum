@@ -38,7 +38,7 @@ Only this one kind of outcome is described here, on goals whose conclusion is a
 single {ensures} statement. {ENSURES_INIT_TAC} may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 These proof files define their own version:

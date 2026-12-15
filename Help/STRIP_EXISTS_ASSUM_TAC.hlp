@@ -33,7 +33,7 @@ the chosen assumption is the only existentially quantified one; how a candidate
 is selected among several such assumptions is not described here.
 {STRIP_EXISTS_ASSUM_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/misc.ml}
 
 These proof files define their own version:

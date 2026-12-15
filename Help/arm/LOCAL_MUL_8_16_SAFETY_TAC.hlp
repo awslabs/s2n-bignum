@@ -43,7 +43,7 @@ Only this one kind of step is described here, on goals whose conclusion is an
 specification under the given label. LOCAL_MUL_8_16_SAFETY_TAC may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/bignum_kmul_32_64.ml}
 
 \ENDDOC

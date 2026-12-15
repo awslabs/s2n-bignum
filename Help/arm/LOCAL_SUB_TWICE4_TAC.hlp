@@ -35,7 +35,7 @@ subroutine while obtaining usable arithmetic facts about the result.
 Only this one kind of outcome is described here, on goals of this one shape.
 {LOCAL_SUB_TWICE4_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 22 proof files defines its own version, for its own code:
 {arm/proofs/curve25519_ladderstep.ml}
 {arm/proofs/curve25519_ladderstep_alt.ml}

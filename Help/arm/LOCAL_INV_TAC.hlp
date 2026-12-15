@@ -38,7 +38,7 @@ place.
 Only this one kind of outcome is described here, on goals of this one shape.
 {LOCAL_INV_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 4 proof files defines its own version, for its own code:
 {arm/proofs/p256_scalarmul.ml}
 {arm/proofs/p256_scalarmul_alt.ml}

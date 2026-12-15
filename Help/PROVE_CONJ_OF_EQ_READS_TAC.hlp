@@ -38,7 +38,7 @@ conclusions are equations about reads of states built by writing a code
 bytelist and a program counter into a state. PROVE_CONJ_OF_EQ_READS_TAC may
 behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/equiv.ml}
 
 \ENDDOC

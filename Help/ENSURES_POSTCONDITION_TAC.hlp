@@ -30,7 +30,7 @@ Only this one single-subgoal outcome is described here, on goals whose
 conclusion is an {ensures} statement for machine-level programs.
 ENSURES_POSTCONDITION_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

@@ -35,7 +35,7 @@ Only this one kind of transformation is described here, on {ensures} goals
 whose postcondition states the event trace as an appended sequence.
 {ENSURES_EVENTS_SEQUENCE_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/consttime.ml}
 
 \ENDDOC

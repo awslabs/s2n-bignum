@@ -37,7 +37,7 @@ for the memory it wrote.
 Only this one kind of transformation is described here, on goals of this single
 shape. {BIGNUM_KMUL_16_32_LEMMA_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/bignum_kmul_16_32.ml}
 
 \ENDDOC

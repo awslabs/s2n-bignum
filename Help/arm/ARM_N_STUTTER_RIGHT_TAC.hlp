@@ -44,7 +44,7 @@ Only this single-subgoal transformation is described here, on goals of the
 nested {eventually_n} shape above. {ARM_N_STUTTER_RIGHT_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

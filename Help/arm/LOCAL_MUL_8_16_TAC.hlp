@@ -41,7 +41,7 @@ and obtain the post-call state description.
 Only this one kind of step is described here, on goals of this shape.
 LOCAL_MUL_8_16_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/bignum_kmul_32_64.ml}
 
 \ENDDOC

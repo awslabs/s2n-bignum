@@ -36,7 +36,7 @@ Only this one kind of transformation is described here, on goals carrying such
 a bytelist-read equation among their assumptions. BYTELIST_DIGITIZE_TAC may
 behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/bignum.ml}
 
 \ENDDOC

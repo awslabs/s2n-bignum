@@ -57,7 +57,7 @@ where both sides are built from the same frame components.
 Only this one outcome — the goal being closed — is described here.
 MAYCHANGE_IDEMPOT_TAC may behave differently on goals of other forms.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

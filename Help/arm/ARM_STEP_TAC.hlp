@@ -43,7 +43,7 @@ forward one instruction at a time.
 Only this single kind of transformation is described here, on goals already in
 this stepping form. {ARM_STEP_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

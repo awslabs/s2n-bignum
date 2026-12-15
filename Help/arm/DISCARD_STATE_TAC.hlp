@@ -54,7 +54,7 @@ Only this one kind of outcome is described here: a single subgoal with an
 unchanged conclusion and a possibly shrunken assumption list.
 {DISCARD_STATE_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

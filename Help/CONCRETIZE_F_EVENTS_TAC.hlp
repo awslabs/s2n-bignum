@@ -33,7 +33,7 @@ conclusion begins with a single existential over a function variable applied to
 arguments inside the body. {CONCRETIZE_F_EVENTS_TAC} may behave differently on
 other goals.
 
-\DEFINED
+\LOCATION
 {common/consttime.ml}
 
 \ENDDOC

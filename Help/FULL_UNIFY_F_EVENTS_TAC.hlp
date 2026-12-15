@@ -42,7 +42,7 @@ an equation between list-of-events expressions stated under a large assumption
 list describing a machine state. FULL_UNIFY_F_EVENTS_TAC may behave differently
 on other goals.
 
-\DEFINED
+\LOCATION
 {common/consttime.ml}
 
 \ENDDOC

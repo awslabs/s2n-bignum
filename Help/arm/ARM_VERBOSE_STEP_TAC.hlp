@@ -41,7 +41,7 @@ Only this single-subgoal, one-instruction behaviour on goals of the
 {eventually arm} form is described here. ARM_VERBOSE_STEP_TAC may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

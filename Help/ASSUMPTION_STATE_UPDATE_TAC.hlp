@@ -36,7 +36,7 @@ Only this one kind of transformation is described here, on goals of that
 implication-with-state-equation shape. ASSUMPTION_STATE_UPDATE_TAC may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/components.ml}
 
 \ENDDOC

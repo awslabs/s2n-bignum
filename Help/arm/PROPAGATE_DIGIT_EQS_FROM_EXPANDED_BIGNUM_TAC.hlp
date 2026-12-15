@@ -37,7 +37,7 @@ digit data comes from paired expanded bignum word reads.
 {PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC} may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

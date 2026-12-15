@@ -36,7 +36,7 @@ Only this one kind of outcome is described here, the single-goal
 three-for-three assumption replacement on goals with an {eventually}
 machine-state conclusion. {TWEAK_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 2 proof files defines its own version, for its own code:
 {arm/proofs/aes_xts_decrypt.ml}
 {arm/proofs/aes_xts_encrypt.ml}

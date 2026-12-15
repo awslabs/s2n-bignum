@@ -42,7 +42,7 @@ Only this one kind of outcome is described here, on conclusions of exactly this
 equational shape; the tactic always closes such a goal rather than transforming
 it. {EXISTS_E2_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/consttime.ml}
 
 \ENDDOC

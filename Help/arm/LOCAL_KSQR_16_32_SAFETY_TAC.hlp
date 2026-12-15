@@ -35,7 +35,7 @@ goal, using an already-available {ensures} specification for the callee.
 Only this one kind of transformation is described here, on goals of this one
 shape. LOCAL_KSQR_16_32_SAFETY_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/bignum_ksqr_32_64.ml}
 
 \ENDDOC

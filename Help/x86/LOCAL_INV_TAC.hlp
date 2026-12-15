@@ -34,7 +34,7 @@ Only this one kind of transformation is described here, on goals whose
 conclusion is an {eventually} statement with a rich set of state assumptions
 already present.
 
-\DEFINED
+\LOCATION
 Each of these 4 proof files defines its own version, for its own code:
 {x86/proofs/p256_scalarmul.ml}
 {x86/proofs/p256_scalarmul_alt.ml}

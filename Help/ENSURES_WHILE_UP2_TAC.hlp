@@ -42,7 +42,7 @@ Only this single-subgoal transformation is described here, on goals whose
 conclusion is one {ensures} assertion. {ENSURES_WHILE_UP2_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

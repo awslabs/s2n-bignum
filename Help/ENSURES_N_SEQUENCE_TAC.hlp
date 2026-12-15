@@ -36,7 +36,7 @@ Only this one kind of transformation is described here, on step-counted
 machine-code {ensures_n} goals. {ENSURES_N_SEQUENCE_TAC} may behave differently
 on other goals.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

@@ -37,7 +37,7 @@ Only this one kind of transformation is described here, on goals with no
 assumptions whose conclusions contain the listed variables free. SPECL_TAC may
 behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/for_hollight.ml}
 
 \ENDDOC

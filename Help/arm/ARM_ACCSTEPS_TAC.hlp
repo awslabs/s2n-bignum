@@ -46,7 +46,7 @@ Only this one kind of transformation is described here, on goals whose
 conclusion is an {eventually} property about a symbolic machine state.
 {ARM_ACCSTEPS_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

@@ -55,7 +55,7 @@ Only this one kind of outcome is described here, on goals with no assumptions
 of the above form; {PROVE_SAFETY_SPEC_TAC} may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/consttime.ml}
 
 \ENDDOC

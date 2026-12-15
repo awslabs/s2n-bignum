@@ -39,7 +39,7 @@ Only this one kind of step is described here, on goals of this shape: an
 {eventually} conclusion together with a full set of state assumptions for a
 single numbered state. {LOCAL_EPADD_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 2 proof files defines its own version, for its own code:
 {arm/proofs/edwards25519_scalarmuldouble.ml}
 {arm/proofs/edwards25519_scalarmuldouble_alt.ml}

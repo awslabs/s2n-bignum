@@ -63,7 +63,7 @@ Only this one kind of outcome is described here, always with {MP_TAC} as the
 theorem-tactic. {EXPAND_ARM_THEN} may behave differently with other
 theorem-tactics or on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

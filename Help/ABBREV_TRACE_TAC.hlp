@@ -38,7 +38,7 @@ Only these two outcomes are described here, on goals about machine execution
 whose conclusion is an {eventually} statement. ABBREV_TRACE_TAC may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/consttime.ml}
 
 \ENDDOC

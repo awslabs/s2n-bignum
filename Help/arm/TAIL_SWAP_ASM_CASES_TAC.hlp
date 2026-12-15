@@ -34,7 +34,7 @@ Only this single-subgoal outcome is described here, on goals of the above shape
 whose conclusion contains one equality test on the compared variable.
 TAIL_SWAP_ASM_CASES_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/aes_xts_decrypt.ml}
 
 \ENDDOC

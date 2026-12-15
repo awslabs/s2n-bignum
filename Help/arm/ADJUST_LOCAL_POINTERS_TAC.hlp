@@ -31,7 +31,7 @@ assumptions include several such register-pointer equations alongside an
 Only this one kind of transformation is described here, on goals of that form.
 ADJUST_LOCAL_POINTERS_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/bignum_modexp.ml}
 
 \ENDDOC

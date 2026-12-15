@@ -42,7 +42,7 @@ Only this single-subgoal transformation is described here, on goals whose
 conclusion is an {ensures2} statement with the given equivalence predicate in
 its precondition. {EQUIV_INITIATE_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

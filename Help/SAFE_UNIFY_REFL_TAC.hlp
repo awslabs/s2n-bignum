@@ -43,7 +43,7 @@ prefixes.
 Only this one kind of outcome is described here, on equational conclusions of
 that shape. {SAFE_UNIFY_REFL_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/misc.ml}
 
 \ENDDOC

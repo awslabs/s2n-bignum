@@ -40,7 +40,7 @@ Only this one single-subgoal transformation is described here, on goals whose
 conclusion is an {ensures} triple. {ENSURES_WHILE_PDOWN_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

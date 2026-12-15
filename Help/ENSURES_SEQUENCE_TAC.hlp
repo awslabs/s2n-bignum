@@ -32,7 +32,7 @@ Only this one kind of transformation is described here, on goals whose
 conclusion is one {ensures} for a machine-code step relation.
 ENSURES_SEQUENCE_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

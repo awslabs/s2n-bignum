@@ -48,7 +48,7 @@ Only this one kind of successful outcome is described here, on goals of the
 containment form carrying a large assumption list. {CONTAINED_ASM_TAC} may
 behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/consttime.ml}
 
 These proof files define their own version:

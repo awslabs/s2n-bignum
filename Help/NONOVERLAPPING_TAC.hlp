@@ -48,7 +48,7 @@ Only this one kind of successful outcome is described here, on goals whose
 conclusion is one or more disjointness claims between address ranges.
 {NONOVERLAPPING_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/components.ml}
 
 \ENDDOC

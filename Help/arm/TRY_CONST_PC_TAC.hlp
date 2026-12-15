@@ -47,7 +47,7 @@ Only this one outcome is described here, on goals of the above existential form
 with a numeral argument. {TRY_CONST_PC_TAC} may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

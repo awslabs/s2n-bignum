@@ -52,7 +52,7 @@ conclusion is an existential over a conjunction of equations (sometimes
 preceded by other existentials or with nested ones inside), never a closed
 goal. HINT_EXISTS_REFL_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/misc.ml}
 
 \ENDDOC

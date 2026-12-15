@@ -45,7 +45,7 @@ Only this one kind of successful outcome — closing the goal, never transformin
 or splitting it — is described here. {CONTAINED_TAC} may behave differently on
 other goals.
 
-\DEFINED
+\LOCATION
 {common/components.ml}
 
 \ENDDOC

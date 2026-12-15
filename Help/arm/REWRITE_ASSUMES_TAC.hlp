@@ -35,7 +35,7 @@ Only this one kind of outcome is described here, always with {t} already among
 the assumptions of a goal carrying many assumptions. {REWRITE_ASSUMES_TAC} may
 behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 4 proof files defines its own version, for its own code:
 {arm/proofs/bignum_copy_row_from_table.ml}
 {arm/proofs/bignum_copy_row_from_table_16.ml}

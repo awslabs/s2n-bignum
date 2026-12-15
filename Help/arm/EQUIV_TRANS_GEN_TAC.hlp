@@ -43,7 +43,7 @@ Only this one kind of outcome is described here, on goals of this {ensures2}
 form with such side-condition assumption lists. {EQUIV_TRANS_GEN_TAC} may
 behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

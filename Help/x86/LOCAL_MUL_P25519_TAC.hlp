@@ -39,7 +39,7 @@ Only this single-subgoal state-advancing behaviour is described here, on goals
 whose conclusion is an {eventually} statement about an x86 machine state.
 {LOCAL_MUL_P25519_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 20 proof files defines its own version, for its own code:
 {x86/proofs/curve25519_ladderstep.ml}
 {x86/proofs/curve25519_ladderstep_alt.ml}

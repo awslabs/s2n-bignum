@@ -45,7 +45,7 @@ Only this one kind of transformation is described here, on goals whose
 conclusion is such an {eventually} statement about an assembly state.
 {LOCAL_ADD_TWICE4_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 22 proof files defines its own version, for its own code:
 {arm/proofs/curve25519_ladderstep.ml}
 {arm/proofs/curve25519_ladderstep_alt.ml}

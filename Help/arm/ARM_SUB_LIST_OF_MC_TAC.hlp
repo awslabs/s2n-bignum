@@ -60,7 +60,7 @@ Only this one kind of outcome is described here, on goals of the shape above
 with no assumptions. {ARM_SUB_LIST_OF_MC_TAC} may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

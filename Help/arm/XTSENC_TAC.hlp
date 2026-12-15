@@ -36,7 +36,7 @@ register-contents assumption.
 Only this one kind of transformation is described here, on goals of that
 {eventually}-style form. XTSENC_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/aes_xts_encrypt.ml}
 
 \ENDDOC

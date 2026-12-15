@@ -41,7 +41,7 @@ whose conclusion is a state-quantified equality between two reads of components
 defined from the same underlying component. READ_YMM_SSE_TAC may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

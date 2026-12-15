@@ -36,7 +36,7 @@ Only this one kind of outcome is described here, always on goals whose
 conclusion is left untouched. {DISCARD_OLDSTATE_AGGRESSIVELY_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/equiv.ml}
 
 \ENDDOC

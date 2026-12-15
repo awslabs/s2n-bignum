@@ -33,7 +33,7 @@ Only this one kind of transformation is described here, on goals whose
 conclusions are nested {eventually_n} statements about pairs of machine states.
 RECOVER_ASMS_OF_READ_STATES may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/equiv.ml}
 
 \ENDDOC

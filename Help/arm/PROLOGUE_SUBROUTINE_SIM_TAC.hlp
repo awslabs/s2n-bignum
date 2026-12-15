@@ -40,7 +40,7 @@ an {eventually} statement about a machine state together with assumptions
 describing that state. {PROLOGUE_SUBROUTINE_SIM_TAC} may behave differently on
 other goals.
 
-\DEFINED
+\LOCATION
 Each of these 9 proof files defines its own version, for its own code:
 {arm/proofs/p256_montjadd.ml}
 {arm/proofs/p256_montjdouble.ml}

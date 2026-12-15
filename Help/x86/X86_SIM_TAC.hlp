@@ -72,7 +72,7 @@ Only these two outcomes are described here, on goals whose conclusion is an
 {ensures} statement for an x86 program. {X86_SIM_TAC} may behave differently on
 other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

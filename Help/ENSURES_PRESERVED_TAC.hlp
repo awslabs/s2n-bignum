@@ -37,7 +37,7 @@ Only this single kind of transformation is described here, on goals whose
 conclusion is an {ensures} statement for a machine semantics.
 {ENSURES_PRESERVED_TAC} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

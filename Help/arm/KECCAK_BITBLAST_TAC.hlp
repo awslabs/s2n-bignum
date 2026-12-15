@@ -40,7 +40,7 @@ Only this one outcome — the goal being closed — is described here, and only 
 conclusions that are equations between bitvector expressions over fixed-width
 word variables. KECCAK_BITBLAST_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/utils/keccak_spec.ml}
 
 \ENDDOC

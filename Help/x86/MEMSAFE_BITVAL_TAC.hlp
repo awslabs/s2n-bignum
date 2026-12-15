@@ -42,7 +42,7 @@ conclusions are arithmetic inequalities over the natural numbers containing
 either several {bitval} applications or none at all. MEMSAFE_BITVAL_TAC may
 behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
 
 \ENDDOC

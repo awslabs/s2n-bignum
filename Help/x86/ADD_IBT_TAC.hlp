@@ -56,7 +56,7 @@ whose conclusions are machine-code correctness statements paired with a
 matching specification theorem for the trimmed code. ADD_IBT_TAC may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {x86/proofs/x86.ml}
 
 \ENDDOC

@@ -39,7 +39,7 @@ Only this one transformation is described here, on goals whose conclusion is an
 {ensures2} statement. {ENSURES2_CONJ2_TRANS_TAC} may behave differently on
 other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

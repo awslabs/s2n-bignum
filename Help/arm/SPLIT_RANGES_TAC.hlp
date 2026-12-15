@@ -35,7 +35,7 @@ constrained by assumptions and with cut points that are equally spaced
 multiples of a fixed step. {SPLIT_RANGES_TAC} may behave differently on other
 goals or arguments.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

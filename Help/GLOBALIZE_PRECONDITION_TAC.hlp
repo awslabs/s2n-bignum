@@ -30,7 +30,7 @@ precondition as ordinary assumptions.
 Only this one kind of transformation is described here, always on {ensures}
 goals. GLOBALIZE_PRECONDITION_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/relational.ml}
 
 \ENDDOC

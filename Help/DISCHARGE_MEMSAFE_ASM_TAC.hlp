@@ -57,7 +57,7 @@ Only these two outcomes are described here, and only on goals of this
 existential event-accumulator shape. DISCHARGE_MEMSAFE_ASM_TAC may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/consttime.ml}
 
 These proof files define their own version:

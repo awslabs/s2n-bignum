@@ -49,7 +49,7 @@ an {eventually_n arm n ...} term with a nonzero step count and with an empty
 list of extra theorems. {ARM_N_STEP_TAC} may behave differently on other goals
 or arguments.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

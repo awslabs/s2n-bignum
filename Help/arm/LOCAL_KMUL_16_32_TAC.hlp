@@ -34,7 +34,7 @@ Only this one kind of transformation is described here, on goals of the
 {eventually arm} shape with a large assumption list describing a symbolic ARM
 state. LOCAL_KMUL_16_32_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/bignum_kmul_32_64.ml}
 
 \ENDDOC

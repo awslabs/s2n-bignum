@@ -44,7 +44,7 @@ Only these three outcomes are described here, on goals whose conclusions are
 alignment assertions, non-overlapping/range side conditions, or conjunctions of
 these. ALIGNED_WORD_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/alignment.ml}
 
 \ENDDOC

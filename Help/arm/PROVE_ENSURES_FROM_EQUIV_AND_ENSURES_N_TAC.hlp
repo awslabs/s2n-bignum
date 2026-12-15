@@ -34,7 +34,7 @@ memory-separation and alignment side conditions of the supplied theorems.
 {PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC} may behave differently on other
 goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/equiv.ml}
 
 \ENDDOC

@@ -28,7 +28,7 @@ Only this one kind of outcome is described here, on goals whose conclusion is a
 machine-code {ensures} statement. BIGNUM_TERMRANGE_TAC may behave differently
 on other goals.
 
-\DEFINED
+\LOCATION
 {common/bignum.ml}
 
 \ENDDOC

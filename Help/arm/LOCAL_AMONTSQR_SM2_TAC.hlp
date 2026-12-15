@@ -42,7 +42,7 @@ Only this single-subgoal state-advance outcome is described here, on goals of
 this one assembly-verification shape. {LOCAL_AMONTSQR_SM2_TAC} may behave
 differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 2 proof files defines its own version, for its own code:
 {arm/proofs/sm2_montjadd_alt.ml}
 {arm/proofs/sm2_montjmixadd_alt.ml}

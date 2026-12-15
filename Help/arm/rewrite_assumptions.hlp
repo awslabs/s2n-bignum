@@ -29,7 +29,7 @@ Only this one kind of outcome is described here: equations whose left side is a
 variable occurring in exactly one assumption (the highest-numbered one).
 {rewrite_assumptions} may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 Each of these 2 proof files defines its own version, for its own code:
 {arm/proofs/bignum_kmul_16_32.ml}
 {arm/proofs/bignum_kmul_32_64.ml}

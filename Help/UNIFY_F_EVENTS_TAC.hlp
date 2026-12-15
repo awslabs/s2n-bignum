@@ -40,7 +40,7 @@ Only this one outcome — the goal being closed — is described here, and only 
 goals of that equational shape. UNIFY_F_EVENTS_TAC may behave differently on
 other goals.
 
-\DEFINED
+\LOCATION
 {common/consttime.ml}
 
 \ENDDOC

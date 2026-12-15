@@ -40,7 +40,7 @@ Only this one kind of transformation is described here, always on conclusions
 that are {<=} comparisons of real-valued arithmetic expressions.
 SHARPEN_INEQ_TAC may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {common/interval.ml}
 
 \ENDDOC

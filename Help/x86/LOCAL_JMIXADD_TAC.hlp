@@ -36,7 +36,7 @@ Only this one kind of transformation is described here, on goals of this
 {eventually}-with-machine-state shape. The tactic may behave differently on
 other goals.
 
-\DEFINED
+\LOCATION
 Each of these 4 proof files defines its own version, for its own code:
 {x86/proofs/p256_scalarmul.ml}
 {x86/proofs/p256_scalarmul_alt.ml}

@@ -54,7 +54,7 @@ Only this one kind of transformation is described here, on goals whose
 conclusion is such an {eventually} statement. {ARM_SUBROUTINE_SIM_ABBREV_TAC}
 may behave differently on other goals.
 
-\DEFINED
+\LOCATION
 {arm/proofs/arm.ml}
 
 \ENDDOC

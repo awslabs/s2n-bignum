@@ -30,7 +30,7 @@ assumption added — for arguments that are arithmetic propositions over
 natural-number expressions. {ASSERT_USING_ASM_ARITH_TAC} may behave differently
 with other arguments or on other goals.
 
-\DEFINED
+\LOCATION
 {common/misc.ml}
 
 \ENDDOC

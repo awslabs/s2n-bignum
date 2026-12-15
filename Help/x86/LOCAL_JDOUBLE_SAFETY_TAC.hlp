@@ -43,7 +43,7 @@ conclusion is an {eventually} statement and whose assumptions include the named
 quantified specification. {LOCAL_JDOUBLE_SAFETY_TAC} may behave differently on
 other goals.
 
-\DEFINED
+\LOCATION
 Each of these 6 proof files defines its own version, for its own code:
 {x86/proofs/p256_montjscalarmul.ml}
 {x86/proofs/p256_montjscalarmul_alt.ml}
