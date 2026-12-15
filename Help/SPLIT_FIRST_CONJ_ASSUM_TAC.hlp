@@ -33,10 +33,6 @@ Only this one kind of transformation is described here, on goals having at
 least one assumption. SPLIT_FIRST_CONJ_ASSUM_TAC may behave differently on
 other goals.
 
-In the s2n-bignum proofs it is written 50 times in 14 files, 34 of them inside
-REPEAT. It is also used in the definitions of {EQUIV_TRANS_GEN_TAC},
-{EQUIV_TRANS_TAC} and {GEN_PROVE_SAFETY_SPEC_TAC}, among others.
-
 \DEFINED
 {common/misc.ml}
 

@@ -32,9 +32,6 @@ assumption lists and with {t} a numeric variable or a simple arithmetic
 expression over such variables. {VAL_INT64_TAC} may behave differently on other
 goals or arguments.
 
-In the s2n-bignum proofs it is written 1561 times in 238 files, 769 of them
-right after {STRIP_TAC}.
-
 \DEFINED
 {common/components.ml}
 

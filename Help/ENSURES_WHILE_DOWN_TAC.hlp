@@ -44,10 +44,6 @@ into the non-triviality, entry, body, back-branch and exit obligations.
 Only this single-subgoal transformation is described here, on {ensures} goals
 of this shape. ENSURES_WHILE_DOWN_TAC may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 46 times in 46 files, 16 of them right
-after {ABBREV_TAC}. It is also used in the definition of
-{ENSURES_WHILE_UP_TAC}.
-
 \DEFINED
 {common/relational.ml}
 

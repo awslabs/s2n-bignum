@@ -47,9 +47,6 @@ Only this one kind of transformation is described here, on goals of the above
 {eventually arm} shape with a large state-describing assumption list.
 {ARM_CASEWISE_SUBROUTINE_SIM_ABBREV_TAC} may behave differently on other goals.
 
-It is not written in any proof script; it is used only in the definitions of
-{LOCAL_DEMONT_TAC} and {LOCAL_MUX_TAC}.
-
 \DEFINED
 {arm/proofs/bignum_modexp.ml}
 

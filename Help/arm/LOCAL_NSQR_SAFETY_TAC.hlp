@@ -42,9 +42,6 @@ conclusion is an {eventually} statement and whose assumptions include the named
 quantified {ensures} theorem together with register and trace facts for the
 pre-call state. {LOCAL_NSQR_SAFETY_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 26 times in 2 files, all of them right
-after {ARM_STEPS_TAC}.
-
 \DEFINED
 Each of these 2 proof files defines its own version, for its own code:
 {arm/proofs/edwards25519_decode.ml}

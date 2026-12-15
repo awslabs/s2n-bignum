@@ -35,9 +35,6 @@ constrained by assumptions and with cut points that are equally spaced
 multiples of a fixed step. {SPLIT_RANGES_TAC} may behave differently on other
 goals or arguments.
 
-It is not written in any proof script; it is used only in the definition of
-{FIND_HOLE_TAC}.
-
 \DEFINED
 {arm/proofs/equiv.ml}
 

@@ -60,11 +60,6 @@ Only this one kind of outcome — closing the goal, with no partial progress —
 described here, on {MAYCHANGE} goals of the above form. MONOTONE_MAYCHANGE_TAC
 may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 21 times in 2 files, 17 of them right
-after {REWRITE_TAC}. It is also used in the definitions of
-{MONOTONE_MAYCHANGE_CONJ_TAC}, {ENSURES_FINAL_STATE_TAC} and
-{EXPAND_MAYCHANGE_YMM_REGS_TAC}, among others.
-
 \DEFINED
 {common/relational.ml}
 

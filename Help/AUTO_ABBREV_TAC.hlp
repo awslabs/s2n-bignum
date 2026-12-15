@@ -29,9 +29,6 @@ Only this one kind of outcome is described here, with the argument a subterm
 occurring in the conclusion only. {AUTO_ABBREV_TAC} may behave differently on
 other goals or arguments.
 
-It is not written in any proof script; it is used only in the definition of
-{SIMD_SIMPLIFY_ABBREV_TAC}.
-
 \DEFINED
 {common/mlkem_mldsa.ml}
 

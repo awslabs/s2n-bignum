@@ -47,9 +47,6 @@ Only this one kind of transformation is described here, on goals whose
 conclusion is an {eventually_n} claim about a machine state. ARM_N_STEPS_TAC
 may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 2 times in 1 file. It is also used in
-the definitions of {ARM_N_STUTTER_LEFT_TAC} and {ARM_N_STUTTER_RIGHT_TAC}.
-
 \DEFINED
 {arm/proofs/equiv.ml}
 

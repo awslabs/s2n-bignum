@@ -59,8 +59,6 @@ Only this one outcome is described here, with the conclusion always of the
 above conjunctive {MAYCHANGE} shape. MONOTONE_MAYCHANGE_CONJ_TAC may behave
 differently on other goals.
 
-In the s2n-bignum proofs it is written 66 times in 23 files.
-
 \DEFINED
 {common/relational2.ml}
 

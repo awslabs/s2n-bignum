@@ -38,9 +38,6 @@ past the call and obtain assumptions about the resulting state.
 Only this one kind of transformation is described here, on goals of the shape
 shown.
 
-In the s2n-bignum proofs it is written 100 times in 10 files, 92 of them right
-after {X86_STEPS_TAC}.
-
 \DEFINED
 Each of these 10 proof files defines its own version, for its own code:
 {x86/proofs/bignum_invsqrt_p25519.ml}

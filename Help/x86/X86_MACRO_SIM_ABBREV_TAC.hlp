@@ -49,10 +49,6 @@ effect by a local specification and a fresh variable for its result.
 Only this one kind of outcome is described here, on x86 simulation goals of
 this shape. X86_MACRO_SIM_ABBREV_TAC may behave differently on other goals.
 
-It is not written in any proof script; it is used only in the definitions of
-{LOCAL_MUL_P25519_TAC}, {LOCAL_SUB_TWICE4_TAC} and {LOCAL_ADD_TWICE4_TAC},
-among others.
-
 \DEFINED
 {x86/proofs/x86.ml}
 

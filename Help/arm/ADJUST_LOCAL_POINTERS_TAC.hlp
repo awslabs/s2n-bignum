@@ -31,10 +31,6 @@ assumptions include several such register-pointer equations alongside an
 Only this one kind of transformation is described here, on goals of that form.
 ADJUST_LOCAL_POINTERS_TAC may behave differently on other goals.
 
-It is not written in any proof script; it is used only in the definitions of
-{LOCAL_AMONTIFIER_TAC}, {LOCAL_AMONTMUL_TAC} and {LOCAL_DEMONT_TAC}, among
-others.
-
 \DEFINED
 {arm/proofs/bignum_modexp.ml}
 

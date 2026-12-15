@@ -44,10 +44,6 @@ Only this single-subgoal transformation is described here, on goals of the
 nested {eventually_n} shape above. {ARM_N_STUTTER_RIGHT_TAC} may behave
 differently on other goals.
 
-In the s2n-bignum proofs it is written 14 times in 3 files, 11 of them right
-after {ARM_N_STUTTER_LEFT_TAC}. It is also used in the definition of
-{EQUIV_STEP_TAC}.
-
 \DEFINED
 {arm/proofs/equiv.ml}
 

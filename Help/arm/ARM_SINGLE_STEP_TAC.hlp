@@ -44,10 +44,6 @@ Only this single-subgoal, one-step behaviour on goals of this {eventually arm}
 shape is described here. {ARM_SINGLE_STEP_TAC} may behave differently on other
 goals.
 
-In the s2n-bignum proofs it is written 3 times in 3 files. It is also used in
-the definitions of {montred_tac}, {modstep256_tac} and {modstep384_tac}, among
-others.
-
 \DEFINED
 {arm/proofs/arm.ml}
 

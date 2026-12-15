@@ -39,10 +39,6 @@ Only this one kind of transformation is described here, on goals whose
 conclusion is an {ensures} statement. {VCGEN_EQUIV_TAC} may behave differently
 on other goals.
 
-In the s2n-bignum proofs it is written 7 times in 7 files, 6 of them right
-after {REPEAT_N}. It is also used in the definition of
-{PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC}.
-
 \DEFINED
 {arm/proofs/equiv.ml}
 

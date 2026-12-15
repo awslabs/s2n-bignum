@@ -39,9 +39,6 @@ Only this one transformation is described here, on goals whose conclusion is an
 {ensures2} statement. {ENSURES2_CONJ2_TRANS_TAC} may behave differently on
 other goals.
 
-It is not written in any proof script; it is used only in the definitions of
-{EQUIV_TRANS_GEN_TAC} and {EQUIV_TRANS_TAC}.
-
 \DEFINED
 {arm/proofs/equiv.ml}
 

@@ -37,11 +37,6 @@ Only this single kind of transformation is described here, on goals whose
 conclusion is an {ensures} statement for a machine semantics.
 {ENSURES_PRESERVED_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 435 times in 53 files, 353 of them right
-after another call of it. It is also used in the definitions of
-{ENSURES_PRESERVED_DREG_TAC}, {WINDOWS_X86_WRAP_NOSTACK_TAC} and
-{GEN_X86_ADD_RETURN_STACK_TAC}, among others.
-
 \DEFINED
 {common/relational.ml}
 

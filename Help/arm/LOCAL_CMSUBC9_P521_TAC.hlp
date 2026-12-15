@@ -39,9 +39,6 @@ Only this one kind of forward step is described here, on goals of this
 symbolic-execution shape. LOCAL_CMSUBC9_P521_TAC may behave differently on
 other goals.
 
-In the s2n-bignum proofs it is written 4 times in 4 files, all of them right
-after {LOCAL_SQR_P521_TAC}.
-
 \DEFINED
 Each of these 4 proof files defines its own version, for its own code:
 {arm/proofs/p521_jdouble.ml}

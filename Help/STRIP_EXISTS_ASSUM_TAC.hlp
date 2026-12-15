@@ -33,10 +33,6 @@ the chosen assumption is the only existentially quantified one; how a candidate
 is selected among several such assumptions is not described here.
 {STRIP_EXISTS_ASSUM_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 221 times in 61 files, 80 of them inside
-TRY and 137 of them right after {ENSURES_INIT_TAC}. It is also used in the
-definition of {X86_ADD_RETURN_NOSTACK_TAC}.
-
 \DEFINED
 {common/misc.ml}
 

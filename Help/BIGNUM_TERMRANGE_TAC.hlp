@@ -28,9 +28,6 @@ Only this one kind of outcome is described here, on goals whose conclusion is a
 machine-code {ensures} statement. BIGNUM_TERMRANGE_TAC may behave differently
 on other goals.
 
-In the s2n-bignum proofs it is written 469 times in 198 files, 159 of them
-right after {GHOST_INTRO_TAC}.
-
 \DEFINED
 {common/bignum.ml}
 

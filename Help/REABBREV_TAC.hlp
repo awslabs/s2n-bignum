@@ -33,10 +33,6 @@ Only this one kind of transformation is described here, on goals whose selected
 assumption equates a machine-state read with a compound expression.
 REABBREV_TAC may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 357 times in 105 files. It is also used
-in the definitions of {LOCAL_MUL_P521_TAC}, {LOCAL_SQR_P521_TAC} and
-{LOCAL_MUL_P25519_TAC}, among others.
-
 \DEFINED
 {common/misc.ml}
 

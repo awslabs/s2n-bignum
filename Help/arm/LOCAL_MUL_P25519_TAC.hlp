@@ -43,9 +43,6 @@ Only this one kind of in-place transformation is described here, on
 {eventually} goals of this shape. {LOCAL_MUL_P25519_TAC} may behave differently
 on other goals.
 
-In the s2n-bignum proofs it is written 58 times in 24 files, 34 of them right
-after another call of it.
-
 \DEFINED
 Each of these 24 proof files defines its own version, for its own code:
 {arm/proofs/curve25519_ladderstep.ml}

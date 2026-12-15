@@ -41,9 +41,6 @@ accumulation steps.
 Only this one kind of transformation is described here, on goals of that form.
 {ARM_REWRITE_ASSUM_AND_ACCSTEPS_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 8 times in 2 files, 4 of them right
-after {RULE_ASSUM_TAC}.
-
 \DEFINED
 {arm/proofs/neon_helper.ml}
 

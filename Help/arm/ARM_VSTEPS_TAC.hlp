@@ -40,9 +40,6 @@ Only this one kind of transformation is described here, on {eventually}-form
 goals stepped over a block of several instructions. {ARM_VSTEPS_TAC} may behave
 differently on other goals.
 
-In the s2n-bignum proofs it is written 11 times in 8 files, 5 of them right
-after {RULE_ASSUM_TAC}.
-
 \DEFINED
 {arm/proofs/arm.ml}
 

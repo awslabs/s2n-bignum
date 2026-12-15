@@ -64,10 +64,6 @@ Only this one kind of outcome is described here, always yielding exactly one
 subgoal with the same conclusion. {DISCARD_MATCHING_ASSUMPTIONS} may behave
 differently on other goals.
 
-In the s2n-bignum proofs it is written 426 times in 205 files. It is also used
-in the definitions of {LOCAL_MUL_P25519_TAC}, {LOCAL_MUL_4_TAC} and
-{LOCAL_MUL_P256K1_TAC}, among others.
-
 \DEFINED
 {common/misc.ml}
 

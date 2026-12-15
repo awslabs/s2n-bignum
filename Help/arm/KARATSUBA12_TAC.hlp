@@ -45,11 +45,6 @@ of machine-state and carry-propagation assumptions.
 Only this one kind of outcome is described here, on goals of this single shape.
 {KARATSUBA12_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 21 times in 7 files, all of them right
-after {REWRITE_TAC}. It is also used in the definitions of
-{LOCAL_MUL_P25519_TAC}, {LOCAL_MUL_4_TAC} and {LOCAL_MUL_P256K1_TAC}, among
-others.
-
 \DEFINED
 Each of these 22 proof files defines its own version, for its own code:
 {arm/proofs/bignum_invsqrt_p25519.ml}

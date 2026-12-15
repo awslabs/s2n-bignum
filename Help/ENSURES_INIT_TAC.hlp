@@ -38,11 +38,6 @@ Only this one kind of outcome is described here, on goals whose conclusion is a
 single {ensures} statement. {ENSURES_INIT_TAC} may behave differently on other
 goals.
 
-In the s2n-bignum proofs it is written 2735 times in 665 files, 1802 of them
-right after {REWRITE_TAC}. It is also used in the definitions of
-{LOCAL_MUL_P25519_TAC}, {LOCAL_SUB_TWICE4_TAC} and {LOCAL_ADD_TWICE4_TAC},
-among others.
-
 \DEFINED
 {common/relational.ml}
 

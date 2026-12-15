@@ -30,11 +30,6 @@ assumptions away.
 Only this one kind of transformation is described here, on goals of the above
 form. DISCARD_FLAGS_TAC may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 9 times in 5 files, 5 of them right
-after {ACCUMULATOR_POP_ASSUM_LIST}. It is also used in the definitions of
-{LOCAL_MONTMUL_SM2_TAC}, {LOCAL_CMSUB38_P256_TAC} and {LOCAL_CMSUB38_SM2_TAC},
-among others.
-
 \DEFINED
 {arm/proofs/arm.ml}
 

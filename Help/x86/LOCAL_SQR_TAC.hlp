@@ -38,9 +38,6 @@ Only this one kind of transformation is described here, on goals of the
 {eventually} machine-execution form. LOCAL_SQR_TAC may behave differently on
 other goals.
 
-In the s2n-bignum proofs it is written 4 times in 4 files, all of them right
-after {X86_STEPS_TAC}.
-
 \DEFINED
 Each of these 4 proof files defines its own version, for its own code:
 {x86/proofs/p256_scalarmul.ml}

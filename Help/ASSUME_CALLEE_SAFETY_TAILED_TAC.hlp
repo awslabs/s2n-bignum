@@ -36,9 +36,6 @@ Only this single-subgoal, assumption-adding behaviour is described here, on
 goals of the stated form. {ASSUME_CALLEE_SAFETY_TAILED_TAC} may behave
 differently on other goals.
 
-In the s2n-bignum proofs it is written 112 times in 45 files, 47 of them right
-after another call of it.
-
 \DEFINED
 {common/safety.ml}
 

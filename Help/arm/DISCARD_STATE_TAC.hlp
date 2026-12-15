@@ -54,11 +54,6 @@ Only this one kind of outcome is described here: a single subgoal with an
 unchanged conclusion and a possibly shrunken assumption list.
 {DISCARD_STATE_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 229 times in 162 files, 188 of them
-right after {ASM_REWRITE_TAC}. It is also used in the definitions of
-{LOCAL_MUL_P25519_TAC}, {LOCAL_MUL_4_TAC} and {LOCAL_SUB_SM2_TAC}, among
-others.
-
 \DEFINED
 {arm/proofs/arm.ml}
 

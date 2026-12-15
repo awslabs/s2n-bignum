@@ -57,9 +57,6 @@ Only these two outcomes are described here, and only on goals of this
 existential event-accumulator shape. DISCHARGE_MEMSAFE_ASM_TAC may behave
 differently on other goals.
 
-In the s2n-bignum proofs it is written 52 times in 6 files, 19 of them inside
-TRY.
-
 \DEFINED
 {common/consttime.ml}
 

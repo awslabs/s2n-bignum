@@ -43,9 +43,6 @@ Only this one kind of step is described here, on goals whose conclusion is an
 specification under the given label. LOCAL_MUL_8_16_SAFETY_TAC may behave
 differently on other goals.
 
-In the s2n-bignum proofs it is written 3 times in 1 file, all of them right
-after {ARM_STEPS_TAC}.
-
 \DEFINED
 {arm/proofs/bignum_kmul_32_64.ml}
 

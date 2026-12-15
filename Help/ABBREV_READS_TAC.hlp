@@ -36,9 +36,6 @@ common value.
 Only this one kind of transformation is described here, on goals of that form.
 ABBREV_READS_TAC may behave differently on other goals.
 
-It is not written in any proof script; it is used only in the definitions of
-{ARM_LOCKSTEP_TAC} and {X86_LOCKSTEP_TAC}.
-
 \DEFINED
 {common/equiv.ml}
 

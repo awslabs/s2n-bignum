@@ -32,9 +32,6 @@ Only this one kind of outcome is described here, on goals whose assumptions
 already contain the corresponding 64-bit memory read facts.
 {BYTES128_EQ_JOIN64_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 19 times in 3 files, 12 of them right
-after another call of it.
-
 \DEFINED
 {arm/proofs/neon_helper.ml}
 

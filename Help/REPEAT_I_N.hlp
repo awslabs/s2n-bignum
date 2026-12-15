@@ -65,10 +65,6 @@ machine-code execution goals.
 Only this single-goal outcome is described here, on goals of that machine-code
 execution form. {REPEAT_I_N} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 2 times in 2 files, all of them right
-after {ENSURES_INIT_TAC}. It is also used in the definitions of
-{EQUIV_STEP_TAC} and {PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC}.
-
 \DEFINED
 {common/misc.ml}
 

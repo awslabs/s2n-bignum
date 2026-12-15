@@ -50,11 +50,6 @@ Only this one kind of outcome is described here — one subgoal, one quantifier
 stripped — on goals whose conclusion begins with an existential quantifier.
 {SAFE_META_EXISTS_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 23 times in 14 files, 11 of them right
-after {ASM_REWRITE_TAC}. It is also used in the definitions of
-{DISCHARGE_MEMSAFE_TAC}, {DISCHARGE_MEMSAFE_ASM_TAC} and
-{DISCHARGE_SAFETY_PROPERTY_TAC}.
-
 \DEFINED
 {common/misc.ml}
 

@@ -39,9 +39,6 @@ Only this one kind of forward step is described here, on goals of the above
 shape, always producing one subgoal. The tactic may behave differently on other
 goals.
 
-In the s2n-bignum proofs it is written 4 times in 1 file, 3 of them right after
-another call of it.
-
 \DEFINED
 {arm/proofs/bignum_tomont_p256.ml}
 

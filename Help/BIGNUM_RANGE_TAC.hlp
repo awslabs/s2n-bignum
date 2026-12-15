@@ -64,9 +64,6 @@ a bound on a further numeric variable.
 Only this one kind of outcome is described here. {BIGNUM_RANGE_TAC} may behave
 differently on other goals.
 
-In the s2n-bignum proofs it is written 72 times in 48 files, 26 of them right
-after {REWRITE_TAC}.
-
 \DEFINED
 {common/bignum.ml}
 

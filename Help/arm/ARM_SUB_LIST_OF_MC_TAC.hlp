@@ -60,8 +60,6 @@ Only this one kind of outcome is described here, on goals of the shape above
 with no assumptions. {ARM_SUB_LIST_OF_MC_TAC} may behave differently on other
 goals.
 
-In the s2n-bignum proofs it is written 51 times in 17 files.
-
 \DEFINED
 {arm/proofs/arm.ml}
 

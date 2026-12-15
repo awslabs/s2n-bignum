@@ -42,10 +42,6 @@ Only this one kind of transformation is described here, on goals whose
 conclusion is an {eventually x86} statement about a concrete state variable.
 X86_VERBOSE_STEP_TAC may behave differently on other goals.
 
-It is not written in any proof script; it is used only in the definitions of
-{X86_QUICKSTEP_TAC}, {X86_SINGLE_STEP_TAC} and {X86_VACCSTEP_TAC}, among
-others.
-
 \DEFINED
 {x86/proofs/x86.ml}
 

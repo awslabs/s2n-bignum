@@ -38,11 +38,6 @@ conclusions are equations about reads of states built by writing a code
 bytelist and a program counter into a state. PROVE_CONJ_OF_EQ_READS_TAC may
 behave differently on other goals.
 
-In the s2n-bignum proofs it is written 18 times in 7 files, 6 of them right
-after {EXISTS_TAC}. It is also used in the definitions of
-{EQUIV_TRANS_GEN_TAC}, {EQUIV_TRANS_TAC} and
-{PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC}.
-
 \DEFINED
 {common/equiv.ml}
 

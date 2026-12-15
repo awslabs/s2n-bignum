@@ -30,9 +30,6 @@ precondition as ordinary assumptions.
 Only this one kind of transformation is described here, always on {ensures}
 goals. GLOBALIZE_PRECONDITION_TAC may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 474 times in 138 files, 216 of them
-right after {GHOST_INTRO_TAC}.
-
 \DEFINED
 {common/relational.ml}
 

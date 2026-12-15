@@ -43,9 +43,6 @@ Only this one kind of outcome is described here, on goals of this {ensures2}
 form with such side-condition assumption lists. {EQUIV_TRANS_GEN_TAC} may
 behave differently on other goals.
 
-In the s2n-bignum proofs it is written 3 times in 1 file, all of them right
-after {STRIP_TAC}.
-
 \DEFINED
 {arm/proofs/equiv.ml}
 

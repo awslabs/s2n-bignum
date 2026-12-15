@@ -31,8 +31,6 @@ Only this one kind of in-place transformation is described here, on goals of
 this single list/{bytelist_of_num} form with no assumptions. {ELEM_TAC} may
 behave differently on other goals.
 
-In the s2n-bignum proofs it is written once in 1 file.
-
 \DEFINED
 {arm/proofs/utils/aes_xts_common.ml}
 

@@ -41,9 +41,6 @@ Only this single kind of transformation is described here, on goals of this one
 shape arising in the P-521 point-doubling developments. LOCAL_CMSUB38_P521_TAC
 may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 4 times in 4 files, all of them right
-after {LOCAL_CMSUB41_P521_TAC}.
-
 \DEFINED
 Each of these 4 proof files defines its own version, for its own code:
 {arm/proofs/p521_jdouble.ml}

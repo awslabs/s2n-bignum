@@ -42,9 +42,6 @@ this one {eventually}-style shape with a large assumption list describing an
 x86 machine state. LOCAL_CMSUB38_P521_TAC may behave differently on other
 goals.
 
-In the s2n-bignum proofs it is written 4 times in 4 files, all of them right
-after {LOCAL_CMSUB41_P521_TAC}.
-
 \DEFINED
 Each of these 4 proof files defines its own version, for its own code:
 {x86/proofs/p521_jdouble.ml}

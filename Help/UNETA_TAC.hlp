@@ -39,8 +39,6 @@ Only this one kind of rewriting is described here, on goals with no assumptions
 whose conclusions are universally quantified predicate applications of
 partially applied functions. {UNETA_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 10 times in 1 file.
-
 \DEFINED
 {common/for_hollight.ml}
 

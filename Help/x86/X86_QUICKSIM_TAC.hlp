@@ -36,8 +36,6 @@ Only this one outcome is described here, on goals of this single shape with the
 full assumption context present. {X86_QUICKSIM_TAC} may behave differently on
 other goals.
 
-In the s2n-bignum proofs it is written 9 times in 9 files.
-
 \DEFINED
 {x86/proofs/x86.ml}
 

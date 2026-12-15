@@ -42,9 +42,6 @@ machine-code programs whose postconditions carry an existentially quantified
 event trace. {ENSURES_EVENTS_WHILE_UP2_TAC} may behave differently on other
 goals.
 
-In the s2n-bignum proofs it is written 65 times in 55 files, 28 of them right
-after {REWRITE_TAC}.
-
 \DEFINED
 {common/consttime.ml}
 

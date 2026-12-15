@@ -33,8 +33,6 @@ derived terms.
 Only this one kind of transformation is described here, on goals of the form
 just mentioned. RENAME_DFG_TAC may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 18 times in 9 files.
-
 \DEFINED
 Each of these 9 proof files defines its own version, for its own code:
 {arm/proofs/bignum_inv_p25519.ml}

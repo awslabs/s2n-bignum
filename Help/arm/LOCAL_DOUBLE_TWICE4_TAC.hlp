@@ -41,9 +41,6 @@ of the doubled output.
 Only this single-goal rewriting of one execution step is described here;
 LOCAL_DOUBLE_TWICE4_TAC may behave differently in other situations.
 
-In the s2n-bignum proofs it is written 18 times in 12 files, 8 of them right
-after {LOCAL_SQR_4_TAC}.
-
 \DEFINED
 Each of these 12 proof files defines its own version, for its own code:
 {arm/proofs/curve25519_x25519base.ml}

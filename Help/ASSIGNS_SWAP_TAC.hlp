@@ -42,8 +42,6 @@ involved can be shown orthogonal.
 Only this one kind of outcome is described here, on goals with no assumptions.
 {ASSIGNS_SWAP_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 3 times in 1 file.
-
 \DEFINED
 {common/relational.ml}
 

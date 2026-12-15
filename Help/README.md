@@ -42,7 +42,7 @@ contain common tactics in both the x86 and the ARM proofs.
 - Selection: for each tactic, up to 40 of its successful traces are chosen to
   cover as many kinds of behaviour as possible (coverage-greedy selection,
   seed 1), together with up to 20 failed traces. Tactics with fewer than three
-  traces are not described.
+  traces are not described (see "Tactics without an entry" below).
 - Model: Claude Opus 5 on Amazon Bedrock (`us.anthropic.claude-opus-5`), one
   description per tactic.
   - Generation: low reasoning effort, at most 8,000 output tokens.
@@ -62,13 +62,14 @@ with the settings above.
 3. Generate. The model reads the selected traces of one tactic and writes a
    description of what the tactic does.
 4. Rewrite and check. The model rewrites the description as reference text
-   with a `\USES` paragraph. A second call checks that the rewrite keeps every
-   statement of the description. If a statement is lost, the description is
-   rewritten again, with at most three rewrites in all.
+   with a `\USES` paragraph. A second call compares the rewrite with the
+   description and lists every statement that the rewrite adds or drops. If
+   it lists one, the description is rewritten again with that list, with at
+   most three rewrites in all. This check keeps the rewrite true to the
+   description. It does not check that the description is correct.
 5. Lay out the entry. The text is put into the sections of a HOL Light help
-   entry. The `\EXAMPLE` section, the usage sentences of `\COMMENTS` and the
-   `\DEFINED` section are computed from the traces and the s2n-bignum sources,
-   without a model.
+   entry. The `\EXAMPLE` and `\DEFINED` sections are computed from the traces
+   and the s2n-bignum sources, without a model.
 
 When a tactic changes, its entry is made again by running the five steps for
 that tactic on the new code.
@@ -107,9 +108,19 @@ a definition it uses changed, so the entries describe the code of commit
 
 ## Entries left out because of errors
 
-A check of the entries against the definitions of the tactics and the traces
-found errors in the following 9 entries. They are left out of this version and
-will be added once they are correct.
+A review of some entries by hand found two kinds of error: which assumption
+a tactic takes or where it puts new assumptions, and the conditions under
+which it fails. LLM agents then checked every entry for these two kinds of
+error, comparing it with the definition of the tactic at commit 7948ca1 and
+with the traces it was generated from. They found such an error in 31
+entries. These were generated again from the same traces with a revised
+prompt, and the 17 still wrong were generated once more with a further
+revision. 22 entries came out without the error and are included. The
+following 9 still had it, so they are left out of this version and will be
+added once they are correct.
+
+This check looked only for these two kinds of error, so the other entries
+can still contain errors of other kinds.
 
 | Tactic | Folder | Error in |
 |---|---|---|
@@ -122,3 +133,66 @@ will be added once they are correct.
 | `GEN_DEMODULATE_TAC` | `Help/arm/` | failure conditions |
 | `DECOMPOSE_R1_LOWER_TAC` | `Help/arm/` | failure conditions |
 | `ARM_SUBROUTINE_SIM_TAC` | `Help/arm/` | failure conditions (generalized from one call) |
+
+## Tactics without an entry
+
+Of the s2n-bignum tactics that ran in the x86 and ARM proofs at commit 7948ca1,
+124 have no entry. A name defined separately for x86 and ARM counts once
+for each. 19 of them are the tactics listed in the two sections above.
+
+88 have fewer than three traces, which is too few to describe a tactic,
+for one of three reasons.
+
+- Their goals are too large (32 tactics). TacticTrace does not record
+  a call when a goal before or after it has more than 150 assumptions or a
+  term of more than 1000 nodes, and the selection leaves out a trace of more
+  than 100,000 characters. For 22 of these tactics no call was
+  recorded at all, for example `DEREMULATE_TAC` (726 calls) and
+  `ABBREVIATE_STATE_COMPONENTS_TAC` (2,030 calls) in the ARM proofs.
+- They run once or twice in all the proofs (24 tactics). Most are
+  `LOCAL_..._TAC` helpers that one proof file defines.
+- They run more often, but every call repeats one of at most two calls
+  (32 tactics), and identical traces are kept once. A proof that loads
+  another proof file runs that file's calls again. For example,
+  `LOCAL_ADD_P256_TAC` is defined and called once in `p256_montjdouble.ml`,
+  and the proofs that load that file, such as `p256_scalarmul.ml`, call it
+  again. `READ_OVER_WRITE_TAC` is written once, in `x86/proofs/x86.ml`, which
+  every x86 proof loads, so its 684 calls give two distinct traces.
+
+<details>
+<summary>The 88 tactics with fewer than three traces</summary>
+
+- Goals too large:
+  - `Help/`: `ENSURES_WHILE_ADOWN_TAC`, `ENSURES_WHILE_PADOWN_TAC`, `MAP_UNTIL_TARGET_PC`
+  - `Help/x86/`: `DISCARD_OLDSTATE_KEEP_EVENTS_TAC`, `KECCAK_BITBLAST_TAC`, `LOCAL_MODINV_SAFETY_TAC`, `LOCAL_PDOUBLE_SAFETY_TAC`, `LOCAL_PDOUBLE_TAC`, `LOCAL_PEPADD_SAFETY_TAC`, `LOCAL_PEPADD_TAC`, `MEMORY_256_FROM_64_TAC`, `X86_XACCSTEPS_TAC`
+  - `Help/arm/`: `ABBREVIATE_STATE_COMPONENTS_TAC`, `ARITHBLOCK_TAC`, `ARM_NAMESTEPS_TAC`, `ARM_REWRITE_ASSUM_AND_XACCSTEPS_TAC2`, `DEDUCE_DIGITBOUNDS_TAC`, `DEREMULATE_TAC`, `DISCARD_READ_QREGS`, `FIND_ABBREV_THEN`, `FULLEXPAND_TAC`, `FULL_DEREMULATE_TAC`, `GEN_DEREMULATE_TAC`, `GHOST_STATELIST_TAC`, `GHOST_SUBREGLIST_TAC`, `LOCAL_MODINV_SAFETY_TAC`, `LOCAL_PDOUBLE_SAFETY_TAC`, `LOCAL_PDOUBLE_TAC`, `LOCAL_PEPADD_SAFETY_TAC`, `LOCAL_PEPADD_TAC`, `MEMORY_128_FROM_64_TAC`, `PROVE_IT`
+- Run once or twice:
+  - `Help/x86/`: `LOCAL_CMSUB38_P256K1_TAC`, `LOCAL_CMSUB41_P256K1_TAC`, `LOCAL_CMSUBC9_P256K1_TAC`, `LOCAL_MOD_N521_SAFETY_TAC`, `LOCAL_MOD_N521_TAC`, `LOCAL_MUX_TAC`, `LOCAL_WEAKDOUBLE_P256K1_TAC`, `LOCAL_WEAKMUL_P521_TAC`, `RESOLVE_JA_CURLEN_TAC`, `RESOLVE_JA_OFFSET_TAC`, `RESOLVE_JA_ONLY_TAC`
+  - `Help/arm/`: `DIV_190464_TAC`, `DIV_523776_TAC`, `ENC_TAIL_SWAP_CASE_0_TAC`, `GHOST_REGLIST_TAC`, `LOCAL_AMONTIFIER_TAC`, `LOCAL_CMSUB38_P256K1_TAC`, `LOCAL_CMSUB41_P256K1_TAC`, `LOCAL_CMSUBC9_P256K1_TAC`, `LOCAL_MOD_N521_SAFETY_TAC`, `LOCAL_MOD_N521_TAC`, `LOCAL_MUX_TAC`, `LOCAL_WEAKDOUBLE_P256K1_TAC`, `LOCAL_WEAKMUL_P521_TAC`
+- Repeated calls:
+  - `Help/`: `READ_OVER_WRITE_TAC`
+  - `Help/x86/`: `LOCAL_ADD_P256_TAC`, `LOCAL_ADD_P384_TAC`, `LOCAL_ADD_SM2_TAC`, `LOCAL_CMSUB38_P256_TAC`, `LOCAL_CMSUB38_P384_TAC`, `LOCAL_CMSUB38_SM2_TAC`, `LOCAL_CMSUB41_P256_TAC`, `LOCAL_CMSUB41_P384_TAC`, `LOCAL_CMSUB41_SM2_TAC`, `LOCAL_CMSUBC9_P256_TAC`, `LOCAL_CMSUBC9_P384_TAC`, `LOCAL_CMSUBC9_SM2_TAC`, `LOCAL_WEAKADD_P256_TAC`, `LOCAL_WEAKADD_P384_TAC`, `LOCAL_WEAKADD_SM2_TAC`
+  - `Help/arm/`: `LOCAL_ADD_P256_TAC`, `LOCAL_ADD_P384_TAC`, `LOCAL_ADD_SM2_TAC`, `LOCAL_CMSUB38_P256_TAC`, `LOCAL_CMSUB38_P384_TAC`, `LOCAL_CMSUB38_SM2_TAC`, `LOCAL_CMSUB41_P256_TAC`, `LOCAL_CMSUB41_P384_TAC`, `LOCAL_CMSUB41_SM2_TAC`, `LOCAL_CMSUBC9_P256_TAC`, `LOCAL_CMSUBC9_P384_TAC`, `LOCAL_CMSUBC9_SM2_TAC`, `LOCAL_WEAKADD_P256_TAC`, `LOCAL_WEAKADD_P384_TAC`, `LOCAL_WEAKADD_SM2_TAC`, `SPLIT_WORD64_TO_HILO`
+
+</details>
+
+The other 17 have enough traces but no entry.
+
+- The model refused the request twice, or three times for `LL_TAC`:
+  - `Help/`: `DISCHARGE_SAFETY_PROPERTY_TAC`
+  - `Help/x86/`: `LL_TAC`
+  - `Help/arm/`: `AESDEC_TAC`, `DERIVE_OVERLAP_TAC`, `DERIVE_OVERLAP_TAC_D18`, `FIND_HOLE_TAC`
+- The rewrite check still found an added or dropped statement after a second
+  rewrite:
+  - `Help/`: `BYTES_DIGITIZE_TAC`
+  - `Help/x86/`: `X86_STEP_TAC`
+  - `Help/arm/`: `AESENC_TAC`
+- The description says only that the goal is unchanged:
+  - `Help/`: `CLARIFY_TAC`
+  - `Help/x86/`: `SIMD_SIMPLIFY_TAC_LOCAL`, `check_forallvars_tac`
+  - `Help/arm/`: `check_forallvars_tac`
+- The proof files define the name with different arguments, so there is no
+  single `\TYPE`:
+  - `Help/x86/`: `LOCAL_DEMONT_TAC`
+  - `Help/arm/`: `ABBREV_TABLE_READ_128BITS_TAC`, `LOCAL_DEMONT_TAC`
+- Six x86 proof files define unrelated tactics named `tac`.

@@ -46,10 +46,6 @@ Only this one kind of outcome is described here: the goal is always transformed
 in place into a single subgoal of this shape, never split or closed.
 {ARM_XACCSTEPS_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 3 times in 1 file, 2 of them right after
-{CLARIFY_TAC}. It is also used in the definitions of {LOCAL_CMSUB38_P384_TAC},
-{LOCAL_CMSUB38_P521_TAC} and {LOCAL_CMSUB41_P521_TAC}, among others.
-
 \DEFINED
 {arm/proofs/arm.ml}
 

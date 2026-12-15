@@ -51,9 +51,6 @@ Only this one outcome — closing goals of this single shape, each carrying such
 a body of arithmetic assumptions about one natural-number variable — is
 described here. {DECOMPOSE_R1_UPPER_TAC} may behave differently on other goals.
 
-It is not written in any proof script; it is used only in the definition of
-{DECOMPOSE_R1_NOWRAP_TAC}.
-
 \DEFINED
 {arm/proofs/mldsa_poly_use_hint_32.ml}
 

@@ -47,10 +47,6 @@ conclusion is an {eventually} statement about a state reached just before a
 subroutine call. {X86_SUBROUTINE_SIM_ABBREV_TAC} may behave differently on
 other goals.
 
-It is not written in any proof script; it is used only in the definitions of
-{PROLOGUE_SUBROUTINE_SIM_TAC}, {LOCAL_AMONTIFIER_TAC} and {LOCAL_AMONTMUL_TAC},
-among others.
-
 \DEFINED
 {x86/proofs/x86.ml}
 

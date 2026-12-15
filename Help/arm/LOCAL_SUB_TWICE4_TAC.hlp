@@ -35,9 +35,6 @@ subroutine while obtaining usable arithmetic facts about the result.
 Only this one kind of outcome is described here, on goals of this one shape.
 {LOCAL_SUB_TWICE4_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 92 times in 22 files, 36 of them right
-after {LOCAL_ADD_TWICE4_TAC}.
-
 \DEFINED
 Each of these 22 proof files defines its own version, for its own code:
 {arm/proofs/curve25519_ladderstep.ml}

@@ -45,9 +45,6 @@ Only this one kind of transformation is described here, on goals whose
 conclusion is such an {eventually} statement about an assembly state.
 {LOCAL_ADD_TWICE4_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 82 times in 22 files, 58 of them right
-after {LOCAL_SUB_TWICE4_TAC}.
-
 \DEFINED
 Each of these 22 proof files defines its own version, for its own code:
 {arm/proofs/curve25519_ladderstep.ml}

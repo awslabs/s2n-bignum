@@ -35,9 +35,6 @@ Only this one kind of outcome is described here, on goals whose assumptions
 already describe a full symbolic machine state. The tactic may behave
 differently on other goals.
 
-In the s2n-bignum proofs it is written 28 times in 4 files, 16 of them right
-after {LOCAL_MUL_P256K1_TAC}.
-
 \DEFINED
 Each of these 4 proof files defines its own version, for its own code:
 {x86/proofs/secp256k1_jadd.ml}

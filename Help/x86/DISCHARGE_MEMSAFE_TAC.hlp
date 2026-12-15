@@ -39,8 +39,6 @@ Only this one kind of outcome is described here, on goals of this existential
 event-splitting and memory-safety form. {DISCHARGE_MEMSAFE_TAC} may behave
 differently on other goals.
 
-In the s2n-bignum proofs it is written 6 times in 2 files.
-
 \DEFINED
 Each of these 2 proof files defines its own version, for its own code:
 {x86/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}

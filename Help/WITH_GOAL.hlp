@@ -41,9 +41,6 @@ Only these outcomes are described here, on goals with no assumptions whose
 conclusions have one similar shape, where only the conclusion is seen to
 change. {WITH_GOAL} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written once in 1 file. It is also used in the
-definition of {add_ll_tac}.
-
 \DEFINED
 {common/for_hollight.ml}
 

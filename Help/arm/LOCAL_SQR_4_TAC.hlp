@@ -41,9 +41,6 @@ Only this one kind of transformation is described here, on goals whose
 conclusion is an {eventually} predicate with a large body of state-describing
 assumptions. LOCAL_SQR_4_TAC may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 68 times in 12 files, 24 of them right
-after another call of it.
-
 \DEFINED
 Each of these 12 proof files defines its own version, for its own code:
 {arm/proofs/curve25519_ladderstep.ml}

@@ -40,9 +40,6 @@ Only this single kind of step is described here, on goals whose conclusion is
 an {eventually arm} statement and whose assumptions describe one machine state.
 {LOCAL_MUL_4_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 140 times in 18 files, 80 of them right
-after another call of it.
-
 \DEFINED
 Each of these 18 proof files defines its own version, for its own code:
 {arm/proofs/curve25519_ladderstep.ml}

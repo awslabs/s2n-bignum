@@ -31,9 +31,6 @@ Only this one kind of outcome is described here: a single resulting subgoal
 with one arithmetic assumption appended, never a goal closed or split.
 ASSERT_USING_UNDISCH_AND_ARITH_TAC may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 13 times in 4 files, 5 of them right
-after another call of it.
-
 \DEFINED
 {common/misc.ml}
 

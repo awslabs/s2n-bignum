@@ -44,9 +44,6 @@ Only this one kind of change is described here, on goals having a labelled
 existential assumption over a single bound variable. {X_CHOOSE_LABEL_TAC} may
 behave differently on other goals.
 
-It is not written in any proof script; it is used only in the definition of
-{EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC}.
-
 \DEFINED
 {common/misc.ml}
 

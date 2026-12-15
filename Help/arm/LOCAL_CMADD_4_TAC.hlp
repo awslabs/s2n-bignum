@@ -48,9 +48,6 @@ shape with a large block of state and arithmetic assumptions, and with the
 operand/result index fixed. LOCAL_CMADD_4_TAC may behave differently on other
 goals.
 
-In the s2n-bignum proofs it is written 14 times in 6 files, 8 of them right
-after {LOCAL_SUB_TWICE4_TAC}.
-
 \DEFINED
 Each of these 6 proof files defines its own version, for its own code:
 {arm/proofs/curve25519_ladderstep.ml}

@@ -42,9 +42,6 @@ Only this one goal-closing outcome is described here, on conclusions of this
 single shape with no assumptions present. {ORTHOGONAL_COMPONENTS_BYTES64_TAC}
 may behave differently on other goals.
 
-It is not written in any proof script; it is used only in the definition of
-{SIMPLE_ORTHOGONAL_COMPONENTS_TAC}.
-
 \DEFINED
 {common/components.ml}
 

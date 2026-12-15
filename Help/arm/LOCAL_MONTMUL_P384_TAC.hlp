@@ -36,9 +36,6 @@ Only this one kind of outcome is described here, on goals of the {eventually}
 shape carrying a full symbolic machine state. LOCAL_MONTMUL_P384_TAC may behave
 differently on other goals.
 
-In the s2n-bignum proofs it is written 46 times in 6 files, 24 of them right
-after another call of it.
-
 \DEFINED
 Each of these 6 proof files defines its own version, for its own code:
 {arm/proofs/p384_montjadd.ml}

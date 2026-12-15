@@ -53,9 +53,6 @@ Only this single kind of in-place advance is described here, on equivalence
 goals between two assembly programs. {EQUIV_STEP_TAC} may behave differently on
 other goals.
 
-It is not written in any proof script; it is used only in the definition of
-{EQUIV_STEPS_TAC}.
-
 \DEFINED
 {arm/proofs/equiv.ml}
 

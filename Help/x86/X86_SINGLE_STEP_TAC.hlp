@@ -44,10 +44,6 @@ Only this single-goal, single-step outcome is described here, on goals of the
 above {eventually} shape. {X86_SINGLE_STEP_TAC} may behave differently on other
 goals.
 
-In the s2n-bignum proofs it is written 16 times in 12 files. It is also used in
-the definitions of {LOCAL_MONTMUL_P384_TAC}, {LOCAL_MONTSQR_P384_TAC} and
-{LOCAL_AMONTSQR_P384_TAC}, among others.
-
 \DEFINED
 {x86/proofs/x86.ml}
 

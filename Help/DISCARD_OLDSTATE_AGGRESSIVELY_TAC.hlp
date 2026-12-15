@@ -36,10 +36,6 @@ Only this one kind of outcome is described here, always on goals whose
 conclusion is left untouched. {DISCARD_OLDSTATE_AGGRESSIVELY_TAC} may behave
 differently on other goals.
 
-It is not written in any proof script; it is used only in the definitions of
-{ARM_LOCKSTEP_TAC}, {X86_LOCKSTEP_TAC} and {ARM_N_STEPS_AND_REWRITE_TAC}, among
-others.
-
 \DEFINED
 {common/equiv.ml}
 

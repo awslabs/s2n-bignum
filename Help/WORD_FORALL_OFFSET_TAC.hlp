@@ -35,11 +35,6 @@ Only this single kind of in-place transformation is described here, on goals of
 this quantified stack-pointer shape. {WORD_FORALL_OFFSET_TAC} may behave
 differently on other goals.
 
-In the s2n-bignum proofs it is written 89 times in 56 files, 66 of them right
-after {REPLICATE_TAC}. It is also used in the definitions of
-{ARM_ADD_RETURN_STACK_TAC}, {GEN_X86_ADD_RETURN_STACK_TAC} and
-{WINDOWS_X86_WRAP_STACK_TAC}, among others.
-
 \DEFINED
 {common/misc.ml}
 

@@ -55,9 +55,6 @@ Only this one kind of outcome is described here, on goals with no assumptions
 of the above form; {PROVE_SAFETY_SPEC_TAC} may behave differently on other
 goals.
 
-In the s2n-bignum proofs it is written 89 times in 81 files, 57 of them right
-after {ASSERT_CONCL_TAC}.
-
 \DEFINED
 {arm/proofs/consttime.ml}
 

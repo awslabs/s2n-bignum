@@ -28,8 +28,6 @@ analogous facts for all smaller numerals.
 Only this one kind of outcome is described here. {ENC_TAIL_SWAP_ASM_CASES_TAC}
 may behave differently on other goals.
 
-In the s2n-bignum proofs it is written once in 1 file.
-
 \DEFINED
 {arm/proofs/aes_xts_encrypt.ml}
 

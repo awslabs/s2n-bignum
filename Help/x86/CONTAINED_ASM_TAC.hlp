@@ -47,10 +47,6 @@ Only this one kind of successful outcome is described here, on goals of that
 containment form with such assumption lists. {CONTAINED_ASM_TAC} may behave
 differently on other goals.
 
-In the s2n-bignum proofs it is written 2 times in 1 file, all of them inside
-TRY and all of them inside REPEAT. It is also used in the definition of
-{DISCHARGE_MEMSAFE_ASM_TAC}.
-
 \DEFINED
 {x86/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
 

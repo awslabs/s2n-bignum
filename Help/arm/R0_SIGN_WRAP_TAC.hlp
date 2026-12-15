@@ -58,8 +58,6 @@ shape: a two-sided comparison equivalence accompanied by a fixed family of
 arithmetic bound assumptions. {R0_SIGN_WRAP_TAC} may behave differently on
 other goals.
 
-In the s2n-bignum proofs it is written once in 1 file.
-
 \DEFINED
 {arm/proofs/mldsa_poly_use_hint_32.ml}
 

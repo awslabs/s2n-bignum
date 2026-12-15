@@ -52,9 +52,6 @@ Only this single-step transformation on step-counted {eventually_n} goals,
 always leaving one subgoal, is described here. {ARM_N_STEP_AND_ABBREV_TAC} may
 behave differently on other goals.
 
-It is not written in any proof script; it is used only in the definition of
-{ARM_N_STEPS_AND_ABBREV_TAC}.
-
 \DEFINED
 {arm/proofs/equiv.ml}
 

@@ -51,10 +51,6 @@ Only this one kind of successful outcome is described here, and only with an
 empty theorem list. {BOUNDER_TAC} may behave differently on other goals or with
 a supplied list of theorems.
 
-In the s2n-bignum proofs it is written 2228 times in 411 files. It is also used
-in the definitions of {LOCAL_MUL_P25519_TAC}, {LOCAL_MUL_4_TAC} and
-{LOCAL_SUB_TWICE4_TAC}, among others.
-
 \DEFINED
 {common/interval.ml}
 

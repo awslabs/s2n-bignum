@@ -36,9 +36,6 @@ Only this one kind of transformation is described here, on goals carrying such
 a bytelist-read equation among their assumptions. BYTELIST_DIGITIZE_TAC may
 behave differently on other goals.
 
-In the s2n-bignum proofs it is written 10 times in 10 files, all of them right
-after {ENSURES_INIT_TAC}.
-
 \DEFINED
 {common/bignum.ml}
 

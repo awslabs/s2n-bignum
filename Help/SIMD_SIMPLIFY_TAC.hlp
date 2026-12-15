@@ -36,8 +36,6 @@ Only this one kind of outcome is described here, on goals whose assumptions are
 machine-state facts of this shape. SIMD_SIMPLIFY_TAC may behave differently on
 other goals.
 
-In the s2n-bignum proofs it is written 29 times in 29 files.
-
 \DEFINED
 {common/mlkem_mldsa.ml}
 

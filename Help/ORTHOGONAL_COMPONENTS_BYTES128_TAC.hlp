@@ -44,9 +44,6 @@ Only this one closing outcome is described here, on assumption-free goals whose
 conclusion is a single orthogonality claim of that shape.
 ORTHOGONAL_COMPONENTS_BYTES128_TAC may behave differently on other goals.
 
-It is not written in any proof script; it is used only in the definition of
-{SIMPLE_ORTHOGONAL_COMPONENTS_TAC}.
-
 \DEFINED
 {common/components.ml}
 

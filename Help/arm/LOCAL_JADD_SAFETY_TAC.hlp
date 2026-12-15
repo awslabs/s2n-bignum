@@ -43,9 +43,6 @@ Only this one single-goal state-advancing outcome is described here, on goals
 whose conclusion is an {eventually} statement about an assembly machine state.
 LOCAL_JADD_SAFETY_TAC may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 40 times in 6 files, all of them right
-after {ARM_STEPS_TAC}.
-
 \DEFINED
 Each of these 6 proof files defines its own version, for its own code:
 {arm/proofs/p256_montjscalarmul.ml}

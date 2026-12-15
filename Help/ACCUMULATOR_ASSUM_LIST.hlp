@@ -41,11 +41,6 @@ subgoal with the assumption list untouched, on goals carrying a long list of
 assumptions of the accumulator form. {ACCUMULATOR_ASSUM_LIST} may behave
 differently with other arguments or on other goals.
 
-In the s2n-bignum proofs it is written 624 times in 224 files, 385 of them
-right after {REWRITE_TAC}. It is also used in the definitions of
-{LOCAL_MUL_P25519_TAC}, {LOCAL_SQR_4_TAC} and {LOCAL_SQR_P256K1_TAC}, among
-others.
-
 \DEFINED
 {common/interval.ml}
 

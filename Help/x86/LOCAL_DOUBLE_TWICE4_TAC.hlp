@@ -44,9 +44,6 @@ Only this single-subgoal state-advancing outcome is described here, on goals of
 the above {eventually} form. LOCAL_DOUBLE_TWICE4_TAC may behave differently on
 other goals.
 
-In the s2n-bignum proofs it is written 16 times in 10 files, 8 of them right
-after {LOCAL_SQR_4_TAC}.
-
 \DEFINED
 Each of these 10 proof files defines its own version, for its own code:
 {x86/proofs/curve25519_x25519base.ml}

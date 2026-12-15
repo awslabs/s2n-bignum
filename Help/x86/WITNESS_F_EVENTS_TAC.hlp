@@ -34,9 +34,6 @@ Only this one kind of outcome is described here, on goals with no assumptions
 whose conclusion is a single existential over a function used in event-list
 equations. {WITNESS_F_EVENTS_TAC} may behave differently on other goals.
 
-It is not written in any proof script; it is used only in the definition of
-{ADD_IBT_OPEN_EXISTS}.
-
 \DEFINED
 {x86/proofs/x86.ml}
 

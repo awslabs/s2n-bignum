@@ -40,9 +40,6 @@ assumptions together with the correctness of the computed point.
 Only this one kind of outcome is described here, on {eventually} goals of the
 above form. {LOCAL_JMIXADD_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 8 times in 4 files, all of them right
-after {ARM_STEPS_TAC}.
-
 \DEFINED
 Each of these 4 proof files defines its own version, for its own code:
 {arm/proofs/p256_scalarmul.ml}

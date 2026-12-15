@@ -44,9 +44,6 @@ Only this one kind of transformation is described here, with the labelled
 assumption being the highest-numbered one in the printed assumption list.
 {UNDISCH_LABEL_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written once in 1 file. It is also used in the
-definition of {PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC}.
-
 \DEFINED
 {common/misc.ml}
 

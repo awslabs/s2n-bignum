@@ -36,8 +36,6 @@ Only this one kind of transformation is described here, on step-counted
 machine-code {ensures_n} goals. {ENSURES_N_SEQUENCE_TAC} may behave differently
 on other goals.
 
-In the s2n-bignum proofs it is written 4 times in 1 file.
-
 \DEFINED
 {common/relational.ml}
 

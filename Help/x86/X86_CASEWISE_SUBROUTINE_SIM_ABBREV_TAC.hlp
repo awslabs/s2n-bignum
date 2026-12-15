@@ -42,9 +42,6 @@ Only this one kind of outcome is described here, on goals of this {eventually}
 shape. X86_CASEWISE_SUBROUTINE_SIM_ABBREV_TAC may behave differently on other
 goals.
 
-It is not written in any proof script; it is used only in the definitions of
-{LOCAL_DEMONT_TAC} and {LOCAL_MUX_TAC}.
-
 \DEFINED
 {x86/proofs/bignum_modexp.ml}
 

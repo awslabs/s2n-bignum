@@ -39,8 +39,6 @@ Only this one kind of outcome is described here, on goals of this {eventually}
 form with a current-state argument. {X86_VSTEPS_TAC} may behave differently on
 other goals.
 
-In the s2n-bignum proofs it is written 34 times in 4 files.
-
 \DEFINED
 {x86/proofs/x86.ml}
 

@@ -45,9 +45,6 @@ Only these two outcomes are described here, on goals whose conclusion is an
 {ensures} triple for x86 code. {X86_ACCSIM_TAC} may behave differently on other
 goals.
 
-In the s2n-bignum proofs it is written 21 times in 14 files, 11 of them right
-after {REWRITE_TAC}.
-
 \DEFINED
 {x86/proofs/x86.ml}
 

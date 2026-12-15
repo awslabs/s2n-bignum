@@ -32,9 +32,6 @@ Only this one kind of transformation is described here, on goals whose
 conclusion begins with a universal quantifier. X86_UNDEFINED_GEN_TAC may behave
 differently on other goals.
 
-It is not written in any proof script; it is used only in the definition of
-{X86_UNDEFINED_CHOOSE_TAC}.
-
 \DEFINED
 {x86/proofs/x86.ml}
 

@@ -40,8 +40,6 @@ Only this one kind of one-subgoal transformation is described here, on goals of
 this {eventually}-with-machine-state shape. {PACKED_DIVSTEP_TAC} may behave
 differently on other goals.
 
-In the s2n-bignum proofs it is written 36 times in 9 files.
-
 \DEFINED
 Each of these 9 proof files defines its own version, for its own code:
 {arm/proofs/bignum_inv_p25519.ml}

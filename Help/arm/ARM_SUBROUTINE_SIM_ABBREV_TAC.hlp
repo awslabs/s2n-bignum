@@ -54,10 +54,6 @@ Only this one kind of transformation is described here, on goals whose
 conclusion is such an {eventually} statement. {ARM_SUBROUTINE_SIM_ABBREV_TAC}
 may behave differently on other goals.
 
-It is not written in any proof script; it is used only in the definitions of
-{PROLOGUE_SUBROUTINE_SIM_TAC}, {ARM_CASEWISE_SUBROUTINE_SIM_ABBREV_TAC} and
-{LOCAL_AMONTIFIER_TAC}, among others.
-
 \DEFINED
 {arm/proofs/arm.ml}
 

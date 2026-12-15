@@ -53,9 +53,6 @@ shape with at least one {memaccess_inbounds} assumption present.
 DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC may behave differently on other
 goals.
 
-It is not written in any proof script; it is used only in the definition of
-{DISCHARGE_MEMACCESS_INBOUNDS_TAC}.
-
 \DEFINED
 {common/consttime.ml}
 

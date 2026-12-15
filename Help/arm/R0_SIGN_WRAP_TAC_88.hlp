@@ -61,8 +61,6 @@ of this one shape, all carrying a fixed family of arithmetic assumptions about
 a bounded natural-number variable, its remainder, and a derived quotient
 expression. {R0_SIGN_WRAP_TAC_88} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written once in 1 file.
-
 \DEFINED
 {arm/proofs/mldsa_poly_use_hint_88.ml}
 

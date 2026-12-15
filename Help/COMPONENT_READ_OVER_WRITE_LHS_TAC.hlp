@@ -54,9 +54,6 @@ Only this one kind of outcome is described here, on equational goals of the
 above form. COMPONENT_READ_OVER_WRITE_LHS_TAC may behave differently on other
 goals.
 
-It is not written in any proof script; it is used only in the definition of
-{PROVE_CONJ_OF_EQ_READS_TAC}.
-
 \DEFINED
 {common/equiv.ml}
 

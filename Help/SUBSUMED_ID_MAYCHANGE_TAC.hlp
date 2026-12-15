@@ -40,9 +40,6 @@ relation in one step.
 Only this one kind of outcome, namely closing such a goal, is described here.
 SUBSUMED_ID_MAYCHANGE_TAC may behave differently on other goals.
 
-It is not written in any proof script; it is used only in the definition of
-{SUBSUMED_MAYCHANGE_TAC}.
-
 \DEFINED
 {common/relational.ml}
 

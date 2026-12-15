@@ -57,8 +57,6 @@ Only this all-or-nothing outcome is described here, on goals of a single shape
 differing in which assumptions appear negated. {R0_SIGN_UPPER_NOWRAP_TAC} may
 behave differently on other goals.
 
-In the s2n-bignum proofs it is written once in 1 file.
-
 \DEFINED
 {arm/proofs/mldsa_poly_use_hint_32.ml}
 

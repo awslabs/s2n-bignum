@@ -67,8 +67,6 @@ Only these two outcomes are described here, on goals of this single
 {ensures}-with-return-address shape. {ARM_ADD_RETURN_NOSTACK_TAC} may behave
 differently on other goals.
 
-In the s2n-bignum proofs it is written 234 times in 207 files.
-
 \DEFINED
 {arm/proofs/arm.ml}
 

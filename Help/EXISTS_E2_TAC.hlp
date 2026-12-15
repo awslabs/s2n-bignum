@@ -42,10 +42,6 @@ Only this one kind of outcome is described here, on conclusions of exactly this
 equational shape; the tactic always closes such a goal rather than transforming
 it. {EXISTS_E2_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 37 times in 28 files. It is also used in
-the definitions of {LOCAL_MODINV_SAFETY_TAC}, {LOCAL_JADD_SAFETY_TAC} and
-{LOCAL_JDOUBLE_SAFETY_TAC}, among others.
-
 \DEFINED
 {common/consttime.ml}
 

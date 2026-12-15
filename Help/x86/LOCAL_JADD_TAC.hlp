@@ -43,9 +43,6 @@ Only this one kind of transformation is described here, on goals of the
 {eventually} form with a full set of machine-state assumptions. LOCAL_JADD_TAC
 may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 50 times in 10 files, all of them right
-after {X86_STEPS_TAC}.
-
 \DEFINED
 Each of these 10 proof files defines its own version, for its own code:
 {x86/proofs/p256_montjscalarmul.ml}

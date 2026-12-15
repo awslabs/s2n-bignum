@@ -41,8 +41,6 @@ Only this single kind of forward step is described here, on {eventually} goals
 carrying a full symbolic-execution assumption set. {LOCAL_SUB_4_TAC} may behave
 differently on other goals.
 
-In the s2n-bignum proofs it is written 14 times in 8 files.
-
 \DEFINED
 Each of these 8 proof files defines its own version, for its own code:
 {arm/proofs/curve25519_ladderstep.ml}

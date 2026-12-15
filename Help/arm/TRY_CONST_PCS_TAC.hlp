@@ -49,9 +49,6 @@ existential statements about a pc constrained by nonoverlapping and alignment
 conjuncts under numeric bound assumptions. {TRY_CONST_PCS_TAC} may behave
 differently on other goals.
 
-It is not written in any proof script; it is used only in the definition of
-{FIND_HOLE_TAC}.
-
 \DEFINED
 {arm/proofs/equiv.ml}
 

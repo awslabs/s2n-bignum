@@ -42,9 +42,6 @@ Only this single-subgoal transformation is described here, on goals whose
 conclusion is an {ensures2} statement with the given equivalence predicate in
 its precondition. {EQUIV_INITIATE_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 26 times in 18 files, all of them right
-after {STRIP_TAC}.
-
 \DEFINED
 {arm/proofs/equiv.ml}
 

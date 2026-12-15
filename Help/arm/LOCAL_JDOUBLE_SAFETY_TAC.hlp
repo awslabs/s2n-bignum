@@ -46,9 +46,6 @@ call to state {n}.
 Only this single-subgoal step across one call is described here.
 {LOCAL_JDOUBLE_SAFETY_TAC} may behave differently in other situations.
 
-In the s2n-bignum proofs it is written 68 times in 6 files, all of them right
-after {ARM_STEPS_TAC}.
-
 \DEFINED
 Each of these 6 proof files defines its own version, for its own code:
 {arm/proofs/p256_montjscalarmul.ml}

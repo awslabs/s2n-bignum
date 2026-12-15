@@ -68,9 +68,6 @@ goals of this {eventually}/{steps} implication shape with assumption sets
 describing a loaded machine state. {EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC} may
 behave differently on other goals.
 
-It is not written in any proof script; it is used only in the definition of
-{PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC}.
-
 \DEFINED
 {arm/proofs/equiv.ml}
 

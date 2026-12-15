@@ -46,11 +46,6 @@ Only this single-goal state-advancing outcome is described here, on goals whose
 conclusion is an {eventually} statement about an x86 machine state.
 {X86_GEN_ACCSTEPS_TAC} may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 2 times in 1 file, all of them right
-after {BIGNUM_DIGITIZE_TAC}. It is also used in the definitions of
-{LOCAL_MONTMUL_P256_TAC}, {LOCAL_CMSUB38_P521_TAC} and
-{LOCAL_CMSUBC9_P521_TAC}, among others.
-
 \DEFINED
 {x86/proofs/x86.ml}
 

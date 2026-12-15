@@ -36,9 +36,6 @@ an {eventually} machine-state claim and whose assumptions contain exactly one
 matching read-assumption for the given component. XTSDEC_TAC may behave
 differently on other goals.
 
-In the s2n-bignum proofs it is written 41 times in 1 file, 23 of them right
-after {ARM_ACCSTEPS_TAC}.
-
 \DEFINED
 {arm/proofs/aes_xts_decrypt.ml}
 

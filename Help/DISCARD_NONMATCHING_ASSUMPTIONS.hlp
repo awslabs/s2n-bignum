@@ -31,10 +31,6 @@ Only this one kind of transformation, always yielding one goal, is described
 here. {DISCARD_NONMATCHING_ASSUMPTIONS} may behave differently in other
 situations.
 
-In the s2n-bignum proofs it is written 4 times in 3 files, 2 of them right
-after {ASM_REWRITE_TAC}. It is also used in the definitions of
-{ARM_QUICKSTEP_TAC} and {X86_QUICKSTEP_TAC}.
-
 \DEFINED
 {common/misc.ml}
 

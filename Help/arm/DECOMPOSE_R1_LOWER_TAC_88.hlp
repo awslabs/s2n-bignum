@@ -66,9 +66,6 @@ Only this one kind of successful outcome — closing the goal — is described
 here, on goals of the stated conclusion shape. DECOMPOSE_R1_LOWER_TAC_88 may
 behave differently on other goals.
 
-It is not written in any proof script; it is used only in the definition of
-{DECOMPOSE_R1_NOWRAP_TAC_88}.
-
 \DEFINED
 {arm/proofs/mldsa_poly_use_hint_88.ml}
 

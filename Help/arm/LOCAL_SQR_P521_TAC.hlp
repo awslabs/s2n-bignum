@@ -43,9 +43,6 @@ Only this one kind of transformation is described here, on goals of this
 machine-code {eventually} form. LOCAL_SQR_P521_TAC may behave differently on
 other goals.
 
-In the s2n-bignum proofs it is written 42 times in 8 files, 16 of them right
-after another call of it.
-
 \DEFINED
 Each of these 8 proof files defines its own version, for its own code:
 {arm/proofs/p521_jadd.ml}

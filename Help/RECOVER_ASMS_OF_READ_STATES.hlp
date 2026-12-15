@@ -33,10 +33,6 @@ Only this one kind of transformation is described here, on goals whose
 conclusions are nested {eventually_n} statements about pairs of machine states.
 RECOVER_ASMS_OF_READ_STATES may behave differently on other goals.
 
-It is not written in any proof script; it is used only in the definitions of
-{ARM_LOCKSTEP_TAC}, {X86_LOCKSTEP_TAC} and {ARM_N_STEPS_AND_ABBREV_TAC}, among
-others.
-
 \DEFINED
 {common/equiv.ml}
 

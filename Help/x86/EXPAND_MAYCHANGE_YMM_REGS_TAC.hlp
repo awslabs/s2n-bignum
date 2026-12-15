@@ -32,9 +32,6 @@ conclusion is an {eventually}-style machine-state property and whose
 assumptions include exactly one such {MAYCHANGE} term.
 {EXPAND_MAYCHANGE_YMM_REGS_TAC} may behave differently on other goals.
 
-It is not written in any proof script; it is used only in the definition of
-{PROVE_SAFETY_SPEC_TAC}.
-
 \DEFINED
 {x86/proofs/consttime.ml}
 

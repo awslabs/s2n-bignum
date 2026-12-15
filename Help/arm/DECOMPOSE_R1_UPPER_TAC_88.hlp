@@ -59,9 +59,6 @@ Only this one kind of outcome is described here, on goals of this one shape,
 differing in the particular numeral and in the range bounds assumed.
 {DECOMPOSE_R1_UPPER_TAC_88} may behave differently on other goals.
 
-It is not written in any proof script; it is used only in the definition of
-{DECOMPOSE_R1_NOWRAP_TAC_88}.
-
 \DEFINED
 {arm/proofs/mldsa_poly_use_hint_88.ml}
 

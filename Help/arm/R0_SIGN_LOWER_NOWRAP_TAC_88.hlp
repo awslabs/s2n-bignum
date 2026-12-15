@@ -62,8 +62,6 @@ Only this one kind of success is described here, on goals of this shape with
 this assumption pattern; {R0_SIGN_LOWER_NOWRAP_TAC_88} may behave differently
 on other goals, and other causes of failure are not described.
 
-In the s2n-bignum proofs it is written once in 1 file.
-
 \DEFINED
 {arm/proofs/mldsa_poly_use_hint_88.ml}
 

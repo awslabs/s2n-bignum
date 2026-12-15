@@ -77,8 +77,6 @@ Only these two outcomes are described here, on goals of this single shape with
 no assumptions. {WINDOWS_X86_WRAP_STACK_TAC} may behave differently on other
 goals.
 
-In the s2n-bignum proofs it is written 194 times in 143 files.
-
 \DEFINED
 {x86/proofs/x86.ml}
 

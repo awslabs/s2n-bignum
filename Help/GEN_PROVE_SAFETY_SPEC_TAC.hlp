@@ -63,9 +63,6 @@ Only this one kind of outcome is described here, on goals of that shape with an
 empty assumption list. {GEN_PROVE_SAFETY_SPEC_TAC} may behave differently on
 other goals.
 
-It is not written in any proof script; it is used only in the definition of
-{PROVE_SAFETY_SPEC_TAC}.
-
 \DEFINED
 {common/consttime.ml}
 

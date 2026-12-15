@@ -47,9 +47,6 @@ two-program {eventually_n} shape and with {snums} the full range of the
 instruction map. {ARM_N_STEPS_AND_ABBREV_TAC} may behave differently on other
 goals or other step index lists.
 
-In the s2n-bignum proofs it is written 15 times in 10 files, 9 of them right
-after {RULE_ASSUM_TAC}.
-
 \DEFINED
 {arm/proofs/equiv.ml}
 

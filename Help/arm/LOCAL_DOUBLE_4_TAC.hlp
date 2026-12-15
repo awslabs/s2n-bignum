@@ -39,9 +39,6 @@ Only this one kind of transformation is described here, on goals of this
 {eventually} shape with a full symbolic-state assumption list.
 LOCAL_DOUBLE_4_TAC may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 4 times in 4 files, 2 of them right
-after {ENSURES_INIT_TAC}.
-
 \DEFINED
 Each of these 4 proof files defines its own version, for its own code:
 {arm/proofs/edwards25519_epadd.ml}

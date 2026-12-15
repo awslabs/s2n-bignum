@@ -40,8 +40,6 @@ Only this one kind of outcome is described here: goals closed, with inequality
 conclusions over the reals and a large list of bound theorems. Nothing can be
 concluded about PURE_BOUNDER_TAC on other goal shapes.
 
-In the s2n-bignum proofs it is written 61 times in 7 files.
-
 \DEFINED
 {common/interval.ml}
 

@@ -33,9 +33,6 @@ conclusion begins with a single existential over a function variable applied to
 arguments inside the body. {CONCRETIZE_F_EVENTS_TAC} may behave differently on
 other goals.
 
-In the s2n-bignum proofs it is written 55 times in 55 files, 36 of them right
-after {ASSUME_CALLEE_SAFETY_TAILED_TAC}.
-
 \DEFINED
 {common/consttime.ml}
 

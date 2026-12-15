@@ -40,8 +40,6 @@ postamble specifications in terms of a chosen invariant.
 Only this single transformation of {ensures} goals for machine-code loops is
 described here. ENSURES_WHILE_PUP_TAC may behave differently on other goals.
 
-In the s2n-bignum proofs it is written 128 times in 60 files.
-
 \DEFINED
 {common/relational.ml}
 

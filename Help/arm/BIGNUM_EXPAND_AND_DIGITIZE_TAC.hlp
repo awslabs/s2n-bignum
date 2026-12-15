@@ -46,9 +46,6 @@ already carry many assumptions and with theorem arguments of the
 multi-digit-region form. BIGNUM_EXPAND_AND_DIGITIZE_TAC may behave differently
 on other goals.
 
-In the s2n-bignum proofs it is written 5 times in 5 files, all of them inside
-REPEAT.
-
 \DEFINED
 {arm/proofs/equiv.ml}
 
