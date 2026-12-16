@@ -1933,10 +1933,71 @@ needs "arm/proofs/consttime.ml";;
 needs "arm/proofs/subroutine_signatures.ml";;
 
 let full_spec,public_vars = mk_safety_spec
-    ~keep_maychanges:false
+    ~keep_maychanges:true
     (assoc "bignum_montsqr_p384" subroutine_signatures)
-    BIGNUM_MONTSQR_P384_SUBROUTINE_CORRECT
-    BIGNUM_MONTSQR_P384_EXEC;;
+    (GENL [`z:int64`; `x:int64`; `a:num`; `pc:num`]
+      (SPECL [`z:int64`; `x:int64`; `a:num`; `pc:num`]
+        BIGNUM_MONTSQR_P384_CORE_CORRECT))
+    BIGNUM_MONTSQR_P384_CORE_EXEC;;
+
+let BIGNUM_MONTSQR_P384_CORE_SAFE = time prove
+ (`exists f_events.
+       forall e z x pc.
+           nonoverlapping (word pc,LENGTH bignum_montsqr_p384_core_mc)
+           (z,8 * 6)
+           ==> ensures arm
+               (\s.
+                    aligned_bytes_loaded s (word pc)
+                    bignum_montsqr_p384_core_mc /\
+                    read PC s = word pc /\
+                    C_ARGUMENTS [z; x] s /\
+                    read events s = e)
+               (\s.
+                    read PC s =
+                    word (pc + LENGTH bignum_montsqr_p384_core_mc) /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 = f_events x z pc /\
+                         memaccess_inbounds e2 [x,48; z,48] [z,48]))
+               (MAYCHANGE
+                [PC; X1; X2; X3; X4; X5; X6; X7; X8; X9; X10; X11; X12; X13;
+                 X14; X15; X16; X17] ,,
+                MAYCHANGE MODIFIABLE_SIMD_REGS ,,
+                MAYCHANGE [memory :> bytes (z,8 * 6)] ,,
+                MAYCHANGE SOME_FLAGS ,,
+                MAYCHANGE [events])`,
+  ASSERT_CONCL_TAC full_spec THEN
+  PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars BIGNUM_MONTSQR_P384_CORE_EXEC);;
+
+let BIGNUM_MONTSQR_P384_SAFE = time prove
+ (`exists f_events.
+       forall e z x pc.
+           nonoverlapping (word pc,LENGTH bignum_montsqr_p384_mc) (z,8 * 6)
+           ==> ensures arm
+               (\s.
+                    aligned_bytes_loaded s (word pc) bignum_montsqr_p384_mc /\
+                    read PC s = word pc /\
+                    C_ARGUMENTS [z; x] s /\
+                    read events s = e)
+               (\s.
+                    read PC s =
+                    word (pc + LENGTH bignum_montsqr_p384_core_mc) /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 = f_events x z pc /\
+                         memaccess_inbounds e2 [x,48; z,48] [z,48]))
+               (MAYCHANGE
+                [PC; X1; X2; X3; X4; X5; X6; X7; X8; X9; X10; X11; X12; X13;
+                 X14; X15; X16; X17] ,,
+                MAYCHANGE MODIFIABLE_SIMD_REGS ,,
+                MAYCHANGE [memory :> bytes (z,8 * 6)] ,,
+                MAYCHANGE SOME_FLAGS ,,
+                MAYCHANGE [events])`,
+  ARM_SUB_LIST_OF_MC_TAC
+    BIGNUM_MONTSQR_P384_CORE_SAFE
+    bignum_montsqr_p384_core_mc_def
+    [fst BIGNUM_MONTSQR_P384_CORE_EXEC;
+     fst BIGNUM_MONTSQR_P384_EXEC]);;
 
 let BIGNUM_MONTSQR_P384_SUBROUTINE_SAFE = time prove
  (`exists f_events.
@@ -1955,6 +2016,16 @@ let BIGNUM_MONTSQR_P384_SUBROUTINE_SAFE = time prove
                          read events s = APPEND e2 e /\
                          e2 = f_events x z pc returnaddress /\
                          memaccess_inbounds e2 [x,48; z,48] [z,48]))
-               (\s s'. true)`,
-  ASSERT_CONCL_TAC full_spec THEN
-  PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars BIGNUM_MONTSQR_P384_EXEC);;
+               (MAYCHANGE
+                [PC; X1; X2; X3; X4; X5; X6; X7; X8; X9; X10; X11; X12; X13;
+                 X14; X15; X16; X17] ,,
+                MAYCHANGE MODIFIABLE_SIMD_REGS ,,
+                MAYCHANGE [memory :> bytes (z,8 * 6)] ,,
+                MAYCHANGE SOME_FLAGS ,,
+                MAYCHANGE [events])`,
+  REWRITE_TAC[fst BIGNUM_MONTSQR_P384_EXEC] THEN
+  ARM_ADD_RETURN_NOSTACK_TAC BIGNUM_MONTSQR_P384_EXEC
+    (REWRITE_RULE [fst BIGNUM_MONTSQR_P384_EXEC;
+        fst BIGNUM_MONTSQR_P384_CORE_EXEC]
+      BIGNUM_MONTSQR_P384_SAFE) THEN
+  DISCHARGE_SAFETY_PROPERTY_TAC);;

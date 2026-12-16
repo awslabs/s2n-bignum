@@ -968,6 +968,10 @@ void call_bignum_sqr_p256k1(void) repeat(bignum_sqr_p256k1(b0,b1))
 
 void call_bignum_sqr_p256k1_alt(void) repeat(bignum_sqr_p256k1_alt(b0,b1))
 
+void call_bignum_sqr_p384(void) repeat(bignum_sqr_p384(b0,b1))
+
+void call_bignum_sqr_p384_alt(void) repeat(bignum_sqr_p384_alt(b0,b1))
+
 void call_bignum_sqr_p521(void) repeat(bignum_sqr_p521(b0,b1))
 
 void call_bignum_sqr_p521_alt(void) repeat(bignum_sqr_p521_alt(b0,b1))
@@ -987,6 +991,10 @@ void call_bignum_mul_p25519_alt(void) repeat(bignum_mul_p25519_alt(b0,b1,b2))
 void call_bignum_mul_p256k1(void) repeat(bignum_mul_p256k1(b0,b1,b2))
 
 void call_bignum_mul_p256k1_alt(void) repeat(bignum_mul_p256k1_alt(b0,b1,b2))
+
+void call_bignum_mul_p384(void) repeat(bignum_mul_p384(b0,b1,b2))
+
+void call_bignum_mul_p384_alt(void) repeat(bignum_mul_p384_alt(b0,b1,b2))
 
 void call_bignum_mul_p521(void) repeat(bignum_mul_p521(b0,b1,b2))
 
@@ -1349,6 +1357,36 @@ void call_p256_scalarmulbase_alt__4(void) repeatfewer(10,p256_scalarmulbase_alt(
 void call_p256_scalarmulbase_alt__5(void) repeatfewer(10,p256_scalarmulbase_alt(b1,b2,5,bigbuff))
 void call_p256_scalarmulbase_alt__6(void) repeatfewer(10,p256_scalarmulbase_alt(b1,b2,6,bigbuff))
 
+// The P-384 double scalar multiplications are not constant-time, and a
+// random coordinate triple as the point, or a scalar that is not
+// randomized, would time a different computation. So they take a fixed
+// valid point (a multiple of G, in plain or Montgomery Jacobian form),
+// prepared once before the timings, and both scalars come from buffers
+// that timingtest randomizes before each sample.
+
+static uint64_t p384_dmul_point[18], p384_dmul_montpoint[18];
+
+void p384_prepare_dmul_points(void)
+{ uint64_t s[6] =
+   { UINT64_C(0x0123456789abcdef), UINT64_C(0xfedcba9876543210),
+     UINT64_C(0x0f1e2d3c4b5a6978), UINT64_C(0x8796a5b4c3d2e1f0),
+     UINT64_C(0x1122334455667788), UINT64_C(0x99aabbccddeeff00) };
+  p384_jscalarmulbase_alt(p384_dmul_point,s);
+  p384_montjscalarmulbase_alt(p384_dmul_montpoint,s);
+}
+
+void call_p384_jadd(void) repeat(p384_jadd(b1,b2,b3))
+void call_p384_jadd_alt(void) repeat(p384_jadd_alt(b1,b2,b3))
+void call_p384_jdouble(void) repeat(p384_jdouble(b1,b2))
+void call_p384_jdouble_alt(void) repeat(p384_jdouble_alt(b1,b2))
+void call_p384_jmixadd(void) repeat(p384_jmixadd(b1,b2,b3))
+void call_p384_jmixadd_alt(void) repeat(p384_jmixadd_alt(b1,b2,b3))
+void call_p384_jscalarmul(void) repeatfewer(10,p384_jscalarmul(b1,b2,b3))
+void call_p384_jscalarmul_alt(void) repeatfewer(10,p384_jscalarmul_alt(b1,b2,b3))
+void call_p384_jscalarmulbase(void) repeatfewer(10,p384_jscalarmulbase(b1,b2))
+void call_p384_jscalarmulbase_alt(void) repeatfewer(10,p384_jscalarmulbase_alt(b1,b2))
+void call_p384_jscalarmuldouble_VARIABLE_TIME(void) repeatfewer(10,p384_jscalarmuldouble_VARIABLE_TIME(b1,b2,p384_dmul_point,b3))
+void call_p384_jscalarmuldouble_VARIABLE_TIME_alt(void) repeatfewer(10,p384_jscalarmuldouble_VARIABLE_TIME_alt(b1,b2,p384_dmul_point,b3))
 void call_p384_montjadd(void) repeat(p384_montjadd(b1,b2,b3))
 void call_p384_montjadd_alt(void) repeat(p384_montjadd_alt(b1,b2,b3))
 void call_p384_montjdouble(void) repeat(p384_montjdouble(b1,b2))
@@ -1357,6 +1395,10 @@ void call_p384_montjmixadd(void) repeat(p384_montjmixadd(b1,b2,b3))
 void call_p384_montjmixadd_alt(void) repeat(p384_montjmixadd_alt(b1,b2,b3))
 void call_p384_montjscalarmul(void) repeatfewer(10,p384_montjscalarmul(b1,b2,b3))
 void call_p384_montjscalarmul_alt(void) repeatfewer(10,p384_montjscalarmul_alt(b1,b2,b3))
+void call_p384_montjscalarmulbase(void) repeatfewer(10,p384_montjscalarmulbase(b1,b2))
+void call_p384_montjscalarmulbase_alt(void) repeatfewer(10,p384_montjscalarmulbase_alt(b1,b2))
+void call_p384_montjscalarmuldouble_VARIABLE_TIME(void) repeatfewer(10,p384_montjscalarmuldouble_VARIABLE_TIME(b1,b2,p384_dmul_montpoint,b3))
+void call_p384_montjscalarmuldouble_VARIABLE_TIME_alt(void) repeatfewer(10,p384_montjscalarmuldouble_VARIABLE_TIME_alt(b1,b2,p384_dmul_montpoint,b3))
 
 void call_p521_jadd(void) repeat(p521_jadd(b1,b2,b3))
 void call_p521_jadd_alt(void) repeat(p521_jadd_alt(b1,b2,b3))
@@ -1704,6 +1746,10 @@ int main(int argc, char *argv[])
   int i;
   for (i = 0; i < 1000000; ++i) bignum_montmul(12,b0,b1,b2,b3);
 
+  // Fixed valid points for the P-384 double scalar multiplications
+
+  p384_prepare_dmul_points();
+
   // Now the main tests
 
   timingtest(all,"bignum_add (4x4->4)",call_bignum_add__4_4);
@@ -1921,6 +1967,8 @@ int main(int argc, char *argv[])
   timingtest(all,"bignum_mul_p25519_alt",call_bignum_mul_p25519_alt);
   timingtest(bmi,"bignum_mul_p256k1",call_bignum_mul_p256k1);
   timingtest(all,"bignum_mul_p256k1_alt",call_bignum_mul_p256k1_alt);
+  timingtest(bmi,"bignum_mul_p384",call_bignum_mul_p384);
+  timingtest(all,"bignum_mul_p384_alt",call_bignum_mul_p384_alt);
   timingtest(bmi,"bignum_mul_p521",call_bignum_mul_p521);
   timingtest(all,"bignum_mul_p521_alt",call_bignum_mul_p521_alt);
   timingtest(all,"bignum_muladd10 (32 -> 32)",call_bignum_muladd10__32);
@@ -1970,6 +2018,8 @@ int main(int argc, char *argv[])
   timingtest(all,"bignum_sqr_p25519_alt",call_bignum_sqr_p25519_alt);
   timingtest(bmi,"bignum_sqr_p256k1",call_bignum_sqr_p256k1);
   timingtest(all,"bignum_sqr_p256k1_alt",call_bignum_sqr_p256k1_alt);
+  timingtest(bmi,"bignum_sqr_p384",call_bignum_sqr_p384);
+  timingtest(all,"bignum_sqr_p384_alt",call_bignum_sqr_p384_alt);
   timingtest(bmi,"bignum_sqr_p521",call_bignum_sqr_p521);
   timingtest(all,"bignum_sqr_p521_alt",call_bignum_sqr_p521_alt);
   timingtest(bmi,"bignum_sqrt_p25519",call_bignum_sqrt_p25519);
@@ -2081,6 +2131,18 @@ int main(int argc, char *argv[])
   timingtest(all,"p256_scalarmulbase_alt (block size 4)",call_p256_scalarmulbase_alt__4);
   timingtest(all,"p256_scalarmulbase_alt (block size 5)",call_p256_scalarmulbase_alt__5);
   timingtest(all,"p256_scalarmulbase_alt (block size 6)",call_p256_scalarmulbase_alt__6);
+  timingtest(bmi,"p384_jadd",call_p384_jadd);
+  timingtest(all,"p384_jadd_alt",call_p384_jadd_alt);
+  timingtest(bmi,"p384_jdouble",call_p384_jdouble);
+  timingtest(all,"p384_jdouble_alt",call_p384_jdouble_alt);
+  timingtest(bmi,"p384_jmixadd",call_p384_jmixadd);
+  timingtest(all,"p384_jmixadd_alt",call_p384_jmixadd_alt);
+  timingtest(bmi,"p384_jscalarmul",call_p384_jscalarmul);
+  timingtest(all,"p384_jscalarmul_alt",call_p384_jscalarmul_alt);
+  timingtest(bmi && avx2,"p384_jscalarmulbase",call_p384_jscalarmulbase);
+  timingtest(all,"p384_jscalarmulbase_alt",call_p384_jscalarmulbase_alt);
+  timingtest(bmi,"p384_jscalarmuldouble_VARIABLE_TIME",call_p384_jscalarmuldouble_VARIABLE_TIME);
+  timingtest(all,"p384_jscalarmuldouble_VARIABLE_TIME_alt",call_p384_jscalarmuldouble_VARIABLE_TIME_alt);
   timingtest(bmi,"p384_montjadd",call_p384_montjadd);
   timingtest(all,"p384_montjadd_alt",call_p384_montjadd_alt);
   timingtest(bmi,"p384_montjdouble",call_p384_montjdouble);
@@ -2089,6 +2151,10 @@ int main(int argc, char *argv[])
   timingtest(all,"p384_montjmixadd_alt",call_p384_montjmixadd_alt);
   timingtest(bmi,"p384_montjscalarmul",call_p384_montjscalarmul);
   timingtest(all,"p384_montjscalarmul_alt",call_p384_montjscalarmul_alt);
+  timingtest(bmi && avx2,"p384_montjscalarmulbase",call_p384_montjscalarmulbase);
+  timingtest(all,"p384_montjscalarmulbase_alt",call_p384_montjscalarmulbase_alt);
+  timingtest(bmi,"p384_montjscalarmuldouble_VARIABLE_TIME",call_p384_montjscalarmuldouble_VARIABLE_TIME);
+  timingtest(all,"p384_montjscalarmuldouble_VARIABLE_TIME_alt",call_p384_montjscalarmuldouble_VARIABLE_TIME_alt);
   timingtest(bmi,"p521_jadd",call_p521_jadd);
   timingtest(all,"p521_jadd_alt",call_p521_jadd_alt);
   timingtest(bmi,"p521_jdouble",call_p521_jdouble);

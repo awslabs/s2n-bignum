@@ -248,6 +248,15 @@ jobs:
           S2N_BIGNUM_SEMATEST_SEED=1 \
           "./$TARGET/proofs/simulator.native"
 
+    # On macOS the proofs read Mach-O objects, but the only macOS job with
+    # HOL Light runs the ARM tutorial. Check that the x86 and ARM objects
+    # with read-only tables are read from Mach-O as from ELF. This needs
+    # ELF objects of both architectures, which the arm leg can build: it runs
+    # on x86-64 Linux with the AArch64 cross binutils.
+    - name: Compare the Mach-O and ELF object import
+      if: matrix.arch == 'arm'
+      run: tools/check-macho-import.sh "$HOLDIR"
+
   # Cosimulate x86 under Intel SDE so AVX-512 instruction models are tested
   # on an emulated AVX-512 CPU regardless of the runner's actual hardware.
   # The executor then passes the whole ZMM and opmask registers (312 state

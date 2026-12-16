@@ -13,7 +13,8 @@ superoptimizer, and each function is accompanied by a machine-checked formal
 proof in [HOL-Light](https://hol-light.github.io/) that its mathematical
 result is correct, based on a formal model of the underlying machine.
 Moreover, each function is written in a constant-time style to avoid timing
-side-channels. For a detailed analysis of the formal verification process, the
+side-channels, except for the few explicitly named `_VARIABLE_TIME` functions
+described below. For a detailed analysis of the formal verification process, the
 assumptions made, and the correspondence of formal models with reality, please
 refer to the [s2n-bignum soundness review](SOUNDNESS.md).
 
@@ -135,6 +136,8 @@ aware of:
     Some of the more highly optimized functions for specific elliptic
     curves etc. require the BMI and ADX instruction set extensions
     (specifically the `MULX`, `ADCX` and `ADOX` instructions).
+    The non-alt `p384_jscalarmulbase` and `p384_montjscalarmulbase` also
+    require AVX2.
     In such cases, the `_alt` suffix forms are provided
     as a backup that will work for older platforms. In all cases where
     there is such an alt form provided, the non-alt form is likely to be
@@ -546,8 +549,17 @@ for s2n-bignum described above are as follows:
    extension `sha3`, and so will not work on any ARM8 platform, something
    all other ARM code will.
 
- * One function, and *only* one at present, is not constant-time; this fact is
-   explicitly telegraphed in its name `mlkem_rej_uniform_VARIABLE_TIME`.
+ * A few functions are not constant-time, a fact explicitly telegraphed by the
+   suffix `_VARIABLE_TIME` in their names. These are the rejection samplers
+   `mlkem_rej_uniform_VARIABLE_TIME`, `mldsa_rej_uniform_VARIABLE_TIME`,
+   `mldsa_rej_uniform_eta2_VARIABLE_TIME` and
+   `mldsa_rej_uniform_eta4_VARIABLE_TIME` (and the `_x86` forms of the ML-DSA
+   ones), and the P-384 double scalar multiplications
+   `p384_jscalarmuldouble_VARIABLE_TIME` and
+   `p384_montjscalarmuldouble_VARIABLE_TIME` (and their `_alt` forms). The
+   double scalar multiplications are intended for public data only, as in
+   signature verification. For these functions the formal safety proofs
+   establish memory safety, but not constant time.
 
 ## AES code
 

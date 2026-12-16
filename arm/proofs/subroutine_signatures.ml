@@ -3052,6 +3052,42 @@ let subroutine_signatures = [
    ])
 );
 
+("bignum_mul_p384",
+  ([(*args*)
+     ("z", "uint64_t[static 6]", (*is const?*)"false");
+     ("x", "uint64_t[static 6]", (*is const?*)"true");
+     ("y", "uint64_t[static 6]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("x", "6"(* num elems *), 8(* elem bytesize *));
+    ("y", "6"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("z", "6"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("bignum_mul_p384_alt",
+  ([(*args*)
+     ("z", "uint64_t[static 6]", (*is const?*)"false");
+     ("x", "uint64_t[static 6]", (*is const?*)"true");
+     ("y", "uint64_t[static 6]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("x", "6"(* num elems *), 8(* elem bytesize *));
+    ("y", "6"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("z", "6"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
 ("bignum_mul_p521",
   ([(*args*)
      ("z", "uint64_t[static 9]", (*is const?*)"false");
@@ -3791,6 +3827,38 @@ let subroutine_signatures = [
    ],
    [(* output buffers *)
     ("z", "4"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("bignum_sqr_p384",
+  ([(*args*)
+     ("z", "uint64_t[static 6]", (*is const?*)"false");
+     ("x", "uint64_t[static 6]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("x", "6"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("z", "6"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("bignum_sqr_p384_alt",
+  ([(*args*)
+     ("z", "uint64_t[static 6]", (*is const?*)"false");
+     ("x", "uint64_t[static 6]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("x", "6"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("z", "6"(* num elems *), 8(* elem bytesize *));
    ],
    [(* temporary buffers *)
    ])
@@ -5391,6 +5459,218 @@ let subroutine_signatures = [
    ])
 );
 
+("p384_jadd",
+  ([(*args*)
+     ("p3", "uint64_t[static 18]", (*is const?*)"false");
+     ("p1", "uint64_t[static 18]", (*is const?*)"true");
+     ("p2", "uint64_t[static 18]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("p1", "18"(* num elems *), 8(* elem bytesize *));
+    ("p2", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("p3", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("p384_jadd_alt",
+  ([(*args*)
+     ("p3", "uint64_t[static 18]", (*is const?*)"false");
+     ("p1", "uint64_t[static 18]", (*is const?*)"true");
+     ("p2", "uint64_t[static 18]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("p1", "18"(* num elems *), 8(* elem bytesize *));
+    ("p2", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("p3", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("p384_jdouble",
+  ([(*args*)
+     ("p3", "uint64_t[static 18]", (*is const?*)"false");
+     ("p1", "uint64_t[static 18]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("p1", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("p3", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("p384_jdouble_alt",
+  ([(*args*)
+     ("p3", "uint64_t[static 18]", (*is const?*)"false");
+     ("p1", "uint64_t[static 18]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("p1", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("p3", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("p384_jmixadd",
+  ([(*args*)
+     ("p3", "uint64_t[static 18]", (*is const?*)"false");
+     ("p1", "uint64_t[static 18]", (*is const?*)"true");
+     ("p2", "uint64_t[static 12]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("p1", "18"(* num elems *), 8(* elem bytesize *));
+    ("p2", "12"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("p3", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("p384_jmixadd_alt",
+  ([(*args*)
+     ("p3", "uint64_t[static 18]", (*is const?*)"false");
+     ("p1", "uint64_t[static 18]", (*is const?*)"true");
+     ("p2", "uint64_t[static 12]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("p1", "18"(* num elems *), 8(* elem bytesize *));
+    ("p2", "12"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("p3", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("p384_jscalarmul",
+  ([(*args*)
+     ("res", "uint64_t[static 18]", (*is const?*)"false");
+     ("scalar", "uint64_t[static 6]", (*is const?*)"true");
+     ("point", "uint64_t[static 18]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("scalar", "6"(* num elems *), 8(* elem bytesize *));
+    ("point", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("res", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("p384_jscalarmul_alt",
+  ([(*args*)
+     ("res", "uint64_t[static 18]", (*is const?*)"false");
+     ("scalar", "uint64_t[static 6]", (*is const?*)"true");
+     ("point", "uint64_t[static 18]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("scalar", "6"(* num elems *), 8(* elem bytesize *));
+    ("point", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("res", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("p384_jscalarmulbase",
+  ([(*args*)
+     ("res", "uint64_t[static 18]", (*is const?*)"false");
+     ("scalar", "uint64_t[static 6]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("scalar", "6"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("res", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("p384_jscalarmulbase_alt",
+  ([(*args*)
+     ("res", "uint64_t[static 18]", (*is const?*)"false");
+     ("scalar", "uint64_t[static 6]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("scalar", "6"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("res", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("p384_jscalarmuldouble_VARIABLE_TIME",
+  ([(*args*)
+     ("res", "uint64_t[static 18]", (*is const?*)"false");
+     ("scalar", "uint64_t[static 6]", (*is const?*)"true");
+     ("point", "uint64_t[static 18]", (*is const?*)"true");
+     ("bscalar", "uint64_t[static 6]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("scalar", "6"(* num elems *), 8(* elem bytesize *));
+    ("point", "18"(* num elems *), 8(* elem bytesize *));
+    ("bscalar", "6"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("res", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("p384_jscalarmuldouble_VARIABLE_TIME_alt",
+  ([(*args*)
+     ("res", "uint64_t[static 18]", (*is const?*)"false");
+     ("scalar", "uint64_t[static 6]", (*is const?*)"true");
+     ("point", "uint64_t[static 18]", (*is const?*)"true");
+     ("bscalar", "uint64_t[static 6]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("scalar", "6"(* num elems *), 8(* elem bytesize *));
+    ("point", "18"(* num elems *), 8(* elem bytesize *));
+    ("bscalar", "6"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("res", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
 ("p384_montjadd",
   ([(*args*)
      ("p3", "uint64_t[static 18]", (*is const?*)"false");
@@ -5523,6 +5803,78 @@ let subroutine_signatures = [
    [(* input buffers *)
     ("scalar", "6"(* num elems *), 8(* elem bytesize *));
     ("point", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("res", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("p384_montjscalarmulbase",
+  ([(*args*)
+     ("res", "uint64_t[static 18]", (*is const?*)"false");
+     ("scalar", "uint64_t[static 6]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("scalar", "6"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("res", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("p384_montjscalarmulbase_alt",
+  ([(*args*)
+     ("res", "uint64_t[static 18]", (*is const?*)"false");
+     ("scalar", "uint64_t[static 6]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("scalar", "6"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("res", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("p384_montjscalarmuldouble_VARIABLE_TIME",
+  ([(*args*)
+     ("res", "uint64_t[static 18]", (*is const?*)"false");
+     ("scalar", "uint64_t[static 6]", (*is const?*)"true");
+     ("point", "uint64_t[static 18]", (*is const?*)"true");
+     ("bscalar", "uint64_t[static 6]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("scalar", "6"(* num elems *), 8(* elem bytesize *));
+    ("point", "18"(* num elems *), 8(* elem bytesize *));
+    ("bscalar", "6"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("res", "18"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("p384_montjscalarmuldouble_VARIABLE_TIME_alt",
+  ([(*args*)
+     ("res", "uint64_t[static 18]", (*is const?*)"false");
+     ("scalar", "uint64_t[static 6]", (*is const?*)"true");
+     ("point", "uint64_t[static 18]", (*is const?*)"true");
+     ("bscalar", "uint64_t[static 6]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("scalar", "6"(* num elems *), 8(* elem bytesize *));
+    ("point", "18"(* num elems *), 8(* elem bytesize *));
+    ("bscalar", "6"(* num elems *), 8(* elem bytesize *));
    ],
    [(* output buffers *)
     ("res", "18"(* num elems *), 8(* elem bytesize *));
