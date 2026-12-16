@@ -158,7 +158,8 @@ extended to the full library.
   their memory-access patterns and the partial protection of the frame
   condition. The `_VARIABLE_TIME` functions (see A3) are by design not
   constant-time, so they have standalone memory-safety proofs instead of
-  the combined constant-time and memory-safety ones.
+  the combined constant-time and memory-safety ones. The x86 Windows ABI
+  version of `mlkem_rej_uniform_VARIABLE_TIME` does not have one yet.
 - **Stack discipline.** For thread safety, code must not read or write below
   the stack pointer (beyond the red zone on platforms that define one). The
   formal model does track the stack pointer register, so this property could
