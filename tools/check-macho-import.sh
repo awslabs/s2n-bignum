@@ -18,7 +18,9 @@
 #
 # Needs clang with the x86_64-apple-macos and arm64-apple-macos targets, the
 # ELF assemblers that the x86 and arm Makefiles use, and HOL Light in HOLDIR
-# (default $HOME/hol-light).
+# (default $HOME/hol-light). Run it on Linux, where the Makefiles build ELF
+# objects: on macOS they build Mach-O, so the check would compare the Mach-O
+# reader with itself, and it fails there instead.
 
 set -e
 holdir=${1:-${HOLDIR:-$HOME/hol-light}}
@@ -54,6 +56,8 @@ let macho_report ok what file =
    Printf.printf "MACHO-IMPORT FAIL %s: %s differ\n%!" file what);;
 let macho_compare load norm elf mo =
   try
+    if not (is_elf_file elf) then
+      failwith (elf ^ " is not an ELF object (run on Linux)");
     let t1,c1,r1 = load (load_file elf) and t2,c2,r2 = load (load_file mo) in
     let names = map fst (c1 @ c2) in
     (* The constants are compared as sets: ELF lists them in symbol-table
