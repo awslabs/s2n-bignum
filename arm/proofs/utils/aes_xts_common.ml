@@ -48,6 +48,45 @@ let set_key_schedule = new_definition
       read(memory :> bytes128 (word_add key_ptr (word 224))) s = ke /\
       read(memory :> bytes32 (word_add key_ptr (word 240))) s = word 14)`;;
 
+(* The exported subroutine theorems take each key schedule as the list of its
+   15 round keys in memory, as the AES-GCM proofs take theirs
+   (aes128_gcm_enc.ml:2930), and are derived from the forms over the 15
+   separate round keys that set_key_schedule states. *)
+let LENGTH_EQ_15 = prove
+ (`!l:A list.
+     LENGTH l = 15
+     ==> ?x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14.
+           l = [x0; x1; x2; x3; x4; x5; x6; x7; x8; x9; x10; x11; x12; x13; x14]`,
+  GEN_TAC THEN CONV_TAC(LAND_CONV(RAND_CONV(TOP_DEPTH_CONV num_CONV))) THEN
+  REWRITE_TAC[LENGTH_EQ_CONS; LENGTH_EQ_NIL] THEN
+  REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
+
+(* Split the two 15-word key lists into their round keys, or close the goal
+   when a list has another length, which no state's key memory can match. *)
+let XTS_KEY_LISTS_TAC =
+  ASM_CASES_TAC `LENGTH(key1:int128 list) = 15 /\ LENGTH(key2:int128 list) = 15` THENL
+   [FIRST_X_ASSUM(CONJUNCTS_THEN(MP_TAC o MATCH_MP LENGTH_EQ_15)) THEN
+    REWRITE_TAC[LEFT_IMP_EXISTS_THM] THEN
+    MAP_EVERY X_GEN_TAC [`k2_0:int128`; `k2_1:int128`; `k2_2:int128`; `k2_3:int128`; `k2_4:int128`;
+       `k2_5:int128`; `k2_6:int128`; `k2_7:int128`; `k2_8:int128`; `k2_9:int128`;
+       `k2_10:int128`; `k2_11:int128`; `k2_12:int128`; `k2_13:int128`; `k2_14:int128`] THEN DISCH_THEN SUBST1_TAC THEN
+    MAP_EVERY X_GEN_TAC [`k1_0:int128`; `k1_1:int128`; `k1_2:int128`; `k1_3:int128`; `k1_4:int128`;
+       `k1_5:int128`; `k1_6:int128`; `k1_7:int128`; `k1_8:int128`; `k1_9:int128`;
+       `k1_10:int128`; `k1_11:int128`; `k1_12:int128`; `k1_13:int128`; `k1_14:int128`] THEN DISCH_THEN SUBST1_TAC;
+    REWRITE_TAC[ensures] THEN X_GEN_TAC `s:armstate` THEN BETA_TAC THEN STRIP_TAC THEN
+    FIRST_X_ASSUM(MP_TAC o check (is_neg o concl)) THEN
+    MAP_EVERY EXPAND_TAC ["key1"; "key2"] THEN
+    REWRITE_TAC[LENGTH_WORDLIST_FROM_MEMORY]];;
+
+(* The round keys read one at a time, as set_key_schedule states them. *)
+let XTS_KEY_PRECONDITION_TAC =
+  DISCH_THEN(MATCH_MP_TAC o MATCH_MP
+    (ONCE_REWRITE_RULE[IMP_CONJ_ALT] ENSURES_PRECONDITION_THM)) THEN
+  X_GEN_TAC `s:armstate` THEN BETA_TAC THEN REWRITE_TAC[set_key_schedule] THEN
+  CONV_TAC(ONCE_DEPTH_CONV WORDLIST_FROM_MEMORY_CONV) THEN
+  REWRITE_TAC[CONS_11] THEN STRIP_TAC THEN ASM_REWRITE_TAC[];;
+
+
 (** Define length of rest of input in bytes after the loop *)
 let acc_len = new_definition
 `acc_len (i:int64) (len:int64) : num =

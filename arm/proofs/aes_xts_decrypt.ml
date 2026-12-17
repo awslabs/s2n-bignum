@@ -4018,7 +4018,7 @@ let AES_XTS_DECRYPT_CORRECT = time prove(
   ASM_SIMP_TAC[]
 );;
 
-let AES_XTS_DECRYPT_SUBROUTINE_CORRECT = time prove
+let AES_XTS_DECRYPT_SUBROUTINE_ROUNDKEYS_CORRECT = time prove
  (`!ct_ptr pt_ptr ct key1_ptr key2_ptr iv_ptr iv len
     k00 k01 k02 k03 k04 k05 k06 k07 k08 k09 k0a k0b k0c k0d k0e
     k10 k11 k12 k13 k14 k15 k16 k17 k18 k19 k1a k1b k1c k1d k1e
@@ -4063,6 +4063,62 @@ let AES_XTS_DECRYPT_SUBROUTINE_CORRECT = time prove
       fst AES_XTS_DECRYPT_EXEC] AES_XTS_DECRYPT_CORRECT)
    `[X19; X20; X21; X22; D8; D9; D10; D11; D12; D13; D14; D15]` 96
   );;
+
+(* The same over the two key schedules as lists of round keys, with the
+   arguments and hypotheses in the order of the encrypt theorem. *)
+let AES_XTS_DECRYPT_SUBROUTINE_CORRECT = prove
+ (`!ctxt_p ptxt_p len key1_p key2_p iv_p ct_in iv key1 key2
+    pc stackpointer returnaddress.
+    aligned 16 stackpointer /\
+    PAIRWISE nonoverlapping
+    [(word_sub stackpointer (word 96), 96);
+     (word pc, LENGTH aes_xts_decrypt_mc);
+     (ptxt_p, val len);
+     (iv_p, 16);
+     (key1_p, 244);
+     (key2_p, 244)] /\
+    ALL (nonoverlapping (ctxt_p, val len))
+        [(word_sub stackpointer (word 96), 96);
+         (word pc, LENGTH aes_xts_decrypt_mc);
+         (iv_p, 16);
+         (key1_p, 244);
+         (key2_p, 244)] /\
+    (ctxt_p = ptxt_p \/ nonoverlapping (ctxt_p, val len) (ptxt_p, val len)) /\
+    val len >= 16 /\ val len <= 2 EXP 24 /\ LENGTH ct_in = val len
+  ==> ensures arm
+      (\s. aligned_bytes_loaded s (word pc) aes_xts_decrypt_mc /\
+           read PC s = word pc /\
+           read SP s = stackpointer /\
+           read X30 s = returnaddress /\
+           C_ARGUMENTS [ctxt_p; ptxt_p; len; key1_p; key2_p; iv_p] s /\
+           byte_list_at ct_in ctxt_p len s /\
+           read(memory :> bytes128 iv_p) s = iv /\
+           wordlist_from_memory(key1_p, 15) s = key1 /\
+           read(memory :> bytes32(word_add key1_p (word 240))) s = word 14 /\
+           wordlist_from_memory(key2_p, 15) s = key2 /\
+           read(memory :> bytes32(word_add key2_p (word 240))) s = word 14)
+      (\s. read PC s = returnaddress /\
+           byte_list_at (aes256_xts_decrypt ct_in (val len) iv key1 key2)
+                        ptxt_p len s)
+      (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI,,
+       MAYCHANGE [memory :> bytes(ptxt_p, val len);
+                  memory :> bytes(word_sub stackpointer (word 96), 96)])`,
+  REPEAT GEN_TAC THEN DISCH_TAC THEN XTS_KEY_LISTS_TAC THEN
+  MP_TAC(SPECL
+    [`ctxt_p:int64`; `ptxt_p:int64`; `ct_in:byte list`; `key1_p:int64`;
+     `key2_p:int64`; `iv_p:int64`; `iv:int128`; `len:int64`;
+     `k1_0:int128`; `k1_1:int128`; `k1_2:int128`; `k1_3:int128`; `k1_4:int128`;
+       `k1_5:int128`; `k1_6:int128`; `k1_7:int128`; `k1_8:int128`; `k1_9:int128`;
+       `k1_10:int128`; `k1_11:int128`; `k1_12:int128`; `k1_13:int128`; `k1_14:int128`;
+     `k2_0:int128`; `k2_1:int128`; `k2_2:int128`; `k2_3:int128`; `k2_4:int128`;
+       `k2_5:int128`; `k2_6:int128`; `k2_7:int128`; `k2_8:int128`; `k2_9:int128`;
+       `k2_10:int128`; `k2_11:int128`; `k2_12:int128`; `k2_13:int128`; `k2_14:int128`;
+     `pc:num`; `stackpointer:int64`; `returnaddress:int64`]
+    AES_XTS_DECRYPT_SUBROUTINE_ROUNDKEYS_CORRECT) THEN
+  ANTS_TAC THENL
+   [POP_ASSUM MP_TAC THEN REWRITE_TAC[PAIRWISE; ALL] THEN
+    MESON_TAC[NONOVERLAPPING_SYM];
+    XTS_KEY_PRECONDITION_TAC]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Constant-time and memory safety proof.                                    *)
@@ -4488,37 +4544,40 @@ let AES_XTS_DECRYPT_SAFE = time prove
 
 let AES_XTS_DECRYPT_SUBROUTINE_SAFE = time prove
  (`exists f_events.
-       forall e ct_ptr pt_ptr len key1_ptr key2_ptr iv_ptr pc stackpointer
+       forall e ctxt_p ptxt_p len key1_p key2_p iv_p pc stackpointer
               returnaddress.
            aligned 16 stackpointer /\
-           ALL (nonoverlapping (word_sub stackpointer (word 96),96))
-               [(word pc,LENGTH aes_xts_decrypt_mc); (ct_ptr,val len);
-                (key1_ptr, 244); (key2_ptr, 244); (iv_ptr,16); (pt_ptr,val len)] /\
-           nonoverlapping (word pc,LENGTH aes_xts_decrypt_mc) (pt_ptr,val len) /\
-           (ct_ptr = pt_ptr \/
-            nonoverlapping (ct_ptr,val len) (pt_ptr,val len)) /\
-           nonoverlapping (key1_ptr, 244) (pt_ptr,val len)
+           PAIRWISE nonoverlapping
+           [(word_sub stackpointer (word 96),96);
+            (word pc,LENGTH aes_xts_decrypt_mc); (ptxt_p,val len);
+            (iv_p,16); (key1_p,244); (key2_p,244)] /\
+           ALL (nonoverlapping (ctxt_p,val len))
+               [(word_sub stackpointer (word 96),96);
+                (word pc,LENGTH aes_xts_decrypt_mc); (iv_p,16);
+                (key1_p,244); (key2_p,244)] /\
+           (ctxt_p = ptxt_p \/
+            nonoverlapping (ctxt_p,val len) (ptxt_p,val len))
            ==> ensures arm
                (\s. aligned_bytes_loaded s (word pc) aes_xts_decrypt_mc /\
                     read PC s = word pc /\
                     read SP s = stackpointer /\
                     read X30 s = returnaddress /\
-                    C_ARGUMENTS [ct_ptr; pt_ptr; len; key1_ptr; key2_ptr; iv_ptr] s /\
-                    read(memory :> bytes32(word_add key2_ptr (word 240))) s =
+                    C_ARGUMENTS [ctxt_p; ptxt_p; len; key1_p; key2_p; iv_p] s /\
+                    read(memory :> bytes32(word_add key2_p (word 240))) s =
                     word 14 /\
                     read events s = e)
                (\s. read PC s = returnaddress /\
                     (exists e2.
                          read events s = APPEND e2 e /\
-                         e2 = f_events ct_ptr key1_ptr key2_ptr iv_ptr pt_ptr len pc
+                         e2 = f_events ctxt_p key1_p key2_p iv_p ptxt_p len pc
                               (word_sub stackpointer (word 96))
                               returnaddress /\
                          memaccess_inbounds e2
-                         [ct_ptr,val len; key1_ptr,244; key2_ptr,244; iv_ptr,16;
-                          pt_ptr,val len; word_sub stackpointer (word 96),96]
-                         [pt_ptr,val len; word_sub stackpointer (word 96),96]))
+                         [ctxt_p,val len; key1_p,244; key2_p,244; iv_p,16;
+                          ptxt_p,val len; word_sub stackpointer (word 96),96]
+                         [ptxt_p,val len; word_sub stackpointer (word 96),96]))
                (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
-                MAYCHANGE [memory :> bytes(pt_ptr,val len);
+                MAYCHANGE [memory :> bytes(ptxt_p,val len);
                            memory :> bytes(word_sub stackpointer (word 96),96)])`,
   ARM_ADD_RETURN_STACK_TAC ~pre_post_nsteps:(7,7) AES_XTS_DECRYPT_EXEC
     AES_XTS_DECRYPT_SAFE

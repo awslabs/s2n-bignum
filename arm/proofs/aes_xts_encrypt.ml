@@ -2809,7 +2809,7 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
   ENCRYPT_PART_TAC CIPHER_STEALING_ENC_CORRECT
 );;
 
-let AES_XTS_ENCRYPT_SUBROUTINE_CORRECT = prove(
+let AES_XTS_ENCRYPT_SUBROUTINE_ROUNDKEYS_CORRECT = prove(
   `!ptxt_p ctxt_p len key1_p key2_p iv_p
     pt_in iv
     k1_0 k1_1 k1_2 k1_3 k1_4 k1_5 k1_6 k1_7 k1_8 k1_9 k1_10 k1_11 k1_12 k1_13 k1_14
@@ -2857,6 +2857,58 @@ let AES_XTS_ENCRYPT_SUBROUTINE_CORRECT = prove(
       fst AES256_XTS_ENCRYPT_EXEC] AES256_XTS_ENCRYPT_CORRECT)
    `[X19; X20; X21; X22; D8; D9; D10; D11; D12; D13; D14; D15]` 96
   );;
+
+(* The same over the two key schedules as lists of round keys. *)
+let AES_XTS_ENCRYPT_SUBROUTINE_CORRECT = prove
+ (`!ptxt_p ctxt_p len key1_p key2_p iv_p pt_in iv key1 key2
+    pc stackpointer returnaddress.
+    aligned 16 stackpointer /\
+    PAIRWISE nonoverlapping
+    [(word_sub stackpointer (word 96), 96);
+     (word pc, LENGTH aes256_xts_encrypt_mc);
+     (ctxt_p, val len);
+     (iv_p, 16);
+     (key1_p, 244);
+     (key2_p, 244)] /\
+    ALL (nonoverlapping (ptxt_p, val len))
+        [(word_sub stackpointer (word 96), 96);
+         (word pc, LENGTH aes256_xts_encrypt_mc);
+         (iv_p, 16);
+         (key1_p, 244);
+         (key2_p, 244)] /\
+    (ptxt_p = ctxt_p \/ nonoverlapping (ptxt_p, val len) (ctxt_p, val len)) /\
+    val len >= 16 /\ val len <= 2 EXP 24 /\ LENGTH pt_in = val len
+  ==> ensures arm
+      (\s. aligned_bytes_loaded s (word pc) aes256_xts_encrypt_mc /\
+           read PC s = word pc /\
+           read SP s = stackpointer /\
+           read X30 s = returnaddress /\
+           C_ARGUMENTS [ptxt_p; ctxt_p; len; key1_p; key2_p; iv_p] s /\
+           byte_list_at pt_in ptxt_p len s /\
+           read(memory :> bytes128 iv_p) s = iv /\
+           wordlist_from_memory(key1_p, 15) s = key1 /\
+           read(memory :> bytes32(word_add key1_p (word 240))) s = word 14 /\
+           wordlist_from_memory(key2_p, 15) s = key2 /\
+           read(memory :> bytes32(word_add key2_p (word 240))) s = word 14)
+      (\s. read PC s = returnaddress /\
+           byte_list_at (aes256_xts_encrypt pt_in (val len) iv key1 key2)
+                        ctxt_p len s)
+      (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI,,
+       MAYCHANGE [memory :> bytes(ctxt_p, val len);
+                  memory :> bytes(word_sub stackpointer (word 96), 96)])`,
+  REPEAT GEN_TAC THEN DISCH_TAC THEN XTS_KEY_LISTS_TAC THEN
+  MP_TAC(SPECL
+    [`ptxt_p:int64`; `ctxt_p:int64`; `len:int64`; `key1_p:int64`;
+     `key2_p:int64`; `iv_p:int64`; `pt_in:byte list`; `iv:int128`;
+     `k1_0:int128`; `k1_1:int128`; `k1_2:int128`; `k1_3:int128`; `k1_4:int128`;
+       `k1_5:int128`; `k1_6:int128`; `k1_7:int128`; `k1_8:int128`; `k1_9:int128`;
+       `k1_10:int128`; `k1_11:int128`; `k1_12:int128`; `k1_13:int128`; `k1_14:int128`;
+     `k2_0:int128`; `k2_1:int128`; `k2_2:int128`; `k2_3:int128`; `k2_4:int128`;
+       `k2_5:int128`; `k2_6:int128`; `k2_7:int128`; `k2_8:int128`; `k2_9:int128`;
+       `k2_10:int128`; `k2_11:int128`; `k2_12:int128`; `k2_13:int128`; `k2_14:int128`;
+     `pc:num`; `stackpointer:int64`; `returnaddress:int64`]
+    AES_XTS_ENCRYPT_SUBROUTINE_ROUNDKEYS_CORRECT) THEN
+  ANTS_TAC THENL [ASM_REWRITE_TAC[]; XTS_KEY_PRECONDITION_TAC]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Constant-time and memory safety proof.                                    *)
