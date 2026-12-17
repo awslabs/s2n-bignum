@@ -722,8 +722,9 @@ let aes256_xts_encrypt_mc = define_assert_from_elf "aes256_xts_encrypt_mc" "arm/
 
 let AES256_XTS_ENCRYPT_EXEC = ARM_MK_EXEC_RULE aes256_xts_encrypt_mc;;
 
-(**********************************************************************)
-(**                    Encrypt-specific lemmas                       **)
+(* ------------------------------------------------------------------------- *)
+(* Encrypt-specific lemmas.                                                  *)
+(* ------------------------------------------------------------------------- *)
 
 let LENGTH_OF_AES256_XTS_ENCRYPT_REC = prove(
   `!(i:num) (m:num) (P:byte list) (iv:int128) (key1:int128 list) (key2:int128 list).
@@ -857,61 +858,6 @@ let LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS = prove(
   ASM_ARITH_TAC
 );;
 
-let LENGTH_OF_AES256_XTS_ENCRYPT = prove(
-  `! (i:num) (tail_len:num) (pt:byte list) (iv:int128) (key1:int128 list) (key2:int128 list).
-  ~(tail_len = 0) /\ tail_len < 16 ==>
-  LENGTH(aes256_xts_encrypt pt (16 * i + 16 + tail_len) iv key1 key2) = 16 * i + 16 + tail_len`,
-  REPEAT STRIP_TAC THEN
-  (* Case 1: i = 0 *)
-  ASM_CASES_TAC `i = 0` THENL
-  [
-    ASM_SIMP_TAC[ADD_ASSOC] THEN
-    CONV_TAC NUM_REDUCE_CONV THEN
-    REWRITE_TAC[aes256_xts_encrypt] THEN
-    SUBGOAL_THEN `~(0x10 + tail_len < 0x10)` ASSUME_TAC THENL
-    [ ASM_ARITH_TAC; ALL_TAC] THEN
-    SUBGOAL_THEN `(0x10 + tail_len) MOD 0x10 = tail_len` ASSUME_TAC THENL
-    [ REWRITE_TAC[ARITH_RULE `0x10 + tail_len = 1 * 16 + tail_len`] THEN
-      IMP_REWRITE_TAC[MOD_MULT_ADD; MOD_LT]; ALL_TAC] THEN
-    ASM_SIMP_TAC[] THEN
-    REWRITE_TAC[LET_DEF; LET_END_DEF] THEN
-    SUBGOAL_THEN `((0x10 + tail_len) - tail_len) DIV 0x10 = 1` SUBST1_TAC THENL
-    [ ASM_ARITH_TAC; ALL_TAC ] THEN
-    CONV_TAC NUM_REDUCE_CONV THEN
-    REWRITE_TAC[LENGTH_OF_AES256_XTS_ENCRYPT_TAIL] THEN
-    ASM_ARITH_TAC;
-    ALL_TAC
-  ] THEN
-
-  (* Case 2: i >= 1 *)
-  ASM_CASES_TAC `i >= 1` THENL
-  [
-    REWRITE_TAC[aes256_xts_encrypt] THEN
-    SUBGOAL_THEN `(0x10 * i + 0x10 + tail_len) MOD 0x10 = tail_len` SUBST1_TAC THENL
-    [ REWRITE_TAC[ADD_ASSOC; ARITH_RULE `0x10 * i + 0x10 = 16 * (i + 1)`] THEN
-      IMP_REWRITE_TAC[MOD_MULT_ADD; MOD_LT]; ALL_TAC] THEN
-    SUBGOAL_THEN `~(0x10 * i + 0x10 + tail_len < 0x10)` ASSUME_TAC THENL
-    [ ASM_ARITH_TAC; ALL_TAC] THEN
-    ASM_SIMP_TAC[] THEN
-    REWRITE_TAC[LET_DEF; LET_END_DEF] THEN
-    SUBGOAL_THEN `((0x10 * i + 0x10 + tail_len) - tail_len) DIV 0x10 = i + 1` SUBST1_TAC THENL
-    [ REWRITE_TAC[ARITH_RULE `(0x10 * i + 0x10 + tail_len) - tail_len = 16 * (i + 1)`] THEN
-      IMP_REWRITE_TAC[DIV_MULT] THEN
-      ARITH_TAC; ALL_TAC] THEN
-    SUBGOAL_THEN `~(i + 1 < 2)` ASSUME_TAC THENL
-    [ ASM_ARITH_TAC; ALL_TAC] THEN
-    ASM_SIMP_TAC[] THEN
-    IMP_REWRITE_TAC[ARITH_RULE `(i + 1) - 2 = i - 1`; ADD_SUB] THEN
-    REWRITE_TAC[LENGTH_APPEND] THEN
-    IMP_REWRITE_TAC[LENGTH_OF_AES256_XTS_ENCRYPT_REC] THEN
-    IMP_REWRITE_TAC[LENGTH_OF_AES256_XTS_ENCRYPT_TAIL] THEN
-    ASM_ARITH_TAC;
-    ALL_TAC
-  ] THEN
-
-  ASM_ARITH_TAC
-);;
-
 let AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK = prove(
   `!(n:num) (pt:byte list) (iv:int128) (key1:int128 list) (key2:int128 list).
    bytes_to_int128
@@ -1025,93 +971,32 @@ let SUB_LIST_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS = prove(
   ASM_ARITH_TAC
 );;
 
-let SUB_LIST_OF_AES256_XTS_ENCRYPT = prove(
-  `!(i:num) (tail_len:num) (pt:byte list) (iv:int128) (key1:int128 list) (key2:int128 list).
-    ~(tail_len = 0) /\ tail_len < 16 ==>
-    (SUB_LIST (0,16 * i)
-      (aes256_xts_encrypt pt (16 * i + 16 + tail_len) iv key1 key2))
-    = aes256_xts_encrypt pt (16 * i) iv key1 key2`,
+(* The encryption of 16 * k + 16 + t bytes, t < 16, is that of the first
+   16 * k bytes followed by the last full block and the tail. *)
+let AES256_XTS_ENCRYPT_SPLIT_TAIL = prove
+ (`!k t pt iv key1 key2.
+     t < 16
+     ==> aes256_xts_encrypt pt (16 * k + 16 + t) iv key1 key2 =
+         APPEND (aes256_xts_encrypt pt (16 * k) iv key1 key2)
+                (aes256_xts_encrypt_tail k t pt iv key1 key2)`,
   REPEAT STRIP_TAC THEN
-  (* Case 1: i = 0 *)
-  ASM_CASES_TAC `i = 0` THENL
-  [
-    ASM_REWRITE_TAC[] THEN
+  SUBGOAL_THEN `(16 * k + 16 + t) MOD 16 = t` ASSUME_TAC THENL
+   [ONCE_REWRITE_TAC[ARITH_RULE `16 * k + 16 + t = (k + 1) * 16 + t`] THEN
+    ASM_SIMP_TAC[MOD_MULT_ADD; MOD_LT]; ALL_TAC] THEN
+  ASM_REWRITE_TAC[aes256_xts_encrypt; ARITH_RULE `~(16 * k + 16 + t < 16)`; MOD_MULT] THEN
+  CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
+  REWRITE_TAC[ARITH_RULE `((16 * k + 16 + t) - t) DIV 16 = k + 1`; SUB_0] THEN
+  SIMP_TAC[DIV_MULT; ARITH_EQ] THEN
+  ASM_CASES_TAC `k < 2` THENL
+   [FIRST_X_ASSUM(DISJ_CASES_THEN SUBST1_TAC o
+      MATCH_MP (ARITH_RULE `k < 2 ==> k = 0 \/ k = 1`)) THEN
     CONV_TAC NUM_REDUCE_CONV THEN
-    REWRITE_TAC[ADD; SUB_LIST_CLAUSES; aes256_xts_encrypt] THEN
-    CONV_TAC NUM_REDUCE_CONV;
-    ALL_TAC
-  ] THEN
-  (* Case 2: i = 1 *)
-  ASM_CASES_TAC `i = 1` THENL
-  [
-    ASM_REWRITE_TAC[] THEN
-    CONV_TAC NUM_REDUCE_CONV THEN
-    REWRITE_TAC[aes256_xts_encrypt; ADD_ASSOC] THEN
-    CONV_TAC NUM_REDUCE_CONV THEN
-    SUBGOAL_THEN `~(0x20 + tail_len < 0x10)` ASSUME_TAC THENL [ARITH_TAC; ALL_TAC] THEN
-    ASM_SIMP_TAC[] THEN
-    CONV_TAC NUM_REDUCE_CONV THEN
-    REWRITE_TAC[LET_DEF; LET_END_DEF] THEN
-    CONV_TAC NUM_REDUCE_CONV THEN
-    SUBGOAL_THEN `(0x20 + tail_len) MOD 0x10 = tail_len` ASSUME_TAC THENL
-    [ ASM_SIMP_TAC[ARITH_RULE `32 = 2 * 16`; MOD_MULT_ADD] THEN
-      IMP_REWRITE_TAC[MOD_LT]
-      ; ALL_TAC] THEN
-    SUBGOAL_THEN `((0x20 + tail_len) - (0x20 + tail_len) MOD 0x10) DIV 0x10 = 0x2` ASSUME_TAC THENL
-    [ ASM_REWRITE_TAC[ADD_ASSOC; ADD_SUB] THEN
-      ARITH_TAC ; ALL_TAC] THEN
-    ASM_SIMP_TAC[] THEN
-    CONV_TAC NUM_REDUCE_CONV THEN
-    ASM_REWRITE_TAC[] THEN
-    MP_TAC (SPECL [`pt:byte list`; `iv:int128`; `key1:int128 list`; `key2:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_REC_TRIVIAL) THEN
-    DISCH_TAC THEN IMP_REWRITE_TAC[SUB_LIST_APPEND_LEFT] THEN
-    REWRITE_TAC[AES256_XTS_ENCRYPT_REC_EQ_TAIL_TRIVIAL] THEN
-    MP_TAC (SPECL [`pt:byte list`; `iv:int128`; `key1:int128 list`; `key2:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_TAIL_TRIVIAL) THEN
-    DISCH_TAC THEN IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-    ARITH_TAC;
-    ALL_TAC
-  ] THEN
-
-  (* Case 3: i >= 2 *)
-  ASM_CASES_TAC `i >= 2` THENL
-  [
-    ASM_REWRITE_TAC[ADD_ASSOC] THEN
-    CONV_TAC NUM_REDUCE_CONV THEN
-    REWRITE_TAC[aes256_xts_encrypt] THEN
-    SUBGOAL_THEN `~(0x10 * i < 0x10)` ASSUME_TAC THENL
-    [ ASM_ARITH_TAC; ALL_TAC] THEN
-    SUBGOAL_THEN `~((0x10 * i + 0x10) + tail_len < 0x10)` ASSUME_TAC THENL
-    [ ASM_ARITH_TAC; ALL_TAC] THEN
-    ASM_SIMP_TAC[LET_DEF; LET_END_DEF] THEN
-    SUBGOAL_THEN `((0x10 * i + 0x10) + tail_len) MOD 0x10 = tail_len` SUBST1_TAC THENL
-    [ REWRITE_TAC[ARITH_RULE `0x10 * i + 0x10 = 16 * (i + 1)`] THEN
-      IMP_REWRITE_TAC[MOD_MULT_ADD; MOD_LT]
-      ; ALL_TAC] THEN
-    REWRITE_TAC[ADD_SUB; MOD_MULT; SUB_0;
-      ARITH_RULE `0x10 * i + 0x10 = 16 * (i + 1)`] THEN
-    IMP_REWRITE_TAC[DIV_MULT] THEN
-    SUBGOAL_THEN `~(i + 1 < 2)` ASSUME_TAC THENL [ ASM_ARITH_TAC; ALL_TAC] THEN
-    SUBGOAL_THEN `~(i < 2)` ASSUME_TAC THENL [ ASM_ARITH_TAC; ALL_TAC] THEN
-    ASM_SIMP_TAC[ADD_SUB; ARITH_RULE `(i + 1) - 2 = i - 1`] THEN
-    CONV_TAC NUM_REDUCE_CONV THEN
-    MP_TAC (SPECL [`0:num`; `(i - 1):num`; `pt:byte list`; `iv:int128`;
-      `key1:int128 list`; `key2:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_REC) THEN
-    SUBGOAL_THEN `~((i - 1) < 0)` ASSUME_TAC THENL [ ASM_ARITH_TAC; ALL_TAC] THEN
-    IMP_REWRITE_TAC[ARITH_RULE `i >= 2 ==> i - 0x1 - 0x0 + 0x1 = i`] THEN
-    IMP_REWRITE_TAC[SUB_LIST_APPEND_LEFT] THEN
-    SIMP_TAC[ARITH_RULE `16 * i <= i * 16`] THEN
-    IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-    SIMP_TAC[ARITH_RULE `i * 16 = 16 * i`] THEN
-    DISCH_TAC THEN
-    MP_TAC (SPECL [`0`; `(i-2):num`; `pt:byte list`; `iv:int128`;
-      `key1:int128 list`; `key2:int128 list`] AES256_XTS_ENCRYPT_REC_EQ_TAIL) THEN
-    ANTS_TAC THENL [ ASM_ARITH_TAC; ALL_TAC ] THEN
-    IMP_REWRITE_TAC[ARITH_RULE `i >= 2 ==> i - 0x2 + 0x1 = i - 1`];
-    ALL_TAC
-  ] THEN
-
-  ASM_ARITH_TAC
-);;
+    REWRITE_TAC[APPEND; AES256_XTS_ENCRYPT_REC_EQ_TAIL_TRIVIAL];
+    FIRST_X_ASSUM(X_CHOOSE_THEN `d:num` SUBST1_TAC o REWRITE_RULE[NOT_LT; LE_EXISTS]) THEN
+    REWRITE_TAC[ARITH_RULE `~((2 + d) + 1 < 2) /\ ~(16 * (2 + d) < 16) /\ ~(2 + d < 2) /\
+      ((2 + d) + 1) - 2 = d + 1 /\ ((2 + d) + 1) - 1 = 2 + d /\
+      (2 + d) - 2 = d /\ (2 + d) - 1 = d + 1`] THEN
+    SIMP_TAC[AES256_XTS_ENCRYPT_REC_EQ_TAIL; GE; LE_0]]);;
 
 let READ_BYTES_EQ_READ_BYTE128_1BLOCK_ENC = prove(
   `!(ptr:int64) (ct:byte list) (iv:int128) (key1:int128 list) (key2:int128 list) s.
@@ -1295,9 +1180,58 @@ let READ_BYTES_EQ_READ_BYTE128_4BLOCKS_ENC = prove(
   IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES]
 );;
 
+(* A block in memory as its sixteen bytes, at the offsets k + j from p. *)
+let READ_BYTES128_EQ_BYTES8 = prove
+ (`!(p:int64) k (s:armstate) (v:int128).
+     read (memory :> bytes128 (word_add p (word k))) s = v <=>
+     !j. j < 16
+         ==> read (memory :> bytes8 (word_add p (word (k + j)))) s =
+             EL j (int128_to_bytes v)`,
+  REPEAT GEN_TAC THEN
+  REWRITE_TAC[GSYM WORD_ADD_ASSOC; GSYM WORD_ADD; BREAK_ONE_BLOCK_INTO_BYTES] THEN
+  CONV_TAC(RAND_CONV EXPAND_CASES_CONV) THEN
+  REWRITE_TAC[WORD_ADD_0; ADD_CLAUSES] THEN CONV_TAC NUM_REDUCE_CONV);;
 
-(**********************************************************************)
-(**                           Tactics                                **)
+(* The bytes of the block [Pm | CP] that cipher stealing encrypts last:
+   the t bytes of l from p, then the last 16 - t bytes of c. *)
+let EL_CIPHER_STEALING_BLOCK = prove
+ (`!(l:byte list) p t (c:int128).
+     t < 16 /\ p + t <= LENGTH l
+     ==> !j. j < 16
+             ==> EL j (int128_to_bytes (bytes_to_int128
+                   (APPEND (SUB_LIST (p,t) l)
+                           (SUB_LIST (t,16 - t) (int128_to_bytes c))))) =
+                 if j < t then EL (p + j) l else EL j (int128_to_bytes c)`,
+  REPEAT STRIP_TAC THEN
+  ASM_SIMP_TAC[INT128_TO_BYTES_OF_BYTES_TO_INT128; LENGTH_APPEND; LENGTH_SUB_LIST;
+               LENGTH_OF_INT128_TO_BYTES; EL_APPEND;
+               ARITH_RULE `p + t <= n ==> MIN t (n - p) = t`;
+               ARITH_RULE `t < 16 ==> t + MIN (16 - t) (16 - t) = 16`] THEN
+  COND_CASES_TAC THEN ASM_REWRITE_TAC[] THENL
+   [MATCH_MP_TAC(REWRITE_RULE[ADD_SUB2]
+      (ISPECL [`p:num`; `l:byte list`; `p + j:num`] EL_SUB_LIST_GENERAL));
+    MATCH_MP_TAC EL_SUB_LIST_GENERAL] THEN
+  REWRITE_TAC[LENGTH_OF_INT128_TO_BYTES] THEN ASM_ARITH_TAC);;
+
+(* Splitting the last element off a range of byte offsets, and the first. *)
+let FORALL_RANGE_LAST = prove
+ (`(!P n. (!j. j < n + 1 ==> P j) <=> (!j. j < n ==> P j) /\ P n) /\
+   (!P m n. (!j. m <= j /\ j < m + n + 1 ==> P j) <=>
+            (!j. m <= j /\ j < m + n ==> P j) /\ P (m + n))`,
+  REWRITE_TAC[ARITH_RULE `j < n + 1 <=> j < n \/ j = n`;
+              ARITH_RULE `m <= j /\ j < m + n + 1 <=>
+                          m <= j /\ j < m + n \/ j = m + n`] THEN
+  MESON_TAC[]);;
+
+let FORALL_RANGE_FIRST = prove
+ (`!P m n. (!j. m <= j /\ j < n ==> P j) <=>
+           (m < n ==> P m) /\ (!j. m + 1 <= j /\ j < n ==> P j)`,
+  MESON_TAC[ARITH_RULE `m <= j /\ j < n <=> j = m /\ m < n \/ m + 1 <= j /\ j < n`]);;
+
+
+(* ------------------------------------------------------------------------- *)
+(* Tactics.                                                                  *)
+(* ------------------------------------------------------------------------- *)
 
 let AESENC_TAC =
   REWRITE_TAC [aes256_encrypt] THEN
@@ -1360,142 +1294,10 @@ let XTSENC_TAC reg ind ind_tweak =
         GEN_REWRITE_TAC ONCE_DEPTH_CONV [WORD_XOR_SYM] THEN
         AESENC_TAC; DISCH_TAC ];;
 
-let ENC_TAIL_SWAP_CASE_0_TAC =
-      POP_ASSUM(fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th]) THEN REWRITE_TAC[th]) THEN
-      (* Simplify so that symbolic execution could match up, but couldn't use
-      CONV_TAC NUM_REDUCE_CONV because of non-overlapping *)
 
-      RULE_ASSUM_TAC(REWRITE_RULE[ADD_0]) THEN
-
-      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (1--5) THEN
-
-      RULE_ASSUM_TAC(REWRITE_RULE[GSYM ADD_ASSOC]) THEN
-      RULE_ASSUM_TAC (CONV_RULE NUM_REDUCE_CONV) THEN
-      ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-
-      REPEAT CONJ_TAC THENL
-      [ MATCH_MP_TAC (snd (EQ_IMP_RULE (SPECL [`(word_add ctxt_p (word l1_curr_len)):int64`; `s5:armstate`;
-                                               `(cipher_stealing_inv 0x0 l1_curr_len (val (tail_len:int64)) CC pt_in):int128`]
-                           BREAK_ONE_BLOCK_INTO_BYTES))) THEN
-        CONV_TAC(ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV) THEN
-        ASM_REWRITE_TAC[] THEN
-
-        MP_TAC (SPECL [`0x0`; `l1_curr_len:num`; `tail_len:int64`; `CC:int128`; `pt_in:byte list`]
-                  CIPHER_STEALING_BYTE_EQUAL) THEN
-        CHANGED_TAC(CONV_TAC NUM_REDUCE_CONV) THEN
-        REWRITE_TAC[LET_DEF; LET_END_DEF] THEN
-        ANTS_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
-
-        ANTS_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
-        STRIP_TAC THEN
-
-        (* The case for 0 needed to be separated out and simplified from CIPHER_STEALING_INV_SIMP_TAC *)
-        CONJ_TAC THENL
-        [ ASM_REWRITE_TAC[] THEN
-          IMP_REWRITE_TAC[WORD_ZX_ZX; WORD_ZX_TRIVIAL] THEN
-          REWRITE_TAC[DIMINDEX_8; DIMINDEX_32; DIMINDEX_64] THEN
-          ASM_ARITH_TAC ; ALL_TAC] THEN
-
-        MAP_EVERY (fun i -> CONJ_TAC THENL
-          [CIPHER_STEALING_INV_SIMP_TAC (mk_numeral (num i)); ALL_TAC]) (1--0xe) THEN
-        CIPHER_STEALING_INV_SIMP_TAC `0xf:num`;
-
-        MP_TAC (SPECL [`ctxt_p:int64`; `0x0`; `val (tail_len:int64)`;
-          `l1_curr_len:num`; `(int128_to_bytes CC):byte list`; `s5:armstate`]
-          BYTE_LIST_AT_SPLIT_BACKWARDS_CARNONICAL) THEN
-        REWRITE_TAC[LENGTH_OF_INT128_TO_BYTES] THEN
-        CONV_TAC NUM_REDUCE_CONV THEN
-        CONV_TAC(ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV) THEN
-        ASM_SIMP_TAC[] THEN
-        ANTS_TAC THENL
-        [ IMP_REWRITE_TAC[WORD_ZX_ZX] THEN
-          REWRITE_TAC[DIMINDEX_8; DIMINDEX_32; DIMINDEX_64] THEN
-          MP_TAC (SPECL [`0x0`; `l1_curr_len:num`; `tail_len:int64`; `CC:int128`; `pt_in:byte list`]
-            CIPHER_STEALING_INV_SELECT) THEN
-          CONV_TAC NUM_REDUCE_CONV THEN
-          ASM_SIMP_TAC[] ; ALL_TAC ] THEN
-        REWRITE_TAC[ADD_ASSOC; ARITH_RULE `((l1_curr_len + 0x10) + 0x0) = (l1_curr_len + 0x10)`]; (* will need replacement with v *)
-
-        WORD_ARITH_TAC;
-        WORD_ARITH_TAC;
-];;
-
-let ENC_TAIL_SWAP_CASE_TAC case =
-  let c_tm = `case:num` in
-  let v_tm = `v:num` in
-  let v = rand (concl (NUM_RED_CONV (subst [case,c_tm] `0x10 + case`))) in
-  let r1 = subst [case,c_tm; v,v_tm] `((l1_curr_len + 0x10) + case) = (l1_curr_len + v)` in
-  let t1 = subst [case,c_tm] `(cipher_stealing_inv case l1_curr_len (val (tail_len:int64)) CC pt_in):int128` in
-
-  POP_ASSUM(fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th]) THEN REWRITE_TAC[th]) THEN (* pop assum: i = case *)
-
-  ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (1--5) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[GSYM ADD_ASSOC]) THEN
-  RULE_ASSUM_TAC (CONV_RULE NUM_REDUCE_CONV) THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-    (* For case = 0x1
-     `read (memory :> bytes128 (word_add ctxt_p (word l1_curr_len))) s5 =
-      cipher_stealing_inv 0x1 l1_curr_len (val tail_len) CC pt_in /\
-      (forall i'.
-            i' < val tail_len - 0x1
-            ==> read (memory :> bytes8 (word_add (word_add ctxt_p (word (l1_curr_len + 0x10 + 0x1))) (word i'))) s5 =
-                EL i' (SUB_LIST (0x1,val tail_len - 0x1) (int128_to_bytes CC))) /\
-      ~(ival (word 0x1) < &0x0) /\ ival (word (0x1 + 0x1)) - &0x1 = ival (word 0x1)`   *)
-  REPEAT CONJ_TAC THENL (* 4 subgoals *)
-  [ MATCH_MP_TAC (snd (EQ_IMP_RULE (SPECL [`(word_add ctxt_p (word l1_curr_len)):int64`;
-      `s5:armstate`; t1] BREAK_ONE_BLOCK_INTO_BYTES))) THEN
-    CONV_TAC(ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV) THEN
-    ASM_REWRITE_TAC[] THEN
-
-    MP_TAC (SPECL [case; `l1_curr_len:num`; `tail_len:int64`; `CC:int128`; `pt_in:byte list`]
-              CIPHER_STEALING_BYTE_EQUAL) THEN
-    CONV_TAC NUM_REDUCE_CONV THEN
-    REWRITE_TAC[LET_DEF; LET_END_DEF] THEN
-    ANTS_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
-    ANTS_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
-    STRIP_TAC THEN
-
-    MAP_EVERY (fun i -> CONJ_TAC THENL
-      [CIPHER_STEALING_INV_SIMP_TAC (mk_numeral (num i)); ALL_TAC])
-      (0--0xe) THEN
-    CIPHER_STEALING_INV_SIMP_TAC `0xf:num`;
-
-    MP_TAC (SPECL [`ctxt_p:int64`; case; `val (tail_len:int64)`;
-                   `l1_curr_len:num`; `(int128_to_bytes CC):byte list`; `s5:armstate`]
-             BYTE_LIST_AT_SPLIT_BACKWARDS_CARNONICAL) THEN
-    REWRITE_TAC[LENGTH_OF_INT128_TO_BYTES] THEN
-    CONV_TAC NUM_REDUCE_CONV THEN
-    CONV_TAC(ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV) THEN
-    ASM_SIMP_TAC[] THEN
-    ANTS_TAC THENL
-    [ IMP_REWRITE_TAC[WORD_ZX_ZX] THEN
-      REWRITE_TAC[DIMINDEX_8; DIMINDEX_32; DIMINDEX_64] THEN
-      MP_TAC (SPECL [case; `l1_curr_len:num`; `tail_len:int64`; `CC:int128`; `pt_in:byte list`]
-              CIPHER_STEALING_INV_SELECT) THEN
-      CONV_TAC NUM_REDUCE_CONV THEN
-      ASM_SIMP_TAC[] ; ALL_TAC ] THEN
-    REWRITE_TAC[ADD_ASSOC; ARITH_RULE r1];
-
-    WORD_ARITH_TAC;
-    WORD_ARITH_TAC
-];;
-
-let ENC_TAIL_SWAP_ASM_CASES_TAC case =
-  let c_tm = `case:num` in
-  let asm_case = subst [case, c_tm] `(i:num) = case` in
-  ASM_CASES_TAC asm_case THENL [ ENC_TAIL_SWAP_CASE_TAC case; ALL_TAC] THEN
-  MP_TAC (SPECL [case; `i:num`] LE_LT) THEN
-  ASM_SIMP_TAC[] THEN
-  DISCH_TAC THEN
-  MP_TAC (SPECL [case; `i:num`] LE_SUC_LT) THEN
-  ASM_SIMP_TAC[] THEN
-  CONV_TAC NUM_REDUCE_CONV THEN
-  ASM_SIMP_TAC[] THEN
-  DISCH_TAC;;
-
-
-(**********************************************************************)
-(**                           Proofs                                 **)
+(* ------------------------------------------------------------------------- *)
+(* Proofs.                                                                   *)
+(* ------------------------------------------------------------------------- *)
 
 
 (* Proof: Cipher stealing *)
@@ -1541,212 +1343,98 @@ let CIPHER_STEALING_ENC_CORRECT = time prove(
       MAYCHANGE [Q8; Q9; Q10; Q11; Q12; Q13; Q14; Q15] ,,
       MAYCHANGE [memory :> bytes (ctxt_p,val len)])
     `,
-  REWRITE_TAC [(REWRITE_CONV [aes256_xts_encrypt_mc] THENC LENGTH_CONV) `LENGTH aes256_xts_encrypt_mc`] THEN
-  REWRITE_TAC[byte_list_at; PAIRWISE; ALL;
-              MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN
+  REWRITE_TAC[(REWRITE_CONV [aes256_xts_encrypt_mc] THENC LENGTH_CONV) `LENGTH aes256_xts_encrypt_mc`;
+              byte_list_at; PAIRWISE; ALL; MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN
   REPEAT STRIP_TAC THEN
 
-  (* Prove the bounds on len_full_blocks, num_5blocks and len and their relationships *)
-  SUBGOAL_THEN `~(val (len_full_blocks:int64) < 0x10)` ASSUME_TAC THENL
-  [ SUBGOAL_THEN `~(val (len:int64) < 0x10)` MP_TAC THENL
-    [ASM_ARITH_TAC; ALL_TAC] THEN
-    UNDISCH_TAC `word_and len (word 0xfffffffffffffff0) = (len_full_blocks:int64)` THEN
-    MP_TAC (SPECL [`len:int64`; `len_full_blocks:int64`] NUM_BLOCKS_LO_BOUND_1BLOCK_THM) THEN
-    SIMP_TAC[]; ALL_TAC] THEN
+  (* The lengths: len = len_full_blocks + tail_len, tail_len < 16 and
+     16 <= len_full_blocks <= 2 EXP 24; num_5blocks is len_full_blocks DIV 0x50,
+     and acc_len and acc_blocks are the length and the number of the full
+     blocks. *)
+  SUBGOAL_THEN `~(val (len_full_blocks:int64) < 16) /\ val len_full_blocks <= 2 EXP 24 /\
+                val len_full_blocks <= val (len:int64) /\ val (tail_len:int64) < 16`
+  STRIP_ASSUME_TAC THENL
+   [ASM_MESON_TAC[NUM_BLOCKS_LO_BOUND_1BLOCK_THM; NUM_BLOCKS_HI_BOUND_THM;
+                  NUM_BLOCKS_LT_LEN_THM; TAIL_LEN_BOUND_THM; GE; NOT_LT]; ALL_TAC] THEN
+  SUBGOAL_THEN `16 * acc_blocks num_5blocks len_full_blocks T =
+                acc_len num_5blocks len_full_blocks /\
+                val (len_full_blocks:int64) = acc_len num_5blocks len_full_blocks /\
+                val (tail_len:int64) + val len_full_blocks = val (len:int64)`
+  STRIP_ASSUME_TAC THENL
+   [REPEAT CONJ_TAC THENL
+     [REWRITE_TAC[acc_len; acc_blocks] THEN ARITH_TAC;
+      MATCH_MP_TAC(GSYM(REWRITE_RULE[IMP_IMP] VALUE_OF_ACC_LEN)) THEN
+      MAP_EVERY EXPAND_TAC ["num_5blocks"; "len_full_blocks"] THEN
+      REWRITE_TAC[NUM_BLOCKS_TO_VAL] THEN
+      IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT; DIVIDES_RMUL; DIVIDES_REFL] THEN
+      ASM_ARITH_TAC;
+      EXPAND_TAC "len" THEN
+      ASM_SIMP_TAC[VAL_WORD_ADD; DIMINDEX_64; MOD_LT;
+                   ARITH_RULE `t < 16 /\ f <= 2 EXP 24 ==> t + f < 2 EXP 64`]];
+    ALL_TAC] THEN
 
-  SUBGOAL_THEN `val (len_full_blocks:int64) <= 0x2 EXP 24` ASSUME_TAC THENL
-  [ UNDISCH_TAC `val (len:int64) <= 0x2 EXP 24` THEN
-    UNDISCH_TAC `word_and len (word 0xfffffffffffffff0) = (len_full_blocks:int64)` THEN
-    MP_TAC (SPECL [`len:int64`; `len_full_blocks:int64`] NUM_BLOCKS_HI_BOUND_THM) THEN
-    SIMP_TAC[]; ALL_TAC] THEN
-
-  SUBGOAL_THEN `val (tail_len:int64) < 16` ASSUME_TAC THENL
-  [ EXPAND_TAC "tail_len" THEN
-    REWRITE_TAC[ARITH_RULE `0xf = 2 EXP 4 - 1`] THEN
-    REWRITE_TAC[VAL_WORD_AND_MASK_WORD] THEN
-    CONV_TAC NUM_REDUCE_CONV THEN
-    SIMP_TAC[MOD_LT_EQ] THEN
-    CONV_TAC NUM_REDUCE_CONV
-  ; ALL_TAC] THEN
-
-  (* relationship between variables *)
-  SUBGOAL_THEN `val (len_full_blocks:int64) <= val (len:int64)` ASSUME_TAC THENL
-  [ EXPAND_TAC "len_full_blocks" THEN SIMP_TAC[NUM_BLOCKS_LT_LEN_THM]; ALL_TAC] THEN
-
-  SUBGOAL_THEN `val (num_5blocks:int64) * 0x50 <= val (len_full_blocks:int64)` ASSUME_TAC THENL
-  [ EXPAND_TAC "num_5blocks" THEN
-    REWRITE_TAC [VAL_WORD; DIMINDEX_64] THEN
-    UNDISCH_TAC `val (len_full_blocks:int64) <= 0x2 EXP 0x18` THEN
-    ARITH_TAC; ALL_TAC] THEN
-
-  (* Prove more properties about len_full_blocks and num_5blocks *)
-  SUBGOAL_THEN `val (len_full_blocks:int64) DIV 0x50 = val (num_5blocks:int64)` ASSUME_TAC THENL
-  [ EXPAND_TAC "num_5blocks" THEN
-    IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN
-    UNDISCH_TAC `val (len_full_blocks:int64) <= 0x2 EXP 0x18` THEN
-    ARITH_TAC; ALL_TAC] THEN
-
-  SUBGOAL_THEN `0x10 divides val (len_full_blocks:int64)` ASSUME_TAC THENL
-  [ EXPAND_TAC "len_full_blocks" THEN
-    REWRITE_TAC[NUM_BLOCKS_TO_VAL] THEN
-    IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT; DIVIDES_RMUL; DIVIDES_REFL] THEN
-    ASM_ARITH_TAC; ALL_TAC] THEN
-
-  (* If no tail, execute to the end *)
+  (* If there is no tail, the routine has written all of the output: the
+     tst/b.eq exits. *)
   ASM_CASES_TAC `val (tail_len:int64) = 0` THENL
-  [
-    REWRITE_TAC[xts_unread] THEN ENSURES_INIT_TAC "s0" THEN
-    ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (1--2) THEN (* tst x21, #0xf; b.eq .Lxts_enc_abort *)
-    (* Discharge if condition *)
-    SUBGOAL_THEN `val (word_and (tail_len:int64) (word 0xf)) = 0x0` MP_TAC THENL
-    [ UNDISCH_TAC `val (tail_len:int64) = 0x0` THEN BITBLAST_TAC; ALL_TAC] THEN
-    ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
-    POP_ASSUM(fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th])) THEN
-
-    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-    CONV_TAC NUM_REDUCE_CONV THEN
-
-    SUBGOAL_THEN `val (word (acc_len (num_5blocks:int64) (len_full_blocks:int64)):int64) =
-      acc_len num_5blocks len_full_blocks` ASSUME_TAC THENL
-    [ IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN
-      MP_TAC (SPECL [`num_5blocks:int64`; `len_full_blocks:int64`; `2 EXP 64`]
-        BOUND_OF_ACC_LEN) THEN
-      ANTS_TAC THENL [ ASM_ARITH_TAC; ALL_TAC] THEN
-      ANTS_TAC THENL [ ASM_SIMP_TAC[]; ALL_TAC] THEN
-      ANTS_TAC THENL [ ASM_SIMP_TAC[]; ALL_TAC] THEN
-      ANTS_TAC THENL [ ASM_ARITH_TAC; ALL_TAC] THEN
-      SIMP_TAC[]; ALL_TAC] THEN
-    POP_ASSUM(fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th])) THEN
-
-    (* Prove that acc_len is equal to total len because there is no tail *)
-    SUBGOAL_THEN `val (len:int64) =
-      acc_len (num_5blocks:int64) (len_full_blocks:int64)` SUBST1_TAC THENL
-    [ SUBGOAL_THEN `len = (len_full_blocks:int64)` SUBST1_TAC THENL
-      [ EXPAND_TAC "len" THEN
-        SUBGOAL_THEN `tail_len:int64 = word 0` ASSUME_TAC THENL
-        [ REWRITE_TAC[GSYM VAL_EQ_0] THEN ASM_REWRITE_TAC[]; ALL_TAC] THEN
-        REWRITE_TAC[ASSUME `tail_len:int64 = word 0`; WORD_ADD_0]
-        ; ALL_TAC] THEN
-      REWRITE_TAC[acc_len] THEN
-      REPEAT_N 4 (COND_CASES_TAC THENL[ASM_ARITH_TAC; ALL_TAC]) THEN
-
-      CONV_TAC SYM_CONV THEN
-      REWRITE_TAC[ARITH_RULE `!a. 0x50 * a = a * 0x50`] THEN
-      MATCH_MP_TAC (SPECL [`val (len_full_blocks:int64)`; `val (num_5blocks:int64)`] DIVISION_BY_80_LEMMA) THEN
-      REPEAT CONJ_TAC THENL
-      [
-        ASM_SIMP_TAC[];
-        ASM_SIMP_TAC[];
-        UNDISCH_TAC `~(val (num_5blocks:int64) * 0x50 + 0x10 = val (len_full_blocks:int64))` THEN ARITH_TAC;
-        UNDISCH_TAC `~(val (num_5blocks:int64) * 0x50 + 0x20 = val (len_full_blocks:int64))` THEN ARITH_TAC;
-        UNDISCH_TAC `~(val (num_5blocks:int64) * 0x50 + 0x30 = val (len_full_blocks:int64))` THEN ARITH_TAC;
-        UNDISCH_TAC `~(val (num_5blocks:int64) * 0x50 + 0x40 = val (len_full_blocks:int64))` THEN ARITH_TAC ]
-      ; ALL_TAC] THEN
-    ASM_SIMP_TAC[]
-  ; ALL_TAC
-  ] THEN
+   [SUBGOAL_THEN `tail_len:int64 = word 0 /\
+                  acc_len num_5blocks len_full_blocks = val (len:int64)`
+      (CONJUNCTS_THEN SUBST_ALL_TAC) THENL
+     [ASM_REWRITE_TAC[GSYM VAL_EQ_0] THEN ASM_ARITH_TAC; ALL_TAC] THEN
+    REWRITE_TAC[WORD_VAL; xts_unread] THEN
+    ARM_SIM_TAC AES256_XTS_ENCRYPT_EXEC (1--2);
+    ALL_TAC] THEN
 
   (* The cipher stealing branch; tail != 0 *)
-  (* The byte-swap needs another invariant proof. *)
   (* In the following "l1" means "less 1 block". This is to differentiate it from the decrypt case
      where at the entry of cipher-stealing, we have one full block left to process and a tail, while
      in encrypt that full block was already processed and that's why we need to go back "less 1"
      to match the decrypt invariant. *)
   ABBREV_TAC `l1_curr_len = ((acc_len (num_5blocks:int64) (len_full_blocks:int64)) - 0x10):num` THEN
   ABBREV_TAC `l1_curr_blocks = ((acc_blocks (num_5blocks:int64) (len_full_blocks:int64) T) - 1):num` THEN
-
-  SUBGOAL_THEN `l1_curr_len + 0x10 <= val (len:int64)` ASSUME_TAC THENL (* similar to decrypt *)
-  [ EXPAND_TAC "l1_curr_len" THEN
-    MP_TAC (SPECL [`num_5blocks:int64`; `len_full_blocks:int64`] VALUE_OF_ACC_LEN) THEN
-    REPEAT_N 3 (ANTS_TAC THENL [ASM_ARITH_TAC ORELSE ASM_SIMP_TAC[]; ALL_TAC]) THEN
-    ASM_ARITH_TAC; ALL_TAC ] THEN
-
-  SUBGOAL_THEN `val ((word l1_curr_len):int64) = l1_curr_len` ASSUME_TAC THENL
-  [ IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN
-    ASM_ARITH_TAC; ALL_TAC] THEN
-
-  SUBGOAL_THEN `val ((word (l1_curr_len + 0x10)):int64) = l1_curr_len + 0x10` ASSUME_TAC THENL
-  [ IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN
-    ASM_ARITH_TAC; ALL_TAC] THEN
-(*
-  SUBGOAL_THEN `l1_curr_len >= 0` ASSUME_TAC THENL
-  [ REWRITE_TAC[GSYM (ASSUME `(acc_len num_5blocks len_full_blocks) - 0x10 = l1_curr_len`)] THEN
-    MP_TAC (SPECL [`num_5blocks:int64`; `len_full_blocks:int64`] VALUE_OF_ACC_LEN) THEN
-    REPEAT_N 3 (ANTS_TAC THENL [ASM_ARITH_TAC ORELSE ASM_SIMP_TAC[]; ALL_TAC]) THEN
-    ASM_ARITH_TAC ; ALL_TAC ] THEN
-*)
-  SUBGOAL_THEN `16 * l1_curr_blocks = l1_curr_len` ASSUME_TAC THENL
-  [ REWRITE_TAC[GSYM (ASSUME `(acc_len num_5blocks len_full_blocks) - 0x10 = l1_curr_len`)] THEN (* put in tips doc*)
-    (* or UNDISCH_THEN `acc_len (num_5blocks:int64) (len_full_blocks:int64) = curr_len`
-        (fun th -> REWRITE_TAC[GSYM th]) THEN *)
-    EXPAND_TAC "l1_curr_blocks" THEN
-    REWRITE_TAC[acc_len; acc_blocks] THEN
-    REPEAT_N 4 (COND_CASES_TAC THENL [SIMP_TAC[] THEN ARITH_TAC; ALL_TAC] THEN SIMP_TAC[]) THEN
-    ARITH_TAC; ALL_TAC ] THEN
+  SUBGOAL_THEN `acc_len num_5blocks len_full_blocks = l1_curr_len + 16 /\
+                acc_blocks num_5blocks len_full_blocks T = l1_curr_blocks + 1 /\
+                16 * l1_curr_blocks = l1_curr_len /\
+                l1_curr_blocks * 16 = l1_curr_len /\
+                (l1_curr_blocks + 1) * 16 = l1_curr_len + 16 /\
+                l1_curr_len + 16 + val (tail_len:int64) = val (len:int64) /\
+                (l1_curr_len + 16) + val tail_len = val len /\
+                l1_curr_len + 16 <= val len /\
+                ~(val (word_and tail_len (word 0xf)) = 0) /\
+                val (word l1_curr_len:int64) = l1_curr_len /\
+                val (word (l1_curr_len + 16):int64) = l1_curr_len + 16`
+  STRIP_ASSUME_TAC THENL
+   [REPEAT CONJ_TAC THEN TRY(MATCH_MP_TAC VAL_WORD_EQ) THEN
+    TRY(MATCH_MP_TAC(REWRITE_RULE[IMP_IMP] WORD_AND_MASK16_EQ_0)) THEN
+    REWRITE_TAC[DIMINDEX_64] THEN ASM_ARITH_TAC;
+    ALL_TAC] THEN
 
   ABBREV_TAC `CC = aes256_xts_encrypt_round
     (bytes_to_int128 (SUB_LIST (l1_curr_len,0x10) (pt_in:byte list)))
     (calculate_tweak (l1_curr_blocks) (iv:int128) (key2_lst:int128 list))
     (key1_lst:int128 list)` THEN
-
-  (* For address matching when symbolic simulation *)
-  SUBGOAL_THEN `16 <= acc_len num_5blocks len_full_blocks` ASSUME_TAC THENL
-  [ MP_TAC (SPECL [`num_5blocks:int64`; `len_full_blocks:int64`] VALUE_OF_ACC_LEN) THEN
-    REPEAT_N 3 (ANTS_TAC THENL [ASM_ARITH_TAC ORELSE ASM_SIMP_TAC[]; ALL_TAC]) THEN
-    ASM_ARITH_TAC; ALL_TAC ] THEN
-
-  SUBGOAL_THEN ` acc_len num_5blocks len_full_blocks = l1_curr_len + 0x10` ASSUME_TAC THENL
-  [ REWRITE_TAC[GSYM (ASSUME `(acc_len num_5blocks len_full_blocks) - 0x10 = l1_curr_len`)] THEN
-    ASM_ARITH_TAC; ALL_TAC ] THEN
-
-  SUBGOAL_THEN `1 <= acc_blocks (num_5blocks:int64) (len_full_blocks:int64) true` ASSUME_TAC THENL
-  [ REWRITE_TAC[acc_blocks] THEN
-    REPEAT_N 4 (COND_CASES_TAC THENL [SIMP_TAC[] THEN ARITH_TAC; ALL_TAC] THEN SIMP_TAC[]) THEN
-    SUBGOAL_THEN `val (num_5blocks:int64) * 0x50 = val (len_full_blocks:int64)` ASSUME_TAC THENL
-    [ MATCH_MP_TAC (SPECL [`val (len_full_blocks:int64)`; `val (num_5blocks:int64)`] DIVISION_BY_80_LEMMA) THEN
-        REPEAT CONJ_TAC THENL
-        [
-          ASM_SIMP_TAC[];
-          ASM_SIMP_TAC[];
-          UNDISCH_TAC `~(val (num_5blocks:int64) * 0x50 + 0x10 = val (len_full_blocks:int64))` THEN ARITH_TAC;
-          UNDISCH_TAC `~(val (num_5blocks:int64) * 0x50 + 0x20 = val (len_full_blocks:int64))` THEN ARITH_TAC;
-          UNDISCH_TAC `~(val (num_5blocks:int64) * 0x50 + 0x30 = val (len_full_blocks:int64))` THEN ARITH_TAC;
-          UNDISCH_TAC `~(val (num_5blocks:int64) * 0x50 + 0x40 = val (len_full_blocks:int64))` THEN ARITH_TAC ]
-        ; ALL_TAC] THEN
-    SUBGOAL_THEN `0x10 <= val (num_5blocks:int64) * 0x50` ASSUME_TAC THENL
-    [ ASM_ARITH_TAC; ALL_TAC ] THEN
-    ASM_ARITH_TAC; ALL_TAC ] THEN
-
-  SUBGOAL_THEN `l1_curr_len + 0x10 + val (tail_len:int64) = val (len:int64)` ASSUME_TAC THENL
-  [ REWRITE_TAC[GSYM (ASSUME `acc_len num_5blocks len_full_blocks - 0x10 = l1_curr_len`)] THEN
-
-    MP_TAC (SPECL [`num_5blocks:int64`; `len_full_blocks:int64`] VALUE_OF_ACC_LEN) THEN
-    REPEAT_N 3 (ANTS_TAC THENL [ASM_ARITH_TAC ORELSE ASM_SIMP_TAC[]; ALL_TAC]) THEN
-    SIMP_TAC[] THEN DISCH_TAC THEN
-
-    ASM_SIMP_TAC[ADD_ASSOC; ARITH_RULE `~(val len_full_blocks < 0x10) ==> val len_full_blocks - 0x10 + 0x10
-                                       = val len_full_blocks`] THEN (* add to tips doc, see My questions doc *)
-    REWRITE_TAC[GSYM (ASSUME `word_add (tail_len:int64) len_full_blocks = len`)] THEN
-    ASM_SIMP_TAC[VAL_WORD_ADD_CASES; DIMINDEX_64;
-                 ARITH_RULE `val len_full_blocks <= 0x1000000 /\ val tail_len < 0x10 ==>
-                 val tail_len + val len_full_blocks < 0x2 EXP 0x40`] THEN
-    ASM_ARITH_TAC; ALL_TAC ] THEN
-
-  SUBGOAL_THEN `word_add (ptxt_p:int64) (word (acc_len num_5blocks len_full_blocks)) =
-    word_add ptxt_p (word (l1_curr_len + 0x10))` ASSUME_TAC THENL
-  [ REPEAT AP_TERM_TAC THEN
-    ASM_ARITH_TAC ; ALL_TAC ] THEN
-
-  SUBGOAL_THEN `word_sub (word_add ctxt_p (word (acc_len num_5blocks len_full_blocks))) (word 0x10):int64 =
-                word_add ctxt_p (word l1_curr_len)` ASSUME_TAC THENL
-  [ REWRITE_TAC[GSYM (ASSUME `(acc_len num_5blocks len_full_blocks) - 0x10 = l1_curr_len`)] THEN
-    ASM_SIMP_TAC[WORD_SUB] THEN
-    CONV_TAC WORD_RULE; ALL_TAC] THEN
-
-  SUBGOAL_THEN `word_sub (word_add ctxt_p (word (l1_curr_len + 0x10))) (word 0x10):int64 =
-                word_add ctxt_p (word l1_curr_len)` ASSUME_TAC THENL
-  [ REWRITE_TAC[GSYM (ASSUME `acc_len num_5blocks len_full_blocks = l1_curr_len + 0x10`)] THEN
-    ASM_SIMP_TAC[] ; ALL_TAC] THEN
+  (* PP = [Pm | CP] is the block encrypted last: the tail Pm of the input,
+     then the last 16 - tail_len bytes CP of CC. *)
+  ABBREV_TAC `PP = bytes_to_int128
+    (APPEND (SUB_LIST (l1_curr_len + 16,val (tail_len:int64)) (pt_in:byte list))
+            (SUB_LIST (val tail_len,16 - val tail_len) (int128_to_bytes CC)))` THEN
+  (* The bytes of PP; and the output, that of l1_curr_len bytes followed by
+     CC before the loop, and by the cipher stealing of the tail after it. *)
+  MP_TAC(end_itlist CONJ
+   [ISPECL [`pt_in:byte list`; `l1_curr_len + 16`; `val (tail_len:int64)`; `CC:int128`]
+      EL_CIPHER_STEALING_BLOCK;
+    SPECL [`l1_curr_blocks:num`; `pt_in:byte list`; `iv:int128`;
+           `key1_lst:int128 list`; `key2_lst:int128 list`]
+      LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS;
+    SPECL [`l1_curr_blocks:num`; `0`; `pt_in:byte list`; `iv:int128`;
+           `key1_lst:int128 list`; `key2_lst:int128 list`] AES256_XTS_ENCRYPT_SPLIT_TAIL;
+    SPECL [`l1_curr_blocks:num`; `val (tail_len:int64)`; `pt_in:byte list`; `iv:int128`;
+           `key1_lst:int128 list`; `key2_lst:int128 list`] AES256_XTS_ENCRYPT_SPLIT_TAIL]) THEN
+  ASM_REWRITE_TAC[LE_REFL; ADD_CLAUSES; ARITH; aes256_xts_encrypt_tail; cipher_stealing_encrypt;
+                  LET_DEF; LET_END_DEF; CALCULATE_TWEAK_EXPAND] THEN
+  STRIP_TAC THEN
+  (* The stores of the loop and the exit are in bytes (ctxt_p,len) by arithmetic
+     on the abbreviated length. *)
+  ABBREV_TAC `vallen = val (len:int64)` THEN
 
   (* Invariant proof for .composite_enc_loop *)
   (* Invariant:
@@ -1764,12 +1452,14 @@ let CIPHER_STEALING_ENC_CORRECT = time prove(
     Memory: X1 (= X13 - 0x10) points to CC = [Cm | CP] will become PP = [Pm | CP] by copying Pm one byte at a time to override Cm
     Loop: bytes are copied in decreasing addresses, i.e. X21 is an offset to both X1 and X13
           decreasing from "tail" down to 0. The iterator i is the value of X21.
-    Memory: For the last block, CC, pointed to by X1, for each byte
-      [0,i) -- previous decryption result, Cm
-      [i,tail_len) -- equal corresponding pt_in tail bytes, Pm
-      [tail_len,16] -- previous decryption result, CP
-    Memory: For the tail, Cm, pointed to by X13, for each byte
-      [i,tail_len) -- copied over from Pm block
+    Memory: For the block pointed to by X1, for each byte
+      [0,i) -- still that of CC, in Cm
+      [i,16) -- already that of PP = [Pm | CP]: Pm copied in, or CP left
+    Memory: For the tail pointed to by X13, for each byte
+      [i,tail_len) -- copied over from Cm
+    Each of these is a bounded quantifier over the byte offset. The stepper
+    carries such a fact across a store outside its range, so an iteration
+    only splits byte i off the ranges it changes.
 
               +----------------+                +----------------+
               |     P_m-1      |                |  P_m |  CP     |
@@ -1825,710 +1515,85 @@ let CIPHER_STEALING_ENC_CORRECT = time prove(
           // Encryption is correct up until l1_curr_len
           byte_list_at (aes256_xts_encrypt pt_in l1_curr_len iv key1_lst key2_lst)
                           ctxt_p (word l1_curr_len) s /\
-          // Contents of CC at each i
-          read (memory :> bytes128 (word_add ctxt_p (word l1_curr_len))) s =
-            cipher_stealing_inv i l1_curr_len (val (tail_len:int64)) CC pt_in /\
-
-          // bytes of Cm at offset i to (tail_len-i) in CC
-          // are stored at their final location in ciphertext in the tail part
-          // they're copied from CC before they're overwritten by bytes from Pm
-          byte_list_at (SUB_LIST (i, val tail_len - i) (int128_to_bytes CC))
-            (word_add ctxt_p (word (l1_curr_len + 0x10 + i)))
-            (word ((val tail_len) - i)) s) /\
+          // The block: bytes [0,i) still those of CC, bytes [i,16) those of PP
+          (!j. j < i
+               ==> read (memory :> bytes8 (word_add ctxt_p (word (l1_curr_len + j)))) s =
+                   EL j (int128_to_bytes CC)) /\
+          (!j. i <= j /\ j < 16
+               ==> read (memory :> bytes8 (word_add ctxt_p (word (l1_curr_len + j)))) s =
+                   EL j (int128_to_bytes PP)) /\
+          // The tail: bytes [i,tail_len) of Cm, copied from CC before Pm overwrote them
+          (!j. i <= j /\ j < val (tail_len:int64)
+               ==> read (memory :> bytes8
+                     (word_add ctxt_p (word ((l1_curr_len + 16) + j)))) s =
+                   EL j (int128_to_bytes CC))) /\
         // loop backedge condition
         (read ZF s <=> i = 0) /\
         (read NF s <=> ival ((word i):int64) < &0) /\
         (read VF s <=> ~(ival ((word (i + 1)):int64) - &1 = ival ((word i):int64)))` THEN
-  ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
+  (* The body's pre splits off its last unread byte and block byte, and the
+     exit's block of PP is read back as one 128-bit word. *)
+  ASM_REWRITE_TAC[byte_list_at; xts_unread; FORALL_RANGE_LAST; LE_0;
+                  GSYM READ_BYTES128_EQ_BYTES8] THEN
+  REPEAT CONJ_TAC THENL
   [
     (* Subgoal1: 0 < val tail_len *)
     ASM_ARITH_TAC; (* 5 goals *)
 
-    (* Subgoal2: invariant holds before entering loop *)
-    REWRITE_TAC[byte_list_at] THEN
-    UNDISCH_THEN `val ((word l1_curr_len):int64) = l1_curr_len`
-        (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th]) THEN REWRITE_TAC[th]
-        THEN ASSUME_TAC th) THEN (* put in tips doc: keep the assumption *)
-    UNDISCH_THEN `val ((word (l1_curr_len + 0x10)):int64) = l1_curr_len + 0x10`
-        (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th]) THEN REWRITE_TAC[th]
-        THEN ASSUME_TAC th) THEN
+    (* Subgoal2: invariant holds before entering loop; the tst/b.eq falls
+       through to the cipher stealing, the tail being nonzero. The block
+       before the tail is CC, whose bytes from tail_len on are those of PP. *)
+    ARM_SIM_TAC AES256_XTS_ENCRYPT_EXEC (1--5) THEN
+    ASM_SIMP_TAC[WORD_VAL; EL_APPEND; LT_ADD_LCANCEL; ADD_SUB2;
+                 WORD_RULE `word_sub (word_add p (word (l + 16))) (word 16):int64 =
+                            word_add p (word l)`;
+                 ARITH_RULE `i < l ==> i < l + 16`; ARITH_RULE `~(l + j < l)`;
+                 ARITH_RULE `val (tail_len:int64) < 16 /\ j < val tail_len ==> j < 16`;
+                 ARITH_RULE `t <= j ==> ~(j < t)`; ARITH_RULE `~(t <= j /\ j < t)`];
 
-    REWRITE_TAC[xts_unread] THEN ENSURES_INIT_TAC "s0" THEN
-    ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (1--2) THEN
-    (* Discharge if condition *)
-    SUBGOAL_THEN `~(val (word_and (tail_len:int64) (word 0xf)) = 0x0)` MP_TAC THENL
-    [ UNDISCH_TAC `~(val (tail_len:int64) = 0x0)` THEN
-      UNDISCH_TAC `val (tail_len:int64) < 16` THEN
-      MP_TAC (SPEC `tail_len:int64` WORD_AND_MASK16_EQ_0) THEN
-      SIMP_TAC[]; ALL_TAC] THEN
-    ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
-    POP_ASSUM(fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th])) THEN
-
-    ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (3--5) THEN
-    RULE_ASSUM_TAC(REWRITE_RULE[ADD_ASSOC]) THEN REWRITE_TAC[ADD_ASSOC] THEN
-    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-    (*
-    `tail_len = word (val tail_len) /\
-    (forall i.
-          i < l1_curr_len
-          ==> read (memory :> bytes8 (word_add ctxt_p (word i))) s5 =
-              EL i (aes256_xts_encrypt pt_in l1_curr_len iv key1_lst key2_lst)) /\
-    read (memory :> bytes128 (word_add ctxt_p (word l1_curr_len))) s5 =
-    cipher_stealing_inv (val tail_len) l1_curr_len (val tail_len) CC pt_in /\
-    (forall i.
-          i < val (word 0x0)
-          ==> read (memory :> bytes8 (word_add (word_add ctxt_p (word (l1_curr_len + 0x10 + val tail_len)))
-                                              (word i))) s5 =
-              EL i (SUB_LIST (val tail_len,0x0) (int128_to_bytes CC)))`. *)
-    REPEAT CONJ_TAC THENL (* 4 subgoals (7 total) *)
-    [
-      (* `tail_len = word (val tail_len)` *)
-      REWRITE_TAC[WORD_VAL];
-
-    (*`forall i.
-     i < l1_curr_len
-     ==> read (memory :> bytes8 (word_add ctxt_p (word i))) s5 =
-         EL i (aes256_xts_encrypt pt_in l1_curr_len iv key1_lst key2_lst)`. *)
-      UNDISCH_TAC
-      `forall i.
-          i < l1_curr_len + 0x10
-          ==> read (memory :> bytes8 (word_add (ctxt_p:int64) (word i))) s5 =
-              EL i (aes256_xts_encrypt pt_in (l1_curr_len + 0x10) iv key1_lst key2_lst)` THEN
-      REWRITE_TAC[GSYM (ASSUME `0x10 * l1_curr_blocks = l1_curr_len`)] THEN
-      REWRITE_TAC[ARITH_RULE `0x10 * l1_curr_blocks + 0x10 = 0x10 * (l1_curr_blocks + 0x1)`] THEN
-      MP_TAC (SPECL [`0x10 * (l1_curr_blocks + 0x1):num`; `ctxt_p:int64`;
-                      `(aes256_xts_encrypt pt_in (0x10 * (l1_curr_blocks + 0x1)) iv key1_lst key2_lst):byte list`;
-                      `s5:armstate`] BYTE_LIST_TO_NUM_THM) THEN
-      ANTS_TAC THENL [
-        REWRITE_TAC[LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-        ARITH_TAC; ALL_TAC] THEN
-      DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-
-      MP_TAC (SPECL [`0x10 * l1_curr_blocks:num`; `ctxt_p:int64`;
-                      `(aes256_xts_encrypt pt_in (0x10 * l1_curr_blocks) iv key1_lst key2_lst):byte list`;
-                      `s5:armstate`] BYTE_LIST_TO_NUM_THM) THEN
-      ANTS_TAC THENL [
-        REWRITE_TAC[LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-        ARITH_TAC; ALL_TAC] THEN
-      DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-
-      MP_TAC(SPECL [`l1_curr_blocks:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                    LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-      MP_TAC(SPECL [`l1_curr_blocks + 0x1:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                    LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-      IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-      IMP_REWRITE_TAC[ARITH_RULE `0x10 * (l1_curr_blocks + 0x1) = 0x10 * l1_curr_blocks + 0x10`] THEN
-      DISCH_TAC THEN DISCH_TAC THEN
-      (* `read (memory :> bytes (ctxt_p,0x10 * (l1_curr_blocks + 0x1))) s5 =
-          num_of_bytelist (aes256_xts_encrypt pt_in (0x10 * (l1_curr_blocks + 0x1)) iv key1_lst key2_lst)
-          ==> read (memory :> bytes (ctxt_p,l1_curr_len)) s5 =
-              num_of_bytelist (aes256_xts_encrypt pt_in l1_curr_len iv key1_lst key2_lst)` *)
-
-      DISCH_TAC THEN
-      IMP_REWRITE_TAC[SPECL [`ctxt_p:int64`; `l1_curr_len:num`;
-                             `(aes256_xts_encrypt pt_in (l1_curr_len + 0x10) iv key1_lst key2_lst):byte list`;
-                             `s5:armstate`]  READ_BYTES_AND_BYTE128_MERGE] THEN
-      EXISTS_TAC `iv:int128` THEN EXISTS_TAC `key1_lst:int128 list` THEN
-      EXISTS_TAC `key2_lst:int128 list` THEN EXISTS_TAC `pt_in:byte list` THEN
-      (* `num_of_bytelist (SUB_LIST (0x0,l1_curr_len)
-               (aes256_xts_encrypt pt_in (l1_curr_len + 0x10) iv key1_lst key2_lst)) =
-            num_of_bytelist (aes256_xts_encrypt pt_in l1_curr_len iv key1_lst key2_lst) /\
-          l1_curr_len + 0x10 <=
-          LENGTH (aes256_xts_encrypt pt_in (l1_curr_len + 0x10) iv key1_lst key2_lst) /\
-          num_of_bytelist (aes256_xts_encrypt pt_in (l1_curr_len + 0x10) iv key1_lst key2_lst) =
-            num_of_bytelist (SUB_LIST (0x0,l1_curr_len + 0x10)
-                (aes256_xts_encrypt pt_in (l1_curr_len + 0x10) iv key1_lst key2_lst))`   *)
-      REPEAT CONJ_TAC THENL [ (* 3 subgoals (8 total) *)
-        AP_TERM_TAC THEN
-        REWRITE_TAC[GSYM (ASSUME `0x10 * l1_curr_blocks = l1_curr_len`)] THEN
-        IMP_REWRITE_TAC[SUB_LIST_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS];
-
-        ASM_ARITH_TAC;
-
-        IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES]
-      ];
-
-      (* `read (memory :> bytes128 (word_sub (word_add ctxt_p (word l1_curr_len)) (word 0x10))) s5
-          = cipher_stealing_inv (val tail_len) l1_curr_len (val tail_len) CC pt_in`     *)
-      REWRITE_TAC[cipher_stealing_inv; SUB_REFL] THEN
-      SUBGOAL_THEN `SUB_LIST (val (tail_len:int64),0x0) (SUB_LIST (l1_curr_len + 0x10,val tail_len) (pt_in:byte list)) = []` SUBST1_TAC THENL
-      [ REWRITE_TAC[SUB_LIST_CLAUSES]; ALL_TAC] THEN
-      REWRITE_TAC[CONJUNCT1 APPEND] THEN
-      SUBGOAL_THEN `APPEND (SUB_LIST (0x0,val (tail_len:int64)) (int128_to_bytes CC))
-        (SUB_LIST (val tail_len,0x10 - val tail_len) (int128_to_bytes CC)) =
-        (int128_to_bytes CC)` SUBST1_TAC THENL
-      [ MP_TAC (ISPECL [`int128_to_bytes CC`; `val (tail_len:int64)`; `16 - val (tail_len:int64)`; `0`] (GSYM SUB_LIST_SPLIT)) THEN
-        IMP_REWRITE_TAC[ADD_CLAUSES; ARITH_RULE `!x. x < 16 ==> x + 16 - x = 16`] THEN
-        DISCH_TAC THEN
-        IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES; LENGTH_OF_INT128_TO_BYTES] ; ALL_TAC] THEN
-      REWRITE_TAC[BYTES_TO_INT128_OF_INT128_TO_BYTES] THEN
-
-      (* `read (memory :> bytes128 (word_sub (word_add ctxt_p (word curr_len)) (word 0x10))) s5  = CC` *)
-      (* Apply READ_LAST_LEMMA with proper arguments *)
-      MP_TAC (SPECL [`ctxt_p:int64`; `l1_curr_len:num`; `word (l1_curr_len+0x10):int64`;
-        `aes256_xts_encrypt pt_in (l1_curr_len+0x10) iv key1_lst key2_lst:byte list`; `s5:armstate`] READ_LAST_LEMMA) THEN
-      UNDISCH_THEN `val ((word (l1_curr_len + 0x10)):int64) = l1_curr_len + 0x10`
-        (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th]) THEN REWRITE_TAC[th] THEN ASSUME_TAC th) THEN
-      ASM_SIMP_TAC[] THEN
-    (*  `(l1_curr_len + 0x10 <= l1_curr_len + 0x10 /\
-          LENGTH (aes256_xts_encrypt pt_in (l1_curr_len + 0x10) iv key1_lst key2_lst) =
-          l1_curr_len + 0x10
-          ==> read (memory :> bytes128 (word_add ctxt_p (word l1_curr_len))) s5 =
-              bytes_to_int128 (SUB_LIST (l1_curr_len,0x10)
-                    (aes256_xts_encrypt pt_in (l1_curr_len + 0x10) iv key1_lst key2_lst)))
-        ==> read (memory :> bytes128 (word_add ctxt_p (word l1_curr_len))) s5 = CC` *)
-      ANTS_TAC THENL
-      [ CONJ_TAC THENL
-        [ ARITH_TAC;
-
-         (* `LENGTH (aes256_xts_encrypt pt_in l1_curr_len iv key1_lst key2_lst) = l1_curr_len`*)
-          REWRITE_TAC[GSYM (ASSUME `0x10 * l1_curr_blocks = l1_curr_len`);
-                      ARITH_RULE `0x10 * l1_curr_blocks + 0x10 = 0x10 * (l1_curr_blocks + 0x1)`;
-                      LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS]  ]
-      ; ALL_TAC ] THEN
-
-      DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-
-      (* `bytes_to_int128 (SUB_LIST (l1_curr_len,0x10)
-              (aes256_xts_encrypt pt_in (l1_curr_len + 0x10) iv key1_lst key2_lst)) = CC` *)
-      REWRITE_TAC[aes256_xts_encrypt] THEN
-      SIMP_TAC[ARITH_RULE `~(l1_curr_len + 0x10 < 0x10)`] THEN
-      REWRITE_TAC[GSYM (ASSUME `0x10 * l1_curr_blocks = l1_curr_len`)] THEN
-      SIMP_TAC[ARITH_RULE `0x10 * l1_curr_blocks + 0x10 = 0x10 * (l1_curr_blocks + 0x1)`;
-                MOD_MULT] THEN
-      CONV_TAC (DEPTH_CONV let_CONV) THEN
-      IMP_REWRITE_TAC[SUB_0; DIV_MULT] THEN
-
-      COND_CASES_TAC THENL
-      [ (* `l1_curr_blocks + 0x1 < 0x2` *)
-        MP_TAC (SPECL [`0x0:num`; `0x0:num`; `pt_in:byte list`; `iv:int128`;
-                       `key1_lst:int128 list`; `key2_lst:int128 list`]
-               LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-        CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-
-        EXPAND_TAC "CC" THEN
-        SUBGOAL_THEN `l1_curr_len = 0` SUBST1_TAC THENL
-        [ UNDISCH_TAC `l1_curr_blocks + 0x1 < 2` THEN
-          REWRITE_TAC[GSYM (ASSUME `0x10 * l1_curr_blocks = l1_curr_len`)] THEN
-          ARITH_TAC ; ALL_TAC] THEN
-        IMP_REWRITE_TAC[(ISPECL [`(aes256_xts_encrypt_tail 0x0 0x0 pt_in iv key1_lst key2_lst):byte list`;
-            `0x10:num`] SUB_LIST_LENGTH_IMPLIES)] THEN
-        REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-        SUBGOAL_THEN `l1_curr_blocks = 0` SUBST1_TAC THENL
-        [ UNDISCH_TAC `l1_curr_blocks + 0x1 < 2` THEN ARITH_TAC ; ALL_TAC] THEN
-        CONV_TAC NUM_REDUCE_CONV;
-
-        (* ~(l1_curr_len DIV 0x10 < 0x2) *)
-        CONV_TAC NUM_REDUCE_CONV THEN
-        SUBGOAL_THEN `l1_curr_blocks >= 1` ASSUME_TAC THENL
-        [ ASM_ARITH_TAC ; ALL_TAC ] THEN
-        IMP_REWRITE_TAC[ARITH_RULE `l1_curr_blocks >= 0x1 ==> (l1_curr_blocks + 0x1) - 0x2 = l1_curr_blocks - 0x1`;
-                        ARITH_RULE `l1_curr_blocks >= 0x1 ==> (l1_curr_blocks + 0x1) - 0x1 = l1_curr_blocks`] THEN
-
-        MP_TAC (SPECL [`0`;`(l1_curr_blocks - 1):num`; `pt_in:byte list`; `iv:int128`;
-                       `key1_lst:int128 list`; `key2_lst:int128 list`]
-                LENGTH_OF_AES256_XTS_ENCRYPT_REC) THEN
-        ASM_SIMP_TAC[ARITH_RULE `l1_curr_blocks >= 0x1 ==> ~(l1_curr_blocks - 0x1 < 0x0)`] THEN
-        IMP_REWRITE_TAC[SUB_0; ARITH_RULE `l1_curr_blocks >= 0x1 ==> l1_curr_blocks - 1 + 1 = l1_curr_blocks`] THEN
-        REWRITE_TAC[GSYM (ASSUME `0x10 * l1_curr_blocks = l1_curr_len`)] THEN
-        IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA] THEN
-        DISCH_TAC THEN
-         (* `bytes_to_int128 (SUB_LIST (0x0,0x10) (aes256_xts_encrypt_tail l1_curr_blocks 0x0 pt_in iv key1_lst key2_lst))
-             = CC /\ l1_curr_blocks * 0x10 = l1_curr_len`*)
-        MP_TAC (SPECL [`l1_curr_blocks:num`; `0x0:num`; `pt_in:byte list`; `iv:int128`;
-                       `key1_lst:int128 list`; `key2_lst:int128 list`]
-                LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-        CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-        ASM_SIMP_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-        REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-        EXPAND_TAC "CC" THEN
-        REWRITE_TAC[GSYM (ASSUME `0x10 * l1_curr_blocks = l1_curr_len`); CONJUNCT1 MULT_AC]
-      ];
-    (* `forall i.
-          i < val (word 0x0)
-          ==> read (memory :> bytes8 (word_add (word_add ctxt_p (word (l1_curr_len + val tail_len)))
-                                      (word i))) s5
-              = EL i (SUB_LIST (val tail_len,0x0) (int128_to_bytes CC))`*)
-      REWRITE_TAC[VAL_WORD_0] THEN ARITH_TAC
-    ];
-
-    (* Subgoal 3: inductive step *)
+    (* Subgoal 3: the iteration from i + 1 to i moves byte i of CC to the tail
+       and byte i of Pm into the block. The stepper carries every other fact,
+       the pre having split byte i off its ranges; the post splits it off
+       again, from the ranges that gained it. *)
     REPEAT STRIP_TAC THEN
+    SUBGOAL_THEN `word_sub (word (i + 1)) (word 1):int64 = word i /\
+                  val (word i:int64) = i /\
+                  (l1_curr_len + 16) + i < vallen` STRIP_ASSUME_TAC THENL
+     [REPEAT CONJ_TAC THEN TRY(CONV_TAC WORD_RULE) THEN TRY(MATCH_MP_TAC VAL_WORD_EQ) THEN
+      REWRITE_TAC[DIMINDEX_64] THEN ASM_ARITH_TAC; ALL_TAC] THEN
+    XTS_BUFFER_CASES_TAC THEN ARM_SIM_TAC AES256_XTS_ENCRYPT_EXEC (1--5) THEN
+    ONCE_REWRITE_TAC[FORALL_RANGE_FIRST] THEN
+    ASM_SIMP_TAC[WORD_ZX_ZX; DIMINDEX_8; DIMINDEX_32; DIMINDEX_64; ARITH];
 
-    (* For non-overlapping and MAYCHANGE address reasoning *)
-    SUBGOAL_THEN `(l1_curr_len + 0x10) + i < val (len:int64)` ASSUME_TAC THENL
-    [ REWRITE_TAC[GSYM (ASSUME `acc_len num_5blocks len_full_blocks - 0x10 = l1_curr_len`)] THEN
-      MP_TAC (SPECL [`num_5blocks:int64`; `len_full_blocks:int64`] VALUE_OF_ACC_LEN) THEN
-      REPEAT_N 3 (ANTS_TAC THENL [ASM_ARITH_TAC ORELSE ASM_SIMP_TAC[]; ALL_TAC]) THEN
-      SIMP_TAC[] THEN DISCH_TAC THEN
-
-      UNDISCH_TAC `word_add (tail_len:int64) (len_full_blocks:int64) = len` THEN
-      UNDISCH_TAC `i < val (tail_len:int64)` THEN
-
-      ONCE_REWRITE_TAC[GSYM VAL_EQ] THEN
-      REWRITE_TAC[VAL_WORD_ADD;DIMINDEX_64] THEN
-      IMP_REWRITE_TAC[MOD_LT] THEN
-      ASM_ARITH_TAC
-    ; ALL_TAC ] THEN
-
-    MATCH_MP_TAC ENSURES_FRAME_SUBSUMED THEN
-    EXISTS_TAC `MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
-        MAYCHANGE [X19; X20; X21; X22],,
-        MAYCHANGE [Q8; Q9; Q10; Q11; Q12; Q13; Q14; Q15],,
-        MAYCHANGE [memory :> bytes8 (word_add ctxt_p (word (l1_curr_len + 0x10 + i)))],,
-        MAYCHANGE [memory :> bytes8 (word_add ctxt_p (word (l1_curr_len + i)))]` THEN
-    REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN
-    CONJ_TAC THENL [
-      REPEAT (GEN_REWRITE_TAC ONCE_DEPTH_CONV [GSYM SEQ_ASSOC] THEN
-              MATCH_MP_TAC SUBSUMED_SEQ THEN REWRITE_TAC[SUBSUMED_REFL]) THEN
-      ABBREV_TAC `vallen = val (len:int64)` THEN
-      SUBSUMED_MAYCHANGE_TAC; ALL_TAC] THEN
-
-    REWRITE_TAC[byte_list_at] THEN
-    UNDISCH_THEN `val ((word l1_curr_len):int64) = l1_curr_len`
-        (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th]) THEN REWRITE_TAC[th]) THEN
-    XTS_KEEP_UNREAD_TAC THEN
-    REWRITE_TAC[xts_unread] THEN ENSURES_INIT_TAC "s0" THEN
-
-    SUBGOAL_THEN `val ((word (val (tail_len:int64) - i)):int64) = val tail_len - i` SUBST_ALL_TAC THENL
-    [ IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN
-      UNDISCH_TAC `i < val (tail_len:int64)` THEN
-      UNDISCH_TAC `val (tail_len:int64) < 0x10` THEN
-      ARITH_TAC; ALL_TAC] THEN
-    SUBGOAL_THEN `val ((word (val (tail_len:int64) - (i + 0x1))):int64) = val tail_len - (i + 1)` SUBST_ALL_TAC THENL
-    [ IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN
-      UNDISCH_TAC `i < val (tail_len:int64)` THEN
-      UNDISCH_TAC `val (tail_len:int64) < 0x10` THEN
-      ARITH_TAC; ALL_TAC] THEN
-
-    SUBGOAL_THEN `word_sub ((word (i + 0x1)):int64) (word 0x1) = word i` ASSUME_TAC THENL
-    [ REWRITE_TAC[GSYM VAL_EQ; VAL_WORD_SUB; DIMINDEX_64] THEN
-      MP_TAC (SPECL [`val ((word (i + 0x1)):int64)`; `0x2 EXP 0x40`; `val ((word 0x1):int64)`]
-        (ARITH_RULE `!a b c. c <= a ==> c <= b ==> a + b - c = (a - c) + b`)) THEN
-      ANTS_TAC THENL [
-        IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN ASM_ARITH_TAC
-        ; ALL_TAC] THEN
-      ANTS_TAC THENL [ WORD_ARITH_TAC; ALL_TAC] THEN
-      SIMP_TAC[] THEN DISCH_TAC THEN
-      MP_TAC (SPECL [`1`; `0x2 EXP 0x40`; `val ((word (i + 0x1)):int64) - val ((word 0x1):int64)`]
-        (CONJUNCT1 (CONJUNCT2 (CONJUNCT2 MOD_MULT_ADD)))) THEN
-      SIMP_TAC[ARITH_RULE `!x. 1 * x = x`] THEN DISCH_TAC THEN
-      IMP_REWRITE_TAC[MOD_LT] THEN
-      CONJ_TAC THENL
-      [ SUBGOAL_THEN `i + 1 < 2 EXP 64` MP_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
-        IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN
-        ARITH_TAC;
-        UNDISCH_TAC `i < val (tail_len:int64)` THEN
-        UNDISCH_TAC `val (tail_len:int64) < 0x10` THEN
-        WORD_ARITH_TAC]
-    ; ALL_TAC ] THEN
-
-    (* The symbolic simulation does not capture the LDR/STR at a byte level with i as the iterator, because it doesn't
-      know which i. So the following steps are to break the cases for values of i *)
-    (* Read a byte from Cm (at location l1_curr_len + i into w15 *)
-    MP_TAC (SPECL [`(word_add ctxt_p (word l1_curr_len)):int64`; `word i:int64`; `s0:armstate`;
-      `(cipher_stealing_inv (i + 0x1) l1_curr_len (val (tail_len:int64)) CC pt_in):int128`]
-      SELECT_ONE_BYTE_FROM_BLOCK) THEN
-
-    SUBGOAL_THEN `val ((word i):int64) < 0x10` ASSUME_TAC THENL
-    [ UNDISCH_TAC `i < val (tail_len:int64)` THEN
-      UNDISCH_TAC `val (tail_len:int64) < 0x10` THEN
-      WORD_ARITH_TAC; ALL_TAC ] THEN
-    ASM_SIMP_TAC[] THEN
+    (* Subgoal 4: Prove backedge is taken when i > 0: the b.gt sees i > 0
+       and no signed overflow, i and i + 1 being small. *)
     REPEAT STRIP_TAC THEN
-    (* Added assumption
-     69 [`read (memory :> bytes8 (word_add (word_add ctxt_p (word l1_curr_len)) (word i))) s0 =
-           EL (val (word i)) (int128_to_bytes (cipher_stealing_inv (i + 0x1) l1_curr_len (val tail_len) CC pt_in))` *)
+    ASM_SIMP_TAC[IVAL_WORD_LT; GSYM INT_OF_NUM_ADD; INT_OF_NUM_LT; LT;
+                 INT_ARITH `!x:int. (x + &1) - &1 = x`;
+                 ARITH_RULE `i < val (tail_len:int64) /\ val tail_len < 16 ==> i < 2 EXP 63`;
+                 ARITH_RULE `i < val (tail_len:int64) /\ val tail_len < 16 ==> i + 1 < 2 EXP 63`] THEN
+    ARM_SIM_TAC AES256_XTS_ENCRYPT_EXEC [1];
 
-    (* Read a byte from Pm at location l1_curr_len + 16 + i into w14 *)
-    SUBGOAL_THEN `read (memory :> bytes8 (word_add ptxt_p (word ((l1_curr_len + 16) + i)))) s0 =
-                     EL ((l1_curr_len+16)+i) pt_in` ASSUME_TAC THENL
-      [FIRST_ASSUM MATCH_MP_TAC THEN ASM_ARITH_TAC; ALL_TAC] THEN
-
-    (* Added assumption
-       71 [`read (memory :> bytes8 (word_add ptxt_p (word_add (word (l1_curr_len + 0x10)) (word i)))) s0 =
-            EL (val (word_add (word (l1_curr_len + 0x10)) (word i))) pt_in`] *)
-
-    (* Break the assumption `read (memory :> bytes128 (word_add ctxt_p (word l1_curr_len))) s0``
-      into bytes using BREAK_ONE_BLOCK_INTO_BYTES *)
-    MP_TAC (SPECL [`(word_add ctxt_p (word l1_curr_len)):int64`; `s0:armstate`;
-      `(cipher_stealing_inv (i + 0x1) l1_curr_len (val (tail_len:int64)) CC pt_in):int128`]
-      BREAK_ONE_BLOCK_INTO_BYTES) THEN
-    ASM_SIMP_TAC[] THEN REPEAT STRIP_TAC THEN
-
-    (* For address matching when symbolic simulation *)
-
-    (* From John, changed all addresses to canonical form where the pointer is the first operand of word_add *)
-    CHANGED_TAC(RULE_ASSUM_TAC(CONV_RULE(ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV))) THEN
-
-    SUBGOAL_THEN `word_add (ptxt_p:int64) (word_add (word (l1_curr_len+0x10)) (word i)) =
-      word_add ptxt_p (word ((l1_curr_len + 16) + i))` ASSUME_TAC THENL
-    [ REWRITE_TAC[WORD_RULE `!a b. word_add ((word a):int64) (word b) = word (a + b)`; ADD_ASSOC]
-    ; ALL_TAC] THEN
-    POP_ASSUM(fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th]) THEN ASSUME_TAC th) THEN
-
-    SUBGOAL_THEN `val ((word i):int64) = i` MP_TAC THENL
-    [ IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN
-      ASM_ARITH_TAC
-    ; ALL_TAC] THEN
-    DISCH_THEN(RULE_ASSUM_TAC o REWRITE_RULE o CONJUNCTS) THEN
-
-    (* case analysis based on i = 0 ... 14, because symbolic execution
-       needs to know which byte is being overwritten in pt_ptr to properly update the state. *)
-    (* Case 0 needed its own tactic *)
-    ASM_CASES_TAC `i:num = 0` THENL
-    [ ENC_TAIL_SWAP_CASE_0_TAC; ALL_TAC ] THEN
-
-    MP_TAC (SPECL [`0`; `i:num`] LE_LT) THEN
-    ASM_SIMP_TAC[] THEN
-    DISCH_TAC THEN
-    MP_TAC (SPECL [`0`; `i:num`] LE_SUC_LT) THEN
-    ASM_SIMP_TAC[] THEN
-    CONV_TAC NUM_REDUCE_CONV THEN
-    ASM_SIMP_TAC[] THEN
-    DISCH_TAC THEN
-
-    MAP_EVERY (fun i -> ENC_TAIL_SWAP_ASM_CASES_TAC (mk_numeral (num i))) (1--14) THEN
-    UNDISCH_TAC `15 <= i` THEN
-    UNDISCH_TAC `i < val (tail_len:int64)` THEN
-    UNDISCH_TAC `val (tail_len:int64) < 16` THEN
-    ARITH_TAC;
-
-    (* Subgoal 4: Prove backedge is taken when i > 0 *)
-    REPEAT STRIP_TAC THEN
-    REWRITE_TAC[byte_list_at] THEN
-    REWRITE_TAC[xts_unread] THEN ENSURES_INIT_TAC "s0" THEN
-    ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (1--1) THEN
-    SUBGOAL_THEN `ival ((word i):int64) < &0x0 <=>
-        ~(ival ((word (i + 0x1)):int64) - &0x1 = ival ((word i):int64))` ASSUME_TAC THENL
-    [ SUBGOAL_THEN `ival ((word i):int64) = &i` ASSUME_TAC THENL
-      [ MATCH_MP_TAC IVAL_WORD_LT THEN
-        UNDISCH_TAC `i < val (tail_len:int64)` THEN
-        UNDISCH_TAC `val (tail_len:int64) < 0x10` THEN
-        ARITH_TAC; ALL_TAC] THEN
-      SUBGOAL_THEN `ival ((word (i + 0x1)):int64) = &(i + 1)` ASSUME_TAC THENL
-      [ MATCH_MP_TAC IVAL_WORD_LT THEN
-        UNDISCH_TAC `i < val (tail_len:int64)` THEN
-        UNDISCH_TAC `val (tail_len:int64) < 0x10` THEN
-        ARITH_TAC; ALL_TAC] THEN
-      ASM_REWRITE_TAC[] THEN
-      ARITH_TAC; ALL_TAC] THEN
-    POP_ASSUM(fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th])) THEN
-    ENSURES_FINAL_STATE_TAC THEN ASM_SIMP_TAC[];
-
-    (* Subgoal 5: *)
-    REPEAT STRIP_TAC THEN
-    REWRITE_TAC[byte_list_at] THEN
-    CONV_TAC NUM_REDUCE_CONV THEN
-    REWRITE_TAC[cipher_stealing_inv; CONJUNCT1 SUB_LIST; CONJUNCT1 APPEND] THEN
-    REWRITE_TAC[SUB_0] THEN
-    ASM_REWRITE_TAC[] THEN
-    SUBGOAL_THEN `val ((word (val (tail_len:int64))):int64) = val tail_len` SUBST1_TAC THENL
-    [ IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN ASM_ARITH_TAC; ALL_TAC] THEN
-    SUBGOAL_THEN `(SUB_LIST (0x0,val (tail_len:int64)) (SUB_LIST (l1_curr_len + 16,val tail_len) (pt_in:byte list))) =
-      (SUB_LIST (l1_curr_len + 16,val tail_len) pt_in)` SUBST1_TAC THENL
-    [ IMP_REWRITE_TAC[SUB_LIST_REFL] THEN
-      ASM_REWRITE_TAC[LENGTH_SUB_LIST; MIN] THEN
-      ASM_ARITH_TAC; ALL_TAC] THEN
-
-    MATCH_MP_TAC ENSURES_FRAME_SUBSUMED THEN
-    EXISTS_TAC `MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
-        MAYCHANGE [X19; X20; X21; X22],,
-        MAYCHANGE [Q8; Q9; Q10; Q11; Q12; Q13; Q14; Q15],,
-        MAYCHANGE [memory :> bytes128 (word_add ctxt_p (word l1_curr_len))]` THEN
-    REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN
-    CONJ_TAC THENL [
-      REPEAT (GEN_REWRITE_TAC ONCE_DEPTH_CONV [GSYM SEQ_ASSOC] THEN
-              MATCH_MP_TAC SUBSUMED_SEQ THEN REWRITE_TAC[SUBSUMED_REFL]) THEN
-      ABBREV_TAC `vallen = val (len:int64)` THEN
-      SUBSUMED_MAYCHANGE_TAC; ALL_TAC] THEN
-
-    ABBREV_TAC `curr_blocks = (acc_blocks (num_5blocks:int64) (len_full_blocks:int64) T):num` THEN
-
-    SUBGOAL_THEN `curr_blocks = l1_curr_blocks + 0x1` ASSUME_TAC THENL
-    [ REWRITE_TAC[GSYM (ASSUME `curr_blocks - 0x1 = l1_curr_blocks`)] THEN
-      EXPAND_TAC "curr_blocks" THEN
-      ASM_ARITH_TAC; ALL_TAC ] THEN
-
-    REWRITE_TAC[xts_unread] THEN ENSURES_INIT_TAC "s0" THEN
-    ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (1--32) THEN
-
-    ABBREV_TAC `combinedCC = bytes_to_int128
-                  (APPEND (SUB_LIST (l1_curr_len + 0x10,val (tail_len:int64)) (pt_in:byte list))
-                  (SUB_LIST (val tail_len,0x10 - val tail_len)
-                  (int128_to_bytes (CC:int128))))` THEN
-    FIRST_X_ASSUM(MP_TAC o SPEC `aes256_xts_encrypt_round combinedCC
-      (calculate_tweak curr_blocks iv key2_lst) key1_lst` o  MATCH_MP (MESON[]
-      `read (Q26:(armstate,int128)component) (s:armstate) = a ==> !a'. a = a' ==> read Q26 s = a'`)) THEN
-    REWRITE_TAC[ASSUME `curr_blocks = l1_curr_blocks + 0x1`] THEN
-    ANTS_TAC THENL
-    [ EXPAND_TAC "key1_lst" THEN
-      CONV_TAC (RAND_CONV (
-      REWRITE_CONV [AES256_XTS_ENCRYPT_ROUND_AES256_ENCRYPT] THENC
-      DEPTH_CONV let_CONV)) THEN
-      GEN_REWRITE_TAC LAND_CONV [WORD_XOR_SYM] THEN
-      AP_THM_TAC THEN
-      REWRITE_TAC [aes256_encrypt] THEN
-      REWRITE_TAC EL_15_128_CLAUSES THEN
-      REWRITE_TAC [aes256_encrypt_round; aese; aesmc] THEN
-      CONV_TAC (TOP_DEPTH_CONV let_CONV) THEN
-      AP_TERM_TAC THEN
-      GEN_REWRITE_TAC LAND_CONV [WORD_XOR_SYM] THEN
-      REPEAT (AP_THM_TAC ORELSE AP_TERM_TAC) THEN
-      GEN_REWRITE_TAC LAND_CONV [WORD_XOR_SYM] THEN
-      REFL_TAC; DISCH_TAC ] THEN
-
-    ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (33--33) THEN
-    ENSURES_FINAL_STATE_TAC THEN ASM_SIMP_TAC[] THEN
-
-    UNDISCH_THEN `l1_curr_len + 16 + val (tail_len:int64) = val (len:int64)`
-      (fun th -> SUBST1_TAC (GSYM th)) THEN
-    REWRITE_TAC[GSYM (ASSUME `0x10 * l1_curr_blocks = l1_curr_len`)] THEN
-
-    (* `forall i.
-        i < 0x10 * l1_curr_blocks + 0x10 + val tail_len
-        ==> read (memory :> bytes8 (word_add ctxt_p (word i))) s33 =
-            EL i (aes256_xts_encrypt pt_in (0x10 * l1_curr_blocks + 0x10 + val tail_len) iv key1_lst key2_lst)`  *)
-    MATCH_MP_TAC (SPECL [`0x10 * l1_curr_blocks:num`; `tail_len:int64`; `ctxt_p:int64`; `s33:armstate`]
-                  BREAK_DATA_INTO_PARTS_ENCRYPT) THEN
-    REPEAT CONJ_TAC THENL (* 4 subgoals *)
-    [ (* 1.
-          `0x10 * l1_curr_blocks + 0x10 + val tail_len <=
-          LENGTH (aes256_xts_encrypt pt_in (0x10 * l1_curr_blocks + 0x10 + val tail_len) iv key1_lst key2_lst)`*)
-      IMP_REWRITE_TAC[LENGTH_OF_AES256_XTS_ENCRYPT] THEN ARITH_TAC;
-
-      (* 2.
-         `forall i.
-          i < 0x10 * l1_curr_blocks
-          ==> read (memory :> bytes8 (word_add ctxt_p (word i))) s33 =
-              EL i (aes256_xts_encrypt pt_in (0x10 * l1_curr_blocks + 0x10 + val tail_len) iv key1_lst key2_lst)` *)
-      UNDISCH_TAC `forall i.
-          i < l1_curr_len
-          ==> read (memory :> bytes8 (word_add ctxt_p (word i))) s33 =
-              EL i (aes256_xts_encrypt pt_in l1_curr_len iv key1_lst key2_lst)` THEN
-      REWRITE_TAC[GSYM (ASSUME `0x10 * l1_curr_blocks = l1_curr_len`)] THEN
-      MP_TAC (SPECL [`0x10 * l1_curr_blocks:num`; `ctxt_p:int64`;
-                `(aes256_xts_encrypt pt_in (0x10 * l1_curr_blocks + 0x10 + val (tail_len:int64)) iv key1_lst key2_lst):byte list`;
-                `s33:armstate`] BYTE_LIST_TO_NUM_THM) THEN
-      ANTS_TAC THENL [
-        IMP_REWRITE_TAC[LENGTH_OF_AES256_XTS_ENCRYPT] THEN
-        ARITH_TAC; ALL_TAC] THEN
-      DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-      MP_TAC (SPECL [`0x10 * l1_curr_blocks:num`; `ctxt_p:int64`;
-                      `(aes256_xts_encrypt pt_in (0x10 * l1_curr_blocks) iv key1_lst key2_lst):byte list`;
-                      `s33:armstate`] BYTE_LIST_TO_NUM_THM) THEN
-      ANTS_TAC THENL [
-        IMP_REWRITE_TAC[LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-        ARITH_TAC; ALL_TAC] THEN
-      DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-
-      DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-      AP_TERM_TAC THEN
-      MP_TAC(SPECL [`l1_curr_blocks:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                    LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-      DISCH_TAC THEN
-      IMP_REWRITE_TAC[SUB_LIST_OF_AES256_XTS_ENCRYPT] THEN
-      REWRITE_TAC[GSYM (ASSUME `0x10 * l1_curr_blocks = l1_curr_len`)] THEN
-      ASM_SIMP_TAC[SUB_LIST_LENGTH_IMPLIES];
-
-      (* 3.
-         `forall i.
-          i < 0x10
-          ==> read (memory :> bytes8 (word_add (word_add ctxt_p (word (0x10 * l1_curr_blocks))) (word i)))
-              s33 =  EL i (SUB_LIST (0x10 * l1_curr_blocks,0x10)
-                            (aes256_xts_encrypt pt_in (0x10 * l1_curr_blocks + 0x10 + val tail_len) iv key1_lst key2_lst))` *)
-      MP_TAC (SPECL [`0x10:num`; `(word_add ctxt_p (word (0x10 * l1_curr_blocks))):int64`;
-                ` (SUB_LIST (0x10 * l1_curr_blocks,0x10)
-                  (aes256_xts_encrypt pt_in (0x10 * l1_curr_blocks + 0x10 + val (tail_len:int64))
-                   iv key1_lst key2_lst)):byte list`;
-                `s33:armstate`] BYTE_LIST_TO_NUM_THM) THEN
-      ANTS_TAC THENL [
-        REWRITE_TAC[LENGTH_SUB_LIST] THEN
-        IMP_REWRITE_TAC[LENGTH_OF_AES256_XTS_ENCRYPT] THEN
-        ARITH_TAC; ALL_TAC] THEN
-      REWRITE_TAC[SUB_LIST_MIN_RIGHT; MIN] THEN
-      DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-
-      REWRITE_TAC[READ_MEMORY_BYTES_BYTES128] THEN
-      ASM_REWRITE_TAC[] THEN
-      SIMP_TAC[ARITH_RULE `0x10 <= 0x10`] THEN
-      REWRITE_TAC[aes256_xts_encrypt] THEN
-      SIMP_TAC[ARITH_RULE `!x y. ~(x + 16 + y < 16)`] THEN
-      REWRITE_TAC[GSYM (ASSUME `0x10 * l1_curr_blocks = l1_curr_len`);
-                  ARITH_RULE `0x10 * l1_curr_blocks + 0x10 + val tail_len =
-                      0x10 * (l1_curr_blocks + 1) + val tail_len`] THEN
-      REWRITE_TAC[MOD_MULT_ADD] THEN
-      ASM_SIMP_TAC[MOD_LT] THEN
-      REWRITE_TAC[LET_DEF; LET_END_DEF] THEN
-      REWRITE_TAC[ARITH_RULE
-        `((0x10 * (l1_curr_blocks + 0x1) + val tail_len) - val tail_len) DIV 0x10 =
-         (0x10 * (l1_curr_blocks + 0x1)) DIV 0x10`] THEN
-      IMP_REWRITE_TAC[DIV_MULT; ARITH_RULE `~(16 = 0)`] THEN
-      COND_CASES_TAC THENL
-      [ (* `l1_curr_blocks + 0x1 < 0x2` *)
-        REWRITE_TAC[GSYM (ASSUME `0x10 * l1_curr_blocks = l1_curr_len`)] THEN
-        SUBGOAL_THEN `l1_curr_blocks = 0` ASSUME_TAC THENL
-        [ UNDISCH_TAC `l1_curr_blocks + 0x1 < 2` THEN ARITH_TAC ; ALL_TAC] THEN
-        REWRITE_TAC[ASSUME `l1_curr_blocks = 0x0`] THEN
-        EXPAND_TAC "combinedCC" THEN
-        REWRITE_TAC[aes256_xts_encrypt_tail] THEN
-        ASM_SIMP_TAC[LET_DEF; LET_END_DEF] THEN
-        ASM_REWRITE_TAC[GSYM (ASSUME `0 = l1_curr_len`)] THEN
-        CONV_TAC NUM_REDUCE_CONV THEN
-
-        MP_TAC (SPECL [`(SUB_LIST (0,0x10) pt_in):byte list`;
-          `(SUB_LIST (0x10,val (tail_len:int64)) pt_in):byte list`;
-          `val (tail_len:int64)`; `iv:int128`; `0:num`; `key1_lst:int128 list`;
-          `key2_lst:int128 list`] LENGTH_OF_FST_OF_ENC_CIPHER_STEALING) THEN
-        DISCH_TAC THEN
-        IMP_REWRITE_TAC[SUB_LIST_APPEND_LEFT; ARITH_RULE `16 <= 16`] THEN
-
-        REWRITE_TAC[cipher_stealing_encrypt; LET_DEF; LET_END_DEF] THEN
-        REWRITE_TAC[SUB_LIST_OF_INT128_TO_BYTES;
-          NUM_OF_BYTELIST_OF_INT128_TO_BYTES; CALCULATE_TWEAK_EXPAND] THEN
-        EXPAND_TAC "combinedCC" THEN
-        EXPAND_TAC "CC" THEN
-        REWRITE_TAC[GSYM (ASSUME `0x10 * l1_curr_blocks = l1_curr_len`); ASSUME `l1_curr_blocks = 0x0`] THEN
-        CONV_TAC NUM_REDUCE_CONV;
-        ALL_TAC
-      ] THEN
-
-      SUBGOAL_THEN `l1_curr_blocks >= 1` ASSUME_TAC THENL
-      [ UNDISCH_TAC `~(l1_curr_blocks + 0x1 < 0x2)` THEN ARITH_TAC; ALL_TAC] THEN
-
-      IMP_REWRITE_TAC[ADD_SUB; ARITH_RULE `((l1_curr_blocks + 0x1) - 0x2) = l1_curr_blocks - 1`] THEN
-
-      MP_TAC (SPECL [`0:num`; `(l1_curr_blocks - 1):num`; `pt_in:byte list`; `iv:int128`;
-        `key1_lst:int128 list`; `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_REC) THEN
-      ASM_SIMP_TAC[ARITH_RULE `l1_curr_blocks >= 1 ==> ~(l1_curr_blocks - 1 < 0)`] THEN
-      IMP_REWRITE_TAC[SUB_0; ARITH_RULE `l1_curr_blocks >= 1 ==> l1_curr_blocks - 1 + 1 = l1_curr_blocks`] THEN
-      ONCE_REWRITE_TAC[ARITH_RULE `l1_curr_blocks * 16 = 16 * l1_curr_blocks`] THEN
-      DISCH_TAC THEN
-      IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA] THEN
-
-      REWRITE_TAC[aes256_xts_encrypt_tail] THEN
-      ASM_SIMP_TAC[LET_DEF; LET_END_DEF] THEN
-
-      MP_TAC (SPECL [`(SUB_LIST (l1_curr_blocks * 0x10,0x10) pt_in):byte list`;
-        `(SUB_LIST ((l1_curr_blocks + 0x1) * 0x10,val (tail_len:int64)) pt_in):byte list`;
-        `val (tail_len:int64)`; `iv:int128`; `l1_curr_blocks:num`; `key1_lst:int128 list`;
-        `key2_lst:int128 list`] LENGTH_OF_FST_OF_ENC_CIPHER_STEALING) THEN
-      DISCH_TAC THEN
-      IMP_REWRITE_TAC[SUB_LIST_APPEND_LEFT; ARITH_RULE `16 <= 16`] THEN
-
-      REWRITE_TAC[cipher_stealing_encrypt; LET_DEF; LET_END_DEF] THEN
-      REWRITE_TAC[SUB_LIST_OF_INT128_TO_BYTES;
-        NUM_OF_BYTELIST_OF_INT128_TO_BYTES; CALCULATE_TWEAK_EXPAND;
-        ARITH_RULE `l1_curr_blocks * 16 = 16 * l1_curr_blocks`;
-        ARITH_RULE `0x10 * (l1_curr_blocks + 0x1) = 16 * l1_curr_blocks + 16`] THEN
-      EXPAND_TAC "combinedCC" THEN
-      EXPAND_TAC "CC" THEN
-      REWRITE_TAC[GSYM (ASSUME `0x10 * l1_curr_blocks = l1_curr_len`)];
-
-      (* 4. Proving tail is correct
-      `forall i.
-     i < val tail_len
-     ==> read (memory :> bytes8 (word_add (word_add ctxt_p (word (0x10 * l1_curr_blocks + 0x10)))
-          (word i))) s33 =
-         EL i (SUB_LIST (0x10 * l1_curr_blocks + 0x10,val tail_len)
-           (aes256_xts_encrypt pt_in (0x10 * l1_curr_blocks + 0x10 + val tail_len) iv key1_lst key2_lst))` *)
-      UNDISCH_TAC
-        `forall i. i < val (tail_len:int64)
-                  ==> read (memory :> bytes8 (word_add (word_add ctxt_p (word (l1_curr_len + 0x10)))
-                                              (word i))) s33 =
-                  EL i (SUB_LIST (0x0,val tail_len) (int128_to_bytes CC))` THEN
-      REWRITE_TAC[GSYM (ASSUME `0x10 * l1_curr_blocks = l1_curr_len`)] THEN
-
-      MP_TAC (SPECL [`val (tail_len:int64):num`; `(word_add ctxt_p (word (0x10 * l1_curr_blocks + 0x10))):int64`;
-        `(SUB_LIST (0x0,val (tail_len:int64)) (int128_to_bytes CC)):byte list`;
-        `s33:armstate`] BYTE_LIST_TO_NUM_THM) THEN
-      ANTS_TAC THENL[
-        REWRITE_TAC[LENGTH_SUB_LIST; LENGTH_OF_INT128_TO_BYTES] THEN
-        CONV_TAC NUM_REDUCE_CONV THEN
-        UNDISCH_TAC `val (tail_len:int64) < 0x10` THEN
-        ARITH_TAC; ALL_TAC] THEN
-      DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-      MP_TAC (SPECL [`val (tail_len:int64):num`; `(word_add ctxt_p (word (0x10 * l1_curr_blocks + 0x10))):int64`;
-        `(SUB_LIST (0x10 * l1_curr_blocks + 0x10,val (tail_len:int64))
-            (aes256_xts_encrypt pt_in (0x10 * l1_curr_blocks + 0x10 + val tail_len) iv key1_lst key2_lst)):byte list`;
-        `s33:armstate`] BYTE_LIST_TO_NUM_THM) THEN
-      ANTS_TAC THENL[
-        REWRITE_TAC[LENGTH_SUB_LIST] THEN
-        IMP_REWRITE_TAC[LENGTH_OF_AES256_XTS_ENCRYPT] THEN
-        ARITH_TAC; ALL_TAC] THEN
-      DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-
-      DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-      AP_TERM_TAC THEN
-      REWRITE_TAC[SUB_LIST_IDEMPOTENT] THEN
-      REWRITE_TAC[SUB_LIST_MIN_RIGHT; MIN; LE_REFL] THEN
-
-      REWRITE_TAC[aes256_xts_encrypt;
-        ARITH_RULE `~(0x10 * l1_curr_blocks + 0x10 + val (tail_len:int64) < 0x10)`] THEN
-      REWRITE_TAC[ARITH_RULE `0x10 * l1_curr_blocks + 0x10 + val tail_len =
-                      0x10 * (l1_curr_blocks + 1) + val tail_len`] THEN
-      REWRITE_TAC[MOD_MULT_ADD] THEN
-      ASM_SIMP_TAC[MOD_LT] THEN
-      REWRITE_TAC[LET_DEF; LET_END_DEF] THEN
-      REWRITE_TAC[ARITH_RULE
-        `((0x10 * (l1_curr_blocks + 0x1) + val tail_len) - val tail_len) DIV 0x10 =
-        (0x10 * (l1_curr_blocks + 0x1)) DIV 0x10`] THEN
-      IMP_REWRITE_TAC[DIV_MULT; ARITH_RULE `~(16 = 0)`] THEN
-      COND_CASES_TAC THENL
-      [ (* `l1_curr_blocks + 0x1 < 0x2` *)
-        SUBGOAL_THEN `l1_curr_blocks = 0` SUBST_ALL_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
-        REWRITE_TAC[aes256_xts_encrypt_tail] THEN
-        ASM_SIMP_TAC[LET_DEF; LET_END_DEF] THEN
-        CONV_TAC NUM_REDUCE_CONV THEN
-
-        MP_TAC (SPECL [`(SUB_LIST (0,0x10) pt_in):byte list`;
-          `(SUB_LIST (0x10,val (tail_len:int64)) pt_in):byte list`;
-          `val (tail_len:int64)`; `iv:int128`; `0:num`; `key1_lst:int128 list`;
-          `key2_lst:int128 list`] LENGTH_OF_FST_OF_ENC_CIPHER_STEALING) THEN
-        REWRITE_TAC[GSYM (ASSUME `0x10 * 0x0 = l1_curr_len`)] THEN
-        DISCH_TAC THEN
-        IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA; ARITH_RULE `16 <= 16`] THEN
-
-        REWRITE_TAC[cipher_stealing_encrypt; LET_DEF; LET_END_DEF; SUB_LIST_IDEMPOTENT] THEN
-        EXPAND_TAC "CC" THEN
-        REWRITE_TAC[GSYM (ASSUME `0x10 * 0x0 = l1_curr_len`)] THEN
-        CONV_TAC NUM_REDUCE_CONV;
-        ALL_TAC
-      ] THEN
-
-      SUBGOAL_THEN `l1_curr_blocks >= 1` ASSUME_TAC THENL
-      [ UNDISCH_TAC `~(l1_curr_blocks + 0x1 < 0x2)` THEN ARITH_TAC; ALL_TAC] THEN
-
-      IMP_REWRITE_TAC[ADD_SUB; ARITH_RULE `((l1_curr_blocks + 0x1) - 0x2) = l1_curr_blocks - 1`] THEN
-      REWRITE_TAC[GSYM (ASSUME `0x10 * l1_curr_blocks = l1_curr_len`)] THEN
-
-      MP_TAC (ISPECL [`(aes256_xts_encrypt_rec 0x0 (l1_curr_blocks - 0x1) pt_in iv key1_lst key2_lst):byte list`;
-        `(aes256_xts_encrypt_tail l1_curr_blocks (val (tail_len:int64)) pt_in iv key1_lst key2_lst):byte list`;
-        `0x10 * l1_curr_blocks + 0x10:num`; `val (tail_len:int64)`; `0x10 * l1_curr_blocks:num`
-        ] SUB_LIST_APPEND_RIGHT_GENERAL) THEN
-      ANTS_TAC THENL
-      [ REWRITE_TAC[LENGTH_OF_AES256_XTS_ENCRYPT_REC] THEN
-        UNDISCH_TAC `l1_curr_blocks >= 1` THEN
-        ARITH_TAC; ALL_TAC] THEN
-      ANTS_TAC THENL [ ARITH_TAC; ALL_TAC] THEN
-      DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-
-      REWRITE_TAC[ARITH_RULE `(0x10 * l1_curr_blocks + 0x10) - 0x10 * l1_curr_blocks = 0x10`] THEN
-      REWRITE_TAC[aes256_xts_encrypt_tail] THEN
-      ASM_SIMP_TAC[LET_DEF; LET_END_DEF] THEN
-
-      MP_TAC (SPECL [`(SUB_LIST (l1_curr_blocks * 0x10,0x10) pt_in):byte list`;
-        `(SUB_LIST ((l1_curr_blocks + 0x1) * 0x10,val (tail_len:int64)) pt_in):byte list`;
-        `val (tail_len:int64)`; `iv:int128`; `l1_curr_blocks:num`; `key1_lst:int128 list`;
-        `key2_lst:int128 list`] LENGTH_OF_FST_OF_ENC_CIPHER_STEALING) THEN
-      DISCH_TAC THEN
-      IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA; ARITH_RULE `16 <= 16`] THEN
-
-      REWRITE_TAC[cipher_stealing_encrypt; LET_DEF; LET_END_DEF; SUB_LIST_IDEMPOTENT] THEN
-      EXPAND_TAC "CC" THEN
-      REWRITE_TAC[GSYM (ASSUME `0x10 * l1_curr_blocks = l1_curr_len`)] THEN
-      REWRITE_TAC[ARITH_RULE `l1_curr_blocks * 0x10 = 0x10 * l1_curr_blocks`]
-    ]
+    (* Subgoal 5: after the loop, at i = 0, the block at ctxt_p + l1_curr_len
+       is PP. Its encryption is stored there, and with the tail stored by the
+       loop the output is the cipher stealing of aes256_xts_encrypt_tail. *)
+    ARM_SIM_TAC AES256_XTS_ENCRYPT_EXEC (1--33) THEN
+    UNDISCH_THEN `l1_curr_len + 16 + val (tail_len:int64) = vallen` (SUBST1_TAC o SYM) THEN
+    MATCH_MP_TAC BREAK_DATA_INTO_PARTS_ENCRYPT THEN
+    CONV_TAC(ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV) THEN REPEAT CONJ_TAC THENL
+     [ASM_SIMP_TAC[LENGTH_APPEND; LENGTH_OF_INT128_TO_BYTES; LENGTH_SUB_LIST; SUB_0; LE_REFL;
+                   ARITH_RULE `t < 16 ==> MIN t 16 = t`];
+      ASM_SIMP_TAC[EL_APPEND];
+      (* The block stored is the AES-XTS encryption of PP. *)
+      ASM_SIMP_TAC[SUB_LIST_APPEND_RIGHT_LEMMA; SUB_LIST_APPEND_LEFT;
+                   LENGTH_OF_INT128_TO_BYTES; LE_REFL; SUB_LIST_OF_INT128_TO_BYTES;
+                   GSYM READ_BYTES128_EQ_BYTES8] THEN
+      EXPAND_TAC "key1_lst" THEN
+      REWRITE_TAC(AES256_XTS_ENCRYPT_ROUND_AES256_ENCRYPT :: aes256_encrypt ::
+                  aes256_encrypt_round :: aese :: aesmc :: EL_15_128_CLAUSES) THEN
+      CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN REWRITE_TAC[WORD_XOR_SYM];
+      ASM_SIMP_TAC[APPEND_ASSOC; SUB_LIST_APPEND_RIGHT_LEMMA; LENGTH_APPEND;
+                   LENGTH_OF_INT128_TO_BYTES; SUB_LIST_IDEMPOTENT; EL_SUB_LIST; LT_IMP_LE]]
   ] (* end of loop invariant proof. *)
 );;
 
@@ -2627,7 +1692,7 @@ let AES_XTS_ENCRYPT_LT_2BLOCK_CORRECT = time prove(
     SUBGOAL_THEN
       `ival (word_sub (len:int64) (word 0x10)) < &0x0
       <=> ~(ival (len:int64) - &0x10 = ival (word_sub (len:int64) (word 0x10)))` MP_TAC THENL
-    [ MP_TAC (BITBLAST_RULE (* put in tips doc. Q: When to use it vs. ARITH_RULE? *)
+    [ MP_TAC (BITBLAST_RULE
         `val (len:int64) >= 0x10 ==> val len < 0x20 ==>
         ival (word_sub len (word 0x10)) >= &0x0`) THEN
       ASM_REWRITE_TAC[] THEN
@@ -2669,13 +1734,7 @@ let AES_XTS_ENCRYPT_LT_2BLOCK_CORRECT = time prove(
       REWRITE_TAC[VAL_WORD_0]; ALL_TAC ] THEN
 
     XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-    (* `word_add ptxt_p (word 0x10) = word_add ptxt_p (word (acc_len num_5blocks len_full_blocks)) /\
-        word_add ctxt_p (word 0x10) = word_add ctxt_p (word (acc_len num_5blocks len_full_blocks)) /\
-        calculate_tweak 0x1 iv key2_lst = calculate_tweak (acc_blocks num_5blocks len_full_blocks true) iv key2_lst /\
-        (forall i.
-              i < val (word (acc_len num_5blocks len_full_blocks))
-              ==> read (memory :> bytes8 (word_add ctxt_p (word i))) s118 =
-                  EL i  (aes256_xts_encrypt pt_in (acc_len num_5blocks len_full_blocks) iv  key1_lst key2_lst))` *)
+
     REPEAT CONJ_TAC THENL
     [
       ASM_REWRITE_TAC[acc_len] THEN CONV_TAC NUM_REDUCE_CONV;
@@ -2810,7 +1869,7 @@ let AES_XTS_ENCRYPT_LT_3BLOCK_CORRECT = time prove(
     SUBGOAL_THEN
       `ival (word_sub (len:int64) (word 0x10)) < &0x0
       <=> ~(ival (len:int64) - &0x10 = ival (word_sub (len:int64) (word 0x10)))` MP_TAC THENL
-    [ MP_TAC (BITBLAST_RULE (* put in tips doc. Q: When to use it vs. ARITH_RULE? *)
+    [ MP_TAC (BITBLAST_RULE
         `~(val (len:int64) < 0x20) ==> val len < 0x30 ==>
         ival (word_sub len (word 0x10)) >= &0x0`) THEN
       ASM_REWRITE_TAC[] THEN
@@ -2842,7 +1901,7 @@ let AES_XTS_ENCRYPT_LT_3BLOCK_CORRECT = time prove(
     ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (88--148) THEN
     XTSENC_TAC `Q0:(armstate,int128)component`    `0` `0` THEN
     XTSENC_TAC `Q1:(armstate,int128)component` `0x10` `1` THEN
-    (* until b .Lxts_enc_done = arm_B (word xxx) *)
+    (* until b .Lxts_enc_done = arm_B (word 0xac) *)
     ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (149--158) THEN
     TWEAK_TAC `Q6:(armstate,int128)component` `2:num` `1:num` THEN
     XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
@@ -2980,7 +2039,7 @@ let AES_XTS_ENCRYPT_LT_4BLOCK_CORRECT = time prove(
     SUBGOAL_THEN
       `ival (word_sub (len:int64) (word 0x10)) < &0x0
       <=> ~(ival (len:int64) - &0x10 = ival (word_sub (len:int64) (word 0x10)))` MP_TAC THENL
-    [ MP_TAC (BITBLAST_RULE (* put in tips doc. Q: When to use it vs. ARITH_RULE? *)
+    [ MP_TAC (BITBLAST_RULE
         `~(val (len:int64) < 0x30) ==> val len < 0x40 ==>
         ival (word_sub len (word 0x10)) >= &0x0`) THEN
       ASM_REWRITE_TAC[] THEN
@@ -3015,7 +2074,7 @@ let AES_XTS_ENCRYPT_LT_4BLOCK_CORRECT = time prove(
     XTSENC_TAC  `Q0:(armstate,int128)component`    `0` `0` THEN
     XTSENC_TAC  `Q1:(armstate,int128)component` `0x10` `1` THEN
     XTSENC_TAC `Q24:(armstate,int128)component` `0x20` `2` THEN
-    (* until b .Lxts_enc_done = arm_B (word xxx) *)
+    (* until b .Lxts_enc_done = arm_B (word 0x1c8) *)
     ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (188--198) THEN
     TWEAK_TAC `Q6:(armstate,int128)component` `3:num` `2:num` THEN
     XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
@@ -3154,7 +2213,7 @@ let AES_XTS_ENCRYPT_LT_5BLOCK_CORRECT = time prove(
     SUBGOAL_THEN
       `ival (word_sub (len:int64) (word 0x10)) < &0x0
       <=> ~(ival (len:int64) - &0x10 = ival (word_sub (len:int64) (word 0x10)))` MP_TAC THENL
-    [ MP_TAC (BITBLAST_RULE (* put in tips doc. Q: When to use it vs. ARITH_RULE? *)
+    [ MP_TAC (BITBLAST_RULE
         `~(val (len:int64) < 0x40) ==> val len < 0x50 ==>
         ival (word_sub len (word 0x10)) >= &0x0`) THEN
       ASM_REWRITE_TAC[] THEN
@@ -3192,7 +2251,7 @@ let AES_XTS_ENCRYPT_LT_5BLOCK_CORRECT = time prove(
     XTSENC_TAC  `Q1:(armstate,int128)component` `0x10` `1` THEN
     XTSENC_TAC `Q24:(armstate,int128)component` `0x20` `2` THEN
     XTSENC_TAC `Q25:(armstate,int128)component` `0x30` `3` THEN
-    (* until b .Lxts_enc_done = arm_B (word xxx) *)
+    (* until b .Lxts_enc_done = arm_B (word 0x368) *)
     ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (228--238) THEN
     TWEAK_TAC `Q6:(armstate,int128)component` `4:num` `3:num` THEN
     XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
@@ -3227,24 +2286,78 @@ let AES_XTS_ENCRYPT_LT_5BLOCK_CORRECT = time prove(
   ASM_ARITH_TAC
 );;
 
+(* Storing the encryption of block k at offset 16 * k extends a correct
+   output prefix of 16 * k bytes to one of 16 * k + 16 bytes. The equations
+   on m, a and b let the caller keep the offsets in the forms the symbolic
+   simulation produced. *)
+let AES256_XTS_ENCRYPT_PREFIX_STEP = prove
+ (`!ct_ptr pt iv key1 key2 s m a b k.
+     read (memory :> bytes128 (word_add ct_ptr (word a))) s =
+     aes256_xts_encrypt_round (bytes_to_int128 (SUB_LIST (b,16) pt))
+       (calculate_tweak k iv key2) key1
+     ==> (m = a + 16 /\ a = 16 * k /\ b = a) /\
+         (!j. j < a
+              ==> read (memory :> bytes8 (word_add ct_ptr (word j))) s =
+                  EL j (aes256_xts_encrypt pt a iv key1 key2))
+     ==> (!j. j < m
+              ==> read (memory :> bytes8 (word_add ct_ptr (word j))) s =
+                  EL j (aes256_xts_encrypt pt m iv key1 key2))`,
+  REPEAT GEN_TAC THEN DISCH_TAC THEN
+  DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC) THEN
+  MAP_EVERY UNDISCH_TAC [`b:num = a`; `a = 16 * k`; `m = a + 16`] THEN
+  REPEAT(DISCH_THEN SUBST_ALL_TAC) THEN
+  MP_TAC(ISPECL [`16 * k + 16`; `ct_ptr:int64`;
+    `aes256_xts_encrypt pt (16 * k + 16) iv key1 key2`; `s:armstate`]
+    BYTE_LIST_TO_NUM_THM) THEN
+  MP_TAC(ISPECL [`16 * k`; `ct_ptr:int64`;
+    `aes256_xts_encrypt pt (16 * k) iv key1 key2`; `s:armstate`]
+    BYTE_LIST_TO_NUM_THM) THEN
+  REWRITE_TAC[ARITH_RULE `16 * k + 16 = 16 * (k + 1)`;
+              LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS; LE_REFL] THEN
+  DISCH_THEN(fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th])) THEN
+  DISCH_THEN SUBST1_TAC THEN
+  REWRITE_TAC[ARITH_RULE `16 * (k + 1) = 16 * k + 16`] THEN
+  MATCH_MP_TAC(REWRITE_RULE[IMP_IMP] READ_BYTES_AND_BYTE128_SPLIT) THEN
+  ASM_REWRITE_TAC[SUB_LIST_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS;
+    ARITH_RULE `16 * k + 16 = 16 * (k + 1)`;
+    LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS; LE_REFL] THEN
+  SIMP_TAC[SUB_LIST_LENGTH_IMPLIES; LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
+  REWRITE_TAC[aes256_xts_encrypt; ARITH_RULE `~(16 * (k + 1) < 16)`] THEN
+  SIMP_TAC[MOD_MULT; DIV_MULT; ARITH_EQ; SUB_0] THEN
+  CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
+  SIMP_TAC[MOD_MULT; DIV_MULT; ARITH_EQ; SUB_0; ADD_SUB] THEN
+  COND_CASES_TAC THENL
+   [SUBGOAL_THEN `k = 0` SUBST1_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
+    SIMP_TAC[SUB_LIST_LENGTH_IMPLIES; LENGTH_OF_AES256_XTS_ENCRYPT_TAIL;
+             ARITH_RULE `16 * 0 = 0 /\ 16 + MIN 0 16 = 16`] THEN
+    REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK; MULT_CLAUSES];
+    ALL_TAC] THEN
+  SUBGOAL_THEN
+   `LENGTH (aes256_xts_encrypt_rec 0 ((k + 1) - 2) pt iv key1 key2) = 16 * k`
+  ASSUME_TAC THENL
+   [REWRITE_TAC[LENGTH_OF_AES256_XTS_ENCRYPT_REC] THEN ASM_ARITH_TAC;
+    ALL_TAC] THEN
+  ASM_SIMP_TAC[SUB_LIST_APPEND_RIGHT_LEMMA; SUB_LIST_LENGTH_IMPLIES;
+               LENGTH_OF_AES256_XTS_ENCRYPT_TAIL; ARITH_RULE `16 + MIN 0 16 = 16`] THEN
+  REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK; MULT_SYM]);;
 
-(*
-void aes_xts_encrypt(const uint8_t *in, uint8_t *out, size_t length,
-                        const s2n_bignum_AES_KEY *key1, const s2n_bignum_AES_KEY *key2,
-                        const uint8_t iv[16])
-*)
-(* The length of the first n blocks of the output is 16 * n, and so it is the
-   prefix of that length: the side goal of each full-block store.            *)
-let FULL_BLOCKS_LENGTH_TAC n =
-  MP_TAC (SPECL [n; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-    `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-  REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-  CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-  IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN ARITH_TAC;;
+(* Extend the output prefix in the goal by one of the stored blocks. *)
+let ENCRYPT_PREFIX_STEP_TAC =
+  FIRST_ASSUM(fun th ->
+    MATCH_MP_TAC(MATCH_MP AES256_XTS_ENCRYPT_PREFIX_STEP th) THEN
+    CONJ_TAC THENL [ARITH_TAC; ALL_TAC]);;
 
-(* An input shorter than 0x50 (encrypt) or 0x60 (decrypt) bytes: the case is
-   the theorem th for that length range, AES_XTS_..._LT_<n>BLOCK_CORRECT.    *)
-let LT_BLOCKS_TAC th =
+(* Split on the tail-dispatch comparison just simulated, in that form. *)
+let TAIL_DISPATCH_TAC =
+  FIRST_X_ASSUM(MP_TAC o REWRITE_RULE[MATCH_MP TAIL_DISPATCH_CONDITIONS (ASSUME
+    `val (num_5blocks:int64) * 0x50 <= val (len_full_blocks:int64)`)]) THEN
+  COND_CASES_TAC THEN DISCH_TAC;;
+
+(* Close the goal with th, the correctness theorem of one part of the
+   routine: an input length range below 0x50 (AES_XTS_ENCRYPT_LT_<n>BLOCK_CORRECT)
+   or the cipher stealing after the five-block loop. The goal is an instance of
+   th once the code length, the key schedules and the frame are expanded. *)
+let ENCRYPT_PART_TAC th =
   MP_TAC th THEN
   REWRITE_TAC [(REWRITE_CONV [aes256_xts_encrypt_mc] THENC LENGTH_CONV)
                `LENGTH aes256_xts_encrypt_mc`] THEN
@@ -3258,7 +2371,7 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
     k1_0 k1_1 k1_2 k1_3 k1_4 k1_5 k1_6 k1_7 k1_8 k1_9 k1_10 k1_11 k1_12 k1_13 k1_14
     k2_0 k2_1 k2_2 k2_3 k2_4 k2_5 k2_6 k2_7 k2_8 k2_9 k2_10 k2_11 k2_12 k2_13 k2_14
     pc.
-    xts_compatible_buffers ptxt_p ctxt_p (val len) /\ PAIRWISE nonoverlapping
+    (ptxt_p = ctxt_p \/ nonoverlapping (ptxt_p,val len) (ctxt_p,val len)) /\ PAIRWISE nonoverlapping
     [(word pc, LENGTH aes256_xts_encrypt_mc);
     (ctxt_p, val len);
     (key1_p, 244);
@@ -3286,21 +2399,20 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
      MAYCHANGE [Q8; Q9; Q10; Q11; Q12; Q13; Q14; Q15],,
      MAYCHANGE [memory :> bytes(ctxt_p, val len)])`,
 
-  REWRITE_TAC [(REWRITE_CONV [aes256_xts_encrypt_mc] THENC LENGTH_CONV) `LENGTH aes256_xts_encrypt_mc`] THEN
-  REWRITE_TAC[set_key_schedule; byte_list_at; C_ARGUMENTS; SOME_FLAGS; PAIRWISE; ALL;
+  REWRITE_TAC[GSYM xts_compatible_buffers] THEN
+  REWRITE_TAC[(REWRITE_CONV [aes256_xts_encrypt_mc] THENC LENGTH_CONV) `LENGTH aes256_xts_encrypt_mc`;
+              set_key_schedule; byte_list_at; C_ARGUMENTS; SOME_FLAGS; PAIRWISE; ALL;
               MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN
   REPEAT STRIP_TAC THEN
 
   (* Break len into full blocks and tail *)
-  SUBGOAL_THEN `word_add (word_and len (word 0xf))
-    (word_and len (word 0xfffffffffffffff0)) = len:int64` ASSUME_TAC THENL
-  [REWRITE_TAC[word_split_lemma]; ALL_TAC] THEN
-  ABBREV_TAC `len_full_blocks:int64 = word_and len (word 0xfffffffffffffff0)` THEN
-  ABBREV_TAC `num_5blocks = (word (val (len_full_blocks:int64) DIV 0x50)):int64` THEN
-  ABBREV_TAC `tail_len:int64 = word_and len (word 0xf)` THEN
-
-  ABBREV_TAC `key1_lst:int128 list = [k1_0; k1_1; k1_2; k1_3; k1_4; k1_5; k1_6; k1_7; k1_8; k1_9; k1_10; k1_11; k1_12; k1_13; k1_14]` THEN
-  ABBREV_TAC `key2_lst:int128 list = [k2_0; k2_1; k2_2; k2_3; k2_4; k2_5; k2_6; k2_7; k2_8; k2_9; k2_10; k2_11; k2_12; k2_13; k2_14]` THEN
+  ASSUME_TAC(ISPEC `len:int64` word_split_lemma) THEN
+  MAP_EVERY ABBREV_TAC
+   [`len_full_blocks:int64 = word_and len (word 0xfffffffffffffff0)`;
+    `num_5blocks = (word (val (len_full_blocks:int64) DIV 0x50)):int64`;
+    `tail_len:int64 = word_and len (word 0xf)`;
+    `key1_lst:int128 list = [k1_0; k1_1; k1_2; k1_3; k1_4; k1_5; k1_6; k1_7; k1_8; k1_9; k1_10; k1_11; k1_12; k1_13; k1_14]`;
+    `key2_lst:int128 list = [k2_0; k2_1; k2_2; k2_3; k2_4; k2_5; k2_6; k2_7; k2_8; k2_9; k2_10; k2_11; k2_12; k2_13; k2_14]`] THEN
 
   (* Case splits on length:
     len < 16 -- error case
@@ -3314,55 +2426,29 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
           tweak is available from prior calculations. The order of the tweaks is not flipped,
           as in the case of decrypt, between the last block and the tail.
     *)
-  ASM_CASES_TAC `val (len:int64) < 0x50` THENL [
-    ASM_CASES_TAC `val (len:int64) < 0x20` THENL
-    [
-      LT_BLOCKS_TAC AES_XTS_ENCRYPT_LT_2BLOCK_CORRECT ; ALL_TAC  ] THEN
+  MAP_EVERY (fun (bound,th) ->
+      ASM_CASES_TAC bound THENL [ENCRYPT_PART_TAC th; ALL_TAC])
+   [`val (len:int64) < 0x20`, AES_XTS_ENCRYPT_LT_2BLOCK_CORRECT;
+    `val (len:int64) < 0x30`, AES_XTS_ENCRYPT_LT_3BLOCK_CORRECT;
+    `val (len:int64) < 0x40`, AES_XTS_ENCRYPT_LT_4BLOCK_CORRECT;
+    `val (len:int64) < 0x50`, AES_XTS_ENCRYPT_LT_5BLOCK_CORRECT] THEN
 
-    ASM_CASES_TAC `val (len:int64) < 0x30` THENL
-    [
-      LT_BLOCKS_TAC AES_XTS_ENCRYPT_LT_3BLOCK_CORRECT ; ALL_TAC  ] THEN
-
-    ASM_CASES_TAC `val (len:int64) < 0x40` THENL
-    [
-      LT_BLOCKS_TAC AES_XTS_ENCRYPT_LT_4BLOCK_CORRECT ; ALL_TAC  ] THEN
-
-    ASM_CASES_TAC `val (len:int64) < 0x50` THENL
-    [
-      LT_BLOCKS_TAC AES_XTS_ENCRYPT_LT_5BLOCK_CORRECT ; ALL_TAC  ] THEN
-
-    ASM_ARITH_TAC
-  ; ALL_TAC] THEN
-
-  (* Prove the bounds on len_full_blocks, num_5blocks and len and their relationships *)
-  SUBGOAL_THEN `~(val (len_full_blocks:int64) < 0x50)` ASSUME_TAC THENL
-  [ UNDISCH_TAC `~(val (len:int64) < 0x50)` THEN
-    UNDISCH_TAC `word_and len (word 0xfffffffffffffff0) = (len_full_blocks:int64)` THEN
-    MP_TAC (SPECL [`len:int64`; `len_full_blocks:int64`] LEN_FULL_BLOCKS_LO_BOUND_THM) THEN
-    SIMP_TAC[]; ALL_TAC] THEN
-
-  SUBGOAL_THEN `val (len_full_blocks:int64) <= 0x2 EXP 24` ASSUME_TAC THENL
-  [ UNDISCH_TAC `val (len:int64) <= 0x2 EXP 24` THEN
-    UNDISCH_TAC `word_and len (word 0xfffffffffffffff0) = (len_full_blocks:int64)` THEN
-    MP_TAC (SPECL [`len:int64`; `len_full_blocks:int64`] NUM_BLOCKS_HI_BOUND_THM) THEN
-    SIMP_TAC[]; ALL_TAC] THEN
-
-  SUBGOAL_THEN `0 < val (num_5blocks:int64)` ASSUME_TAC THENL
-  [ UNDISCH_TAC `word (val (len_full_blocks:int64) DIV 0x50) = (num_5blocks:int64)` THEN
-    UNDISCH_TAC `~(val (len_full_blocks:int64) < 0x50)` THEN
-    UNDISCH_TAC `val (len_full_blocks:int64) <= 0x2 EXP 24` THEN
-    MP_TAC (SPECL [`len_full_blocks:int64`; `num_5blocks:int64`]
-      NUM_5BLOCKS_LO_BOUND_THM) THEN SIMP_TAC[]
-    ; ALL_TAC] THEN
-
-  SUBGOAL_THEN `val (len_full_blocks:int64) <= val (len:int64)` ASSUME_TAC THENL
-  [ EXPAND_TAC "len_full_blocks" THEN SIMP_TAC[NUM_BLOCKS_LT_LEN_THM]; ALL_TAC] THEN
-
-  SUBGOAL_THEN `val (num_5blocks:int64) * 0x50 <= val (len_full_blocks:int64)` ASSUME_TAC THENL
-  [ EXPAND_TAC "num_5blocks" THEN
-    REWRITE_TAC [VAL_WORD; DIMINDEX_64] THEN
-    UNDISCH_TAC `val (len_full_blocks:int64) <= 0x2 EXP 0x18` THEN
-    ARITH_TAC; ALL_TAC] THEN
+  (* Prove once and for all the bounds for len_full_blocks and num_5blocks *)
+  SUBGOAL_THEN `~(val (len_full_blocks:int64) < 0x50) /\
+                val len_full_blocks <= 2 EXP 24 /\
+                val len_full_blocks <= val (len:int64)`
+  STRIP_ASSUME_TAC THENL
+   [ASM_MESON_TAC[LEN_FULL_BLOCKS_LO_BOUND_THM; NUM_BLOCKS_HI_BOUND_THM;
+                  NUM_BLOCKS_LT_LEN_THM];
+    ALL_TAC] THEN
+  SUBGOAL_THEN `0 < val (num_5blocks:int64) /\
+                val num_5blocks * 0x50 <= val (len_full_blocks:int64)`
+  STRIP_ASSUME_TAC THENL
+   [MP_TAC(SPECL [`len_full_blocks:int64`; `num_5blocks:int64`]
+      NUM_5BLOCKS_LO_BOUND_THM) THEN
+    EXPAND_TAC "num_5blocks" THEN REWRITE_TAC[VAL_WORD; DIMINDEX_64] THEN
+    ASM_ARITH_TAC;
+    ALL_TAC] THEN
 
   (* Verify properties of the program until the beginning of the loop.
      This saves work in the second subgoal of the loop invariant and brings it here.
@@ -3400,91 +2486,53 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
   ` THEN
     CONJ_TAC THENL
     [
-      (* ===> Symbolic Simulation: Start symbolic simulation*)
-      ENSURES_INIT_TAC "s0" THEN
-      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (1--2) THEN
-
-      (* Discharge if condition *)
-      SUBGOAL_THEN
-        `ival (word_sub (len:int64) (word 0x10)) < &0x0
-          <=> ~(ival (len:int64) - &0x10 = ival (word_sub (len:int64) (word 0x10)))` MP_TAC THENL
-      [ MP_TAC (BITBLAST_RULE
-          `val (len:int64) >= 0x10 ==> val len <= 2 EXP 0x18 ==>
-            ival (word_sub len (word 0x10)) >= &0x0`) THEN
-        ASM_REWRITE_TAC[] THEN
-        MP_TAC (BITBLAST_RULE
-          `val (len:int64)  >= 0x10 ==> val len <= 2 EXP 0x18 ==>
-            ival (len:int64) - &0x10 = ival (word_sub len (word 0x10))`) THEN
-        ASM_REWRITE_TAC[] THEN
-        ARITH_TAC;(* works on the goal; that's why we bring the assumptions we want as antecedents of the goal *)
-        ALL_TAC
-      ] THEN
-      ASM_REWRITE_TAC[] THEN
-      DISCH_TAC THEN POP_ASSUM(fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th])) THEN
-      (* Try DISCH_THEN(RULE_ASSUM_TAC o REWRITE_RULE o CONJUNCTS) *)
+      (* None of the length checks before the five-block loop is taken: not
+         the signed check of len against 16, since 16 <= val len <= 2 EXP 24,
+         nor those of len_full_blocks against 0x20, 0x30, 0x40 and 0x50. The
+         simulation resolves each of these branches from the facts below and,
+         for 0x50, from the bounds above. *)
+      SUBGOAL_THEN `~(val (len_full_blocks:int64) < 0x20) /\
+                    ~(val len_full_blocks < 0x30) /\ ~(val len_full_blocks < 0x40)`
+      STRIP_ASSUME_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
+      MP_TAC(BITBLAST_RULE
+       `val (len:int64) >= 16 ==> val len <= 2 EXP 24
+        ==> (ival (word_sub len (word 0x10)) < &0x0 <=>
+             ~(ival len - &0x10 = ival (word_sub len (word 0x10))))`) THEN
+      ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
 
       (* ===> Symbolic Simulation: Symbolic execution for initialization of tweak *)
-      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (3--65) THEN
+      ENSURES_INIT_TAC "s0" THEN
+      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (1--65) THEN
       (* Prove Q6 stores initial tweak *)
       FIRST_X_ASSUM(MP_TAC o SPEC `(calculate_tweak 0 iv key2_lst)`
           o  MATCH_MP (MESON[] `read Q6 s = a ==> !a'. a = a' ==> read Q6 s = a'`)) THEN
         ANTS_TAC THENL
-        [REWRITE_TAC[CONJUNCT1 calculate_tweak] THEN
-          EXPAND_TAC "key2_lst" THEN
-          REWRITE_TAC[XTS_INIT_TWEAK_AES256_ENCRYPT] THEN AESENC_TAC; DISCH_TAC] THEN
+        [EXPAND_TAC "key2_lst" THEN
+          REWRITE_TAC[CONJUNCT1 calculate_tweak; XTS_INIT_TWEAK_AES256_ENCRYPT] THEN
+          AESENC_TAC; DISCH_TAC] THEN
 
-      (* ===> Symbolic Simulation: Symbolic simulating until next branch:
+      (* ===> Symbolic Simulation: Symbolic simulating until the next tweak:
                 - iv for second block
-                - load key schedule *)
-      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (66--77) THEN
-      (* Branching on x2 *)
-      (* Eliminate 1 block case *)
-      SUBGOAL_THEN `~(val (len_full_blocks:int64) < 0x20)` MP_TAC THENL
-      [ UNDISCH_TAC `~(val (len_full_blocks:int64) < 0x50)` THEN ARITH_TAC;
-        DISCH_THEN(RULE_ASSUM_TAC o REWRITE_RULE o CONJUNCTS)] THEN
-
-      (* Prove x9, x10 store lower and upper halves of tweak 1 and Q8 stores the full tweak 1 *)
-      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (78--87) THEN
+                - load key schedule
+                - x9, x10 store lower and upper halves of tweak 1, and Q8 the
+                  full tweak 1 *)
+      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (66--87) THEN
       TWEAK_TAC `Q8:(armstate,int128)component` `1:num` `0:num` THEN
-
-      (* Eliminate 2 blocks case *)
-      SUBGOAL_THEN `~(val (len_full_blocks:int64) < 0x30)` MP_TAC THENL
-      [ UNDISCH_TAC `~(val (len_full_blocks:int64) < 0x50)` THEN ARITH_TAC;
-        DISCH_THEN(RULE_ASSUM_TAC o REWRITE_RULE o CONJUNCTS)] THEN
-      (* prove Q9 stores tweak of 3rd block (index 2) *)
-      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (88--95) THEN (* TODO: How is the last parameter in TWEAK_TAC `0` in the upcoming ones? *)
+      (* Q9, Q10 and Q11 store the tweaks of blocks 2, 3 and 4 *)
+      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (88--95) THEN
       TWEAK_TAC `Q9:(armstate,int128)component` `2:num` `0:num` THEN
-      (* Eliminate 3 blocks case *)
-      SUBGOAL_THEN `~(val (len_full_blocks:int64) < 0x40)` MP_TAC THENL
-      [ UNDISCH_TAC `~(val (len_full_blocks:int64) < 0x50)` THEN ARITH_TAC;
-        DISCH_THEN(RULE_ASSUM_TAC o REWRITE_RULE o CONJUNCTS)] THEN
-      (* prove Q10 stores tweak of 4th block (index 3) *)
       ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (96--103) THEN
       TWEAK_TAC `Q10:(armstate,int128)component` `3:num` `0:num` THEN
-      (* Eliminate 4 blocks case, proven by the assumption ~(len_full_blocks < 0x50)*)
-      (* prove Q11 stores tweak of 5th block (index 4) *)
       ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (105--110) THEN
       TWEAK_TAC `Q11:(armstate,int128)component` `4:num` `0:num` THEN
 
-      (* Prove the optimized udiv is basically udiv *)
       ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (111--114) THEN
-      SUBGOAL_THEN `word_ushr
-          ((word ((val (len_full_blocks:int64) * 0xcccccccccccccccd) DIV 0x2 EXP 0x40)):int64)
-          0x6 =
-        word ((val len_full_blocks) DIV 0x50)` ASSUME_TAC THENL
-      [ MP_TAC (BITBLAST_RULE `val (len_full_blocks:int64) < 2 EXP 64`) THEN
-        REWRITE_TAC[word_ushr] THEN
-        MP_TAC (SPECL [`val (len_full_blocks:int64)`] UDIV_OPT_THM) THEN SIMP_TAC[]
-        ; ALL_TAC] THEN
-      POP_ASSUM(fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th])) THEN
 
-      ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-      REPEAT CONJ_TAC THENL
-      [ ASM_REWRITE_TAC[byte_list_at];
-        REWRITE_TAC[aes256_xts_encrypt] THEN
-        CONV_TAC (DEPTH_CONV NUM_RED_CONV) THEN
-        ASM_REWRITE_TAC[byte_list_at] THEN
-        REWRITE_TAC[VAL_WORD_0] THEN ARITH_TAC ]
+      (* The input is unchanged and the output prefix of length 0 is empty; X8
+         is num_5blocks, the quotient by 0x50 as computed by the optimized
+         udiv (UDIV_OPT_THM). *)
+      ENSURES_FINAL_STATE_TAC THEN
+      ASM_SIMP_TAC[byte_list_at; VAL_WORD_0; LT; word_ushr; UDIV_OPT_THM; VAL_BOUND_64]
       ; ALL_TAC
   ] THEN
 
@@ -3514,8 +2562,8 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
     `pc + 0x430` (* loop backedge branch PC *)
     `\i s.
           // loop invariant at the end of the loop iteration
-         (read X0  s = word_add ptxt_p (word_mul (word 0x50) (word i)) /\
-          read X1  s = word_add ctxt_p (word_mul (word 0x50) (word i)) /\
+         (read X0  s = word_add ptxt_p (word (0x50 * i)) /\
+          read X1  s = word_add ctxt_p (word (0x50 * i)) /\
           read X21 s = tail_len /\
           read X3 s = key1_p /\
           read X2  s = word_sub len_full_blocks (word_mul (word 0x50) (word i)) /\
@@ -3533,8 +2581,8 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
           read Q18 s = k1_8 /\ read Q19 s = k1_9 /\ read Q20 s = k1_10 /\ read Q21 s = k1_11 /\
           read Q22 s = k1_12 /\ read Q23 s = k1_13 /\ read Q7 s = k1_14 /\
           xts_unread pt_in ptxt_p (i*80) (val (len:int64)) s /\
-          byte_list_at (aes256_xts_encrypt pt_in (i * 0x50) iv key1_lst key2_lst)
-                          ctxt_p (word (i * 0x50)) s) /\
+          byte_list_at (aes256_xts_encrypt pt_in (0x50 * i) iv key1_lst key2_lst)
+                          ctxt_p (word (0x50 * i)) s) /\
           // loop backedge condition
           (read ZF s <=> i = val (num_5blocks:int64))` THEN
     ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
@@ -3543,67 +2591,39 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
         0 < `val (num_5blocks:int64)`
         automatically discharged by asm *)
 
-      (* Subgoal 2. Invariant holds before entering the loop *)
-      REWRITE_TAC[byte_list_at] THEN
-      REWRITE_TAC[xts_unread; ARITH_RULE `0 * 80 <= j <=> T`] THEN
-      ENSURES_INIT_TAC "s0" THEN
-      ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-      REPEAT CONJ_TAC THENL
-      [ WORD_ARITH_TAC; WORD_ARITH_TAC; WORD_ARITH_TAC; WORD_ARITH_TAC;
-        CONV_TAC NUM_REDUCE_CONV;
-        CONV_TAC NUM_REDUCE_CONV;
-        CONV_TAC NUM_REDUCE_CONV;
-        CONV_TAC NUM_REDUCE_CONV;
-        CONV_TAC NUM_REDUCE_CONV;
-        CONV_TAC NUM_REDUCE_CONV;
-        CONV_TAC NUM_REDUCE_CONV;
-        CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[VAL_WORD_0] THEN ARITH_TAC ];
+      (* Subgoal 2. Invariant holds before entering the loop: at i = 0 it is
+         the precondition, with an empty output prefix. *)
+      REWRITE_TAC[byte_list_at; xts_unread; MULT_CLAUSES; ADD_CLAUSES; LE_0;
+                  WORD_MUL_0; WORD_ADD_0; WORD_SUB_0; VAL_WORD_0; LT] THEN
+      ARM_SIM_TAC AES256_XTS_ENCRYPT_EXEC [];
 
       (* Subgoal 3: inductive step in the loop body *)
       REPEAT STRIP_TAC THEN
 
-      SUBGOAL_THEN `i * 0x50 + 0x50 <= val (len:int64)` ASSUME_TAC THENL
-      [
-        SUBGOAL_THEN `i + 1 <= val (num_5blocks:int64)` MP_TAC THENL
-          [ ASM_ARITH_TAC; ALL_TAC ] THEN
-        SUBGOAL_THEN `val (len_full_blocks:int64) <= val (len:int64)` ASSUME_TAC THENL
-          [ EXPAND_TAC "len_full_blocks" THEN SIMP_TAC[NUM_BLOCKS_LT_LEN_THM]; ALL_TAC ] THEN
-        SUBGOAL_THEN `val (num_5blocks:int64) * 0x50 <= val (len:int64)` ASSUME_TAC THENL
-          [ EXPAND_TAC "num_5blocks" THEN
-            REWRITE_TAC [VAL_WORD; DIMINDEX_64] THEN
-            UNDISCH_TAC `val (len_full_blocks:int64) <= val (len:int64)` THEN
-            ARITH_TAC; ALL_TAC ] THEN
-        SUBGOAL_THEN `(i + 1) * 0x50 <= val (len:int64)` MP_TAC THENL
-          [ ASM_ARITH_TAC; ALL_TAC ] THEN
-        ARITH_TAC; ALL_TAC
-      ] THEN
-
-      MATCH_MP_TAC ENSURES_FRAME_SUBSUMED THEN
-      EXISTS_TAC `MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
-        MAYCHANGE [X19; X20; X21; X22],,
-        MAYCHANGE [Q8; Q9; Q10; Q11; Q12; Q13; Q14; Q15],,
-        MAYCHANGE [memory :> bytes128 (word_add ctxt_p (word (0x50 * i)));
-                   memory :> bytes128 (word_add ctxt_p (word (0x50 * i + 0x10)));
-                   memory :> bytes128 (word_add ctxt_p (word (0x50 * i + 0x20)));
-                   memory :> bytes128 (word_add ctxt_p (word (0x50 * i + 0x30)));
-                   memory :> bytes128 (word_add ctxt_p (word (0x50 * i + 0x40)))]` THEN
-      REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN
-      CONJ_TAC THENL[
-        REPEAT (GEN_REWRITE_TAC ONCE_DEPTH_CONV [GSYM SEQ_ASSOC] THEN
-                MATCH_MP_TAC SUBSUMED_SEQ THEN REWRITE_TAC[SUBSUMED_REFL]) THEN
-        (* see https://hol-light.zulipchat.com/#narrow/channel/474190-s2n-bignum/topic/.E2.9C.94.20SUBSUMED_MAYCHANGE.20proof/near/541307474 *)
-        ABBREV_TAC `vallen = val (len:int64)` THEN
-        SUBSUMED_MAYCHANGE_TAC; ALL_TAC
-      ] THEN
+      (* The five blocks of the body are inside the buffers, and the bounds of
+         the output prefix and the new loop count as numbers: the quantified
+         prefix assumption survives the stores of the body only in that form. See:
+         https://hol-light.zulipchat.com/#narrow/channel/474190-s2n-bignum/topic/.E2.9C.94.20Symbolic.20simulation.20removed.20assumption/with/541554894 *)
+      SUBGOAL_THEN `i * 0x50 + 0x50 <= val (len:int64) /\
+                    val (word (0x50 * i):int64) = 0x50 * i /\
+                    val (word (0x50 * (i + 1)):int64) = 0x50 * (i + 1) /\
+                    val (word (i + 1):int64) = i + 1`
+      STRIP_ASSUME_TAC THENL
+       [REPEAT CONJ_TAC THEN TRY(MATCH_MP_TAC VAL_WORD_EQ) THEN
+        REWRITE_TAC[DIMINDEX_64] THEN ASM_ARITH_TAC;
+        ALL_TAC] THEN
 
       (* ===> Symbolic Simulation: Start symbolic simulation*)
       ASM_REWRITE_TAC[byte_list_at] THEN
-      XTS_KEEP_UNREAD_TAC THEN REWRITE_TAC[xts_unread] THEN
-      ENSURES_INIT_TAC "s0" THEN
+      CONV_TAC (RATOR_CONV (RATOR_CONV (RAND_CONV (DEPTH_CONV (REWR_CONV xts_unread))))) THEN
+      ENSURES_INIT_TAC "s0" THEN XTS_CAPTURE_INPUT_TAC `pt_in:byte list` (fun src initial ->
 
-      (* List values for ptxt_p + [0 .. 0x40] *)
+      (* The five input blocks at ptxt_p + 0x50 * i + [0 .. 0x40], each address
+         as one offset word (0x50 * i + k), the form the loads compute. *)
       MP_TAC (SPECL [`ptxt_p:int64`; `i:num`; `len:int64`; `pt_in:byte list`; `s0:armstate`] READ_BL_LEMMA) THEN
-      ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
+      ASM_REWRITE_TAC[WORD_RULE `word_mul (word 0x50) (word i):int64 = word(0x50 * i)`;
+                      WORD_ADD_ASSOC_CONSTS] THEN
+      REPEAT STRIP_TAC THEN
       (* Prove Q0, Q1, Q24, Q25, Q26 stores correct plaintext *)
       (* and prove Q6, Q8, Q9, Q10, Q11 stores correct tweak: *)
       (* Run simulation until after every ciphertext block and new tweak are calculated
@@ -3630,577 +2650,70 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
       XTSENC_TAC `Q25:(armstate,int128)component` `i * 0x50 + 0x30` `i * 0x5 + 0x3` THEN
       XTSENC_TAC `Q26:(armstate,int128)component` `i * 0x50 + 0x40` `i * 0x5 + 0x4` THEN
 
-      (* The following lemmas are for NONSELFMODIFYING_STATE_UPDATE_TAC when store back to ctxt_p,
-         and for the MAYCHANGE clauses *)
-      RULE_ASSUM_TAC(REWRITE_RULE
-        [WORD_RULE `word_mul (word 0x50) (word i):int64 = word(0x50 * i)`]) THEN
-
-      (*
- 38 [`forall i'.
-          i' < val (word (i * 0x50)).  ====> becomes 0x50 * i
-          ==> read (memory :> bytes8 (word_add ctxt_p (word i'))) s183 =
-              EL i'
-              (aes256_xts_encrypt pt_in (i * 0x50) iv key1_lst key2_lst)`]
- 39 [`forall i'.
-          i' < val len
-          ==> read (memory :> bytes8 (word_add ptxt_p (word i'))) s183 =
-              EL i' pt_in`]
-      *)
-      (* Rewrite to help reasoning about nonoverlapping
-         so that the universally quantified assumption stays.
-         See: https://hol-light.zulipchat.com/#narrow/channel/474190-s2n-bignum/topic/.E2.9C.94.20Symbolic.20simulation.20removed.20assumption/with/541554894 *)
-      SUBGOAL_THEN `val ((word (i * 0x50)):int64) = 0x50 * i` MP_TAC THENL [
-        IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN ASM_ARITH_TAC; ALL_TAC] THEN
-      DISCH_THEN(RULE_ASSUM_TAC o REWRITE_RULE o CONJUNCTS) THEN
-
       (* Simulate until end of loop *)
       ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (184--188) THEN
+      XTS_FINAL_UNREAD_TAC src initial THEN
       ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-      REPEAT CONJ_TAC THENL
-      (*
-      val it : goalstack = 13 subgoals (16 total)
+      REWRITE_TAC[ARITH_RULE `(i + 1) * 5 = i * 5 + 5 /\ (i + 1) * 5 + 1 = i * 5 + 6 /\
+                              (i + 1) * 5 + 2 = i * 5 + 7 /\ (i + 1) * 5 + 3 = i * 5 + 8 /\
+                              (i + 1) * 5 + 4 = i * 5 + 9`;
+                  WORD_RULE `word_sub (word_sub x (word j)) (word k):int64 =
+                             word_sub x (word (j + k))`;
+                  ARITH_RULE `0x50 * (i + 1) = 0x50 * i + 0x50`] THEN
+      ASM_REWRITE_TAC[VAL_WORD_SUB_EQ_0] THEN REPEAT CONJ_TAC THEN
+      TRY(CONV_TAC WORD_RULE) THEN TRY ARITH_TAC THEN
+      (* The five blocks just stored extend the correct output prefix. *)
+      REPEAT ENCRYPT_PREFIX_STEP_TAC THEN ASM_REWRITE_TAC[] THEN
+      (* What is left is the frame: the five stores are inside the output
+         buffer. SUBSUMED_MAYCHANGE_TAC proves the bounds with SIMPLE_ARITH_TAC,
+         which ignores assumptions about val terms, so the length is named
+         first. See https://hol-light.zulipchat.com/#narrow/channel/474190-s2n-bignum/topic/.E2.9C.94.20SUBSUMED_MAYCHANGE.20proof/near/541307474 *)
+      ABBREV_TAC `vallen = val (len:int64)` THEN MONOTONE_MAYCHANGE_TAC);
 
-`word_add (word_add ptxt_p (word (0x50 * i))) (word 0x50) =
- word_add ptxt_p (word_mul (word 0x50) (word (i + 0x1))) /\
- word_add (word_add ctxt_p (word (0x50 * i))) (word 0x50) =
- word_add ctxt_p (word_mul (word 0x50) (word (i + 0x1))) /\
- word_sub (word_sub len_full_blocks (word (0x50 * i))) (word 0x50) =
- word_sub len_full_blocks (word_mul (word 0x50) (word (i + 0x1))) /\
- word_sub (word_sub num_5blocks (word i)) (word 0x1) =
- word_sub num_5blocks (word (i + 0x1)) /\
- word_zx (calculate_tweak (i * 0x5 + 0x9) iv key2_lst) =
- word_zx (calculate_tweak ((i + 0x1) * 0x5 + 0x4) iv key2_lst) /\
- word_subword (calculate_tweak (i * 0x5 + 0x9) iv key2_lst) (0x40,0x40) =
- word_subword (calculate_tweak ((i + 0x1) * 0x5 + 0x4) iv key2_lst)
- (0x40,0x40) /\
- calculate_tweak (i * 0x5 + 0x5) iv key2_lst =
- calculate_tweak ((i + 0x1) * 0x5) iv key2_lst /\
- calculate_tweak (i * 0x5 + 0x6) iv key2_lst =
- calculate_tweak ((i + 0x1) * 0x5 + 0x1) iv key2_lst /\
- calculate_tweak (i * 0x5 + 0x7) iv key2_lst =
- calculate_tweak ((i + 0x1) * 0x5 + 0x2) iv key2_lst /\
- calculate_tweak (i * 0x5 + 0x8) iv key2_lst =
- calculate_tweak ((i + 0x1) * 0x5 + 0x3) iv key2_lst /\
- calculate_tweak (i * 0x5 + 0x9) iv key2_lst =
- calculate_tweak ((i + 0x1) * 0x5 + 0x4) iv key2_lst /\
- (forall i'.
-      i' < val (word ((i + 0x1) * 0x50))
-      ==> read (memory :> bytes8 (word_add ctxt_p (word i'))) s188 =
-          EL i'
-          (aes256_xts_encrypt pt_in ((i + 0x1) * 0x50) iv key1_lst key2_lst)) /\
- (val (word_sub (word_sub num_5blocks (word i)) (word 0x1)) = 0x0 <=>
-  i + 0x1 = val num_5blocks)`
-      *)
-      [ REWRITE_TAC[WORD_RULE `word_mul (word 0x50) (word (i + 1)):int64 = word_add (word(0x50 * i)) (word 0x50)`] THEN
-        REWRITE_TAC[WORD_ADD_ASSOC];
-        REWRITE_TAC[WORD_RULE `word_mul (word 0x50) (word (i + 1)):int64 = word_add (word(0x50 * i)) (word 0x50)`] THEN
-        REWRITE_TAC[WORD_ADD_ASSOC];
-        REWRITE_TAC[WORD_RULE `word_mul (word 0x50) (word (i + 1)):int64 = word_add (word(0x50 * i)) (word 0x50)`] THEN
-        CONV_TAC WORD_RULE;
-        CONV_TAC WORD_RULE;
-        REWRITE_TAC[WORD_RULE `(i + 0x1) * 0x5 + 0x4 = i * 0x5 + 0x9`];
-        REWRITE_TAC[WORD_RULE `(i + 0x1) * 0x5 + 0x4 = i * 0x5 + 0x9`];
-        REWRITE_TAC[WORD_RULE `(i + 0x1) * 0x5 = i * 0x5 + 0x5`];
-        REWRITE_TAC[WORD_RULE `(i + 0x1) * 0x5 + 0x1 = i * 0x5 + 0x6`];
-        REWRITE_TAC[WORD_RULE `(i + 0x1) * 0x5 + 0x2 = i * 0x5 + 0x7`];
-        REWRITE_TAC[WORD_RULE `(i + 0x1) * 0x5 + 0x3 = i * 0x5 + 0x8`];
-        REWRITE_TAC[WORD_RULE `(i + 0x1) * 0x5 + 0x4 = i * 0x5 + 0x9`];
-
-        (* The following is the main proof for inductive step *)
-        REWRITE_TAC[ARITH_RULE `(i + 0x1) * 0x50 = 0x50 * i + 0x50`] THEN
-        SUBGOAL_THEN `val ((word (0x50 * i + 0x50)):int64) = 0x50 * i + 0x50` ASSUME_TAC THENL [
-          IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN
-          UNDISCH_TAC `i * 0x50 + 0x50 <= val (len:int64)` THEN
-          UNDISCH_TAC `val (len:int64) <= 2 EXP 24` THEN
-          ARITH_TAC; ALL_TAC] THEN
-        ASM_REWRITE_TAC[] THEN
-
-        (* Remove quantifier over reading one byte at a time, i'*)
-        UNDISCH_TAC
-        `forall i'.
-          i' < 0x50 * i
-          ==> read (memory :> bytes8 (word_add ctxt_p (word i'))) s188 =
-              EL i' (aes256_xts_encrypt pt_in (i * 0x50) iv key1_lst key2_lst)` THEN
-        MP_TAC (SPECL [`0x50 * i + 0x50:num`; `ctxt_p:int64`;
-                       `(aes256_xts_encrypt pt_in (0x50 * i + 0x50) iv key1_lst key2_lst):byte list`;
-                       `s188:armstate`] BYTE_LIST_TO_NUM_THM) THEN
-        ANTS_TAC THENL[
-          REWRITE_TAC[ARITH_RULE `0x50 * i + 0x50 = 0x10 * (5 * i + 5)`;
-                      LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-          ARITH_TAC
-          ; ALL_TAC] THEN
-        DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-        MP_TAC (SPECL [`0x50 * i:num`;  `ctxt_p:int64`;
-                       `(aes256_xts_encrypt pt_in (i * 0x50) iv key1_lst key2_lst):byte list`;
-                       `s188:armstate`] BYTE_LIST_TO_NUM_THM) THEN
-        ANTS_TAC THENL[
-          REWRITE_TAC[ARITH_RULE `i * 0x50 = 0x10 * 5 * i`;
-                      LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-          ARITH_TAC
-          ; ALL_TAC] THEN
-        DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-        DISCH_TAC THEN
-
-        (* Prove one block equivalence and reduce proving the following:
-           `read (memory :> bytes (ctxt_p,0x50 * i + 0x50)) s188 =
-            num_of_bytelist
-             (aes256_xts_encrypt pt_in (0x50 * i + 0x50) iv key1_lst key2_lst)`
-           to:
-          `read (memory :> bytes (ctxt_p, 0x50 * i + 0x40)) s188 =
-           num_of_bytelist
-            (aes256_xts_encrypt pt_in (0x50 * i + 0x40) iv key1_lst key2_lst)` *)
-        IMP_REWRITE_TAC[ARITH_RULE `0x50 * i + 0x50 = (0x50 * i + 0x40) + 0x10`; READ_BYTES_AND_BYTE128_SPLIT] THEN
-        EXISTS_TAC `(aes256_xts_encrypt pt_in (0x50 * i + 0x50) iv key1_lst key2_lst)` THEN
-        REPEAT CONJ_TAC THENL [
-          REWRITE_TAC [ARITH_RULE `(0x50 * i + 0x40) + 0x10 = 0x50 * i + 0x50`];
-
-          MP_TAC (SPECL [`0x5 * i + 0x5:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-            `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-          REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-          CONV_TAC NUM_REDUCE_CONV THEN (* DISCH_TAC THEN
-          IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] *)
-          DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-          ARITH_TAC;
-
-          (* Establish that one xts decrypt round is the same as
-             selecting one block of bytes from calling the top-level function. *)
-          REWRITE_TAC[aes256_xts_encrypt] THEN
-          SIMP_TAC[ARITH_RULE `~(0x50 * i + 0x50 < 0x10)`] THEN
-          SUBGOAL_THEN `(0x50 * i + 0x50) MOD 0x10 = 0` SUBST1_TAC THENL
-          [ REWRITE_TAC[ARITH_RULE `80 * i + 80 = 16 * (5 * i + 5)`] THEN
-            REWRITE_TAC[MOD_MULT]
-           ; ALL_TAC] THEN
-          CONV_TAC (DEPTH_CONV let_CONV) THEN
-          REWRITE_TAC[SUB_0; ARITH_RULE `(0x50 * i + 0x50) DIV 0x10 = 0x5 * i + 0x5`] THEN
-          SIMP_TAC[ARITH_RULE `~(0x5 * i + 0x5 < 0x2)`;
-                   ARITH_RULE `(0x5 * i + 0x5) - 0x2 = 0x5 * i + 0x3`;
-                   ARITH_RULE `(0x5 * i + 0x5) - 0x1 = 0x5 * i + 0x4`] THEN
-
-          MP_TAC (SPECL [`0`;`5 * i + 3:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                  LENGTH_OF_AES256_XTS_ENCRYPT_REC) THEN
-          SIMP_TAC[ARITH_RULE `~(5 * i + 3 < 0)`;
-                   ARITH_RULE `((0x5 * i + 0x3) - 0x0 + 0x1) * 0x10 = 0x50 * i + 0x40`] THEN
-          IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA] THEN DISCH_TAC THEN
-
-          MP_TAC (SPECL [`5 * i + 4:num`; `0x0:num`; `pt_in:byte list`; `iv:int128`;
-                         `key1_lst:int128 list`; `key2_lst:int128 list`]
-                  LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-          CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-          IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-
-          REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-          SIMP_TAC[ARITH_RULE `i * 0x50 + 0x40 = (i * 0x5 + 0x4) * 0x10`;
-                   ARITH_RULE `i * 0x5 = 0x5 * i`];
-
-          (* Proving that reading previous bytes is the same as the spec *)
-          REWRITE_TAC[ARITH_RULE `0x50 * i + 0x40 = 0x10 * (5 * i + 4)`;
-                      ARITH_RULE `0x50 * i + 0x50 = 0x10 * (5 * i + 4) + 0x10`] THEN
-          REWRITE_TAC[SUB_LIST_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-          ASM_REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC] THEN CONV_TAC NUM_REDUCE_CONV
-        ] THEN
-
-        (** Reduce the goal to contain 0x50 * i + 0x30 **)
-        IMP_REWRITE_TAC[ARITH_RULE `0x50 * i + 0x40 = (0x50 * i + 0x30) + 0x10`; READ_BYTES_AND_BYTE128_SPLIT] THEN
-        EXISTS_TAC `(aes256_xts_encrypt pt_in (0x50 * i + 0x40) iv key1_lst key2_lst)` THEN
-        REPEAT CONJ_TAC THENL [
-          REWRITE_TAC [ARITH_RULE `(0x50 * i + 0x30) + 0x10 = 0x50 * i + 0x40`] THEN
-          MP_TAC (SPECL [`0x5 * i + 0x4:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-                         `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-          REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-          CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-          IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES];
-
-          MP_TAC (SPECL [`0x5 * i + 0x4:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-                         `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-          REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-          CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-          IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-          ARITH_TAC;
-
-          (* Establish that one xts decrypt round is the same as
-             selecting one block of bytes from calling the top-level function. *)
-          REWRITE_TAC[aes256_xts_encrypt] THEN
-          SIMP_TAC[ARITH_RULE `~(0x50 * i + 0x40 < 0x10)`] THEN
-          SUBGOAL_THEN `(0x50 * i + 0x40) MOD 0x10 = 0` SUBST1_TAC THENL
-          [ REWRITE_TAC[ARITH_RULE `80 * i + 64 = 16 * (5 * i + 4)`] THEN
-            REWRITE_TAC[MOD_MULT]
-           ; ALL_TAC] THEN
-          CONV_TAC (DEPTH_CONV let_CONV) THEN
-          REWRITE_TAC[SUB_0; ARITH_RULE `(0x50 * i + 0x40) DIV 0x10 = 0x5 * i + 0x4`] THEN
-          SIMP_TAC[ARITH_RULE `~(0x5 * i + 0x4 < 0x2)`;
-                   ARITH_RULE `(0x5 * i + 0x4) - 0x2 = 0x5 * i + 0x2`;
-                   ARITH_RULE `(0x5 * i + 0x4) - 0x1 = 0x5 * i + 0x3`] THEN
-
-          MP_TAC (SPECL [`0`;`5 * i + 2:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                  LENGTH_OF_AES256_XTS_ENCRYPT_REC) THEN
-          SIMP_TAC[ARITH_RULE `~(5 * i + 2 < 0)`;
-                   ARITH_RULE `((0x5 * i + 0x2) - 0x0 + 0x1) * 0x10 = 0x50 * i + 0x30`] THEN
-          IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA] THEN DISCH_TAC THEN
-
-          MP_TAC (SPECL [`5 * i + 3:num`; `0x0:num`; `pt_in:byte list`; `iv:int128`;
-                         `key1_lst:int128 list`; `key2_lst:int128 list`]
-                  LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-          CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-          IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-
-          REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-          SIMP_TAC[ARITH_RULE `i * 0x50 + 0x30 = (i * 0x5 + 0x3) * 0x10`;
-                   ARITH_RULE `i * 0x5 = 0x5 * i`];
-
-          (* Proving that reading previous bytes is the same as the spec *)
-          REWRITE_TAC[ARITH_RULE `0x50 * i + 0x30 = 0x10 * (5 * i + 3)`;
-                      ARITH_RULE `0x50 * i + 0x40 = 0x10 * (5 * i + 3) + 0x10`] THEN
-          REWRITE_TAC[SUB_LIST_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-          ASM_REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC] THEN CONV_TAC NUM_REDUCE_CONV
-        ] THEN
-
-        (** Reduce the goal to contain 0x50 * i + 0x20 **)
-        IMP_REWRITE_TAC[ARITH_RULE `0x50 * i + 0x30 = (0x50 * i + 0x20) + 0x10`; READ_BYTES_AND_BYTE128_SPLIT] THEN
-        EXISTS_TAC `(aes256_xts_encrypt pt_in (0x50 * i + 0x30) iv key1_lst key2_lst)` THEN
-        REPEAT CONJ_TAC THENL [
-          REWRITE_TAC [ARITH_RULE `(0x50 * i + 0x20) + 0x10 = 0x50 * i + 0x30`] THEN
-          MP_TAC (SPECL [`0x5 * i + 0x3:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-                         `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-          REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-          CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-          IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES];
-
-          MP_TAC (SPECL [`0x5 * i + 0x3:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-                         `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-          REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-          CONV_TAC NUM_REDUCE_CONV THEN
-          DISCH_TAC THEN
-          ASM_REWRITE_TAC[] THEN
-          ARITH_TAC;
-
-          (* Establish that one xts decrypt round is the same as
-             selecting one block of bytes from calling the top-level function. *)
-          REWRITE_TAC[aes256_xts_encrypt] THEN
-          SIMP_TAC[ARITH_RULE `~(0x50 * i + 0x30 < 0x10)`] THEN
-          SUBGOAL_THEN `(0x50 * i + 0x30) MOD 0x10 = 0` SUBST1_TAC THENL
-          [ REWRITE_TAC[ARITH_RULE `80 * i + 48 = 16 * (5 * i + 3)`] THEN
-            REWRITE_TAC[MOD_MULT]
-           ; ALL_TAC] THEN
-          CONV_TAC (DEPTH_CONV let_CONV) THEN
-          REWRITE_TAC[SUB_0; ARITH_RULE `(0x50 * i + 0x30) DIV 0x10 = 0x5 * i + 0x3`] THEN
-          SIMP_TAC[ARITH_RULE `~(0x5 * i + 0x3 < 0x2)`;
-                   ARITH_RULE `(0x5 * i + 0x3) - 0x2 = 0x5 * i + 0x1`;
-                   ARITH_RULE `(0x5 * i + 0x3) - 0x1 = 0x5 * i + 0x2`] THEN
-
-          MP_TAC (SPECL [`0`;`5 * i + 1:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                  LENGTH_OF_AES256_XTS_ENCRYPT_REC) THEN
-          SIMP_TAC[ARITH_RULE `~(5 * i + 1 < 0)`;
-                   ARITH_RULE `((0x5 * i + 0x1) - 0x0 + 0x1) * 0x10 = 0x50 * i + 0x20`] THEN
-          IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA] THEN DISCH_TAC THEN
-
-          MP_TAC (SPECL [`5 * i + 2:num`; `0x0:num`; `pt_in:byte list`; `iv:int128`;
-                         `key1_lst:int128 list`; `key2_lst:int128 list`]
-                  LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-          CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-          IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-
-          REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-          SIMP_TAC[ARITH_RULE `i * 0x50 + 0x20 = (i * 0x5 + 0x2) * 0x10`;
-                   ARITH_RULE `i * 0x5 = 0x5 * i`];
-
-          (* Proving that reading previous bytes is the same as the spec *)
-          REWRITE_TAC[ARITH_RULE `0x50 * i + 0x20 = 0x10 * (5 * i + 2)`;
-                      ARITH_RULE `0x50 * i + 0x30 = 0x10 * (5 * i + 2) + 0x10`] THEN
-          REWRITE_TAC[SUB_LIST_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-          ASM_REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC] THEN CONV_TAC NUM_REDUCE_CONV
-        ] THEN
-
-        (** Reduce the goal to contain 0x50 * i + 0x10 **)
-        REWRITE_TAC[ARITH_RULE `0x50 * i + 0x20 = (0x50 * i + 0x10) + 0x10`] THEN
-        (* Use SPECL to force IMP_REWRITE_TAC to apply once *)
-        IMP_REWRITE_TAC[(SPECL [`ctxt_p:int64`; `(0x50 * i + 0x10):num`;
-          `x:byte list`; `s188:armstate`] READ_BYTES_AND_BYTE128_SPLIT)] THEN
-        EXISTS_TAC `(aes256_xts_encrypt pt_in (0x50 * i + 0x20) iv key1_lst key2_lst)` THEN
-        REPEAT CONJ_TAC THENL [
-          REWRITE_TAC [ARITH_RULE `(0x50 * i + 0x10) + 0x10 = 0x50 * i + 0x20`] THEN
-          MP_TAC (SPECL [`0x5 * i + 0x2:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-                         `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-          REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-          CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-          IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES];
-
-          MP_TAC (SPECL [`0x5 * i + 0x2:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-                         `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-          REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-          CONV_TAC NUM_REDUCE_CONV THEN
-          DISCH_TAC THEN
-          ASM_REWRITE_TAC[] THEN
-          ARITH_TAC;
-
-          (* Establish that one xts decrypt round is the same as
-             selecting one block of bytes from calling the top-level function. *)
-          REWRITE_TAC[aes256_xts_encrypt] THEN
-          SIMP_TAC[ARITH_RULE `~(0x50 * i + 0x20 < 0x10)`] THEN
-          SUBGOAL_THEN `(0x50 * i + 0x20) MOD 0x10 = 0` SUBST1_TAC THENL
-          [ REWRITE_TAC[ARITH_RULE `80 * i + 32 = 16 * (5 * i + 2)`] THEN
-            REWRITE_TAC[MOD_MULT]
-           ; ALL_TAC] THEN
-          CONV_TAC (DEPTH_CONV let_CONV) THEN
-          REWRITE_TAC[SUB_0; ARITH_RULE `(0x50 * i + 0x20) DIV 0x10 = 0x5 * i + 0x2`] THEN
-          SIMP_TAC[ARITH_RULE `~(0x5 * i + 0x2 < 0x2)`;
-                   ARITH_RULE `(0x5 * i + 0x2) - 0x2 = 0x5 * i`;
-                   ARITH_RULE `(0x5 * i + 0x2) - 0x1 = 0x5 * i + 0x1`] THEN
-
-          MP_TAC (SPECL [`0`;`5 * i:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                  LENGTH_OF_AES256_XTS_ENCRYPT_REC) THEN
-          SIMP_TAC[ARITH_RULE `~(5 * i < 0)`;
-                   ARITH_RULE `((0x5 * i) - 0x0 + 0x1) * 0x10 = 0x50 * i + 0x10`] THEN
-          IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA] THEN DISCH_TAC THEN
-
-          MP_TAC (SPECL [`5 * i + 1:num`; `0x0:num`; `pt_in:byte list`; `iv:int128`;
-                         `key1_lst:int128 list`; `key2_lst:int128 list`]
-                  LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-          CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-          IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-
-          REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-          SIMP_TAC[ARITH_RULE `i * 0x50 + 0x10 = (i * 0x5 + 0x1) * 0x10`;
-                   ARITH_RULE `i * 0x5 = 0x5 * i`];
-
-          (* Proving that reading previous bytes is the same as the spec *)
-          REWRITE_TAC[ARITH_RULE `0x50 * i + 0x10 = 0x10 * (5 * i + 1)`;
-                      ARITH_RULE `0x50 * i + 0x20 = 0x10 * (5 * i + 1) + 0x10`] THEN
-          REWRITE_TAC[SUB_LIST_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-          ASM_REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC] THEN CONV_TAC NUM_REDUCE_CONV
-        ] THEN
-
-        (** Reduce the goal to 0x50 * i **)
-        (*
-        `read (memory :> bytes (ctxt_p,0x50 * i + 0x10)) s188 =
-          num_of_bytelist
-          (aes256_xts_encrypt pt_in (0x50 * i + 0x10) iv key1_lst key2_lst)`
-        *)
-        (* Using SPECL with `x` does not yield a correct goal; it contains as one of the conjuctions:
-           `num_of_bytelist
-            (SUB_LIST (0x0,0x50 * i + 0x10)
-            (aes256_xts_encrypt pt_in (i * 0x50) iv key1_lst key2_lst)) =
-            num_of_bytelist
-            (aes256_xts_encrypt pt_in (0x50 * i + 0x10) iv key1_lst key2_lst)
-        *)
-        IMP_REWRITE_TAC[(SPECL [`ctxt_p:int64`; `(0x50 * i):num`;
-          `(aes256_xts_encrypt pt_in (0x50 * i + 0x10) iv key1_lst key2_lst):byte list`; `s188:armstate`]
-          READ_BYTES_AND_BYTE128_SPLIT)] THEN
-        EXISTS_TAC `iv:int128` THEN EXISTS_TAC `key1_lst:int128 list` THEN
-        EXISTS_TAC `key2_lst:int128 list` THEN EXISTS_TAC `pt_in:byte list` THEN
-
-        REPEAT CONJ_TAC THENL [
-          MP_TAC (SPECL [`0x5 * i + 0x1:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-                         `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-          REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-          CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-          IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES];
-
-          MP_TAC (SPECL [`0x5 * i + 0x1:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-                         `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-          REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-          CONV_TAC NUM_REDUCE_CONV THEN
-          DISCH_TAC THEN ASM_REWRITE_TAC[] THEN ARITH_TAC;
-
-          (* Establish that one xts decrypt round is the same as
-             selecting one block of bytes from calling the top-level function. *)
-          REWRITE_TAC[aes256_xts_encrypt] THEN
-          SIMP_TAC[ARITH_RULE `~(0x50 * i + 0x10 < 0x10)`] THEN
-          SUBGOAL_THEN `(0x50 * i + 0x10) MOD 0x10 = 0` SUBST1_TAC THENL
-          [ REWRITE_TAC[ARITH_RULE `80 * i + 16 = 16 * (5 * i + 1)`] THEN
-            REWRITE_TAC[MOD_MULT]
-           ; ALL_TAC] THEN
-          CONV_TAC (DEPTH_CONV let_CONV) THEN
-          REWRITE_TAC[SUB_0; ARITH_RULE `(0x50 * i + 0x10) DIV 0x10 = 0x5 * i + 0x1`] THEN
-
-          (* Two cases: i = 0 then execute tail branch, else execute recursion branch *)
-          COND_CASES_TAC THENL
-          [ SUBGOAL_THEN `i = 0` SUBST1_TAC THENL
-            [ UNDISCH_TAC `5 * i + 1 < 2` THEN
-              UNDISCH_TAC `0 <= i` THEN
-              ARITH_TAC
-            ; ALL_TAC] THEN CONV_TAC NUM_REDUCE_CONV THEN
-
-            MP_TAC (SPECL [`0:num`; `0x0:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                          LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-            CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[(ISPECL [`(aes256_xts_encrypt_tail 0x0 0x0 pt_in iv key1_lst key2_lst):byte list`;
-                                     `0x10:num`] SUB_LIST_LENGTH_IMPLIES)] THEN
-
-            REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-            CONV_TAC NUM_REDUCE_CONV;
-
-            (* i != 0 *)
-            SIMP_TAC[ARITH_RULE `(0x5 * i + 0x1) - 0x2 = 0x5 * i - 0x1`;
-                     ARITH_RULE `(0x5 * i + 0x1) - 0x1 = 0x5 * i`] THEN
-            MP_TAC (SPECL [`0`;`5 * i - 1:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                    LENGTH_OF_AES256_XTS_ENCRYPT_REC) THEN
-            SUBGOAL_THEN `~(0x5 * i - 0x1 < 0x0)` ASSUME_TAC THENL
-            [ UNDISCH_TAC `~(0x5 * i + 0x1 < 0x2)` THEN ARITH_TAC; ALL_TAC ] THEN
-            ASM_SIMP_TAC[] THEN
-            IMP_REWRITE_TAC[ARITH_RULE `~(0x5 * i + 0x1 < 0x2) ==> (0x5 * i - 1 - 0x0 + 0x1) * 0x10 = 0x50 * i`] THEN
-            IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA] THEN DISCH_TAC THEN
-
-            MP_TAC (SPECL [`5 * i:num`; `0x0:num`; `pt_in:byte list`; `iv:int128`;
-                          `key1_lst:int128 list`; `key2_lst:int128 list`]
-                          LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-            CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-
-            REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-            SIMP_TAC[ARITH_RULE `i * 0x50 = (i * 0x5) * 0x10`;
-                     ARITH_RULE `i * 0x5 = 0x5 * i`]
-          ];
-
-          (* Proving that reading previous bytes is the same as the spec *)
-          REWRITE_TAC[ARITH_RULE `i * 0x50 = 0x50 * i`;
-                      ARITH_RULE `0x50 * i = 0x10 * 5 * i`;
-                      ARITH_RULE `0x50 * i + 0x10 = 0x10 * 5 * i + 0x10`] THEN
-          REWRITE_TAC[SUB_LIST_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-          IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-          REWRITE_TAC[LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS]
-        ];
-
-        (* 4 goals total from here *)
-        SUBGOAL_THEN  `i + 1 < 2 EXP 64` ASSUME_TAC THENL
-        [
-          UNDISCH_TAC `i < val (num_5blocks:int64)` THEN
-          EXPAND_TAC "num_5blocks" THEN
-          UNDISCH_TAC `val (len_full_blocks:int64) <= 0x2 EXP 0x18` THEN
-          REWRITE_TAC [VAL_WORD; DIMINDEX_64] THEN ARITH_TAC; ALL_TAC
-        ] THEN
-        EQ_TAC THENL
-        [ REWRITE_TAC[WORD_RULE `!x:int64 a b. (word_sub (word_sub x a) b) = word_sub x (word_add a b)`] THEN
-          ASM_SIMP_TAC[WORD_RULE `!a b. a + b < 2 EXP 64 ==> (word_add (word a) (word b)) = word (a + b)`] THEN
-          REWRITE_TAC[VAL_EQ_0; WORD_SUB_EQ_0] THEN
-          DISCH_TAC THEN ASM_REWRITE_TAC[] THEN
-          IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT];
-          REWRITE_TAC[WORD_RULE `!x:int64 a b. (word_sub (word_sub x a) b) = word_sub x (word_add a b)`] THEN
-          ASM_SIMP_TAC[WORD_RULE `!a b. a + b < 2 EXP 64 ==> (word_add (word a) (word b)) = word (a + b)`] THEN
-          REWRITE_TAC[VAL_EQ_0; WORD_SUB_EQ_0; WORD_VAL]
-        ]
-      ]; (* 3 goals total from here *)
 
       (** Subgoal 4 of main loop invariant:
-         prove backedge is taken if i != val num_5blocks **)
+         prove backedge is taken if i != val num_5blocks: the cbnz tests
+         X8 = num_5blocks - i, and the simulation resolves it from the fact
+         that this is not zero. **)
       REPEAT STRIP_TAC THEN
-      REWRITE_TAC[byte_list_at] THEN
-      REWRITE_TAC[xts_unread] THEN
-      ENSURES_INIT_TAC "s0" THEN
-      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (1--1) THEN
+      REWRITE_TAC[byte_list_at; xts_unread] THEN
       SUBGOAL_THEN `~(val (word_sub (num_5blocks:int64) (word i)) = 0x0)` ASSUME_TAC THENL
-      [ UNDISCH_TAC `i < val (num_5blocks:int64)` THEN WORD_ARITH_TAC; ALL_TAC] THEN
-      POP_ASSUM(fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th])) THEN
-      ENSURES_FINAL_STATE_TAC THEN ASM_SIMP_TAC[]; (* 2 goals total from here *)
+       [UNDISCH_TAC `i < val (num_5blocks:int64)` THEN WORD_ARITH_TAC;
+        ARM_SIM_TAC AES256_XTS_ENCRYPT_EXEC [1]];
 
       (** Subgoal 5: Prove the invariant implies post-condition
                     Backedge instruction is executed here **)
-      REPEAT STRIP_TAC THEN
-      REWRITE_TAC[byte_list_at] THEN
-      SUBST_ALL_TAC (WORD_RULE `(word (val (num_5blocks:int64))):int64 = num_5blocks`) THEN
-
-      MATCH_MP_TAC ENSURES_FRAME_SUBSUMED THEN
-      EXISTS_TAC `MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
-        MAYCHANGE [X19; X20; X21; X22],,
-        MAYCHANGE [Q8; Q9; Q10; Q11; Q12; Q13; Q14; Q15],,
-        if val (num_5blocks:int64) * 0x50 + 0x40 = val (len_full_blocks:int64)
-        then
-        MAYCHANGE [memory :> bytes128 (word_add ctxt_p (word (0x50 * val (num_5blocks:int64))));
-                    memory :> bytes128 (word_add ctxt_p (word (0x50 * val num_5blocks + 0x10)));
-                    memory :> bytes128 (word_add ctxt_p (word (0x50 * val num_5blocks + 0x20)));
-                    memory :> bytes128 (word_add ctxt_p (word (0x50 * val num_5blocks + 0x30)))]
-        else
-        (if val (num_5blocks:int64) * 0x50 + 0x30 = val (len_full_blocks:int64)
-          then
-          MAYCHANGE [memory :> bytes128 (word_add ctxt_p (word (0x50 * val (num_5blocks:int64))));
-                    memory :> bytes128 (word_add ctxt_p (word (0x50 * val num_5blocks + 0x10)));
-                    memory :> bytes128 (word_add ctxt_p (word (0x50 * val num_5blocks + 0x20)))]
-          else
-          (if val (num_5blocks:int64) * 0x50 + 0x20 = val (len_full_blocks:int64)
-          then
-          MAYCHANGE [memory :> bytes128 (word_add ctxt_p (word (0x50 * val (num_5blocks:int64))));
-                      memory :> bytes128 (word_add ctxt_p (word (0x50 * val num_5blocks + 0x10)))]
-          else
-          (if val (num_5blocks:int64) * 0x50 + 0x10 = val (len_full_blocks:int64)
-            then
-            MAYCHANGE [memory :> bytes128 (word_add ctxt_p (word (0x50 * val (num_5blocks:int64))))]
-            else
-            MAYCHANGE [])))
-            ` THEN
-      REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN
-      CONJ_TAC THENL [
-        REPEAT (GEN_REWRITE_TAC ONCE_DEPTH_CONV [GSYM SEQ_ASSOC] THEN
-                MATCH_MP_TAC SUBSUMED_SEQ THEN REWRITE_TAC[SUBSUMED_REFL]) THEN
-        REPEAT COND_CASES_TAC THENL
-        [ SUBGOAL_THEN `0x50 * val (num_5blocks:int64) + 0x40 <= val (len:int64)` ASSUME_TAC THENL
-          [ ASM_ARITH_TAC; ALL_TAC] THEN
-          ABBREV_TAC `val5blocks = val (num_5blocks:int64)` THEN
-          ABBREV_TAC `vallen = val (len:int64)` THEN
-          SUBSUMED_MAYCHANGE_TAC;
-          SUBGOAL_THEN `0x50 * val (num_5blocks:int64) + 0x30 <= val (len:int64)` ASSUME_TAC THENL
-          [ ASM_ARITH_TAC; ALL_TAC] THEN
-          ABBREV_TAC `val5blocks = val (num_5blocks:int64)` THEN
-          ABBREV_TAC `vallen = val (len:int64)` THEN
-          SUBSUMED_MAYCHANGE_TAC;
-          SUBGOAL_THEN `0x50 * val (num_5blocks:int64) + 0x20 <= val (len:int64)` ASSUME_TAC THENL
-          [ ASM_ARITH_TAC; ALL_TAC] THEN
-          ABBREV_TAC `val5blocks = val (num_5blocks:int64)` THEN
-          ABBREV_TAC `vallen = val (len:int64)` THEN
-          SUBSUMED_MAYCHANGE_TAC;
-          SUBGOAL_THEN `0x50 * val (num_5blocks:int64) + 0x10 <= val (len:int64)` ASSUME_TAC THENL
-          [ ASM_ARITH_TAC; ALL_TAC] THEN
-          ABBREV_TAC `val5blocks = val (num_5blocks:int64)` THEN
-          ABBREV_TAC `vallen = val (len:int64)` THEN
-          SUBSUMED_MAYCHANGE_TAC;
-          SUBSUMED_MAYCHANGE_TAC]
-        ; ALL_TAC
-      ] THEN
+      (* The bounds of the output prefix before and after the tail, as
+         numbers: the quantified prefix assumption survives the stores of the
+         tail only in that form, and the stored blocks then extend it with
+         ENCRYPT_PREFIX_STEP_TAC. See:
+         https://hol-light.zulipchat.com/#narrow/channel/474190-s2n-bignum/topic/.E2.9C.94.20Symbolic.20simulation.20removed.20assumption/with/541554894 *)
+      SUBGOAL_THEN `val (word (0x50 * val (num_5blocks:int64)):int64) =
+                    0x50 * val num_5blocks /\
+                    val (word (acc_len num_5blocks len_full_blocks):int64) =
+                    acc_len num_5blocks len_full_blocks`
+      STRIP_ASSUME_TAC THENL
+       [REPEAT CONJ_TAC THEN MATCH_MP_TAC VAL_WORD_EQ THEN
+        REWRITE_TAC[DIMINDEX_64; acc_len] THEN REPEAT COND_CASES_TAC THEN ASM_ARITH_TAC;
+        ALL_TAC] THEN
+      ASM_REWRITE_TAC[byte_list_at; WORD_VAL] THEN
 
       CONV_TAC (RATOR_CONV (RATOR_CONV (RAND_CONV (DEPTH_CONV (REWR_CONV xts_unread))))) THEN
       ENSURES_INIT_TAC "s0" THEN XTS_CAPTURE_INPUT_TAC `pt_in:byte list` (fun src initial ->
+      (* The tail dispatch compares the length left with 0x40, 0x30, 0x20 and
+         0x10 in turn. Each TAIL_DISPATCH_TAC below takes the case where the
+         comparison holds first and continues with the next comparison; all
+         five cases then end with the same steps, after the dispatch. *)
       ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (1--3) THEN
-      FIRST_X_ASSUM MP_TAC THEN
-
-      (* Assumptions that help with reasoning about nonoverlapping
-        so that the universally quantified assumption stays.
-        See: https://hol-light.zulipchat.com/#narrow/channel/474190-s2n-bignum/topic/.E2.9C.94.20Symbolic.20simulation.20removed.20assumption/with/541554894 *)
-      SUBGOAL_THEN `(val (num_5blocks:int64)) * 0x50 < 0x2 EXP 0x40` ASSUME_TAC THENL
-      [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 <= val (len_full_blocks:int64)` THEN
-        UNDISCH_TAC `val (len_full_blocks:int64) <= 0x2 EXP 0x18` THEN
-        ARITH_TAC; ALL_TAC] THEN
-      SUBGOAL_THEN `val ((word (val (num_5blocks:int64) * 0x50)):int64) = 0x50 * val num_5blocks` ASSUME_TAC THENL [
-        IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN ASM_ARITH_TAC; ALL_TAC] THEN
-      POP_ASSUM(fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th])) THEN
-
-      COND_CASES_TAC THENL
-      [ (* Case: len % 0x50 = 0x40 *)
-        DISCH_TAC THEN
-
-        SUBGOAL_THEN `val (num_5blocks:int64) * 0x50 + 0x40 = val (len_full_blocks:int64)` ASSUME_TAC THENL
-        [ UNDISCH_TAC `val (word_sub
-            (word_sub (len_full_blocks:int64)
-                      (word_mul (word 0x50) (num_5blocks:int64)))
-            (word 0x40)) =
-            0x0` THEN
-          REWRITE_TAC [VAL_EQ_0; WORD_SUB_EQ_0] THEN
-          REWRITE_TAC [WORD_RULE `!x:int64. word_mul (word 0x50) x = word(val x * 0x50)`] THEN
-          REWRITE_TAC[GSYM VAL_EQ] THEN
-          SUBGOAL_THEN `val (num_5blocks:int64) * 0x50 < 2 EXP 64` MP_TAC THENL
-          [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 <= val (len_full_blocks:int64)` THEN
-            UNDISCH_TAC `val (len_full_blocks:int64) <= 2 EXP 24` THEN
-            ARITH_TAC; ALL_TAC] THEN
-          REWRITE_TAC[VAL_WORD_SUB_CASES] THEN
-          SIMP_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN
-          UNDISCH_TAC `val (num_5blocks:int64) * 0x50 <= val (len_full_blocks:int64)` THEN
-          NUM_REDUCE_TAC THEN ARITH_TAC
-        ; ALL_TAC] THEN
-
-        SUBGOAL_THEN `val (num_5blocks:int64) * 0x50 + 0x40 <= val (len:int64)` ASSUME_TAC THENL
-        [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 + 0x40 = val (len_full_blocks:int64)` THEN
-          UNDISCH_TAC `val (len_full_blocks:int64) <= val (len:int64)` THEN
-          ARITH_TAC
-        ; ALL_TAC] THEN
+      TAIL_DISPATCH_TAC THENL
+      [ (* Case: len % 0x50 = 0x40. Here and below, rewriting with the dispatch
+           condition turns the bound of the READ_TAIL lemma into
+           val len_full_blocks <= val len, and the addresses of the blocks
+           take the form of the loads, as in the loop body. *)
         MP_TAC (SPECL [`ptxt_p:int64`; `num_5blocks:int64`; `len:int64`; `pt_in:byte list`; `s3:armstate`] READ_TAIL4_LEMMA) THEN
-        ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
+        ASM_REWRITE_TAC[WORD_RULE `word_mul (word 0x50) num_5blocks:int64 = word(0x50 * val num_5blocks)`;
+                        WORD_ADD_ASSOC_CONSTS] THEN
+        REPEAT STRIP_TAC THEN
 
         ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (4--127) THEN
         XTSENC_TAC `Q0:(armstate,int128)component`
@@ -4212,442 +2725,21 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
         XTSENC_TAC `Q25:(armstate,int128)component`
           `val (num_5blocks:int64) * 0x50 + 0x30` `val (num_5blocks:int64) * 0x5 + 0x3` THEN
 
-        (* The following lemmas are for NONSELFMODIFYING_STATE_UPDATE_TAC when store back to ctxt_p
-           Otherwise symbolic simulation fails with
-           Failure "could not prove that updates will not modify the program code" *)
-        CHANGED_TAC (RULE_ASSUM_TAC(REWRITE_RULE
-          [WORD_RULE `word_mul (word 0x50) num_5blocks:int64 = word(0x50 * val num_5blocks)`])) THEN
-        CHANGED_TAC (RULE_ASSUM_TAC(REWRITE_RULE
-          [WORD_RULE `!base m n. word_add (word_add base (word m)) (word n) = word_add base (word(m + n))`])) THEN
-
         ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (128--128) THEN (* Store 2 blocks in ctxt_p *)
         (* Need to simplify the expression for X1 after the first store instruction *)
-        CHANGED_TAC (RULE_ASSUM_TAC(REWRITE_RULE
-          [WORD_RULE `!base m n. word_add (word_add base (word m)) (word n) = word_add base (word(m + n))`])) THEN
+        RULE_ASSUM_TAC(REWRITE_RULE[WORD_ADD_ASSOC_CONSTS]) THEN
 
-        ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (129--137) THEN (* Store 2 blocks and calculate tweak *)
-        TWEAK_TAC `Q6:(armstate,int128)component` `val (num_5blocks:int64) * 0x5 + 0x4` `val (num_5blocks:int64) * 0x5 + 0x3` THEN
+        ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (129--138) THEN (* Store 2 blocks and calculate tweak *)
+        TWEAK_TAC `Q6:(armstate,int128)component` `val (num_5blocks:int64) * 0x5 + 0x4` `val (num_5blocks:int64) * 0x5 + 0x3`;
 
-        ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (138--138) THEN
-        XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-        (*` word_add ptxt_p (word (0x50 * val num_5blocks + 0x40)) =
-            word_add ptxt_p (word (acc_len num_5blocks len_full_blocks)) /\
-            word_add (word_add ctxt_p (word (0x50 * val num_5blocks))) (word 0x40) =
-            word_add ctxt_p (word (acc_len num_5blocks len_full_blocks)) /\
-            calculate_tweak (val num_5blocks * 0x5 + 0x4) iv key2_lst =
-            calculate_tweak (acc_blocks num_5blocks len_full_blocks true) iv key2_lst /\
-            (forall i.
-                  i < val (word (acc_len num_5blocks len_full_blocks))
-                  ==> read (memory :> bytes8 (word_add ctxt_p (word i))) s138 =
-                      EL i (aes256_xts_encrypt pt_in (acc_len num_5blocks len_full_blocks) iv key1_lst key2_lst))`  *)
-        REPEAT CONJ_TAC THENL (* 4 subgoals (6 total) *)
-        [
-          REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE;
-          REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE;
-          REWRITE_TAC[acc_blocks] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE;
-
-          REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[LE_REFL] THEN
-          SUBGOAL_THEN `val ((word (0x50 * val (num_5blocks:int64) + 0x40)):int64) =
-            0x50 * val num_5blocks + 0x40` ASSUME_TAC THENL
-          [ IMP_REWRITE_TAC[VAL_WORD; MOD_LT; DIMINDEX_64] THEN
-            UNDISCH_TAC `val (num_5blocks:int64) * 0x50 + 0x40 <= val (len:int64)` THEN
-            UNDISCH_TAC `val (len:int64) <= 0x2 EXP 0x18` THEN
-            ARITH_TAC; ALL_TAC] THEN
-          CHANGED_TAC (POP_ASSUM(fun th -> REWRITE_TAC[th])) THEN
-          (* `forall i.
-              i < 0x50 * val num_5blocks + 0x40
-              ==> read (memory :> bytes8 (word_add ctxt_p (word i))) s138 =
-                  EL i  (aes256_xts_encrypt pt_in (0x50 * val num_5blocks + 0x40) iv key1_lst key2_lst)` *)
-
-          (* Remove quantifier in conclusion then in antecedent of the goal:
-           ==> (forall i.
-          i < 0x50 * val num_5blocks
-             ==> read (memory :> bytes8 (word_add ctxt_p (word i))) s138 =
-              EL i (aes256_xts_encrypt pt_in (val num_5blocks * 0x50) iv key1_lst  key2_lst))
-          ==> (forall i.
-              i < 0x50 * val num_5blocks + 0x40
-              ==> read (memory :> bytes8 (word_add ctxt_p (word i))) s138 =
-                  EL i (aes256_xts_encrypt pt_in (0x50 * val num_5blocks + 0x40) iv key1_lst key2_lst))`  *)
-          UNDISCH_TAC
-          `forall i.
-            i < 0x50 * val (num_5blocks:int64)
-            ==> read (memory :> bytes8 (word_add ctxt_p (word i))) s138 =
-                EL i (aes256_xts_encrypt pt_in (val num_5blocks * 0x50) iv key1_lst key2_lst)` THEN
-          MP_TAC (SPECL [`0x50 * val (num_5blocks:int64) + 0x40:num`; `ctxt_p:int64`;
-                         `(aes256_xts_encrypt pt_in (0x50 * val (num_5blocks:int64) + 0x40) iv key1_lst key2_lst):byte list`;
-                         `s138:armstate`] BYTE_LIST_TO_NUM_THM) THEN
-          ANTS_TAC THENL[
-            REWRITE_TAC[ARITH_RULE `0x50 * i + 0x40 = 0x10 * (5 * i + 4)`;
-                        LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-            ARITH_TAC
-            ; ALL_TAC] THEN
-          DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-
-          MP_TAC (SPECL [`0x50 * val (num_5blocks:int64):num`; `ctxt_p:int64`;
-                         `(aes256_xts_encrypt pt_in (val (num_5blocks:int64) * 0x50) iv key1_lst key2_lst):byte list`;
-                         `s138:armstate`] BYTE_LIST_TO_NUM_THM) THEN
-          ANTS_TAC THENL[
-            REWRITE_TAC[ARITH_RULE `i * 0x50 = 0x10 * 5 * i`;
-                        LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-            ARITH_TAC
-            ; ALL_TAC] THEN
-          DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-(* `read (memory :> bytes (ctxt_p,0x50 * val num_5blocks)) s138 =
-    num_of_bytelist
-    (SUB_LIST (0x0,0x50 * val num_5blocks)
-    (aes256_xts_encrypt pt_in (val num_5blocks * 0x50) iv key1_lst key2_lst))
-    ==> read (memory :> bytes (ctxt_p,0x50 * val num_5blocks + 0x40)) s138 =
-        num_of_bytelist
-        (SUB_LIST (0x0,0x50 * val num_5blocks + 0x40)
-        (aes256_xts_encrypt pt_in (0x50 * val num_5blocks + 0x40) iv key1_lst
-        key2_lst))` *)
-          DISCH_TAC THEN
-
-          IMP_REWRITE_TAC[ARITH_RULE `0x50 * i + 0x40 = (0x50 * i + 0x30) + 0x10`; READ_BYTES_AND_BYTE128_SPLIT] THEN
-          EXISTS_TAC `(aes256_xts_encrypt pt_in (0x50 * val (num_5blocks:int64) + 0x40) iv key1_lst key2_lst)` THEN
-          (*`num_of_bytelist
-            (SUB_LIST (0x0,(0x50 * val num_5blocks + 0x30) + 0x10)
-            (aes256_xts_encrypt pt_in (0x50 * val num_5blocks + 0x40) iv key1_lst key2_lst)) =
-            num_of_bytelist (SUB_LIST (0x0,(0x50 * val num_5blocks + 0x30) + 0x10)
-            (aes256_xts_encrypt pt_in ((0x50 * val num_5blocks + 0x30) + 0x10) iv  key1_lst key2_lst)) /\
-            (0x50 * val num_5blocks + 0x30) + 0x10 <=
-              LENGTH (aes256_xts_encrypt pt_in (0x50 * val num_5blocks + 0x40) iv key1_lst key2_lst) /\
-            read (memory :>  bytes128 (word_add ctxt_p (word (0x50 * val num_5blocks + 0x30)))) s138 =
-            bytes_to_int128 (SUB_LIST (0x50 * val num_5blocks + 0x30,0x10)
-            (aes256_xts_encrypt pt_in (0x50 * val num_5blocks + 0x40) iv key1_lst key2_lst)) /\
-            read (memory :> bytes (ctxt_p,0x50 * val num_5blocks + 0x30)) s138 =
-            num_of_bytelist (SUB_LIST (0x0,0x50 * val num_5blocks + 0x30)
-            (aes256_xts_encrypt pt_in (0x50 * val num_5blocks + 0x40) iv key1_lst key2_lst))`*)
-          REPEAT CONJ_TAC THENL [ (* 4 subgoals *)
-            REWRITE_TAC [ARITH_RULE `(0x50 * i + 0x30) + 0x10 = 0x50 * i + 0x40`];
-(* `(0x50 * val num_5blocks + 0x30) + 0x10 <=
-   LENGTH (aes256_xts_encrypt pt_in (0x50 * val num_5blocks + 0x40) iv key1_lst key2_lst)` *)
-            MP_TAC (SPECL [`0x5 * val (num_5blocks:int64) + 0x4:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-              `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-            REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-            CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-            ASM_REWRITE_TAC[] THEN ARITH_TAC;
-(* `read (memory :>  bytes128 (word_add ctxt_p (word (0x50 * val num_5blocks + 0x30)))) s138 =
- bytes_to_int128 (SUB_LIST (0x50 * val num_5blocks + 0x30,0x10)
- (aes256_xts_encrypt pt_in (0x50 * val num_5blocks + 0x40) iv key1_lst key2_lst))` *)
-
-           (* Establish that one xts encrypt round is the same as
-               selecting one block of bytes from calling the top-level function. *)
-          CHANGED_TAC(RULE_ASSUM_TAC(REWRITE_RULE
-          [ARITH_RULE `(0x50 * val (num_5blocks:int64) + 0x20) + 0x10 = 0x50 * val num_5blocks + 0x30`])) THEN
-          ASM_REWRITE_TAC[] THEN
-(*
-`aes256_xts_encrypt_round
- (bytes_to_int128 (SUB_LIST (val num_5blocks * 0x50 + 0x30,0x10) pt_in))
- (calculate_tweak (val num_5blocks * 0x5 + 0x3) iv key2_lst)
- key1_lst =
- bytes_to_int128
- (SUB_LIST (0x50 * val num_5blocks + 0x30,0x10)
- (aes256_xts_encrypt pt_in (0x50 * val num_5blocks + 0x40) iv key1_lst
- key2_lst))`
-*)
-            REWRITE_TAC[aes256_xts_encrypt] THEN
-            SIMP_TAC[ARITH_RULE `~(0x50 * val (num_5blocks:int64) + 0x40 < 0x10)`] THEN
-            SUBGOAL_THEN `(0x50 * val (num_5blocks:int64) + 0x40) MOD 0x10 = 0` SUBST1_TAC THENL
-            [ REWRITE_TAC[ARITH_RULE `80 * i + 64 = 16 * (5 * i + 4)`] THEN
-              REWRITE_TAC[MOD_MULT]
-            ; ALL_TAC] THEN
-            CONV_TAC (DEPTH_CONV let_CONV) THEN
-            REWRITE_TAC[SUB_0; ARITH_RULE `(0x50 * i + 0x40) DIV 0x10 = 0x5 * i + 0x4`] THEN
-            SIMP_TAC[ARITH_RULE `~(0x5 * i + 0x4 < 0x2)`;
-                    ARITH_RULE `(0x5 * i + 0x4) - 0x2 = 0x5 * i + 0x2`;
-                    ARITH_RULE `(0x5 * i + 0x4) - 0x1 = 0x5 * i + 0x3`] THEN
-(*
-`aes256_xts_encrypt_round
- (bytes_to_int128 (SUB_LIST (val num_5blocks * 0x50 + 0x30,0x10) pt_in))
- (calculate_tweak (val num_5blocks * 0x5 + 0x3) iv key2_lst)
- key1_lst =
- bytes_to_int128
- (SUB_LIST (0x50 * val num_5blocks + 0x30,0x10)
- (APPEND
-  (aes256_xts_encrypt_rec 0x0 (0x5 * val num_5blocks + 0x2) pt_in iv key1_lst
-  key2_lst)
- (aes256_xts_encrypt_tail (0x5 * val num_5blocks + 0x3) 0x0 pt_in iv key1_lst
- key2_lst)))`
-*)
-            MP_TAC (SPECL [`0`;`5 * val (num_5blocks:int64) + 2:num`; `pt_in:byte list`; `iv:int128`;
-                          `key1_lst:int128 list`; `key2_lst:int128 list`]
-                    LENGTH_OF_AES256_XTS_ENCRYPT_REC) THEN
-            SIMP_TAC[ARITH_RULE `~(5 * i + 2 < 0)`;
-                    ARITH_RULE `((0x5 * i + 0x2) - 0x0 + 0x1) * 0x10 = 0x50 * i + 0x30`] THEN
-(*
-`LENGTH
- (aes256_xts_encrypt_rec 0x0 (0x5 * val num_5blocks + 0x2) pt_in iv key1_lst
- key2_lst) =
- 0x50 * val num_5blocks + 0x30
- ==> aes256_xts_encrypt_round
-     (bytes_to_int128 (SUB_LIST (val num_5blocks * 0x50 + 0x30,0x10) pt_in))
-     (calculate_tweak (val num_5blocks * 0x5 + 0x3) iv key2_lst)
-     key1_lst =
-     bytes_to_int128
-     (SUB_LIST (0x50 * val num_5blocks + 0x30,0x10)
-     (APPEND
-      (aes256_xts_encrypt_rec 0x0 (0x5 * val num_5blocks + 0x2) pt_in iv
-       key1_lst
-      key2_lst)
-     (aes256_xts_encrypt_tail (0x5 * val num_5blocks + 0x3) 0x0 pt_in iv
-      key1_lst
-     key2_lst)))`
-*)
-            IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA] THEN DISCH_TAC THEN
-(*
-`aes256_xts_encrypt_round
- (bytes_to_int128 (SUB_LIST (val num_5blocks * 0x50 + 0x30,0x10) pt_in))
- (calculate_tweak (val num_5blocks * 0x5 + 0x3) iv key2_lst)
- key1_lst =
- bytes_to_int128
- (SUB_LIST (0x0,0x10)
- (aes256_xts_encrypt_tail (0x5 * val num_5blocks + 0x3) 0x0 pt_in iv key1_lst
- key2_lst))`
-*)
-
-            MP_TAC (SPECL [`5 * val (num_5blocks:int64) + 3:num`; `0x0:num`; `pt_in:byte list`; `iv:int128`;
-                          `key1_lst:int128 list`; `key2_lst:int128 list`]
-                    LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-            CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-(*
-`aes256_xts_encrypt_round
- (bytes_to_int128 (SUB_LIST (val num_5blocks * 0x50 + 0x30,0x10) pt_in))
- (calculate_tweak (val num_5blocks * 0x5 + 0x3) iv key2_lst)
- key1_lst =
- bytes_to_int128
- (SUB_LIST (0x0,0x10)
- (aes256_xts_encrypt_tail (0x5 * val num_5blocks + 0x3) 0x0 pt_in iv key1_lst
- key2_lst))`
-*)
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-(*
-`aes256_xts_encrypt_round
- (bytes_to_int128 (SUB_LIST (val num_5blocks * 0x50 + 0x30,0x10) pt_in))
- (calculate_tweak (val num_5blocks * 0x5 + 0x3) iv key2_lst)
- key1_lst =
- bytes_to_int128
- (aes256_xts_encrypt_tail (0x5 * val num_5blocks + 0x3) 0x0 pt_in iv key1_lst
- key2_lst)`
-*)
-            REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-            ASM_SIMP_TAC[ARITH_RULE `(i * 0x5 + 0x3) * 0x10 = i * 0x50 + 0x30`;
-                         ARITH_RULE `5 * i + 3 = i * 5 + 3`]; (* 3 total *)
-(*`read (memory :> bytes (ctxt_p,0x50 * val num_5blocks + 0x30)) s138 =
-   num_of_bytelist (SUB_LIST (0x0,0x50 * val num_5blocks + 0x30)
-     (aes256_xts_encrypt pt_in (0x50 * val num_5blocks + 0x40) iv key1_lst key2_lst))` *)
-            (* Proving that reading previous bytes is the same as the spec *)
-            REWRITE_TAC[ARITH_RULE `0x50 * i + 0x30 = 0x10 * (5 * i + 3)`;
-                        ARITH_RULE `0x50 * i + 0x40 = 0x10 * (5 * i + 3) + 0x10`] THEN
-            REWRITE_TAC[SUB_LIST_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-            ASM_REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC] THEN CONV_TAC NUM_REDUCE_CONV (* 3 total *)
-          ] THEN
-
-          IMP_REWRITE_TAC[ARITH_RULE `0x50 * i + 0x30 = (0x50 * i + 0x20) + 0x10`; READ_BYTES_AND_BYTE128_SPLIT] THEN
-          EXISTS_TAC `(aes256_xts_encrypt pt_in (0x50 * val (num_5blocks:int64) + 0x30) iv key1_lst key2_lst)` THEN
-          REPEAT CONJ_TAC THENL [
-            MP_TAC (SPECL [`0x5 * val (num_5blocks:int64) + 0x3:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-              `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-            REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-            CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES];
-
-            REWRITE_TAC [ARITH_RULE `(0x50 * i + 0x20) + 0x10 = 0x50 * i + 0x30`] THEN
-            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x3:num`;
-
-            (* Establish that one xts encrypt round is the same as
-               selecting one block of bytes from calling the top-level function. *)
-            REWRITE_TAC[aes256_xts_encrypt] THEN
-            SIMP_TAC[ARITH_RULE `~(0x50 * i + 0x30 < 0x10)`] THEN
-            SUBGOAL_THEN `(0x50 * val (num_5blocks:int64) + 0x30) MOD 0x10 = 0` SUBST1_TAC THENL
-            [ REWRITE_TAC[ARITH_RULE `80 * i + 48 = 16 * (5 * i + 3)`] THEN
-              REWRITE_TAC[MOD_MULT]
-            ; ALL_TAC] THEN
-            CONV_TAC (DEPTH_CONV let_CONV) THEN
-            REWRITE_TAC[SUB_0; ARITH_RULE `(0x50 * i + 0x30) DIV 0x10 = 0x5 * i + 0x3`] THEN
-            SIMP_TAC[ARITH_RULE `~(0x5 * i + 0x3 < 0x2)`;
-                     ARITH_RULE `(0x5 * i + 0x3) - 0x2 = 0x5 * i + 0x1`;
-                     ARITH_RULE `(0x5 * i + 0x3) - 0x1 = 0x5 * i + 0x2`] THEN
-
-            MP_TAC (SPECL [`0`;`5 * val (num_5blocks:int64) + 1:num`; `pt_in:byte list`; `iv:int128`;
-                          `key1_lst:int128 list`; `key2_lst:int128 list`]
-                    LENGTH_OF_AES256_XTS_ENCRYPT_REC) THEN
-            SIMP_TAC[ARITH_RULE `~(5 * i + 1 < 0)`] THEN
-            REWRITE_TAC[ARITH_RULE `((0x5 * i + 0x1) - 0x0 + 0x1) * 0x10 = 0x50 * i + 0x20`] THEN
-            IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA] THEN DISCH_TAC THEN
-
-            MP_TAC (SPECL [`5 * val (num_5blocks:int64) + 2:num`; `0x0:num`; `pt_in:byte list`; `iv:int128`;
-                          `key1_lst:int128 list`; `key2_lst:int128 list`]
-                    LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-            CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-
-            REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-            ASM_SIMP_TAC[ARITH_RULE `(i * 0x5 + 0x2) * 0x10 = i * 0x50 + 0x20`;
-                         ARITH_RULE `5 * i + 2 = i * 5 + 2`];
-
-            (* Proving that reading previous bytes is the same as the spec *)
-            REWRITE_TAC[ARITH_RULE `0x50 * i + 0x20 = 0x10 * (5 * i + 2)`;
-                        ARITH_RULE `0x50 * i + 0x30 = 0x10 * (5 * i + 2) + 0x10`] THEN
-            REWRITE_TAC[SUB_LIST_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-            ASM_REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC] THEN CONV_TAC NUM_REDUCE_CONV
-          ] THEN
-
-          REWRITE_TAC[ARITH_RULE `0x50 * i + 0x20 = (0x50 * i + 0x10) + 0x10`] THEN
-          (* Use SPECL to force IMP_REWRITE_TAC to apply once *)
-          IMP_REWRITE_TAC[(SPECL [`ctxt_p:int64`; `(0x50 * val (num_5blocks:int64) + 0x10):num`;
-            `x:byte list`; `s138:armstate`] READ_BYTES_AND_BYTE128_SPLIT)] THEN
-          EXISTS_TAC `(aes256_xts_encrypt pt_in (0x50 * val (num_5blocks:int64) + 0x20) iv key1_lst key2_lst)` THEN
-          REPEAT CONJ_TAC THENL [
-            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x2:num`;
-
-            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x2:num`;
-
-            (* Establish that one xts encrypt round is the same as
-               selecting one block of bytes from calling the top-level function. *)
-            REWRITE_TAC[aes256_xts_encrypt] THEN
-            SIMP_TAC[ARITH_RULE `~(0x50 * i + 0x20 < 0x10)`] THEN
-            SUBGOAL_THEN `(0x50 * val (num_5blocks:int64) + 0x20) MOD 0x10 = 0` SUBST1_TAC THENL
-            [ REWRITE_TAC[ARITH_RULE `80 * i + 32 = 16 * (5 * i + 2)`] THEN
-              REWRITE_TAC[MOD_MULT]
-            ; ALL_TAC] THEN
-            CONV_TAC (DEPTH_CONV let_CONV) THEN
-            REWRITE_TAC[SUB_0; ARITH_RULE `(0x50 * i + 0x20) DIV 0x10 = 0x5 * i + 0x2`] THEN
-            SIMP_TAC[ARITH_RULE `~(0x5 * i + 0x2 < 0x2)`;
-                     ARITH_RULE `(0x5 * i + 0x2) - 0x2 = 0x5 * i`;
-                     ARITH_RULE `(0x5 * i + 0x2) - 0x1 = 0x5 * i + 0x1`] THEN
-
-            MP_TAC (SPECL [`0`;`5 * val (num_5blocks:int64):num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-              LENGTH_OF_AES256_XTS_ENCRYPT_REC) THEN
-            SIMP_TAC[ARITH_RULE `~(5 * i < 0)`;
-                     ARITH_RULE `(0x5 * i - 0x0 + 0x1) * 0x10 = 0x50 * i + 0x10`] THEN
-            IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA] THEN DISCH_TAC THEN
-
-            MP_TAC (SPECL [`5 * val (num_5blocks:int64) + 1:num`; `0x0:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-              LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-            CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-
-            REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-            SIMP_TAC[ARITH_RULE `i * 0x50 + 0x10 = (i * 0x5 + 0x1) * 0x10`;
-                     ARITH_RULE `i * 0x5 = 0x5 * i`];
-
-            (* Proving that reading previous bytes is the same as the spec *)
-            REWRITE_TAC[ARITH_RULE `0x50 * i + 0x10 = 0x10 * (5 * i + 1)`;
-                        ARITH_RULE `0x50 * i + 0x20 = 0x10 * (5 * i + 1) + 0x10`] THEN
-            REWRITE_TAC[SUB_LIST_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-            ASM_REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC] THEN CONV_TAC NUM_REDUCE_CONV
-          ] THEN
-
-          IMP_REWRITE_TAC[(SPECL [`ctxt_p:int64`; `(0x50 * val (num_5blocks:int64)):num`;
-            `(aes256_xts_encrypt pt_in (0x50 * val (num_5blocks:int64) + 0x10) iv key1_lst key2_lst):byte list`;
-            `s138:armstate`]   READ_BYTES_AND_BYTE128_SPLIT)] THEN
-          EXISTS_TAC `iv:int128` THEN EXISTS_TAC `key1_lst:int128 list` THEN
-          EXISTS_TAC `key2_lst:int128 list` THEN EXISTS_TAC `pt_in:byte list` THEN
-          REPEAT CONJ_TAC THENL [
-            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x1:num`;
-
-            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x1:num`;
-
-            (* Establish that one xts encrypt round is the same as
-               selecting one block of bytes from calling the top-level function. *)
-            REWRITE_TAC[aes256_xts_encrypt] THEN
-            SIMP_TAC[ARITH_RULE `~(0x50 * i + 0x10 < 0x10)`] THEN
-            SUBGOAL_THEN `(0x50 * val (num_5blocks:int64) + 0x10) MOD 0x10 = 0` SUBST1_TAC THENL
-            [ REWRITE_TAC[ARITH_RULE `80 * i + 16 = 16 * (5 * i + 1)`] THEN
-              REWRITE_TAC[MOD_MULT]
-            ; ALL_TAC] THEN
-            CONV_TAC (DEPTH_CONV let_CONV) THEN
-            REWRITE_TAC[SUB_0; ARITH_RULE `(0x50 * i + 0x10) DIV 0x10 = 0x5 * i + 0x1`] THEN
-            (* Two cases: i = 0 then execute tail branch, else execute recursion branch *)
-            COND_CASES_TAC THENL
-            [ SUBGOAL_THEN `val (num_5blocks:int64) = 0` SUBST1_TAC THENL
-              [ UNDISCH_TAC `5 * val (num_5blocks:int64) + 1 < 2` THEN
-                UNDISCH_TAC `0 < val (num_5blocks:int64)` THEN
-                ARITH_TAC
-              ; ALL_TAC] THEN CONV_TAC NUM_REDUCE_CONV THEN
-
-              MP_TAC (SPECL [`0x0:num`; `0x0:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-              CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-              IMP_REWRITE_TAC[(ISPECL [`(aes256_xts_encrypt_tail 0x0 0x0 pt_in iv key1_lst key2_lst):byte list`;
-                `0x10:num`] SUB_LIST_LENGTH_IMPLIES)] THEN
-
-              REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-              CONV_TAC NUM_REDUCE_CONV;
-
-              SIMP_TAC[ARITH_RULE `(0x5 * i + 0x1) - 0x2 = 0x5 * i - 0x1`;
-                       ARITH_RULE `(0x5 * i + 0x1) - 0x1 = 0x5 * i`] THEN
-
-              MP_TAC (SPECL [`0`;`5 * val (num_5blocks:int64) - 1:num`;
-                `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                LENGTH_OF_AES256_XTS_ENCRYPT_REC) THEN
-              SUBGOAL_THEN `~(0x5 * val (num_5blocks:int64) - 0x1 < 0x0)` ASSUME_TAC THENL
-              [ UNDISCH_TAC `~(0x5 * val (num_5blocks:int64) + 0x1 < 0x2)` THEN ARITH_TAC; ALL_TAC ] THEN
-              ASM_SIMP_TAC[] THEN
-              IMP_REWRITE_TAC[ARITH_RULE `~(0x5 * i + 0x1 < 0x2) ==> (0x5 * i - 1 - 0x0 + 0x1) * 0x10 = 0x50 * i`] THEN
-              IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA] THEN DISCH_TAC THEN
-
-              MP_TAC (SPECL [`5 * val (num_5blocks:int64):num`;
-                `0x0:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-              CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-              IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-
-              REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-              SIMP_TAC[ARITH_RULE `i * 0x50 = (i * 0x5) * 0x10`;
-                       ARITH_RULE `i * 0x5 = 0x5 * i`]
-            ];
-
-          (* Proving that reading previous bytes is the same as the spec *)
-          REWRITE_TAC[ARITH_RULE `i * 0x50 = 0x50 * i`;
-                      ARITH_RULE `0x50 * i = 0x10 * 5 * i`;
-                      ARITH_RULE `0x50 * i + 0x10 = 0x10 * 5 * i + 0x10`] THEN
-          REWRITE_TAC[SUB_LIST_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-          IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-          REWRITE_TAC[LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS]
-          ]
-        ] ; ALL_TAC
-      ] THEN (* 2 total *)
-
-      DISCH_TAC THEN
       ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (4--5) THEN
-      FIRST_X_ASSUM MP_TAC THEN
-      COND_CASES_TAC THENL
+      TAIL_DISPATCH_TAC THENL
       [ (* Case: len % 0x50 = 0x30 *)
-        DISCH_TAC THEN
-        SUBGOAL_THEN `val (num_5blocks:int64) * 0x50 + 0x30 = val (len_full_blocks:int64)` ASSUME_TAC THENL
-        [ UNDISCH_TAC `val (word_sub
-            (word_sub (len_full_blocks:int64)
-                     (word_mul (word 0x50) (num_5blocks:int64)))
-            (word 0x30)) =
-            0x0` THEN
-          REWRITE_TAC [VAL_EQ_0; WORD_SUB_EQ_0] THEN
-          REWRITE_TAC [WORD_RULE `!x:int64. word_mul (word 0x50) x = word(val x * 0x50)`] THEN
-          REWRITE_TAC[GSYM VAL_EQ] THEN
-          SUBGOAL_THEN `val (num_5blocks:int64) * 0x50 < 2 EXP 64` MP_TAC THENL
-          [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 <= val (len_full_blocks:int64)` THEN
-            UNDISCH_TAC `val (len_full_blocks:int64) <= 2 EXP 24` THEN
-            ARITH_TAC; ALL_TAC] THEN
-          REWRITE_TAC[VAL_WORD_SUB_CASES] THEN
-          SIMP_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN
-          UNDISCH_TAC `val (num_5blocks:int64) * 0x50 <= val (len_full_blocks:int64)` THEN
-          NUM_REDUCE_TAC THEN ARITH_TAC; ALL_TAC] THEN
-
-        SUBGOAL_THEN `~(val (num_5blocks:int64) * 0x50 + 0x40 = val (len_full_blocks:int64))` ASSUME_TAC THENL
-        [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 + 0x30 = val (len_full_blocks:int64)` THEN
-          ARITH_TAC; ALL_TAC] THEN
-        SUBGOAL_THEN `val (num_5blocks:int64) * 0x50 + 0x30 <= val (len:int64)` ASSUME_TAC THENL
-        [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 + 0x30 = val (len_full_blocks:int64)` THEN
-          UNDISCH_TAC `val (len_full_blocks:int64) <= val (len:int64)` THEN
-          ARITH_TAC; ALL_TAC] THEN
         MP_TAC (SPECL [`ptxt_p:int64`; `num_5blocks:int64`; `len:int64`; `pt_in:byte list`; `s5:armstate`]
                       READ_TAIL3_LEMMA) THEN
-        ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
+        ASM_REWRITE_TAC[WORD_RULE `word_mul (word 0x50) num_5blocks:int64 = word(0x50 * val num_5blocks)`;
+                        WORD_ADD_ASSOC_CONSTS] THEN
+        REPEAT STRIP_TAC THEN
 
         ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (6--97) THEN
         XTSENC_TAC `Q0:(armstate,int128)component`
@@ -4657,274 +2749,17 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
         XTSENC_TAC `Q24:(armstate,int128)component`
           `val (num_5blocks:int64) * 0x50 + 0x20` `val (num_5blocks:int64) * 0x5 + 0x2` THEN
 
-        (* The following lemmas are for NONSELFMODIFYING_STATE_UPDATE_TAC when store back to ctxt_p *)
-        RULE_ASSUM_TAC(REWRITE_RULE
-          [WORD_RULE `word_mul (word 0x50) num_5blocks:int64 = word(0x50 * val num_5blocks)`]) THEN
-
         ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (98--108) THEN
-        TWEAK_TAC `Q6:(armstate,int128)component` `val (num_5blocks:int64) * 0x5 + 0x3` `val (num_5blocks:int64) * 0x5 + 0x2` THEN
+        TWEAK_TAC `Q6:(armstate,int128)component` `val (num_5blocks:int64) * 0x5 + 0x3` `val (num_5blocks:int64) * 0x5 + 0x2`;
 
-        XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-        REPEAT CONJ_TAC THENL
-        [
-          REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE;
-          REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE;
-
-          REWRITE_TAC[acc_blocks] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE; (* 3 total *)
-
-          REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[LE_REFL] THEN
-          SUBGOAL_THEN `val ((word (0x50 * val (num_5blocks:int64) + 0x30)):int64) =
-            0x50 * val num_5blocks + 0x30` ASSUME_TAC THENL
-          [ IMP_REWRITE_TAC[VAL_WORD; MOD_LT; DIMINDEX_64] THEN
-            UNDISCH_TAC `val (num_5blocks:int64) * 0x50 + 0x30 <= val (len:int64)` THEN
-            UNDISCH_TAC `val (len:int64) <= 0x2 EXP 0x18` THEN
-            ARITH_TAC; ALL_TAC] THEN
-          POP_ASSUM(fun th -> REWRITE_TAC[th]) THEN
-
-          (* Remove quantifier *)
-          UNDISCH_TAC
-          `forall i.
-            i < 0x50 * val (num_5blocks:int64)
-            ==> read (memory :> bytes8 (word_add ctxt_p (word i))) s108 =
-                EL i (aes256_xts_encrypt pt_in (val num_5blocks * 0x50) iv key1_lst key2_lst)` THEN
-          MP_TAC (SPECL [`0x50 * val (num_5blocks:int64) + 0x30:num`; `ctxt_p:int64`;
-                         `(aes256_xts_encrypt pt_in (0x50 * val (num_5blocks:int64) + 0x30) iv key1_lst key2_lst):byte list`;
-                         `s108:armstate`] BYTE_LIST_TO_NUM_THM) THEN
-          ANTS_TAC THENL[
-            REWRITE_TAC[ARITH_RULE `0x50 * i + 0x30 = 0x10 * (5 * i + 3)`;
-                        LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-            ARITH_TAC
-            ; ALL_TAC] THEN
-          DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-
-          MP_TAC (SPECL [`0x50 * val (num_5blocks:int64):num`; `ctxt_p:int64`;
-                         `(aes256_xts_encrypt pt_in (val (num_5blocks:int64) * 0x50) iv key1_lst key2_lst):byte list`;
-                         `s108:armstate`] BYTE_LIST_TO_NUM_THM) THEN
-          ANTS_TAC THENL[
-            REWRITE_TAC[ARITH_RULE `i * 0x50 = 0x10 * 5 * i`;
-                        LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-            ARITH_TAC
-            ; ALL_TAC] THEN
-          DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-          DISCH_TAC THEN
-
-          IMP_REWRITE_TAC[ARITH_RULE `0x50 * i + 0x30 = (0x50 * i + 0x20) + 0x10`; READ_BYTES_AND_BYTE128_SPLIT] THEN
-          EXISTS_TAC `(aes256_xts_encrypt pt_in (0x50 * val (num_5blocks:int64) + 0x30) iv key1_lst key2_lst)` THEN
-          REPEAT CONJ_TAC THENL [
-            REWRITE_TAC [ARITH_RULE `(0x50 * i + 0x20) + 0x10 = 0x50 * i + 0x30`];
-
-            MP_TAC (SPECL [`0x5 * val (num_5blocks:int64) + 0x3:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-              `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-            REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-            CONV_TAC NUM_REDUCE_CONV THEN DISCH_TAC THEN
-            ASM_REWRITE_TAC[] THEN ARITH_TAC; (* 4 total *)
-            (* IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES]; *)
-            (*
-            REWRITE_TAC [ARITH_RULE `(0x50 * i + 0x20) + 0x10 = 0x50 * i + 0x30`] THEN
-            MP_TAC (SPECL [`0x5 * val (num_5blocks:int64) + 0x3:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-              `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-            REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-            CONV_TAC NUM_REDUCE_CONV; (* THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN ARITH_TAC; *)
-            *)
-
-            (* Establish that one xts encrypt round is the same as
-               selecting one block of bytes from calling the top-level function. *)
-            REWRITE_TAC[aes256_xts_encrypt] THEN
-            SIMP_TAC[ARITH_RULE `~(0x50 * i + 0x30 < 0x10)`] THEN
-            SUBGOAL_THEN `(0x50 * val (num_5blocks:int64) + 0x30) MOD 0x10 = 0` SUBST1_TAC THENL
-            [ REWRITE_TAC[ARITH_RULE `80 * i + 48 = 16 * (5 * i + 3)`] THEN
-              REWRITE_TAC[MOD_MULT]
-            ; ALL_TAC] THEN
-            CONV_TAC (DEPTH_CONV let_CONV) THEN
-            REWRITE_TAC[SUB_0; ARITH_RULE `(0x50 * i + 0x30) DIV 0x10 = 0x5 * i + 0x3`] THEN
-            SIMP_TAC[ARITH_RULE `~(0x5 * i + 0x3 < 0x2)`;
-                     ARITH_RULE `(0x5 * i + 0x3) - 0x2 = 0x5 * i + 0x1`;
-                     ARITH_RULE `(0x5 * i + 0x3) - 0x1 = 0x5 * i + 0x2`] THEN
-
-            MP_TAC (SPECL [`0`;`5 * val (num_5blocks:int64) + 1:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-              LENGTH_OF_AES256_XTS_ENCRYPT_REC) THEN
-            SIMP_TAC[ARITH_RULE `~(5 * i + 1 < 0)`] THEN
-            REWRITE_TAC[ARITH_RULE `((0x5 * i + 0x1) - 0x0 + 0x1) * 0x10 = 0x50 * i + 0x20`] THEN
-            IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA] THEN DISCH_TAC THEN
-
-            MP_TAC (SPECL [`5 * val (num_5blocks:int64) + 2:num`; `0x0:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-              LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-            CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-
-            REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-            ASM_SIMP_TAC[ARITH_RULE `(i * 0x5 + 0x2) * 0x10 = i * 0x50 + 0x20`;
-                         ARITH_RULE `5 * i + 2 = i * 5 + 2`];
-
-            (* Proving that reading previous bytes is the same as the spec *)
-            REWRITE_TAC[ARITH_RULE `0x50 * i + 0x20 = 0x10 * (5 * i + 2)`;
-                        ARITH_RULE `0x50 * i + 0x30 = 0x10 * (5 * i + 2) + 0x10`] THEN
-            REWRITE_TAC[SUB_LIST_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-            ASM_REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC] THEN CONV_TAC NUM_REDUCE_CONV (* 3 total *)
-          ] THEN
-
-          REWRITE_TAC[ARITH_RULE `0x50 * i + 0x20 = (0x50 * i + 0x10) + 0x10`] THEN
-          (* Use SPECL to force IMP_REWRITE_TAC to apply once *)
-          IMP_REWRITE_TAC[(SPECL [`ctxt_p:int64`; `(0x50 * val (num_5blocks:int64) + 0x10):num`;
-            `x:byte list`; `s108:armstate`] READ_BYTES_AND_BYTE128_SPLIT)] THEN
-          EXISTS_TAC `(aes256_xts_encrypt pt_in (0x50 * val (num_5blocks:int64) + 0x20) iv key1_lst key2_lst)` THEN
-          REPEAT CONJ_TAC THENL [
-            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x2:num`;
-
-            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x2:num`;
-
-            (* Establish that one xts encrypt round is the same as
-               selecting one block of bytes from calling the top-level function. *)
-            REWRITE_TAC[aes256_xts_encrypt] THEN
-            SIMP_TAC[ARITH_RULE `~(0x50 * i + 0x20 < 0x10)`] THEN
-            SUBGOAL_THEN `(0x50 * val (num_5blocks:int64) + 0x20) MOD 0x10 = 0` SUBST1_TAC THENL
-            [ REWRITE_TAC[ARITH_RULE `80 * i + 32 = 16 * (5 * i + 2)`] THEN
-              REWRITE_TAC[MOD_MULT]
-            ; ALL_TAC] THEN
-            CONV_TAC (DEPTH_CONV let_CONV) THEN
-            REWRITE_TAC[SUB_0; ARITH_RULE `(0x50 * i + 0x20) DIV 0x10 = 0x5 * i + 0x2`] THEN
-            SIMP_TAC[ARITH_RULE `~(0x5 * i + 0x2 < 0x2)`;
-                     ARITH_RULE `(0x5 * i + 0x2) - 0x2 = 0x5 * i`;
-                     ARITH_RULE `(0x5 * i + 0x2) - 0x1 = 0x5 * i + 0x1`] THEN
-
-            MP_TAC (SPECL [`0`;`5 * val (num_5blocks:int64):num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-              LENGTH_OF_AES256_XTS_ENCRYPT_REC) THEN
-            SIMP_TAC[ARITH_RULE `~(5 * i < 0)`;
-                     ARITH_RULE `(0x5 * i - 0x0 + 0x1) * 0x10 = 0x50 * i + 0x10`] THEN
-            IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA] THEN DISCH_TAC THEN
-
-            MP_TAC (SPECL [`5 * val (num_5blocks:int64) + 1:num`; `0x0:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-              LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-            CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-
-            REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-            SIMP_TAC[ARITH_RULE `i * 0x50 + 0x10 = (i * 0x5 + 0x1) * 0x10`;
-                     ARITH_RULE `i * 0x5 = 0x5 * i`];
-
-            (* Proving that reading previous bytes is the same as the spec *)
-            REWRITE_TAC[ARITH_RULE `0x50 * i + 0x10 = 0x10 * (5 * i + 1)`;
-                        ARITH_RULE `0x50 * i + 0x20 = 0x10 * (5 * i + 1) + 0x10`] THEN
-            REWRITE_TAC[SUB_LIST_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-            ASM_REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC] THEN CONV_TAC NUM_REDUCE_CONV
-          ] THEN
-
-          IMP_REWRITE_TAC[(SPECL [`ctxt_p:int64`; `(0x50 * val (num_5blocks:int64)):num`;
-            `(aes256_xts_encrypt pt_in (0x50 * val (num_5blocks:int64) + 0x10) iv key1_lst key2_lst):byte list`;
-            `s108:armstate`]   READ_BYTES_AND_BYTE128_SPLIT)] THEN
-          EXISTS_TAC `iv:int128` THEN EXISTS_TAC `key1_lst:int128 list` THEN
-          EXISTS_TAC `key2_lst:int128 list` THEN EXISTS_TAC `pt_in:byte list` THEN
-          REPEAT CONJ_TAC THENL [
-            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x1:num`;
-
-            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x1:num`;
-
-            (* Establish that one xts encrypt round is the same as
-               selecting one block of bytes from calling the top-level function. *)
-            REWRITE_TAC[aes256_xts_encrypt] THEN
-            SIMP_TAC[ARITH_RULE `~(0x50 * i + 0x10 < 0x10)`] THEN
-            SUBGOAL_THEN `(0x50 * val (num_5blocks:int64) + 0x10) MOD 0x10 = 0` SUBST1_TAC THENL
-            [ REWRITE_TAC[ARITH_RULE `80 * i + 16 = 16 * (5 * i + 1)`] THEN
-              REWRITE_TAC[MOD_MULT]
-            ; ALL_TAC] THEN
-            CONV_TAC (DEPTH_CONV let_CONV) THEN
-            REWRITE_TAC[SUB_0; ARITH_RULE `(0x50 * i + 0x10) DIV 0x10 = 0x5 * i + 0x1`] THEN
-            (* Two cases: i = 0 then execute tail branch, else execute recursion branch *)
-            COND_CASES_TAC THENL
-            [ SUBGOAL_THEN `val (num_5blocks:int64) = 0` SUBST1_TAC THENL
-              [ UNDISCH_TAC `5 * val (num_5blocks:int64) + 1 < 2` THEN
-                UNDISCH_TAC `0 < val (num_5blocks:int64)` THEN
-                ARITH_TAC
-              ; ALL_TAC] THEN CONV_TAC NUM_REDUCE_CONV THEN
-
-              MP_TAC (SPECL [`0x0:num`; `0x0:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-              CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-              IMP_REWRITE_TAC[(ISPECL [`(aes256_xts_encrypt_tail 0x0 0x0 pt_in iv key1_lst key2_lst):byte list`;
-                `0x10:num`] SUB_LIST_LENGTH_IMPLIES)] THEN
-
-              REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-              CONV_TAC NUM_REDUCE_CONV;
-
-              SIMP_TAC[ARITH_RULE `(0x5 * i + 0x1) - 0x2 = 0x5 * i - 0x1`;
-                       ARITH_RULE `(0x5 * i + 0x1) - 0x1 = 0x5 * i`] THEN
-
-              MP_TAC (SPECL [`0`;`5 * val (num_5blocks:int64) - 1:num`;
-                `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                LENGTH_OF_AES256_XTS_ENCRYPT_REC) THEN
-              SUBGOAL_THEN `~(0x5 * val (num_5blocks:int64) - 0x1 < 0x0)` ASSUME_TAC THENL
-              [ UNDISCH_TAC `~(0x5 * val (num_5blocks:int64) + 0x1 < 0x2)` THEN ARITH_TAC; ALL_TAC ] THEN
-              ASM_SIMP_TAC[] THEN
-              IMP_REWRITE_TAC[ARITH_RULE `~(0x5 * i + 0x1 < 0x2) ==> (0x5 * i - 1 - 0x0 + 0x1) * 0x10 = 0x50 * i`] THEN
-              IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA] THEN DISCH_TAC THEN
-
-              MP_TAC (SPECL [`5 * val (num_5blocks:int64):num`;
-                `0x0:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-              CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-              IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-
-              REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-              SIMP_TAC[ARITH_RULE `i * 0x50 = (i * 0x5) * 0x10`;
-                       ARITH_RULE `i * 0x5 = 0x5 * i`]
-            ];
-
-            (* Proving that reading previous bytes is the same as the spec *)
-            REWRITE_TAC[ARITH_RULE `i * 0x50 = 0x50 * i`;
-                        ARITH_RULE `0x50 * i = 0x10 * 5 * i`;
-                        ARITH_RULE `0x50 * i + 0x10 = 0x10 * 5 * i + 0x10`] THEN
-            REWRITE_TAC[SUB_LIST_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-            REWRITE_TAC[LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS]
-          ]
-        ] ; ALL_TAC (* 2 total *)
-      ] THEN
-
-      DISCH_TAC THEN
       ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (6--7) THEN
-      FIRST_X_ASSUM MP_TAC THEN
-      COND_CASES_TAC THENL
+      TAIL_DISPATCH_TAC THENL
       [ (* Case: len % 0x50 = 0x20 *)
-        DISCH_TAC THEN
-        SUBGOAL_THEN `val (num_5blocks:int64) * 0x50 + 0x20 = val (len_full_blocks:int64)` ASSUME_TAC THENL
-        [ UNDISCH_TAC `val (word_sub
-            (word_sub (len_full_blocks:int64)
-                     (word_mul (word 0x50) (num_5blocks:int64)))
-            (word 0x20)) =
-            0x0` THEN
-          REWRITE_TAC [VAL_EQ_0; WORD_SUB_EQ_0] THEN
-          REWRITE_TAC [WORD_RULE `!x:int64. word_mul (word 0x50) x = word(val x * 0x50)`] THEN
-          REWRITE_TAC[GSYM VAL_EQ] THEN
-          SUBGOAL_THEN `val (num_5blocks:int64) * 0x50 < 2 EXP 64` MP_TAC THENL
-          [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 <= val (len_full_blocks:int64)` THEN
-            UNDISCH_TAC `val (len_full_blocks:int64) <= 2 EXP 24` THEN
-            ARITH_TAC; ALL_TAC] THEN
-          REWRITE_TAC[VAL_WORD_SUB_CASES] THEN
-          SIMP_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN
-          UNDISCH_TAC `val (num_5blocks:int64) * 0x50 <= val (len_full_blocks:int64)` THEN
-          NUM_REDUCE_TAC THEN ARITH_TAC; ALL_TAC] THEN
-
-        SUBGOAL_THEN `~(val (num_5blocks:int64) * 0x50 + 0x40 = val (len_full_blocks:int64))` ASSUME_TAC THENL
-        [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 + 0x20 = val (len_full_blocks:int64)` THEN
-          ARITH_TAC; ALL_TAC] THEN
-        SUBGOAL_THEN `~(val (num_5blocks:int64) * 0x50 + 0x30 = val (len_full_blocks:int64))` ASSUME_TAC THENL
-        [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 + 0x20 = val (len_full_blocks:int64)` THEN
-          ARITH_TAC; ALL_TAC] THEN
-
-        SUBGOAL_THEN `val (num_5blocks:int64) * 0x50 + 0x20 <= val (len:int64)` ASSUME_TAC THENL
-        [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 + 0x20 = val (len_full_blocks:int64)` THEN
-          UNDISCH_TAC `val (len_full_blocks:int64) <= val (len:int64)` THEN
-          ARITH_TAC; ALL_TAC] THEN
         MP_TAC (SPECL [`ptxt_p:int64`; `num_5blocks:int64`; `len:int64`; `pt_in:byte list`; `s7:armstate`]
                       READ_TAIL2_LEMMA) THEN
-        ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
+        ASM_REWRITE_TAC[WORD_RULE `word_mul (word 0x50) num_5blocks:int64 = word(0x50 * val num_5blocks)`;
+                        WORD_ADD_ASSOC_CONSTS] THEN
+        REPEAT STRIP_TAC THEN
 
         ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (8--68) THEN
         XTSENC_TAC `Q0:(armstate,int128)component`
@@ -4932,567 +2767,46 @@ let AES256_XTS_ENCRYPT_CORRECT = prove(
         XTSENC_TAC `Q1:(armstate,int128)component`
           `val (num_5blocks:int64) * 0x50 + 0x10` `val (num_5blocks:int64) * 0x5 + 0x1` THEN
 
-        (* The following lemmas are for NONSELFMODIFYING_STATE_UPDATE_TAC when store back to ctxt_p *)
-        RULE_ASSUM_TAC(REWRITE_RULE
-          [WORD_RULE `word_mul (word 0x50) num_5blocks:int64 = word(0x50 * val num_5blocks)`]) THEN
-
         ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (69--78) THEN
-        TWEAK_TAC `Q6:(armstate,int128)component` `val (num_5blocks:int64) * 0x5 + 0x2` `val (num_5blocks:int64) * 0x5 + 0x1` THEN
+        TWEAK_TAC `Q6:(armstate,int128)component` `val (num_5blocks:int64) * 0x5 + 0x2` `val (num_5blocks:int64) * 0x5 + 0x1`;
 
-        XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-        REPEAT CONJ_TAC THENL
-        [
-          REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE;
-          REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE;
-          REWRITE_TAC[acc_blocks] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE; (* 3 total *)
-
-          REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[LE_REFL] THEN
-          SUBGOAL_THEN `val ((word (0x50 * val (num_5blocks:int64) + 0x20)):int64) =
-            0x50 * val num_5blocks + 0x20` ASSUME_TAC THENL
-          [ IMP_REWRITE_TAC[VAL_WORD; MOD_LT; DIMINDEX_64] THEN
-            UNDISCH_TAC `val (num_5blocks:int64) * 0x50 + 0x20 <= val (len:int64)` THEN
-            UNDISCH_TAC `val (len:int64) <= 0x2 EXP 0x18` THEN
-            ARITH_TAC; ALL_TAC] THEN
-          POP_ASSUM(fun th -> REWRITE_TAC[th]) THEN
-
-          (* Remove quantifier *)
-          UNDISCH_TAC
-          `forall i.
-            i < 0x50 * val (num_5blocks:int64)
-            ==> read (memory :> bytes8 (word_add ctxt_p (word i))) s78 =
-                EL i (aes256_xts_encrypt pt_in (val num_5blocks * 0x50) iv key1_lst key2_lst)` THEN
-          MP_TAC (SPECL [`0x50 * val (num_5blocks:int64) + 0x20:num`; `ctxt_p:int64`;
-                         `(aes256_xts_encrypt pt_in (0x50 * val (num_5blocks:int64) + 0x20) iv key1_lst key2_lst):byte list`;
-                         `s78:armstate`] BYTE_LIST_TO_NUM_THM) THEN
-          ANTS_TAC THENL[
-            REWRITE_TAC[ARITH_RULE `0x50 * i + 0x20 = 0x10 * (5 * i + 2)`;
-                        LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-            ARITH_TAC
-            ; ALL_TAC] THEN
-          DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-
-          MP_TAC (SPECL [`0x50 * val (num_5blocks:int64):num`; `ctxt_p:int64`;
-                         `(aes256_xts_encrypt pt_in (val (num_5blocks:int64) * 0x50) iv key1_lst key2_lst):byte list`;
-                         `s78:armstate`] BYTE_LIST_TO_NUM_THM) THEN
-          ANTS_TAC THENL[
-            REWRITE_TAC[ARITH_RULE `0x50 * i = i * 0x50`;
-                        ARITH_RULE `i * 0x50 = 0x10 * 5 * i`;
-                        LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-            ARITH_TAC
-            ; ALL_TAC] THEN
-          DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-          DISCH_TAC THEN
-
-          REWRITE_TAC[ARITH_RULE `0x50 * i + 0x20 = (0x50 * i + 0x10) + 0x10`] THEN
-          (* Use SPECL to force IMP_REWRITE_TAC to apply once *)
-          IMP_REWRITE_TAC[(SPECL [`ctxt_p:int64`; `(0x50 * val (num_5blocks:int64) + 0x10):num`;
-            `x:byte list`; `s78:armstate`] READ_BYTES_AND_BYTE128_SPLIT)] THEN
-          EXISTS_TAC `(aes256_xts_encrypt pt_in (0x50 * val (num_5blocks:int64) + 0x20) iv key1_lst key2_lst)` THEN
-          REPEAT CONJ_TAC THENL [
-            REWRITE_TAC [ARITH_RULE `(0x50 * i + 0x10) + 0x10 = 0x50 * i + 0x20`];
-
-            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x2:num`;
-
-            (* Establish that one xts encrypt round is the same as
-               selecting one block of bytes from calling the top-level function. *)
-            REWRITE_TAC[aes256_xts_encrypt] THEN
-            SIMP_TAC[ARITH_RULE `~(0x50 * i + 0x20 < 0x10)`] THEN
-            SUBGOAL_THEN `(0x50 * val (num_5blocks:int64) + 0x20) MOD 0x10 = 0` SUBST1_TAC THENL
-            [ REWRITE_TAC[ARITH_RULE `80 * i + 32 = 16 * (5 * i + 2)`] THEN
-              REWRITE_TAC[MOD_MULT]
-            ; ALL_TAC] THEN
-            CONV_TAC (DEPTH_CONV let_CONV) THEN
-            REWRITE_TAC[SUB_0; ARITH_RULE `(0x50 * i + 0x20) DIV 0x10 = 0x5 * i + 0x2`] THEN
-            SIMP_TAC[ARITH_RULE `~(0x5 * i + 0x2 < 0x2)`;
-                     ARITH_RULE `(0x5 * i + 0x2) - 0x2 = 0x5 * i`;
-                     ARITH_RULE `(0x5 * i + 0x2) - 0x1 = 0x5 * i + 0x1`] THEN
-
-            MP_TAC (SPECL [`0`;`5 * val (num_5blocks:int64):num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-              LENGTH_OF_AES256_XTS_ENCRYPT_REC) THEN
-            SIMP_TAC[ARITH_RULE `~(5 * i < 0)`;
-                     ARITH_RULE `(0x5 * i - 0x0 + 0x1) * 0x10 = 0x50 * i + 0x10`] THEN
-            IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA] THEN DISCH_TAC THEN
-
-            MP_TAC (SPECL [`5 * val (num_5blocks:int64) + 1:num`; `0x0:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-              LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-            CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-
-            REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-            SIMP_TAC[ARITH_RULE `i * 0x50 + 0x10 = (i * 0x5 + 0x1) * 0x10`;
-                     ARITH_RULE `i * 0x5 = 0x5 * i`];
-
-            (* Proving that reading previous bytes is the same as the spec *)
-            REWRITE_TAC[ARITH_RULE `0x50 * i + 0x10 = 0x10 * (5 * i + 1)`;
-                        ARITH_RULE `0x50 * i + 0x20 = 0x10 * (5 * i + 1) + 0x10`] THEN
-            REWRITE_TAC[SUB_LIST_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-            ASM_REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC] THEN CONV_TAC NUM_REDUCE_CONV
-          ] THEN
-
-          IMP_REWRITE_TAC[(SPECL [`ctxt_p:int64`; `(0x50 * val (num_5blocks:int64)):num`;
-            `(aes256_xts_encrypt pt_in (0x50 * val (num_5blocks:int64) + 0x10) iv key1_lst key2_lst):byte list`;
-            `s78:armstate`]   READ_BYTES_AND_BYTE128_SPLIT)] THEN
-          EXISTS_TAC `iv:int128` THEN EXISTS_TAC `key1_lst:int128 list` THEN
-          EXISTS_TAC `key2_lst:int128 list` THEN EXISTS_TAC `pt_in:byte list` THEN
-          REPEAT CONJ_TAC THENL [
-            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x1:num`;
-
-            FULL_BLOCKS_LENGTH_TAC `0x5 * val (num_5blocks:int64) + 0x1:num`;
-
-            (* Establish that one xts encrypt round is the same as
-               selecting one block of bytes from calling the top-level function. *)
-            REWRITE_TAC[aes256_xts_encrypt] THEN
-            SIMP_TAC[ARITH_RULE `~(0x50 * i + 0x10 < 0x10)`] THEN
-            SUBGOAL_THEN `(0x50 * val (num_5blocks:int64) + 0x10) MOD 0x10 = 0` SUBST1_TAC THENL
-            [ REWRITE_TAC[ARITH_RULE `80 * i + 16 = 16 * (5 * i + 1)`] THEN
-              REWRITE_TAC[MOD_MULT]
-            ; ALL_TAC] THEN
-            CONV_TAC (DEPTH_CONV let_CONV) THEN
-            REWRITE_TAC[SUB_0; ARITH_RULE `(0x50 * i + 0x10) DIV 0x10 = 0x5 * i + 0x1`] THEN
-            (* Two cases: i = 0 then execute tail branch, else execute recursion branch *)
-            COND_CASES_TAC THENL
-            [ SUBGOAL_THEN `val (num_5blocks:int64) = 0` SUBST1_TAC THENL
-              [ UNDISCH_TAC `5 * val (num_5blocks:int64) + 1 < 2` THEN
-                UNDISCH_TAC `0 < val (num_5blocks:int64)` THEN
-                ARITH_TAC
-              ; ALL_TAC] THEN CONV_TAC NUM_REDUCE_CONV THEN
-
-              MP_TAC (SPECL [`0x0:num`; `0x0:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-              CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-              IMP_REWRITE_TAC[(ISPECL [`(aes256_xts_encrypt_tail 0x0 0x0 pt_in iv key1_lst key2_lst):byte list`;
-                `0x10:num`] SUB_LIST_LENGTH_IMPLIES)] THEN
-
-              REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-              CONV_TAC NUM_REDUCE_CONV;
-
-              SIMP_TAC[ARITH_RULE `(0x5 * i + 0x1) - 0x2 = 0x5 * i - 0x1`;
-                       ARITH_RULE `(0x5 * i + 0x1) - 0x1 = 0x5 * i`] THEN
-
-              MP_TAC (SPECL [`0`;`5 * val (num_5blocks:int64) - 1:num`;
-                `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                LENGTH_OF_AES256_XTS_ENCRYPT_REC) THEN
-              SUBGOAL_THEN `~(0x5 * val (num_5blocks:int64) - 0x1 < 0x0)` ASSUME_TAC THENL
-              [ UNDISCH_TAC `~(0x5 * val (num_5blocks:int64) + 0x1 < 0x2)` THEN ARITH_TAC; ALL_TAC ] THEN
-              ASM_SIMP_TAC[] THEN
-              IMP_REWRITE_TAC[ARITH_RULE `~(0x5 * i + 0x1 < 0x2) ==> (0x5 * i - 1 - 0x0 + 0x1) * 0x10 = 0x50 * i`] THEN
-              IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA] THEN DISCH_TAC THEN
-
-              MP_TAC (SPECL [`5 * val (num_5blocks:int64):num`;
-                `0x0:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-              CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-              IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-
-              REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-              SIMP_TAC[ARITH_RULE `i * 0x50 = (i * 0x5) * 0x10`;
-                       ARITH_RULE `i * 0x5 = 0x5 * i`]
-            ];
-
-            (* Proving that reading previous bytes is the same as the spec *)
-            REWRITE_TAC[ARITH_RULE `i * 0x50 = 0x50 * i`;
-                        ARITH_RULE `0x50 * i = 0x10 * 5 * i`;
-                        ARITH_RULE `0x50 * i + 0x10 = 0x10 * 5 * i + 0x10`] THEN
-            REWRITE_TAC[SUB_LIST_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-            REWRITE_TAC[LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS]
-          ]
-        ] ; ALL_TAC (* 2 total *)
-      ] THEN
-
-      DISCH_TAC THEN
       ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (8--9) THEN
-      FIRST_X_ASSUM MP_TAC THEN
-      COND_CASES_TAC THENL (*?? *)
+      TAIL_DISPATCH_TAC THENL
       [ (* Case: len % 0x50 = 0x10 *)
-        DISCH_TAC THEN
-
-        SUBGOAL_THEN `val (num_5blocks:int64) * 0x50 + 0x10 = val (len_full_blocks:int64)` ASSUME_TAC THENL
-        [ UNDISCH_TAC `val (word_sub
-            (word_sub (len_full_blocks:int64)
-                     (word_mul (word 0x50) (num_5blocks:int64)))
-            (word 0x10)) =
-            0x0` THEN
-          REWRITE_TAC [VAL_EQ_0; WORD_SUB_EQ_0] THEN
-          REWRITE_TAC [WORD_RULE `!x:int64. word_mul (word 0x50) x = word(val x * 0x50)`] THEN
-          REWRITE_TAC[GSYM VAL_EQ] THEN
-          SUBGOAL_THEN `val (num_5blocks:int64) * 0x50 < 2 EXP 64` MP_TAC THENL
-          [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 <= val (len_full_blocks:int64)` THEN
-            UNDISCH_TAC `val (len_full_blocks:int64) <= 2 EXP 24` THEN
-            ARITH_TAC; ALL_TAC] THEN
-          REWRITE_TAC[VAL_WORD_SUB_CASES] THEN
-          SIMP_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN
-          UNDISCH_TAC `val (num_5blocks:int64) * 0x50 <= val (len_full_blocks:int64)` THEN
-          NUM_REDUCE_TAC THEN ARITH_TAC; ALL_TAC] THEN
-
-        SUBGOAL_THEN `~(val (num_5blocks:int64) * 0x50 + 0x40 = val (len_full_blocks:int64))` ASSUME_TAC THENL
-        [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 + 0x10 = val (len_full_blocks:int64)` THEN
-          ARITH_TAC; ALL_TAC] THEN
-        SUBGOAL_THEN `~(val (num_5blocks:int64) * 0x50 + 0x30 = val (len_full_blocks:int64))` ASSUME_TAC THENL
-        [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 + 0x10 = val (len_full_blocks:int64)` THEN
-          ARITH_TAC; ALL_TAC] THEN
-        SUBGOAL_THEN `~(val (num_5blocks:int64) * 0x50 + 0x20 = val (len_full_blocks:int64))` ASSUME_TAC THENL
-        [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 + 0x10 = val (len_full_blocks:int64)` THEN
-          ARITH_TAC; ALL_TAC] THEN
-
-        SUBGOAL_THEN `val (num_5blocks:int64) * 0x50 + 0x10 <= val (len:int64)` ASSUME_TAC THENL
-        [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 + 0x10 = val (len_full_blocks:int64)` THEN
-          UNDISCH_TAC `val (len_full_blocks:int64) <= val (len:int64)` THEN
-          ARITH_TAC; ALL_TAC] THEN
         MP_TAC (SPECL [`ptxt_p:int64`; `num_5blocks:int64`; `len:int64`; `pt_in:byte list`; `s9:armstate`]
                       READ_TAIL1_LEMMA) THEN
-        ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
+        ASM_REWRITE_TAC[WORD_RULE `word_mul (word 0x50) num_5blocks:int64 = word(0x50 * val num_5blocks)`;
+                        WORD_ADD_ASSOC_CONSTS] THEN
+        REPEAT STRIP_TAC THEN
 
         ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (10--40) THEN
         XTSENC_TAC `Q0:(armstate,int128)component`
           `val (num_5blocks:int64) * 0x50` `val (num_5blocks:int64) * 0x5` THEN
 
-        (* The following lemmas are for NONSELFMODIFYING_STATE_UPDATE_TAC when store back to ctxt_p *)
-        RULE_ASSUM_TAC(REWRITE_RULE
-          [WORD_RULE `word_mul (word 0x50) num_5blocks:int64 = word(0x50 * val num_5blocks)`]) THEN
-
         ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (41--50) THEN
-        TWEAK_TAC `Q6:(armstate,int128)component` `val (num_5blocks:int64) * 0x5 + 0x1` `val (num_5blocks:int64) * 0x5` THEN
-
-        XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-        REPEAT CONJ_TAC THENL
-        [
-          REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE;
-          REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE;
-          REWRITE_TAC[acc_blocks] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE; (* 3 total *)
-
-          REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[LE_REFL] THEN
-          SUBGOAL_THEN `val ((word (0x50 * val (num_5blocks:int64) + 0x10)):int64) =
-            0x50 * val num_5blocks + 0x10` ASSUME_TAC THENL
-          [ IMP_REWRITE_TAC[VAL_WORD; MOD_LT; DIMINDEX_64] THEN
-            UNDISCH_TAC `val (num_5blocks:int64) * 0x50 + 0x10 <= val (len:int64)` THEN
-            UNDISCH_TAC `val (len:int64) <= 0x2 EXP 0x18` THEN
-            ARITH_TAC; ALL_TAC] THEN
-          POP_ASSUM(fun th -> REWRITE_TAC[th]) THEN
-
-          (* Remove quantifier *)
-          UNDISCH_TAC
-          `forall i.
-            i < 0x50 * val (num_5blocks:int64)
-            ==> read (memory :> bytes8 (word_add ctxt_p (word i))) s50 =
-                EL i (aes256_xts_encrypt pt_in (val num_5blocks * 0x50) iv key1_lst key2_lst)` THEN
-          MP_TAC (SPECL [`0x50 * val (num_5blocks:int64) + 0x10:num`; `ctxt_p:int64`;
-                         `(aes256_xts_encrypt pt_in (0x50 * val (num_5blocks:int64) + 0x10) iv key1_lst key2_lst):byte list`;
-                         `s50:armstate`] BYTE_LIST_TO_NUM_THM) THEN
-          ANTS_TAC THENL[
-            REWRITE_TAC[ARITH_RULE `0x50 * i + 0x10 = 0x10 * (5 * i + 1)`;
-                        LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-            ARITH_TAC
-            ; ALL_TAC] THEN
-          DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-
-          MP_TAC (SPECL [`0x50 * val (num_5blocks:int64):num`; `ctxt_p:int64`;
-                         `(aes256_xts_encrypt pt_in (val (num_5blocks:int64) * 0x50) iv key1_lst key2_lst):byte list`;
-                         `s50:armstate`] BYTE_LIST_TO_NUM_THM) THEN
-          ANTS_TAC THENL[
-            REWRITE_TAC[ARITH_RULE `0x50 * i = i * 0x50`;
-                        ARITH_RULE `i * 0x50 = 0x10 * 5 * i`;
-                        LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-            ARITH_TAC
-            ; ALL_TAC] THEN
-          DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-          DISCH_TAC THEN
-
-          IMP_REWRITE_TAC[(SPECL [`ctxt_p:int64`; `(0x50 * val (num_5blocks:int64)):num`;
-            `(aes256_xts_encrypt pt_in (0x50 * val (num_5blocks:int64) + 0x10) iv key1_lst key2_lst):byte list`;
-            `s50:armstate`]   READ_BYTES_AND_BYTE128_SPLIT)] THEN
-          EXISTS_TAC `iv:int128` THEN EXISTS_TAC `key1_lst:int128 list` THEN
-          EXISTS_TAC `key2_lst:int128 list` THEN EXISTS_TAC `pt_in:byte list` THEN
-          REPEAT CONJ_TAC THENL [
-            REFL_TAC;
-
-            MP_TAC (SPECL [`0x5 * val (num_5blocks:int64) + 0x1:num`;
-              `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`;
-              `key2_lst:int128 list`] LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS) THEN
-            REWRITE_TAC[LEFT_ADD_DISTRIB; MULT_ASSOC; GSYM ADD_ASSOC] THEN
-            CONV_TAC NUM_REDUCE_CONV THEN ARITH_TAC;
-
-            (* Establish that one xts encrypt round is the same as
-               selecting one block of bytes from calling the top-level function. *)
-            REWRITE_TAC[aes256_xts_encrypt] THEN
-            SIMP_TAC[ARITH_RULE `~(0x50 * i + 0x10 < 0x10)`] THEN
-            SUBGOAL_THEN `(0x50 * val (num_5blocks:int64) + 0x10) MOD 0x10 = 0` SUBST1_TAC THENL
-            [ REWRITE_TAC[ARITH_RULE `80 * i + 16 = 16 * (5 * i + 1)`] THEN
-              REWRITE_TAC[MOD_MULT]
-            ; ALL_TAC] THEN
-            CONV_TAC (DEPTH_CONV let_CONV) THEN
-            REWRITE_TAC[SUB_0; ARITH_RULE `(0x50 * i + 0x10) DIV 0x10 = 0x5 * i + 0x1`] THEN
-            (* Two cases: i = 0 then execute tail branch, else execute recursion branch *)
-            COND_CASES_TAC THENL
-            [ SUBGOAL_THEN `val (num_5blocks:int64) = 0` SUBST1_TAC THENL
-              [ UNDISCH_TAC `5 * val (num_5blocks:int64) + 1 < 2` THEN
-                UNDISCH_TAC `0 < val (num_5blocks:int64)` THEN
-                ARITH_TAC
-              ; ALL_TAC] THEN CONV_TAC NUM_REDUCE_CONV THEN
-
-              MP_TAC (SPECL [`0x0:num`; `0x0:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-              CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-              IMP_REWRITE_TAC[(ISPECL [`(aes256_xts_encrypt_tail 0x0 0x0 pt_in iv key1_lst key2_lst):byte list`;
-                `0x10:num`] SUB_LIST_LENGTH_IMPLIES)] THEN
-
-              REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-              CONV_TAC NUM_REDUCE_CONV;
-
-              SIMP_TAC[ARITH_RULE `(0x5 * i + 0x1) - 0x2 = 0x5 * i - 0x1`;
-                       ARITH_RULE `(0x5 * i + 0x1) - 0x1 = 0x5 * i`] THEN
-
-              MP_TAC (SPECL [`0`;`5 * val (num_5blocks:int64) - 1:num`;
-                `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                LENGTH_OF_AES256_XTS_ENCRYPT_REC) THEN
-              SUBGOAL_THEN `~(0x5 * val (num_5blocks:int64) - 0x1 < 0x0)` ASSUME_TAC THENL
-              [ UNDISCH_TAC `~(0x5 * val (num_5blocks:int64) + 0x1 < 0x2)` THEN ARITH_TAC; ALL_TAC ] THEN
-              ASM_SIMP_TAC[] THEN
-              IMP_REWRITE_TAC[ARITH_RULE `~(0x5 * i + 0x1 < 0x2) ==> (0x5 * i - 1 - 0x0 + 0x1) * 0x10 = 0x50 * i`] THEN
-              IMP_REWRITE_TAC[SUB_LIST_APPEND_RIGHT_LEMMA] THEN DISCH_TAC THEN
-
-              MP_TAC (SPECL [`5 * val (num_5blocks:int64):num`;
-                `0x0:num`; `pt_in:byte list`; `iv:int128`; `key1_lst:int128 list`; `key2_lst:int128 list`]
-                LENGTH_OF_AES256_XTS_ENCRYPT_TAIL) THEN
-              CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ADD_0] THEN DISCH_TAC THEN
-              IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-
-              REWRITE_TAC[AES256_XTS_ENCRYPT_TAIL_WHEN_1BLOCK] THEN
-              SIMP_TAC[ARITH_RULE `i * 0x50 = (i * 0x5) * 0x10`;
-                       ARITH_RULE `i * 0x5 = 0x5 * i`]
-            ];
-
-            (* Proving that reading previous bytes is the same as the spec *)
-            REWRITE_TAC[ARITH_RULE `i * 0x50 = 0x50 * i`;
-                        ARITH_RULE `0x50 * i = 0x10 * 5 * i`;
-                        ARITH_RULE `0x50 * i + 0x10 = 0x10 * 5 * i + 0x10`] THEN
-            REWRITE_TAC[SUB_LIST_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS] THEN
-            IMP_REWRITE_TAC[SUB_LIST_LENGTH_IMPLIES] THEN
-            REWRITE_TAC[LENGTH_OF_AES256_XTS_ENCRYPT_FULL_BLOCKS]
-          ]
-        ] ; ALL_TAC (* 2 total *)
-      ] THEN
+        TWEAK_TAC `Q6:(armstate,int128)component` `val (num_5blocks:int64) * 0x5 + 0x1` `val (num_5blocks:int64) * 0x5`;
 
       (* Case: len % 0x50 = 0 *)
-      DISCH_TAC THEN
-      SUBGOAL_THEN `val (num_5blocks:int64) * 0x50 = val (len_full_blocks:int64)` ASSUME_TAC THENL
-      [ MATCH_MP_TAC (SPECL [`val (len_full_blocks:int64)`; `val (num_5blocks:int64)`]
-                            DIVISION_BY_80_LEMMA) THEN
-        REPEAT CONJ_TAC THENL
-        [
-          EXPAND_TAC "num_5blocks" THEN
-          IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN
-          UNDISCH_TAC `val (len_full_blocks:int64) <= 0x2 EXP 0x18` THEN
-          ARITH_TAC;
-
-          EXPAND_TAC "len_full_blocks" THEN
-          REWRITE_TAC[NUM_BLOCKS_TO_VAL] THEN
-          IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT; DIVIDES_RMUL; DIVIDES_REFL] THEN
-          UNDISCH_TAC `val (len:int64) <= 0x2 EXP 0x18` THEN
-          ARITH_TAC;
-
-          UNDISCH_TAC `~(val (word_sub
-            (word_sub (len_full_blocks:int64)
-              (word_mul (word 0x50) (num_5blocks:int64)))
-            (word 0x10)) = 0x0)` THEN
-          REWRITE_TAC[CONTRAPOS_THM] THEN
-          REWRITE_TAC[VAL_WORD_SUB_EQ_0; VAL_WORD_MUL; VAL_WORD; DIMINDEX_64;
-            ARITH_RULE `0x10 MOD 0x2 EXP 0x40 = 0x10`] THEN
-          REWRITE_TAC[VAL_WORD_SUB; VAL_WORD_MUL; VAL_WORD; DIMINDEX_64;
-            ARITH_RULE `0x50 MOD 0x2 EXP 0x40 = 0x50`] THEN
-
-          SUBGOAL_THEN `0x50 * val (num_5blocks:int64) < 2 EXP 64` ASSUME_TAC THENL
-          [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 <= val  (len_full_blocks:int64)` THEN
-            UNDISCH_TAC `val (len_full_blocks:int64) <= 2 EXP 24` THEN
-            ARITH_TAC; ALL_TAC] THEN
-          MP_TAC (SPECL [`0x50 * val (num_5blocks:int64)`; `2 EXP 64`] MOD_LT) THEN
-          ANTS_TAC THENL [ASM_SIMP_TAC[]; ALL_TAC] THEN
-          SIMP_TAC[] THEN DISCH_TAC THEN
-
-          MP_TAC (SPECL [`val (len_full_blocks:int64)`; `0x2 EXP 0x40`;
-            `0x50 * val (num_5blocks:int64)`]
-            (ARITH_RULE `!a b c. c <= a ==> c <= b ==> a + b - c = (a - c) + b`)) THEN
-          ANTS_TAC THENL [
-            UNDISCH_TAC `val (num_5blocks:int64) * 0x50 <= val (len_full_blocks:int64)` THEN
-            SIMP_TAC[MULT_SYM]; ALL_TAC] THEN
-          ANTS_TAC THENL [
-            UNDISCH_TAC `0x50 * val (num_5blocks:int64) < 2 EXP 64` THEN
-            ARITH_TAC; ALL_TAC] THEN
-          ASM_SIMP_TAC[] THEN DISCH_TAC THEN
-
-          MP_TAC (SPECL [`1`; `0x2 EXP 0x40`;
-            `val (len_full_blocks:int64) - 0x50 * val (num_5blocks:int64)`]
-            (CONJUNCT1 (CONJUNCT2 (CONJUNCT2 MOD_MULT_ADD)))) THEN
-          REWRITE_TAC[ARITH_RULE `1 * 2 EXP 64 = 2 EXP 64`] THEN
-          SIMP_TAC[] THEN DISCH_TAC THEN
-          SIMP_TAC[MULT_SYM] THEN DISCH_TAC THEN
-          CONV_TAC NUM_REDUCE_CONV;
-
-          UNDISCH_TAC `~(val (word_sub
-            (word_sub (len_full_blocks:int64)
-              (word_mul (word 0x50) (num_5blocks:int64)))
-            (word 0x20)) = 0x0)` THEN
-          REWRITE_TAC[CONTRAPOS_THM] THEN
-          REWRITE_TAC[VAL_WORD_SUB_EQ_0; VAL_WORD_MUL; VAL_WORD; DIMINDEX_64;
-            ARITH_RULE `0x10 MOD 0x2 EXP 0x40 = 0x10`] THEN
-          REWRITE_TAC[VAL_WORD_SUB; VAL_WORD_MUL; VAL_WORD; DIMINDEX_64;
-            ARITH_RULE `0x50 MOD 0x2 EXP 0x40 = 0x50`] THEN
-
-          SUBGOAL_THEN `0x50 * val (num_5blocks:int64) < 2 EXP 64` ASSUME_TAC THENL
-          [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 <= val  (len_full_blocks:int64)` THEN
-            UNDISCH_TAC `val (len_full_blocks:int64) <= 2 EXP 24` THEN
-            ARITH_TAC; ALL_TAC] THEN
-          MP_TAC (SPECL [`0x50 * val (num_5blocks:int64)`; `2 EXP 64`] MOD_LT) THEN
-          ANTS_TAC THENL [ASM_SIMP_TAC[]; ALL_TAC] THEN
-          SIMP_TAC[] THEN DISCH_TAC THEN
-
-          MP_TAC (SPECL [`val (len_full_blocks:int64)`; `0x2 EXP 0x40`;
-            `0x50 * val (num_5blocks:int64)`]
-            (ARITH_RULE `!a b c. c <= a ==> c <= b ==> a + b - c = (a - c) + b`)) THEN
-          ANTS_TAC THENL [
-            UNDISCH_TAC `val (num_5blocks:int64) * 0x50 <= val (len_full_blocks:int64)` THEN
-            SIMP_TAC[MULT_SYM]; ALL_TAC] THEN
-          ANTS_TAC THENL [
-            UNDISCH_TAC `0x50 * val (num_5blocks:int64) < 2 EXP 64` THEN
-            ARITH_TAC; ALL_TAC] THEN
-          ASM_SIMP_TAC[] THEN DISCH_TAC THEN
-
-          MP_TAC (SPECL [`1`; `0x2 EXP 0x40`;
-            `val (len_full_blocks:int64) - 0x50 * val (num_5blocks:int64)`]
-            (CONJUNCT1 (CONJUNCT2 (CONJUNCT2 MOD_MULT_ADD)))) THEN
-          REWRITE_TAC[ARITH_RULE `1 * 2 EXP 64 = 2 EXP 64`] THEN
-          SIMP_TAC[] THEN DISCH_TAC THEN
-          SIMP_TAC[MULT_SYM] THEN DISCH_TAC THEN
-          CONV_TAC NUM_REDUCE_CONV;
-
-          UNDISCH_TAC `~(val (word_sub
-            (word_sub (len_full_blocks:int64)
-              (word_mul (word 0x50) (num_5blocks:int64)))
-            (word 0x30)) = 0x0)` THEN
-          REWRITE_TAC[CONTRAPOS_THM] THEN
-          REWRITE_TAC[VAL_WORD_SUB_EQ_0; VAL_WORD_MUL; VAL_WORD; DIMINDEX_64;
-            ARITH_RULE `0x10 MOD 0x2 EXP 0x40 = 0x10`] THEN
-          REWRITE_TAC[VAL_WORD_SUB; VAL_WORD_MUL; VAL_WORD; DIMINDEX_64;
-            ARITH_RULE `0x50 MOD 0x2 EXP 0x40 = 0x50`] THEN
-
-          SUBGOAL_THEN `0x50 * val (num_5blocks:int64) < 2 EXP 64` ASSUME_TAC THENL
-          [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 <= val  (len_full_blocks:int64)` THEN
-            UNDISCH_TAC `val (len_full_blocks:int64) <= 2 EXP 24` THEN
-            ARITH_TAC; ALL_TAC] THEN
-          MP_TAC (SPECL [`0x50 * val (num_5blocks:int64)`; `2 EXP 64`] MOD_LT) THEN
-          ANTS_TAC THENL [ASM_SIMP_TAC[]; ALL_TAC] THEN
-          SIMP_TAC[] THEN DISCH_TAC THEN
-
-          MP_TAC (SPECL [`val (len_full_blocks:int64)`; `0x2 EXP 0x40`;
-            `0x50 * val (num_5blocks:int64)`]
-            (ARITH_RULE `!a b c. c <= a ==> c <= b ==> a + b - c = (a - c) + b`)) THEN
-          ANTS_TAC THENL [
-            UNDISCH_TAC `val (num_5blocks:int64) * 0x50 <= val (len_full_blocks:int64)` THEN
-            SIMP_TAC[MULT_SYM]; ALL_TAC] THEN
-          ANTS_TAC THENL [
-            UNDISCH_TAC `0x50 * val (num_5blocks:int64) < 2 EXP 64` THEN
-            ARITH_TAC; ALL_TAC] THEN
-          ASM_SIMP_TAC[] THEN DISCH_TAC THEN
-
-          MP_TAC (SPECL [`1`; `0x2 EXP 0x40`;
-            `val (len_full_blocks:int64) - 0x50 * val (num_5blocks:int64)`]
-            (CONJUNCT1 (CONJUNCT2 (CONJUNCT2 MOD_MULT_ADD)))) THEN
-          REWRITE_TAC[ARITH_RULE `1 * 2 EXP 64 = 2 EXP 64`] THEN
-          SIMP_TAC[] THEN DISCH_TAC THEN
-          SIMP_TAC[MULT_SYM] THEN DISCH_TAC THEN
-          CONV_TAC NUM_REDUCE_CONV;
-
-          UNDISCH_TAC `~(val (word_sub
-            (word_sub (len_full_blocks:int64)
-              (word_mul (word 0x50) (num_5blocks:int64)))
-            (word 0x40)) = 0x0)` THEN
-          REWRITE_TAC[CONTRAPOS_THM] THEN
-          REWRITE_TAC[VAL_WORD_SUB_EQ_0; VAL_WORD_MUL; VAL_WORD; DIMINDEX_64;
-            ARITH_RULE `0x10 MOD 0x2 EXP 0x40 = 0x10`] THEN
-          REWRITE_TAC[VAL_WORD_SUB; VAL_WORD_MUL; VAL_WORD; DIMINDEX_64;
-            ARITH_RULE `0x50 MOD 0x2 EXP 0x40 = 0x50`] THEN
-
-          SUBGOAL_THEN `0x50 * val (num_5blocks:int64) < 2 EXP 64` ASSUME_TAC THENL
-          [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 <= val  (len_full_blocks:int64)` THEN
-            UNDISCH_TAC `val (len_full_blocks:int64) <= 2 EXP 24` THEN
-            ARITH_TAC; ALL_TAC] THEN
-          MP_TAC (SPECL [`0x50 * val (num_5blocks:int64)`; `2 EXP 64`] MOD_LT) THEN
-          ANTS_TAC THENL [ASM_SIMP_TAC[]; ALL_TAC] THEN
-          SIMP_TAC[] THEN DISCH_TAC THEN
-
-          MP_TAC (SPECL [`val (len_full_blocks:int64)`; `0x2 EXP 0x40`;
-            `0x50 * val (num_5blocks:int64)`]
-            (ARITH_RULE `!a b c. c <= a ==> c <= b ==> a + b - c = (a - c) + b`)) THEN
-          ANTS_TAC THENL [
-            UNDISCH_TAC `val (num_5blocks:int64) * 0x50 <= val (len_full_blocks:int64)` THEN
-            SIMP_TAC[MULT_SYM]; ALL_TAC] THEN
-          ANTS_TAC THENL [
-            UNDISCH_TAC `0x50 * val (num_5blocks:int64) < 2 EXP 64` THEN
-            ARITH_TAC; ALL_TAC] THEN
-          ASM_SIMP_TAC[] THEN DISCH_TAC THEN
-
-          MP_TAC (SPECL [`1`; `0x2 EXP 0x40`;
-            `val (len_full_blocks:int64) - 0x50 * val (num_5blocks:int64)`]
-            (CONJUNCT1 (CONJUNCT2 (CONJUNCT2 MOD_MULT_ADD)))) THEN
-          REWRITE_TAC[ARITH_RULE `1 * 2 EXP 64 = 2 EXP 64`] THEN
-          SIMP_TAC[] THEN DISCH_TAC THEN
-          SIMP_TAC[MULT_SYM] THEN DISCH_TAC THEN
-          CONV_TAC NUM_REDUCE_CONV;
-        ] ; ALL_TAC
-      ] THEN
-
-      SUBGOAL_THEN `~(val (num_5blocks:int64) * 0x50 + 0x40 = val (len_full_blocks:int64))` ASSUME_TAC THENL
-      [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 = val (len_full_blocks:int64)` THEN
-        ARITH_TAC; ALL_TAC] THEN
-      SUBGOAL_THEN `~(val (num_5blocks:int64) * 0x50 + 0x30 = val (len_full_blocks:int64))` ASSUME_TAC THENL
-      [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 = val (len_full_blocks:int64)` THEN
-        ARITH_TAC; ALL_TAC] THEN
-      SUBGOAL_THEN `~(val (num_5blocks:int64) * 0x50 + 0x20 = val (len_full_blocks:int64))` ASSUME_TAC THENL
-      [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 = val (len_full_blocks:int64)` THEN
-        ARITH_TAC; ALL_TAC] THEN
-      SUBGOAL_THEN `~(val (num_5blocks:int64) * 0x50 + 0x10 = val (len_full_blocks:int64))` ASSUME_TAC THENL
-      [ UNDISCH_TAC `val (num_5blocks:int64) * 0x50 = val (len_full_blocks:int64)` THEN
-        ARITH_TAC; ALL_TAC] THEN
-
-      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (10--10) THEN
-      XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
-      REPEAT CONJ_TAC THENL [
-        REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE;
-        REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE;
-        REWRITE_TAC[acc_blocks] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE;
-
-        REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[] THEN
-
-              (* Rewrite to help reasoning about nonoverlapping
-         so that the universally quantified assumption stays.
-         See: https://hol-light.zulipchat.com/#narrow/channel/474190-s2n-bignum/topic/.E2.9C.94.20Symbolic.20simulation.20removed.20assumption/with/541554894 *)
-      SUBGOAL_THEN `val (word (0x50 * val (num_5blocks:int64)):int64) = 0x50 * val num_5blocks` MP_TAC THENL [
-        IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN
-        UNDISCH_TAC `val (num_5blocks:int64) * 0x50 < 0x2 EXP 0x40` THEN
-        ARITH_TAC; ALL_TAC] THEN
-      DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
-
-        UNDISCH_TAC
-        `forall i.
-          i < 0x50 * val (num_5blocks:int64)
-          ==> read (memory :> bytes8 (word_add ctxt_p (word i))) s10 =
-              EL i
-              (aes256_xts_encrypt pt_in (val num_5blocks * 0x50) iv key1_lst
-              key2_lst)` THEN
-        REWRITE_TAC[ARITH_RULE `i * 0x50 = 0x50 * i`]
-      ]
+      ARM_ACCSTEPS_TAC AES256_XTS_ENCRYPT_EXEC [] (10--10)]]]] THEN
+      XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN
+      ASM_REWRITE_TAC[acc_len; acc_blocks] THEN REPEAT CONJ_TAC THEN
+      TRY(CONV_TAC WORD_RULE) THEN
+      (* The blocks stored in each case extend the correct output prefix. *)
+      REPEAT ENCRYPT_PREFIX_STEP_TAC THEN ASM_REWRITE_TAC[] THEN
+      (* What is left is the frame of the cases that store blocks: the stores
+         end at acc_len, inside the output buffer. SUBSUMED_MAYCHANGE_TAC
+         proves the bounds with SIMPLE_ARITH_TAC, which ignores assumptions
+         about val terms, so the lengths are named first. *)
+      MAP_EVERY ABBREV_TAC [`val5blocks = val (num_5blocks:int64)`;
+                            `valfull = val (len_full_blocks:int64)`;
+                            `vallen = val (len:int64)`] THEN
+      MONOTONE_MAYCHANGE_TAC
     ) ] (* End of loop invariant proof *)
     ; ALL_TAC
   ] THEN
 
   (* Reuse the cipher stealing proof *)
-  MP_TAC CIPHER_STEALING_ENC_CORRECT THEN
-  REWRITE_TAC [(REWRITE_CONV [aes256_xts_encrypt_mc] THENC LENGTH_CONV) `LENGTH aes256_xts_encrypt_mc`] THEN
-  REWRITE_TAC[byte_list_at; PAIRWISE; ALL; MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN
-  DISCH_THEN MATCH_MP_TAC THEN
-  ASM_SIMP_TAC[]
+  ENCRYPT_PART_TAC CIPHER_STEALING_ENC_CORRECT
 );;
 
 let AES_XTS_ENCRYPT_SUBROUTINE_CORRECT = prove(
@@ -5532,7 +2846,7 @@ let AES_XTS_ENCRYPT_SUBROUTINE_CORRECT = prove(
     (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI,,
      MAYCHANGE [memory :> bytes(ctxt_p, val len);
                 memory :> bytes(word_sub stackpointer (word 96), 96)])`,
-  REWRITE_TAC[GSYM xts_compatible_buffers; byte_list_at; set_key_schedule;
+  REWRITE_TAC[byte_list_at; set_key_schedule;
     fst AES256_XTS_ENCRYPT_EXEC] THEN
   (* ~pre_post_nsteps:(7,7): 7 instructions before and after program body
       for handling stack.
