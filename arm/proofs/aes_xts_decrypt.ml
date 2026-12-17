@@ -1547,8 +1547,8 @@ let CIPHER_STEALING_CORRECT = time prove(
     k00 k01 k02 k03 k04 k05 k06 k07 k08 k09 k0a k0b k0c k0d k0e
     tail_len num_blocks key1 num_blocks_adjusted num_5blocks_adjusted.
     nonoverlapping (word pc, LENGTH aes_xts_decrypt_mc) (pt_ptr, val len)
-    /\ nonoverlapping (ct_ptr, val len) (pt_ptr, val len)
-    /\ nonoverlapping (key1_ptr, 260) (pt_ptr, val len)
+    /\ xts_compatible_buffers ct_ptr pt_ptr (val len)
+    /\ nonoverlapping (key1_ptr, 244) (pt_ptr, val len)
     /\ val len >= 16 /\ val len <= 2 EXP 24 /\ LENGTH ct = val len
     /\ word_add tail_len num_blocks = len
     /\ word_and len (word 0xfffffffffffffff0) = num_blocks
@@ -1569,7 +1569,7 @@ let CIPHER_STEALING_CORRECT = time prove(
          read Q14 s = k04 /\ read Q15 s = k05 /\ read Q4 s = k06 /\ read Q5 s = k07 /\
          read Q18 s = k08 /\ read Q19 s = k09 /\ read Q20 s = k0a /\ read Q21 s = k0b /\
          read Q22 s = k0c /\ read Q23 s = k0d /\ read Q7 s = k0e /\
-         byte_list_at ct ct_ptr len s /\
+         xts_unread ct ct_ptr (acc_len num_5blocks_adjusted num_blocks_adjusted) (val (len:int64)) s /\
          byte_list_at (aes256_xts_decrypt ct (acc_len num_5blocks_adjusted num_blocks_adjusted) iv key1 key2)
             pt_ptr (word (acc_len num_5blocks_adjusted num_blocks_adjusted)) s)
     (\s. read PC s = word (pc + 0xb58) /\
@@ -1672,7 +1672,7 @@ let CIPHER_STEALING_CORRECT = time prove(
   (* If no tail, execute to the end *)
   ASM_CASES_TAC `val (tail_len:int64) = 0` THENL
   [
-    ENSURES_INIT_TAC "s0" THEN
+    REWRITE_TAC[xts_unread] THEN ENSURES_INIT_TAC "s0" THEN
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (1--2) THEN
     (* Discharge if condition *)
     SUBGOAL_THEN `val (word_and (tail_len:int64) (word 0xf)) = 0x0` MP_TAC THENL
@@ -1775,7 +1775,7 @@ let CIPHER_STEALING_CORRECT = time prove(
       read Q18 s = k08 /\ read Q19 s = k09 /\ read Q20 s = k0a /\ read Q21 s = k0b /\
       read Q22 s = k0c /\ read Q23 s = k0d /\ read Q7 s = k0e /\
 
-      byte_list_at ct ct_ptr len s /\
+      xts_unread ct ct_ptr (curr_len + 16) (val (len:int64)) s /\
       byte_list_at (aes256_xts_decrypt ct curr_len iv key1 key2) pt_ptr (word curr_len) s /\
       read (memory :> bytes128 (word_add pt_ptr (word curr_len))) s =
         aes256_xts_decrypt_round
@@ -1800,7 +1800,8 @@ let CIPHER_STEALING_CORRECT = time prove(
     UNDISCH_THEN `val ((word curr_len):int64) = curr_len`
         (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th]) THEN REWRITE_TAC[th]) THEN
 
-    ENSURES_INIT_TAC "s0" THEN
+    XTS_KEEP_UNREAD_TAC THEN
+    REWRITE_TAC[xts_unread] THEN ENSURES_INIT_TAC "s0" THEN
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (1--2) THEN
 
     (* Discharge if condition *)
@@ -1815,8 +1816,8 @@ let CIPHER_STEALING_CORRECT = time prove(
     (* Decrypt last block *)
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (3--11) THEN
     TWEAK_TAC `Q8:(armstate,int128)component` `(curr_blocks + 1):num` `curr_blocks:num` THEN
-    MP_TAC (SPECL [`ct_ptr:int64`; `curr_len:num`; `len:int64`; `ct:byte list`; `s11:armstate`] READ_LAST_LEMMA) THEN
-    ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
+    MP_TAC (SPECL [`ct:byte list`; `ct_ptr:int64`; `curr_len:num`; `val (len:int64)`; `curr_len:num`; `s11:armstate`] XTS_UNREAD_LOAD_BLOCK) THEN REWRITE_TAC[xts_unread; LE_REFL] THEN
+    ASM_REWRITE_TAC[LE_REFL] THEN REPEAT STRIP_TAC THEN
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (12--42) THEN
     XTSDEC_TAC `Q26:(armstate,int128)component` `curr_len:num` `(curr_blocks + 1):num` THEN
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (43--43) THEN
@@ -1896,7 +1897,7 @@ let CIPHER_STEALING_CORRECT = time prove(
       read Q14 s = k04 /\ read Q15 s = k05 /\ read Q4 s = k06 /\ read Q5 s = k07 /\
       read Q18 s = k08 /\ read Q19 s = k09 /\ read Q20 s = k0a /\ read Q21 s = k0b /\
       read Q22 s = k0c /\ read Q23 s = k0d /\ read Q7 s = k0e /\
-      byte_list_at ct ct_ptr len s /\
+          xts_unread ct ct_ptr (curr_len+16) ((curr_len+16)+i) s /\
       byte_list_at (aes256_xts_decrypt ct curr_len iv key1 key2) pt_ptr (word curr_len) s /\
 
       read (memory :> bytes128 (word_add pt_ptr (word curr_len))) s =
@@ -1919,8 +1920,9 @@ let CIPHER_STEALING_CORRECT = time prove(
     UNDISCH_THEN `val ((word curr_len):int64) = curr_len`
         (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th]) THEN REWRITE_TAC[th]) THEN
 
-    ENSURES_INIT_TAC "s0" THEN
+    REWRITE_TAC[xts_unread] THEN ENSURES_INIT_TAC "s0" THEN
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (1--2) THEN
+    RULE_ASSUM_TAC(REWRITE_RULE[ADD_ASSOC]) THEN REWRITE_TAC[ADD_ASSOC] THEN
     ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
     REPEAT CONJ_TAC THENL
     [
@@ -1994,7 +1996,8 @@ let CIPHER_STEALING_CORRECT = time prove(
     REWRITE_TAC[byte_list_at] THEN
     UNDISCH_THEN `val ((word curr_len):int64) = curr_len`
         (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th]) THEN REWRITE_TAC[th]) THEN
-    ENSURES_INIT_TAC "s0" THEN
+    XTS_KEEP_UNREAD_TAC THEN
+    REWRITE_TAC[xts_unread] THEN ENSURES_INIT_TAC "s0" THEN
 
     SUBGOAL_THEN `val ((word (val (tail_len:int64) - i)):int64) = val tail_len - i` SUBST_ALL_TAC THENL
     [ IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN
@@ -2040,15 +2043,9 @@ let CIPHER_STEALING_CORRECT = time prove(
     ASM_SIMP_TAC[] THEN
     REPEAT STRIP_TAC THEN
 
-    MP_TAC (SPECL [`ct_ptr:int64`; `len:int64`;
-      `(word_add (word (curr_len + 0x10)) (word i)):int64`;
-      `ct:byte list`; `s0:armstate`] SELECT_ONE_BYTE_FROM_FORALL) THEN
-    SUBGOAL_THEN `val (word_add ((word (curr_len + 0x10)):int64) (word i)) < val (len:int64)` ASSUME_TAC THENL
-    [ REWRITE_TAC[WORD_RULE `!a b. word_add ((word a):int64) (word b) = word (a + b)`] THEN
-      IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN
-      ASM_ARITH_TAC; ALL_TAC] THEN
-    ASM_SIMP_TAC[] THEN
-    STRIP_TAC THEN
+    SUBGOAL_THEN `read (memory :> bytes8 (word_add ct_ptr (word (curr_len + (16+i))))) s0 =
+                     EL (curr_len+(16+i)) ct` ASSUME_TAC THENL
+      [FIRST_ASSUM MATCH_MP_TAC THEN ASM_ARITH_TAC; ALL_TAC] THEN
 
     (* Break the `read (memory :> bytes128 (word_add pt_ptr (word curr_len))) s0
       into bytes using BREAK_ONE_BLOCK_INTO_BYTES *)
@@ -2081,7 +2078,7 @@ let CIPHER_STEALING_CORRECT = time prove(
     (* Subgoal 4: *)
     REPEAT STRIP_TAC THEN
     REWRITE_TAC[byte_list_at] THEN
-    ENSURES_INIT_TAC "s0" THEN
+    REWRITE_TAC[xts_unread] THEN ENSURES_INIT_TAC "s0" THEN
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (1--1) THEN
     SUBGOAL_THEN `ival ((word i):int64) < &0x0 <=>
         ~(ival ((word (i + 0x1)):int64) - &0x1 = ival ((word i):int64))` ASSUME_TAC THENL
@@ -2127,7 +2124,7 @@ let CIPHER_STEALING_CORRECT = time prove(
       ABBREV_TAC `vallen = val (len:int64)` THEN
       SUBSUMED_MAYCHANGE_TAC; ALL_TAC] THEN
 
-    ENSURES_INIT_TAC "s0" THEN
+    REWRITE_TAC[xts_unread] THEN ENSURES_INIT_TAC "s0" THEN
 
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (1--32) THEN
     ABBREV_TAC `combinedPP = bytes_to_int128
@@ -2382,8 +2379,8 @@ let AES_XTS_DECRYPT_LT_2BLOCK_CORRECT = time prove(
     k10 k11 k12 k13 k14 k15 k16 k17 k18 k19 k1a k1b k1c k1d k1e
     pc.
     nonoverlapping (word pc, LENGTH aes_xts_decrypt_mc) (pt_ptr, val len)
-    /\ nonoverlapping (ct_ptr, val len) (pt_ptr, val len)
-    /\ nonoverlapping (key1_ptr, 260) (pt_ptr, val len)
+    /\ xts_compatible_buffers ct_ptr pt_ptr (val len)
+    /\ nonoverlapping (key1_ptr, 244) (pt_ptr, val len)
     /\ val len >= 16 /\ val len < 0x20 /\ LENGTH ct = val len
     /\ [k00; k01; k02; k03; k04; k05; k06; k07; k08; k09; k0a; k0b; k0c; k0d; k0e] = key1
     /\ [k10; k11; k12; k13; k14; k15; k16; k17; k18; k19; k1a; k1b; k1c; k1d; k1e] = key2
@@ -2449,7 +2446,7 @@ let AES_XTS_DECRYPT_LT_2BLOCK_CORRECT = time prove(
     read Q14 s = k04 /\ read Q15 s = k05 /\ read Q4 s = k06 /\ read Q5 s = k07 /\
     read Q18 s = k08 /\ read Q19 s = k09 /\ read Q20 s = k0a /\ read Q21 s = k0b /\
     read Q22 s = k0c /\ read Q23 s = k0d /\ read Q7 s = k0e /\
-    byte_list_at ct ct_ptr len s /\
+    xts_unread ct ct_ptr (acc_len num_5blocks_adjusted num_blocks_adjusted) (val (len:int64)) s /\
     byte_list_at (aes256_xts_decrypt ct (acc_len num_5blocks_adjusted num_blocks_adjusted) iv key1 key2)
       pt_ptr (word (acc_len num_5blocks_adjusted num_blocks_adjusted)) s` THEN
   CONJ_TAC THENL
@@ -2467,7 +2464,7 @@ let AES_XTS_DECRYPT_LT_2BLOCK_CORRECT = time prove(
     SUBSUMED_MAYCHANGE_TAC; ALL_TAC] THEN
 
     REWRITE_TAC[byte_list_at] THEN
-    ENSURES_INIT_TAC "s0" THEN
+    ENSURES_INIT_TAC "s0" THEN XTS_CAPTURE_INPUT_TAC `ct:byte list` (fun src initial ->
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (1--2) THEN
 
     (* Discharge if condition *)
@@ -2539,7 +2536,7 @@ let AES_XTS_DECRYPT_LT_2BLOCK_CORRECT = time prove(
       ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (127--136) THEN
       TWEAK_TAC `Q6:(armstate,int128)component` `1:num` `0:num` THEN
 
-      ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+      XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
       REPEAT CONJ_TAC THENL
       [
         ASM_REWRITE_TAC[acc_len] THEN CONV_TAC NUM_REDUCE_CONV;
@@ -2604,7 +2601,7 @@ let AES_XTS_DECRYPT_LT_2BLOCK_CORRECT = time prove(
     DISCH_TAC THEN
     POP_ASSUM(fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th])) THEN
 
-    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+    XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
     REPEAT CONJ_TAC THENL
     [
       ASM_REWRITE_TAC[acc_len] THEN
@@ -2621,7 +2618,7 @@ let AES_XTS_DECRYPT_LT_2BLOCK_CORRECT = time prove(
       CONV_TAC NUM_REDUCE_CONV THEN
       MESON_TAC[ARITH_RULE `~(i < 0)`]
     ]
-  ; ALL_TAC] THEN
+  ); ALL_TAC] THEN
 
   (* Reuse the cipher stealing proof *)
   MP_TAC CIPHER_STEALING_CORRECT THEN
@@ -2654,8 +2651,8 @@ let AES_XTS_DECRYPT_LT_3BLOCK_CORRECT = time prove(
     k10 k11 k12 k13 k14 k15 k16 k17 k18 k19 k1a k1b k1c k1d k1e
     pc.
     nonoverlapping (word pc, LENGTH aes_xts_decrypt_mc) (pt_ptr, val len)
-    /\ nonoverlapping (ct_ptr, val len) (pt_ptr, val len)
-    /\ nonoverlapping (key1_ptr, 260) (pt_ptr, val len)
+    /\ xts_compatible_buffers ct_ptr pt_ptr (val len)
+    /\ nonoverlapping (key1_ptr, 244) (pt_ptr, val len)
     /\ ~(val len < 0x20) /\ val len < 0x30 /\ LENGTH ct = val len
     /\ [k00; k01; k02; k03; k04; k05; k06; k07; k08; k09; k0a; k0b; k0c; k0d; k0e] = key1
     /\ [k10; k11; k12; k13; k14; k15; k16; k17; k18; k19; k1a; k1b; k1c; k1d; k1e] = key2
@@ -2720,7 +2717,7 @@ let AES_XTS_DECRYPT_LT_3BLOCK_CORRECT = time prove(
     read Q14 s = k04 /\ read Q15 s = k05 /\ read Q4 s = k06 /\ read Q5 s = k07 /\
     read Q18 s = k08 /\ read Q19 s = k09 /\ read Q20 s = k0a /\ read Q21 s = k0b /\
     read Q22 s = k0c /\ read Q23 s = k0d /\ read Q7 s = k0e /\
-    byte_list_at ct ct_ptr len s /\
+    xts_unread ct ct_ptr (acc_len num_5blocks_adjusted num_blocks_adjusted) (val (len:int64)) s /\
     byte_list_at (aes256_xts_decrypt ct (acc_len num_5blocks_adjusted num_blocks_adjusted) iv key1 key2)
       pt_ptr (word (acc_len num_5blocks_adjusted num_blocks_adjusted)) s` THEN
   CONJ_TAC THENL
@@ -2738,7 +2735,7 @@ let AES_XTS_DECRYPT_LT_3BLOCK_CORRECT = time prove(
     SUBSUMED_MAYCHANGE_TAC; ALL_TAC] THEN
 
     REWRITE_TAC[byte_list_at] THEN
-    ENSURES_INIT_TAC "s0" THEN
+    ENSURES_INIT_TAC "s0" THEN XTS_CAPTURE_INPUT_TAC `ct:byte list` (fun src initial ->
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (1--2) THEN
 
     (* Discharge if condition *)
@@ -2811,7 +2808,7 @@ let AES_XTS_DECRYPT_LT_3BLOCK_CORRECT = time prove(
       ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (159--168) THEN
       TWEAK_TAC `Q6:(armstate,int128)component` `2:num` `1:num` THEN
 
-      ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+      XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
       REPEAT CONJ_TAC THENL
       [
         ASM_REWRITE_TAC[acc_len] THEN CONV_TAC NUM_REDUCE_CONV;
@@ -2880,7 +2877,7 @@ let AES_XTS_DECRYPT_LT_3BLOCK_CORRECT = time prove(
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (130--139) THEN
     TWEAK_TAC `Q6:(armstate,int128)component` `1:num` `0:num` THEN
 
-    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+    XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
     REPEAT CONJ_TAC THENL
     [
       ASM_REWRITE_TAC[acc_len] THEN
@@ -2904,7 +2901,7 @@ let AES_XTS_DECRYPT_LT_3BLOCK_CORRECT = time prove(
       DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
       IMP_REWRITE_TAC[READ_BYTES_EQ_READ_BYTE128_1BLOCK]
     ]
-  ; ALL_TAC] THEN
+  ); ALL_TAC] THEN
 
   (* Reuse the cipher stealing proof *)
   MP_TAC CIPHER_STEALING_CORRECT THEN
@@ -2938,8 +2935,8 @@ let AES_XTS_DECRYPT_LT_4BLOCK_CORRECT = time prove(
     k10 k11 k12 k13 k14 k15 k16 k17 k18 k19 k1a k1b k1c k1d k1e
     pc.
     nonoverlapping (word pc, LENGTH aes_xts_decrypt_mc) (pt_ptr, val len)
-    /\ nonoverlapping (ct_ptr, val len) (pt_ptr, val len)
-    /\ nonoverlapping (key1_ptr, 260) (pt_ptr, val len)
+    /\ xts_compatible_buffers ct_ptr pt_ptr (val len)
+    /\ nonoverlapping (key1_ptr, 244) (pt_ptr, val len)
     /\ ~(val len < 0x30) /\ val len < 0x40 /\ LENGTH ct = val len
     /\ [k00; k01; k02; k03; k04; k05; k06; k07; k08; k09; k0a; k0b; k0c; k0d; k0e] = key1
     /\ [k10; k11; k12; k13; k14; k15; k16; k17; k18; k19; k1a; k1b; k1c; k1d; k1e] = key2
@@ -3004,7 +3001,7 @@ let AES_XTS_DECRYPT_LT_4BLOCK_CORRECT = time prove(
     read Q14 s = k04 /\ read Q15 s = k05 /\ read Q4 s = k06 /\ read Q5 s = k07 /\
     read Q18 s = k08 /\ read Q19 s = k09 /\ read Q20 s = k0a /\ read Q21 s = k0b /\
     read Q22 s = k0c /\ read Q23 s = k0d /\ read Q7 s = k0e /\
-    byte_list_at ct ct_ptr len s /\
+    xts_unread ct ct_ptr (acc_len num_5blocks_adjusted num_blocks_adjusted) (val (len:int64)) s /\
     byte_list_at (aes256_xts_decrypt ct (acc_len num_5blocks_adjusted num_blocks_adjusted) iv key1 key2)
       pt_ptr (word (acc_len num_5blocks_adjusted num_blocks_adjusted)) s` THEN
   CONJ_TAC THENL
@@ -3024,7 +3021,7 @@ let AES_XTS_DECRYPT_LT_4BLOCK_CORRECT = time prove(
     SUBSUMED_MAYCHANGE_TAC; ALL_TAC] THEN
 
     REWRITE_TAC[byte_list_at] THEN
-    ENSURES_INIT_TAC "s0" THEN
+    ENSURES_INIT_TAC "s0" THEN XTS_CAPTURE_INPUT_TAC `ct:byte list` (fun src initial ->
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (1--2) THEN
 
     (* Discharge if condition *)
@@ -3100,7 +3097,7 @@ let AES_XTS_DECRYPT_LT_4BLOCK_CORRECT = time prove(
       ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (198--208) THEN
       TWEAK_TAC `Q6:(armstate,int128)component` `3:num` `2:num` THEN
 
-      ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+      XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
       REPEAT CONJ_TAC THENL
       [
         ASM_REWRITE_TAC[acc_len] THEN CONV_TAC NUM_REDUCE_CONV;
@@ -3171,7 +3168,7 @@ let AES_XTS_DECRYPT_LT_4BLOCK_CORRECT = time prove(
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (162--171) THEN
     TWEAK_TAC `Q6:(armstate,int128)component` `2:num` `1:num` THEN
 
-    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+    XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
     REPEAT CONJ_TAC THENL
     [
       ASM_REWRITE_TAC[acc_len] THEN CONV_TAC NUM_REDUCE_CONV;
@@ -3190,7 +3187,7 @@ let AES_XTS_DECRYPT_LT_4BLOCK_CORRECT = time prove(
         ARITH_TAC; ALL_TAC] THEN
       DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
       IMP_REWRITE_TAC[READ_BYTES_EQ_READ_BYTE128_2BLOCKS]
-    ]; ALL_TAC] THEN
+    ]); ALL_TAC] THEN
 
   (* Reuse the cipher stealing proof *)
   MP_TAC CIPHER_STEALING_CORRECT THEN
@@ -3224,8 +3221,8 @@ let AES_XTS_DECRYPT_LT_5BLOCK_CORRECT = time prove(
     k10 k11 k12 k13 k14 k15 k16 k17 k18 k19 k1a k1b k1c k1d k1e
     pc.
     nonoverlapping (word pc, LENGTH aes_xts_decrypt_mc) (pt_ptr, val len)
-    /\ nonoverlapping (ct_ptr, val len) (pt_ptr, val len)
-    /\ nonoverlapping (key1_ptr, 260) (pt_ptr, val len)
+    /\ xts_compatible_buffers ct_ptr pt_ptr (val len)
+    /\ nonoverlapping (key1_ptr, 244) (pt_ptr, val len)
     /\ ~(val len < 0x40) /\ val len < 0x50 /\ LENGTH ct = val len
     /\ [k00; k01; k02; k03; k04; k05; k06; k07; k08; k09; k0a; k0b; k0c; k0d; k0e] = key1
     /\ [k10; k11; k12; k13; k14; k15; k16; k17; k18; k19; k1a; k1b; k1c; k1d; k1e] = key2
@@ -3290,7 +3287,7 @@ let AES_XTS_DECRYPT_LT_5BLOCK_CORRECT = time prove(
     read Q14 s = k04 /\ read Q15 s = k05 /\ read Q4 s = k06 /\ read Q5 s = k07 /\
     read Q18 s = k08 /\ read Q19 s = k09 /\ read Q20 s = k0a /\ read Q21 s = k0b /\
     read Q22 s = k0c /\ read Q23 s = k0d /\ read Q7 s = k0e /\
-    byte_list_at ct ct_ptr len s /\
+    xts_unread ct ct_ptr (acc_len num_5blocks_adjusted num_blocks_adjusted) (val (len:int64)) s /\
     byte_list_at (aes256_xts_decrypt ct (acc_len num_5blocks_adjusted num_blocks_adjusted) iv key1 key2)
       pt_ptr (word (acc_len num_5blocks_adjusted num_blocks_adjusted)) s` THEN
   CONJ_TAC THENL
@@ -3311,7 +3308,7 @@ let AES_XTS_DECRYPT_LT_5BLOCK_CORRECT = time prove(
     SUBSUMED_MAYCHANGE_TAC; ALL_TAC] THEN
 
     REWRITE_TAC[byte_list_at] THEN
-    ENSURES_INIT_TAC "s0" THEN
+    ENSURES_INIT_TAC "s0" THEN XTS_CAPTURE_INPUT_TAC `ct:byte list` (fun src initial ->
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (1--2) THEN
 
     (* Discharge if condition *)
@@ -3391,7 +3388,7 @@ let AES_XTS_DECRYPT_LT_5BLOCK_CORRECT = time prove(
       ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (236--246) THEN
       TWEAK_TAC `Q6:(armstate,int128)component` `4:num` `3:num` THEN
 
-      ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+      XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
       REPEAT CONJ_TAC THENL
       [
         ASM_REWRITE_TAC[acc_len] THEN CONV_TAC NUM_REDUCE_CONV;
@@ -3465,7 +3462,7 @@ let AES_XTS_DECRYPT_LT_5BLOCK_CORRECT = time prove(
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (201--211) THEN
     TWEAK_TAC `Q6:(armstate,int128)component` `3:num` `2:num` THEN
 
-    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+    XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
     REPEAT CONJ_TAC THENL
     [
       ASM_REWRITE_TAC[acc_len] THEN
@@ -3486,7 +3483,7 @@ let AES_XTS_DECRYPT_LT_5BLOCK_CORRECT = time prove(
         ARITH_TAC; ALL_TAC] THEN
       DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
       IMP_REWRITE_TAC[READ_BYTES_EQ_READ_BYTE128_3BLOCKS]
-  ]; ALL_TAC] THEN
+  ]); ALL_TAC] THEN
 
   (* Reuse the cipher stealing proof *)
   MP_TAC CIPHER_STEALING_CORRECT THEN
@@ -3520,8 +3517,8 @@ let AES_XTS_DECRYPT_LT_6BLOCK_CORRECT = time prove(
     k10 k11 k12 k13 k14 k15 k16 k17 k18 k19 k1a k1b k1c k1d k1e
     pc.
     nonoverlapping (word pc, LENGTH aes_xts_decrypt_mc) (pt_ptr, val len)
-    /\ nonoverlapping (ct_ptr, val len) (pt_ptr, val len)
-    /\ nonoverlapping (key1_ptr, 260) (pt_ptr, val len)
+    /\ xts_compatible_buffers ct_ptr pt_ptr (val len)
+    /\ nonoverlapping (key1_ptr, 244) (pt_ptr, val len)
     /\ ~(val len < 0x50) /\ val len < 0x60 /\ LENGTH ct = val len
     /\ [k00; k01; k02; k03; k04; k05; k06; k07; k08; k09; k0a; k0b; k0c; k0d; k0e] = key1
     /\ [k10; k11; k12; k13; k14; k15; k16; k17; k18; k19; k1a; k1b; k1c; k1d; k1e] = key2
@@ -3586,7 +3583,7 @@ let AES_XTS_DECRYPT_LT_6BLOCK_CORRECT = time prove(
     read Q14 s = k04 /\ read Q15 s = k05 /\ read Q4 s = k06 /\ read Q5 s = k07 /\
     read Q18 s = k08 /\ read Q19 s = k09 /\ read Q20 s = k0a /\ read Q21 s = k0b /\
     read Q22 s = k0c /\ read Q23 s = k0d /\ read Q7 s = k0e /\
-    byte_list_at ct ct_ptr len s /\
+    xts_unread ct ct_ptr (acc_len num_5blocks_adjusted num_blocks_adjusted) (val (len:int64)) s /\
     byte_list_at (aes256_xts_decrypt ct (acc_len num_5blocks_adjusted num_blocks_adjusted) iv key1 key2)
       pt_ptr (word (acc_len num_5blocks_adjusted num_blocks_adjusted)) s` THEN
   CONJ_TAC THENL
@@ -3608,7 +3605,7 @@ let AES_XTS_DECRYPT_LT_6BLOCK_CORRECT = time prove(
     SUBSUMED_MAYCHANGE_TAC; ALL_TAC] THEN
 
     REWRITE_TAC[byte_list_at] THEN
-    ENSURES_INIT_TAC "s0" THEN
+    ENSURES_INIT_TAC "s0" THEN XTS_CAPTURE_INPUT_TAC `ct:byte list` (fun src initial ->
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (1--2) THEN
 
     (* Discharge if condition *)
@@ -3734,7 +3731,7 @@ let AES_XTS_DECRYPT_LT_6BLOCK_CORRECT = time prove(
 
       ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (306--320) THEN
 
-      ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+      XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
       REPEAT CONJ_TAC THENL
       [
         ASM_REWRITE_TAC[acc_len] THEN CONV_TAC NUM_REDUCE_CONV;
@@ -3811,7 +3808,7 @@ let AES_XTS_DECRYPT_LT_6BLOCK_CORRECT = time prove(
     ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (239--249) THEN
     TWEAK_TAC `Q6:(armstate,int128)component` `4:num` `3:num` THEN
 
-    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+    XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
     REPEAT CONJ_TAC THENL
     [
       ASM_REWRITE_TAC[acc_len] THEN
@@ -3832,7 +3829,7 @@ let AES_XTS_DECRYPT_LT_6BLOCK_CORRECT = time prove(
         ARITH_TAC; ALL_TAC] THEN
       DISCH_THEN (fun th -> REWRITE_TAC[th]) THEN
       IMP_REWRITE_TAC[READ_BYTES_EQ_READ_BYTE128_4BLOCKS]
-    ]; ALL_TAC
+    ]) ; ALL_TAC
   ] THEN
 
   (* Reuse the cipher stealing proof *)
@@ -3887,8 +3884,8 @@ let AES_XTS_DECRYPT_CORRECT = time prove(
     k10 k11 k12 k13 k14 k15 k16 k17 k18 k19 k1a k1b k1c k1d k1e
     pc.
     nonoverlapping (word pc, LENGTH aes_xts_decrypt_mc) (pt_ptr, val len)
-    /\ nonoverlapping (ct_ptr, val len) (pt_ptr, val len)
-    /\ nonoverlapping (key1_ptr, 260) (pt_ptr, val len)
+    /\ xts_compatible_buffers ct_ptr pt_ptr (val len)
+    /\ nonoverlapping (key1_ptr, 244) (pt_ptr, val len)
     /\ val len >= 16 /\ val len <= 2 EXP 24 /\ LENGTH ct = val len
     ==> ensures arm
     (\s. aligned_bytes_loaded s (word pc) aes_xts_decrypt_mc /\
@@ -4273,7 +4270,7 @@ let AES_XTS_DECRYPT_CORRECT = time prove(
         read Q14 s = k04 /\ read Q15 s = k05 /\ read Q4 s = k06 /\ read Q5 s = k07 /\
         read Q18 s = k08 /\ read Q19 s = k09 /\ read Q20 s = k0a /\ read Q21 s = k0b /\
         read Q22 s = k0c /\ read Q23 s = k0d /\ read Q7 s = k0e /\
-        byte_list_at ct ct_ptr len s /\
+      xts_unread ct ct_ptr (acc_len num_5blocks_adjusted num_blocks_adjusted) (val (len:int64)) s /\
         byte_list_at (aes256_xts_decrypt ct (acc_len num_5blocks_adjusted num_blocks_adjusted) iv key1 key2)
            pt_ptr (word (acc_len num_5blocks_adjusted num_blocks_adjusted)) s` THEN
     CONJ_TAC THENL
@@ -4321,7 +4318,7 @@ let AES_XTS_DECRYPT_CORRECT = time prove(
          read Q14 s = k04 /\ read Q15 s = k05 /\ read Q4 s = k06 /\ read Q5 s = k07 /\
          read Q18 s = k08 /\ read Q19 s = k09 /\ read Q20 s = k0a /\ read Q21 s = k0b /\
          read Q22 s = k0c /\ read Q23 s = k0d /\ read Q7 s = k0e /\
-         byte_list_at ct ct_ptr len s /\
+          xts_unread ct ct_ptr (i*80) (val (len:int64)) s /\
          byte_list_at (aes256_xts_decrypt ct (80 * i) iv key1 key2) pt_ptr (word (80 * i)) s) /\
         // loop backedge condition
         (read ZF s <=> i = val (num_5blocks_adjusted:int64))` THEN
@@ -4330,6 +4327,7 @@ let AES_XTS_DECRYPT_CORRECT = time prove(
       (* Subgoal 1. Bound of loop is not zero -- automatically discharged by asm *)
       (* Subgoal 2. Invariant holds before entering the loop *)
       REWRITE_TAC[byte_list_at] THEN
+      REWRITE_TAC[xts_unread; ARITH_RULE `0 * 80 <= j <=> T`] THEN
       ENSURES_INIT_TAC "s0" THEN
       ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
       REPEAT CONJ_TAC THENL
@@ -4376,6 +4374,7 @@ let AES_XTS_DECRYPT_CORRECT = time prove(
       (* ===> Symbolic Simulation: Start symbolic simulation*)
       ASM_REWRITE_TAC[byte_list_at] THEN
 
+      XTS_KEEP_UNREAD_TAC THEN REWRITE_TAC[xts_unread] THEN
       ENSURES_INIT_TAC "s0" THEN
       (* List values for ct_ptr + [0 .. 0x40] *)
       MP_TAC (SPECL [`ct_ptr:int64`; `i:num`; `len:int64`; `ct:byte list`; `s0:armstate`] READ_BL_LEMMA) THEN
@@ -4745,6 +4744,7 @@ let AES_XTS_DECRYPT_CORRECT = time prove(
       (* Subgoal 4: prove backedge is taken if i != val num_5blocks_adjusted *)
       REPEAT STRIP_TAC THEN
       REWRITE_TAC[byte_list_at] THEN
+      REWRITE_TAC[xts_unread] THEN
       ENSURES_INIT_TAC "s0" THEN
       ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (1--1) THEN
       SUBGOAL_THEN `~(val (word_sub (num_5blocks_adjusted:int64) (word i)) = 0x0)` ASSUME_TAC THENL
@@ -4814,7 +4814,8 @@ let AES_XTS_DECRYPT_CORRECT = time prove(
           SUBSUMED_MAYCHANGE_TAC]
        ; ALL_TAC] THEN
 
-      ENSURES_INIT_TAC "s0" THEN
+      CONV_TAC (RATOR_CONV (RATOR_CONV (RAND_CONV (DEPTH_CONV (REWR_CONV xts_unread))))) THEN
+      ENSURES_INIT_TAC "s0" THEN XTS_CAPTURE_INPUT_TAC `ct:byte list` (fun src initial ->
       ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (1--3) THEN
       FIRST_X_ASSUM MP_TAC THEN
       COND_CASES_TAC THENL
@@ -4882,7 +4883,7 @@ let AES_XTS_DECRYPT_CORRECT = time prove(
         CHANGED_TAC (RULE_ASSUM_TAC(REWRITE_RULE
           [WORD_RULE `!base m n. word_add (word_add base (word m)) (word n) = word_add base (word(m + n))`])) THEN
         ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (135--136) THEN
-        ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+        XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
         REPEAT CONJ_TAC THENL
         [
           REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE;
@@ -5202,7 +5203,7 @@ let AES_XTS_DECRYPT_CORRECT = time prove(
           [WORD_RULE `word_mul (word 0x50) num_5blocks_adjusted:int64 = word(0x50 * val num_5blocks_adjusted)`]) THEN
 
         ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (106--108) THEN
-        ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+        XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
         REPEAT CONJ_TAC THENL
         [
           REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE;
@@ -5476,7 +5477,7 @@ let AES_XTS_DECRYPT_CORRECT = time prove(
         TWEAK_TAC `Q6:(armstate,int128)component` `val (num_5blocks_adjusted:int64) * 0x5 + 0x2` `val (num_5blocks_adjusted:int64) * 0x5 + 0x1` THEN
 
         ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (78--78) THEN
-        ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+        XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
         REPEAT CONJ_TAC THENL
         [
           REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE;
@@ -5698,7 +5699,7 @@ let AES_XTS_DECRYPT_CORRECT = time prove(
         TWEAK_TAC `Q6:(armstate,int128)component` `val (num_5blocks_adjusted:int64) * 0x5 + 0x1` `val (num_5blocks_adjusted:int64) * 0x5` THEN
 
         ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (50--50) THEN
-        ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+        XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
         REPEAT CONJ_TAC THENL
         [
           REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE;
@@ -5998,7 +5999,7 @@ let AES_XTS_DECRYPT_CORRECT = time prove(
         ARITH_TAC; ALL_TAC] THEN
 
       ARM_ACCSTEPS_TAC AES_XTS_DECRYPT_EXEC [] (10--10) THEN
-      ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+      XTS_FINAL_UNREAD_TAC src initial THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
       REPEAT CONJ_TAC THENL
       [
         REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE;
@@ -6006,7 +6007,7 @@ let AES_XTS_DECRYPT_CORRECT = time prove(
         REWRITE_TAC[acc_blocks] THEN ASM_SIMP_TAC[] THEN CONV_TAC WORD_RULE;
         REWRITE_TAC[acc_len] THEN ASM_SIMP_TAC[LE_REFL]
       ]
-    ] (* End of loop invariant proof *)
+    ) ] (* End of loop invariant proof *)
     ; ALL_TAC] THEN
 
   MP_TAC CIPHER_STEALING_CORRECT THEN
@@ -6019,7 +6020,6 @@ let AES_XTS_DECRYPT_CORRECT = time prove(
   ASM_SIMP_TAC[]
 );;
 
-
 let AES_XTS_DECRYPT_SUBROUTINE_CORRECT = time prove
  (`!ct_ptr pt_ptr ct key1_ptr key2_ptr iv_ptr iv len
     k00 k01 k02 k03 k04 k05 k06 k07 k08 k09 k0a k0b k0c k0d k0e
@@ -6028,12 +6028,12 @@ let AES_XTS_DECRYPT_SUBROUTINE_CORRECT = time prove
     aligned 16 stackpointer
     /\ ALL (nonoverlapping (word_sub stackpointer (word 96), 96))
         [ (word pc, LENGTH aes_xts_decrypt_mc);
-          (ct_ptr, val len); (key1_ptr, 260);
-          (key2_ptr, 260); (iv_ptr, 16);
+          (ct_ptr, val len); (key1_ptr, 244);
+          (key2_ptr, 244); (iv_ptr, 16);
           (pt_ptr, val len)]
     /\ nonoverlapping (word pc, LENGTH aes_xts_decrypt_mc) (pt_ptr, val len)
-    /\ nonoverlapping (ct_ptr, val len) (pt_ptr, val len)
-    /\ nonoverlapping (key1_ptr, 260) (pt_ptr, val len)
+    /\ (ct_ptr = pt_ptr \/ nonoverlapping (ct_ptr, val len) (pt_ptr, val len))
+    /\ nonoverlapping (key1_ptr, 244) (pt_ptr, val len)
     /\ val len >= 16 /\ val len <= 2 EXP 24 /\ LENGTH ct = val len
     ==> ensures arm
     (\s. aligned_bytes_loaded s (word pc) aes_xts_decrypt_mc /\
@@ -6054,7 +6054,7 @@ let AES_XTS_DECRYPT_SUBROUTINE_CORRECT = time prove
     (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI,,
      MAYCHANGE [memory :> bytes(pt_ptr, val len);
                 memory :> bytes(word_sub stackpointer (word 96), 96)])`,
-  REWRITE_TAC[byte_list_at; set_key_schedule;
+  REWRITE_TAC[GSYM xts_compatible_buffers; byte_list_at; set_key_schedule;
     fst AES_XTS_DECRYPT_EXEC] THEN
   (* ~pre_post_nsteps:(7,7): 7 instructions before and after program body
       for handling stack.
@@ -6278,8 +6278,7 @@ let AES_XTS_DECRYPT_SAFE = time prove
  (`exists f_events.
        forall e ct_ptr pt_ptr len key1_ptr key2_ptr iv_ptr pc.
            nonoverlapping (word pc,LENGTH aes_xts_decrypt_mc) (pt_ptr,val len) /\
-           nonoverlapping (ct_ptr,val len) (pt_ptr,val len) /\
-           nonoverlapping (key1_ptr,260) (pt_ptr,val len)
+           nonoverlapping (key1_ptr, 244) (pt_ptr,val len)
            ==> ensures arm
                (\s. aligned_bytes_loaded s (word pc) aes_xts_decrypt_mc /\
                     read PC s = word (pc + 28) /\
@@ -6496,10 +6495,11 @@ let AES_XTS_DECRYPT_SUBROUTINE_SAFE = time prove
            aligned 16 stackpointer /\
            ALL (nonoverlapping (word_sub stackpointer (word 96),96))
                [(word pc,LENGTH aes_xts_decrypt_mc); (ct_ptr,val len);
-                (key1_ptr,260); (key2_ptr,260); (iv_ptr,16); (pt_ptr,val len)] /\
+                (key1_ptr, 244); (key2_ptr, 244); (iv_ptr,16); (pt_ptr,val len)] /\
            nonoverlapping (word pc,LENGTH aes_xts_decrypt_mc) (pt_ptr,val len) /\
-           nonoverlapping (ct_ptr,val len) (pt_ptr,val len) /\
-           nonoverlapping (key1_ptr,260) (pt_ptr,val len)
+           (ct_ptr = pt_ptr \/
+            nonoverlapping (ct_ptr,val len) (pt_ptr,val len)) /\
+           nonoverlapping (key1_ptr, 244) (pt_ptr,val len)
            ==> ensures arm
                (\s. aligned_bytes_loaded s (word pc) aes_xts_decrypt_mc /\
                     read PC s = word pc /\

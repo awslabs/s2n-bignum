@@ -881,9 +881,139 @@ let BYTE_LIST_AT_1BLOCKS = prove(
   ]
 );;
 
+(* The original input bytes that the routine has yet to consume. *)
+let xts_unread = new_definition
+ `xts_unread msg (p:int64) first last (s:armstate) <=>
+    !j. first <= j /\ j < last
+        ==> read (memory :> bytes8 (word_add p (word j))) s = EL j msg`;;
+
+let xts_compatible_buffers = new_definition
+ `xts_compatible_buffers (src:int64) dst n <=>
+    src = dst \/ nonoverlapping (src,n) (dst,n)`;;
+
+let XTS_BUFFER_CASES_TAC =
+  FIRST_ASSUM (fun th ->
+    if fst(strip_comb(concl th)) = `xts_compatible_buffers` then
+      DISJ_CASES_THEN2 SUBST_ALL_TAC ASSUME_TAC
+        (REWRITE_RULE[xts_compatible_buffers] th)
+    else failwith "expected the XTS buffer precondition");;
+
+let XTS_FRAME_POST = prove
+ (`!step P Q C (J:A->bool).
+     (!s t. P s /\ C s t ==> J t) /\ ensures step P Q C
+     ==> ensures step P (\s. Q s /\ J s) C`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ensures] THEN STRIP_TAC THEN
+  X_GEN_TAC `s:A` THEN DISCH_TAC THEN
+  FIRST_X_ASSUM (MP_TAC o SPEC `s:A`) THEN ASM_REWRITE_TAC[] THEN
+  MATCH_MP_TAC (REWRITE_RULE[RIGHT_IMP_FORALL_THM] EVENTUALLY_MONO) THEN
+  ASM_MESON_TAC[]);;
+
+let XTS_FRAME_SEQ_READ = prove
+ (`!C D (c:(A,B)component).
+      (!s t. C s t ==> read c t = read c s) /\
+      (!s t. D s t ==> read c t = read c s)
+      ==> !s t. (C ,, D) s t ==> read c t = read c s`,
+  REWRITE_TAC[seq] THEN MESON_TAC[]);;
+
+let XTS_FRAME_MC_READ = prove
+ (`!cs c:(A,B)component. ALL (orthogonal_components c) cs ==>
+         !s t. MAYCHANGE cs s t ==> read c t = read c s`,
+  MESON_TAC[MAYCHANGE_PRESERVES_ORTHOGONAL_COMPONENT]);;
+
+let rec XTS_PRESERVE_COMPONENT_TAC g =
+  (FIRST
+    [MATCH_MP_TAC XTS_FRAME_SEQ_READ THEN CONJ_TAC THEN XTS_PRESERVE_COMPONENT_TAC;
+     MATCH_MP_TAC XTS_FRAME_MC_READ THEN REWRITE_TAC[ALL; SOME_FLAGS] THEN
+     REPEAT CONJ_TAC THEN ORTHOGONAL_COMPONENTS_TAC]) g;;
+
+let XTS_FRAME_BYTE_TAC =
+  XTS_BUFFER_CASES_TAC THEN
+  MATCH_MP_TAC (MESON[] `(!s t. C s t ==> read c t = read c s)
+                         ==> C s0 s1 ==> read c s1 = read c s0`) THEN
+  REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; SOME_FLAGS] THEN
+  XTS_PRESERVE_COMPONENT_TAC;;
+
+(* In a loop body with a precise frame, remove the unread-input conjunct
+   from the postcondition after proving that the frame preserves those bytes. *)
+let XTS_KEEP_UNREAD_TAC :tactic = fun (_,w as g) ->
+  let step,pre,post,frame = match snd(strip_comb w) with
+    | [a;b;c;d] -> a,b,c,d | _ -> failwith "expected ensures" in
+  let s,body = dest_abs post in
+  let keep,others = partition
+    (fun p -> fst(strip_comb p) = `xts_unread`) (conjuncts body) in
+  let unread = hd keep and rest = list_mk_conj others in
+  let rule = ISPECL [step;pre;mk_abs(s,rest);frame;mk_abs(s,unread)] XTS_FRAME_POST in
+  let reorder = CONJ_ACI_RULE(mk_eq(body,mk_conj(rest,unread))) in
+  (CONV_TAC (RATOR_CONV (RAND_CONV (ABS_CONV (REWR_CONV reorder)))) THEN
+   MATCH_MP_TAC (BETA_RULE rule) THEN CONJ_TAC THENL
+    [BETA_TAC THEN REWRITE_TAC[xts_unread; byte_list_at] THEN
+     MAP_EVERY X_GEN_TAC [`t0:armstate`;`t1:armstate`] THEN
+     DISCH_THEN(CONJUNCTS_THEN2 STRIP_ASSUME_TAC (LABEL_TAC "xts_frame")) THEN
+     X_GEN_TAC `idx:num` THEN STRIP_TAC THEN
+     W(fun (_,goal) -> TRANS_TAC EQ_TRANS (mk_comb(rator(lhand goal),`t0:armstate`))) THEN
+     CONJ_TAC THENL
+      [REMOVE_THEN "xts_frame" MP_TAC THEN XTS_FRAME_BYTE_TAC;
+       FIRST_ASSUM (fun th -> MATCH_MP_TAC (SPEC `idx:num` th)) THEN ASM_ARITH_TAC];
+     ALL_TAC]) g;;
+
+(* Keep the entry-state input fact while the simulator advances the state. *)
+let XTS_CAPTURE_INPUT_TAC msg k =
+  FIRST_ASSUM (fun th ->
+    let source = REWRITE_RULE[xts_unread; byte_list_at] th in
+    let _,body = dest_forall(concl source) in
+    let lhs,rhs = dest_eq(snd(dest_imp body)) in
+    if rator(rator rhs) = `EL:num->byte list->byte` && rand rhs = msg
+    then k source (rand lhs)
+    else failwith "expected the original message");;
+
+(* The path taken may write fewer blocks than the caller's frame allows.
+   Use its actual writes to carry the unread input into the next stage. *)
+let XTS_FINAL_UNREAD_TAC source initial :tactic = fun (_,w as g) ->
+  let unread = find_term
+    (fun t -> fst(strip_comb t) = `xts_unread` && length(snd(strip_comb t)) = 5) w in
+  let prop = mk_comb(rator unread,rand w) in
+  (SUBGOAL_THEN prop ASSUME_TAC THENL
+    [REWRITE_TAC[xts_unread] THEN X_GEN_TAC `idx:num` THEN
+     ASM_REWRITE_TAC[acc_len] THEN CONV_TAC NUM_REDUCE_CONV THEN STRIP_TAC THEN
+     W(fun (_,goal) -> TRANS_TAC EQ_TRANS (mk_comb(rator(lhand goal),initial))) THEN
+     CONJ_TAC THENL
+      [FIRST_ASSUM (fun th -> if maychange_term(concl th) then MP_TAC th
+                              else failwith "expected a frame") THEN
+       XTS_FRAME_BYTE_TAC;
+       MATCH_MP_TAC (SPEC `idx:num` source) THEN ASM_ARITH_TAC];
+     ALL_TAC]) g;;
+
+(* This is the vector load in the five-block loop. It can be used at each
+   of the five offsets even after earlier input blocks have been overwritten. *)
+let XTS_UNREAD_LOAD_BLOCK = prove
+ (`!msg p first last pos s.
+      xts_unread msg p first last s /\ first <= pos /\
+      pos + 16 <= last /\ last <= LENGTH msg
+      ==> read (memory :> bytes128 (word_add p (word pos))) s =
+          bytes_to_int128 (SUB_LIST (pos,16) msg)`,
+  REWRITE_TAC[xts_unread] THEN REPEAT GEN_TAC THEN
+  DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "unread") STRIP_ASSUME_TAC) THEN
+  MAP_EVERY (fun k ->
+    let offset = subst [mk_small_numeral k,`k:num`] `pos + k:num` in
+    USE_THEN "unread" (MP_TAC o SPEC offset) THEN
+    ANTS_TAC THENL [ASM_ARITH_TAC; DISCH_TAC]) (0--15) THEN
+  MP_TAC (ISPECL [`msg:byte list`;`pos:num`] SUB_LIST_16) THEN
+  ANTS_TAC THENL [ASM_ARITH_TAC; DISCH_THEN(fun th -> REWRITE_TAC[GSYM th])] THEN
+  ASM_REWRITE_TAC[BYTES128_TO_BYTES8_THM]);;
+
+let XTS_READ_UNREAD_BLOCKS_TAC first =
+  REPEAT GEN_TAC THEN STRIP_TAC THEN
+  REWRITE_TAC[WORD_RULE `word_mul (word 80) (word i):int64 = word (i * 80)`;
+              WORD_RULE `word_mul (word 80) (n:int64) = word (val n * 80)`;
+              WORD_RULE `word_add (word_add (p:int64) (word a)) (word b) =
+                         word_add p (word (a+b))`] THEN
+  REPEAT CONJ_TAC THEN MATCH_MP_TAC (SPECL [`bl:byte list`; `ptr:int64`;
+      first; `val (len:int64)`] XTS_UNREAD_LOAD_BLOCK) THEN
+  ASM_REWRITE_TAC[xts_unread; LE_REFL] THEN ASM_ARITH_TAC;;
+
 let READ_BL_LEMMA = prove(
   `!ptr i (len:int64) (bl:byte list) s.
-    (forall j. j < val len ==> read (memory :> bytes8 (word_add ptr (word j))) s = EL j bl)
+    (forall j. i * 80 <= j /\ j < val len ==> read (memory :> bytes8 (word_add ptr (word j))) s = EL j bl)
     /\ i * 0x50 + 0x50 <= val len
     /\ LENGTH bl = val len
     ==>
@@ -898,17 +1028,11 @@ let READ_BL_LEMMA = prove(
     read (memory :> bytes128 (word_add (word_add ptr (word_mul (word 0x50) (word i))) (word 0x40))) s =
       bytes_to_int128 (SUB_LIST (i * 80 + 64, 16) bl)
     `,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN
-  REWRITE_TAC [WORD_RULE `word_mul (word 0x50) (word i) = word (i * 80)`] THEN
-  MP_TAC
-    (SPECL [`(i * 80):num`; `bl:byte list`; `ptr:int64`; `len:int64`; `s:armstate`]
-     BYTE_LIST_AT_5BLOCKS) THEN
-  REWRITE_TAC[byte_list_at] THEN ASM_SIMP_TAC[]
-);;
+  XTS_READ_UNREAD_BLOCKS_TAC `i * 80`);;
 
 let READ_TAIL4_LEMMA = prove(
   `!ptr (n5blocks:int64) (len:int64) (bl:byte list) s.
-    (forall j. j < val len ==> read (memory :> bytes8 (word_add ptr (word j))) s = EL j bl)
+    (forall j. val (n5blocks:int64) * 80 <= j /\ j < val len ==> read (memory :> bytes8 (word_add ptr (word j))) s = EL j bl)
     /\ val n5blocks * 0x50 + 0x40 <= val len
     /\ LENGTH bl = val len
     ==>
@@ -928,17 +1052,11 @@ let READ_TAIL4_LEMMA = prove(
       (word_add ptr (word_mul (word 0x50) n5blocks))) s =
       bytes_to_int128 (SUB_LIST (val n5blocks * 80, 16) bl)
     `,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN
-  REWRITE_TAC [WORD_RULE `(word_mul (word 0x50) (n5blocks:int64)) = word (val n5blocks * 80)`] THEN
-  MP_TAC
-    (SPECL [`(val (n5blocks:int64) * 80):num`; `bl:byte list`; `ptr:int64`; `len:int64`; `s:armstate`]
-     BYTE_LIST_AT_4BLOCKS) THEN
-  REWRITE_TAC[byte_list_at] THEN ASM_SIMP_TAC[]
-);;
+  XTS_READ_UNREAD_BLOCKS_TAC `val (n5blocks:int64) * 80`);;
 
 let READ_TAIL3_LEMMA = prove(
   `!ptr (n5blocks:int64) (len:int64) (bl:byte list) s.
-    (forall j. j < val len ==> read (memory :> bytes8 (word_add ptr (word j))) s = EL j bl)
+    (forall j. val (n5blocks:int64) * 80 <= j /\ j < val len ==> read (memory :> bytes8 (word_add ptr (word j))) s = EL j bl)
     /\ val n5blocks * 0x50 + 0x30 <= val len
     /\ LENGTH bl = val len
     ==>
@@ -954,17 +1072,11 @@ let READ_TAIL3_LEMMA = prove(
       (word_add ptr (word_mul (word 0x50) n5blocks))) s =
       bytes_to_int128 (SUB_LIST (val n5blocks * 80, 16) bl)
     `,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN
-  REWRITE_TAC [WORD_RULE `(word_mul (word 0x50) (n5blocks:int64)) = word (val n5blocks * 80)`] THEN
-  MP_TAC
-    (SPECL [`(val (n5blocks:int64) * 80):num`; `bl:byte list`; `ptr:int64`; `len:int64`; `s:armstate`]
-     BYTE_LIST_AT_3BLOCKS) THEN
-  REWRITE_TAC[byte_list_at] THEN ASM_SIMP_TAC[]
-);;
+  XTS_READ_UNREAD_BLOCKS_TAC `val (n5blocks:int64) * 80`);;
 
 let READ_TAIL2_LEMMA = prove(
   `!ptr (n5blocks:int64) (len:int64) (bl:byte list) s.
-    (forall j. j < val len ==> read (memory :> bytes8 (word_add ptr (word j))) s = EL j bl)
+    (forall j. val (n5blocks:int64) * 80 <= j /\ j < val len ==> read (memory :> bytes8 (word_add ptr (word j))) s = EL j bl)
     /\ val n5blocks * 0x50 + 0x20 <= val len
     /\ LENGTH bl = val len
     ==>
@@ -976,17 +1088,11 @@ let READ_TAIL2_LEMMA = prove(
       (word_add ptr (word_mul (word 0x50) n5blocks))) s =
       bytes_to_int128 (SUB_LIST (val n5blocks * 80, 16) bl)
     `,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN
-  REWRITE_TAC [WORD_RULE `(word_mul (word 0x50) (n5blocks:int64)) = word (val n5blocks * 80)`] THEN
-  MP_TAC
-    (SPECL [`(val (n5blocks:int64) * 80):num`; `bl:byte list`; `ptr:int64`; `len:int64`; `s:armstate`]
-     BYTE_LIST_AT_2BLOCKS) THEN
-  REWRITE_TAC[byte_list_at] THEN ASM_SIMP_TAC[]
-);;
+  XTS_READ_UNREAD_BLOCKS_TAC `val (n5blocks:int64) * 80`);;
 
 let READ_TAIL1_LEMMA = prove(
   `!ptr (n5blocks:int64) (len:int64) (bl:byte list) s.
-    (forall j. j < val len ==> read (memory :> bytes8 (word_add ptr (word j))) s = EL j bl)
+    (forall j. val (n5blocks:int64) * 80 <= j /\ j < val len ==> read (memory :> bytes8 (word_add ptr (word j))) s = EL j bl)
     /\ val n5blocks * 0x50 + 0x10 <= val len
     /\ LENGTH bl = val len
     ==>
@@ -994,13 +1100,7 @@ let READ_TAIL1_LEMMA = prove(
       (word_add ptr (word_mul (word 0x50) n5blocks))) s =
       bytes_to_int128 (SUB_LIST (val n5blocks * 80, 16) bl)
     `,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN
-  REWRITE_TAC [WORD_RULE `(word_mul (word 0x50) (n5blocks:int64)) = word (val n5blocks * 80)`] THEN
-  MP_TAC
-    (SPECL [`(val (n5blocks:int64) * 80):num`; `bl:byte list`; `ptr:int64`; `len:int64`; `s:armstate`]
-     BYTE_LIST_AT_1BLOCKS) THEN
-  REWRITE_TAC[byte_list_at] THEN ASM_SIMP_TAC[]
-);;
+  XTS_READ_UNREAD_BLOCKS_TAC `val (n5blocks:int64) * 80`);;
 
 let READ_LAST_LEMMA = prove(
   `!ptr (curr_len:num) (len:int64) (bl:byte list) s.
@@ -2330,7 +2430,7 @@ let CIPHER_STEALING_INV_SIMP_TAC i =
     CONV_TAC NUM_REDUCE_CONV THEN
     IMP_REWRITE_TAC[WORD_ZX_ZX; WORD_ZX_TRIVIAL] THEN
     REWRITE_TAC[DIMINDEX_8; DIMINDEX_32; DIMINDEX_64] THEN
-    IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT] THEN
+    TRY(IMP_REWRITE_TAC[VAL_WORD; DIMINDEX_64; MOD_LT]) THEN
     ASM_ARITH_TAC);;
 
 let BREAK_DATA_INTO_PARTS_ENCRYPT = prove(

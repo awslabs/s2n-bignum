@@ -19055,6 +19055,20 @@ int test_aes_xts_encrypt(void)
         printf("\n");
         return 1;
       }
+
+     // In-place operation (out == in) must give the same result
+     memcpy(bb2, bb1, len);
+     aes_xts_encrypt(bb2, bb2, len, &ek1, &ek2, iv);
+
+     if (memcmp(bb2, bb3, len) != 0)
+      { printf("### Disparity: aes_xts_encrypt in-place len=%zu\n", len);
+        printf("    key1=");
+        for (int i = 0; i < 32; ++i) printf("%02x", key1[i]);
+        printf("\n    iv=");
+        for (int i = 0; i < 16; ++i) printf("%02x", iv[i]);
+        printf("\n");
+        return 1;
+      }
      else if (VERBOSE)
       { printf("OK: aes_xts_encrypt len=%zu\n", len);
       }
@@ -19103,6 +19117,20 @@ int test_aes_xts_decrypt(void)
 
      if (memcmp(bb2, bb3, len) != 0)
       { printf("### Disparity: aes_xts_decrypt len=%zu\n", len);
+        printf("    key1=");
+        for (int i = 0; i < 32; ++i) printf("%02x", key1[i]);
+        printf("\n    iv=");
+        for (int i = 0; i < 16; ++i) printf("%02x", iv[i]);
+        printf("\n");
+        return 1;
+      }
+
+     // In-place operation (out == in) must give the same result
+     memcpy(bb2, bb1, len);
+     aes_xts_decrypt(bb2, bb2, len, &dk1, &ek2, iv);
+
+     if (memcmp(bb2, bb3, len) != 0)
+      { printf("### Disparity: aes_xts_decrypt in-place len=%zu\n", len);
         printf("    key1=");
         for (int i = 0; i < 32; ++i) printf("%02x", key1[i]);
         printf("\n    iv=");

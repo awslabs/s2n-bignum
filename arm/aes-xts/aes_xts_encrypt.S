@@ -11,6 +11,10 @@
 //                                   const s2n_bignum_AES_KEY *key2,
 //                                   const uint8_t iv[static 16]);
 //
+// The buffers "in" and "out" must not overlap "key1", "key2" or "iv", and
+// those three must not overlap each other. The output may be the input itself
+// (in-place operation, out == in); otherwise "out" must not overlap "in".
+//
 // Standard ARM ABI: X0 = in, X1 = out, X2 = length, X3 = key1, X4 = key2, X5 = iv
 // ----------------------------------------------------------------------------
 // Auto-added during import for AWS-LC symbol prefixing support
