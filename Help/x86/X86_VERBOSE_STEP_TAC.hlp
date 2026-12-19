@@ -3,44 +3,74 @@
 \TYPE {X86_VERBOSE_STEP_TAC : thm * (thm option array) -> string -> tactic}
 
 \SYNOPSIS
-Symbolically executes one x86 machine instruction from the current state in an
-{eventually}-style goal, replacing the current state variable by a freshly
-named successor state and adding assumptions describing that successor.
+{X86_VERBOSE_STEP_TAC (exth1,exth2) sname} symbolically executes one x86
+instruction: on a goal {eventually x86 P s} it moves the conclusion to a new
+state named {sname}, rewrites the state assumptions to describe that state, and
+prints "Stepping to state sname".
 
 \DESCRIBE
-X86_VERBOSE_STEP_TAC takes a pair {(exth1,exth2) : thm * (thm option array)},
-consisting of the code-length theorem for the program being executed together
-with an array of per-offset decoding theorems, which jointly supply the
-instruction to be stepped, and a string {sname} naming the new state variable
-introduced for the post-instruction state. The conclusion of the goal must have
-the form {eventually x86 P t}, where {t} is the current state; it is rewritten
-to {eventually x86 P u}, where {u} is a new state variable named by {sname}.
-Among the assumptions, the {bytes_loaded} fact and the accumulated
-{MAYCHANGE ... s0 t} fact about {t} are discharged and replaced by the
-corresponding facts about {u}, the {MAYCHANGE} term being extended with the
-components the instruction writes; the previously known component-read facts
-about {t} are re-asserted for {u}; and new assumptions are added giving the
-instruction's effects, namely the updated program counter, updated registers,
-vector registers, flags or memory locations, and where applicable the
-event-trace update. The assumptions about {t} itself are retained.
+The argument pair {(exth1,exth2)} has type {thm * (thm option array)}. {exth1}
+is a theorem giving the length of the machine-code list, which is the list
+named in the goal's code-loaded ({bytes_loaded}) assumption. {exth2} is the
+decoding table; its contents are not shown here. {sname} is a string that
+determines the name of the new state variable {s'}.
+
+The instruction executed is the one at the address given by the assumption
+about {RIP} in state {s}. A single goal results:
 {
-   A, bytes_loaded ... t, MAYCHANGE ... s0 t, reads(t) ?- eventually x86 P t
-   ================================================================================  X86_STEPS_TAC (exth1,exth2) sname
-   A, bytes_loaded ... t, MAYCHANGE ... s0 t, reads(t),
-   bytes_loaded ... u, MAYCHANGE ... s0 u, reads(u), z1, ..., zp ?- eventually x86 P u
+       A ?- eventually x86 P s
+   ===============================  X86_VERBOSE_STEP_TAC (exth1,exth2) sname
+       A' ?- eventually x86 P s'
 }
-\noindent where {u} is the state variable named by {sname} and {z1 ... zp} are
-the new assumptions describing the instruction's effects.
+\noindent Here {s'} is the variable named {sname}, and {A'} is built from {A}
+in five ways. First, the code-loaded assumption for {s} is removed and a copy
+of it for {s'} is added. Second, the {MAYCHANGE ... s0 s} assumption is removed
+and one for {s0 s'} is added. Each component the instruction writes (registers,
+flags, memory words, events) that the old assumption does not already cover is
+added as a separate {,, MAYCHANGE [c]} term, giving {(MAYCHANGE l ,, MAYCHANGE
+[c1] ,, ... ,, MAYCHANGE [ck]) s0 s'}, and components already covered are not
+added again; if the old list was empty the new one holds just those components.
+Third, every other assumption that mentions {s} and is about a component the
+instruction does not overwrite is kept, and a copy restated for {s'} is added.
+This includes memory reads when the write is to a non-overlapping place, and a
+duplicated assumption gets duplicated copies. A memory assumption whose
+non-overlap with a memory write cannot be proved gets no copy for {s'}.
+Assumptions about components the instruction overwrites (such as {RAX} and
+{RIP}) are also kept, still stated for {s}, but get no copy for {s'}, so stale
+facts about old states accumulate; {X86_SINGLE_STEP_TAC} follows
+{X86_VERBOSE_STEP_TAC} with {DISCARD_OLDSTATE_TAC} to remove them. Fourth, new
+assumptions give the values in {s'} of the written components: register and
+flag values, an updated {events} list, and the new {RIP}. These are stated
+either in terms of variables already present or as {read c s} terms, and
+undefined results become fresh variables named {undefined_k}. Fifth,
+assumptions that do not mention {s} are left unchanged.
+
+\FAILURE
+{X86_VERBOSE_STEP_TAC} fails when the goal has no assumptions, because the
+instruction then cannot be decoded. It also fails when there is no {MAYCHANGE}
+assumption for the current state. It fails when {exth1} is the length theorem
+for a different code list than the one in the goal's code-loaded assumption. If
+a second code-loaded assumption for another state is added after the real one,
+it fails because it cannot prove that the updates leave the program code
+unchanged. When the instruction writes memory, it fails with "could not prove
+that updates will not modify the program code" unless the assumptions show that
+the written bytes do not overlap the code, for example by an assumption
+{nonoverlapping (word pc,n) (addr,k)}. It fails when an assumption already
+mentions the state that {sname} names: when {sname} names the state the goal is
+at, the failure is a rewriting error ({REWRITES_CONV}), and when it names an
+earlier state, it is {X_GEN_TAC: invalid variable}. It also fails, with
+{tryfind}, when an assumption about {RIP} in some other state is added after
+the real {RIP} assumption.
 
 \USES
-Stepping forward through an {eventually x86} goal one instruction at a time,
-producing a single subgoal in a named successor state with its effects
-available as assumptions.
+Use it to advance an {eventually x86 P s} goal by one instruction, so that the
+conclusion and the state assumptions refer to a freshly named state reflecting
+that instruction's effects.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals whose
-conclusion is an {eventually x86} statement about a concrete state variable.
-X86_VERBOSE_STEP_TAC may behave differently on other goals.
+Only single-step advances are described here, on {eventually x86} goals that
+carry code-loaded, {RIP} and {MAYCHANGE} assumptions for the current state.
+{X86_VERBOSE_STEP_TAC} may behave differently on other goals.
 
 \LOCATION
 {x86/proofs/x86.ml}

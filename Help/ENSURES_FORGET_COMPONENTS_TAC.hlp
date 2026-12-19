@@ -3,34 +3,72 @@
 \TYPE {ENSURES_FORGET_COMPONENTS_TAC : term list -> tactic}
 
 \SYNOPSIS
-ENSURES_FORGET_COMPONENTS_TAC removes from the precondition and postcondition
-of an {ensures}/{ensures_n} goal those top-level conjuncts that read the listed
-state components, leaving the rest of the goal unchanged.
+{ENSURES_FORGET_COMPONENTS_TAC ctm} removes from the precondition and
+postcondition of an {ensures} or {ensures_n} goal those conjuncts that read
+only the listed state components, proves that the smaller goal implies the
+original, and leaves one goal.
 
 \DESCRIBE
-The argument {ctm : term list} lists the state components (for example
-memory-region expressions) whose {read} conjuncts are to be dropped. Applied to
-a goal whose conclusion is an {ensures}-style specification
-{ensures ... P Q C}, possibly with a trailing step-count argument as in
-{ensures_n}, ENSURES_FORGET_COMPONENTS_TAC deletes from {P} and from {Q} every
-top-level conjunct that is a read of one of the listed components. All other
-conjuncts, the frame/{MAYCHANGE} argument and any step-count argument are kept
-as they are; a conjunct that mentions such a read inside a larger arithmetic
-statement is retained.
+The argument {ctm : term list} lists state components, such as
+{memory :> bytes (...)} terms. A conjunct of the precondition or postcondition
+is removed when two conditions hold:
+
+- every {read c} in it has its component {c} syntactically equal to an entry of
+{ctm}; - it does not mention {bytes_loaded} or {aligned_bytes_loaded}.
+
+As a result, conjuncts that contain no {read} at all are removed whatever {ctm}
+holds. Nested conjunctions are flattened before this test.
 {
-      A ?- ensures ... P Q C
-     =========================  ENSURES_FORGET_COMPONENTS_TAC ctm
-      A ?- ensures ... P' Q' C
+   A ?- ensures step (\s. p1 /\ ... /\ pn) (\s. q1 /\ ... /\ qm) C
+   ================================================================  ENSURES_FORGET_COMPONENTS_TAC ctm
+               A ?- ensures step (\s. P') (\s. Q') C
 }
+\noindent {P'} and {Q'} keep, in their original order, only the conjuncts that
+read some component not in {ctm} or that mention (aligned) bytes-loaded. The
+kept conjuncts are rebuilt as a right-nested conjunction, so even when nothing
+is removed a goal with nested conjunctions comes back re-associated:
+{(a /\ b) /\ c} becomes {a /\ b /\ c}. For {ensures_n} the step-count argument
+is kept unchanged.
+
+Before returning, the tactic checks two things:
+
+- the reduced precondition follows from the original one; - each removed
+postcondition conjunct follows from the original precondition, the reduced
+postcondition and the frame {C}. This check uses the assumptions, including the
+nonoverlapping facts between the frame's memory regions and the listed regions.
+
+With an empty {ctm}, or with components the goal never reads, only the
+conjuncts that contain no {read} and no (aligned) bytes-loaded are removed, so
+the goal is returned unchanged, up to the re-association above, only when every
+conjunct reads some component or mentions (aligned) bytes-loaded.
+
+\FAILURE
+{ENSURES_FORGET_COMPONENTS_TAC} fails immediately when the conclusion is not an
+{ensures} or {ensures_n} statement. This includes ordinary propositions and
+goals with leading universal quantifiers and an implication. It fails with
+{end_itlist} when every conjunct of the precondition or every conjunct of the
+postcondition would be removed. It also fails when it cannot prove that a
+removed postcondition conjunct holds. Examples are:
+
+- all assumptions have been removed and the frame changes a memory region, so
+no nonoverlapping fact is available (with a frame that changes only registers,
+such as {MAYCHANGE [PC; X1]}, it succeeds without assumptions); - the
+assumption that a frame region does not overlap a listed region has been
+removed; - the postcondition states a value for a listed component but the
+precondition does not; - a postcondition conjunct with no {read} in it is
+removed but cannot be derived.
 
 \USES
-Used on an {ensures}/{ensures_n} goal to strip the pre- and postcondition
-conjuncts that read given state components, such as particular memory regions.
+Use it to simplify an {ensures}/{ensures_n} goal by discarding precondition and
+postcondition conjuncts that concern only given state components, such as
+memory regions, while the tactic itself justifies the weakening.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals whose
-conclusion is such a specification and with component lists naming memory
-regions. ENSURES_FORGET_COMPONENTS_TAC may behave differently on other goals.
+This entry covers only goals whose state type and step relation are the same
+throughout, with frames built from {MAYCHANGE} terms. The unchanged-goal
+behaviour for an empty {ctm}, or for components the goal never reads, is
+described only for cases where nothing was removed.
+{ENSURES_FORGET_COMPONENTS_TAC} may behave differently on other goals.
 
 \LOCATION
 {common/relational.ml}

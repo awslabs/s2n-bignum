@@ -3,20 +3,32 @@
 \TYPE {WORD_JOIN_BOUND_TAC : term -> term -> tactic}
 
 \SYNOPSIS
-Proves a goal whose conclusion states that the numeric value of a {word_join}
-equals the value of the low word plus a power-of-two multiple of the value of
-the high word.
+{WORD_JOIN_BOUND_TAC x y} closes a goal stating that the value of a joined word
+equals the value of its low part plus 256 times the value of its high part.
 
 \DESCRIBE
-The arguments {x : term} and {y : term} are the two word-valued terms appearing
-as the high and low arguments, respectively, of the {word_join} in the goal's
-conclusion; their word types fix the instance proved. The conclusion must
-equate a sum of the form {val y + k * val x} with {val (word_join x y)}, and
-the tactic discharges it, leaving the assumptions {A} to play no role:
+The argument {x : term} is the high word, the first argument of {word_join} in
+the goal. The argument {y : term} is the low word, the second argument. The
+tactic takes the value bounds of both words from these two terms, so they must
+be the two words joined in the goal, but their order does not matter:
+{WORD_JOIN_BOUND_TAC y x} also closes the goal. The goal is closed with no
+subgoals:
 {
-      A ?- val y + k * val x = val (word_join x y)
-   ========================================================  WORD_JOIN_BOUND_TAC x y
+   A ?- val y + 256 * val x = val (word_join x y)
+   ==============================================  WORD_JOIN_BOUND_TAC x y
 }
+\noindent The goal may also be stated the other way round, as {val (word_join x
+y) = val y + 256 * val x}, and is closed in the same way. The tactic first
+rewrites the right-hand side with the definition of the value of {word_join},
+which reduces it modulo a power of 2, and evaluates the widths. It then removes
+the modulo by proving, from the value bounds of {x} and {y}, that the sum is
+below 2 to the power of the result width. It finishes with arithmetic.
+
+\FAILURE
+With no assumptions, {WORD_JOIN_BOUND_TAC} fails when the result width is less
+than the sum of the two operand widths, because the sum can then not be proved
+below 2 to the power of the result width; it still succeeds when the result is
+wider than that sum.
 
 \EXAMPLE
 {
@@ -46,13 +58,13 @@ the tactic discharges it, leaving the assumptions {A} to play no role:
 }
 
 \USES
-Use it to close, in one step, a goal relating the value of a {word_join} to the
-values of its two component words.
+Use it to prove that the value of {word_join x y} equals {val y + 256 * val x}.
 
 \COMMENTS
-Only this one kind of outcome is described here, on conclusions of this one
-shape, with the low argument a byte and the high argument a word of growing
-width. {WORD_JOIN_BOUND_TAC} may behave differently on other goals.
+This entry covers only goals in which {y} is a byte ({:byte}), so the
+multiplier is 256. In these goals {x} is a word whose width is a multiple of 8
+from 8 to 120 bits, and the result width is the sum of the two operand widths.
+{WORD_JOIN_BOUND_TAC} may behave differently on other goals.
 
 \LOCATION
 {arm/proofs/utils/aes_xts_common.ml}

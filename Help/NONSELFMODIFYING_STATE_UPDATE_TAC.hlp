@@ -3,62 +3,97 @@
 \TYPE {NONSELFMODIFYING_STATE_UPDATE_TAC : thm -> tactic}
 
 \SYNOPSIS
-NONSELFMODIFYING_STATE_UPDATE_TAC replaces an assumption stating that a code
-block is loaded at an address in one state by the corresponding statement about
-the successor state named in the goal's leading state-update equation.
+{NONSELFMODIFYING_STATE_UPDATE_TAC bth} takes a goal {u = s' ==> t}, where {u}
+is a chain of {write}s applied to a state {s}, and replaces the assumption that
+the program is loaded in {s} with the same assumption for {s'}, after proving
+that the writes leave the program's code bytes unchanged.
 
 \DESCRIBE
-The argument {bth : thm} is a theorem of the form "code loaded in state {s} at
-{pc} implies it is still loaded in any state {s'} whose code region reads the
-same"; it selects which loaded-code assumption is matched and transported. The
-conclusion of the goal is unchanged. The single assumption asserting that the
-code block mentioned by {th} is loaded at an address in some state {t} is
-deleted, and the analogous assumption for the successor state {u} — the state
-on the right-hand side of the state-update equation in the goal's conclusion —
-is added as the highest-numbered assumption; all other assumptions retain their
-relative order and are renumbered accordingly. When several loaded-code
-assumptions about different code blocks are present, only the one matching {th}
-is affected.
+The argument {bth : thm} is a theorem stating that if a program is loaded at an
+address in a state, then it is still loaded in any state whose
+{memory :> bytelist (pc,len)} agrees with the first one. It determines which
+loaded-program assumption is used: the one for the program and length that
+{bth} names. For example, with a barrier-instruction {bth} only the barrier
+assumption is updated, and the main program's assumption is left alone.
+
+The antecedent of the conclusion must be an equation {u = s'}. The tactic scans
+the assumptions starting from the most recently added one (the last in the
+printed goal) and takes the first one that {bth} matches. It then proves that
+reading the code bytes {(pc,len)} from {u} gives the same result as reading
+them from {s}, using the other assumptions, such as non-overlap facts. On
+success it removes the matched assumption and adds the updated one without a
+label, so a label on the matched assumption is lost. When the conclusion is an
+implication {u = s' ==> t} it is left exactly as it was:
 {
-      A, loaded(t) ?- g
-   ======================= NONSELFMODIFYING_STATE_UPDATE_TAC bth
-      A, loaded(u) ?- g
+   A, aligned_bytes_loaded s pc c ?- u = s' ==> t
+   =================================================  NONSELFMODIFYING_STATE_UPDATE_TAC bth
+   A, aligned_bytes_loaded s' pc c ?- u = s' ==> t
 }
+\noindent A negated conclusion {~(u = s')} is also accepted, and it becomes
+{u = s' ==> F}.
+
+All assumptions in {A} stay unchanged, whether labelled or not. This includes
+duplicated assumptions and loaded-program facts that {bth} does not match.
+Removing an unrelated assumption, such as one about the program counter, does
+not stop the tactic from working.
+
+\FAILURE
+{NONSELFMODIFYING_STATE_UPDATE_TAC} fails when the conclusion is neither an
+implication nor a negation. It fails with its own error message when the
+antecedent of the implication is not an equation. It fails when no assumption
+matches {bth}, either because there is no loaded-program assumption at all or
+because the only one is for a different program than the one {bth} names. In
+that case, and also when the left side of the equation is not a state, the
+failure message is just {tryfind}. The tactic commits to the most recently
+added matching assumption. It therefore also fails when that assumption is
+about a state other than the one the writes start from, for example a later or
+unrelated state. In that case the proof that the code bytes are unchanged
+fails, with a message saying it could not prove that the updates leave the
+program code unmodified. This happens even if an earlier assumption about the
+right state is present. It fails with the same message when the chain contains
+a memory write and the assumptions do not show that the written region does not
+overlap the code bytes, for example when there is no {nonoverlapping} fact for
+them.
 
 \EXAMPLE
 {
   ...
-    3 [`bytes_loaded s (word pc) bignum_littleendian_6_tmc`]
+    5 [`aligned_bytes_loaded s908 (word pc) p384_montjdouble_unopt_core_mc`]
   ...
 
-  `write (memory :> bytes (z,8 * 6)) y'''
-   (write events y'' (write RAX y' (write RIP y s))) =
-   s'
-   ==> bytes_loaded s' (word pc) bignum_littleendian_6_tmc /\
-       read RSP s' = stackpointer /\
-       read (memory :> bytes64 stackpointer) s' = returnaddress`
+  `write X4 (word_xor (read X9 s908) (read X12 s908))
+   (write PC (word (pc + 896)) s908) =
+   s909
+   ==> eventually arm (\s'. read PC s' = word (pc + 4284) /\ P s0 s') s909
+   ==> steps arm 2270 s909 s_final
+   ==> read PC s_final = word (pc + 4284) /\ P s0 s_final`
 
-  ============  NONSELFMODIFYING_STATE_UPDATE_TAC (MATCH_MP bytes_loaded_update (fst execth))
+  ============  NONSELFMODIFYING_STATE_UPDATE_TAC (MATCH_MP aligned_bytes_loaded_update exec_decode_len)
 
   ...
-   11 [`bytes_loaded s' (word pc) bignum_littleendian_6_tmc`]
+   13 [`aligned_bytes_loaded s909 (word pc) p384_montjdouble_unopt_core_mc`]
 
-  `write (memory :> bytes (z,8 * 6)) y'''
-   (write events y'' (write RAX y' (write RIP y s))) =
-   s'
-   ==> bytes_loaded s' (word pc) bignum_littleendian_6_tmc /\
-       read RSP s' = stackpointer /\
-       read (memory :> bytes64 stackpointer) s' = returnaddress`
+  `write X4 (word_xor (read X9 s908) (read X12 s908))
+   (write PC (word (pc + 896)) s908) =
+   s909
+   ==> eventually arm (\s'. read PC s' = word (pc + 4284) /\ P s0 s') s909
+   ==> steps arm 2270 s909 s_final
+   ==> read PC s_final = word (pc + 4284) /\ P s0 s_final`
 }
 
 \USES
-Applied to goals whose conclusion begins with a state-update equation, to carry
-a loaded-code hypothesis forward from the current state to the successor state.
+Use it to carry the loaded-program assumption from a state {s} to the state
+{s'} obtained from {s} by a chain of {write}s, when those writes do not touch
+the program's code bytes.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals whose
-conclusion begins with a state-update equation.
-NONSELFMODIFYING_STATE_UPDATE_TAC may behave differently on other goals.
+This entry covers only cases where {bth} is {MATCH_MP
+aligned_bytes_loaded_update} applied to a code-length theorem and the
+loaded-program predicate is {aligned_bytes_loaded}, so that matched assumptions
+have the form {aligned_bytes_loaded s pc c}. The successes described are on
+goals whose antecedent is a chain of register, flag, event or memory {write}s
+ending in a state variable. {NONSELFMODIFYING_STATE_UPDATE_TAC} may behave
+differently with other arguments or goals.
 
 \LOCATION
 {common/components.ml}

@@ -3,23 +3,74 @@
 \TYPE {SIMPLE_ORTHOGONAL_COMPONENTS_TAC : tactic}
 
 \SYNOPSIS
-SIMPLE_ORTHOGONAL_COMPONENTS_TAC proves goals asserting that two state
-components are orthogonal, closing them outright.
+SIMPLE_ORTHOGONAL_COMPONENTS_TAC proves a goal {orthogonal_components t u}, or
+reduces it when it cannot finish, by rewriting component names into canonical
+form and then repeatedly applying orthogonality lemmas.
 
 \DESCRIBE
-SIMPLE_ORTHOGONAL_COMPONENTS_TAC takes no arguments. Applied to a goal whose
-conclusion is an {orthogonal_components t u} claim between two state components
-— registers, flags, subfield views such as halves of a register, {rvalue}
-expressions, or memory viewed through byte/bytelist/bytes accessors — it
-discharges the goal completely:
+SIMPLE_ORTHOGONAL_COMPONENTS_TAC takes no arguments.
+
+It first rewrites the last two arguments of the conclusion's top-level
+application into canonical component form. Register and flag names become
+{registers :> element (word i)}, {simdregisters :> element (word i)} or
+{flags :> bitelement j}, with a {zerotop_} suffix for the narrower register
+views (for example {W1} becomes {registers :> element (word 1) :> zerotop_32}
+and {D0} becomes {simdregisters :> element (word 0) :> zerotop_64}), {XZR}
+becomes {rvalue (word 0)}, and {bignum (z,k)} becomes {bytes (z,8 * k)}. Nested
+compositions {(c :> d) :> e} are also reassociated to {c :> d :> e}. This
+rewriting is done on any conclusion that is a binary application, not only on
+{orthogonal_components} goals.
+
+It then repeats its proof steps for as long as one applies. Its steps include
+the following four kinds. The first is lemma matches for two distinct whole
+state components, such as {PC}, {registers}, {flags} or {memory}. The second is
+lemma matches for pairs of {element} or {bitelement} components whose indices
+it can show differ. The third is composition and subcomponent lemmas. The
+fourth is dedicated {bytes64}/{bytes128} steps.
+
+This closes most {orthogonal_components} goals. Examples are register against
+register, register against memory, memory or events against a register or flag,
+and two whole state components.
+
+When both sides are memory components that it cannot separate, it removes the
+shared {memory :>} prefix and leaves one subgoal. It does this even when the
+assumptions record that the regions do not overlap. When no further step
+applies to {orthogonal_components t u}, as for two {bytes} regions, the result
+is:
 {
+   A ?- orthogonal_components (memory :> t) (memory :> u)
+   ====================================================== SIMPLE_ORTHOGONAL_COMPONENTS_TAC
    A ?- orthogonal_components t u
-   ========================================  SIMPLE_ORTHOGONAL_COMPONENTS_TAC
 }
+\noindent When {t} and {u} are themselves compositions {t1 :> t2} and
+{u1 :> u2} with different {t1} and {u1}, and no step proves
+{orthogonal_components t1 u1}, it goes on to drop the trailing subcomponents
+and leaves {orthogonal_components t1 u1}, which can be false even when the
+original goal is true. For example, {memory :> bytes64 a :> bottom_32} against
+{memory :> bytes64 (word_add a (word 4)) :> bottom_32} leaves
+{orthogonal_components (bytes64 a) (bytes64 (word_add a (word 4)))}.
+
+When the conclusion is a binary application and no step applies,
+SIMPLE_ORTHOGONAL_COMPONENTS_TAC still succeeds and leaves exactly one goal. If
+both sides are the same constant component, such as {PC} or {memory}, the goal
+is unchanged. If both sides are the same register, such as {X0}, the goal is
+reduced to {orthogonal_components (element (word 0)) (element (word 0))}. If
+the conclusion is not {orthogonal_components}, for example an equation, the
+result is the goal with its two top-level arguments rewritten into canonical
+form. On {ensures}, {eventually}, {eventually_n} and implication goals, the
+result is the goal with the canonical-form rewriting described above applied
+inside the two top-level arguments.
+
+The assumptions are never changed.
+
+\FAILURE
+SIMPLE_ORTHOGONAL_COMPONENTS_TAC fails when the conclusion is not a binary
+application, for example a negation {~p}, a quantified formula or a boolean
+variable.
 
 \EXAMPLE
 {
-  `orthogonal_components PF ZMM22`
+  `orthogonal_components X0 VF`
 
   ====================================  SIMPLE_ORTHOGONAL_COMPONENTS_TAC
 
@@ -27,12 +78,19 @@ discharges the goal completely:
 }
 
 \USES
-Discharging orthogonality side conditions on state components as they arise.
+Use SIMPLE_ORTHOGONAL_COMPONENTS_TAC on {orthogonal_components} goals between
+registers, flags, events, the PC, memory regions and state components, either
+to prove them outright or, when two memory regions cannot be separated, to
+reduce them by stripping the shared {memory :>} prefix.
 
 \COMMENTS
-Only this one kind of outcome is described here, on goals of this single form
-and with no assumptions present. SIMPLE_ORTHOGONAL_COMPONENTS_TAC may behave
-differently on other goals.
+This entry covers mainly {orthogonal_components} goals with no assumptions,
+over registers, flags, events, the PC and memory regions. Its behaviour on
+other kinds of goal is described only for the cases listed above. The
+prefix-stripping case is described only for a shared {memory} prefix. No case
+in which SIMPLE_ORTHOGONAL_COMPONENTS_TAC produces more than one subgoal is
+described here. SIMPLE_ORTHOGONAL_COMPONENTS_TAC may behave differently on
+other goals.
 
 \LOCATION
 {common/components.ml}

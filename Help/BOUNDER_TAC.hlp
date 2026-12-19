@@ -3,39 +3,68 @@
 \TYPE {BOUNDER_TAC : thm list -> tactic}
 
 \SYNOPSIS
-{BOUNDER_TAC} proves a goal asserting numeric bounds on an arithmetic
-expression, closing it outright.
+{BOUNDER_TAC} proves a goal that is an inequality, or a conjunction of
+inequalities, over numeric expressions, by computing an interval bound for the
+expression and checking it with rational arithmetic.
 
 \DESCRIBE
-{BOUNDER_TAC} takes one argument of type {thm list}, either empty or a list of
-theorems. On success it proves the conclusion from the goal's own structure,
-leaving the assumptions {A} untouched and unconsulted:
+{BOUNDER_TAC} takes one argument {thl} of type {thm list}. Theorems in {thl}
+that are inequalities between a term and a constant are used as lower or upper
+bounds for that term, and they are tried before the default bounds. They are
+the only way to bound a variable or atom that has no default bound. Bound facts
+among the assumptions must be passed in {thl} explicitly, for example with
+{ASSUME}, because the tactic does not take them from the goal. The tactic
+either closes the goal or fails:
 {
-      A ?- t
-   =============  BOUNDER_TAC []
+       A ?- t
+       ======================  BOUNDER_TAC thl
+       (no subgoals)
 }
-\noindent The conclusions it closes are bound statements about natural-number,
-integer or real arithmetic expressions built from arithmetic operators,
-numerals, powers and word-level functions such as {val}, {bitval} and
-{bignum_of_wordlist}, written either as a single inequality or as a conjunction
-of a lower and an upper bound (upper bounds, lower bounds, or a conjunction of
-them).
+\noindent Here {t} is an inequality, or a conjunction of inequalities, using
+{<}, {<=}, {>} or {>=}. The inequalities may be between real expressions,
+between {:int} expressions, between {:num} expressions (including
+{bignum_of_wordlist} lists and integer {div}), or between numerals.
+
+The tactic works in three steps:
+
+1. It splits conjunctions and moves each inequality into the reals, rearranged
+to the form {&0 <= e} or {&0 < e}. 2. It normalises {e} with {REAL_POLY_CONV},
+so terms that cancel algebraically are removed, and then finds lower and upper
+bounds for {e} from the structure of {e}. The handled forms are {&(val w)} of a
+fixed-width machine word, {bitval}, constants, {+}, {-}, {*}, {pow} with a
+numeral exponent, division by constants, {DIV}/{MOD} by nonzero numerals, and
+conditionals. It also handles {abs}, negation, {ival}, integer {rem} by a
+constant, {SUC}, {:num} subtraction, {inv} of a constant, {word_and} of a
+64-bit word with a constant {word n} mask, and {word_ushr} of a 64-bit word. A
+{:num} atom gets the lower bound {&0} automatically but still needs an upper
+bound from {thl}. 3. It checks the needed rational inequality on those bounds.
+
+The assumptions in {A} are not used. Adding, duplicating, labelling or removing
+unrelated assumptions does not change the result. Removing one conjunct of a
+conjunctive conclusion still succeeds.
 
 \FAILURE
-{BOUNDER_TAC} fails with a plain "no tactic applies" error on a goal whose
-conclusion is a bound statement of the same general shape but whose bound its
-arithmetic reasoning cannot establish. It fails inside its rewriting stage on a
-goal whose conclusion is not of the bounding form it handles — for example an
-equation between non-arithmetic objects, a modular-congruence statement, or a
-negated relation on a modulus expression — whether the theorem list is empty or
-non-empty.
+{BOUNDER_TAC} fails in three ways:
+
+1. It fails with a rewriting failure when the conclusion, or one of its
+conjuncts, is not an inequality of the accepted shape. Rejected forms include a
+congruence, a negated inequality, a disequation, an equation between
+non-numeric terms, an implication and a divisibility statement. 2. It fails
+with a {NO_TAC} failure on an inequality goal when the computed interval does
+not establish the inequality. This can happen when the same atom occurs more
+than once in a way that the {REAL_POLY_CONV} normalisation does not cancel, for
+example inside a product, so the dependency between the occurrences is lost. 3.
+It fails with an "unhandled term" error when the expression contains a leaf it
+cannot bound, such as a bare real variable with no bound in {thl}, or a
+{&(val w)} term where {w} has a generic word type {:N word}. A {&(val w)} term
+is bounded when {w} has a fixed-width type such as {:int64} in the conclusion,
+whatever the assumptions.
 
 \EXAMPLE
 {
   ...
 
-  `&0 <= &(val y_2) + &2 pow 64 * (&(val y_3) + &2 pow 64 * &0) /\
-   &(val y_2) + &2 pow 64 * (&(val y_3) + &2 pow 64 * &0) < &2 pow 128`
+  `&0 <= &(val x_2) * &(val y_2) /\ &(val x_2) * &(val y_2) < &2 pow 128`
 
   ==================  BOUNDER_TAC []
 
@@ -43,13 +72,16 @@ non-empty.
 }
 
 \USES
-Discharging arithmetic bound goals on expressions over naturals, integers or
-reals, including word-level arithmetic, in one step.
+Use {BOUNDER_TAC} to close range goals, such as carry-chain and bignum bounds
+in arithmetic proofs, that are inequalities or conjunctions of inequalities
+over word values and numeric expressions.
 
 \COMMENTS
-Only this one kind of successful outcome is described here, and only with an
-empty theorem list. {BOUNDER_TAC} may behave differently on other goals or with
-a supplied list of theorems.
+Successful calls are described here only with {thl} the empty list. Failed
+calls are also described with a long list of theorems of the form {p |- p} that
+restate goal assumptions. The goals covered are carry-chain and bignum range
+facts from arithmetic proofs. {BOUNDER_TAC} may behave differently with other
+arguments or on other goals.
 
 \LOCATION
 {common/interval.ml}

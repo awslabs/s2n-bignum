@@ -3,24 +3,68 @@
 \TYPE {DISCHARGE_MEMACCESS_INBOUNDS_TAC : tactic}
 
 \SYNOPSIS
-Closes a goal whose conclusion is a {memaccess_inbounds} claim about an event
-trace together with lists of readable and writable memory regions.
+{DISCHARGE_MEMACCESS_INBOUNDS_TAC} closes a goal of the form
+{memaccess_inbounds evs rd wr}, which says that every load and store in the
+event list {evs} lies inside the listed readable or writable regions.
 
 \DESCRIBE
-DISCHARGE_MEMACCESS_INBOUNDS_TAC takes no arguments. Applied to a goal {A ?- t}
-where {t} asserts that some event-trace term lies within the given bounds, it
-solves the goal outright:
+{DISCHARGE_MEMACCESS_INBOUNDS_TAC} takes no arguments. When it succeeds it
+closes the goal outright:
 {
-         A ?- t
-      =============  DISCHARGE_MEMACCESS_INBOUNDS_TAC
-      (no goals)
+   A ?- memaccess_inbounds evs rd wr
+   ==================================  DISCHARGE_MEMACCESS_INBOUNDS_TAC
+           (no subgoals)
 }
-\noindent The trace appearing in the conclusion may be a literal list of
-events, nested {APPEND}/{CONS} combinations, applications of abstract
-trace-generating functions, or an {ENUMERATEL} over a loop body, including
-traces containing conditional branches. The assumptions {A}, which are left
-untouched, typically include previously established {memaccess_inbounds} facts
-about sub-traces together with nonoverlapping and machine-state hypotheses.
+\noindent The event list {evs} may take one of three forms.
+
+It may be a list of {EventLoad}, {EventStore} and {EventJump} entries written
+out in full. Such a goal can be closed with all assumptions removed when the
+containment of each access in a region needs no assumption, as with constant
+sizes. Proving an access can depend on arithmetic assumptions over {num}, such
+as a bound on a symbolic size, and without those assumptions the tactic fails.
+
+It may be a symbolic trace, such as a variable, an applied trace function, or
+an {ENUMERATEL} or {if} term over events. In this case the goal has an
+assumption {memaccess_inbounds t rd' wr'} about that trace, and often also an
+equation {e = ...} naming the trace. The region lists {rd'} and {wr'} in that
+assumption may differ from the goal's lists. The goal's lists may be the same,
+larger, or contain a repeated region. The goal is also closed when each region
+of {rd'} and {wr'} is contained in some region of the goal's corresponding
+list, even if it is not a member of that list.
+
+It may be an {APPEND}/{CONS} nesting of written-out pieces and symbolic pieces.
+Such a nesting may contain empty {[]} pieces, which the tactic simplifies away.
+
+The tactic tries three methods in order. First it tries to close the whole goal
+directly from a {memaccess_inbounds} assumption. If that fails, it treats the
+goal as a written-out list and proves that each access lies within a region. If
+that also fails, it splits {APPEND} into its two parts. It proves the
+written-out part directly and the symbolic part from an assumption, and it
+applies this splitting recursively. Any attempt that leaves goals is undone.
+The order in which the {memaccess_inbounds} assumptions are tried is not
+specified.
+
+No assumption is changed, removed or added. The goal is still closed when a
+duplicate or unrelated assumption is added, when assumptions are labelled, or
+when an unrelated assumption is removed, including a {nonoverlapping} fact.
+
+\FAILURE
+{DISCHARGE_MEMACCESS_INBOUNDS_TAC} fails when the conclusion is not a
+{memaccess_inbounds} statement, for example an arithmetic, set, logic or word
+goal, unless one of its rewriting steps proves it, as the initial rewriting
+does for {T}, {p ==> p} or {x = x}, or, when there is a {memaccess_inbounds}
+assumption, rewriting with the assumptions proves it, or it is a {contained} or
+{contained_modulo} goal it proves, such as {contained (x,8) (x,32)}. It also
+fails when the conclusion is a {memaccess_inbounds} goal whose event list
+contains a symbolic sub-trace but the goal has no assumptions, so that no
+{memaccess_inbounds} assumption covers that sub-trace. The same goal with its
+assumptions intact is closed. It also fails on a goal
+{memaccess_inbounds e2 rd wr} over a trace variable {e2} when the assumptions
+give only {memaccess_inbounds e1 rd wr} and {e2 = APPEND [...] e1}, because a
+variable in the goal is not split; the same goal with {APPEND [...] e1} written
+in place of {e2} is closed. In all these cases the tactic prints the goal and
+then fails with a message saying it could not identify the pattern, and it
+leaves no proof state.
 
 \EXAMPLE
 {
@@ -36,13 +80,15 @@ about sub-traces together with nonoverlapping and machine-state hypotheses.
 }
 
 \USES
-Discharging {memaccess_inbounds} bounds obligations about event traces, given
-assumptions about sub-traces, nonoverlapping and the machine state.
+Use {DISCHARGE_MEMACCESS_INBOUNDS_TAC} to close {memaccess_inbounds} goals in
+machine-code safety proofs, where the event list is written out in full, is a
+symbolic trace covered by a {memaccess_inbounds} assumption, or is an
+{APPEND}/{CONS} combination of the two.
 
 \COMMENTS
-Only this one outcome, on goals of this single conclusion shape, is described
-here; DISCHARGE_MEMACCESS_INBOUNDS_TAC is not described as transforming or
-splitting a goal, and may behave differently on other goals.
+The successful cases described here are all {memaccess_inbounds} goals from
+machine-code safety proofs. {DISCHARGE_MEMACCESS_INBOUNDS_TAC} may behave
+differently on other goals.
 
 \LOCATION
 {common/consttime.ml}

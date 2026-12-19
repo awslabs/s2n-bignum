@@ -3,34 +3,50 @@
 \TYPE {X86_UNDEFINED_GEN_TAC : tactic}
 
 \SYNOPSIS
-X86_UNDEFINED_GEN_TAC strips the outermost universal quantifier of the goal,
-instantiating the bound variable with a freshly generated variable named
-{undefined_<n>}, where {n} is a counter that advances past the numbers already
-appearing in the goal.
+{X86_UNDEFINED_GEN_TAC} strips the outermost universal quantifier from the goal
+and replaces the bound variable with a fresh variable named {undefined_N}.
 
 \DESCRIBE
-X86_UNDEFINED_GEN_TAC takes no arguments. Applied to a goal whose conclusion is
-{!x1. t[x1]}, it removes that single quantifier and replaces {x1} throughout
-the body by a new variable of the same type:
+{X86_UNDEFINED_GEN_TAC} takes no arguments. It produces exactly one goal:
 {
-       A ?- !x1. t[x1]
-     ===================  X86_UNDEFINED_GEN_TAC
-      A ?- t[undefined_n]
+         A ?- !x. t
+   =========================  X86_UNDEFINED_GEN_TAC
+     A ?- t[undefined_N/x]
 }
-\noindent Only the one outermost universal quantifier is consumed; any further
-universal quantifiers remain in place. The quantified body is an implication
-whose antecedent equates a state-update term with a state variable, and the
-fresh variable lands inside that term, sometimes under a remaining inner
-existential quantification ({?y1 ... yn.}), which is left untouched.
+\noindent The new variable {undefined_N} has the same type as {x}. The number
+{N} comes from a counter kept across calls, and the counter goes up by one on
+every successful call. The counter is global to the session and is never reset
+between proofs, so the names a proof gets depend on what ran before it. The
+counter also goes up on a call that fails because the chosen name clashes, so
+the numbering then skips that number. Each call therefore yields a distinct
+name, even when the goal already contains {undefined_} variables from earlier
+calls, whether in the assumptions or in the conclusion. Only the outermost
+quantifier is removed. Everything beneath it stays as it was, including further
+{exists} quantifiers in an antecedent and the body after an implication. The
+assumptions {A} come through unchanged, whether they are duplicated, extra,
+missing, labelled or absent.
+
+\FAILURE
+{X86_UNDEFINED_GEN_TAC} fails whenever the conclusion is not a universal
+quantification. Examples are inequalities, equations between pairs,
+divisibility statements, disjunctions, bare {eventually} goals, and
+implications with no outer quantifier. The tactic raises this failure itself
+and reports it under its own name. It also fails, under the same name, when the
+next name {undefined_N} with the type of {x} is already free in the goal or its
+assumptions, for example because the user wrote it; it does not look for
+another name.
 
 \USES
-Use X86_UNDEFINED_GEN_TAC on a goal whose conclusion begins with a universal
-quantifier to specialise that quantifier to a fresh, uniquely named variable.
+Use it on a universally quantified goal, typically an x86 symbolic-simulation
+goal of the form {!x. (write ... s = s') ==> eventually x86 ... s'} where {x}
+stands for an undefined flag value, to instantiate the quantifier with a fresh,
+uniquely named variable.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals whose
-conclusion begins with a universal quantifier. X86_UNDEFINED_GEN_TAC may behave
-differently on other goals.
+This entry describes mainly x86 symbolic-simulation goals of the form above,
+plus one ordinary arithmetic goal quantified over a number, on which the
+behaviour is the same. {X86_UNDEFINED_GEN_TAC} may behave differently on other
+kinds of goals.
 
 \LOCATION
 {x86/proofs/x86.ml}

@@ -3,37 +3,49 @@
 \TYPE {SPLIT_RANGES_TAC : term -> int list -> tactic}
 
 \SYNOPSIS
-Performs a case split on which of a given ascending list of numeric bounds the
-term {v} falls between, producing one subgoal per interval with the
-corresponding range constraints added as assumptions.
+{SPLIT_RANGES_TAC v ts} splits the goal into cases according to where the
+numeric term {v} lies relative to the cut points {ts}. Each case adds its
+bounds on {v} as new assumptions and leaves the conclusion unchanged.
 
 \DESCRIBE
-{SPLIT_RANGES_TAC v ts} takes a term {v}, the numeric expression whose range is
-split, and an {int list} {ts} of ascending integer cut points {c1 ... cn}
-delimiting the segments. The goal is replaced by n+1 subgoals, all with the
-original conclusion and all the original assumptions kept unchanged, each
-extended with bounds locating {v}: the first gets {v < c1}, each middle subgoal
-gets the pair {ci <= v} and {v < c(i+1)} as two separate assumptions appended
-at the end of the assumption list, and the last gets only {cn <= v}.
+The argument {v : term} is the term being bounded. In the cases described here
+it is supplied through an OCaml variable named {v}, and the added assumptions
+show that it is {val} applied to some word. It need not occur in the goal: the
+tactic splits on it even when it appears nowhere there. The argument
+{ts : int list} gives the cut points {t1 ... tn}, which appear as numerals in
+the added bounds. Its length fixes the number of cases, so n+1 goals result.
+For n ≥ 1:
 {
-                A ?- t
-   ======================================  SPLIT_RANGES_TAC v [c1; ...; cn]
-      A, v < c1 ?- t
-      A, c1 <= v, v < c2 ?- t
-      ...
-      A, cn <= v ?- t
+                                        A ?- t
+     ==========================================================================  SPLIT_RANGES_TAC v [t1; ...; tn]
+     A, v < t1 ?- t    A, t1 <= v, v < t2 ?- t    ...    A, t(n-1) <= v, v < tn ?- t    A, tn <= v ?- t
 }
+\noindent In each middle goal, i = 2 ... n, the lower bound {t(i-1) <= v} is
+added before the upper bound {v < ti}. Each lower bound is made by rewriting
+{~(v < ti)} with {REWRITE_RULE}, whose basic rewrites can also simplify {v}
+itself, so the lower bounds need not contain {v} exactly as written, while the
+upper bounds always do. All of {A} is kept, including assumptions that already
+bound {v} or that contradict the new case. The tactic never closes such a
+contradictory case. With {ts = []}, the tactic returns the goal unchanged as a
+single goal.
+
+\FAILURE
+{SPLIT_RANGES_TAC} fails with {mk_binary} when {v} is not of type {:num} and
+{ts} is non-empty, and with {mk_numeral: negative argument} when a cut point is
+negative.
 
 \USES
-Case-splitting a numeric term already constrained by assumptions into ranges,
-so that each range can be handled separately.
+Use it to do a case analysis on the range of a numeric term such as {val} of a
+word, giving one subgoal per interval between the given cut points, with that
+interval's bounds available as assumptions.
 
 \COMMENTS
-Only this splitting behaviour is described here, on goals whose conclusion is
-an existential that is left untouched, with {v} a numeric term already
-constrained by assumptions and with cut points that are equally spaced
-multiples of a fixed step. {SPLIT_RANGES_TAC} may behave differently on other
-goals or arguments.
+This entry covers only strictly increasing cut points. These were evenly spaced
+multiples, consecutive or increasing integers, a single number, or the empty
+list. It also covers only goals whose conclusion is an existential over a
+program-counter variable stating non-overlap of memory regions and
+4-divisibility. {SPLIT_RANGES_TAC} may behave differently on other goals or
+cut-point lists.
 
 \LOCATION
 {arm/proofs/equiv.ml}

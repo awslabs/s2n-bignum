@@ -3,41 +3,65 @@
 \TYPE {REPEAT_N : int -> tactic -> tactic}
 
 \SYNOPSIS
-{REPEAT_N n t} applies the tactic {t} exactly {n} times in sequence to the
-goal.
+{REPEAT_N n t} applies the tactic {t} exactly {n} times in succession, each
+application running on every goal the previous one produced.
 
 \DESCRIBE
-The argument {n : int} is how many times {t} is run, given as a literal count
-or a variable bound to one; {t : tactic} is the tactic applied repeatedly, and
-ranges over simple tactics (stripping, generalisation, case splitting,
-assumption manipulation) and compound tactics built with {THEN}/{THENL}/{W}.
-Each application produces exactly one goal, so the net effect is the
-composition of {n} single-step transformations of the goal. The change to
-conclusion and assumptions is whatever {t} does {n} times over: peeling {n}
-leading universal quantifiers, or {n} antecedents (which move into the
-assumptions as new assumptions), discharging {n} leading implications whose
-antecedents are provable from the assumptions, splitting {n} case conditions
-(adding the negated conditions to the assumptions and simplifying the
-conclusion), eliminating or decomposing {n} assumptions (removing them and
-possibly adding their components), or running {n} symbolic-execution steps that
-replace a block of state assumptions with updated ones. The general shape is
+The argument {n : int} is the number of repetitions, and {t : tactic} is the
+step to repeat. Every change to the goal comes from {t}. {REPEAT_N n t} behaves
+as {t THEN t THEN ... THEN t} with {n} copies. It is defined as {ALL_TAC} when
+{n} = 0 and as {t THEN REPEAT_N (n-1) t} otherwise.
+
+Whatever {t} does to the conclusion and the assumptions, it does {n} times.
+Some examples:
+
+- With {GEN_TAC}, {n} = 2 strips two quantifiers, {n} = 3 strips three, and {n}
+= 7 strips seven. In general:
 {
-          A ?- !x1 ... xn. t
-     ========================  REPEAT_N n t
-             A' ?- u
+        A ?- !x1 ... xm. t
+     ========================  REPEAT_N n GEN_TAC
+      A ?- !x(n+1) ... xm. t
 }
-\noindent where the quantifiers {x1 ... xn} are removed from the conclusion
-where present ({n} may be zero) and {A'} is obtained from {A} by the additions
-and removals that {t} makes on each of its {n} runs.
+\noindent - With {STRIP_TAC} on a conclusion with {n} leading antecedents, an
+antecedent that is a conjunction is added as one assumption per conjunct. -
+With {FIRST_X_ASSUM (K ALL_TAC)}, the last {n} assumptions in the printed goal
+are deleted. These are the most recently added ones, whatever they say and
+whether or not they are labelled. For example, {n} = 2 deletes two. If only {n}
+assumptions are present, all of them go. - With {ENSURES_FINAL_STATE_TAC}, {n}
+nested {eventually_n arm 0} wrappers are removed from the conclusion. - With a
+compound {t} such as {COND_CASES_TAC THENL [closing tactic; ALL_TAC]}, one
+branch survives each time. As a result, {n} {if}-tests are peeled off and {n}
+negated conditions are added as assumptions, except that a condition of the
+form {~p} is added as {p}. - With a {t} that takes one symbolic-simulation
+step, the state assumptions are replaced by ones for a state {n} steps later.
+For example, with {n} given by the variable {chunksize} (50), each call
+advances the state by at most 50 steps: once the PC reaches the destination
+address or no PC assumption is found, the step tactic becomes {ALL_TAC} for the
+remaining repetitions.
+
+\FAILURE
+{REPEAT_N n t} fails when any of the {n} applications of {t} fails, so the
+failure comes from {t}, and then no proof state is returned. This happens when
+{n} exceeds the number of times {t} can apply. Examples are {GEN_TAC} with more
+repetitions than there are outer universal quantifiers, and
+{FIRST_X_ASSUM (K ALL_TAC)} with more repetitions than there are assumptions.
+It also happens when the goal has no assumptions and {t} needs one. Finally, it
+happens when the conclusion does not have the form {t} needs at the first step,
+for example {GEN_TAC} on a conclusion that is not universally quantified. These
+first-step failures apply only for {n} >= 1: with {n} = 0, {REPEAT_N 0 t} is
+{ALL_TAC} and succeeds on any goal, leaving it unchanged. A negative {n} does
+not mean zero repetitions: the recursion tests only {n} = 0 and never stops, so
+evaluating {REPEAT_N n t} raises {Stack_overflow}.
 
 \USES
-Use it to carry out a known number of repetitions of a single-step
-transformation on a goal, obtaining the composed result in one tactic call.
+Use it to perform a fixed number of identical proof steps on a goal, such as
+stripping a known number of quantifiers or antecedents, discarding a known
+number of recent assumptions, or advancing a symbolic simulation by a fixed
+number of steps.
 
 \COMMENTS
-Only applications leaving a single goal are described here. {REPEAT_N} may
-behave differently when {t} produces more than one subgoal or finishes a
-branch.
+Only arguments {t} that leave a single goal at each step are described here,
+and in every successful case exactly one goal results.
 
 \LOCATION
 {common/misc.ml}

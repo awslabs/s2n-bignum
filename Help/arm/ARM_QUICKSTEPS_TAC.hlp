@@ -3,47 +3,76 @@
 \TYPE {ARM_QUICKSTEPS_TAC : thm * (thm option array) -> term list -> int list -> tactic}
 
 \SYNOPSIS
-Symbolically executes a block of ARM instructions through an {eventually arm}
-goal, advancing the goal's starting state to a later state and recording the
-resulting state facts as assumptions.
+{ARM_QUICKSTEPS_TAC th pats snums} symbolically executes one ARM instruction
+for each number in {snums}, moving the {eventually arm} goal through freshly
+named states, and after each step discards every assumption except a small
+fixed set of shapes and those matching {pats}.
 
 \DESCRIBE
-{ARM_QUICKSTEPS_TAC} takes {th : thm * (thm option array)}, the execution data
-for the code being stepped (a code-length theorem paired with an array of
-per-instruction decoding theorems); {pats : term list}, patterns selecting
-which state components are read back and kept as assumptions after each step;
-and {snums : int list}, the instruction/step numbers to execute. It produces
-exactly one goal whose conclusion keeps the same {eventually arm} form and the
-same state-predicate body, except that the postcondition is simplified
-(conjuncts other than the program-counter condition and the {MAYCHANGE}
-condition are dropped) and the final state argument is replaced by a new state
-variable reached after the requested steps. The assumptions describing the
-original starting state — its {aligned_bytes_loaded}, {read}/memory-content and
-trivial {MAYCHANGE} facts — are discharged, as are hypotheses about data the
-simplified conclusion no longer mentions; assumptions not about machine state
-(such as non-overlap conditions) are retained. In their place it adds an
-{aligned_bytes_loaded} fact for the new state, a {MAYCHANGE} chain relating the
-original and new states, a program-counter equation for the new state, and
-{x1 ... xn} further {read}-value assumptions about the new state, where n may
-be zero (present when the chosen patterns match components whose values were
-tracked).
+The arguments are as follows.
+
+- {th : thm * (thm option array)} is the program's execution theorem. Its first
+component states the length of the machine code, and the code it names is the
+same as in the goal's {aligned_bytes_loaded} assumption. The contents of the
+decoding array are not described here. - {pats : term list} gives extra
+assumption patterns to keep. It may contain patterns for register reads, such
+as {read X2 s = x}; a {read c sN = t} fact about the final state survives only
+when it matches a pattern in {pats}. - {snums : int list} gives the numbers of
+the new states, each named {s} followed by the number. The final state is named
+with the last number, {sN}. If {snums} is empty, the goal is returned
+unchanged.
+
+Exactly one goal results:
 {
-      A ?- t
-   ================== ARM_QUICKSTEPS_TAC th pats snums
-      A' ?- u
+             A ?- eventually arm P s0
+      =====================================  ARM_QUICKSTEPS_TAC th pats snums
+             A' ?- eventually arm P' sN
 }
-\noindent Here {A'} is the retained part of {A} together with the new state
-assumptions, and {u} is the simplified conclusion about the new state.
+\noindent The new assumption list {A'} contains:
+
+- each assumption of {A} that reads no state other than {sN} and that matches
+{nonoverlapping_modulo _ _ _}, {aligned_bytes_loaded _ _ _}, {MAYCHANGE _ _ _},
+{(_ ,, _) _ _}, {read PC _ = _}, or a pattern in {pats}; - a new
+{aligned_bytes_loaded sN ...}; - a new assumption that the composed {MAYCHANGE
+[c1] ,, ... ,, MAYCHANGE [ck]} holds between the initial state and {sN},
+listing each register, flag, {events} or memory chunk written by a step; - a
+new {read PC sN = word (...)}; - new {read c sN = t} facts about the final
+state that match a pattern in {pats}, both for components written by a step,
+when the written value {t} mentions no earlier state, and for facts about
+components no step writes, which are carried forward from the old state
+({read X5 s0 = d} becomes {read X5 sN = d}).
+
+All other assumptions are discarded. This includes bound facts on variables,
+negated hypotheses, every {read} fact about the initial state, and
+{MAYCHANGE [] s0 s0}.
+
+In the postcondition, a conjunct {h ==> u} of {P} is dropped from {P'} when {A}
+contains {~h}, and is replaced by {u} when {A} contains {h}. If {h} was split
+into separate assumptions, all the conjuncts of {u} stay.
+
+\FAILURE
+The step fails with a message that it cannot find a needed fact in these cases:
+
+- the {aligned_bytes_loaded} fact for the code in {th} is missing, including
+when the loaded code is a different program; - the {read PC} fact for the
+current state is missing; - all assumptions are missing.
+
+It fails with a search failure when no {MAYCHANGE} assumption is present. A
+current state whose program counter lies partway through the code is stepped
+from there, but when the program counter lies past the end of the code covered
+by the decoding array of {th}, the tactic raises the OCaml exception
+{Invalid_argument "index out of bounds"} instead of a HOL failure.
 
 \USES
-Stepping a machine-code correctness goal in {eventually arm} form, with a full
-set of starting-state assumptions, forward over a chosen block of instructions
-while keeping the selected state-component values as assumptions.
+Use it to step an {eventually arm} goal through a straight-line run of ARM
+instructions, keeping only the code, program-counter, {MAYCHANGE} and selected
+assumptions about the newest state.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals of the
-{eventually arm} shape with a full set of starting-state assumptions.
-{ARM_QUICKSTEPS_TAC} may behave differently on other goals.
+Only goals of the {eventually arm P s0} form with {MAYCHANGE [] s0 s0} among
+the assumptions are covered here. The runs covered are straight-line runs of
+hundreds to about two thousand steps, using a single {th} per program.
+{ARM_QUICKSTEPS_TAC} may behave differently in other settings.
 
 \LOCATION
 {arm/proofs/arm.ml}

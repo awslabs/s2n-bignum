@@ -3,44 +3,64 @@
 \TYPE {ENSURES2_INIT_TAC : string -> string -> tactic}
 
 \SYNOPSIS
-Turns a two-program {ensures2} goal into a nested {eventually_n} goal about two
-named initial states, moving the precondition into the assumptions.
+{ENSURES2_INIT_TAC sname sname2} unfolds an {ensures2} goal relating two
+programs, names the two initial states {sname} and {sname2}, splits the
+precondition into assumptions, adds empty-{MAYCHANGE} facts for both states,
+and leaves a single goal of two nested {eventually_n} terms, or no goal when
+the precondition simplifies to {F}.
 
 \DESCRIBE
-{ENSURES2_INIT_TAC} takes two strings, {sname} and {sname2}, which name the
-initial state variables of the first and second program respectively; these
-names appear in the new assumptions and are the states to which the resulting
-{eventually_n} statements are applied. Applied to a goal whose conclusion is
-{ensures2} with a precondition, a postcondition, two frame relations and two
-step-count functions, it yields one subgoal whose conclusion is a nested
-{eventually_n} over the two step counts: the outer one, applied to the state
-named by {sname}, binds the final state of the first program, and the inner
-one, applied to the state named by {sname2}, binds the final state of the
-second program. The body is the postcondition instantiated at those final
-states, conjoined with the two frame relations linking each initial state to
-its corresponding final state. The precondition is instantiated at the pair of
-newly named initial states and split along its top-level conjunctions, each
-conjunct {z1 ... zp} being appended to the assumptions separately;
-existentially quantified conjuncts are kept whole rather than broken up
-further. Two reflexivity-style assumptions {MAYCHANGE [] t t} and
-{MAYCHANGE [] u u}, one for each named state, are appended last.
+{sname : string} names the initial state of the first program and
+{sname2 : string} names the initial state of the second. Each name replaces the
+corresponding pair component of the precondition and of the frame's first
+argument, and becomes the start state of the matching {eventually_n}. Any two
+distinct names are accepted unless they clash as described under Failure.
 {
-         A ?- ensures2 ...
-    ================================  ENSURES2_INIT_TAC sname sname2
-     A, z1, ..., zp,
-     MAYCHANGE [] t t,
-     MAYCHANGE [] u u
-       ?- eventually_n ... sname (\s. eventually_n ... sname2 (\s'. postcondition /\ frame1 /\ frame2))
+   A ?- ensures2 arm P Q R (\s. n1) (\s. n2)
+   =========================================  ENSURES2_INIT_TAC sname sname2
+   A, p1(sname,sname2), ..., pk(sname,sname2),
+      MAYCHANGE [] sname sname, MAYCHANGE [] sname2 sname2
+     ?- eventually_n arm n1
+          (\s1'. eventually_n arm n2
+                   (\s2'. Q(s1',s2') /\ R(sname,sname2)(s1',s2')) sname2)
+          sname
 }
+\noindent Here {p1 ... pk} are the conjuncts of the precondition
+{P(sname,sname2)} after beta reduction and the basic simplification of
+{REWRITE_TAC[]}. The unfolding is followed by {REWRITE_TAC[]}, which simplifies
+as well as beta-reduces: trivial conjuncts such as {read X0 s = read X0 s} are
+dropped from the precondition and the postcondition, and the goal is proved
+outright when the precondition simplifies to {F}. Nested conjunctions are
+flattened completely into separate assumptions. Existentials and other
+non-conjunctive parts are kept whole. The step-count functions are applied to
+the initial states and beta-reduced to their bodies {n1} and {n2}. {Q} and {R}
+are beta-reduced in the new conclusion, so their bodies appear with the primed
+state variables. The existing assumptions in {A} are left unchanged, including
+their labels.
+
+\FAILURE
+{ENSURES2_INIT_TAC} fails in the initial unfolding step when the conclusion is
+not an {ensures2} term. This includes plain conclusions about words or memory,
+{eventually} or {eventually_n} goals, and implications whose consequent is an
+{ensures2} term. It also fails when a variable of the state type with one of
+the supplied names already occurs free in the goal, for example when an
+assumption mentions a state with that name, so that the state cannot be
+introduced under it. A free variable of another type with the same name, such
+as {a:num}, does not cause failure. An unrelated free state variable in the
+assumptions does not cause failure. It fails with {X_GEN_TAC: invalid variable}
+when {sname} and {sname2} are the same name. It fails with {DISCH_TAC} when the
+precondition simplifies to {T}, for example {\(s,s2). T}, because no
+implication is left to discharge.
 
 \USES
-Use it to start a proof of an {ensures2} goal, obtaining a nested
-{eventually_n} goal about explicitly named initial states with the precondition
-available as assumptions.
+Use it to start proving an {ensures2} relational specification between two
+programs: it turns the goal into nested {eventually_n} obligations from named
+initial states, with the precondition available as separate assumptions.
 
 \COMMENTS
-Only this one transformation, on {ensures2} goals, is described here.
-{ENSURES2_INIT_TAC} may behave differently on other goals.
+This entry covers only goals whose step relation is {arm} and whose two step
+counts are constant functions. {ENSURES2_INIT_TAC} may behave differently on
+other {ensures2} goals.
 
 \LOCATION
 {common/relational2.ml}

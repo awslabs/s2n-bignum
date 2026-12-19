@@ -3,24 +3,62 @@
 \TYPE {CIPHER_STEALING_INV_SIMP_TAC : term -> tactic}
 
 \SYNOPSIS
-Closes an equality goal between two indexed list-element terms by instantiating
-a universally quantified assumption at the index given as argument and
-discharging the resulting side conditions.
+{CIPHER_STEALING_INV_SIMP_TAC i} closes a goal stating that byte {k} is the
+same in two successive cipher-stealing states, by instantiating at the term {i}
+a universally quantified assumption saying that every byte except one is
+unchanged.
 
 \DESCRIBE
-The argument {i : term} is a numeral giving the index at which the goal's
-equation is to be justified; it matches the index occurring in the goal's
-conclusion. Applied to a goal {A ?- t = u} whose conclusion equates two
-element-selection terms at a fixed index, the tactic proves the goal outright:
+The argument {i : term} replaces the bound byte index of the quantified
+assumption. The first branch matches only when {i} is the numeral {k} of the
+goal. It is used in two forms. One is the numeral {0xf}, on goals about byte
+15. The other is the OCaml expression {mk_numeral (num i)}, built from a
+variable of the calling proof. Its value is not given. On the goals it is
+applied to in the calling proof, it fits a byte index other than 15. The call
+fails when this expression is used on a byte-15 goal.
+
+The tactic first tries each assumption in turn. It specialises the assumption
+at {i}, applies the result to the conclusion as an implication with
+{MATCH_MP_TAC}, and reduces the numeric side conditions. {ORELSE} it falls back
+to rewriting with the assumptions and with word/{val} simplifications,
+{THEN ASM_ARITH_TAC}. Which branch closes the goal, and in what order the
+assumptions are tried, is not specified. {FIRST_ASSUM} commits to the first
+assumption whose specialised conclusion matches the goal, even when its side
+condition is false, and does not try the next one. When the side condition of
+the matched assumption is false ({k = m}, or {k >= 16}), the tactic does not
+fail: it leaves the goal {F}.
+
+The goal has three properties. First, {A} contains an assumption of the form
+{!j. 0 <= j /\ j < 16 /\ ~(j = m) ==> EL j u = EL j t}, where {m} is a numeral.
+Second, {k} is a numeral different from {m}. Third, {u} and {t} are the
+{int128_to_bytes} of two {cipher_stealing_inv} terms whose first arguments
+differ by one.
 {
-   A ?- t = u
-   ==========  CIPHER_STEALING_INV_SIMP_TAC i
+   A ?- EL k u = EL k t
+   ====================  CIPHER_STEALING_INV_SIMP_TAC i
+      (no subgoals)
 }
-\noindent The assumption list {A} contains a universally quantified implication
-whose instance at the given index yields the conclusion, together with
-arithmetic and machine-state facts; {CIPHER_STEALING_INV_SIMP_TAC} consumes
-these rather than adding anything, and makes no visible change to any
-assumption.
+\noindent The other assumptions in {A} do not matter, except another quantified
+assumption of the same form whose {m} equals {k}: when {FIRST_ASSUM} tries it
+first, it commits to it and the goal is reduced to {F}. The goal is still
+closed if unrelated or duplicate assumptions are added, if some assumptions are
+labelled, or if one assumption other than the quantified one is removed.
+
+\FAILURE
+{CIPHER_STEALING_INV_SIMP_TAC i} fails on these same byte-equality goals once
+all their assumptions are removed. It also fails when {i} is not the index {k}
+of the goal, unless the fallback rewriting with the assumptions proves the
+goal, for example when the expression argument is used on a byte-15 goal. It
+fails when the two sides of the goal are swapped, {EL k t = EL k u}, because
+{MATCH_MP_TAC} does not try the symmetric form, unless the fallback rewriting
+with the assumptions proves the goal. It fails on goals unrelated to cipher
+stealing from other proofs, whether or not they have assumptions, unless the
+fallback branch proves them, as it does for some goals about {val} and
+{word_zx}. The fallback fails with Unchanged when its first rewriting steps do
+not close the goal and the goal has no {word_zx} term that
+{IMP_REWRITE_TAC[WORD_ZX_ZX; WORD_ZX_TRIVIAL]} rewrites. Most failures report
+that nothing changed. One ends in a failed arithmetic decision, which means the
+fallback rewriting-and-arithmetic branch was reached and could not finish.
 
 \EXAMPLE
 {
@@ -35,15 +73,14 @@ assumption.
 }
 
 \USES
-Use on an equality between two indexed list-element terms, with a large
-assumption list of the above shape, to discharge the goal in one step at the
-index supplied.
+Use it in the AES-XTS cipher-stealing proofs to close a goal {EL k u = EL k t}
+from an assumption stating that all bytes except byte {m} are unchanged, where
+{k} differs from {m}.
 
 \COMMENTS
-Only this one outcome is described here: the goal is closed, with the argument
-numeral agreeing with the index in the conclusion, on goals carrying a large
-assumption list of this shape. {CIPHER_STEALING_INV_SIMP_TAC} may behave
-differently on other goals.
+Only goals of this one kind, from the AES-XTS cipher-stealing proofs, are
+described here, and only outcomes in which the goal is closed.
+{CIPHER_STEALING_INV_SIMP_TAC} may behave differently on other goals.
 
 \LOCATION
 {arm/proofs/utils/aes_xts_common.ml}

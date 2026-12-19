@@ -3,32 +3,61 @@
 \TYPE {EXPAND_ARM_AND_UPDATE_READS_TAC : string -> thm option array -> thm -> tactic}
 
 \SYNOPSIS
-EXPAND_ARM_AND_UPDATE_READS_TAC eliminates a labelled assumption stating that
-one machine state steps to the next, replacing it with explicit equations for
-every component read of the successor state, leaving the conclusion unchanged.
+EXPAND_ARM_AND_UPDATE_READS_TAC consumes the labelled one-step assumption
+{arm s s'}, executes the single instruction it describes, and records the
+result as assumptions about the new state {s'}, leaving the conclusion
+unchanged.
 
 \DESCRIBE
-The argument {h_arm_hyp : string} is the label of the assumption recording the
-single-step transition to be eliminated; {exec_decode_th : thm option array}
-supplies the per-offset instruction decoding theorems used to produce the
-successor-state equations; {exec_decode_len : thm} gives the length of the
-program's byte list, selecting which offset in that array applies. The labelled
-step assumption is discharged and removed, together with the loaded-program
-assumptions about the predecessor state; in their place the goal gains the
-corresponding loaded-program assumptions re-expressed for the successor state,
-copies of the predecessor state's register/memory read facts transferred to the
-successor state, equations for the state components the executed instruction
-writes (registers, flags, memory, event trace), and finally the successor's
-program-counter equation, all appended above the surviving assumptions.
+EXPAND_ARM_AND_UPDATE_READS_TAC takes three arguments:
+
+- {h_arm_hyp : string} is the label of the assumption {arm s s'}, which the
+tactic consumes. - {exec_decode_th : thm option array} is the program's table
+of decode theorems. The instruction at the current PC is decoded through it.
+Nothing more of its role is described here. - {exec_decode_len : thm} is a
+theorem {|- LENGTH prog = n} giving the program's length. With it, the
+assumption that {prog} is loaded, {aligned_bytes_loaded s (word pc) prog}, is
+moved from {s} to {s'}.
+
+The result is a single goal with the same conclusion {t}, and there is no case
+split. The labelled assumption {arm s s'} is removed. The two
+{aligned_bytes_loaded s ...} assumptions are also removed. One is for the
+program and one is for the barrier instruction bytes after it. They are
+replaced by the same two facts about {s'}. Every other assumption in {A} stays
+as it is, including those about {s}.
+
+The following assumptions are added:
+
+- For each assumption in {A} that mentions {s} through reads of components the
+instruction does not overwrite, such as {read c s = u} or {x < val (read c s)},
+a copy with {s'} in place of {s}, for example {read c s' = u}. For a memory
+component the copy is made only when the tactic can prove from the
+{nonoverlapping} assumptions that it is disjoint from the memory the
+instruction writes. A memory assumption whose disjointness cannot be proved
+gets no counterpart about {s'}, and the tactic does not fail because of it. -
+For each register, flag, memory location or event list the instruction writes,
+an equation {read c s' = e}, or {read f s' <=> e} for a flag. Here {e} is
+written in terms of reads of {s}, except that a read of {s} is replaced by its
+value {u} when an assumption {read c s = u} gives it. -
+{read PC s' = word (pc + k + 4)}, where {pc + k} is the old PC.
 {
-      A, th ?- t
-   ========================================  EXPAND_ARM_AND_UPDATE_READS_TAC h_arm_hyp exec_decode_th exec_decode_len
-      A', x1 ... xn ?- t
+   arm s s', aligned_bytes_loaded s (word pc) prog, aligned_bytes_loaded s ..., A ?- t
+   ===================================================================================  EXPAND_ARM_AND_UPDATE_READS_TAC h_arm_hyp exec_decode_th (|- LENGTH prog = n)
+   aligned_bytes_loaded s' (word pc) prog, aligned_bytes_loaded s' ...,
+   read c s' = u, ..., read c s' = e, ..., read PC s' = word (pc + k + 4), A ?- t
 }
-\noindent Here {A'} is {A} minus the step and predecessor loaded-program
-assumptions, and {x1 ... xn} are the new successor-state facts; {n} varies with
-the instruction, and the program-counter equation is always the
-highest-numbered.
+
+\FAILURE
+EXPAND_ARM_AND_UPDATE_READS_TAC fails with the message "could not prove that
+updates will not modify the program code" when the instruction stores to memory
+and the tactic cannot prove from the {nonoverlapping} assumptions that the
+bytes written are disjoint from the program bytes and from the barrier bytes
+after them. It fails when the assumption {aligned_bytes_loaded s (word pc)
+prog} or the assumption {aligned_bytes_loaded s ... barrier_inst_bytes} is
+missing. The length of the barrier bytes comes from
+{BARRIER_INST_BYTES_LENGTH}, not from an argument. It fails with the message
+"ARM_CONV: can't find {read PC .. = ..} from ths" when there is no assumption
+{read PC s = word ...}.
 
 \EXAMPLE
 {
@@ -61,16 +90,17 @@ highest-numbered.
 }
 
 \USES
-Applied to a goal carrying such a labelled step assumption together with
-loaded-program and register-read assumptions about the predecessor state, to
-replace the transition by explicit component-wise equations for the successor
-state.
+Use EXPAND_ARM_AND_UPDATE_READS_TAC to symbolically execute one ARM instruction
+in a program-correctness goal: it turns a one-step {arm s s'} assumption into
+explicit facts about the state {s'} after that step.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals carrying such
-a labelled step assumption together with loaded-program and register-read
-assumptions about the predecessor state. EXPAND_ARM_AND_UPDATE_READS_TAC may
-behave differently on other goals.
+This entry covers only single ARM instructions of these kinds: data-processing
+operations that set flags, conditional selects, multiplies, loads and stores.
+The transition relation is always {arm}, and the same label is always used. The
+conclusion is either a {steps arm ...} implication or an {eventually ... ==>
+steps ... ==> ...} implication. EXPAND_ARM_AND_UPDATE_READS_TAC may behave
+differently on other instructions or goals.
 
 \LOCATION
 {arm/proofs/equiv.ml}

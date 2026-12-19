@@ -3,23 +3,66 @@
 \TYPE {PROVE_SAFETY_SPEC_TAC : ?public_vars:term list -> thm * (thm option array) -> tactic}
 
 \SYNOPSIS
-{PROVE_SAFETY_SPEC_TAC} fully discharges a constant-time/safety specification
-goal that existentially quantifies an event-trace function over an {ensures}
-triple, leaving no subgoals.
+{PROVE_SAFETY_SPEC_TAC} closes an ARM safety goal {?f_events. !e ... . ensures
+arm pre post frame} whose postcondition states that the event trace is extended
+by {f_events} applied to public values, and that every memory access in the new
+trace stays within the listed read and write ranges.
 
 \DESCRIBE
-The tactic takes an optional argument {public_vars : term list}, the terms
-treated as the publicly visible inputs of the specification, and {exec : thm *
-(thm option array)}, the execution context for the machine-code program,
-pairing a theorem giving the length of the code (possibly after trimming) with
-an array of per-instruction decoding theorems. It applies to a goal whose
-conclusion has the form {??f_events. !x1 ... xn. t ==> ensures ...}, where the
-implication's antecedent may be absent and the universally quantified variables
-range over the state/event and address parameters, and proves it outright:
+The tactic takes two arguments.
+
+{exec} has type {thm * (thm option array)}. It is the execution theorem for the
+machine code that the precondition's {aligned_bytes_loaded} refers to. Its
+first component is a {LENGTH code = n} theorem for that same code, and the goal
+is proved by stepping through that code.
+
+{public_vars} is an optional term list. When it is given, the tactic discards
+assumptions of the form {read c s = t} whose free variables include none of the
+listed terms. Nothing more is said here about what it controls.
+
+The tactic closes some goals of the following form and leaves no subgoals:
 {
-       A ?- ??f_events. !x1 ... xn. t ==> ensures ...
-       ================================================  PROVE_SAFETY_SPEC_TAC public_vars exec
+   A ?- ?f_events. !e x1 ... xn. P ==>
+          ensures arm
+            (\s. aligned_bytes_loaded s (word pc) code /\ read PC s = t /\ ... /\ read events s = e)
+            (\s. read PC s = u /\
+                 (?e2. read events s = APPEND e2 e /\ e2 = f_events y1 ... ym /\
+                       memaccess_inbounds e2 rs ws))
+            frame
 }
+\noindent Several parts of this goal can vary. The antecedent {P} (alignment
+and non-overlap side conditions) may be present or absent. The start address
+{t} and the end address {u} may be offsets into the code, or {u} may be a
+return-address variable. {frame} may be the trivial {\s s'. true} or a
+{MAYCHANGE} combination. The precondition may also contain conjuncts such as
+{C_ARGUMENTS [...] s} or register and stack-pointer reads.
+
+The tactic symbolically steps the code from the start state until the PC equals
+{u}. It then instantiates {f_events} as a function of the quantified public
+variables and {e2} as the generated trace, and proves the {memaccess_inbounds}
+conjunct.
+
+\FAILURE
+{PROVE_SAFETY_SPEC_TAC} fails in the following cases, even when it is given an
+ordinary {exec} theorem. If the first universally quantified variable is not
+literally {e:(uarch_event)list}, it fails at once with the message "The goal
+must be {exists f_events. forall e ...}". If the postcondition has no
+{read PC s = ...} equation, it fails at once, because it cannot determine the
+target address. If the precondition lacks the {aligned_bytes_loaded} conjunct,
+it fails while stepping, because the code to execute cannot be found. If the
+code produces a non-empty event trace and the frame is a {MAYCHANGE}
+combination that does not include {MAYCHANGE [events]}, it fails after stepping
+with the message "Not {exists e2. ...}?". If a memory access of the generated
+trace is not within the listed read and write ranges, it fails with the message
+"DISCHARGE_MEMACCESS_INBOUNDS_TAC could not identify the pattern...". If
+removing the {C_ARGUMENTS} conjunct from the precondition leaves the address of
+a memory load unconstrained, because no other precondition conjunct gives the
+value of the address register, it fails with an error saying that no
+{read events s = ...} assumption could be found; when that register read is
+stated directly in the precondition, the goal is still proved without
+{C_ARGUMENTS}. When {public_vars} is given and does not include the event-list
+variable {e}, the assumption {read events s0 = e} is discarded and the tactic
+fails with the same "No read events" error.
 
 \EXAMPLE
 {
@@ -46,14 +89,16 @@ range over the state/event and address parameters, and proves it outright:
 }
 
 \USES
-Use it to close an existentially quantified {ensures} safety specification
-asserting that the produced event trace is an extension of the initial one and
-satisfies a memory-access-in-bounds condition.
+Use it to prove ARM memory-safety specifications, showing that running the code
+from {t} to {u} produces an event trace that is a function of public values and
+whose memory accesses stay within the stated bounds.
 
 \COMMENTS
-Only this one kind of outcome is described here, on goals with no assumptions
-of the above form; {PROVE_SAFETY_SPEC_TAC} may behave differently on other
-goals.
+Only ARM goals with no assumptions are described here. In these goals the outer
+existential is named {f_events}, the first universally quantified variable is
+the event list {e}, and the event-trace conjunct is {read events s = e}. The
+effect of a particular {public_vars} value is not illustrated.
+{PROVE_SAFETY_SPEC_TAC} may behave differently on other goals.
 
 \LOCATION
 {arm/proofs/consttime.ml}

@@ -3,39 +3,62 @@
 \TYPE {ENSURES_PRESERVED_TAC : string -> term -> tactic}
 
 \SYNOPSIS
-Strengthens an {ensures} goal by adding, for a given state component, a
-conjunct asserting its value equals a fresh variable in both the precondition
-and the postcondition, and appending that component to the frame.
+{ENSURES_PRESERVED_TAC pname ctm} changes an {ensures} goal so that both its
+precondition and its postcondition state that the state component {ctm} keeps a
+fixed value named {pname}, and adds {ctm} to the frame.
 
 \DESCRIBE
-The argument {pname : string} is the name used for the fresh variable standing
-for the component's initial value, and {ctm : term} is the state component (a
-register or a component-composition term) whose value is to be recorded and
-preserved. The tactic acts as follows, where {v} is a new variable named by
-{pname}:
+The argument {ctm : term} is the state component. Its {read} is added to both
+conditions, and it is appended to the frame as {MAYCHANGE [ctm]}. The argument
+{pname : string} names the new variable that holds the component's value. That
+variable is the right-hand side of {read ctm s = pname} in both conditions. Its
+type is taken from the type of the component, and it is free in the new goal.
 {
-         A ?- ensures ... P Q F
-     ================================  ENSURES_PRESERVED_TAC pname ctm
-         A ?- ensures ... P' Q' F'
+   A ?- ensures t P Q R
+   ========================================================================================  ENSURES_PRESERVED_TAC pname ctm
+   A ?- ensures t (\s. P s /\ read ctm s = pname) (\s. Q s /\ read ctm s = pname) (R ,, MAYCHANGE [ctm])
 }
-\noindent Here {P'} is {P} with a conjunct {read ctm s = v} appended (or, where
-the existing precondition states the value through another reading form, a
-conjunct of that matching form), {Q'} is {Q} with the same conjunct appended,
-and {F'} is {F} with a further {MAYCHANGE [ctm]} component composed on the
-right. As a side effect the frame and precondition are reassociated/flattened:
-nested parenthesised groups of {MAYCHANGE ... ,, ...} in the frame and
-bracketed conjunctions in the precondition are rewritten to a flat right-nested
-form.
+\noindent The rule shows the goal before simplification. The tactic makes the
+following further changes. Nested conjunctions in the precondition and
+postcondition are flattened into one right-associated chain, with the new
+conjunct last. Nested {,,} groupings in the frame are flattened in the same
+way, with {MAYCHANGE [ctm]} last. Any other beta-redexes disappear when the
+pre- and postconditions are reduced. The pre- and postconditions are also
+simplified with HOL Light's basic rewrites, so a conjunct {T} or a trivial
+equation such as {read RAX s = read RAX s} is removed.
+
+The assumptions are left unchanged, whether they are duplicated, labelled or
+unrelated. Before it changes the goal, the tactic proves internally that the
+frame {R} cannot change {ctm}. This side condition does not appear as a
+subgoal.
+
+\FAILURE
+{ENSURES_PRESERVED_TAC} fails when the frame {R} already lists {ctm} as a
+component that may change. Examples are a register already included in a
+{MAYCHANGE} list, or a {MAYCHANGE [ctm]} left by an earlier use of the tactic.
+In that case the internal check that the frame leaves {ctm} unchanged cannot be
+proved. The same check fails, with {REFL_TAC}, when {ctm} only overlaps a
+component that the frame lists as changeable without being equal to it, such as
+{EAX} when {RAX} may change, and when the frame contains a component that
+cannot be shown to be orthogonal to {ctm}, such as a variable component.
+{ENSURES_PRESERVED_TAC} also fails, with {tryfind}, when
+{EXTENSIONALLY_VALID_COMPONENT_CONV} cannot prove
+{extensionally_valid_component ctm}, for example when {ctm} is a variable
+component; this failure happens whatever the frame is. It fails with
+{X_GEN_TAC: invalid variable} when a variable named {pname} with the
+component's type is already free in the goal or the assumptions.
 
 \USES
-Applied to a goal whose conclusion is an {ensures} statement for a machine
-semantics, to record a state component's initial value as a fresh variable in
-both pre- and postcondition while admitting that component to the frame.
+Use it on an {ensures} goal to record that a state component holds a fixed,
+named value in both the precondition and the postcondition, while adding that
+component to the frame.
 
 \COMMENTS
-Only this single kind of transformation is described here, on goals whose
-conclusion is an {ensures} statement for a machine semantics.
-{ENSURES_PRESERVED_TAC} may behave differently on other goals.
+This entry covers only goals whose precondition and postcondition are
+lambda-abstracted state predicates and whose frames are {MAYCHANGE} sequences.
+In these goals {ctm} is always a register, and {pname} has the 64-bit word type
+of a register value. {ENSURES_PRESERVED_TAC} may behave differently on other
+goals or components.
 
 \LOCATION
 {common/relational.ml}

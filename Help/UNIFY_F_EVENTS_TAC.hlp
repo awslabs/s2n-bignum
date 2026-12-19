@@ -3,27 +3,56 @@
 \TYPE {UNIFY_F_EVENTS_TAC : tactic}
 
 \SYNOPSIS
-Closes a goal whose conclusion equates an explicitly built event-list
-expression with an application of an event-sequence function.
+{UNIFY_F_EVENTS_TAC} closes an equation {A ?- t = f a1 ... an}, whose
+right-hand side is a variable function applied to arguments, by instantiating
+{f} to {\a1 ... an. t}, after first rewriting each argument of the form
+{word x} (with {x} a variable) so that {t} refers to it.
 
 \DESCRIBE
-UNIFY_F_EVENTS_TAC takes no arguments. It applies to a goal {A ?- t = u} whose
-two sides are list-valued expressions built from list constructors, {APPEND},
-{ENUMERATEL} and other event-producing functions, where the left side ranges
-from the empty list to deeply nested {APPEND} structures, and the right side is
-an applied event-sequence function. The assumptions {A} form a large list
-describing a machine state and an event trace, and are left untouched. It
-solves such a goal:
+{UNIFY_F_EVENTS_TAC} takes no arguments. The conclusion must be an equation
+with a concrete term {t} on the left and a variable function {f} applied to
+arguments {a1 ... an} on the right. The tactic works in these steps:
+
+1. Each distinct argument of the form {word x}, with {x} a variable, is
+abbreviated to a fresh variable {wx}. 2. The tactic proves {x = val wx}, either
+by simplifying with the assumptions and {WORD_VAL} or by expanding the
+abbreviations. 3. It substitutes {val wx} for {x} throughout the goal and the
+assumptions. 4. It checks that every free variable of {t} is one of the
+right-hand arguments or has a name starting with {f_events_callee}. 5. It
+instantiates {f} to {\a1 ... an. t'}, where {t'} is {t} after these
+substitutions, and closes the goal by reflexivity.
 {
-      A ?- t = u
-      ==========  UNIFY_F_EVENTS_TAC
+   A ?- t = f a1 ... an
+   ====================  UNIFY_F_EVENTS_TAC
+      (no subgoals)
 }
+\noindent The assumptions matter only for the {x = val wx} side proofs.
+Duplicating, adding, removing or labelling unrelated assumptions does not stop
+the goal from being closed, and removing all of them does not either when no
+argument has the form {word x}.
+
+\FAILURE
+{UNIFY_F_EVENTS_TAC} fails when the head of the right-hand side of the
+conclusion is not a variable. For example, if the right-hand side is an
+{APPEND} of lists, whose head is a constant, the tactic fails at once. An
+{APPEND} on the left-hand side does not cause failure when the right-hand head
+is a variable. When an argument has the form {word x}, the tactic fails with
+{This variable may not fit in bitwidth of word: x} unless it proves
+{x = val wx}: an assumption {val w = x} with {w} of the same word type as
+{word x} (as with both {:int64}) is enough, while no assumption, an assumption
+{x < 2 EXP 64} or an assumption {x = val w} is not. It fails with
+{UNIFY_F_EVENTS_TAC} when {t} has a free variable that is neither one of the
+right-hand arguments nor named with the prefix {f_events_callee}; an argument
+that is neither a variable nor {word} applied to a variable, such as
+{word_add a (word 8)}, does not make its variables allowed, and {f} itself
+occurring in {t} also causes this failure. It also fails when the conclusion is
+not an equation, for example when it is universally quantified.
 
 \EXAMPLE
 {
   ...
 
-  `[] = f_ev_loop_1 x z (word p) (word n) pc returnaddress k`
+  `[] = f_ev_inner_post m z (word k) pc stackpointer returnaddress i`
 
   ======================  UNIFY_F_EVENTS_TAC
 
@@ -31,14 +60,16 @@ solves such a goal:
 }
 
 \USES
-For finishing off equational goals that identify a concrete event-list
-expression with the result of an event-sequence function, in proofs whose
-context describes a machine state and an event trace.
+Use {UNIFY_F_EVENTS_TAC} to close an equation whose right-hand side is an
+unknown function variable applied to arguments, by solving for that function as
+an abstraction of the concrete left-hand term.
 
 \COMMENTS
-Only this one outcome — the goal being closed — is described here, and only for
-goals of that equational shape. UNIFY_F_EVENTS_TAC may behave differently on
-other goals.
+Only the outcome in which the goal is closed is described here. It is described
+on goals where {t} is an event list and where the right-hand function is a
+variable whose name starts with {f_ev} and is not a defined constant. In these
+goals its arguments are either variables or {word} applied to a variable.
+{UNIFY_F_EVENTS_TAC} may behave differently on other goals.
 
 \LOCATION
 {common/consttime.ml}

@@ -3,83 +3,143 @@
 \TYPE {X86_ADD_RETURN_STACK_TAC : thm * (thm option array) -> thm -> term -> int -> tactic}
 
 \SYNOPSIS
-X86_ADD_RETURN_STACK_TAC derives a full-procedure {ensures} specification —
-including stack frame set-up, callee-saved register restore and return — from a
-specification of the procedure core body, either closing the goal outright or
-leaving a single residual subgoal about the event trace.
+{X86_ADD_RETURN_STACK_TAC execth coreth reglist stackoff} proves a full x86
+subroutine specification from a proved theorem about the subroutine's core
+body, by symbolically running the prologue and epilogue around that core
+theorem.
 
 \DESCRIBE
-X86_ADD_RETURN_STACK_TAC takes {execth : thm * (thm option array)}, the
-machine-code execution package for the program, whose first component supplies
-the code length; {coreth : thm}, the specification of the procedure core body
-that is to be lifted to the whole procedure; {reglist : term}, a list (possibly
-empty) of callee-saved register components that are saved and restored; and
-{stackoff : int}, the size in bytes of the stack frame below the incoming stack
-pointer. It applies to a universally quantified {ensures} goal, optionally
-under an outer existential such as an event-function witness, carrying
-non-overlapping side conditions, with an initial state at the procedure entry
-and a final state at the return address with the stack pointer restored. In
-most cases the goal is discharged completely. Otherwise exactly one subgoal
-remains: the universal variables and the outer existential witness are
-instantiated, the side conditions are stripped into the assumptions in expanded
-({nonoverlapping_modulo}) form, and a large set of assumptions describing the
-final symbolic state is added — register and flag readings, saved stack slots
-holding the initial callee-saved values and the return address, the accumulated
-{MAYCHANGE} relation between the initial and final state, and the final event
-list — while the conclusion is reduced to the remaining existential claim about
-the event trace.
+The specification is quantified over the stack pointer and the return address.
+The subroutine saves and restores callee-saved registers, adjusts the stack and
+returns.
+
+The arguments are as follows.
+
+{execth : thm * (thm option array)} is the execution theorem of the whole
+program. Its first part gives the code length, and that length replaces
+{LENGTH} of the code in the resulting goals.
+
+{coreth : thm} is the theorem about the core body. It is either a correctness
+theorem of the form {!x1 ... xn. ... ==> ensures ...} or a safety theorem about
+event traces of the form {?f_events. ...}. The two kinds lead to the two
+outcomes below.
+
+{reglist : term} is a HOL list of the callee-saved registers the routine pushes
+and pops. After the call, each register in it appears as {init_}-named values.
+When the core leaves the stack alone, these appear in assumptions stating that
+the register's final value and its stack slot equal that value. When the core
+writes memory that the antecedent does not show to be disjoint from the stack,
+there are no such assumptions, and {read R sk = init_R} is instead a conjunct
+of the remaining conclusion.
+
+{stackoff : int} is the stack frame size. It is the constant {k} in the goal's
+{word_sub stackpointer (word k)} regions. It also sets how many instructions
+are simulated: with {n} the length of {reglist}, plus one when {8 * n} differs
+from {stackoff} (for one stack-adjust instruction), the prologue is {n}
+instructions before the core and the epilogue is {n + 1} instructions after it,
+so the code must have this layout. In the resulting goals the stack pointer
+variable stands for the original stack pointer minus {k}, and stack addresses
+are written relative to it: the stored return address is at
+{word_add stackpointer (word k)}, and the final stack pointer is that variable
+plus {k + 8}, which is the original stack pointer plus 8.
+
+The goal must have the form {A ?- !x1 ... xn. P ==> ensures x86 pre post
+frame}, possibly under an outer {?f_events}. Here {pre} fixes
+{read RIP s = word pc} and {read RSP s}. In the goals this entry covers, {pre}
+also fixes the return address stored at the stack pointer. {post} asks for
+{read RIP s = returnaddress} and the restored stack pointer.
+
+When {coreth} is a correctness theorem, the tactic closes the goal. It also
+closes it when unrelated assumptions are added, or when the return-address
+conjunct is dropped from {post}:
 {
-       A ?- t
-       =================================  X86_ADD_RETURN_STACK_TAC execth coreth reglist stackoff
-                                          (no subgoals)
+   A ?- !x1 ... xn. P ==> ensures x86 pre post frame
+   ==================================================  X86_ADD_RETURN_STACK_TAC execth (|- !x1 ... xn. ... ==> ensures ...) reglist stackoff
 }
+\noindent When {coreth} and the goal are both existential safety statements,
+exactly one goal remains:
 {
-       A ?- t
-       =================================  X86_ADD_RETURN_STACK_TAC execth coreth reglist stackoff
-       A, B ?- u
+   A ?- ?f_events. !x1 ... xn. P ==> ensures x86 pre post frame
+   ==================================================  X86_ADD_RETURN_STACK_TAC execth (|- ?f_events. ...) reglist stackoff
+   A' ?- ?e2. ev = APPEND e2 e /\ e2 = f_events ... /\ memaccess_inbounds e2 ...
 }
-\noindent Here {B} consists of the stripped side conditions together with the
-derived final-state assumptions, and {u} is the residual trace obligation.
+\noindent In this goal, {ev} is the concrete event list of the run: a jump, the
+loads, a callee-events term and the stores. {f_events} is a metavariable left
+by {META_EXISTS_TAC}, so a further tactic must instantiate it to close the
+goal; s2n-bignum follows the call with {DISCHARGE_SAFETY_PROPERTY_TAC}. The new
+assumptions in {A'} come from three sources:
+
+- The antecedent: its non-overlap facts, rewritten as {nonoverlapping_modulo (2
+EXP 64)} facts with the stack pointer shifted by {stackoff}, together with any
+other antecedent conjuncts. - {coreth}: {e2 = f_events_calleeK ...} and a
+{memaccess_inbounds e2 ...} fact. - The final state: {bytes_loaded}, the saved
+and restored register values, flag values (none when the code sets no flags),
+the {MAYCHANGE} relation between the initial and final states, the final {RIP}
+and {RSP}, and the {events} value.
+
+A correctness goal may also lack the output-buffer/stack non-overlap hypothesis
+or the stored-return-address precondition. Then the tactic does not close it.
+It leaves one goal over similar final-state assumptions, holding the parts of
+{post} it could not discharge. That goal is a conjunction of
+{read RIP sk = returnaddress} and, when the core writes memory that the
+antecedent does not show to be disjoint from the stack, {read R sk = init_R}
+for registers {R} of {reglist}.
+
+\FAILURE
+{X86_ADD_RETURN_STACK_TAC} fails in these cases:
+
+- The goal's conclusion is a bare {ensures} with no outer universal quantifier
+binding the variable on the right of {read RSP s} or of the
+stored-return-address read, or that variable is not among the quantified ones.
+- {coreth} is existential while the goal is not, or the other way round. -
+{stackoff} does not match the frame size used in the goal. - The antecedent
+lacks the stack/code non-overlap hypothesis, so the tactic cannot show that the
+stack writes leave the code alone. - The antecedent lacks a hypothesis that
+{coreth} needs discharged. - The symbolic simulation cannot proceed. This
+happens when {coreth} is for a different program than the goal, and when {pre}
+lacks {read RIP s = word pc}.
 
 \EXAMPLE
 {
-  `forall p n z x a pc stackpointer returnaddress.
-       nonoverlapping (z,8 * val p) (word_sub stackpointer (word 48),56) /\
-       ALLPAIRS nonoverlapping
-       [z,8 * val p; word_sub stackpointer (word 48),56]
-       [word pc,LENGTH bignum_sqr_tmc; x,8 * val n]
+  `forall z k x n pc stackpointer returnaddress.
+       nonoverlapping (word_sub stackpointer (word 16),24) (z,32) /\
+       ALL (nonoverlapping (word_sub stackpointer (word 16),16))
+       [word pc,LENGTH bignum_mod_nsm2_tmc; x,8 * val k] /\
+       nonoverlapping (word pc,LENGTH bignum_mod_nsm2_tmc) (z,32)
        ==> ensures x86
            (\s.
-                bytes_loaded s (word pc) bignum_sqr_tmc /\
+                bytes_loaded s (word pc) bignum_mod_nsm2_tmc /\
                 read RIP s = word pc /\
                 read RSP s = stackpointer /\
                 read (memory :> bytes64 stackpointer) s = returnaddress /\
-                C_ARGUMENTS [p; z; n; x] s /\
-                bignum_from_memory (x,val n) s = a)
+                C_ARGUMENTS [z; k; x] s /\
+                bignum_from_memory (x,val k) s = n)
            (\s.
                 read RIP s = returnaddress /\
                 read RSP s = word_add stackpointer (word 8) /\
-                bignum_from_memory (z,val p) s = lowdigits (a EXP 2) (val p))
+                bignum_from_memory (z,4) s = n MOD n_sm2)
            (MAYCHANGE [RSP] ,,
             MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
             MAYCHANGE
-            [memory :> bignum (z,val p);
-             memory :> bytes (word_sub stackpointer (word 48),56)])`
+            [memory :> bignum (z,4);
+             memory :> bytes (word_sub stackpointer (word 16),16)])`
 
-  ============  X86_ADD_RETURN_STACK_TAC (X86_MK_EXEC_RULE mc) (X86_CORE_PROMOTE core) regs off
+  ============  X86_ADD_RETURN_STACK_TAC BIGNUM_MOD_NSM2_EXEC BIGNUM_MOD_NSM2_CORRECT `[RBX; R12]` 16
 
   (the goal is closed: no subgoals remain)
 }
 
 \USES
-Use X86_ADD_RETURN_STACK_TAC to obtain the {ensures} specification of a whole
-procedure from that of its core body, leaving at most an event-trace
-obligation.
+Use it to lift a proved correctness or event-trace safety theorem about a
+subroutine's core body to the full subroutine specification, covering the
+register saves and restores, the stack adjustment and the return.
 
 \COMMENTS
-Only these two outcomes are described here, on goals of the stated universally
-quantified {ensures} form. X86_ADD_RETURN_STACK_TAC may behave differently on
-other goals.
+This entry covers only subroutine specifications from s2n-bignum whose
+{reglist} consists of callee-saved general-purpose registers. Apart from the
+variants noted above, their {pre} fixes the return address stored at the stack
+pointer. {X86_ADD_RETURN_STACK_TAC} may behave differently on other goals, and
+there may be causes of failure other than those listed.
 
 \LOCATION
 {x86/proofs/x86.ml}

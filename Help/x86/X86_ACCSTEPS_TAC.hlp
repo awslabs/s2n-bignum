@@ -3,52 +3,95 @@
 \TYPE {X86_ACCSTEPS_TAC : thm * (thm option array) -> int list -> int list -> tactic}
 
 \SYNOPSIS
-Symbolically executes a block of x86 instruction steps in a goal
-{A ?- eventually x86 P s<i>}, advancing the state variable, replacing the old
-state's register/flag/memory assumptions by ones about the new state, and
-recording selected arithmetic steps as accumulated carry/sum equations.
+{X86_ACCSTEPS_TAC th anums snums} symbolically executes one x86 instruction per
+entry of {snums}, moving the current state of an {eventually x86 P s} goal
+forward, and for the steps listed in {anums} adds each step's result as an
+arithmetic carry/sum or high/low equation in the assumptions.
 
 \DESCRIBE
-{th : thm * (thm option array)} is the execution/decoding data for the program
-being stepped — a length theorem paired with a cache of per-instruction
-theorems — and fixes the code that is symbolically run. {anums : int list}
-lists the step numbers to be treated as accumulation steps, for which an
-explicit arithmetic equation relating the carry bit and the sum word to the
-operands is added as an assumption. {snums : int list} is the full list of step
-numbers to execute (usually an enumeration/range), determining how far the
-state is advanced.
+The argument {th : thm * (thm option array)} is the program's execution
+theorem: the {..._EXEC} theorem whose code appears in the goal's {bytes_loaded}
+assumption.
 
-The conclusion is rewritten to {eventually x86 P s<j>}, where {s<j>} is the
-state after the last requested step; {P} itself is unchanged, up to
-simplification of its body. Writing {B(s<i>)} for the assumptions describing
-the starting state — the {bytes_loaded}, {read}-component and {MAYCHANGE}
-assumptions mentioning the old state variable — these are discharged and
-replaced by the corresponding assumptions {B(s<j>)} about the new state,
-comprising fresh {read} equations for every component touched, flag
-assumptions, the updated program counter, and a combined {MAYCHANGE} relation
-from the original state to the new one. For each step named in {anums} an
-equation {E} is added expressing the word result and carry bit in terms of the
-inputs, over {&}/{--(&2 pow 64)} arithmetic; multiplication steps may likewise
-add high/low product equations. Fresh variables, such as the per-step sums and
-carries, appear in these equations. Assumptions not referring to the state
-variable are generally preserved, though they may be reordered or re-added.
+The argument {snums : int list} lists the steps. Each element executes one
+instruction and names the new state {s} followed by that number. The numbers
+serve only as names: a three-element list applied from {s0} executes three
+instructions and produces {s111}, {s112} and {s113}. The final state {sk} is
+named after the last element, and an empty list leaves the goal unchanged.
+
+The argument {anums : int list} selects which of those steps are accumulated. A
+number in {anums} that is not also in {snums} has no visible effect.
 {
-   A, B(s<i>) ?- eventually x86 P s<i>
-   =================================================  X86_ACCSTEPS_TAC th anums snums
-   A, E1 ... En, B(s<j>) ?- eventually x86 P s<j>
+        A ?- eventually x86 P s
+       ==========================  X86_ACCSTEPS_TAC th anums snums
+        A' ?- eventually x86 P sk
 }
-\noindent Here {E1 ... En} are the added accumulation equations, and {n} may be
-zero.
+\noindent {X86_ACCSTEPS_TAC} also applies to an {eventually_n x86 n P s} goal,
+where each step lowers the step count {n} by one.
+
+The postcondition {P} is unchanged, except that a variable an assumption
+equates with a constant is replaced by the constant in it, even when {anums} is
+empty. In one instance, after an assumption equating a variable with a constant
+had been added, that variable was also replaced by the constant in the
+conclusion.
+
+In {A'}, assumptions about the old state are removed. These are the
+{read ... s}, {bytes_loaded ... s}, {MAYCHANGE ... s0 s} and flag-reading
+assumptions. Fresh assumptions about {sk} replace them: - register and memory
+reads; - the flags the instruction sets (all six for an instruction such as ADD
+or CMP, none for MOV), some equal to {undefined_N} variables; - {RIP} and
+{bytes_loaded}; - a combined {MAYCHANGE} from the starting state to {sk}.
+
+Results are given fresh abbreviation variables such as {sum_sN}, {carry_sN},
+{mulhi_sN} and {mullo_sN}. For a step in {anums} whose result is an addition,
+subtraction or multiplication, an equation is added unless the result
+simplifies away, as a SUB of a register from itself does to {word 0}. It has
+one of these forms: - {&2 pow 64 * &(bitval carry_sN) + &(val sum_sN) = ...}; -
+the same form with a minus sign in front of {&2 pow 64}, for subtraction; - {&2
+pow 64 * &(val mulhi_sN) + &(val mullo_sN) = ...}, for a multiply.
+
+For a step in {anums} whose result has none of these forms, such as a MOV, the
+tactic does not fail.
+
+For a step not in {anums}, the result stays as a word expression in the
+register or memory assumptions. A result written to no register or memory
+location, such as that of a CMP, appears as a {read (rvalue ...) sk = sum_sN}
+assumption when the step is in {anums}; when the step is not in {anums}, no
+such assumption is added. For such a step in {anums}, the accumulation uses up
+the {read ZF sk} assumption, so none is left.
+
+State-independent assumptions are kept, though some move to a new position.
+Duplicate state-independent assumptions are not reduced to one copy: labelled
+and unlabelled copies of the same assumption all remain. A labelled
+state-independent assumption keeps its label, but labelled state assumptions
+are replaced by unlabelled new ones.
+
+\FAILURE
+{X86_ACCSTEPS_TAC} fails in these cases: - The goal has no assumptions and
+{snums} is not empty, so the state facts it needs cannot be found. - The goal
+has no {MAYCHANGE ... s0 s} assumption about the current state {s}; the error
+is then {tryfind}. - It cannot prove that the updates leave the program code
+unmodified. This happens when an assumption needed for that proof is missing
+(for example, the register holding a destination pointer), or when an extra
+{bytes_loaded} assumption for another state was added after the one for the
+current state. - {th} is the execution theorem of a different program from the
+one loaded in the goal.
+
+It can also fail when the goal is taken from partway through another proof and
+the current state already has a later name than the first step number. The
+errors then vary: a rewrite failure, a malformed-conclusion complaint, or an
+invalid variable in a generalisation. A similar call may also succeed, and the
+cause of these failures is not determined.
 
 \USES
-Advancing a goal about {eventually x86} past a chosen range of instructions
-while capturing the arithmetic of selected accumulation steps as usable
-equations.
+Use it to advance the state of an {eventually x86 P s} goal through one or more
+of the program's instructions, adding carry/sum or high/low equations as
+assumptions for the steps chosen in {anums}.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals about
-{eventually x86} carrying a state-describing assumption set. {X86_ACCSTEPS_TAC}
-may behave differently on other goals.
+Only goals with an {eventually x86} conclusion whose assumptions include the
+program's {bytes_loaded}, {RIP} and register facts are described here.
+{X86_ACCSTEPS_TAC} may behave differently on other goals.
 
 \LOCATION
 {x86/proofs/x86.ml}

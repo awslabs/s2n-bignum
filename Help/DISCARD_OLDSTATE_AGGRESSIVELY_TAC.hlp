@@ -3,37 +3,73 @@
 \TYPE {DISCARD_OLDSTATE_AGGRESSIVELY_TAC : string list -> bool -> tactic}
 
 \SYNOPSIS
-{DISCARD_OLDSTATE_AGGRESSIVELY_TAC} deletes from the assumption list every
-assumption that mentions a program state other than the ones named, leaving the
-conclusion unchanged.
+{DISCARD_OLDSTATE_AGGRESSIVELY_TAC ss clean_old_abbrevs} deletes every
+assumption that reads, outside any other read, from a state not named in {ss}
+and leaves the conclusion unchanged; when {clean_old_abbrevs} is set, it can
+also delete assumptions that mention variables those deleted equations had
+defined.
 
 \DESCRIBE
-The argument {ss : string list} gives the names of the state variables to keep:
-assumptions referring to any other state variable are removed. The argument
-{clean_old_abbrevs : bool}, when true, additionally drops abbreviation
-assumptions for values no longer referred to; the same kind of pruning occurs
-under either setting. Of the assumptions, {DISCARD_OLDSTATE_AGGRESSIVELY_TAC}
-keeps those that mention no state at all (side conditions such as
-nonoverlapping/alignment hypotheses) and those that mention only a state named
-in {ss}, discarding all the rest — typically the {read ...} facts about earlier
-states and, where applicable, derived facts whose bound names are no longer
-needed. The surviving assumptions keep their relative order, so their positions
-in the printed list shift down.
+The argument {ss : string list} lists the names of the state variables whose
+reads are kept. An assumption is deleted when it contains a {read c s} subterm,
+not nested inside the component or state of another read, whose state {s} is
+not bound by a lambda inside the assumption and whose name is not in {ss}. A
+read whose state is neither a variable nor a constant, for example
+{read c (write ... s1)}, always counts as a read of an unnamed state, so its
+assumption is deleted unless {ss} contains the empty name {""}. Assumptions
+whose reads are all of state variables named in {ss} stay in this first pass.
+If {ss} is empty, or names only states that do not occur in the goal, every
+assumption containing such a read outside any other read is deleted.
+
+The argument {clean_old_abbrevs : bool} controls a second pass. When it is
+{false}, only the read assumptions above are deleted. When it is {true}, the
+tactic also collects every variable that was the whole right-hand side of a
+deleted equation. For each such variable {v}, if no remaining assumption is an
+equation with a {read} on its left that mentions {v}, every assumption in which
+{v} occurs free is deleted too. This can remove assumptions that contain no
+read, such as overlap facts and a {MAYCHANGE} fact, when they mention such a
+variable. It can also remove assumptions that read only states in {ss}, such as
+an equation with a read of a kept state on its right, because only an equation
+with a {read} on its left protects {v}. The second pass is not transitive:
+variables defined by assumptions deleted in that pass are not collected in
+turn. The list of collected variables is created once, when
+{DISCARD_OLDSTATE_AGGRESSIVELY_TAC} is applied to its two arguments, and is
+never reset. So one tactic value used on several goals, for example after
+{THEN}, keeps the variables it collected on earlier goals and can delete
+assumptions that mention them in a later goal.
 {
-           A ?- t
-    ====================  DISCARD_OLDSTATE_AGGRESSIVELY_TAC ss clean_old_abbrevs
-           A' ?- t
+       A ?- t
+       ======== DISCARD_OLDSTATE_AGGRESSIVELY_TAC ss clean_old_abbrevs
+       A' ?- t
 }
-\noindent where {A'} is the sublist of {A} with the state-dependent assumptions
-about unnamed states removed.
+\noindent Here {A'} is {A} minus the deleted assumptions. The remaining
+assumptions keep their relative order and nothing is added. The conclusion {t}
+is untouched even when it reads states outside {ss}.
+
+Deleted read assumptions include equations, flag equivalences, and assumptions
+whose read is on the right-hand side, such as an equation between two reads of
+different states. The first pass keeps assumptions that contain no {read}
+(alignment, overlap, {MAYCHANGE} and code-loaded facts) and those whose reads
+are all of state variables in {ss}. When {clean_old_abbrevs} is {true}, the
+second pass can still delete such assumptions, as described above. If no
+assumption qualifies, the goal is returned unchanged, for example when there
+are no assumptions or the assumptions contain no reads. This holds unless the
+same tactic value collected variables on an earlier goal: in that case,
+read-free assumptions that mention those variables are deleted.
+
+\FAILURE
+{DISCARD_OLDSTATE_AGGRESSIVELY_TAC} never fails.
 
 \USES
-Applied to a goal carrying accumulated state-dependent assumptions, to prune
-those about states no longer of interest while preserving the conclusion.
+Use it in symbolic-execution goals to discard the read equations of an older
+state, keeping only the reads of the states named in {ss}.
 
 \COMMENTS
-Only this one kind of outcome is described here, always on goals whose
-conclusion is left untouched. {DISCARD_OLDSTATE_AGGRESSIVELY_TAC} may behave
+This entry covers symbolic-execution goals for two programs that carry read
+equations for an older and a newer state, with the tactic used to drop the
+older state's reads. In those calls with {clean_old_abbrevs} set to {true}, the
+collected variables were still read in the kept state, so the second pass
+deleted nothing extra. {DISCARD_OLDSTATE_AGGRESSIVELY_TAC} may behave
 differently on other goals.
 
 \LOCATION

@@ -3,38 +3,66 @@
 \TYPE {BYTELIST_DIGITIZE_TAC : string -> term -> tactic}
 
 \SYNOPSIS
-BYTELIST_DIGITIZE_TAC replaces an assumption equating a given bytelist-read
-term with a list variable by an equation on an explicit list of freshly named
-byte variables, and adds one single-byte read assumption per element.
+{BYTELIST_DIGITIZE_TAC s tm}, where {tm} reads {n} bytes of memory as a byte
+list, replaces {tm} in the assumptions by an explicit list of fresh byte
+variables and adds one assumption per byte stating which memory byte each
+variable stands for.
 
 \DESCRIBE
-{s : string} is the prefix used to name the new byte variables, which are
-numbered consecutively from 0 by appending the index to the prefix. {tm : term}
-is the bytelist read expression — a read of a byte-list component of a memory
-state at a base address and byte length — whose assumption is to be split.
-BYTELIST_DIGITIZE_TAC locates the assumption {t = u}, where {t} is the given
-bytelist read and {u} a variable, and replaces it, at the same position in the
-assumption list, by an assumption stating that the explicit list of the n new
-variables named from the prefix equals {u}, where n is the byte length
-appearing in {t}. After all existing assumptions it then appends n new
-assumptions, one for each index, each equating the single-byte read at the base
-address offset by that index in the same state with the corresponding new
-variable. The conclusion is unchanged.
+The argument {s : string} is the name prefix for the new variables: variable
+{i} is named {s} followed by the number {i}, except that when a variable of
+that name but of another type is free in the goal, the new variable gets that
+name with a prime added (such as {b_1'}). The argument {tm : term} has the form
+{read (memory :> bytelist (a,n)) st}, where {n} is a numeral. Its length {n}
+sets how many variables and assumptions are added. For {n = 0}, {tm} is
+replaced by {[]} and no variable or assumption is added. Its address {a} and
+state {st} appear in the added assumptions. When {a} is {word_add b (word k)}
+and {k+i} is less than 2^64, the address of byte {i} is normalized to
+{word_add b (word (k+i))} instead of being written {word_add a (word i)}.
+
+Write {v0 ... v(n-1)} for the variables named {s} followed by {0} to {n-1}, all
+of type {:byte}. The tactic produces exactly one goal, except that it closes a
+goal whose conclusion is {T} and leaves no goal:
 {
-       A, t = u, B ?- g
-       ================================  BYTELIST_DIGITIZE_TAC s tm
-       A, [s0; ...; s(n-1)] = u, B, read (base + 0) state = s0, ..., read (base + (n-1)) state = s(n-1) ?- g
+                            A ?- t
+   =====================================================================  BYTELIST_DIGITIZE_TAC s `read (memory :> bytelist (a,n)) st`
+     A', read (memory :> bytes8 a) st = v0,
+         read (memory :> bytes8 (word_add a (word 1))) st = v1,
+         ...,
+         read (memory :> bytes8 (word_add a (word (n-1)))) st = v(n-1) ?- t'
 }
+\noindent Here {A'} and {t'} are {A} and {t} with every occurrence of {tm}
+replaced by the list {[v0; ...; v(n-1)]}, and every occurrence of a byte read
+that is the left side of one of the added assumptions replaced by its variable,
+so an assumption {read (memory :> bytes8 (word_add a (word 1))) st = u} becomes
+{v1 = u}. So an assumption {tm = u} becomes {[v0; ...; v(n-1)] = u}, and if
+that assumption appears twice, both copies are rewritten. If the goal's
+assumptions talk about a later state, the added assumptions still use the state
+{st} named in {tm}. If {tm} occurs nowhere in the goal, {tm} is not rewritten,
+but such byte reads still are and the {n} byte assumptions are still added.
+This includes goals with no assumptions at all, unrelated goals, goals
+containing a list read from the same address with a different length, and goals
+about a later state.
+
+\FAILURE
+{BYTELIST_DIGITIZE_TAC} fails when one of the variables it would introduce is
+already free in the goal, either in an assumption or in the conclusion. For
+example, it fails when a list assumption created by an earlier call with the
+same prefix is still present, or when the goal already holds earlier byte
+assumptions over those variables. This is the tactic's own check against
+reusing a variable name, and it fails even if {tm} itself no longer occurs in
+the goal. It also fails when {tm} is not of the form {read (memory :> bytelist
+(a,n)) st} or when {n} is not a numeral.
 
 \USES
-Applied to a goal carrying a bytelist-read equation among its assumptions, to
-expose the individual bytes of the read as separately named variables with
-their own single-byte read assumptions.
+Use it on a goal whose assumptions mention a memory read of {n} bytes as a byte
+list, to expose the individual bytes as named variables, each tied by an
+assumption to its memory byte.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals carrying such
-a bytelist-read equation among their assumptions. BYTELIST_DIGITIZE_TAC may
-behave differently on other goals.
+Only the prefix {b_} is covered here, with lengths {n} of 32, 48 and 66, and
+with {tm} always reading memory at an address {x} in state {s0}.
+{BYTELIST_DIGITIZE_TAC} may behave differently with other arguments.
 
 \LOCATION
 {common/bignum.ml}

@@ -3,47 +3,103 @@
 \TYPE {ARM_XACCSTEP_TAC : thm * (thm option array) -> term list -> bool -> string -> tactic}
 
 \SYNOPSIS
-Symbolically executes one machine instruction of an {eventually}-style goal,
-replacing the current-state assumptions by assumptions about the successor
-state and advancing the state term in the goal's conclusion.
+{ARM_XACCSTEP_TAC th excs aflag s} symbolically executes one ARM instruction:
+it moves an {eventually arm} goal from the current state to a new state
+variable named {s} and rebuilds the state assumptions for {s}, possibly
+restating added results as carry/sum or high/low-product equations.
 
 \DESCRIBE
-{ARM_XACCSTEP_TAC} takes four arguments. {th : thm * (thm option array)} pairs
-the code-length theorem for the program being executed with an array of
-per-instruction decoding theorems; together they determine the instruction at
-the current program counter. {excs : term list} controls exception/edge-case
-handling for the step. {aflag : bool} selects whether the step is taken in the
-"accumulating" mode; it is computed by testing membership of the step number in
-a list of step indices. {s : string} is the name used to build the identifier
-of the new state and of the new intermediate variables (sums, carries,
-products) introduced for this instruction. Applied to a goal whose conclusion
-is an {eventually} statement mentioning a current state term, the tactic
-produces one subgoal whose conclusion is the same {eventually} statement
-applied to a fresh successor state:
+The argument {th : thm * (thm option array)} describes the program. Its first
+component is a theorem giving the length of the machine-code constant that
+appears in the goal's {aligned_bytes_loaded} assumption. Its second component
+is a decode table.
+
+The argument {excs : term list} is passed through unchanged as the variable
+{excs}. It is a list of state components: the accumulation step skips
+assumptions {read c s = e} with {c} in {excs}.
+
+The argument {aflag : bool} is {true} to make the tactic also attempt the
+accumulation step and {false} to skip it.
+
+The argument {s : string} names the new state variable. It is usually the
+current state's number plus one, but other names can be used. For example, the
+tactic can step from a state numbered 4 to one named {s3}, or from 15 to {s2}.
+
+The tactic always produces exactly one goal:
 {
-      A ?- t
-      ======================================  ARM_XACCSTEP_TAC th excs aflag s
-      A' ?- u
+         A ?- eventually arm P t
+     ===============================  ARM_XACCSTEP_TAC th excs aflag s
+        A0, B ?- eventually arm P s
 }
-\noindent Here {A'} is {A} with all assumptions describing the current state —
-program loading, register and memory reads, flag values, and the {MAYCHANGE}
-frame relation — discharged and replaced by the corresponding assumptions about
-the successor state, with register/memory/flag values updated according to the
-executed instruction and the program counter advanced; the {MAYCHANGE} term may
-gain extra components for newly written locations. Arithmetic facts about the
-new instruction's result (equations relating powers of two, carries, sums,
-high/low product words, and word-level rewritings of them) are added.
-Pre-existing arithmetic facts about earlier states are kept, often moved
-earlier in the list so that the state-specific assumptions sit at the end.
+\noindent In the conclusion only the state argument changes, from {t} to {s}.
+The tactic also applies to an {eventually_n arm n P t} goal where {n} is a
+numeral at least 1, which becomes {eventually_n arm m P s} with {m} the numeral
+for {n - 1}.
+
+{A0} is {A} with every assumption that reads a state other than {s} removed.
+This covers assumptions about the current state and about any other leftover
+state. Two kinds of assumption remain: those that read no state, such as
+arithmetic facts and earlier carry equations, and those whose only state
+mention is outside a {read}, such as a predicate applied to an old state. The
+{MAYCHANGE ... s0 t} assumption does not remain: it is replaced by the
+{MAYCHANGE ... s0 s} assumption in {B}.
+
+{B} consists of the following assumptions about {s}: the {aligned_bytes_loaded}
+fact; copies of the old register, flag, memory and {rvalue} reads that the
+instruction did not overwrite; reads for the components the instruction wrote,
+when the written value does not read the old state;
+{read PC s = word (pc + k)}, giving the next address, for an instruction that
+falls through; after a conditional branch the PC read is a conditional on the
+branch condition, and when that condition depends on a flag that has no
+assumption for the current state, no PC assumption for {s} is left; a
+{MAYCHANGE ... s0 s} assumption extended with the written components.
+
+If an old memory or register read is missing, no copy of it appears for {s}. An
+extra assumption that reads some unrelated state is dropped.
+
+The accumulation step works on only one assumption: the first {read c s = e}
+that matches one of its patterns. This is usually the newly written register,
+but it can be a flag read or an older register read. It removes that
+assumption, and a failure of the accumulation step is ignored. For a register,
+the new read is stated as {read Xn s = sum_s}, or as {read Xn s = mulhi_s} /
+{mullo_s}, where the variables are fresh and named after {s}. A flag read
+{read ZF s <=> val e = 0} is replaced by {read (rvalue e) s = sum_s} with the
+carry/sum equation. For additions this comes with the equation {&2 pow 64 *
+&(bitval carry_s) + &(val sum_s) = ...}. For subtractions the equation has the
+form {--(&2 pow 64) * ...}. Additions and subtractions without flags are
+covered too. For multiplies the equation is {&2 pow 64 * &(val mulhi_s) + &(val
+mullo_s) = ...}, in some cases together with {word ... = mulhi_s} and
+{word ... = mullo_s} facts. Shifts ({word_ushr}, and {word_subword} of a
+{word_join} with zero) by {k} give {read Xn s = mulhi_s} with {&2 pow 64 *
+&(val mulhi_s) + &(val mullo_s) = &2 pow (64 - k) * &(val x)} and
+{word_shl x (64 - k) = mullo_s} facts. When the accumulation step does not
+apply, the written register is simply equated to the instruction's result
+expression.
+
+\FAILURE
+{ARM_XACCSTEP_TAC} fails, leaving the goal unchanged, in the following cases:
+when the goal has no assumptions at all, because the current state's
+instruction cannot be decoded; when the {MAYCHANGE} assumption for the current
+state has been removed; when the new state name already occurs free in an
+assumption, for example an extra assumption about a state with that name. It
+can fail with a rewriting error when {s} is the name of the current state; this
+happened in one case, which does not establish that it always fails then. It
+may also fail with the same kind of rewriting error when called with another
+call's arguments, for reasons not determined.
 
 \USES
-Advancing a machine-code {eventually} goal by one instruction during symbolic
-execution of a program.
+Use it to step an {eventually arm} program-correctness goal through one ARM
+instruction, carrying the state assumptions forward to a freshly named state
+and optionally recording carry or product equations for the results.
 
 \COMMENTS
-Only this single-subgoal, step-advancing outcome is described here, on goals of
-the {eventually} form carrying a full set of state assumptions.
-{ARM_XACCSTEP_TAC} may behave differently on other goals.
+This entry covers only {eventually arm} goals whose postcondition does not
+change and whose assumptions about the current state are already in place.
+{aflag} is described only as the unevaluated expression {mem n anums}, so the
+effect of its value is taken from the source rather than seen in operation.
+Likewise, what {excs} controls is not seen in operation; its role in the
+accumulation step is taken from the source. The contents of the decode table in
+{th} are not described.
 
 \LOCATION
 {arm/proofs/arm.ml}

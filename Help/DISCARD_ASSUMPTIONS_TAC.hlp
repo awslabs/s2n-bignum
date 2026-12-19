@@ -3,67 +3,47 @@
 \TYPE {DISCARD_ASSUMPTIONS_TAC : (thm -> bool) -> tactic}
 
 \SYNOPSIS
-Deletes from the goal's assumption list every assumption whose theorem form
-satisfies the supplied predicate, leaving the conclusion unchanged.
+{DISCARD_ASSUMPTIONS_TAC P} deletes every assumption whose theorem satisfies
+the predicate {P} and leaves the conclusion unchanged.
 
 \DESCRIBE
-The argument {P : thm -> bool} is applied to each assumption as a theorem;
-assumptions for which it returns true are dropped and all others are kept, in
-their original relative order. Such predicates test the assumption's conclusion
-in various ways: free variables it mentions, term-matching against patterns,
-string form, shape.
+The argument {P : thm -> bool} is a predicate applied to the theorem of each
+assumption. {P} sees only the theorem and not the label, so assumptions cannot
+be selected by label, and the kept assumptions keep their labels. Assumptions
+for which {P} returns true are removed and the others are kept. The tactic
+always produces exactly one goal:
 {
-      A ?- t
-   =============  DISCARD_TAC_LIKE P
-      A' ?- t
+       A ?- t
+   ============== DISCARD_ASSUMPTIONS_TAC P
+       A' ?- t
 }
-\noindent where {A'} is {A} with all assumptions satisfying {P} removed.
-Exactly one subgoal always results; the number of assumptions removed ranges
-from none, in which case the goal is returned unchanged, to all but a few, and
-the removed assumptions may be at any positions in the printed list, scattered
-or contiguous.
+\noindent Here {A'} is {A} without the assumptions whose theorems satisfy {P}.
+The remaining assumptions are unchanged and keep their relative order, and no
+assumption is added. {P} is applied to each assumption separately, so any
+number of assumptions may be removed, from any positions in the list. If no
+assumption satisfies {P}, the goal is returned unchanged and the tactic still
+succeeds. This includes a goal with no assumptions and a predicate that matches
+none of them. Example predicates select assumptions in which a given state
+variable occurs free, or that do or do not match one of a list of term
+patterns. Others select assumptions that read a state outside an allowed set,
+that are {read} equations with no public variables, or that mention a given
+constant. A predicate may also do side work, such as collecting abbreviation
+variables or printing a log line. None of this side work affects the goal.
 
-\EXAMPLE
-{
-  ...
-   19 [`(MAYCHANGE [PC] ,, MAYCHANGE [events]) s0 s1`]
-  ...
-
-  `(MAYCHANGE
-    [X2; X26; X3; X1; X16; X17; X19; X20; X23; X24; X25; X21; X22; X13; X14;
-     X15; X12; X30; X27] ,,
-    MAYCHANGE [Q22; Q23; Q24; Q25; Q4; Q6; Q16; Q7; Q0; Q2; Q26; Q27] ,,
-    MAYCHANGE [VF; CF; ZF; NF] ,,
-    MAYCHANGE [memory :> bytes (z,8 * (k + 4))] ,,
-    MAYCHANGE [PC] ,,
-    MAYCHANGE [events])
-   s0'
-   s1'`
-
-  ==================  DISCARD_ASSUMPTIONS_TAC (fun th -> free_in s0 (concl th))
-
-  ...
-
-  `(MAYCHANGE
-    [X2; X26; X3; X1; X16; X17; X19; X20; X23; X24; X25; X21; X22; X13; X14;
-     X15; X12; X30; X27] ,,
-    MAYCHANGE [Q22; Q23; Q24; Q25; Q4; Q6; Q16; Q7; Q0; Q2; Q26; Q27] ,,
-    MAYCHANGE [VF; CF; ZF; NF] ,,
-    MAYCHANGE [memory :> bytes (z,8 * (k + 4))] ,,
-    MAYCHANGE [PC] ,,
-    MAYCHANGE [events])
-   s0'
-   s1'`
-}
+\FAILURE
+{DISCARD_ASSUMPTIONS_TAC P} fails with the exception raised by {P} when {P}
+raises an exception on any assumption; that assumption is not treated as
+unselected and kept.
 
 \USES
-Applied to a goal with a non-empty assumption list to prune away assumptions
-characterised by a predicate while preserving the conclusion.
+Use it to remove unwanted assumptions selected by a test on their theorems, for
+example in machine-state goals with many assumptions or in plain arithmetic
+goals, while keeping the conclusion and the other assumptions as they are.
 
 \COMMENTS
-Only this one kind of outcome is described here — selective deletion of
-assumptions with the conclusion preserved — on goals carrying a non-empty
-assumption list. The tactic may behave differently on other goals.
+Only successful outcomes are described here: assumptions removed, or the goal
+returned unchanged, on machine-state goals with many assumptions and on plain
+arithmetic goals. No failure behaviour is described.
 
 \LOCATION
 {common/misc.ml}

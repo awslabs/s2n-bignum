@@ -3,41 +3,85 @@
 \TYPE {ENSURES2_CONJ2_TRANS_TAC : thm -> thm -> tactic}
 
 \SYNOPSIS
-Given an {ensures2} goal and two {ensures2} theorems for the two halves of a
-composition, {ENSURES2_CONJ2_TRANS_TAC} reduces the goal to an implication
-whose antecedent is a new {ensures2} statement built from the two theorems'
-pre- and postconditions.
+{ENSURES2_CONJ2_TRANS_TAC} chains two {ensures2} equivalence theorems, one from
+the first program to an intermediate program and one from the intermediate
+program to the second program, into one {ensures2} fact and adds it to the goal
+as an antecedent.
 
 \DESCRIBE
-{ENSURES2_CONJ2_TRANS_TAC ensures2th ensures2th2} takes two theorems:
-{ensures2th}, the equivalence ({ensures2}) theorem for the first half of the
-composition, supplying one side of the combined pre/postconditions, and
-{ensures2th2}, the {ensures2} theorem for the second half, supplying the other
-side. Applied to a goal whose conclusion {t} is an {ensures2} statement, it
-yields one subgoal with the original conclusion as consequent:
+The tactic takes two theorems:
+
+- {ensures2th : thm} is the equivalence between the first program and the
+intermediate one. It is specialised with {pc} as the first program's address
+and {pc3} as the intermediate program's address. - {ensures2th2 : thm} is the
+equivalence between the intermediate program and the second program. It is
+specialised with {pc3} and {pc2}.
+
+These variable names are fixed, so the intermediate program is always at {pc3}.
+The specialisation is by position: the first two universally quantified
+variables of each theorem, which must have type {num}, are replaced by these
+addresses whatever their names, and the remaining ones are specialised by
+{SPEC_ALL}. The statements of the two theorems are not given here. The first
+theorem supplies the first half of each chained relation and its step count.
+The second theorem supplies the second half and its step count.
 {
-       A ?- t
-     ==============================  ENSURES2_CONJ2_TRANS_TAC ensures2th ensures2th2
-       A ?- u ==> t
+   A ?- t
+   ====================================  ENSURES2_CONJ2_TRANS_TAC ensures2th ensures2th2
+   A ?- E ==> t
 }
-\noindent Here {u} is again an {ensures2} statement with the same
-frame/{MAYCHANGE} relation and the same two step-count functions as {t}, but
-with precondition and postcondition rewritten into existentially quantified
-transitive forms: each is a lambda over a pair of states introducing one fresh
-intermediate state variable (a bound variable {x1}, distinct in the pre- and
-postcondition) and conjoining the condition relating the first state to the
-intermediate one with the condition relating the intermediate one to the second
-state, these conditions being taken from the two theorem arguments.
+\noindent {E} is an {ensures2} fact built as follows:
+
+- Its precondition is {\(s,s'). exists s''. P (s,s'') /\ P' (s'',s')}. - Its
+postcondition is {\(s,s'). exists s'''. Q (s,s''') /\ Q' (s''',s')}. - {P} and
+{Q} come from the first theorem, and {P'} and {Q'} from the second. {s''} and
+{s'''} stand for the intermediate program's state. - Its frame pairs the first
+theorem's frame on the first program with the second theorem's frame on the
+second program. - Its step-count functions are the first theorem's first one
+and the second theorem's second one.
+
+The side conditions of the specialised theorems are proved from the
+assumptions, and none is left as a subgoal. They are proved by
+{ASM_REWRITE_TAC}, then rewriting with {ALL} and {NONOVERLAPPING_CLAUSES} (and,
+for the second theorem, also {MODIFIABLE_SIMD_REGS}, {MODIFIABLE_GPRS} and
+{MODIFIABLE_UPPER_SIMD_REGS}) and {NONOVERLAPPING_TAC}. The frame and step
+counts of {E} come from the two theorems and are not checked against those in
+the goal's conclusion.
+
+The conclusion {t} itself is not inspected. With an implication as the
+conclusion, the tactic also succeeds and gives the same {E ==> t} shape.
+
+\FAILURE
+{ENSURES2_CONJ2_TRANS_TAC} fails, with an ordinary tactic failure raised while
+discharging the side conditions, when the goal's assumptions do not supply what
+is needed to prove the side conditions of the specialised theorems. This
+happens in three cases:
+
+- the goal has no assumptions and a side condition needs one; - the assumptions
+are unrelated facts; - the assumptions are non-overlap facts in a different
+form that do not mention the intermediate program.
+
+Removing one of the address non-overlap assumptions makes it fail when a side
+condition needs that fact. For example, when one side condition needs the
+{pc}/{pc3} fact and the other needs the {pc3}/{pc2} fact, keeping only one of
+the two makes it fail with {tryfind}. It fails with {MATCH_MP: No match} when
+the first theorem's frame on the intermediate program is not syntactically
+identical to the second theorem's frame on that program. It fails the same way
+when the first theorem's second step-count function is not syntactically
+identical to the second theorem's first one. It fails with
+{MATCH_MP_TAC: No match} when a specialised theorem has no antecedent, because
+the side-condition step is always applied.
 
 \USES
-Use on an {ensures2} goal to reduce it to the corresponding transitively
-composed {ensures2} statement derived from theorems about the two halves of the
-composition.
+Use it on an {ensures2} equivalence goal between two programs to compose two
+equivalences through an intermediate program at {pc3}, so that the chained
+{ensures2} fact becomes an antecedent of the goal.
 
 \COMMENTS
-Only this one transformation is described here, on goals whose conclusion is an
-{ensures2} statement. {ENSURES2_CONJ2_TRANS_TAC} may behave differently on
-other goals.
+This entry covers only {ensures2} equivalence goals whose assumptions hold
+non-overlap and alignment facts about the three code addresses {pc}, {pc2} and
+{pc3}, and only calls that use the same pair of theorem arguments.
+{ENSURES2_CONJ2_TRANS_TAC} may behave differently on other goals or with other
+theorems.
 
 \LOCATION
 {arm/proofs/equiv.ml}

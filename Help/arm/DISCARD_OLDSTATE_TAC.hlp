@@ -3,38 +3,66 @@
 \TYPE {DISCARD_OLDSTATE_TAC : string -> tactic}
 
 \SYNOPSIS
-Deletes from the assumption list every assumption mentioning a state variable
-other than a named one.
+{DISCARD_OLDSTATE_TAC s} leaves the conclusion unchanged and deletes every
+assumption containing an outermost {read} whose state argument is neither the
+state named {s} nor a bound variable.
 
 \DESCRIBE
-The argument {s : string} is the name of the machine-state variable to retain.
-The conclusion is left untouched, and the assumptions that survive are, in
-their original relative order, those free of state variables (arithmetic side
-conditions, nonoverlapping/alignment facts, equations between pure terms,
-quantified lemmas) together with those referring to the named state; every
-assumption whose statement mentions a different state variable is removed —
-including {read}-equations about registers, flags, memory and event lists of
-the earlier state, and also equations whose left side is about the named state
-but whose right side still refers to an older state. Assumptions already free
-of other state names are kept even when they were interleaved with discarded
-ones, so the remaining list is a subsequence of the original.
+The argument {s : string} is the name of the {:armstate} variable whose
+assumptions are kept. It is typically passed as a variable of the calling code,
+such as {s}, {sname}, {next_st_var_name} or {snextname}, so its value does not
+appear literally. It names the newest state, which is the one in the conclusion
+and in the latest {read} facts. If the string names no state in the goal, every
+assumption containing an outermost {read} whose state argument is not a bound
+variable is deleted. The named state is the variable with that name and type
+{:armstate}. A {read} of a variable with the same name but another type counts
+as a read of another state and causes deletion.
+
+The tactic never splits the goal:
 {
-            A ?- t
-      ====================  DISCARD_OLDSTATE_TAC s
-            A' ?- t
+               A ?- t
+   ==============================  DISCARD_OLDSTATE_TAC s
+               A' ?- t
 }
-\noindent where {A'} is {A} with all assumptions mentioning state variables
-other than the given name deleted.
+\noindent Here {A'} is the assumptions of {A} that survive, in their original
+order.
+
+An assumption is deleted when it contains an outermost {read c st} where {st}
+is neither the named state nor a bound variable. Only the direct second
+argument {st} of each outermost {read} is compared with the named variable, and
+the tactic does not look inside it. So an assumption that reads the named state
+through a nested read, such as {read (bytes64 a) (read memory s)}, or through a
+compound state, such as {read c (write ... s)}, is deleted. Reads whose state
+argument is exactly a variable bound by an enclosing binder do not count, for
+example {\s'. ... read PC s' ...} or a {forall} over the state. Three kinds of
+assumption are therefore kept:
+
+- those whose {read}s all have the named state variable itself as their direct
+state argument; - those that contain no {read} at all, even if they mention old
+states in other ways (for example {aligned_bytes_loaded st ...} or a
+{MAYCHANGE ... s0 st} frame fact); - those whose {read}s are all bound.
+
+An assumption that mixes outermost reads of the named state with outermost
+reads of an older state is deleted. An example is a register in the new state
+defined in terms of registers of the previous state. When {arm_print_log} is
+set, the tactic prints an {Info:} message for each such deleted assumption that
+also reads the named state.
+
+All duplicate copies of a deleted assumption are deleted. Labelled assumptions
+are treated the same way as unlabelled ones. A goal with no assumptions, or
+with nothing to delete, is returned unchanged; this includes goals that do not
+involve machine states.
+
+\FAILURE
+{DISCARD_OLDSTATE_TAC} never fails, whatever the string. A wrong or misspelled
+state name gives no error and deletes every assumption containing an outermost
+{read} whose state argument is not a bound variable.
 
 \USES
-Applied to a goal carrying state-indexed assumptions, to clear away facts about
-superseded states and keep only those about the current state and those
-independent of any state.
+Use it on machine-state goals to discard assumptions about older states.
 
 \COMMENTS
-Only this filtering of assumptions is described here, on goals that carry at
-least one state-indexed assumption, and never with more than one resulting
-subgoal. {DISCARD_OLDSTATE_TAC} may behave differently on other goals.
+Only single-goal results in which assumptions are deleted are described here.
 
 \LOCATION
 {arm/proofs/arm.ml}

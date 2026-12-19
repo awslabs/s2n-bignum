@@ -3,47 +3,63 @@
 \TYPE {MONOTONE_MAYCHANGE_TAC : tactic}
 
 \SYNOPSIS
-Closes a goal whose conclusion is a {MAYCHANGE} state relation applied to two
-states, by appealing to a {MAYCHANGE} relation already present among the
-assumptions.
+{MONOTONE_MAYCHANGE_TAC} closes a goal {C s s'} built from {MAYCHANGE} by
+taking the most recent assumption that mentions {MAYCHANGE} and can be matched
+against the goal, and showing that its {MAYCHANGE} sequence is subsumed by {C}.
 
 \DESCRIBE
-MONOTONE_MAYCHANGE_TAC takes no arguments. It applies to goals whose conclusion
-is a composition (via {,,}) of {MAYCHANGE} components applied to a pair of
-state terms, the pair being either two distinct states or the same state twice;
-the assumptions typically contain another such {MAYCHANGE} composition on the
-same pair of states, listing the components in a different order, differently
-grouped, or covering fewer locations than the conclusion does. On success the
-goal is discharged outright:
+{MONOTONE_MAYCHANGE_TAC} takes no arguments. It applies to a goal whose
+conclusion is a {MAYCHANGE} sequence over two states. It closes that goal
+outright, with no subgoals, when the most recent assumption in {A} that
+mentions {MAYCHANGE} is an assumption {(MAYCHANGE k1 ,, ... ,, MAYCHANGE kn) s
+s'} over the same two states:
 {
-   A ?- (MAYCHANGE ... ,, ...) s s'
-   ================================  MONOTONE_MAYCHANGE_TAC
+   A ?- (MAYCHANGE l1 ,, ... ,, MAYCHANGE lm) s s'
+   ===============================================  MONOTONE_MAYCHANGE_TAC
 }
+\noindent Every component the assumption lists must be covered by the goal's
+components. A component can be covered in the following ways, among others:
+
+- The same register, flag or {events} component appears in the goal, possibly
+in a different order, grouping or nesting. - A {bytes64} memory slot or smaller
+memory piece falls inside a larger {bytes} or {bignum} region in the goal. - A
+component in a single-element {MAYCHANGE} in the assumption matches one inside
+a longer list in the goal, or the other way round.
+
+The goal's list may also name components that the assumption lacks. The tactic
+chooses the assumption by its form: the assumption must mention {MAYCHANGE}. It
+does not backtrack: it commits to the most recent assumption mentioning
+{MAYCHANGE} that can be matched against the goal, even one over other states
+such as {MAYCHANGE [RCX] s0 s1}, and fails if that one is not subsumed, even
+when an earlier assumption would work. Assumptions that do not mention
+{MAYCHANGE} have no effect, except that the containment of a memory piece with
+a symbolic offset in a larger region is decided using them. The result is the
+same with duplicated assumptions, unrelated extra assumptions that do not
+mention {MAYCHANGE}, labelled assumptions, or with an unrelated assumption
+removed.
 
 \FAILURE
-MONOTONE_MAYCHANGE_TAC fails when it finds no assumption it can use for the
-conclusion at hand, reported either as a failed search over candidate
-assumptions or as a failure inside the conversion it applies to the selected
-candidate. This includes goals whose conclusion is not a {MAYCHANGE}
-composition applied to two states (for instance an existential or an
-{eventually_n} statement), and goals whose assumptions contain no {MAYCHANGE}
-relation between the same pair of states as the conclusion. It can also fail on
-goals that do have a {MAYCHANGE} assumption on the right pair of states, the
-reported source then being its own search or the conversion it uses on the
-chosen assumption.
+{MONOTONE_MAYCHANGE_TAC} fails, because its own search finds no suitable
+assumption, whenever no assumption mentions {MAYCHANGE}. This includes three
+cases:
+
+- a {MAYCHANGE} goal with all its assumptions removed; - a {MAYCHANGE} goal
+with only its {MAYCHANGE} assumption removed; - ordinary goals (arithmetic,
+divisibility, logic) whose assumptions contain no {MAYCHANGE}.
+
+It also fails when the assumption it chooses has a component that the goal does
+not cover, for example the assumption {MAYCHANGE [RIP; RAX; RCX] s s'} on the
+goal {MAYCHANGE [RIP; RAX] s s'}.
 
 \EXAMPLE
 {
   ...
 
-  `(MAYCHANGE
-    [PC; X1; X2; X3; X4; X5; X6; X7; X8; X9; X10; X11; X12; X13; X14; X15; X16;
-     X17] ,,
-    MAYCHANGE [memory :> bytes (z,8 * 6)] ,,
-    MAYCHANGE [NF; ZF; CF; VF] ,,
+  `(MAYCHANGE [RIP; RDX; RCX; RAX; R8; R9; R10; R11] ,,
+    MAYCHANGE [CF; PF; AF; ZF; SF; OF] ,,
     MAYCHANGE [events])
    s0
-   s260`
+   s5`
 
   ==========================  MONOTONE_MAYCHANGE_TAC
 
@@ -51,14 +67,16 @@ chosen assumption.
 }
 
 \USES
-Finishing assembly-verification goals with large assumption lists, where a
-required {MAYCHANGE} state relation follows from a {MAYCHANGE} assumption on
-the same states.
+Use {MONOTONE_MAYCHANGE_TAC} to discharge a {MAYCHANGE} frame goal over two
+states when an assumption already states a {MAYCHANGE} relation over the same
+states whose components are all covered by the goal's components.
 
 \COMMENTS
-Only this one kind of outcome — closing the goal, with no partial progress — is
-described here, on {MAYCHANGE} goals of the above form. MONOTONE_MAYCHANGE_TAC
-may behave differently on other goals.
+This entry describes only goals that are a {MAYCHANGE} relation, or a {,,}
+sequence of them, on two state variables. On every such goal described here the
+tactic closes it. The order in which {MONOTONE_MAYCHANGE_TAC} tries the
+assumptions is not described here. {MONOTONE_MAYCHANGE_TAC} may behave
+differently on other goals.
 
 \LOCATION
 {common/relational.ml}

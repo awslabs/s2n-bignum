@@ -3,40 +3,66 @@
 \TYPE {DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC : tactic}
 
 \SYNOPSIS
-Closes a {memaccess_inbounds} goal by finding a matching {memaccess_inbounds}
-assumption and discharging the goal from it.
+{DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC} closes a goal
+{memaccess_inbounds t rr' wr'} using an assumption {memaccess_inbounds u rr wr}
+that covers the same event list with region lists that fit inside the goal's.
 
 \DESCRIBE
-DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC takes no arguments. It applies to
-goals whose conclusion is a {memaccess_inbounds} claim about an event trace
-together with two lists of address/size regions. It searches the assumptions
-for an existing {memaccess_inbounds} fact about a trace and region lists, and
-uses it, together with the other assumptions such as the {nonoverlapping}
-facts, to prove the goal outright:
+{DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC} takes no arguments. It collects
+every assumption whose conclusion is an application of {memaccess_inbounds}. It
+tries to prove the goal from each in turn and stops at the first that succeeds.
+It does not check the shape of the goal.
+
+A candidate assumption {memaccess_inbounds u rr wr} succeeds, when {rr}, {wr},
+{rr'} and {wr'} are explicit lists, if two conditions both hold. First, its
+event list {u} must become the goal's {t} after rewriting with the other
+assumptions and with {APPEND}/{APPEND_NIL}. This handles an abbreviation such
+as {e2 = ...} held in another assumption, and also a differently nested
+{APPEND}/{CONS} form that rewriting with {APPEND} brings to the same list, such
+as {CONS a (APPEND l1 l2)} against {APPEND (CONS a l1) l2}. Associativity of
+{APPEND} is not used, so {APPEND (APPEND l1 l2) l3} does not match
+{APPEND l1 (APPEND l2 l3)}. Second, each region in {rr} and {wr} must either
+appear in the goal's lists {rr'} and {wr'}, or lie inside one of their regions
+in a way that {CONTAINED_TAC} proves by its simple offset arithmetic. Equal
+lists succeed, and so do smaller regions at a forward offset inside a larger
+one, such as {word_add x (word 8),8} inside {x,32}; a region whose containing
+region starts at a backward offset, such as {x,8} inside
+{word_sub x (word 8),16}, is not recognised as contained. All assumptions,
+including other {memaccess_inbounds} facts, are used by {ASM_REWRITE_TAC[]} to
+rewrite both the candidate and the goal.
 {
-         A ?- memaccess_inbounds t u1 u2
-       ==================================  DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC
+   A ?- memaccess_inbounds t rr' wr'
+   =================================  DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC
 }
+\noindent The goal is closed with no subgoals. Assumption labels make no
+difference, while an equation among the assumptions can rewrite the regions so
+that they no longer match or are no longer provably contained: adding
+{word_add x (word 8) = z} makes {word_add x (word 8),8} inside {x,32} fail.
 
 \FAILURE
-DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC fails, reporting the absence of such
-an assumption, if the conclusion is a {memaccess_inbounds} claim but no
-assumption is a {memaccess_inbounds} fact. If such assumptions are present but
-none can be matched against the goal's conclusion — for instance when the
-goal's trace is built from a trace mentioned in an assumption rather than being
-in the form the matching step expects —
-DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC fails with a matching failure
-arising from its internal match-modus-ponens step.
+{DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC} fails when no assumption has a
+conclusion that is itself a {memaccess_inbounds} term. This includes goals with
+no assumptions, goals of unrelated shape, and goals where {memaccess_inbounds}
+appears only inside a quantified or implicational assumption. It also fails
+when such assumptions exist but none of them closes the goal. One case of this
+kind is a goal whose event list is longer than the event list of every
+{memaccess_inbounds} assumption, with extra events added before or after it and
+no other assumptions. The failure then appears as a matching failure. A goal
+whose event list differs from the assumption's only by the association of
+{APPEND} also fails with {MATCH_MP_TAC: No match}. A region that is contained
+in a goal region but that {CONTAINED_TAC} cannot prove contained, such as {x,8}
+inside {word_sub x (word 8),16}, makes the tactic fail with {NO_TAC}.
 
 \EXAMPLE
 {
   ...
 
   `memaccess_inbounds
-   (f_events_callee1 (word_add z (word 128)) (word_add x (word 64)) pc
-   (word (pc + 196)))
-   [x,128; z,256; t,24 * 8]
-   [z,256; t,24 * 8]`
+   (f_events_callee2 (word_add stackpointer (word 32)) (word 125)
+    (word_add stackpointer (word 128))
+   pc)
+   [c,32; z,64; stackpointer,192]
+   [z,64; stackpointer,192]`
 
   =================================  DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC
 
@@ -44,14 +70,17 @@ arising from its internal match-modus-ponens step.
 }
 
 \USES
-Discharging a {memaccess_inbounds} goal directly from a {memaccess_inbounds}
-assumption already in context.
+Use it to discharge a {memaccess_inbounds} goal from an existing
+{memaccess_inbounds} hypothesis on the same event list, possibly abbreviated or
+differently nested, whose read and write regions fit inside the goal's.
 
 \COMMENTS
-Only this one goal-closing outcome is described here, on goals of this one
-shape with at least one {memaccess_inbounds} assumption present.
-DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC may behave differently on other
-goals.
+For successful applications, only the outcome in which the goal is closed is
+described. For failures where {memaccess_inbounds} assumptions exist but none
+closes the goal, only the cases of a longer goal event list, of a reassociated
+{APPEND} and of a containment that {CONTAINED_TAC} cannot prove are described.
+{DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC} may behave differently in other
+cases.
 
 \LOCATION
 {common/consttime.ml}

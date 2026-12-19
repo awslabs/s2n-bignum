@@ -3,36 +3,61 @@
 \TYPE {DISCARD_OLDSTATE_TAC : string -> tactic}
 
 \SYNOPSIS
-{DISCARD_OLDSTATE_TAC} deletes from the assumption list every hypothesis
-mentioning a state variable other than the one named, leaving the conclusion
-untouched.
+{DISCARD_OLDSTATE_TAC s} deletes every assumption that contains a {read} whose
+state argument is neither bound by a lambda nor the x86 state variable named
+{s}, not counting {read}s nested inside the component or state argument of
+another {read}, and leaves the conclusion unchanged.
 
 \DESCRIBE
-The argument {s : string} is the name of the state variable whose assumptions
-are to be kept; assumptions referring to any other state variable are
-discarded. Discarded assumptions are typically register/flag/memory reads,
-event-trace equations, and other state-indexed facts about earlier states,
-including facts about the named state whose right-hand side still refers to
-another state. Assumptions that mention no state variable at all (arithmetic
-side conditions, non-overlapping hypotheses, pure implications), those about
-the named state only, and the accumulated {MAYCHANGE} assumption are all
-retained, in their original relative order.
+The argument {s : string} is the name of the state variable to keep. It is
+turned into a variable of type {:x86state}. Typically {s} is an expression from
+the calling code, such as {s} or {sname}, that names the state at which the
+conclusion is evaluated, so the assumptions kept are those that read that
+state. If {s} names a state that does not occur in the goal, every assumption
+containing a {read} of a state not bound by a lambda inside that assumption is
+removed, including those that read the conclusion's state.
 {
-      A ?- t
-    ================ DISCARD_OLDSTATE_TAC s
-      A' ?- t
+       A ?- t
+   ==============  DISCARD_OLDSTATE_TAC s
+       A' ?- t
 }
-\noindent where {A'} is {A} minus the discarded state-dependent assumptions
-(possibly none).
+\noindent {A'} is {A} with every assumption removed that contains a subterm
+{read c u} in which {u} is not bound by a lambda inside that assumption and is
+not the named state variable. A {read} nested inside the component {c} or the
+state {u} of another {read} is not examined, so an assumption reading the named
+state at a component built from a {read} of an older state, such as a memory
+address read from an older state, is kept. The state {u} is compared as a whole
+term with the named variable, so a {read} of a state term built from the named
+state, such as a {write} applied to it, also causes the assumption to be
+removed. The removed assumptions include those that read only older states.
+They also include those that read the named state together with an older one,
+for example an equation giving the current state's value in terms of an older
+state's value, or an event list built on the older state's events. Duplicate
+assumptions about an old state are all removed. When {x86_print_log} is set,
+removing an assumption that also reads the named state prints an Info message
+saying that the assumption is erased but might have contained useful
+information.
+
+The kept assumptions are those with no free {read}, and those whose only free
+{read}s, not counting {read}s nested inside another {read}, are of the named
+state. Facts that mention states without using {read} are therefore kept
+whatever state they name. Examples are {bytes_loaded} facts,
+{MAYCHANGE ... s0 u} facts and arithmetic side conditions.
+
+If no assumption contains such a {read} (there are no assumptions, or only pure
+arithmetic or logic), the goal is returned unchanged and the tactic does not
+fail.
 
 \USES
-Applied to a goal with an {eventually}-style conclusion about one state and a
-mixture of state-indexed and state-free assumptions, it prunes the assumptions
-down to those relevant to the named state.
+Use it on a goal whose assumptions read older x86 machine states, to delete
+those assumptions so that only facts about the named state {s} and facts that
+do not {read} a state remain, with the conclusion untouched.
 
 \COMMENTS
-Only this one kind of outcome is described here, always on goals of that shape.
-{DISCARD_OLDSTATE_TAC} may behave differently on other goals.
+The assumptions described here take many forms, but successful runs are
+described only where the conclusion is either an {eventually x86 ...} goal over
+one state or a goal unrelated to the states. {DISCARD_OLDSTATE_TAC} may behave
+differently on other conclusions.
 
 \LOCATION
 {x86/proofs/x86.ml}

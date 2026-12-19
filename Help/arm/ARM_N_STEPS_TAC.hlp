@@ -3,49 +3,80 @@
 \TYPE {ARM_N_STEPS_TAC : thm * (thm option array) -> int list -> string -> string list -> term list array option -> tactic}
 
 \SYNOPSIS
-ARM_N_STEPS_TAC symbolically executes a given number of machine instructions of
-an {eventually_n} goal, advancing the state variable and rewriting all
-state-dependent assumptions to the new state.
+{ARM_N_STEPS_TAC} symbolically executes one ARM instruction for each number in
+a list, advancing the program state in an {eventually_n} goal and replacing the
+assumptions about the old state with assumptions about a new, named state.
 
 \DESCRIBE
-ARM_N_STEPS_TAC takes {th : thm * (thm option array)}, the executable/decoding
-data for the program being stepped (its length theorem accompanies it);
-{snums : int list}, the list of step numbers to perform, which determines how
-many instructions are executed and the numeric suffixes of the intermediate
-state names; {stname_suffix : string}, a string appended to the generated state
-variable names (empty, or a suffix used to distinguish the states of a second
-program); {stnames_no_discard : string list}, the names of states whose
-assumptions are to be kept rather than discarded; and {dead_value_info : term
-list array option}, optional per-step information about values that are dead
-and may be dropped. Applied to a goal whose conclusion is an {eventually_n}
-claim with step count {n} and a current state, it decrements the step count by
-the number {k} of steps performed and replaces the state argument by a later
-state:
+The tactic takes five arguments. {th : thm * (thm option array)} pairs the
+program-length theorem with the program's decoding data. Its first component
+states the length of the program that an assumption says is loaded at the PC of
+the current state. {snums : int list} gives one step per element. Each element
+{n} names the state that step produces: {s}, then {n}, then the suffix.
+{stname_suffix : string} is appended to every new state name. With {""} the
+names are plain ({s2}, {s53}); with the variable used in the proofs they come
+out primed ({s328'}). {stnames_no_discard : string list} is passed by the
+source to the clean-up step as the names of states whose assumptions are kept.
+{dead_value_info : term list array option} has an effect not described here;
+the source uses element {n-1} of the array to drop assumptions about registers
+it lists as dead.
+
+The conclusion has the form {eventually_n arm k P s}, where {s} is the current
+state. If the conclusion contains nested {eventually_n} terms, only the
+outermost one is stepped and the inner ones are left unchanged. The tactic also
+steps a conclusion {eventually arm P s}, which becomes {eventually arm P s'}.
+For a list of m step numbers:
 {
-          A, S(s_i) ?- eventually_n arm n P s_i
-     ==================================================  ARM_N_STEPS_TAC th snums stname_suffix stnames_no_discard dead_value_info
-        A, S'(s_j) ?- eventually_n arm (n - k) P s_j
+        A ?- eventually_n arm k P s
+   =====================================  ARM_N_STEPS_TAC th snums stname_suffix stnames_no_discard dead_value_info
+     A' ?- eventually_n arm (k - m) P s'
 }
-\noindent Here all assumptions mentioning the old state (register and memory
-reads, flag values, {aligned_bytes_loaded}, and the accumulated {MAYCHANGE}
-relation) are removed and replaced by the corresponding assumptions {S'} about
-the new state, with the values of the registers written by the executed
-instructions updated to their symbolic results, a new program-counter
-assumption, and an extended {MAYCHANGE} conjunct; assumptions {A} not referring
-to the state (side conditions such as non-overlapping and size hypotheses) are
-retained, though their positions in the assumption list may change, and some
-stale state assumptions (e.g. event-list or overwritten-register facts) are
-dropped rather than carried over.
+\noindent Here {s'} is the state named after the last number in {snums}. For
+example, {1--2} on a goal whose state is {s0} produces {s2}. The count {k - m}
+may reach zero, and an empty list leaves the goal unchanged.
+
+{A'} is formed from {A} as follows. Assumptions that read components of the old
+state are removed, including reads of any other state variable, such as an
+unrelated primed state. Assumptions that read no state are kept, for example
+non-overlap facts, arithmetic bounds and implications between values. New
+assumptions about {s'} are added: - the program is loaded at the PC; - the new
+PC value, which is sometimes a conditional at a branch; - the values of the
+registers, flags and memory; - a {MAYCHANGE ... s0 s'} fact, which absorbs any
+old {MAYCHANGE} assumption.
+
+A new register value computed from components of the old state whose values are
+not known is not added, because it still mentions the old state and the
+clean-up removes it. A duplicated read assumption is carried over as a
+duplicate.
+
+\FAILURE
+{ARM_N_STEPS_TAC} fails in these cases: - {snums} holds more step numbers than
+the outermost {eventually_n} count allows, for example two steps when the count
+is 1 or 0, or three to nine steps when it is 2. The error is about a negative
+numeral. - The count of the {eventually_n} is not a numeral, for example
+{k + 3}. The error is {dest_numeral}. - No assumption says that the program
+described by {th} is loaded in the current state. This covers goals with no
+assumptions, goals from which the loaded-program assumption was removed, and
+goals where a different program is loaded. - There is no {MAYCHANGE}
+assumption, such as {MAYCHANGE [] s0 s0}. The error is {tryfind}. - An extra
+assumption says the same program is loaded in another state, and it was added
+after the assumption for the current state. The tactic then fails because it
+cannot prove that the updates leave the program code unmodified. When the extra
+assumption was added before the one for the current state, the steps succeed
+and the extra assumption is kept. - When run on a goal from a different call,
+the tactic can fail with a rewriting error, for reasons not established here.
 
 \USES
-Stepping forward through a program in an {eventually_n} goal about a machine
-state, so that the remaining goal speaks of the state reached after the chosen
-instructions.
+Use {ARM_N_STEPS_TAC} to step through ARM program execution in an
+{eventually_n} goal, a given number of instructions at a time, while keeping
+the assumptions describing the current machine state up to date.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals whose
-conclusion is an {eventually_n} claim about a machine state. ARM_N_STEPS_TAC
-may behave differently on other goals.
+This entry covers only equivalence and bignum proofs whose assumptions describe
+one current machine state. In these, {stnames_no_discard} is always {[]},
+{dead_value_info} is either {None} or an unseen variable, and the tactic never
+closes a goal. {ARM_N_STEPS_TAC} may behave differently in other settings or
+with other values of these arguments.
 
 \LOCATION
 {arm/proofs/equiv.ml}

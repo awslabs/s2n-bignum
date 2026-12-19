@@ -3,29 +3,50 @@
 \TYPE {SUBSUMED_ID_MAYCHANGE_TAC : tactic}
 
 \SYNOPSIS
-Proves goals of the form {(=) subsumed t}, where {t} is a state-relation built
-from {ASSIGNS} components combined with {,,}, closing the goal outright.
+SUBSUMED_ID_MAYCHANGE_TAC closes a goal {(=) subsumed R}, where {R} is a single
+{ASSIGNS c} or a {,,}-sequence of {ASSIGNS} components, by proving that each
+component is extensionally valid.
 
 \DESCRIBE
-SUBSUMED_ID_MAYCHANGE_TAC takes no arguments. It solves the goal completely,
-leaving the assumptions {A} to play no role (they may be empty or large).
+SUBSUMED_ID_MAYCHANGE_TAC takes no arguments. When every component {ci} is one
+that the component-validity rule recognises, it closes the goal outright and
+leaves no subgoals:
 {
-   A ?- (=) subsumed t
-   ================================  SUBSUMED_ID_MAYCHANGE_TAC
+   A ?- (=) subsumed ASSIGNS c1 ,, ... ,, ASSIGNS cn      (n ≥ 1)
+   =============================================================== SUBSUMED_ID_MAYCHANGE_TAC
 }
-\noindent Here {t} is a single {ASSIGNS}-component or a {,,}-composition of
-such components, with no other relation constructors appearing.
+\noindent According to the source, the tactic works in these steps:
+
+1. It normalises the right side of {subsumed}, unfolding {MAYCHANGE} and
+reassociating {,,}. 2. It splits the sequence one {,,} at a time into separate
+goals {(=) subsumed ASSIGNS ci}. 3. It reduces each of these goals to
+{extensionally_valid_component ci}. 4. A component-validity rule proves each of
+those outright.
+
+The whole tactic must leave nothing open. The components it handles include
+registers, flags, {events}, register parts such as {Q :> tophalf}, and the
+memory regions {memory :> bytes (p,n)}, {memory :> bignum (p,n)} and
+{memory :> bytes8 p}. Repeated components are also handled. It also closes
+goals in which {MAYCHANGE} is applied to literal lists of such components, and
+the goal {(=) subsumed (=)}. The assumptions {A} are not used and are left
+unchanged, so goals with an extra assumption are closed just as they are
+without it.
 
 \FAILURE
-Fails with a match failure from an internal {MATCH_MP_TAC} step when the
-right-hand side of {subsumed} is not of the supported component form, for
-instance when it is built from a different relation constructor rather than
-from {ASSIGNS} components; this is independent of whether the goal has
-assumptions.
+SUBSUMED_ID_MAYCHANGE_TAC fails when the right side of {subsumed} is
+{MAYCHANGE} applied to a named constant, rather than to a literal list, and is
+not a sequence of {ASSIGNS} terms. That term is not unfolded into {ASSIGNS}
+components, so the step that reduces the goal to component validity finds no
+match. Named abbreviations such as {MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI}
+are not expanded either, so a goal containing one fails with
+{MATCH_MP_TAC: No match} unless it is first rewritten with the abbreviation's
+definition. SUBSUMED_ID_MAYCHANGE_TAC fails with the message {tryfind} when a
+component is not one that the component-validity rule recognises, for example a
+component variable {c}.
 
 \EXAMPLE
 {
-  `(=) subsumed ASSIGNS ZMM6`
+  `(=) subsumed ASSIGNS NF`
 
   =============================  SUBSUMED_ID_MAYCHANGE_TAC
 
@@ -33,12 +54,13 @@ assumptions.
 }
 
 \USES
-Discharging a subsumption goal {(=) subsumed t} for an {ASSIGNS}-based state
-relation in one step.
+Use SUBSUMED_ID_MAYCHANGE_TAC to discharge a {(=) subsumed} goal whose right
+side is a sequence of {ASSIGNS} components over registers, flags, {events},
+register parts or memory regions.
 
 \COMMENTS
-Only this one kind of outcome, namely closing such a goal, is described here.
-SUBSUMED_ID_MAYCHANGE_TAC may behave differently on other goals.
+Only the closing outcome is described here, on goals whose conclusion is
+written as {ASSIGNS} components or as {MAYCHANGE} over literal lists.
 
 \LOCATION
 {common/relational.ml}

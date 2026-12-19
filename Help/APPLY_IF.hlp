@@ -3,30 +3,54 @@
 \TYPE {APPLY_IF : (term -> bool) -> tactic -> tactic}
 
 \SYNOPSIS
-{APPLY_IF} applies a given tactic to the goal only when the goal's conclusion
-satisfies a given predicate.
+{APPLY_IF checker t} applies {checker} to the goal's conclusion and runs {t} on
+the goal if the test passes; otherwise it returns the goal unchanged.
 
 \DESCRIBE
-{APPLY_IF} takes {checker : term -> bool}, a predicate tested against the
-goal's conclusion, and {t : tactic}, the tactic run when the predicate holds.
-The conclusion of the goal is passed to {checker}, and when it succeeds {t} is
-run on the unchanged goal. For a goal whose conclusion is an implication whose
-antecedent is itself an implication {t ==> u}, the applied tactic discharges
-the inner antecedent {t}:
+{checker : term -> bool} is applied to the conclusion only, never to the
+assumptions, and decides whether {t} runs. {t : tactic} is the tactic run when
+the test passes. When {checker} returns true, the result is whatever {t}
+produces. When {checker} returns false, the result is a single goal identical
+to the input, with assumptions and conclusion unchanged. This holds with or
+without assumptions, for conclusions that are equivalences, equations,
+arithmetic inequalities, universally quantified formulas, conjunctions or
+single program-correctness statements.
+
+The described case has {checker} = {is_imp} and {t} an {ANTS_TAC} with two
+branches. The first branch tries to prove the antecedent by rewriting with the
+assumptions and then applying a non-overlapping solver; the second is
+{ALL_TAC}. The variants differ only in the rewrite list. {ANTS_TAC} needs a
+conclusion of the form {(p ==> q) ==> r}. When {t} proves {p}, the result is
+the single goal {q ==> r}: only {p} is removed, and {q ==> r} is kept as it is
+even if {q} is itself an implication. The assumptions are kept, including
+labelled, duplicated or unrelated ones. In this rule, {p}, {q} and {r} are
+terms, and {t} is the tactic argument:
 {
-      A ?- (t ==> u) ==> v
-   =========================  APPLY_IF checker t
-         A ?- u ==> v
+       A ?- (p ==> q) ==> r
+      ============================  APPLY_IF is_imp t
+       A ?- q ==> r
 }
 
+\FAILURE
+Apart from a {checker} that raises an exception, {APPLY_IF} fails only when
+{checker} passes and the supplied tactic {t} then fails. Every described
+failure has an implication as the conclusion, so {t} cannot prove the
+antecedent. The failure comes from {t}, not from {APPLY_IF}'s own test. With
+{t} of the form above, {APPLY_IF} also fails, with {MATCH_MP_TAC: No match}, on
+an implication whose antecedent is not itself an implication, whether or not
+there are assumptions. When the first branch does not fully prove {p}, the
+whole tactic fails and does not leave {p} as an open goal. A goal with no
+assumptions whose conclusion fails the test is returned unchanged, because {t}
+is never run.
+
 \USES
-Use {APPLY_IF} to run a tactic conditionally, for instance on a goal whose
-conclusion is a nested implication, discharging the inner antecedent.
+Use {APPLY_IF} to run a tactic only on goals whose conclusion passes a test
+given by {checker}, for example to discharge the antecedent of an implicational
+goal while leaving every other goal unchanged.
 
 \COMMENTS
-Only this one kind of outcome is described here, with the predicate holding and
-the inner antecedent fully discharged by the supplied tactic. {APPLY_IF} may
-behave differently on other goals or with other arguments.
+Only {checker} = {is_imp} with {t} an {ANTS_TAC} variant of the form above is
+described here. {APPLY_IF} may behave differently with other arguments.
 
 \LOCATION
 {common/relational2.ml}

@@ -3,32 +3,51 @@
 \TYPE {GLOBALIZE_PRECONDITION_TAC : tactic}
 
 \SYNOPSIS
-Moves state-independent conjuncts out of the precondition of an {ensures} goal
-into the goal's assumption list.
+{GLOBALIZE_PRECONDITION_TAC} moves the conjuncts of an {ensures} goal's
+precondition that do not mention the state variable out of the precondition and
+into the goal's assumptions.
 
 \DESCRIBE
-GLOBALIZE_PRECONDITION_TAC takes no arguments and applies to a goal whose
-conclusion is an {ensures} statement. It scans the conjuncts of the
-precondition predicate and, for each conjunct whose truth does not depend on
-the quantified machine state, deletes it from the precondition and adds it as a
-new assumption at the end of the assumption list. The remaining precondition
-retains its state-dependent conjuncts, with the parenthesisation/associativity
-of the conjunction possibly reshaped; the postcondition and frame are
-unchanged. The list {q1 ... qm} of moved conjuncts may be empty, in which case
-the goal and assumptions come back unaltered.
+{GLOBALIZE_PRECONDITION_TAC} takes no arguments. The goal must be
+{ensures step (\s. P) Q R}. The tactic splits the precondition body {P} into
+its conjuncts, flattening nested conjunctions. It then separates the conjuncts
+that mention {s} from those that do not. Suppose the conjuncts {t1 ... tn} do
+not mention {s} and at least one conjunct does. Then:
 {
-      A ?- ensures ... (\s. p1 /\ ... /\ pn /\ q1 /\ ... /\ qm) P F
-   ================================================================  GLOBALIZE_PRECONDITION_TAC
-      A, q1, ..., qm ?- ensures ... (\s. p1 /\ ... /\ pn) P F
+   A ?- ensures step (\s. ... /\ t1 /\ ... /\ tn /\ ...) Q R
+   ========================================================= GLOBALIZE_PRECONDITION_TAC
+   A, t1, ..., tn ?- ensures step (\s. ...) Q R
 }
+\noindent The new precondition keeps only the conjuncts that mention {s}, in
+their original order. Each {ti} becomes a separate assumption, in the order it
+appeared in the precondition. The conjuncts may be bounds, equations,
+implications or existentials. Implications and existentials are added whole:
+their inner conjunctions are not split, and their existential quantifiers are
+not stripped. The existing assumptions, the postcondition {Q} and the frame {R}
+are left unchanged. If every conjunct of the precondition mentions {s}, the
+goal is returned unchanged as the single subgoal.
+
+\FAILURE
+{GLOBALIZE_PRECONDITION_TAC} fails when the goal's conclusion is not itself an
+{ensures}, {eventually}, {ensures_n} or {eventually_n} term. This includes
+ordinary arithmetic or logical goals. It also includes goals where the
+{ensures} statement sits under universal or existential quantifiers or under an
+implication. The failure comes from the tactic's own check on the head of the
+conclusion. {GLOBALIZE_PRECONDITION_TAC} also fails, with
+{dest_abs: not an abstraction}, on an {ensures} goal whose precondition is not
+a lambda abstraction, such as a variable {P} in {ensures x86 P Q R}.
 
 \USES
-Applied to an {ensures} goal to expose state-independent parts of the
-precondition as ordinary assumptions.
+Apply {GLOBALIZE_PRECONDITION_TAC} to an {ensures} goal whose precondition
+contains state-independent facts, such as bounds, equations, implications or
+existentials, to turn those facts into ordinary assumptions and leave a
+precondition that only constrains the state.
 
 \COMMENTS
-Only this one kind of transformation is described here, always on {ensures}
-goals. GLOBALIZE_PRECONDITION_TAC may behave differently on other goals.
+This entry covers only x86 {ensures} goals. It does not describe goals whose
+precondition has no conjunct mentioning the state. {GLOBALIZE_PRECONDITION_TAC}
+may behave differently on those goals, and on {eventually}, {ensures_n} or
+{eventually_n} goals.
 
 \LOCATION
 {common/relational.ml}

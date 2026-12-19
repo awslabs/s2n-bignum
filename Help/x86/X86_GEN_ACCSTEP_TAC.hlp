@@ -3,49 +3,95 @@
 \TYPE {X86_GEN_ACCSTEP_TAC : tactic -> thm * (thm option array) -> bool -> string -> tactic}
 
 \SYNOPSIS
-Symbolically executes one x86 instruction in a goal of the form
-{A ?- eventually x86 P s}, replacing the assumptions describing the current
-machine state by those describing the successor state, and optionally recording
-an arithmetic "accumulator" equation for the step.
+{X86_GEN_ACCSTEP_TAC} symbolically executes one x86 instruction, moving an
+{eventually x86 P s_old} goal to a new state named {s} and restating the state
+assumptions at that state; when {aflag} is true it also runs {acc_preproc} and
+tries to restate the instruction's arithmetic result as carry/sum or high/low
+words.
 
 \DESCRIBE
-{acc_preproc : tactic} is run as preprocessing while the step's arithmetic
-result is being derived. {th : thm * (thm option array)} pairs a theorem giving
-the length of the code (byte list) being executed with an array of optional
-per-instruction decoding theorems. {aflag : bool} says whether the step is to
-be treated as an accumulating arithmetic step, i.e. whether an equation
-relating the step's output words/carry to its inputs is introduced.
-{s : string} is the base name for the state variable, from which the current
-and successor state names are formed. The conclusion is rewritten for the
-successor state {s'} (the same predicate {P}, with a freshly numbered state
-variable), and every assumption mentioning the old state — the {bytes_loaded},
-register, flag and memory {read} assumptions, and the accumulated
-{MAYCHANGE ... s0 s} relation — is discharged and replaced by the corresponding
-assumption about {s'}: components altered by the instruction get their new
-values (the program counter assumption advanced, the {MAYCHANGE} chain extended
-with the newly written components) and unaffected ones are carried over
-unchanged. Assumptions that do not mention the state (bounds, nonoverlapping
-conditions, earlier arithmetic equations) are kept. One or more new arithmetic
-assumptions {e1 ... en} about the step's result may be added, e.g. an equation
-expressing a product or a sum-with-carry in terms of the input words; {n} may
-be zero.
+The tactic takes four arguments:
+
+- {acc_preproc : tactic} is run after the step when {aflag} is true. -
+{th : thm * (thm option array)} pairs a theorem giving the length of the
+program's machine code with decoding data. The program it names is the one in
+the goal's {bytes_loaded} assumption, both before and after the step. -
+{aflag : bool} switches the arithmetic step on or off. - {s : string} names the
+new state. The conclusion's state argument becomes the variable {s}, and the
+fresh variables that {aflag} introduces end in this name. The new name may be
+one step after the old one, or it may be unrelated to it.
+
+The goal is transformed as follows:
 {
-          A ?- eventually x86 P s
-     =============================================  X86_GEN_ACCSTEP_TAC acc_preproc th aflag s
-          A', e1, ..., en ?- eventually x86 P s'
+   A ?- eventually x86 P s_old
+   =============================  X86_GEN_ACCSTEP_TAC acc_preproc th aflag s
+   A' ?- eventually x86 P s
 }
-\noindent where {A'} is {A} with the state-dependent assumptions re-expressed
-for {s'}.
+\noindent {A'} is built from {A} in these ways:
+
+- Every assumption that reads {s_old} is removed. One that reads only
+components the instruction does not write is restated at {s}; this covers
+{bytes_loaded}, the {MAYCHANGE ... s0 s_old} fact and the {read c s_old = t}
+facts for such components. One that reads a component the instruction writes,
+such as {read RAX s_old = a} for an add into RAX, is not restated. - The
+components the instruction writes get their new values. - The instruction
+pointer {read RIP s} moves past the instruction. - The {MAYCHANGE} chain gains
+the components written. - Flags the instruction leaves undefined are tied to
+fresh {undefined_N} variables. - Assumptions that read no state are kept.
+Assumptions that read some third state are dropped. - The restated assumptions
+can come out in a different order.
+
+When {aflag} is false, a register written by an add, subtract or multiply keeps
+its plain word expression, such as {word_add x y}, and the carry flag keeps its
+expanded condition.
+
+When {aflag} is true and the register written holds an addition, subtraction,
+multiplication or right shift of words, its value is replaced by fresh
+variables:
+
+- For an add or subtract, the fresh variables are {sum_s} and {carry_s}. A real
+equation of the form {&2 pow 64 * &(bitval carry_s) + &(val sum_s) = ...} is
+added, with {--(&2 pow 64)} for subtraction. The carry flag becomes
+{read CF s <=> carry_s}. - For a multiply, the fresh variables are {mulhi_s}
+and {mullo_s}, with the equation {&2 pow 64 * &(val mulhi_s) + &(val mullo_s) =
+...}. - For a right shift by a constant {k} ({word_ushr x k}), the fresh
+variables are also {mulhi_s} and {mullo_s}, with the equation {&2 pow 64 *
+&(val mulhi_s) + &(val mullo_s) = &2 pow (64 - k) * &(val x)}, and the register
+becomes {mulhi_s}.
+
+Sometimes the old result is also kept as an assumption of the form
+{read (rvalue t) s = sum_s}. For a flag-only instruction such as CMP, the
+{read ZF s <=> ...} assumption is replaced by {read (rvalue t) s = sum_s}.
+
+\FAILURE
+{X86_GEN_ACCSTEP_TAC} fails in these cases:
+
+- On a goal with no assumptions at all, because it finds no facts describing
+the current state. - When the {MAYCHANGE s0 s_old} assumption has been removed,
+or when the goal's loaded program differs from the one {th} describes. It fails
+while searching its assumptions. - When the new state name is the same as the
+current state's name. It fails while rewriting. - When the new state name is
+already a free variable of the assumptions, for example an earlier state name
+such as {s0}. It fails while introducing the new state variable, with
+{X_GEN_TAC: invalid variable}. - When {aflag} is true and {acc_preproc} fails.
+A failure of the arithmetic recasting that follows {acc_preproc} does not make
+the tactic fail.
+
+It also failed once while rewriting when given arguments taken from another
+call, for an undetermined reason.
 
 \USES
-Driving step-by-step symbolic simulation of x86 code in goals whose conclusion
-is an {eventually x86} statement about a named state, optionally accumulating
-arithmetic equations for the executed steps.
+Use it to step through an x86 program one instruction at a time on an
+{eventually x86 P s} goal, carrying the state assumptions forward to a freshly
+named state and, optionally, recasting add, subtract and multiply results as
+carry/sum or high/low word equations.
 
 \COMMENTS
-Only this one kind of outcome is described here, on goals whose conclusion is
-an {eventually x86} statement about a named state. {X86_GEN_ACCSTEP_TAC} may
-behave differently on other goals.
+Only steps from goals whose conclusion is an {eventually x86} predicate on the
+current state are described here, and only the single-goal outcome shown in the
+rule. {X86_GEN_ACCSTEP_TAC} is not described closing a goal or splitting it
+into cases. {acc_preproc} is covered only in the form {acc_preproc state_name},
+so its own effect is not described.
 
 \LOCATION
 {x86/proofs/x86.ml}

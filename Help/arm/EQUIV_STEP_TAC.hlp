@@ -3,55 +3,109 @@
 \TYPE {EQUIV_STEP_TAC : string * int * int * int * int -> thm * (thm option array) -> thm * (thm option array) -> term list array option -> term list array option -> tactic}
 
 \SYNOPSIS
-Advances a two-program equivalence goal of the form {eventually_n ...
-(eventually_n ... ) s} by symbolically executing one instruction of the left
-program, the right program, or both, replacing the state assumptions of the
-stepped side(s) with those of the successor state and decrementing the
-corresponding step count(s).
+{EQUIV_STEP_TAC action execth1 execth2 dead_value_info_left
+dead_value_info_right} runs symbolic execution forward on one or both of two
+ARM programs in a nested {eventually_n arm} equivalence goal, replacing the
+facts about the current machine states with facts about the new states and
+lowering the remaining step counts.
 
 \DESCRIBE
-{EQUIV_STEP_TAC} takes an {action : string * int * int * int * int} selecting
-which side(s) to step together with the instruction offsets and counts
-involved; {execth1 : thm * (thm option array)} and {execth2 : thm * (thm option
-array)}, each the code-length theorem plus the per-instruction decoding
-theorems for the left and the right program respectively, recording the machine
-code length used in the goal; and optional {dead_value_info_left} and
-{dead_value_info_right : term list array option}, per-step lists of components
-whose values are dead, so that the corresponding state assumptions may be
-dropped instead of carried forward.
+The arguments have types {action : string * int * int * int * int}, {execth1 :
+thm * (thm option array)}, {execth2 : thm * (thm option array)},
+{dead_value_info_left : term list array option} and {dead_value_info_right :
+term list array option}.
 
-The conclusion retains its nested {eventually_n} shape, with the step counter
-of each stepped side reduced (one side only, or both at once) and the state
-variable it is applied to replaced by a fresh successor state variable. Every
-assumption mentioning the old state variable of a stepped side — the
-{aligned_bytes_loaded}, the {read}-component equations, the {MAYCHANGE} frame
-and the program-counter equation — is discharged and re-added in terms of the
-new state variable, with values updated according to the executed instruction;
-the {MAYCHANGE} frame may gain extra components, and new assumptions can
-appear, including equations for newly written components, event-list equations,
-and pairs of equations on both sides sharing a fresh variable for a jointly
-produced value. Assumptions not mentioning the stepped state, such as
-nonoverlapping or alignment side conditions, are preserved, and assumptions for
-a side that is not stepped are left as they are; assumptions for components
-whose values are no longer needed are dropped rather than re-added, so the
-assumption list can shrink as well as grow.
+The string in {action} is read as one of {"equal"}, {"insert"}, {"delete"} or
+{"replace"}. Its four integers are the start and end instruction positions in
+the left and right programs. The integers also fix the names of the new states,
+{s} followed by the left end position and {s} followed by the right end
+position and a prime (for example {s4} and {s4'} from {("equal",3,4,3,4)}), and
+the indices into the dead-value arrays. The instruction that runs is the one at
+the current {PC}.
+
+The theorem parts of {execth1} and {execth2} give the length of the machine
+code of the first and of the second program. The first program is the one whose
+states are unprimed in the goal.
+
+{dead_value_info_left} and {dead_value_info_right} are indexed by instruction
+position: entry {i} lists the registers whose read facts are discarded after
+the instruction from position {i} to {i+1} of that program is stepped; when
+both programs step, a register both instructions write is discarded only when
+both arrays list it. With {None} nothing is discarded.
+
+The goal has assumptions {A} about the current states {s1} and {s2}, and
+exactly one goal of the same shape results:
 {
-          A ?- eventually_n ... (eventually_n ... u) t
-     =============================================================================  EQUIV_STEP_TAC action execth1 execth2 dead_value_info_left dead_value_info_right
-          A' ?- eventually_n ... (eventually_n ... u') t'
+   A ?- eventually_n arm n (\s. eventually_n arm m (\s'. P) s2) s1
+   ============================================================================  EQUIV_STEP_TAC action execth1 execth2 dead_value_info_left dead_value_info_right
+   A' ?- eventually_n arm (n-k) (\s. eventually_n arm (m-j) (\s'. P) s2') s1'
 }
-\noindent where {A'} is {A} with the stepped side's state assumptions rewritten
-for the successor states.
+\noindent Here {k} is the number of instructions the first program ran and {j}
+the number the second program ran. There are two kinds of step:
+
+- Both programs advance by the same number of instructions, so {k = j}. This
+number is {lend - lstart} and has no upper bound. When it is zero, the tactic
+does nothing. - Only the second (primed-state) program advances. Then {k} is
+zero, the first program's state stays the same, and its assumptions are left
+unchanged.
+
+For each program that steps, the tactic removes the assumptions about its old
+state: the code-loaded fact, the register, flag and memory reads, the {PC}
+value and the {MAYCHANGE ... s0 s1} fact. It adds facts of the same kinds for
+the new state, with the new {PC} value and a {MAYCHANGE} list that may be
+longer. When a store happens, it also adds the memory reads that follow from
+it. It adds an {events} fact for the store when both programs step. When only
+the second program steps, the {events} fact is added only when there is a
+{read events} assumption about that program's old state.
+
+When both programs step, a new value that the two programs compute alike
+appears as one fresh abbreviation variable, shared by a read in each state,
+unless the first program's new value is already a variable. The defining
+equation of the abbreviation is dropped, except that the one for {SP} can be
+kept when the step is not the first of the call.
+
+An extra read assumption about some other state may disappear from the result.
+The tactic can still succeed when one register-read assumption has been removed
+from the goal.
+
+\FAILURE
+{EQUIV_STEP_TAC} fails in these cases:
+
+- With a plain failure when the conclusion is not of the nested
+{eventually_n arm} form and the action steps at least one instruction, for
+example plain arithmetic, a rewriting goal, an existential or an {ensures}
+goal. With {"equal"} and {lstart = lend}, {rstart = rend}, the tactic is
+{ALL_TAC} and succeeds on any goal. - When {"equal"} is given with
+{lend - lstart} different from {rend - rstart}. This raises the OCaml exception
+{Assert_failure}, not a {Failure}, so {TRY} and {ORELSE} do not catch it.
+{"insert"} fails when {lstart <> lend}, {"delete"} fails when {rstart <> rend},
+and any other string fails with {Unknown action}. - When the step count of a
+program that steps is not a numeral (failure {dest_numeral} with {"equal"}), or
+is smaller than the number of instructions it steps (failure
+{mk_numeral: negative argument} with {"equal"}). - When both programs step and
+{WORD_RULE} cannot prove that the two new values of a component are equal
+(failure {ABBREV_READS_TAC}), or when the two instructions update different
+numbers of state components (failure {ARM_LOCKSTEP_TAC}, after printing
+{Updated components mismatch}). - When the goal lacks the state facts that
+stepping needs, for example when there are no assumptions or when the first
+program's {MAYCHANGE} assumption is missing. - When there is an extra
+code-loaded assumption for another state of the first program, because the
+stepping then may fail to show that writes leave the program code alone. -
+Possibly, when it is given a goal of the right shape but arguments meant for a
+different call. The failure then arises in the inner lockstep or
+read-abbreviation step, for an unspecified reason. Such a call may also
+succeed.
 
 \USES
-Stepping through an equivalence goal between two assembly programs one
-instruction at a time, on either or both sides, while keeping the state
-assumptions in terms of the current states.
+Use it on a nested {eventually_n arm} goal relating two ARM programs to step
+one or both programs forward symbolically, updating the state assumptions and
+reducing the remaining step counts.
 
 \COMMENTS
-Only this single kind of in-place advance is described here, on equivalence
-goals between two assembly programs. {EQUIV_STEP_TAC} may behave differently on
-other goals.
+Only goals of the form {A ?- eventually_n arm n (\s. eventually_n arm m (\s'.
+P) s2) s1} are covered here, with {A} describing both programs' current states.
+Only the two kinds of step above are described. {EQUIV_STEP_TAC} may behave
+differently on other goals or {action} values.
 
 \LOCATION
 {arm/proofs/equiv.ml}

@@ -3,38 +3,81 @@
 \TYPE {X86_BASIC_STEP_TAC : thm option array -> string -> term ref option -> tactic}
 
 \SYNOPSIS
-Turns an {eventually x86 P s} goal into an implication whose antecedent equates
-an explicit state-update expression, the symbolic effect of the single next
-instruction, with a fresh state variable, and whose conclusion is the original
-{eventually} goal at that new state.
+{X86_BASIC_STEP_TAC decode_ths sname store_inst_term_to} symbolically executes
+one x86 instruction. It turns a goal {eventually x86 P s} into an implication:
+if the next state, named {sname}, equals the explicit result of that
+instruction, then {eventually x86 P} holds of the next state.
 
 \DESCRIBE
-{X86_BASIC_STEP_TAC} takes {decode_ths : thm option array}, the array of
-pre-decoded instruction theorems from which the next instruction's effect is
-obtained; {sname : string}, the base name used for the fresh successor state
-variable in the resulting implication; and {store_inst_term_to : term ref
-option}, an optional reference cell in which the instruction term can be
-stored. It produces exactly one subgoal, leaving the assumptions unchanged and
-carrying the body {P} of the {eventually} over unaltered:
+The arguments are as follows.
+
+{decode_ths : thm option array} is a table of decoding theorems. It is used
+together with the {bytes_loaded} assumption to decode the instruction at the
+current program counter.
+
+{sname : string} is the name given to the new state variable. The conclusion of
+the new goal is about this state.
+
+{store_inst_term_to : term ref option} has no visible effect on the goal. When
+it is {Some r}, the tactic stores in {r} the result of the symbolic execution,
+not the decoded instruction: the equation {t = s'}, in which flags the
+instruction leaves undefined are still existentially quantified.
+
+The tactic needs two assumptions about the current state {s}: one of the form
+{read RIP s = word ...} and one of the form {bytes_loaded s ...}. It decodes
+the instruction found at that address, works out its effect, and produces
+exactly one subgoal:
 {
-      A ?- eventually x86 P s
-      ====================================  X86_BASIC_STEP_TAC decode_ths sname store_inst_term_to
-      A ?- u = s' ==> eventually x86 P s'
+               A ?- eventually x86 P s
+   =====================================  X86_BASIC_STEP_TAC decode_ths sname store_inst_term_to
+          A ?- t = s' ==> eventually x86 P s'
 }
-\noindent Here {s'} is a new state variable named from {sname}, and {u} is a
-nested {write}-expression over the current state {s} describing the register,
-flag, memory and event-trace updates of the one instruction at the current
-program point, with reads of {s} left symbolic.
+\noindent Here {s'} is a fresh variable named {sname}. The term {t} is a nested
+chain {write c v (... (write RIP (word (pc + k)) s))}. Each value {v} is
+expressed through {read c s} on the old state or through memory reads. The
+chain records every effect of the instruction:
+
+- register and flag updates; - memory writes through {memory :> bytesN ...},
+where the width follows the store operand (for example {bytes32} for a
+doubleword store and {bytes64} for a quadword store); - events ({EventLoad},
+{EventStore} or {EventJump}) consed onto {read events s}.
+
+Flags that the instruction leaves undefined appear as new free variables such
+as {undefined_n}; there may be none. A conditional instruction gives values of
+the form {if read ZF s then ... else ...}, and a conditional jump gives an {if}
+on {RIP}.
+
+\FAILURE
+{X86_BASIC_STEP_TAC} fails in any of these cases:
+
+- No assumption of the form {read RIP s = ...} is present. This includes goals
+with no assumptions. - The first assumption of the form {read RIP _ = _} in the
+assumption list is about a state other than the current one. The tactic uses it
+without checking the state, and the error is "tryfind". - The value in the
+{read RIP} assumption is neither {word pc} with {pc} a variable nor
+{word (pc + n)} with {n} a numeral, for example {word 0}, or {decode_ths} has a
+{None} entry at that offset. The error is "tryfind". - No {bytes_loaded}
+assumption allows an instruction to be decoded at the current address. The
+error is "tryfind". When no {bytes_loaded} assumption names the machine-code
+constant {mc} of the theorem in {decode_ths.(0)}, which includes the case of no
+{bytes_loaded} assumption at all, the error is "X86_CONV: can't find
+{bytes_loaded .. .. mc} from ths". - {sname} is the name of the current state
+variable. This gives a rewriting failure. - {sname} is the name of a variable
+of type {:x86state} already free in an assumption. The step that introduces the
+new state variable then fails with "X_GEN_TAC: invalid variable".
+
+A failure of the rewriting kind has also occurred on a goal that the tactic
+handled successfully with a different state name. The {sname} used in that
+failing call is unknown.
 
 \USES
-Stepping a goal about an x86 machine state symbolically through the next
-instruction, exposing that instruction's effect as an equation on a fresh
-successor state.
+Use it to step a goal {eventually x86 P s} forward by one decoded instruction,
+so that the goal becomes a statement about the explicitly computed next state.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals whose
-conclusion is an {eventually x86} statement about an x86 machine state.
-{X86_BASIC_STEP_TAC} may behave differently on other goals.
+This entry covers only goals of the form {eventually x86 ...} in which the
+current state is a numbered state variable. {X86_BASIC_STEP_TAC} may behave
+differently on other goals.
 
 \LOCATION
 {x86/proofs/x86.ml}

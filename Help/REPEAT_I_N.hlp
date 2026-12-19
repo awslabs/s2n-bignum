@@ -3,31 +3,58 @@
 \TYPE {REPEAT_I_N : int -> int -> (int -> tactic) -> tactic}
 
 \SYNOPSIS
-Applies a tactic-valued function to each integer in a range, running the
-resulting tactics in sequence on the goal.
+{REPEAT_I_N i n t} runs the tactic {t} once for each index from {i} up to
+{n - 1}, in order, as {t i THEN t (i+1) THEN ... THEN t (n-1)}, so that each
+run acts on the goals the previous one left.
 
 \DESCRIBE
-{REPEAT_I_N i n t} takes a starting index {i : int}, an iteration count
-{n : int}, so that the indices used run from {i} up to but not including
-{i + n}, and a function {t : int -> tactic} giving, for each index, the tactic
-to apply at that step. The tactics generated for the successive indices are
-applied one after another to a single goal, as if chained with {THEN},
-producing one goal that carries the cumulative effect of the whole sequence.
-The conclusion is rewritten by the sequence (for instance stepping a
-machine-execution predicate forward, lowering a step count, or left unchanged
-while only assumptions change), and the assumption list is reshaped: new
-assumptions {z1 ... zp} are added and, in many cases, assumptions superseded by
-the iteration are removed, so the printed numbering of surviving assumptions
-can change. If {n} is zero, or the generated tactics do nothing to the goal,
-the goal is returned unchanged apart from added assumptions.
+{i : int} is the first index given to {t}. {n : int} is the exclusive upper
+index, so {t} is run {n - i} times, and when {i = n} the tactic is {ALL_TAC}
+and does nothing. {t : int -> tactic} is applied to each index in turn and
+makes the actual change to the goal. Every {t k} is computed when the tactic is
+built, before any goal is seen, so an exception raised while computing {t k} is
+raised at that point. Typical choices of {t} are an assumption-introducing
+tactic, a lockstep or single-step simulation tactic for a program, or a
+case-split-and-step tactic. The index argument is used either to name new
+variables or to pick the step.
+
+The result is whatever {t i THEN t (i+1) THEN ... THEN t (n-1)} produces on the
+evolving goal, and the change grows with {n}. When each run of {t} leaves
+exactly one goal, as with the kinds of {t} below, exactly one goal comes out,
+transformed in place, and no goal is closed or split. When {t} splits a goal,
+later runs are applied to every resulting subgoal, so the number of goals can
+multiply, and when {t} proves its goal, the goal is closed. Other assumptions
+pass through, or are rewritten as {t} decides. There are three kinds of
+outcome:
+
+- With an assumption-introducing {t}, it adds {n} new assumptions numbered by
+the index, and the conclusion is unchanged. For example, {n} = 8 or 16 adds 8
+or 16 indexed assumptions. Writing {a0 ... a(n-1)} for the new assumptions:
 {
-         A ?- t
-     ==================  REPEAT_I_N i n t
-         A' ?- u
+             A ?- c
+     =========================  REPEAT_I_N 0 n t
+      A, a0, ..., a(n-1) ?- c
 }
-\noindent where {A'} is {A} with assumptions {z1 ... zp} added and possibly
-some removed, and {u} is the conclusion after the whole sequence (possibly
-equal to {t}).
+\noindent - With a simulation {t}, it advances a symbolic execution by {n}
+steps. The assumptions about the old state are replaced by assumptions about
+the new state, and the step count in the conclusion goes down by {n}. Giving 16
+in place of a symbolic {n} steps the machine state 16 steps rather than all the
+way to the end. Giving 30 moves it forward exactly 30 steps.
+
+- With a case-split-and-step {t}, it advances the state, and the bound in a
+numeric assumption goes down by {n}.
+
+\FAILURE
+{REPEAT_I_N} fails whenever {t} fails on one of its runs, and the whole call
+then fails with that tactic's error. When {i <= n}, the failure comes from {t},
+not from {REPEAT_I_N} itself, which only runs {t} in sequence. When {i > n},
+the recursion never reaches {i = n}, so building {REPEAT_I_N i n t} recurses
+without end and raises {Stack_overflow} before any goal is touched. Failures of
+{t} arise on goals of the wrong shape for {t}:
+
+- an unrelated arithmetic, logic or existence goal; - a goal missing the
+program-loaded or register-value assumptions that {t} needs; - a goal with all
+its assumptions removed; - a goal with an extra state assumption added.
 
 \EXAMPLE
 {
@@ -58,12 +85,15 @@ equal to {t}).
 }
 
 \USES
-Running a loop whose body is a chain of state-stepping tactics over
-machine-code execution goals.
+Use {REPEAT_I_N} to repeat an indexed tactic a fixed number of times on a
+single goal, for example to introduce a numbered series of assumptions or
+abbreviations, or to step a symbolic program simulation forward by a chosen
+number of steps.
 
 \COMMENTS
-Only this single-goal outcome is described here, on goals of that machine-code
-execution form. {REPEAT_I_N} may behave differently on other goals.
+Only simulation and abbreviation uses are described here, all with {i} equal to
+0, so the effect of other start values is not covered. {REPEAT_I_N} may behave
+differently with other start indices or other kinds of {t}.
 
 \LOCATION
 {common/misc.ml}

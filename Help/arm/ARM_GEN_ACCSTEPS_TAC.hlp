@@ -3,47 +3,95 @@
 \TYPE {ARM_GEN_ACCSTEPS_TAC : (string -> tactic) -> thm * (thm option array) -> int list -> int list -> tactic}
 
 \SYNOPSIS
-Symbolically executes a block of machine instructions from the current state in
-an {eventually} goal, replacing the old state's assumptions with ones
-describing the new state and adding accumulated arithmetic (carry/product)
-equations for the designated steps.
+{ARM_GEN_ACCSTEPS_TAC acc_preproc th anums snums} steps an ARM program forward
+one instruction for each number {n} in {snums}, naming each new state {s}
+followed by {n}. At states whose numbers are also in {anums}, it rewrites the
+new register facts into carry or multiply facts about fresh variables.
 
 \DESCRIBE
-{acc_preproc : string -> tactic} maps a state name to a tactic used as
-preprocessing for that step; here it is a rule that rewrites the assumptions
-with one set of lemmas for selected state names and another otherwise.
-{th : thm * (thm option array)} supplies the execution/decoding data for the
-program, including a theorem about the program's byte length.
-{anums : int list} lists the step numbers for which accumulated arithmetic
-equations are produced, and {snums : int list} lists the step numbers to
-execute.
+The arguments are as follows. {acc_preproc : string -> tactic} is given the new
+state's name, and the resulting tactic is run at the accumulation states before
+the accumulation step; it can be any tactic, such as one that rewrites the
+assumptions with a rewrite list chosen by that state name.
+{th : thm * (thm option array)} is the program's execution theorem. Its first
+part states the length of the machine-code constant, and that constant is the
+one named in the goal's loaded-code assumption. {anums : int list} lists the
+states where accumulation happens. {snums : int list} lists the state numbers
+to step through, in order. If {snums} is empty, the goal is returned unchanged.
+Otherwise the goal's assumptions describe the current state, and the result is
+a single goal whose state {sk} is named after the last element of {snums}:
 {
-      A ?- eventually arm P t
-     ========================================  ARM_GEN_ACCSTEPS_TAC acc_preproc th anums snums
-      A' ?- eventually arm P u
+         A ?- eventually arm P s
+   =================================  ARM_GEN_ACCSTEPS_TAC acc_preproc th anums snums
+         A' ?- eventually arm P sk
 }
-\noindent The state argument {t} is replaced by the state {u} reached after
-executing the listed steps, with the predicate {P} unchanged. In the
-assumptions, all facts mentioning the previous state — register/memory/flag
-reads, the {aligned_bytes_loaded} fact, the accumulated {MAYCHANGE} relation,
-and the {PC} fact — are discharged and replaced by the corresponding facts
-about the new state, including an extended {MAYCHANGE} relation from the
-initial state and a new {read PC} fact. For the accumulation steps, new
-equations relating word values, carries and products are added. The unrelated
-side conditions (nonoverlapping, the input decomposition, previously derived
-bignum equalities) are retained. Thus {A'} keeps the state-independent part of
-{A}, adds the arithmetic equations, and replaces the state facts for {t} by
-those for {u}.
+\noindent It also applies to a goal {eventually_n arm k P s} in which {k} is a
+numeral, and each step decreases {k} by one.
+
+Each step removes every assumption that reads a state other than the new one,
+including hand-added facts about unrelated states. An assumption reading a
+component of the current state that the instruction does not write is carried
+over to the new state, for example {read X9 s0 = c} becomes {read X9 s1 = c}.
+Each step then adds the facts for the new state:
+
+- the code is still loaded ({aligned_bytes_loaded}); - the new program-counter
+value; - {read} equations for the registers, flags and memory words the
+instruction touched; - a {MAYCHANGE} assumption relating the initial state to
+the new one, which gains one component for each state component the instruction
+writes that it does not already list.
+
+Assumptions that read no state are kept, for example non-overlap facts and
+equations between plain variables.
+
+At a state {sn} whose number is in {anums}, when the first assumption reading
+the new state that matches one of the multiply, add or subtract patterns is
+found (not only the new register equation), its value is replaced by a fresh
+variable, and the arithmetic facts about that variable are added as
+assumptions; otherwise nothing is added at that state, as for a UMULH whose
+result was already rewritten to the {mulhi_} variable of an earlier MUL state.
+The fresh variables are named {mulhi_}/{mullo_} or {sum_}/{carry_} followed by
+{s} and the state number. After a MUL, the added facts are {&2 pow 64 * &(val
+mulhi_sn) + &(val mullo_sn) = &(val u) * &(val t)}, together with
+{word(...) = mulhi_sn} and {word(...) = mullo_sn}; after a UMULH, they are the
+same product equation together with {word (0 + val u * val t) = mullo_sn} and
+{word (val u * val t) = mullo_sn}. After an add or subtract with carry, the
+added fact is {&2 pow 64 * &(bitval carry_sn) + &(val sum_sn) = ...}, with a
+negated {&2 pow 64} for subtraction. The register equation then reads
+{read Xk sn = sum_sn}, or the analogous form with the multiply variable.
+
+If an assumption giving the value of a register that holds no store address is
+missing, {ARM_GEN_ACCSTEPS_TAC} still succeeds, but it produces fewer facts or
+facts of a different shape.
+
+\FAILURE
+{ARM_GEN_ACCSTEPS_TAC} fails when the goal has no assumptions, because it
+cannot find the facts it needs about the current state, such as the loaded-code
+fact. It fails with {tryfind} when the goal has no {MAYCHANGE} assumption. It
+fails when only the assumption fixing the register that holds the store
+addresses is missing, because it cannot prove that the memory writes leave the
+program code unchanged. It fails when {acc_preproc} fails at an accumulation
+state, since only the accumulation step after it is wrapped in {TRY}. It fails
+with {ARM_BASIC_STEP_TAC: neither eventually nor eventually_n} when the
+conclusion is an application to the state, such as {P s0}, that is neither an
+{eventually} nor an {eventually_n} goal. It fails with the error {ARM_CONV:
+can't find aligned_bytes_loaded} when the program counter is not given relative
+to the base address of the loaded-code assumption, as with
+{read PC s0 = word pc} and {aligned_bytes_loaded s0 (word q) ...}. It can also
+fail on a goal that has the loaded-code and program-counter assumptions when it
+is given another call's state lists. In that case the error says it cannot find
+the loaded code for the program counter, and the cause has not been determined.
 
 \USES
-Advancing a machine-code correctness proof in {eventually} form through a block
-of instructions, adding accumulated arithmetic equations for the designated
-steps.
+Use it in an {eventually arm} goal about a loaded ARM program to symbolically
+execute a run of instructions. At the chosen accumulation states it also
+introduces fresh variables with their multiply or carry arithmetic facts.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals of this
-{eventually} shape. {ARM_GEN_ACCSTEPS_TAC} may behave differently on other
-goals.
+Only goals with the constant {arm} in the conclusion, all from big-number
+squaring proofs, are described here. They involve two different programs. Only
+one {acc_preproc} function is covered, so its effect on its own is not shown.
+{anums} was always a variable whose contents are not shown.
+{ARM_GEN_ACCSTEPS_TAC} may behave differently with other arguments or goals.
 
 \LOCATION
 {arm/proofs/arm.ml}

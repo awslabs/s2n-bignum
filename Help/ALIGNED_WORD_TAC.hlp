@@ -3,23 +3,62 @@
 \TYPE {ALIGNED_WORD_TAC : tactic}
 
 \SYNOPSIS
-Discharges alignment claims in a goal's conclusion, either closing the goal or
-stripping a leading alignment conjunct.
+{ALIGNED_WORD_TAC} simplifies {aligned} conditions on 64-bit words in the
+conclusion using {aligned} facts among the assumptions, and leaves unchanged
+any goal whose conclusion has no {aligned}.
 
 \DESCRIBE
-Takes no arguments. The assumptions are left unchanged in every outcome. If the
-entire conclusion is an alignment assertion that follows from the assumptions,
-the goal is closed and no subgoals remain. If the conclusion is a conjunction
-whose leftmost conjunct is such an alignment assertion, that conjunct is
-discharged and the remaining conjuncts are left as the only subgoal:
+{ALIGNED_WORD_TAC} takes no arguments. It acts only when the conclusion
+contains the constant {aligned} at type {:num->int64->bool}. Otherwise the goal
+is returned unchanged, even when the assumptions contain {aligned} facts. This
+includes conclusions consisting only of {nonoverlapping_modulo} facts,
+arithmetic, an {eventually} claim or an existential.
+
+When it acts, it rewrites each {aligned k (word_add x (word n))} to
+{aligned k x} whenever {k} divides {n}. The same holds for {word_sub} and for
+either operand order. This normalisation is applied to the conclusion and to a
+normalised copy of every assumption that is exactly one {aligned} fact with a
+numeral width. {aligned} facts inside conjunctions or other compound
+assumptions are ignored unless they are split into separate assumptions first.
+The alignment width must be a numeral: with a variable width {k}, {aligned}
+terms are neither normalised nor matched against assumptions, so even
+{aligned k x ?- aligned k x} stays unchanged. The tactic then rewrites the
+conclusion with all of these normalised assumptions at once, so no order in
+which assumptions are tried is evident. It also simplifies state reads inside
+the address argument of {aligned}. It rewrites that argument with the
+assumptions only for {aligned} terms inside the left operand of the conclusion,
+such as its first conjunct, and not for a bare {aligned k y} conclusion or for
+later conjuncts: with the assumptions {y = word_add x (word 16)} and
+{aligned 16 x}, the conclusion {aligned 16 y /\ T} is proved while
+{aligned 16 y} stays unchanged. The assumptions themselves are never changed.
+
+The tactic closes the goal when {A} contains {aligned k (word_add x (word n))}
+and {k} divides {n}:
 {
-      A ?- t /\ u
-   ======================== ALIGNED_WORD_TAC
-      A ?- u
+   A ?- aligned k x
+   ================  ALIGNED_WORD_TAC
 }
-\noindent If the conclusion contains no such dischargeable alignment component,
-one subgoal identical to the input is produced, leaving goal and assumptions
-unchanged.
+\noindent It drops an {aligned} conjunct when {A} contains {aligned k x},
+either directly or after normalising, {k} divides {n}, and {t} is not changed
+by {REWRITE_TAC} with the normalised {aligned} assumptions:
+{
+   A ?- aligned k (word_add x (word n)) /\ t
+   =========================================  ALIGNED_WORD_TAC
+   A ?- t
+}
+{
+   A ?- aligned k x /\ t
+   =====================  ALIGNED_WORD_TAC
+   A ?- t
+}
+\noindent The tactic does not always close such goals. In one case an
+{aligned k x} conclusion stayed unchanged although an assumption with an offset
+divisible by {k} was present.
+
+\FAILURE
+{ALIGNED_WORD_TAC} fails with {RAND_CONV: Not a combination} when the
+conclusion contains {aligned} but is not a function applied to two arguments,
+for example {~aligned 16 x} or {?z. aligned 16 x}.
 
 \EXAMPLE
 {
@@ -35,14 +74,14 @@ unchanged.
 }
 
 \USES
-Applied to goals whose conclusions are alignment assertions,
-non-overlapping/range side conditions, or conjunctions thereof, to dispose of
-the alignment parts.
+Use it to discharge or strip {aligned} conditions on 64-bit addresses in the
+conclusion when matching {aligned} facts, possibly with offsets divisible by
+the alignment, are among the assumptions.
 
 \COMMENTS
-Only these three outcomes are described here, on goals whose conclusions are
-alignment assertions, non-overlapping/range side conditions, or conjunctions of
-these. ALIGNED_WORD_TAC may behave differently on other goals.
+Only alignment width 16 is covered here, and only addresses that are a plain
+word variable or that variable plus a constant. {ALIGNED_WORD_TAC} may behave
+differently on other goals.
 
 \LOCATION
 {common/alignment.ml}

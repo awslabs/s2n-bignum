@@ -3,37 +3,68 @@
 \TYPE {ABBREV_READ_TAC : thm -> thm list ref -> tactic}
 
 \SYNOPSIS
-ABBREV_READ_TAC adds the equation carried by a theorem argument as a new
-assumption, with its right-hand side replaced by a freshly generated
-abbreviation variable unless the right-hand side is already in a simple form,
-which is kept as is.
+{ABBREV_READ_TAC eqth append_to} adds the conclusion of {eqth}, an equation
+{read c s = u}, to the goal as a new assumption, replacing every occurrence of
+its right-hand side by a fresh variable unless the left-hand side reads the
+program counter (or, according to the source, the event list), in which case
+the equation is added unchanged.
 
 \DESCRIBE
-The first argument {eqth} is a theorem whose conclusion is an equation (or
-boolean equivalence) about reading a component of a machine state; its
-right-hand side is what gets abbreviated. The second argument {append_to} is a
-reference cell of type {thm list ref} which the tactic appends to as a side
-effect, with no visible effect on the goal. The conclusion of the goal is left
-unchanged, and the assumption list is extended at the end with a single new
-assumption {t = u} (or {t <=> u} for boolean reads), where {t} is the left-hand
-side of {eqth}'s conclusion and {u} is either a newly introduced variable
-standing for the right-hand side, or the right-hand side itself when it is
-already simple. All existing assumptions are retained unchanged, and none are
-discharged.
+The argument {eqth : thm} is the theorem whose conclusion is added. Its
+conclusion is one conjunct of a step theorem, either {read c s = u} or
+{read f s <=> u} for a flag {f}, and its hypotheses are the whole conjunction
+(written {C} below). The component {c} that is read and the term {u} come only
+from {eqth}. The argument {append_to : thm list ref} is a reference. According
+to the source, each abbreviating equation {u = v} is pushed onto this reference
+instead of being put into the goal. The push happens when the tactic is
+applied, even if the step is then rejected as an invalid tactic, so the
+reference can hold abbreviations that no goal uses.
+
+For a read of a register, vector register, memory or flag, where {u} does not
+occur in {c}, the rule is:
 {
-       A ?- t'
-     ========================  ABBREV_READ_TAC eqth append_to
-       A, t = u ?- t'
+             A ?- t
+   ============================  ABBREV_READ_TAC (C |- read c s = u) append_to
+      A, read c s = v ?- t
 }
+\noindent Every occurrence of {u} in the conclusion of {eqth} is replaced by
+{v}, so a memory address equal to {u} is replaced as well. For a flag the new
+assumption is {read f s <=> v}, except that when {u} is {T} it is {read f s},
+and when {u} is {F} it is {~read f s}. Here {v} is a fresh variable of the type
+of {u}, named {temp_} followed by the value of a global counter, with a prime
+added when that name already occurs free in the goal. For a read of the program
+counter, {u} is kept:
+{
+             A ?- t
+   ============================  ABBREV_READ_TAC (C |- read PC s = u) append_to
+      A, read PC s = u ?- t
+}
+\noindent A conclusion that is not an equation, such as {~read f s}, is added
+unchanged after a log message, with no abbreviation. The new assumption carries
+no label, and no existing assumption is removed or changed. The tactic does not
+check {eqth} against the goal. It adds the assumption in the same way to goals
+with a duplicated or extra assumption, and to goals that are unrelated or that
+mention a different machine state, provided the hypotheses of {eqth} are
+assumptions of the goal.
+
+\FAILURE
+ABBREV_READ_TAC fails with {LHS is not read ..?} when the conclusion of {eqth}
+is an equation whose left-hand side is not a read. When the hypotheses of
+{eqth} are not among the assumptions of the goal, for example on a goal with no
+assumptions, the step is rejected as an invalid tactic
+({VALID: Invalid tactic}).
 
 \USES
-Use on a goal to record a state-read equation as an assumption while
-abbreviating its right-hand side by a variable.
+Use it to record one conjunct of a step theorem about a machine-state read as
+an assumption of a program-equivalence goal, abbreviating the value read by a
+fresh {temp_} variable except for program-counter reads.
 
 \COMMENTS
-Only this one kind of outcome is described here, on goals whose conclusion is a
-nested {eventually_n} statement with a large assumption list of state-read
-equations. ABBREV_READ_TAC may behave differently on other goals.
+This entry covers calls on program-equivalence goals in which {eqth} reads a
+register, flag, vector register or the program counter, and in which
+{append_to} is always the same reference, {store_to}. What {append_to} controls
+is therefore not established here beyond the source's account above.
+ABBREV_READ_TAC may behave differently with other arguments.
 
 \LOCATION
 {common/equiv.ml}

@@ -3,37 +3,54 @@
 \TYPE {ASSUME_CALLEE_SAFETY_TAC : thm -> string -> tactic}
 
 \SYNOPSIS
-Adds the body of an existentially-quantified safety theorem to the assumption
-list, with its leading existential witness replaced by a freshly named
-constant-like variable, leaving the goal's conclusion untouched.
+ASSUME_CALLEE_SAFETY_TAC takes a theorem {?f. P f} and adds its body, with {f}
+replaced by a fresh variable {f_events_calleeN}, to the goal as a labelled
+assumption, leaving the conclusion unchanged.
 
 \DESCRIBE
-{ASSUME_CALLEE_SAFETY_TAC callee_safety_proof asmname} takes a theorem
-{callee_safety_proof} whose outermost existential quantifier is stripped, so
-that its remaining (universally quantified, implicational {ensures}) body
-becomes a new assumption, and a string {asmname} giving the label attached to
-that assumption; when {asmname} is the empty string the assumption is added
-unlabelled. The existentially bound function is replaced throughout the body by
-a fresh generated name, so the added assumption mentions that new name instead
-of the bound variable. The resulting assumption {th'} is placed at the
-highest-numbered position; all assumptions already present are kept in place,
-with their labels.
+The first argument, {callee_safety_proof : thm}, is a theorem of the form
+{|- ?f. P f}. The second argument, {asmname : string}, is the label given to
+the new assumption. A non-empty string appears as that label; with {""} the
+assumption is printed with no label.
+
+The bound variable {f} is replaced by a new variable {f_events_calleeN} of the
+same type as {f}, and {P f_events_calleeN} is added as an assumption:
 {
-      A ?- t
-      ==================================  ASSUME_CALLEE_SAFETY_TAC th asmname
-      A, asmname: th' ?- t
+              A ?- t
+   ==============================  ASSUME_CALLEE_SAFETY_TAC (|- ?f. P f) asmname
+     A, P f_events_calleeN ?- t
 }
+\noindent The added assumption is exactly the body {P} with the new variable
+substituted. It keeps the universal quantifiers of {P} in their order,
+including an extra trailing one where the theorem has it, such as an event-tail
+variable. The numeric suffix {N} comes from a counter that is incremented each
+time ASSUME_CALLEE_SAFETY_TAC is given its two arguments, that is, when the
+tactic is built and not when it is applied to a goal, so successive calls
+produce different variable names. Because OCaml evaluates the right-hand
+operand of a chain such as {tac1 THEN tac2} first, two ASSUME_CALLEE_SAFETY_TAC
+calls in one chain get their suffixes in the reverse of the order in which they
+run. The existing assumptions {A}, including those added by earlier calls to
+ASSUME_CALLEE_SAFETY_TAC, remain alongside the new one.
+
+\FAILURE
+ASSUME_CALLEE_SAFETY_TAC fails with {dest_binder} when the conclusion of the
+theorem is not existentially quantified; this failure occurs as soon as the
+tactic is given its arguments. The name {f_events_calleeN} is not checked for
+freshness: if it already occurs free in the goal or the assumptions,
+ASSUME_CALLEE_SAFETY_TAC fails with {X_CHOOSE_TAC: invalid variable} and does
+not choose another name.
 
 \USES
-Applied to a goal whose conclusion is an existential over an {ensures}-style
-safety specification, to make available as a labelled assumption the
-witness-instantiated body of a similar existential safety theorem.
+Use ASSUME_CALLEE_SAFETY_TAC to bring a callee's existentially quantified
+safety theorem into the assumptions, with a fresh events-function variable and
+a chosen label, while proving a goal.
 
 \COMMENTS
-Only this one kind of outcome is described here, always with a theorem whose
-statement is an existential over an {ensures}-style safety specification and a
-goal whose conclusion is a similar existential. {ASSUME_CALLEE_SAFETY_TAC} may
-behave differently on other theorems or goals.
+This entry covers only goals whose conclusion is an existential over an events
+function wrapping an {ensures} specification. The theorem argument covered is a
+callee's safety statement of the same shape, whose outer existential is over
+the events function. ASSUME_CALLEE_SAFETY_TAC may behave differently on other
+goals or theorems.
 
 \LOCATION
 {common/safety.ml}

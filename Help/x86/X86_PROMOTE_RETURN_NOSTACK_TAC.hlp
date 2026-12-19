@@ -3,38 +3,64 @@
 \TYPE {X86_PROMOTE_RETURN_NOSTACK_TAC : thm -> thm -> tactic}
 
 \SYNOPSIS
-Proves a top-level {ensures} specification for a stack-free x86 subroutine (one
-that only pops a return address) from a specification of its body, either
-discharging the goal outright or, for event/memory-safety style goals, reducing
-it to a residual goal about the event trace.
+{X86_PROMOTE_RETURN_NOSTACK_TAC mc core} proves the full "callable" correctness
+goal of an x86 routine that uses no stack, starting from a correctness theorem
+{core} that stops just before the routine's final return instruction.
 
 \DESCRIBE
-{X86_PROMOTE_RETURN_NOSTACK_TAC mc core} takes {mc}, a theorem naming (or
-giving the byte-list definition of) the full machine-code program appearing in
-the goal, and {core}, the correctness/safety theorem for the body of that
-program, stated with {BUTLAST} of the code and an explicit end-of-body program
-counter. The goal is assumption-free and universally quantified (optionally
-also existentially quantified over an event function); its antecedent is a
-conjunction or {ALL (nonoverlapping ...)} list of separation and alignment side
-conditions, and its conclusion is an {ensures} triple for the whole program
-whose pre- and postconditions refer to the stack pointer and return address. In
-many cases the tactic closes the goal; otherwise it yields one subgoal:
+The argument {mc : thm} defines the routine's machine code as an explicit list
+of byte words. It names the same code that {core} and the goal refer to.
+
+The argument {core : thm} is the routine's correctness theorem. It is
+universally quantified and may have nonoverlapping preconditions. It is an
+{ensures x86} triple over {BUTLAST} of the code. Its postcondition has the
+instruction pointer at {pc} plus the code length minus one. Its frame usually
+names specific registers, {SOME_FLAGS} and {events}, plus any memory the
+routine writes. Neither {SOME_FLAGS} nor {events} is required, provided the
+goal's frame subsumes {core}'s frame.
+
+The tactic closes a goal of the following shape and leaves no subgoals:
 {
-         ?- t
-     ==============================  X86_PROMOTE_RETURN_NOSTACK_TAC mc core
-         A ?- u
+   A ?- !x1 ... xn pc stackpointer returnaddress.
+          h ==> ensures x86
+            (\s. bytes_loaded s (word pc) code /\ read RIP s = word pc /\
+                 read RSP s = stackpointer /\
+                 read (memory :> bytes64 stackpointer) s = returnaddress /\
+                 C_ARGUMENTS [...] s /\ ...)
+            (\s. read RIP s = returnaddress /\
+                 read RSP s = word_add stackpointer (word 8) /\ ...)
+            (MAYCHANGE [RSP] ,, MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,, ...)
+   ========================================================================  X86_PROMOTE_RETURN_NOSTACK_TAC mc core
 }
-\noindent Here all universal variables have been stripped and {A} collects: the
-side conditions of the antecedent in expanded form ({nonoverlapping} unfolded
-to {nonoverlapping_modulo} on the word values, and {LENGTH} of the code
-evaluated to a numeral); the instantiated conclusions of {core}, including the
-memory-access-bounds fact and, when {core} is existentially quantified over an
-event function, an equation naming a witness function; and assumptions
-describing two states {z1 ... zp} — code loaded, the saved return address, a
-{MAYCHANGE} relation between them, and the resulting program counter, stack
-pointer and event list. The remaining goal {u} is the existential event-trace
-statement from the postcondition, with the event list instantiated to the
-concrete trace built from the body's events, a stack load and a jump.
+\noindent The antecedent {h ==>} is absent when {core} has no precondition.
+When it is present, {h} has two parts. The first is {core}'s nonoverlapping
+conditions, with {LENGTH code} in place of the numeric length. The second is a
+condition that the 8-byte return-address slot at {stackpointer} does not
+overlap the memory the routine writes. The rest of the precondition and
+postcondition matches {core}. The ABI part of the frame may be written as
+{MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI} or already expanded into explicit
+register and flag lists. Unrelated assumptions in {A} do not stop the tactic,
+except as noted under Failure.
+
+\FAILURE
+{X86_PROMOTE_RETURN_NOSTACK_TAC} requires {core} to be existential exactly when
+the goal's conclusion is. When the conclusion is existential and {core} is not,
+it fails at once with a check of its own. An existential {core} used on a goal
+whose conclusion is not existential also fails at once with the same check.
+Applying {X86_PROMOTE_RETURN_NOSTACK_TAC} to {mc} and {core} fails before any
+goal is seen when {core} is neither universally nor existentially quantified,
+or when its precondition does not begin with {bytes_loaded s (word pc) (BUTLAST
+l)}. The tactic fails when the goal's frame does not subsume {core}'s frame,
+for example when {core}'s frame names a callee-saved register such as {RBX}.
+When the goal's antecedent lacks the condition that the return-address stack
+slot does not overlap the memory the routine writes, the tactic cannot finish
+proving that the code, the stack slot and the return address survive the
+routine's state changes, and it fails. It can also fail with an
+invalid-variable error when an assumption mentions a free state variable named
+{s0} or {s1}, which are the names the tactic gives the initial state and the
+state after its single simulated return step. Assumptions with other free
+variables do not stop it, including other state names, {pc}, and names the goal
+binds.
 
 \EXAMPLE
 {
@@ -58,13 +84,16 @@ concrete trace built from the body's events, a stack load and a jump.
 }
 
 \USES
-Promoting a body-level specification to a full subroutine {ensures}
-specification, closing such a goal or leaving only the event-trace obligation.
+Use {X86_PROMOTE_RETURN_NOSTACK_TAC} to turn a stackless x86 routine's core
+correctness theorem, which ends just before the final return, into the full
+callable {ensures} goal with the return address on the stack and the ABI frame.
 
 \COMMENTS
-Only these two outcomes are described here, on assumption-free goals of this
-{ensures}-promotion shape. {X86_PROMOTE_RETURN_NOSTACK_TAC} may behave
-differently on other goals.
+This entry covers only universally quantified {ensures} goals with the
+return-address layout shown above. It does not cover a safety (existential)
+form of {core}. It also covers only cases where {mc}, {core} and the goal all
+refer to the same routine. {X86_PROMOTE_RETURN_NOSTACK_TAC} may behave
+differently when they disagree.
 
 \LOCATION
 {x86/proofs/x86.ml}

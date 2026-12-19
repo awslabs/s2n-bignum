@@ -3,32 +3,45 @@
 \TYPE {DISCARD_FLAGS_TAC : tactic}
 
 \SYNOPSIS
-DISCARD_FLAGS_TAC deletes from the assumption list those assumptions that
-describe the value of a processor flag in a state, leaving the conclusion
-unchanged.
+{DISCARD_FLAGS_TAC} takes no arguments and deletes every assumption of the form
+{read F s <=> u} that gives the value of one of the ARM condition flags NF, ZF,
+CF or VF in some state, leaving the conclusion unchanged.
 
 \DESCRIBE
-DISCARD_FLAGS_TAC takes no arguments. It discards every assumption of the form
-{read F s <=> u}, where {F} is one of the condition-flag components and {s} a
-state variable, and keeps all other assumptions in their relative order, so the
-numbering of the surviving assumptions shifts down. One, several, or all four
-such flag assumptions may be dropped in a single application, depending on
-which are present.
+{DISCARD_FLAGS_TAC} always produces exactly one goal:
 {
-        A ?- t
-     ================  DISCARD_FLAGS_TAC
-        A' ?- t
+         A ?- t
+     ============== DISCARD_FLAGS_TAC
+         A' ?- t
 }
-\noindent where {A'} is {A} with the flag-reading equivalences removed.
+\noindent Here {A'} is {A} with every assumption of the form {read F s <=> u}
+removed, where {F} is one of NF, ZF, CF or VF and {s} and {u} are any state and
+any term. The tactic is implemented as a match against {read CF s = y},
+{read ZF s = y}, {read NF s = y} and {read VF s = y}. A flag assumption that
+does not have this form at the top level is kept: a bare {read CF s}, a negated
+{~read ZF s}, a reversed {b <=> read NF s}, or a flag equation inside a
+conjunction such as {(read ZF s <=> e) /\ x = 1}.
+
+The value {u} is unrestricted: it may be a plain variable, a negated variable,
+or a large word or integer expression. Every matching assumption is removed,
+wherever it appears in the printed goal, and duplicate copies are removed too.
+
+All other assumptions are kept in their original order. These include reads of
+registers, memory or the PC in the same state. They also include assumptions
+that merely mention a flag, such as {MAYCHANGE} facts. When no assumption
+matches, the goal is returned unchanged and the tactic still succeeds. This
+happens, for example, when the goal has no assumptions or has no flag reads.
 
 \USES
-Applied to goals whose assumption lists contain flag-reading equivalences
-alongside other register, memory and arithmetic assumptions, to clear the flag
-assumptions away.
+Use {DISCARD_FLAGS_TAC} in ARM symbolic-execution proofs to clear the
+assumptions about NF, ZF, CF and VF values from the assumption list while
+keeping the rest of the machine-state facts and the conclusion.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals of the above
-form. DISCARD_FLAGS_TAC may behave differently on other goals.
+The behaviour described here is from ARM symbolic-execution proofs in which the
+flag assumptions concern the current machine state, and from unrelated goals,
+which {DISCARD_FLAGS_TAC} leaves unchanged. {DISCARD_FLAGS_TAC} may behave
+differently in other settings.
 
 \LOCATION
 {arm/proofs/arm.ml}

@@ -3,44 +3,66 @@
 \TYPE {ENSURES_EVENTS_WHILE_UP2_TAC : term -> term -> term -> term -> tactic}
 
 \SYNOPSIS
-Reduces an {ensures} goal about a counted loop to a single conjunctive goal
-consisting of a nonzero-trip-count side condition, an entry {ensures}, a
-universally quantified per-iteration {ensures}, and an exit {ensures}, all
-stated with a supplied loop invariant.
+{ENSURES_EVENTS_WHILE_UP2_TAC k pc1 pc2 loop_inv} splits an {ensures arm} goal
+whose postcondition event trace contains {ENUMERATEL k ...} into one
+conjunction of four parts: {k} is nonzero, the code reaches the loop head, one
+loop iteration is correct for each counter value, and the code goes from the
+loop exit to the original postcondition. The loop invariant is {loop_inv} with
+an event-trace clause added.
 
 \DESCRIBE
-The arguments are {k:term}, the loop trip count; {pc1:term}, the address at
-which each iteration body begins; {pc2:term}, the address reached when the loop
-exits; and {loop_inv:term}, a function {\i s. ...} giving the invariant on the
-state at iteration index {i}. The invariant is combined with the loading/{pc}
-conditions and with an event-trace component built from the goal's original
-event postcondition, instantiated at {0}, at {i} and {i+1}, and at {k}.
+The arguments are as follows.
+
+- {k} is the iteration count, a {:num} term. It may be a numeral or a compound
+term, and it must be syntactically equal to the {ENUMERATEL} count in the
+postcondition's event trace. - {pc1} is the loop-head address. It may be an
+arbitrary {:num} term and is copied in verbatim. - {pc2} is the loop-exit
+address. It may equal {pc1}. - {loop_inv} is a two-argument lambda
+{\i s. body}. Its body is instantiated at {0}, {i}, {i + 1} and {k} with no
+arithmetic simplification, and an {exists e2} trace clause is added to it.
+
+The goal is {A ?- ensures arm P Q C}. Here {P} begins with a program-loaded
+conjunct {d s} and a {read PC s = word ...} conjunct. {Q} contains {exists e2.
+r /\ e2 = APPEND t_epi (APPEND (ENUMERATEL k f) t_pro) /\ m}. Write {J j s} for
+{body[j/i] /\ (exists e2. r /\ e2 = APPEND (ENUMERATEL j f) t_pro /\ m)}. Then:
 {
-      A ?- ensures ...
-     ==================================  ENSURES_EVENTS_WHILE_UP2_TAC k pc1 pc2 loop_inv
-      A ?- ~(k = 0) /\ ensures ... /\
-           (forall x1. x1 < k /\ ~(x1 = k) /\ ~(k = 0) /\ 0 < k ==> ensures ...) /\
-           ensures ...
+                            A ?- ensures arm P Q C
+   ==================================================================  ENSURES_EVENTS_WHILE_UP2_TAC k pc1 pc2 (\i s. body)
+   A ?- ~(k = 0) /\
+        ensures arm P (\s. d s /\ read PC s = word pc1 /\ J 0 s) C /\
+        (!i. i < k /\ ~(i = k) /\ ~(k = 0) /\ 0 < k
+             ==> ensures arm (\s. d s /\ read PC s = word pc1 /\ J i s)
+                   (\s. d s /\ read PC s = word (if i + 1 < k then pc1 else pc2) /\
+                        J (i + 1) s) C) /\
+        ensures arm (\s. d s /\ read PC s = word pc2 /\ J k s) Q C
 }
-\noindent The first {ensures} goes from the original precondition to the
-invariant at {0} with program counter {pc1}; the quantified one goes from the
-invariant at {x1} to the invariant at {x1 + 1}, with program counter {pc1} on
-entry and the conditional address ({pc1} if {x1 + 1 < k}, else {pc2}) on exit;
-the last goes from the invariant at {k} with program counter {pc2} to the
-original postcondition. The frame/{MAYCHANGE} (or trivial relation) component
-of the original {ensures} is reused in each conjunct.
+\noindent The epilogue {t_epi} is dropped from the invariant's trace. The other
+conjuncts {r} and {m} of the {exists e2} body are copied unchanged. The frame
+{C} is carried into every {ensures}, and no separate goal about it remains.
+
+When {P} also contains an {exists e2}, the trace in {Q} has the form {APPEND
+(APPEND t_epi (APPEND (ENUMERATEL k f) t_pro)) t_prev}. The invariant's trace
+is then {APPEND (ENUMERATEL j f) (APPEND t_pro t_prev)}.
+
+The tactic still succeeds when the PC conjunct of {Q} is missing.
+
+\FAILURE
+{ENSURES_EVENTS_WHILE_UP2_TAC} fails in the following cases, among others: -
+{k} is not syntactically the same term as the {ENUMERATEL} count in the
+postcondition trace, for example when the arguments come from a proof about a
+different loop. - The conclusion is not an {ensures} statement. - The goal is
+an {ensures} goal whose postcondition has no {exists e2} subterm.
 
 \USES
-Applied to {ensures} goals for machine-code programs whose postconditions carry
-an existentially quantified event trace, to split verification of a counted
-loop into entry, per-iteration and exit obligations stated with a chosen
+Use it on an {ensures arm} goal whose postcondition trace enumerates {k} loop
+iterations with {ENUMERATEL}, to reduce it to separate obligations: entry to
+the loop, a single iteration, and exit from the loop, under a supplied
 invariant.
 
 \COMMENTS
-Only this one kind of transformation is described here, on {ensures} goals for
-machine-code programs whose postconditions carry an existentially quantified
-event trace. {ENSURES_EVENTS_WHILE_UP2_TAC} may behave differently on other
-goals.
+This entry covers only goals whose conclusion is an {ensures arm} statement,
+whose program counter is {PC}, and whose trace variable is named {e2}.
+{ENSURES_EVENTS_WHILE_UP2_TAC} may behave differently on other goals.
 
 \LOCATION
 {common/consttime.ml}

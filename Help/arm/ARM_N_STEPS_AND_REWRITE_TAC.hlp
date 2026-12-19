@@ -3,52 +3,95 @@
 \TYPE {ARM_N_STEPS_AND_REWRITE_TAC : thm * (thm option array) -> int list -> int list -> (int * thm) list ref -> term list list option -> tactic}
 
 \SYNOPSIS
-Symbolically executes the second program of a two-program equivalence goal for
-the listed instruction steps, replacing the inner step count by zero and
-recording the resulting final-state facts as assumptions.
+{ARM_N_STEPS_AND_REWRITE_TAC} symbolically runs the right-hand program of a
+two-program {eventually_n} equivalence goal for a list of steps, adds the
+resulting state facts as assumptions written with the abbreviations already
+used for the left program's state, and leaves one goal.
 
 \DESCRIBE
-{ARM_N_STEPS_AND_REWRITE_TAC execth snums inst_map abbrevs
-regs_to_avoid_abbrev} takes {execth : thm * (thm option array)}, the pair of
-code-length theorem and per-instruction execution theorems that drive the
-stepping; {snums : int list}, the list of step numbers to execute;
-{inst_map : int list}, a mapping of instruction positions used alongside the
-step numbers; {abbrevs : (int * thm) list ref}, a mutable store of abbreviation
-theorems for intermediate values, read and extended during the run; and
-{regs_to_avoid_abbrev : term list option}, optionally the lists of register
-terms whose values are not to be abbreviated ({None} to abbreviate freely).
+The tactic takes five arguments:
 
-It applies to a goal whose conclusion is a nested {eventually_n} goal with
-outer count already zero and inner count equal to the number of steps to run.
-The tactic rewrites the conclusion so that the inner count is zero as well, the
-inner predicate is applied to the newly reached state variable, and the two
-bound state variables of the nested predicates are renamed accordingly. Among
-the assumptions it discharges the facts describing the initial state of the
-executed program (its loaded code, program counter, register and memory reads,
-and the trivial {MAYCHANGE} reflexivity fact), and in their place adds a large
-block of facts about the final state: loaded code, program counter,
-register/flag/memory reads expressed via abbreviation variables, an event-list
-equation, and an accumulated {MAYCHANGE} relation between the initial and final
-states. Assumptions not referring to the executed program's states are
-retained, though they may be reordered in the printed list.
+- {execth : thm * (thm option array)} is the execution theorem of the
+right-hand program. Its first part gives the length of the machine code. -
+{snums : int list} lists the steps to take. The inner {eventually_n} count {n}
+must be a numeral at least as large as the number of steps. It becomes {n}
+minus the number of steps, which is {0} when the two are equal, as in the rule
+below. The final right-hand state {sn'} is named {sN'}, where {N} is the last
+number in {snums}. - {inst_map : int list} picks, for each right-hand step, the
+matching left-program instruction whose abbreviations apply. -
+{abbrevs : (int * thm) list ref} holds abbreviation equations. The new state
+equations of each step are rewritten with the entries of {abbrevs} for the
+mapped left instruction, so the new right-state assumptions use the same
+{temp_…} names as the left-state assumptions. The exceptions are listed below.
+- {regs_to_avoid_abbrev : term list list option} lists state components that
+are exempt from abbreviation. Its length must equal that of {snums}.
+
+Here {s} is the left program's state and {s0'} the right program's state:
 {
-       A ?- t
-       ================================  ARM_N_STEPS_AND_REWRITE_TAC execth snums inst_map abbrevs regs_to_avoid_abbrev
-       A' ?- u
+   A ?- eventually_n arm 0 (\s1'. eventually_n arm n (\s2'. P s1' s2') s0') s
+   ============================================================================  ARM_N_STEPS_AND_REWRITE_TAC execth snums inst_map abbrevs regs_to_avoid_abbrev
+   A' ?- eventually_n arm 0 (\s2''. eventually_n arm 0 (\s2'. P s2'' s2') sn') s
 }
-\noindent Here {A'} is {A} with the executed program's initial-state
-assumptions dropped and the final-state assumptions added, and {u} is {t} with
-the remaining step count reduced to zero.
+\noindent The inner start state becomes the new state {sn'}, and the outer
+bound variable is renamed. {A'} is obtained from {A} as follows:
+
+- Every assumption that reads {s0'} is removed. - Assumptions about {s} of the
+forms {read c s = …}, {read c s}, {~(read c s)}, {aligned_bytes_loaded s …},
+{bytes_loaded s …} and {MAYCHANGE … s} are kept. Other assumptions about {s},
+such as {Q (read X3 s)}, are removed. The other side conditions (non-overlap,
+alignment and so on) are kept. - New assumptions about {sn'} are added:   - the
+right-hand code is loaded at {sn'};   - {read PC sn' = …};   -
+{read events sn' = …} when {A} has an assumption {read events s0' = …} (if it
+has none, as with a register-only instruction such as {ADD}, no events
+assumption is added);   - {MAYCHANGE … s0' sn'};   - one equation or flag
+equivalence for each register, flag and memory word that was written. Its value
+is given by an abbreviation variable shared with the left-state assumptions,
+except in three cases: flags that are not equations, components listed in
+{regs_to_avoid_abbrev}, and values written by a store instruction. These keep
+their unabbreviated values, for example {read X0 s1' = word_add a b}. An
+equation whose value matches no abbreviation for the mapped left instruction is
+not added at all;   - facts about {s0'} for components the steps do not change,
+carried over to {sn'}, for example {read X1 sn' = b} and {R (read X1 sn')}.
+
+When {snums} is empty (a replay), no step is taken. The conclusion and all
+assumptions are kept, and only the order of the assumptions changes.
+
+\FAILURE
+{ARM_N_STEPS_AND_REWRITE_TAC} fails in the following cases. The first two come
+from the symbolic stepping the tactic does internally:
+
+- {ARM_N_STEPS_AND_REWRITE_TAC} fails when no assumption says that the program
+of {execth} is loaded at the inner {eventually_n} start state. Examples are a
+goal with no assumptions at all, a goal whose one code-loaded assumption for
+that state has been removed, and a goal from another proof step in which that
+state has a different program loaded or has no assumptions about it. - It also
+fails when it cannot prove that the memory writes made during stepping leave
+the right program's code alone. An example is a goal from which the assumption
+that the written memory region does not overlap the right program's code has
+been removed. - It fails with {tryfind} when there is no {MAYCHANGE} assumption
+ending at the inner start state. - It fails with
+{mk_numeral: negative argument} when there are more steps than the inner
+{eventually_n} count. - It fails with {ARM_N_STEPS_AND_REWRITE_TAC}, after
+printing a length mismatch, when, for some step, the number of {abbrevs}
+entries for the mapped left instruction differs from the number of that step's
+equations to be abbreviated. An example is an empty {abbrevs}.
 
 \USES
-Advancing a nested {eventually_n} program-equivalence goal by symbolically
-running the given steps of its second program, so that the proof can continue
-from the final state.
+Use it on a two-program {eventually_n} equivalence goal whose outer count is
+{0}, to step the right-hand program through its instructions and record its
+resulting state in terms of the left program's abbreviations.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals of this nested
-{eventually_n} equivalence shape. {ARM_N_STEPS_AND_REWRITE_TAC} may behave
-differently on other goals.
+Only successful outcomes of one kind are described here. The outer
+{eventually_n} count is already {0}, and the inner state carries a code-loaded
+assumption for the program of {execth}, which is the code loaded at the inner
+(right-hand) state. The calls covered use {snums} equal to
+{1--(List.length inst_map)} (or empty, for a replay), a single fixed value of
+{inst_map}, {abbrevs} equal to {state_to_abbrevs}, and {regs_to_avoid_abbrev}
+equal to {None} except in one case with {Some regs_no_abbrev}. The separate
+effects of {inst_map} and {regs_to_avoid_abbrev} are therefore not shown here,
+and {ARM_N_STEPS_AND_REWRITE_TAC} may behave differently with other arguments
+or goals.
 
 \LOCATION
 {arm/proofs/equiv.ml}

@@ -3,33 +3,44 @@
 \TYPE {DISCARD_FLAGS_TAC : tactic}
 
 \SYNOPSIS
-Deletes from the assumption list those assumptions describing the value of a
-processor condition-flag component in a given state, leaving the conclusion
-unchanged.
+{DISCARD_FLAGS_TAC} deletes every assumption of the form {read F s <=> t},
+where {F} is one of the six x86 flags CF, PF, AF, ZF, SF or OF, and changes
+nothing else.
 
 \DESCRIBE
-DISCARD_FLAGS_TAC takes no arguments. It drops every assumption whose left-hand
-side is a read of a flag component in some state, keeping all other assumptions
-(register and memory reads, arithmetic side conditions, frame/{MAYCHANGE}
-facts, the loaded-code fact) in their original relative order; some flag
-assumptions stated in other syntactic forms are left in place. The number of
-assumptions removed varies, and several flag assumptions may be discarded at
-once.
+{DISCARD_FLAGS_TAC} takes no arguments. It removes each assumption whose whole
+statement equates a read of one of the six flags with some term,
+{read F s <=> t}, for any state {s} and any right-hand side {t}. The right-hand
+side may be a plain variable, an undefined-value variable or a large
+expression. If such an assumption occurs twice, both copies are removed. All
+other assumptions stay in place, nothing is added, and the conclusion is never
+touched, so a conclusion {t ==> u} keeps its antecedent:
 {
-       A ?- t
-    ================ DISCARD_FLAGS_TAC
-       A' ?- t
+       A ?- u
+     ==========  DISCARD_FLAGS_TAC
+       A' ?- u
 }
-\noindent where {A'} is the resulting subset of {A}.
+\noindent Here {A'} is {A} with those flag assumptions taken out. The
+implementation matches each assumption against the pattern {read F s = y} for
+each flag. For that reason an assumption that only mentions a flag is kept,
+such as a bare {read F s}, a {~read F s}, or a {MAYCHANGE} list naming the
+flags. Only equations with the flag read on the left are removed, so a reversed
+one such as {x <=> read OF s} is kept. Assumptions that equate a register or
+memory read with a value are also kept. When no assumption matches, including
+when there are no assumptions, the goal is returned unchanged.
+
+\FAILURE
+{DISCARD_FLAGS_TAC} never fails, so it cannot be used to test whether flag
+assumptions are present.
 
 \USES
-Pruning stale condition-flag information from the assumptions of goals arising
-in x86 machine-state reasoning.
+Use it on x86 symbolic-simulation goals to clear out assumptions that fix the
+values of the CF, PF, AF, ZF, SF and OF flags, leaving the rest of the goal as
+it was.
 
 \COMMENTS
-Only this single-subgoal, assumption-pruning behaviour is described here, on
-goals arising from x86 machine-state reasoning. DISCARD_FLAGS_TAC may behave
-differently on other goals.
+This entry covers x86 symbolic-simulation goals and a few unrelated goals. The
+unrelated goals had no flag assumptions and were returned unchanged.
 
 \LOCATION
 {x86/proofs/x86.ml}

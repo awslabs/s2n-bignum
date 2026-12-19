@@ -3,27 +3,53 @@
 \TYPE {IBT_WRAP_TAC : tactic -> tactic}
 
 \SYNOPSIS
-Proves an {ensures} goal about a program whose byte list is an {APPEND} of a
-fixed four-byte prefix with an inner program, by reducing it to the
-corresponding {ensures} property of the inner program starting four bytes later
-and discharging the residual side conditions with a supplied tactic.
+{IBT_WRAP_TAC discharge_inner} proves an x86 {ensures} goal for code that
+begins with a fixed four-byte prefix. It strips the prefix and has
+{discharge_inner} prove the same {ensures} statement for the remaining code,
+starting at {pc + 4}.
 
 \DESCRIBE
-{IBT_WRAP_TAC} takes one argument, {discharge_inner : tactic}, which is used to
-finish off the leftover subgoals of the reduction, typically by matching them
-against an available assumption about the inner program, and sometimes by
-instantiating a previously obtained inner {ensures} theorem and settling the
-remaining non-overlapping/offset conditions. It applies to a goal whose
-conclusion is an {ensures} specification for code of the form
-prefix-appended-to-inner-program at a program counter, where the assumptions
-{A} are either an {ensures} statement for the inner program at the shifted
-program counter, or separation/bounds facts about the code, stack and output
-buffers. The goal is closed outright, its assumptions being consumed:
+The goal must have the form {A ?- ensures x86 (\s. bytes_loaded s (word pc)
+(APPEND [word 243; word 15; word 30; word 250] mc) /\ read RIP s = word pc /\ P
+s) Q R}. The tactic generates four obligations:
+
+1. {R ,, R = R} 2. {MAYCHANGE [RIP] subsumed R} 3. {!s y. P (write RIP y s) <=>
+P s}, that is, writing RIP leaves the rest of the precondition unchanged. 4. {A
+?- ensures x86 (\s. bytes_loaded s (word (pc + 4)) mc /\ read RIP s = word (pc
++ 4) /\ P s) Q R}
+
+The tactic proves the first three itself, obligation 1 with
+{MAYCHANGE_IDEMPOT_TAC} and obligation 2 with {SUBSUMED_MAYCHANGE_TAC}, so
+these two are proved only when {R} is a frame those tactics can handle, such as
+{MAYCHANGE} with explicit lists that include {RIP}. It passes the fourth, which
+keeps the same assumptions {A}, to the argument {discharge_inner : tactic}.
+When {discharge_inner} closes that obligation, the original goal is closed
+outright:
 {
-         A ?- t
-     ======================  IBT_WRAP_TAC discharge_inner
-         (no subgoals)
+   A ?- ensures x86 (\s. bytes_loaded s (word pc) (APPEND [word 243; word 15; word 30; word 250] mc) /\ read RIP s = word pc /\ P s) Q R
+   ==================================================  IBT_WRAP_TAC discharge_inner
+   (no subgoals)
 }
+\noindent If {discharge_inner} succeeds without closing the obligation (for
+example {ALL_TAC}), the tactic does not fail and leaves the {ensures} goal for
+{mc} at {pc + 4} open. The tactic behaves the same when the goal has a
+duplicated assumption, extra unrelated assumptions or labelled assumptions.
+
+\FAILURE
+{IBT_WRAP_TAC} fails when {discharge_inner} fails on the remaining {ensures}
+obligation. For example, an argument that accepts an assumption exactly
+matching the obligation fails in two cases: when the goal has no assumptions,
+and when the conclusion differs from the matching assumption by one dropped
+conjunct in the pre- or postcondition. The tactic itself also fails,
+independently of the argument, when {P} is an opaque predicate, because
+obligation 3 cannot then be proved. It fails with {MATCH_MP_TAC: No match} when
+the precondition is not {bytes_loaded} first, then {read RIP s = word pc}, then
+at least one further conjunct, for example when the {RIP} conjunct comes first
+or when there are only the two conjuncts. It fails at obligation 1 when {R}
+contains an unexpanded {MAYCHANGE SOME_FLAGS} (with {ASSIGNS_SEQ_ABSORB_CONV})
+or {MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI}, so these have to be expanded
+first. It fails at obligation 2, with {MATCH_MP_TAC: No match}, when {R} does
+not allow {RIP} to change, for example {MAYCHANGE [RAX]}.
 
 \EXAMPLE
 {
@@ -32,15 +58,16 @@ buffers. The goal is closed outright, its assumptions being consumed:
   `ensures x86
    (\s.
         bytes_loaded s (word pc)
-        (APPEND [word 243; word 15; word 30; word 250] word_clz_tmc) /\
+        (APPEND [word 243; word 15; word 30; word 250] bignum_digit_tmc) /\
         read RIP s = word pc /\
         read RSP s = stackpointer /\
         read (memory :> bytes64 stackpointer) s = returnaddress /\
-        read RDI s = a)
+        (read RDI s = k /\ read RSI s = x /\ read RDX s = n) /\
+        read (memory :> bytes (x,8 * val k)) s = a)
    (\s.
         read RIP s = returnaddress /\
         read RSP s = word_add stackpointer (word 8) /\
-        read RAX s = word (word_clz a))
+        read RAX s = word (bigdigit a (val n)))
    (MAYCHANGE [RSP] ,,
     MAYCHANGE [RIP] ,,
     MAYCHANGE [RAX; RCX; RDX; RSI; RDI; R8; R9; R10; R11] ,,
@@ -57,12 +84,21 @@ buffers. The goal is closed outright, its assumptions being consumed:
 }
 
 \USES
-For discharging an {ensures} goal about a four-byte-prefixed program by appeal
-to an {ensures} property of the inner program.
+Use it on an x86 {ensures} goal whose code is {APPEND [word 243; word 15; word
+30; word 250] mc}, to strip the four-byte prefix and reduce the goal to the
+corresponding statement for {mc} at {pc + 4}, which {discharge_inner} must then
+prove.
 
 \COMMENTS
-Only this one kind of outcome is described here, on {ensures} goals of the
-appended-prefix shape. {IBT_WRAP_TAC} may behave differently on other goals.
+This entry covers only cases where the tactic closes the goal. In these cases
+the machine is {x86}, the prefix is exactly the four-byte list above, and the
+precondition is made of register, stack and memory reads, possibly with a
+second {bytes_loaded} for a constant table. Two kinds of {discharge_inner} are
+covered. The first accepts an assumption that is exactly the remaining
+{ensures} statement, falling back to rewriting with list lengths. The second
+specialises an outside correctness theorem at {pc + 4} and proves its
+separation side conditions from the assumptions. {IBT_WRAP_TAC} may behave
+differently on other goals or with other arguments.
 
 \LOCATION
 {x86/proofs/x86.ml}

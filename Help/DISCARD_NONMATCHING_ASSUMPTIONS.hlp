@@ -3,33 +3,54 @@
 \TYPE {DISCARD_NONMATCHING_ASSUMPTIONS : term list -> tactic}
 
 \SYNOPSIS
-Deletes from the assumption list every assumption that does not match any of
-the supplied term patterns, leaving the conclusion unchanged.
+{DISCARD_NONMATCHING_ASSUMPTIONS pats} keeps only the assumptions whose
+conclusion is an instance of at least one term in {pats}, removes all the
+others, and leaves the conclusion unchanged.
 
 \DESCRIBE
-The argument {pats} is a {term list} of patterns to keep: an assumption
-survives only if it matches at least one pattern in {pats}, and all others are
-discarded. Applied to a goal {A ?- t}, the result is
+The argument {pats : term list} is a list of patterns that decides which
+assumptions survive. An assumption is kept if some pattern matches its
+conclusion, with the pattern's free variables free to be instantiated. The
+pattern is matched against the whole conclusion, not against its subterms, so a
+pattern that is a bare boolean variable such as {p:bool} keeps every
+assumption. The types in a pattern are fixed unless they are type variables: a
+pattern whose variable has type {num} does not keep an assumption of the same
+shape over {int}, while a pattern whose types are type variables, such as
+{a = b}, keeps equations of any type. For example, a pattern of the form
+{~(v = 0)} also keeps an assumption {~(u = 0)} about a different variable,
+while that pattern does not keep {0 < v}. The empty list removes every
+assumption.
 {
-           A ?- t
-     ======================  DISCARD_NONMATCHING_ASSUMPTIONS pats
-           A' ?- t
+       A ?- t
+     ==========  DISCARD_NONMATCHING_ASSUMPTIONS pats
+       A' ?- t
 }
-\noindent where {A'} is the sublist of {A} of those assumptions matching some
-pattern in {pats}, in their original relative order. The conclusion {t} is
-untouched, nothing is added, and no case split occurs. Depending on the
-patterns given, the amount discarded ranges from a handful of assumptions to
-nearly the whole list; duplicate surviving assumptions are retained as separate
-entries.
+\noindent Here {A'} is the list of assumptions in {A} whose conclusions match
+some pattern in {pats}. They keep their original order, and duplicate
+assumptions that match are all kept. No assumption is added. If every
+assumption matches, or the goal has no assumptions, the goal comes out
+unchanged.
+
+In most uses described here, the argument is a variable whose value is not
+given. In those particular uses, the kept assumptions were memory non-overlap
+facts, the code-loaded fact, the {MAYCHANGE} fact and program-counter or
+register reads, and other state assumptions were dropped.
+
+\FAILURE
+{DISCARD_NONMATCHING_ASSUMPTIONS} never fails: when no assumption matches, it
+removes every assumption, so it cannot serve as a test inside {FIRST} or
+{ORELSE}.
 
 \USES
-Pruning a large assumption list down to the assumptions of interest, selected
-by pattern, before continuing with a proof.
+Use it to prune a goal's assumption list down to those matching chosen
+patterns, for example to discard unneeded state assumptions in a large
+symbolic-execution goal while keeping the conclusion intact.
 
 \COMMENTS
-Only this one kind of transformation, always yielding one goal, is described
-here. {DISCARD_NONMATCHING_ASSUMPTIONS} may behave differently in other
-situations.
+The goals covered here range from large symbolic-execution states to small
+arithmetic goals and goals with no assumptions, and
+{DISCARD_NONMATCHING_ASSUMPTIONS} succeeds on all of them. It may behave
+differently on other goals.
 
 \LOCATION
 {common/misc.ml}

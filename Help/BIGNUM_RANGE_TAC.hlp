@@ -3,65 +3,60 @@
 \TYPE {BIGNUM_RANGE_TAC : string -> string -> tactic}
 
 \SYNOPSIS
-Adds to the assumption list a size bound stating that the number named by one
-string argument is below {2 EXP (64 * k)} for the digit-count variable named by
-the other string argument, leaving the conclusion unchanged.
+{BIGNUM_RANGE_TAC k m} adds the bound {m < 2 EXP (64 * k)} as a new assumption
+to an {ensures} goal whose precondition says that a bignum of {k} digits read
+from memory equals {m}.
 
 \DESCRIBE
-The first argument {k : string} is the name of the variable giving the number
-of 64-bit digits, which appears in the exponent of the added bound; the second
-argument {m : string} is the name of the numeric variable that is bounded, and
-in some cases the second argument's source expression is not captured, only the
-string value it had being shown. One subgoal results, with the new assumption
-appended as the highest-numbered one, where {u} is the variable named by {m}:
+Both arguments are strings, and the tactic turns them into variables of type
+{:num}. In the usual use they name free variables of the goal. {k} names the
+digit count. It is the {k} in {64 * k} in the added bound, and on an {ensures}
+goal it is the length in a {bignum_from_memory (x,k) s = m} conjunct of the
+precondition. {m} names the bignum's value. It is the left side of the added
+bound, and it is the right side of that same conjunct, or its left side when
+the conjunct is written {m = bignum_from_memory (x,k) s}. For example, with
+{"m"} and {"a"} the tactic adds {a < 2 EXP (64 * m)}, and with {"k"} and {"n"}
+it adds {n < 2 EXP (64 * k)}. On an {ensures} goal the tactic succeeds when the
+precondition {P} contains a conjunct {bignum_from_memory (x,k) s = m} or
+{m = bignum_from_memory (x,k) s} with the named variables, or a conjunct {F}.
 {
-           A ?- t
-   ======================  BIGNUM_RANGE_TAC k m
-     A, u < 2 EXP (64 * k) ?- t
+              A ?- ensures step P Q R
+   =============================================  BIGNUM_RANGE_TAC k m
+     A, m < 2 EXP (64 * k) ?- ensures step P Q R
 }
-\noindent The conclusion and the existing assumptions are unchanged.
+\noindent The conclusion and the existing assumptions are unchanged, including
+labelled and duplicated assumptions, and no assumptions are required. The bound
+is added even when a bound for a different variable is already present.
+Internally the tactic splits on the disjunction {m < 2 EXP (64 * k) \/ !s x.
+~(bignum_from_memory (x,k) s = m)}. The first case becomes the new assumption.
+In the second case the tactic rewrites the goal with that fact and with
+{ENSURES_TRIVIAL} (an {ensures} with a false precondition holds), and that case
+must close by rewriting alone. The tactic checks nothing else. On any goal that
+this rewrite closes, such as {n = n}, it succeeds and adds the bound for the
+named variables, even when they do not occur in the goal.
 
-\EXAMPLE
-{
-    0 [`k < 2 EXP 64`]
-    1 [`val (word k) = k`]
-
-  `ensures arm
-   (\s.
-        aligned_bytes_loaded s (word pc) bignum_bitsize_mc /\
-        read PC s = word pc /\
-        (read X0 s = word k /\ read X1 s = a) /\
-        bignum_from_memory (a,k) s = x)
-   (\s'. read PC s' = word (pc + 56) /\ read X0 s' = word (bitsize x))
-   (MAYCHANGE [PC; X0; X2; X3; X4; X5] ,,
-    MAYCHANGE [NF; ZF; CF; VF] ,,
-    MAYCHANGE [events])`
-
-  ============================  BIGNUM_RANGE_TAC "k" "x"
-
-    0 [`k < 2 EXP 64`]
-    1 [`val (word k) = k`]
-    2 [`x < 2 EXP (64 * k)`]
-
-  `ensures arm
-   (\s.
-        aligned_bytes_loaded s (word pc) bignum_bitsize_mc /\
-        read PC s = word pc /\
-        (read X0 s = word k /\ read X1 s = a) /\
-        bignum_from_memory (a,k) s = x)
-   (\s'. read PC s' = word (pc + 56) /\ read X0 s' = word (bitsize x))
-   (MAYCHANGE [PC; X0; X2; X3; X4; X5] ,,
-    MAYCHANGE [NF; ZF; CF; VF] ,,
-    MAYCHANGE [events])`
-}
+\FAILURE
+{BIGNUM_RANGE_TAC} fails when the rewrite cannot close the case where no memory
+reading equals {m}. It happens when {k} names a variable other than the length
+in the conjunct that reads {m}, when the matching conjunct has been removed
+from the precondition, when the precondition has the form {A \/ reading} with
+the reading in only one disjunct, and when the goal is an {ensures} goal with
+no bignum reading and no conjunct {F}. Because both arguments become {:num}
+variables, a reading whose length is a term such as {val k} cannot be matched,
+and the tactic fails on it. It also fails when {k} and {m} are still
+universally quantified in the conclusion, so the quantifiers must be stripped
+first. A goal that is not an {ensures} statement makes the tactic fail unless
+the rewrite closes it: {n + 1 = 3} fails, while {n = n} and {!s x.
+bignum_from_memory (x,k) s = a ==> a + 1 = 7} succeed. The failure is raised by
+the tactic itself, not by an argument.
 
 \USES
-Applied to goals whose conclusion is an {ensures} statement about machine code,
-with assumptions already bounding the digit-count variables, to make available
-a bound on a further numeric variable.
+Use it on an {ensures} goal for a bignum routine to record, as an assumption,
+that a bignum value read from {k} memory digits is less than {2 EXP (64 * k)}.
 
 \COMMENTS
-Only this one kind of outcome is described here. {BIGNUM_RANGE_TAC} may behave
+This entry covers only x86 {ensures} goals about bignum routines, where the
+only change is the one added assumption. {BIGNUM_RANGE_TAC} may behave
 differently on other goals.
 
 \LOCATION

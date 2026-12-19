@@ -3,34 +3,60 @@
 \TYPE {ENSURES_SEQUENCE_TAC : term -> term -> tactic}
 
 \SYNOPSIS
-Splits a goal of the form {A ?- ensures step P Q C} into a conjunction of two
-{ensures} statements meeting at an intermediate program point given by a
-supplied state predicate.
+{ENSURES_SEQUENCE_TAC n q} splits an {ensures} goal at an intermediate program
+point into a conjunction of two {ensures} statements: one from the original
+precondition to a new middle assertion, and one from that middle assertion to
+the original postcondition.
 
 \DESCRIBE
-The argument {n : term} is the program-counter value of the intermediate point,
-given either as an address expression or via an offset function; {q : term} is
-a state predicate (a lambda over the state) giving the assertion to hold at
-that point. From these ENSURES_SEQUENCE_TAC builds the intermediate predicate
-{R}: a lambda over the state asserting that the code is loaded at the base
-address (the code-loadedness conjunct taken from the original precondition),
-that the program counter equals {n}, and the conjuncts of {q}. The same frame
-{C} is reused in both conjuncts, and {P} and {Q} are left untouched.
+The argument {n : term} is the program-counter value of the middle point. It
+appears only in the resulting goal, as the conjunct {read pc s = word n} of the
+middle assertion. It may be written as a {pc + k} term or through an {offset}
+helper, whose result prints as {pc + k} ({offset 0x49} gives {pc + 73}). The
+term is inserted unchanged apart from beta-reduction, even when it is an
+unrelated numeric term. The argument {q : term} is a predicate {\s. ...} over
+states. After beta-reduction its body forms the rest of the middle assertion.
+{q} may be taken from a different proof.
+
+The precondition of the goal must have the form {\s. d s /\ read pc s = word k
+/\ P s}, where {d} is the code-loaded conjunct and {pc} is the program counter.
+The tactic matches the goal against a lemma to obtain the two parts. It then
+proves the side condition {C ,, C = C} on the frame itself with
+{MAYCHANGE_IDEMPOT_TAC}, which succeeds on a frame such as {MAYCHANGE [RIP] ,,
+MAYCHANGE [RAX]}, so exactly one goal results:
 {
-       A ?- ensures step P Q C
-     ========================================  ENSURES_SEQUENCE_TAC n q
-       A ?- ensures step P R C /\ ensures step R Q C
+   A ?- ensures step (\s. d s /\ read pc s = word k /\ P s) R C
+   ========================================================================  ENSURES_SEQUENCE_TAC n q
+   A ?- ensures step (\s. d s /\ read pc s = word k /\ P s) (\s. d s /\ read pc s = word n /\ q s) C /\
+        ensures step (\s. d s /\ read pc s = word n /\ q s) R C
 }
+\noindent Here {q s} stands for the beta-reduced body of {q}. The code-loaded
+conjunct {d} is copied from the precondition into the middle assertion. The
+frame {C}, the precondition and the postcondition {R} are kept except that
+{BETA_TAC} is applied to the whole goal, so beta-redexes anywhere in the
+precondition, in {R} or in {q} are reduced (a conjunct
+{(\t. read RAX t = word 1) s} becomes {read RAX s = word 1}). {R} may have any
+shape. The assumptions {A}, labels included, are never changed, even when they
+are duplicated, absent or unrelated to the goal. The middle assertion is
+inserted as given, even when it equals the precondition.
+
+\FAILURE
+{ENSURES_SEQUENCE_TAC} fails with {ASSIGNS_SEQ_ABSORB_CONV}, rather than
+leaving a side goal, when {MAYCHANGE_IDEMPOT_TAC} cannot prove {C ,, C = C},
+for example when the frame is a variable {C} or contains one, as in
+{MAYCHANGE [RIP] ,, C}. It fails in {EXISTS_TAC} when {n} does not have type
+{:num} or {q} does not have type {:x86state->bool}.
 
 \USES
-Applied to a goal whose conclusion is a single {ensures} for a machine-code
-step relation, to decompose the reasoning at a chosen intermediate program
-point with a chosen assertion there.
+Use it on an {ensures} goal whose precondition fixes the program counter, to
+break the program's execution into two segments at a chosen program point {n}
+with a chosen intermediate assertion {q}.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals whose
-conclusion is one {ensures} for a machine-code step relation.
-ENSURES_SEQUENCE_TAC may behave differently on other goals.
+Only goals whose step relation is {x86}, whose program counter is {RIP} and
+whose code-loaded conjunct is a {bytes_loaded} fact are covered here. Only the
+successful single-goal split is described. {ENSURES_SEQUENCE_TAC} may behave
+differently on other goals.
 
 \LOCATION
 {common/relational.ml}

@@ -3,69 +3,116 @@
 \TYPE {WINDOWS_X86_WRAP_NOSTACK_TAC : thm -> thm -> thm -> tactic}
 
 \SYNOPSIS
-Proves a Windows-ABI {ensures} specification for a wrapped x86 routine from the
-corresponding System V specification, either closing the goal outright or
-reducing it to a residual event-trace obligation.
+{WINDOWS_X86_WRAP_NOSTACK_TAC winmc stdmc coreth} proves the Windows-ABI
+correctness goal for an x86 routine from the correctness theorem of its
+standard-ABI version, where the Windows code is the standard code wrapped in a
+short prologue and epilogue.
 
 \DESCRIBE
-{WINDOWS_X86_WRAP_NOSTACK_TAC winmc stdmc coreth} takes {winmc : thm}, the
-definition (or name) of the Windows-wrapper machine-code list appearing in the
-goal; {stdmc : thm}, the definition of the standard (non-Windows) machine-code
-list; and {coreth : thm}, the already-proved specification of the core routine
-stated in the System V calling convention, which supplies the functional/safety
-content being transported. It applies to a goal {A ?- t} where {t} is a
-universally quantified Windows-ABI {ensures} statement, possibly prefixed by an
-existential quantifier over an event-trace function, and either closes it,
-giving no subgoals, or leaves exactly one subgoal:
+The tactic takes three theorem arguments:
+
+- {winmc : thm} is the definition of the Windows machine-code list. This is the
+code that appears in the goal's {bytes_loaded} precondition. - {stdmc : thm} is
+the definition of the standard-ABI machine-code list. Its {BUTLAST} appears in
+{coreth}. - {coreth : thm} is the standard-ABI {ensures x86} correctness
+theorem, stated with {C_ARGUMENTS} and a fixed end address {pc + k}. Apart from
+the ABI wrappers, its postcondition and memory frame match those of the goal.
+
+The goal has this form:
 {
-   A ?- ?f. !x1 ... xn. hyps ==> ensures ...
-   ================================================  WINDOWS_X86_WRAP_NOSTACK_TAC winmc stdmc coreth
-   A, hyps', z1, ..., zp ?- residual existential statement about the concatenated event list
+   A ?- !x1 ... xn pc stackpointer returnaddress. P ==>
+          ensures x86
+            (\s. bytes_loaded s (word pc) winmc_code /\ read RIP s = word pc /\
+                 read RSP s = stackpointer /\
+                 read (memory :> bytes64 stackpointer) s = returnaddress /\
+                 WINDOWS_C_ARGUMENTS [...] s /\ ...)
+            (\s. read RIP s = returnaddress /\
+                 read RSP s = word_add stackpointer (word 8) /\ ...)
+            (MAYCHANGE [RSP] ,, WINDOWS_MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+             MAYCHANGE [...; memory :> bytes (word_sub stackpointer (word 16),16)])
 }
-\noindent Here the outer existential witness has been instantiated and the
-quantifiers {x1 ... xn} and the implication stripped; {hyps'} are all the
-hypotheses of the original implication in a normalised form, with
-non-overlapping conditions expanded into their modular form; and {z1 ... zp}
-are many new assumptions describing the final machine state: register and
-memory reads at the exit state, the {bytes_loaded} hypothesis, a {MAYCHANGE}
-relation between the initial and final states, the event-list value, and the
-properties of the core routine's event trace coming from {coreth}. The
-assumptions of {A} are otherwise untouched.
+\noindent Here {P} is a conjunction of {nonoverlapping} side conditions. They
+say that the 16-byte area below the stack pointer is disjoint from the code and
+the inputs, and that the output buffers are disjoint from the code and from the
+24-byte area {(word_sub stackpointer (word 16),24)}.
+
+When {P} supplies all the disjointness the tactic needs and the frame of
+{coreth} changes no register outside the Windows-ABI frame, the tactic closes
+the goal and leaves no subgoals, provided that no free variable of {A} clashes
+with the names the tactic introduces, as described under Failure.
+
+When {P} lacks the conjunct saying the output buffer is disjoint from the stack
+area, the tactic still succeeds but leaves one goal about the final machine
+state {s'}. That goal concludes {read RIP s' = returnaddress /\ read RSI s' =
+init_rsi /\ read RDI s' = init_rdi}. The tactic also adds these assumptions
+about {s'}:
+
+- the {nonoverlapping_modulo (2 EXP 64)} forms of the remaining side
+conditions; - {bytes_loaded s'} of the Windows code; - the core postcondition
+taken from {coreth}, with {bignum_from_memory} written as
+{read (memory :> bytes ...)}; - some register equalities, for example a
+register equal to an input pointer; - a chain of {MAYCHANGE} components
+relating the initial state and {s'}; - {read RSP s' = word_add stackpointer
+(word 24)}.
+
+\FAILURE
+{WINDOWS_X86_WRAP_NOSTACK_TAC} fails at once when the goal's conclusion
+contains no {WINDOWS_C_ARGUMENTS} application. Examples are unrelated goals,
+goals already inside a symbolic simulation, and the standard-ABI form of the
+same routine's goal.
+
+It also fails when the antecedent lacks the condition that the stack area is
+disjoint from the code, because it then cannot prove that the stack writes
+leave the program code unchanged.
+
+It fails with the error {X_GEN_TAC: invalid variable} when an assumption
+already has a free variable of type {x86state} named {s0}, {s1} or another of
+the state names the tactic introduces, such as {s5}, or a free variable of type
+{int64} named {init_rsi} or {init_rdi}. A variable with one of these names but
+another type, such as {s0:num} or {init_rsi:num}, does not cause failure.
+
+The tactic expects the Windows code to be a prologue of 2+n instructions for n
+arguments, then {BUTLAST} of the {stdmc} code at byte offset 5, 8, 11, 14, 19
+or 24 for n = 1 to 6, then an epilogue of 3 instructions. It fails when the
+standard code is not at that offset, for example when the prologue has an extra
+instruction.
 
 \EXAMPLE
 {
-  `forall a b pc stackpointer returnaddress.
+  `forall a pc stackpointer returnaddress.
        nonoverlapping (word_sub stackpointer (word 16),16)
-       (word pc,LENGTH word_max_windows_tmc)
+       (word pc,LENGTH word_clz_windows_tmc)
        ==> ensures x86
            (\s.
-                bytes_loaded s (word pc) word_max_windows_tmc /\
+                bytes_loaded s (word pc) word_clz_windows_tmc /\
                 read RIP s = word pc /\
                 read RSP s = stackpointer /\
                 read (memory :> bytes64 stackpointer) s = returnaddress /\
-                WINDOWS_C_ARGUMENTS [a; b] s)
+                WINDOWS_C_ARGUMENTS [a] s)
            (\s.
                 read RIP s = returnaddress /\
                 read RSP s = word_add stackpointer (word 8) /\
-                WINDOWS_C_RETURN s = word_umax a b)
+                WINDOWS_C_RETURN s = word (word_clz a))
            (MAYCHANGE [RSP] ,,
             WINDOWS_MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
             MAYCHANGE [memory :> bytes (word_sub stackpointer (word 16),16)])`
 
-  ============  WINDOWS_X86_WRAP_NOSTACK_TAC word_max_windows_tmc word_max_tmc WORD_MAX_CORRECT
+  ============  WINDOWS_X86_WRAP_NOSTACK_TAC word_clz_windows_tmc word_clz_tmc WORD_CLZ_CORRECT
 
   (the goal is closed: no subgoals remain)
 }
 
 \USES
-Transporting a System V specification of a core routine to the Windows-ABI
-specification of its wrapper, discharging the whole goal or leaving only the
-event-trace reasoning.
+Use {WINDOWS_X86_WRAP_NOSTACK_TAC} to discharge the Windows-ABI {ensures x86}
+correctness goal of a routine whose Windows code wraps its standard-ABI code,
+reusing the standard-ABI correctness theorem.
 
 \COMMENTS
-Only these two outcomes are described here — closing the goal, or producing
-this single event-trace subgoal — and only for goals of this
-wrapper-specification shape with no prior assumptions.
+This entry covers only the case where {winmc}, {stdmc} and {coreth} all belong
+to the same routine. What happens when they disagree is not described. It
+covers successful runs only on Windows-ABI wrapper goals of the shape shown,
+with the stack variables named {stackpointer} and {returnaddress}. The only
+side conditions considered missing are those about the stack area.
 {WINDOWS_X86_WRAP_NOSTACK_TAC} may behave differently on other goals.
 
 \LOCATION

@@ -3,29 +3,75 @@
 \TYPE {FULL_UNIFY_F_EVENTS_TAC : tactic}
 
 \SYNOPSIS
-Closes a goal whose conclusion is an equation between two event-list
-expressions, proving the two sides equal and leaving no subgoals.
+{FULL_UNIFY_F_EVENTS_TAC} closes an equation between event lists by
+instantiating a free function variable, applied to arguments on the right-hand
+side, so that both sides become equal.
 
 \DESCRIBE
-FULL_UNIFY_F_EVENTS_TAC takes no arguments. Applied to a goal whose conclusion
-equates two list-valued expressions built from list literals, concatenations,
-indexed enumerations and defined event-generating functions, it discharges the
-equation outright in one step, leaving the assumptions untouched:
+{FULL_UNIFY_F_EVENTS_TAC} takes no arguments. It applies to a goal whose
+conclusion is an equation {t = u} between event lists. The equation need not be
+between event lists: an equation of any type whose right-hand side is a free
+variable applied to arguments is closed in the same way. The unknown on the
+right is a free variable applied to arguments, and its name usually begins with
+{f_ev} (for example {f_events} or {f_ev_loop}), although any variable whose
+name does not contain {f_events_callee} is treated as an unknown. The tactic
+closes the goal for each of these forms of {u}. First, {u} may be the
+application on its own, {f x1 ... xn}, when every free variable of {t} is one
+of {x1 ... xn}. Second, {u} may contain the application as the first component
+of {APPEND} nests whose other parts match the corresponding parts of {t}.
+Third, {u} may contain an {ENUMERATEL 0 g} block that has to vanish. Fourth,
+{u} may contain {ENUMERATEL (i + 1) g} where {t} has the new events followed by
+{ENUMERATEL i g}; in this case the new events must be the iteration body {g} at
+index {i}. When {ENUMERATEL (i + 1) g} is the whole of {u}, {g} must be a
+lambda-abstraction; inside {APPEND (ENUMERATEL (i + 1) g) l}, {g} may also be a
+variable. When none of these forms matches, the tactic falls back to
+re-associating {APPEND} to the left, unfolding {ENUMERATEL (n + 1)} on either
+side, stripping the matching last arguments of both sides with {AP_THM_TAC} and
+{AP_TERM_TAC} and beta-reducing, before it instantiates the unknown, so it also
+closes some goals beyond these forms.
+
+Before comparing the two sides, the tactic removes {APPEND} with {[]}; it does
+not flatten {APPEND} of an explicit list. Redundant {APPEND ... []} on either
+side therefore does no harm, but the grouping of explicit lists matters: a list
+literal on the left is not split to match an {APPEND} of lists on the right. If
+the matching leaves an {f_ev*} component with nothing to match, as with a
+prologue that must be empty ({l = APPEND (f x) l}), that component is set to
+{[]}. A trailing component, as in {APPEND l (f x)} for an epilogue, is not
+handled and the tactic fails, except when it follows a vanishing
+{ENUMERATEL 0 g} block. A function variable whose name starts with
+{f_events_callee} may appear on the left.
+
+The source shows that the tactic instantiates each unknown function variable
+with a lambda-abstraction of the matching part of {t} over its arguments. The
+assumptions have no effect unless an argument of the unknown has the form
+{word x} with {x} a variable: then the tactic abbreviates {word x} as {wx} and
+must prove {x = val wx} from the assumptions, for example from {val y = x}.
+Apart from that case, adding, duplicating, removing or labelling them makes no
+difference, and this includes removing all of them.
 {
-       A ?- t = u
-    ================== FULL_UNIFY_F_EVENTS_TAC
-        (no goals)
+   A ?- t = u
+   ==========  FULL_UNIFY_F_EVENTS_TAC
 }
+
+\FAILURE
+{FULL_UNIFY_F_EVENTS_TAC} fails when the right-hand side has a constant at its
+head and stripping the last arguments that both sides share under the same head
+does not leave a free variable applied to arguments, so that there is no
+function variable to instantiate, as on a boolean equivalence whose right-hand
+side is a negation. It fails when the part of {t} that an unknown has to stand
+for contains a free variable that is not one of the unknown's arguments and
+whose name does not start with {f_events_callee}. It fails with {This variable
+may not fit in bitwidth of word} when an argument of the unknown has the form
+{word x} and the tactic cannot prove {x = val wx} from the assumptions. Because
+the tactic takes no arguments, the failure comes from the tactic itself.
 
 \EXAMPLE
 {
   ...
 
-  `[EventStore (word_add z (word 24),8); EventStore (word_add z (word 16),8);
-    EventStore (word_add z (word 8),8); EventStore (z,8);
-    EventJump (word (pc + 293),word (pc + 314));
-    EventJump (word (pc + 14),word (pc + 276))] =
-   f_ev_k0 x z k pc`
+  `[] =
+   APPEND (ENUMERATEL 0 (\i. f_ev_loop table z (word h) pc returnaddress i))
+   (f_ev_prol table z (word h) pc returnaddress)`
 
   ===========================  FULL_UNIFY_F_EVENTS_TAC
 
@@ -33,14 +79,14 @@ equation outright in one step, leaving the assumptions untouched:
 }
 
 \USES
-Use it to finish a proof branch whose remaining goal is an equation of this
-list-of-events form.
+Use {FULL_UNIFY_F_EVENTS_TAC} to finish an event-list equation whose right-hand
+side contains an unknown {f_ev*} function variable, solving for that variable
+so that the proof is complete.
 
 \COMMENTS
-Only this one kind of outcome is described here, on goals whose conclusion is
-an equation between list-of-events expressions stated under a large assumption
-list describing a machine state. FULL_UNIFY_F_EVENTS_TAC may behave differently
-on other goals.
+This entry describes only the case where the tactic closes the goal completely,
+on conclusions of the event-list form above with {f_ev}-named unknowns.
+{FULL_UNIFY_F_EVENTS_TAC} may behave differently on other goals.
 
 \LOCATION
 {common/consttime.ml}

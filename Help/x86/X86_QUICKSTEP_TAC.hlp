@@ -3,41 +3,91 @@
 \TYPE {X86_QUICKSTEP_TAC : thm * (thm option array) -> term list -> string -> tactic}
 
 \SYNOPSIS
-Advances a symbolic x86 {eventually} execution goal by one machine instruction,
-replacing the current state variable throughout the goal and assumptions by a
-fresh successor state.
+{X86_QUICKSTEP_TAC th pats s} symbolically executes one x86 instruction: it
+moves an {eventually x86} goal from the current state to a new state named {s},
+then drops every assumption except those that match a fixed set of shapes or
+{pats} and contain no {read} of a state other than {s}.
 
 \DESCRIBE
-{X86_QUICKSTEP_TAC th pats s} takes {th : thm * (thm option array)}, a pair of
-the code-length theorem for the loaded program together with an array of
-optional per-instruction decoding theorems used to step the execution;
-{pats : term list}, a list of term patterns selecting which state components
-are carried over and retained symbolically for the new state; and {s : string},
-the name of the new state variable to introduce for the state after the step.
-It applies to a goal whose conclusion is an {eventually} statement about a
-current state variable and whose assumptions include a program-loaded fact, a
-program-counter fact, a {MAYCHANGE} relation from the initial state to the
-current state, and further state-indexed reads. All of these are re-expressed
-for the new state named by {s}: the state-dependent assumptions are removed and
-replaced by the corresponding assumptions about the new state, with the
-program-counter assumption's offset advanced past the executed instruction,
-while assumptions not mentioning the state (such as nonoverlapping conditions)
-are left untouched; the conclusion is the same {eventually} statement applied
-to the new state {t'}.
+The argument {th : thm * (thm option array)} is a pair. Its first component is
+a theorem giving the length of the loaded machine code. Its second component is
+the array of decoding theorems, indexed by code offset, that {X86_MK_EXEC_RULE}
+produces together with the first component for the same code; it is used to
+decode the instruction at the current {read RIP} offset. The argument
+{pats : term list} lists extra assumption shapes to keep. The argument
+{s : string} names the new state variable: the conclusion and the new
+assumptions are stated about a state with exactly this name. With current state
+{s1}, the tactic produces exactly one subgoal, with {s'} the variable named by
+{s}:
 {
-       A, read PC t = u, R t ?- eventually ... t
-     ================================================  X86_QUICKSTEP_TAC th pats s
-       A, read PC t' = u', R t' ?- eventually ... t'
+      A ?- eventually x86 P s1
+   ==============================  X86_QUICKSTEP_TAC th pats s
+      A' ?- eventually x86 P s'
 }
+\noindent It also applies to a goal {eventually_n x86 n P s1} with a numeral
+step count {n} other than {0}, and then the new goal is
+{eventually_n x86 (n-1) P s'}, with the count lowered by one.
+
+The new assumption list {A'} is built from {A} as follows.
+
+Assumptions that read no machine state are kept unchanged only when they match
+one of the fixed shapes {nonoverlapping_modulo a b c}, {bytes_loaded a b c},
+{MAYCHANGE a b c}, {(a ,, b) c d} and {read RIP s = x} or a pattern in {pats}:
+the {nonoverlapping_modulo} facts are kept, and other state-free facts are
+removed.
+
+The assumption {bytes_loaded s1 ...} becomes {bytes_loaded s' ...}.
+
+The assumption {MAYCHANGE ... s0 s1} becomes one about {s0 s'}. The components
+the instruction writes are appended with {,,} unless they already appear, so
+the list may be unchanged. A starting assumption {MAYCHANGE [] s0 s0} is
+replaced by the list of written components.
+
+The assumption {read RIP s1 = word (pc + n)} becomes
+{read RIP s' = word (pc + n')}, where {n'} is {n} plus the instruction's
+length. After a {RET} instruction no {read RIP} assumption about the new state
+is kept when no assumption gives the value of the old state's memory at the
+stack pointer, because the new value is given by a read of that memory.
+
+Of the facts about the new state, only those matching {pats} or the fixed
+shapes are kept. The register and flag values computed by the instruction are
+kept only when they match a pattern in {pats}, for example {read RAX s = x}.
+With the {pats} used in the steps described here, the only new-state fact kept
+is the assumption {read RSP s' = ...} about the new stack pointer. With
+{pats = []} that assumption is dropped and nothing else changes.
+
+Every other assumption is removed. This includes facts that contain a {read} of
+the old state, facts that mix the old and new states (such as a register value
+given as a conditional on old-state reads), and arithmetic or bound facts that
+match none of the kept shapes. An old-state assumption that matches a kept
+shape but contains no {read}, such as {bytes_loaded s0 ...}, is kept.
+
+\FAILURE
+{X86_QUICKSTEP_TAC} fails when {s} names the current state variable itself. It
+fails when the goal is neither an {eventually} nor an {eventually_n} goal. It
+fails when the goal has no {bytes_loaded} assumption or no {read RIP}
+assumption for the current state, including when the goal has no assumptions at
+all. It also fails when there is no {MAYCHANGE} assumption for the current
+state. It fails, with the message {tryfind}, when the {read RIP} offset lies
+within the array in the second component of {th} but is not the start of an
+instruction decoded there. It failed on one goal whose {bytes_loaded}
+assumption is about different code from the code described by the theorem
+argument. It also failed, for an unexplained reason, on one ordinary goal of
+the same shape as the successful ones when given the arguments of a different
+call.
 
 \USES
-Stepping through an x86 symbolic-execution goal one instruction at a time,
-naming each successor state.
+Use it to step an {eventually x86} goal forward by one instruction, updating
+the {bytes_loaded}, {MAYCHANGE} and {read RIP} assumptions to the new state and
+keeping only assumptions that match the fixed shapes or {pats} and contain no
+{read} of a state other than the new one.
 
 \COMMENTS
-Only this single-subgoal state-advancing behaviour is described here, on goals
-of this x86 symbolic-execution shape. {X86_QUICKSTEP_TAC} may behave
-differently on other goals.
+Only steps in one routine's code at fixed addresses are described here. The
+first component of {th} is the same code-length theorem in every case, and
+every step is a straight-line advance of the instruction pointer.
+{X86_QUICKSTEP_TAC} may behave differently on other code or on other kinds of
+instruction.
 
 \LOCATION
 {x86/proofs/x86.ml}

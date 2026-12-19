@@ -3,24 +3,64 @@
 \TYPE {BYTE_LIST_AT_ADD_ASSUM_TAC : term -> term -> tactic}
 
 \SYNOPSIS
-Adds a new byte-level memory-read equation, indexed by a given position term,
-as an extra antecedent in front of the goal's conclusion, leaving the
-assumption list unchanged.
+{BYTE_LIST_AT_ADD_ASSUM_TAC new_pos bound} instantiates the most recently added
+universally quantified assumption at {new_pos} and adds the result as a new
+antecedent of the goal, dropping the arithmetic side condition when it can be
+discharged.
 
 \DESCRIBE
-The first argument {new_pos} is a term giving the index expression at which the
-new byte read is formed; it is used both for the memory offset and for the
-list-element selector. The second argument {bound} is a numeral bound matching
-the range constraint already present among the assumptions; it does not appear
-in the resulting goal. The conclusion gains one new implication antecedent {u},
-the byte-read equation at index {new_pos}, at the outermost position. The
-previous conclusion {t} may itself already be a chain of such antecedents
-ending in the original goal. Nothing is discharged and no case split occurs.
+{new_pos} (a term) is the index at which the quantified assumption is
+instantiated. The numeral in it is the index that appears only in the new
+antecedent. {bound} (a term) is a numeral. The tactic uses it to prove
+{new_pos < LENGTH bl} from {pos + bound <= LENGTH bl}. The variable names {pos}
+and {bl} are built into the tactic, and no argument supplies them.
+
+Among the assumptions that can be specialised, the tactic takes the latest one,
+meaning the one nearest the end of the printed goal. This is not necessarily
+the assumption about {bl}. Any universally quantified assumption over a {num}
+variable can be chosen, whatever its body, and its instance at {new_pos}
+becomes the new antecedent. Write it as {!x. x < b ==> u[x]}. A temporary
+assumption is added and then removed, so the assumption list ends up unchanged.
+
+The conclusion {t} becomes {t'}, which is {t} rewritten with the assumptions,
+when the derived fact does not itself rewrite to {T} with the assumptions. In
+most cases {t'} is simply {t}. Where the conclusion mentions terms that some
+assumption equates to something, those terms are replaced. If the rewriting of
+{t} with the assumptions, or the rewriting of the new goal with the derived
+fact, reduces the goal to {T}, the tactic proves the goal and leaves no
+subgoal.
+
+The antecedent {new_pos < b} is removed only when it matches the fact the
+tactic derived. This happens when the assumptions include {LENGTH bl = b} and
+{pos + bound <= LENGTH bl} with the same {bound}. It also happens without the
+{LENGTH} equation when {b} is {LENGTH bl} itself and {pos + bound <= LENGTH bl}
+is an assumption. In that case only the byte fact at index {new_pos} is added:
 {
-         A ?- t
-     =========================  BYTE_LIST_AT_ADD_ASSUM_TAC new_pos bound
-         A ?- u ==> t
+                       A ?- t
+   ==============================================  BYTE_LIST_AT_ADD_ASSUM_TAC new_pos bound
+                A ?- u[new_pos] ==> t'
 }
+\noindent Otherwise the side condition stays in the new antecedent. This
+happens when the chosen assumption has a different bound, when the {LENGTH}
+equation is missing and {b} is not {LENGTH bl}, or when {bound} does not match
+the {pos + bound <= LENGTH bl} assumption:
+{
+                       A ?- t
+   ==============================================  BYTE_LIST_AT_ADD_ASSUM_TAC new_pos bound
+      A ?- (new_pos < b ==> u[new_pos]) ==> t'
+}
+
+\FAILURE
+{BYTE_LIST_AT_ADD_ASSUM_TAC} fails when the goal has no assumption that can be
+specialised at {new_pos}, unless the rewriting with the assumptions already
+proves the goal. This includes goals with no assumptions at all whose
+conclusion that rewriting does not prove. It also includes goals whose only
+remaining assumptions are the length equation and the bound, after the
+quantified byte-read assumption has been removed. The failure comes from the
+tactic's own search over the assumptions, which finds no candidate.
+{BYTE_LIST_AT_ADD_ASSUM_TAC} also fails, whatever the assumptions, when
+{ARITH_RULE} cannot prove {pos + bound <= LENGTH bl ==> new_pos < LENGTH bl},
+for example when {new_pos} is {pos + 20} and {bound} is {16}.
 
 \EXAMPLE
 {
@@ -52,14 +92,18 @@ ending in the original goal. Nothing is discharged and no case split occurs.
 }
 
 \USES
-Applied to a goal whose assumptions include a pointwise byte-read hypothesis, a
-length equation, and a range bound of the shape matching the {bound} argument,
-to introduce a further byte-read equation as an antecedent.
+Use it to prepend the byte-read fact for the next index {new_pos} as an
+antecedent of a goal, taking that fact from a quantified byte-read assumption
+and discharging the index bound when possible.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals with
-assumptions of that form. {BYTE_LIST_AT_ADD_ASSUM_TAC} may behave differently
-on other goals.
+This entry covers only calls with the following form. {new_pos} is the variable
+{pos} plus a numeral, or a bare numeral. {bound} is a numeral from 0x10 to
+0x50. The goal is an implication chain of byte reads ending in a 128-bit read.
+The assumptions include a byte-read assumption for all indices below a length,
+an equation for that length, and a {pos + bound <= LENGTH bl} bound. Each call
+prepends the next byte index. {BYTE_LIST_AT_ADD_ASSUM_TAC} may behave
+differently on other goals or arguments.
 
 \LOCATION
 {arm/proofs/utils/aes_xts_common.ml}

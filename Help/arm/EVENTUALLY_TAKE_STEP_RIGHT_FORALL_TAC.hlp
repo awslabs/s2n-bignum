@@ -3,32 +3,70 @@
 \TYPE {EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC : thm * (thm option array) -> int -> tactic}
 
 \SYNOPSIS
-Advances the "right-hand" program by one machine step in a goal of the form
-{eventually ... s ==> steps ... n s s_final ==> ...}, replacing the current
-state variable by its successor, decrementing the step count, and re-deriving
-all state-dependent assumptions about the new state.
+{EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC} executes one ARM instruction on the
+current state of an {eventually arm ... s ==> steps arm n s s_final ==> ...}
+goal: the goal moves to a fresh successor state, the step count drops by one,
+and the state assumptions are rewritten for the new state.
 
 \DESCRIBE
-{EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC} takes {exec_decode : thm * (thm option
-array)}, the executable's code-length theorem paired with a decoding table,
-which is used to symbolically execute the single instruction, and {k : int}, an
-integer index identifying the step being taken. It yields exactly one subgoal:
+{EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC} takes two arguments:
+
+- {exec_decode : thm * (thm option array)} is a pair. Its first component is a
+theorem giving the {LENGTH} of the machine-code constant that the goal's
+{aligned_bytes_loaded} assumption refers to. Its second component holds the
+decoded instructions for that code. - {k : int} only names the new state
+variable, {s} followed by k+1. The new state is named with the index one above
+the current state's, which fits {k} being the current state's index.
+
+The rule is as follows, where {n} is a numeral and {n-1} is the reduced
+numeral:
 {
-   A ?- eventually ... s_i ==> steps ... n s_i s_final ==> t
-   =========================================================  EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC exec_decode k
-   A' ?- eventually ... s_{i+1} ==> steps ... (n-1) s_{i+1} s_final ==> t
+   A ?- eventually arm (\s'. read PC s' = word (pc + e) /\ P s0 s') sk ==> steps arm n sk s_final ==> Q
+   ==================================================================================================== EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC exec_decode k
+   A' ?- eventually arm (\s'. read PC s' = word (pc + e) /\ P s0 s') s(k+1) ==> steps arm (n-1) s(k+1) s_final ==> Q
 }
-\noindent In the conclusion, the {eventually} and {steps} clauses now refer to
-a fresh successor state variable and the step count is one smaller, while the
-final conjunct about {s_final} is unchanged. In the assumptions {A'}, every
-assumption of {A} mentioning the old state (code/barrier loadedness, register
-and memory reads, including the program-counter equation) is discharged and
-replaced by the corresponding assumption about the new state, with the program
-counter advanced by one instruction and any register updated by the executed
-instruction reflected in its new value; assumptions not mentioning the state
-(alignment, non-overlap) are kept unchanged. The re-added state assumptions
-appear in the assumption list in reversed order relative to the removed ones,
-with the program-counter equation highest-numbered.
+\noindent The assumptions {A'} are formed from {A} as follows:
+
+- Assumptions that mention no machine state, such as non-overlap facts and
+alignment of the stack pointer, are kept unchanged. - The two
+{aligned_bytes_loaded} assumptions (program code and barrier bytes) are
+replaced by versions about the new state. - Every {read c sk = v} assumption,
+including memory reads, is replaced by a version about the new state, except
+that a memory read at a location that a store of the instruction writes to,
+with no non-overlap fact separating the two locations, is dropped. Its value is
+recomputed from what the instruction did: the PC goes up by 4, or is set to the
+branch target by a branch such as {arm_B}, and a register the instruction
+writes gets its new value. - Some other assumptions about the current state,
+such as a bound {val (read c sk) < v} on a register the instruction does not
+write, are also carried over to the new state. - Any assumption that reads some
+state other than the new one is dropped. - No assumption about the step
+relation itself is left behind.
+
+\FAILURE
+{EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC} fails on goals that are not an
+{eventually arm ... ==> steps arm n ... ==> ...} implication. These include a
+bare {eventually} goal with no {steps} antecedent, and unrelated arithmetic,
+word or {ensures} goals. Some of these are rejected by the tactic's own check
+for a {steps arm} antecedent, and others by a term-destructor error. The step
+count must be a numeral of at least 1: a non-numeral count such as {n + 1}
+fails with {dest_numeral}, and a count of {0} fails with
+{mk_numeral: negative argument}. {EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC} also
+fails, with {MATCH_MP: No match}, when the name {s(k+1)} is already used in the
+goal or its assumptions, for example when it is the current state's name.
+
+It also fails on goals of the right shape when the assumptions are inadequate:
+
+- A rewriting step fails when no assumption gives the PC of the goal's current
+state. This happens, for example, when all assumptions have been removed, or
+when only assumptions about the previous state are present. - When the
+program-code {aligned_bytes_loaded} assumption is missing, the instruction at
+the current PC cannot be found. - When the barrier-bytes {aligned_bytes_loaded}
+assumption is missing, the update of the loaded-bytes assumptions finds no
+matching candidate. - When the assumptions rewrite {P s0 sk} to true, the
+PC-mismatch rewrite finds no target and the tactic fails with {REWRITES_CONV}.
+- An extra {aligned_bytes_loaded} assumption for the same program about another
+state, added after the one about the current state, makes the tactic fail with
+{could not prove that updates will not modify the program code}.
 
 \EXAMPLE
 {
@@ -58,15 +96,24 @@ with the program-counter equation highest-numbered.
 }
 
 \USES
-Use it to step a symbolic machine execution forward by one instruction in goals
-of this {eventually}/{steps} implication shape, keeping the assumptions
-describing the loaded machine state up to date.
+Use {EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC} to step symbolically through an ARM
+program one instruction at a time. It applies to an {eventually arm ... ==>
+steps arm n ...} goal and advances it to the successor state with updated
+register, memory and PC assumptions.
 
 \COMMENTS
-Only this single-subgoal, one-step-advance behaviour is described here, on
-goals of this {eventually}/{steps} implication shape with assumption sets
-describing a loaded machine state. {EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC} may
-behave differently on other goals.
+This entry covers only the following goals and calls:
+
+- Goals whose step relation is {arm}, whose final state is {s_final}, and whose
+{Q} is {read PC s_final = ... /\ P s0 s_final}. - Goals with an assumption
+giving the current PC, where that PC differs from the target PC. - Calls where
+{k} is the variable {i}, so its value is not shown. - Successful calls where
+{exec_decode} is for the program named in the {aligned_bytes_loaded}
+assumption.
+
+Only the length theorem of {exec_decode} is shown.
+{EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC} may behave differently on other goals
+or arguments.
 
 \LOCATION
 {arm/proofs/equiv.ml}

@@ -3,25 +3,49 @@
 \TYPE {EXPAND_ARM_THEN : string -> thm option array -> (thm -> tactic) -> tactic}
 
 \SYNOPSIS
-Removes a labelled single-step transition assumption from the goal, computes
-the explicit state-update equation for it from the given decoding tables, and
-passes that equation to a supplied theorem-tactic.
+{EXPAND_ARM_THEN} removes the assumption labelled {h_arm_hyp}, which has the
+form {arm s s'}, rewrites it into an equation giving the state after one ARM
+instruction step, and passes that equation to {ttac}.
 
 \DESCRIBE
-{h_arm_hyp : string} is the label of the assumption holding the step relation
-to be expanded; {exec_decode_th : thm option array} supplies the
-per-instruction decoding/execution theorems from which the explicit update is
-computed; {ttac : thm -> tactic} is applied to the resulting expanded theorem.
-The labelled assumption, of the form {t} relating a state to its successor, is
-deleted, while all other assumptions and their labels are left unchanged. Its
-expansion into an explicit equation {u} — a nest of state-component writes
-applied to the pre-state, equated to the successor state — is then handed to
-{ttac}, which with {MP_TAC} adds it as a new antecedent of the conclusion:
+The argument {h_arm_hyp : string} is the label of the {arm s s'} assumption to
+remove. The argument {exec_decode_th : thm option array} holds the decode
+theorems used to expand the step. The argument {ttac : thm -> tactic} receives
+the rewritten theorem.
+
+The tactic deletes the labelled assumption, rewrites it into {u = s'}, and
+applies {ttac} to the result. The term {u} is a nest of {write} updates applied
+to {s}. For a non-branch instruction the innermost update is
+{write PC (word (pc + k)) s}. For a branch instruction the value written to
+{PC} is the branch target instead, which can be a conditional on a flag (an
+{if ... then ... else ...} between two {word (pc + k)} values for a conditional
+branch) or a value read from a register, and an {EventJump} entry is written to
+{events}. The outer writes go to registers, flags or {events} as the
+instruction requires. Values read in {u} are stated in terms of {s} and
+simplified. Where an assumption {read c s = v} exists, the value appears as {v}
+in some places, for example in memory addresses. Without such an assumption it
+stays as {read c s}.
+
+The tactic does not need an unrelated assumption, a {nonoverlapping_modulo}
+fact or a second {aligned_bytes_loaded} fact to be present. With {MP_TAC} as
+{ttac}, all other assumptions are left unchanged:
 {
-          A, t ?- u'
-   ==================================  EXPAND_ARM_THEN h_arm_hyp exec_decode_th MP_TAC
-          A ?- u ==> u'
+           A ∪ {arm s s'} ?- t
+   =====================================  EXPAND_ARM_THEN h_arm_hyp exec_decode_th MP_TAC
+           A ?- u = s' ==> t
 }
+
+\FAILURE
+{EXPAND_ARM_THEN} fails when the goal has no assumption labelled {h_arm_hyp},
+including goals with no assumptions and goals from unrelated proofs. It also
+fails when the labelled {arm} assumption is present but the goal has no
+assumption of the form {read PC s = ...}. This failure happens inside the
+expansion step, not in {ttac}. It also fails when no {aligned_bytes_loaded}
+assumption is present for the {_mc} constant named in the decode theorem
+{exec_decode_th.(0)}, when the labelled assumption is not an {arm} step fact,
+and when the PC offset has no decode theorem in {exec_decode_th}, either
+because the entry at that offset is {None} or because the offset is past the
+end of the array (an {Invalid_argument "index out of bounds"} error).
 
 \EXAMPLE
 {
@@ -54,14 +78,19 @@ applied to the pre-state, equated to the successor state — is then handed to
 }
 
 \USES
-Applied to a goal carrying a labelled single-step transition assumption, to
-replace it by the corresponding explicit state-update equation for further
-reasoning.
+Use it in ARM program proofs to replace an {arm s s'} step assumption with an
+explicit equation for the next state {s'} as {write} updates of {s}, which
+{ttac} then puts to use, for example as an antecedent of the goal via {MP_TAC}.
 
 \COMMENTS
-Only this one kind of outcome is described here, always with {MP_TAC} as the
-theorem-tactic. {EXPAND_ARM_THEN} may behave differently with other
-theorem-tactics or on other goals.
+Only one value of the label {h_arm_hyp} and only {ttac = MP_TAC} are described
+here. The labelled assumption is always an {arm s s'} step fact. The goals
+described also contain a {read PC s = ...} assumption and an
+{aligned_bytes_loaded s (word pc) ...} assumption for the code. Their
+conclusions are either an {eventually}/{steps} implication chain or a {steps
+... ==> (exists s''. arm s' s'')} goal. How the statement of {exec_decode_th}
+affects the result is not described. {EXPAND_ARM_THEN} may behave differently
+with other labels, other {ttac} arguments or on other goals.
 
 \LOCATION
 {arm/proofs/equiv.ml}

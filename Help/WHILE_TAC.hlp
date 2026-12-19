@@ -3,41 +3,96 @@
 \TYPE {WHILE_TAC : bool ref -> tactic -> tactic}
 
 \SYNOPSIS
-Repeatedly applies a tactic to the goal while a supplied boolean reference
-remains set, producing a single transformed goal.
+{WHILE_TAC flag tac} repeatedly applies {tac}, checking the reference {flag}
+before each round and stopping once it reads false; with the loop body covered
+here, this symbolically executes a program from the current state until the
+program counter reaches the target address in the postcondition.
 
 \DESCRIBE
-{WHILE_TAC flag tac} takes {flag}, a {bool ref} consulted between iterations,
-and {tac}, the tactic run on each iteration; the loop keeps applying {tac} as
-long as {flag} holds, and the body may clear {flag} to stop. Each iteration
-rewrites the goal in place, so the result is always one subgoal. The conclusion
-is a state-machine predicate applied to a state term, and the iterations
-advance that state term to a later one, sometimes simplifying the conclusion's
-body by dropping a trailing trivial conjunct. The assumption list is rebuilt:
-assumptions mentioning the old state are discharged and replaced by
-corresponding facts about the new state, together with accumulated new facts
-{z1 ... zp} (a combined cumulative-change assumption relating the original and
-final states, an abbreviated-trace equation, and a derived side condition),
-while assumptions not mentioning the state are retained, though they may be
-re-added in a new position.
-{
-        A ?- P t
-     ====================  WHILE_TAC flag tac
-        A', z1 ... zp ?- P' u
-}
-\noindent Here {A'} keeps the state-independent part of {A} and restates the
-state-dependent part at {u}, and {P'} is {P} possibly with a trivial conjunct
+{flag : bool ref} is read again before each round. While {!flag} is true,
+{WHILE_TAC} behaves as {tac THEN WHILE_TAC flag tac}, so the loop continues on
+every resulting goal. Once {!flag} is false, the goal is left unchanged.
+{WHILE_TAC} never resets the flag. If the flag is already false, the call does
+nothing. Once any round clears it, the remaining subgoals are left as they are.
+
+{tac : tactic} is the loop body, and it is {tac} itself that sets {flag} to
+false. The flag covered here is the reference {hasnext}. This flag and the body
+below are local to {GEN_PROVE_SAFETY_SPEC_TAC}, so a user cannot pass them
+directly and has to rebuild them. The body covered here does the following:
+
+1. It takes up to a fixed number of machine steps, stopping as soon as the
+program-counter assumption equals the target address. 2. It merges the frame
+assumptions. 3. It abbreviates the event trace. 4. It tidies the goal.
+
+If no {read PC} assumption is found, the body clears the flag and takes no
+step.
+
+The goal is an {eventually arm (\s'. ...) s0} specification whose assumptions
+describe the initial state: code loaded at the program counter, a
+program-counter reading, register readings, {read events s0 = e} and
+{MAYCHANGE [] s0 s0}. Exactly one goal results.
+
+The assumptions about {s0} are replaced by assumptions about a fresh final
+state {sN}, where N counts the steps taken. The new assumptions are: - the
+code-loaded fact; - {read PC sN} equal to the target address; - the register
+and flag readings that survive or are newly computed; - {read events sN =
+APPEND (trace_k ...) e}, where {trace_k} is a new abbreviation, when the steps
+emitted events; - one merged {MAYCHANGE ... s0 sN} frame assumption; - when the
+steps emitted events, a new {memaccess_inbounds (trace_k ...) ...} assumption.
+
+Assumptions that mention no state, such as non-overlap and alignment facts, are
+kept. Some assumptions about states other than {s0} are dropped and others are
+kept. At each step, assumptions that read a state other than the new one, such
+as a register reading on another state, are discarded. In the conclusion, {s0}
+becomes {sN} and a trailing {/\ true} in the postcondition is dropped. A
+non-trivial frame conjunct is kept.
+
+In the rule below, {A} stands for the state-free assumptions, {R0} for the
+register readings on {s0}, {RN} for the surviving or newly computed register
+and flag readings on {sN}, {pc} for the initial program-counter value and
+{target} for the target address. {P'} is {P} with any trailing {/\ true}
 removed.
+{
+     A, code loaded, read PC s0 = pc, R0, read events s0 = e, MAYCHANGE [] s0 s0
+         ?- eventually arm (\s'. P s') s0
+     ===================================================================== WHILE_TAC flag tac
+     A, code loaded, read PC sN = target, RN, read events sN = APPEND (trace_k ...) e,
+     MAYCHANGE ... s0 sN, memaccess_inbounds (trace_k ...) ...
+         ?- eventually arm (\s'. P' s') sN
+}
+\noindent If the program counter of the goal's state is already at the target,
+no steps are taken, and {WHILE_TAC} then fails on the initial
+{MAYCHANGE [] s0 s0} assumption (see Failure).
+
+\FAILURE
+All failures come from the supplied {tac}, not from the loop itself. On a goal
+that is not such an {eventually} specification, {WHILE_TAC} fails with "No read
+events" when the goal has no {read events} assumption, which includes goals
+with no machine-state assumptions at all. It fails when one of the expected
+initial-state assumptions is missing: the event-list reading, the code-loaded
+assumption, the initial {MAYCHANGE} assumption, a register reading for an
+argument that a store uses as its address or for the return address, or a
+memory non-overlap fact needed to show that the code is not overwritten. It
+fails on an intermediate-state goal whose postcondition has no event-trace
+conjunct when the steps emit events. It fails with
+{mk_comb: types do not agree} when an assumption {MAYCHANGE [] s s'} remains
+after the steps of a round, because SIMPLIFY_MAYCHANGES_TAC simplifies the
+empty list to {0}. This happens with the initial {MAYCHANGE [] s0 s0} when no
+step is taken in the first round, and with an extra empty frame assumption
+{MAYCHANGE [] s0 s'} relating {s0} to another state. An extra non-empty frame
+assumption relating {s0} to another state, such as {MAYCHANGE [X5] s0 s9}, does
+not make it fail and is kept.
 
 \USES
-Driving a goal whose conclusion is a state-machine predicate and whose
-assumptions describe an initial state forward through successive states,
-accumulating the resulting facts, until the flag is cleared.
+Use it on an {eventually arm} safety specification for ARM code to symbolically
+execute the program up to the postcondition's target address, leaving a single
+goal about the final state with merged frame and abbreviated event-trace
+assumptions.
 
 \COMMENTS
-Only this one kind of outcome is described here, on goals whose conclusion is
-such a state-machine predicate and whose assumptions describe an initial state.
-{WHILE_TAC} may behave differently on other goals.
+Only one flag ({hasnext}) and one loop body (the stepping tactic described
+above) are covered here, on goals that are safety specifications for ARM code.
+How {WHILE_TAC} behaves with a different flag or body is not described.
 
 \LOCATION
 {common/consttime.ml}

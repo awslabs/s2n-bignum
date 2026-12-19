@@ -3,51 +3,86 @@
 \TYPE {ARM_LOCKSTEP_TAC : thm * (thm option array) -> thm * (thm option array) -> int -> int -> string -> term list -> term list -> tactic}
 
 \SYNOPSIS
-{ARM_LOCKSTEP_TAC} symbolically executes one instruction on each of the two
-programs of a pair of nested {eventually_n} goals, decrementing both step
-counts and replacing the two state descriptions by descriptions of the
-successor states.
+{ARM_LOCKSTEP_TAC} advances a two-program equivalence goal {eventually_n arm n
+(\s''. eventually_n arm n' (\s'. P) s_r) s_l} by one instruction on the left
+program and one on the right, renaming each pair of values the two steps write,
+other than the PC, to one fresh variable that both programs share when the left
+value is not already a variable.
 
 \DESCRIBE
-{execth} and {execth'} supply the per-program execution data (a length theorem
-for the machine code together with an array of optional decoding theorems) for
-the left and right program respectively; {snum} and {snum'} are the step
-indices used to name the new left and right states; {stname'_suffix} is the
-string suffix appended to the generated right-hand state name;
-{ignored_output_regs_left} and {ignored_output_regs_right} are term lists of
-components whose values at this step need not be related between the two sides.
+The arguments are as follows. {execth} and {execth'}
+({thm * (thm option array)}) are the execution theorems for the left and the
+right program. Their theorem part states the code length of one of the two
+programs that appear in the goal's {aligned_bytes_loaded} assumptions. The
+integers {snum} and {snum'} name the new states. The new left state is {s}
+followed by {snum}. The new right state is {s} followed by {snum'} and then
+{stname'_suffix}. In the calls described here, these numbers are one more than
+the current state numbers. The string {stname'_suffix} is always a single prime
+in the calls described here, which gives primed right-state names. The term
+lists {ignored_output_regs_left} and {ignored_output_regs_right} are passed as
+dead-value lists for each side, and what they control is not described here.
 
-The goal has the form {A ?- eventually_n arm n (\u. eventually_n arm m P t')
-t}, where {A} describes the two current states {t} and {t'}. Both counters are
-decremented by one and {t}, {t'} are replaced by freshly named successor
-states:
+On success exactly one goal results. {s_l1} and {s_r1} are the new state names
+chosen by the arguments, and the body {P} is unchanged:
 {
-          A ?- eventually_n arm n (\u. eventually_n arm m P t') t
-     ===================================================================  ARM_LOCKSTEP_TAC execth execth' snum snum' stname'_suffix
-                                                                              ignored_output_regs_left ignored_output_regs_right
-      A' ?- eventually_n arm (n-1) (\u. eventually_n arm (m-1) P t'') t'''
+      A ?- eventually_n arm n (\s''. eventually_n arm n' (\s'. P) s_r) s_l
+   ========================================================================  ARM_LOCKSTEP_TAC execth execth' snum snum' stname'_suffix ignored_output_regs_left ignored_output_regs_right
+      A' ?- eventually_n arm (n-1) (\s''. eventually_n arm (n'-1) (\s'. P) s_r1) s_l1
 }
-\noindent In {A'}, every assumption of {A} that describes {t} or {t'} is
-discharged and replaced by the corresponding assumption about the successor
-state, with its right-hand side recomputed where the executed instruction
-changed the component; the program-loaded, {MAYCHANGE}, program-counter and
-side-condition assumptions are likewise re-expressed for the new states.
-Components newly written by the two instructions are introduced as assumptions
-equating each side's component with a shared fresh variable, so that the two
-states remain related; the fresh program-counter assumptions give the two
-advanced addresses. Assumptions not mentioning either state (nonoverlapping,
-alignment, numeric side conditions, and named hypotheses) are carried over
-unchanged.
+\noindent In {A'}, assumptions about {s_l} and {s_r} are replaced by
+assumptions about {s_l1} and {s_r1}. The {aligned_bytes_loaded} facts carry
+over to the new states. {read} facts that the instruction did not overwrite
+also carry over. Each {MAYCHANGE ... s0 s_l}, and the primed one for the right,
+becomes the same fact for the new state, extended with the components just
+written. The {read PC} assumptions are advanced.
+
+For each component the two instructions write, other than the PC and {events},
+whose value written on the left is not a variable, a pair of assumptions
+{read c s_l1 = v} and {read c' s_r1 = v} is added, with one fresh variable {v}
+shared by both sides. A component listed in both {ignored_output_regs_left} and
+{ignored_output_regs_right}, and a write to {XZR}, gets no {read} assumption at
+all. When the component is {SP}, the equation {e = v} between the written
+expression {e} and the fresh variable is also added as an assumption; for other
+components the expression is not kept. Flag writes appear as such pairs. On one
+goal, {ARM_LOCKSTEP_TAC} also adds memory-read and {events} assumptions for
+both states. Old assumptions about the overwritten components are dropped. The
+remaining assumptions are reordered.
+
+\FAILURE
+{ARM_LOCKSTEP_TAC} fails if the conclusion is not a nested {eventually_n} goal.
+For example, it fails at once on a plain word-equality goal. It fails if the
+goal has no assumptions, or if it lacks the {aligned_bytes_loaded} and state
+facts for the right-hand state, because the symbolic step then cannot find the
+instruction to execute. It fails with {tryfind} if either state has no
+{MAYCHANGE} assumption. Both step counts must be numerals of at least 1: a
+non-numeral count such as {SUC n} fails with {dest_numeral}, and a count of 0
+fails with {mk_numeral: negative argument}. It fails if there is an extra
+{aligned_bytes_loaded} assumption about some other right-hand state, because
+the step then cannot prove that its writes leave the program code unchanged. It
+fails if one particular {read} assumption about the right state is missing,
+because the final step, which renames each pair of new values to a shared
+variable, then fails. Removing the right state's {read PC} assumption makes the
+symbolic step fail, and removing the {read} of a source register of the right
+state makes the final step fail with {ABBREV_READS_TAC} when {WORD_RULE} then
+cannot prove the two written values equal. It fails with {ARM_LOCKSTEP_TAC}
+when the two instructions update different numbers of components, for example
+{ADDS} against {ADD}, and with {ABBREV_READS_TAC} when the value written on the
+left is not a variable and {WORD_RULE} cannot prove two corresponding written
+values equal; the printed message then suggests adding a conversion to
+{extra_word_CONV}. On one goal it fails during rewriting, for a cause that is
+not established. That failure happens both when the left state number is set
+equal to the current left state's number and with arguments taken from another
+call.
 
 \USES
-Stepping a pair of nested {eventually_n} goals, whose assumptions fully
-describe both machine states, one instruction at a time on each program while
-keeping the two states related.
+Use {ARM_LOCKSTEP_TAC} to step both programs of an ARM program-equivalence goal
+forward in lockstep, one instruction each, so that matching outputs are tied to
+shared fresh variables.
 
 \COMMENTS
-Only this single-subgoal stepping behaviour is described here, on paired nested
-{eventually_n} goals whose assumptions fully describe both machine states.
-{ARM_LOCKSTEP_TAC} may behave differently on other goals.
+This entry covers only goals from ARM equivalence proofs that compare a program
+with an optimised or rescheduled version of it, where both state chains advance
+by one step. {ARM_LOCKSTEP_TAC} may behave differently in other settings.
 
 \LOCATION
 {arm/proofs/equiv.ml}

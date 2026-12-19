@@ -3,42 +3,64 @@
 \TYPE {X86_UNDEFINED_CHOOSE_TAC : tactic}
 
 \SYNOPSIS
-X86_UNDEFINED_CHOOSE_TAC strips one leading existential quantifier from the
-antecedent of an implication goal, replacing the bound variable by a freshly
-generated constant-like name.
+{X86_UNDEFINED_CHOOSE_TAC} removes the outermost existential quantifier from
+the antecedent of an implication in the conclusion, replacing the bound
+variable with a fresh variable named {undefined_N}.
 
 \DESCRIBE
-X86_UNDEFINED_CHOOSE_TAC takes no arguments. It applies to a goal whose
-conclusion is an implication whose antecedent is an existentially quantified
-equation between a state expression and a state variable. It removes the
-outermost existential binder and instantiates its variable with a freshly named
-term inside the body, leaving the remainder of the conclusion and the
-assumptions unchanged.
+{X86_UNDEFINED_CHOOSE_TAC} takes no arguments. It applies to a goal whose
+conclusion is an implication with an existentially quantified antecedent:
 {
-       A ?- (?x1 ... xn. t) ==> u
-     ============================  X86_UNDEFINED_CHOOSE_TAC
-       A ?- (?x2 ... xn. t') ==> u
+   A ?- (?x1 x2 ... xn. t[x1, ..., xn]) ==> u
+   ==================================================  X86_UNDEFINED_CHOOSE_TAC
+   A ?- (?x2 ... xn. t[undefined_N, x2, ..., xn]) ==> u
 }
-\noindent Here {t'} is {t} with {x1} replaced by the new name; when only one
-binder was present (n = 1) the antecedent is left quantifier-free as a plain
-equation.
+\noindent When n is 1, no existential is left in the antecedent. Each call
+eliminates only the first binder. The remaining binders stay in place, and
+repeated calls remove them one at a time.
+
+The tactic works in two steps. First it rewrites the top of the conclusion with
+{LEFT_IMP_EXISTS_THM}. Then it generalises the new universal quantifier with
+{X_GEN_TAC}.
+
+The new variable has the type of the binder it replaces. Its numeric suffix {N}
+comes from a counter that increases by one on each call whose rewriting step
+succeeds. The counter is kept for the whole session, and the name is chosen
+without looking at the assumptions or the goal.
+
+The assumptions are left unchanged. This includes extra, missing, duplicated or
+labelled assumptions.
 
 \FAILURE
-X86_UNDEFINED_CHOOSE_TAC fails when the implication's antecedent is a plain
-equation with no leading existential quantifier, so that there is no
-existential binder available to strip; the failure arises inside the tactic's
-own rewriting step.
+{X86_UNDEFINED_CHOOSE_TAC} fails with a rewrite failure, raised by its first
+rewriting step, whenever the conclusion is not an implication whose antecedent
+starts with an existential quantifier. Such goals include: - an implication
+whose antecedent is a plain state equation with no quantifier; - a conclusion
+that is a bare {eventually} statement with no implication; - unrelated goals,
+such as universally quantified formulas or predicate applications.
+
+{X86_UNDEFINED_CHOOSE_TAC} also fails when a variable {undefined_N} with the
+chosen name and the type of the replaced binder is already free in the goal or
+in an assumption, because {X_GEN_TAC} rejects the clashing variable. Any
+failure of this second step is reported as {Failure "X86_UNDEFINED_GEN_TAC"},
+not as a rewrite failure. The counter has already advanced when this step
+fails, so a failed call uses up a suffix and the next call takes the following
+number.
 
 \USES
-Use X86_UNDEFINED_CHOOSE_TAC on an implication goal whose antecedent is an
-existentially quantified equation between a state expression and a state
-variable, to replace the bound variable by a fresh name and work with the body
-directly.
+Use it to strip existential quantifiers, one per call, from the antecedent of
+an implicational goal such as {(?x. ...) ==> eventually x86 ...}, so that the
+antecedent becomes a quantifier-free equation.
 
 \COMMENTS
-Only this single-binder-stripping behaviour is described here, on goals whose
-antecedent begins with an existential quantifier. X86_UNDEFINED_CHOOSE_TAC may
-behave differently on other goals.
+Successful behaviour is described here only on symbolic-execution goals of one
+shape. In these goals the antecedent is an existentially quantified equation
+between a chain of {write} updates and the next state, and the consequent is an
+{eventually x86} goal on that state. In those goals the replaced variable was
+usually a boolean flag value, and once a machine word. The {undefined_N}
+suffixes rose in order within a proof and restarted at small values in other
+proofs. {X86_UNDEFINED_CHOOSE_TAC} may behave differently on goals of other
+forms.
 
 \LOCATION
 {x86/proofs/x86.ml}

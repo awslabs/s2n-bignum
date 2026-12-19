@@ -3,32 +3,74 @@
 \TYPE {DISCARD_STATE_TAC : string -> tactic}
 
 \SYNOPSIS
-Deletes from the assumption list every hypothesis that mentions the machine
-state named by the given string, leaving the conclusion untouched.
+{DISCARD_STATE_TAC s} deletes every assumption in which the x86 machine-state
+variable named {s} occurs free, and leaves the conclusion unchanged.
 
 \DESCRIBE
-The argument {s : string} names a state variable; {DISCARD_STATE_TAC s}
-discards all assumptions whose statements involve that state, typically
-register, flag and memory {read} facts about it, the {bytes_loaded} fact, the
-{MAYCHANGE} frame relating an earlier state to it, and event-list facts about
-it. Assumptions not mentioning the named state — arithmetic and bound facts,
-non-overlapping conditions, abbreviation equations, and facts about other
-states — are retained in their original order.
+The argument {s : string} is the name of the state variable. The tactic looks
+for a variable with this name and type {:x86state}, and produces exactly one
+subgoal:
 {
-      A ?- t
-   ================ DISCARD_STATE_TAC s
-      A' ?- t
+       A ?- t
+       ========  DISCARD_STATE_TAC s
+       A' ?- t
 }
-\noindent where {A'} is {A} with the state-dependent assumptions deleted.
+\noindent Here {A'} is {A} with every assumption removed in which {s:x86state}
+occurs free. The remaining assumptions keep their order and are unchanged, and
+no assumption is added. The tactic never closes or splits a goal. Only a
+variable of type {:x86state} counts: an assumption mentioning a variable with
+the same name but another type, such as {s = 3} with {s:num}, is kept, and so
+is an assumption in which {s} occurs only bound by a quantifier, such as
+{!s. read RAX s = word 0}.
+
+When {s} is the latest state of a symbolic execution, every assumption
+mentioning that state is removed. This includes {bytes_loaded}, the
+{read ... s = ...} facts for registers, flags and memory, and the
+{MAYCHANGE ... s0 s} frame assumption. If an assumption that mentions {s}
+appears twice, both copies are removed. An assumption that mentions only
+another state is kept. So are assumptions about plain arithmetic, bounds or
+abbreviations, such as carry/sum equations, when {s} does not occur free in
+them. Removal is decided only by {s} occurring free, so a bound such as
+{val(read RAX s) < 5} or an abbreviation such as {a = val(read RBX s)} is
+removed as well. The conclusion may still mention {s} after the call, and the
+tactic does not check that the facts needed to prove it remain: on {read RBX s
+= word 1 ?- read RBX s = word 1} it removes the only assumption and leaves the
+conclusion.
+
+If no assumption mentions {s}, the goal is returned unchanged. This covers: -
+goals with no assumptions; - goals whose conclusion mentions a different state;
+- a state number that does not match the goal's state; - a name from an
+unrelated call; - goals with no state at all.
+
+The tactic is a filter over the assumption list, so it cannot fail.
+
+\EXAMPLE
+{
+  ...
+
+  `bignum_of_wordlist
+   [sum_s98; sum_s99; sum_s100; word_and sum_s101 (word 9223372036854775807)] =
+   (if p_25519 divides n then 0 else inverse_mod p_25519 n)`
+
+  ============================  DISCARD_STATE_TAC "s115"
+
+  ...
+
+  `bignum_of_wordlist
+   [sum_s98; sum_s99; sum_s100; word_and sum_s101 (word 9223372036854775807)] =
+   (if p_25519 divides n then 0 else inverse_mod p_25519 n)`
+}
 
 \USES
-Applied to a goal carrying accumulated assumptions about several machine
-states, to clear away the hypotheses concerning one particular state while
-keeping the rest of the context and the conclusion.
+Use it during symbolic execution of x86 code to discard all assumptions about a
+particular machine state, such as the facts accumulated while stepping, without
+touching the conclusion.
 
 \COMMENTS
-Only this one kind of outcome is described here, on goals that do have
-assumptions. {DISCARD_STATE_TAC} may behave differently on other goals.
+The removals described here concern the block of state facts produced by
+stepping through x86 code, with {s} naming the latest state of a symbolic
+execution. Other kinds of assumptions mentioning the state are not covered by
+this description.
 
 \LOCATION
 {x86/proofs/x86.ml}

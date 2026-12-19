@@ -3,34 +3,68 @@
 \TYPE {CONTAINED_TAC : tactic}
 
 \SYNOPSIS
-{CONTAINED_TAC} proves a goal whose conclusion states that one (address,
-length) block is contained, modulo a word size, within another.
+{CONTAINED_TAC} proves a goal {contained_modulo (2 EXP 64) (a1,l1) (a2,l2)}
+about 64-bit addresses: it turns the goal into a linear inequality on naturals
+and proves that inequality, using numeric assumptions where they are needed.
 
 \DESCRIBE
-The tactic takes no arguments. Applied to a goal {A ?- t} whose conclusion is a
-containment-modulo statement relating a pair (address value, size) to an
-enclosing pair, it closes the goal outright:
+{CONTAINED_TAC} takes no arguments.
+
+It first rewrites the address parts. Each sum {val (word_add x (word k))}
+becomes {val x + k}, and the {MOD 2 EXP 64} this introduces is removed. It then
+tries three ways to finish:
+
+1. Both regions start at the same address and the first length is at most the
+second, or the second length is at least {2 EXP 64}. 2. The inner address is
+the outer address plus an offset {k}, and {k + l1 <= l2}. 3. In general,
+{a2 <= a1} and {a1 + l1 <= a2 + l2}.
+
+The arithmetic step uses only some of the assumptions. It takes those that are
+{=}, {<}, {<=}, {>} or {>=} comparisons between numbers, or the negation of
+one, and that do not mention {val}, {word}, {read}, {write}, {bigdigit},
+{lowdigits} or {highdigits}. A bound inside a conjunction or other compound
+assumption is not used, so such assumptions must be split first, for example
+with {STRIP_ASSUME_TAC}. An assumption {~(n = 0)} is used in the form {1 <= n}.
+This is how symbolic offsets are handled. For example, an offset {8 * i} inside
+a region of length {8 * k} is proved when {i < k} is an assumption.
+
+Adding, copying, relabelling or removing assumptions that the arithmetic step
+does not use does not change the outcome. Every usable assumption is passed to
+the arithmetic step, so adding a contradictory one such as {0 = 1} makes the
+tactic succeed on a goal with both regions written as explicit pairs that it
+otherwise fails on. On success the goal is closed:
 {
-      A ?- t
-    ==================== CONTAINED_TAC
+   A ?- contained_modulo (2 EXP 64) (a1,l1) (a2,l2)
+   ================================================ CONTAINED_TAC
+   (no subgoals)
 }
-\noindent The assumption list {A} is irrelevant and left untouched; it may be
-empty or large, including unrelated machine-state hypotheses.
 
 \FAILURE
-Fails when the containment claimed in the conclusion does not follow from the
-shapes of the two blocks — for instance when the inner block's offset or extent
-is not provably inside the outer one — reporting an
-arithmetic/linear-arithmetic failure from the decision procedure it invokes.
-Also fails when the conclusion is not itself a containment statement but a
-universally quantified claim that all events in a trace satisfy a containment
-predicate over an event list, where the tactic's rewriting step does not apply.
+{CONTAINED_TAC} fails, leaving the goal unchanged, in two cases.
+
+First, it fails when the conclusion is not a {contained_modulo} statement with
+both regions written as explicit pairs, such as an {ALL} over a list of memory
+events, an equation, or an existential. The first rewrite fails on these.
+
+Second, it fails when the conclusion is {contained_modulo} but the resulting
+inequality cannot be proved from the usable assumptions. This happens when the
+two regions have different base addresses and no usable assumption relates them
+(assumptions about {val} terms are never usable), when the inner region is not
+actually inside the outer one, or when a symbolic offset or length has no
+usable bound among the assumptions. The error then comes from the arithmetic
+prover finding no contradiction. An address such as {val (word_sub x (word 8))}
+stays an opaque term, so a containment relating it to {val x} fails.
+
+It also fails on goals whose containment holds only modulo {2 EXP 64} when the
+two regions have different base addresses, because the derived inequality is
+then false. For example, a region of length {2 EXP 64} at constant offset 8
+inside a region of length {2 EXP 64} fails.
 
 \EXAMPLE
 {
   ...
 
-  `contained_modulo (2 EXP 64) (val z,32) (val z,32)`
+  `contained_modulo (2 EXP 64) (val z,16) (val z,32)`
 
   =================  CONTAINED_TAC
 
@@ -38,12 +72,16 @@ predicate over an event list, where the tactic's rewriting step does not apply.
 }
 
 \USES
-Finishing goals asserting block containment modulo a word size.
+Use {CONTAINED_TAC} to discharge 64-bit address containment goals
+{contained_modulo (2 EXP 64) (a1,l1) (a2,l2)} in which the inner region lies at
+a constant or symbolic offset from the outer region's base, with any symbolic
+offsets bounded by numeric assumptions.
 
 \COMMENTS
-Only this one kind of successful outcome — closing the goal, never transforming
-or splitting it — is described here. {CONTAINED_TAC} may behave differently on
-other goals.
+Only goals with modulus {2 EXP 64} are described here. In every successful case
+covered, the inner region sits at a constant or symbolic offset from the same
+base address as the outer one. {CONTAINED_TAC} may behave differently on other
+goals.
 
 \LOCATION
 {common/components.ml}

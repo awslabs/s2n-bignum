@@ -3,22 +3,42 @@
 \TYPE {UNETA_TAC : term -> tactic}
 
 \SYNOPSIS
-Given an application term {u x}, rewrites the goal's conclusion so that the
-function {u} appears in explicit eta-expanded form {\x. u x}.
+{UNETA_TAC} takes a term {f l} and eta-expands the partial application {f} in
+the conclusion of the goal, putting {\l. f l} in its place.
 
 \DESCRIBE
-The single {term} argument is an application of a function to a final argument;
-the function part identifies the subterm to eta-expand, and the final argument
-supplies the name of the bound variable used in the resulting abstraction. The
-occurrence of that function subterm in the conclusion is replaced by the
-abstraction, under the goal's leading universal quantifiers {x1 ... xn} (n may
-be zero), which are preserved.
+The single argument is a term {f l}: an application whose last argument is a
+variable {l}. Here {f} may itself be a constant applied to further arguments,
+{c x1 ... xn}, with {n} possibly zero. The part {f} selects which subterms get
+rewritten, and {l} names the bound variable of the new lambda, except that it
+is renamed (for example to {l'}) when {l} occurs free in the matched subterm.
+The tactic turns the argument into the rewrite {f = \l. f l} and applies it
+once with {ONCE_REWRITE_TAC}. The free variables {x1 ... xn} of {f} act as
+pattern variables, so they match whatever terms occupy those positions in the
+goal, bound variables included. If {f} is a bare variable, as in {g l}, it
+matches every subterm of its type, so every application of that type is
+expanded, including the {NUMERAL} and {BIT1} inside numerals and the {SUC} in
+{SUC 1}. Because {ONCE_REWRITE_TAC} also uses HOL Light's basic rewrites, other
+parts of the conclusion can change too: an existing beta-redex such as
+{(\l. a + l) b} is reduced to {a + b}, and an equation {s = s} becomes {T}, so
+a goal whose conclusion becomes {T} is closed.
 {
-      A ?- !x1 ... xn. t
-   ======================  UNETA_TAC `u x`
-     A ?- !x1 ... xn. t'
+           A ?- t[c u1 ... un]
+     ============================  UNETA_TAC `c x1 ... xn l`
+         A ?- t[\l. c u1 ... un l]
 }
-\noindent where {t'} is {t} with the subterm {u} replaced by {\x. u x}.
+\noindent Each outermost subterm of the conclusion that matches {f} is replaced
+by its eta-expansion, including subterms inside quantifiers, unless a basic
+rewrite applies to an enclosing subterm first: in {!a. MAP ((+) a) [] = MAP
+((+) a) []} the equation becomes {T} and no expansion is made. When a matched
+subterm is already applied to an argument {u}, the result is a beta-redex
+{(\l. c u1 ... un l) u}. If nothing in the conclusion matches {f}, the tactic
+does not fail, and the goal is returned unchanged unless the basic rewrites
+change it.
+
+\FAILURE
+{UNETA_TAC} fails with {ETA_CONV} when the variable {l} also occurs free in
+{f}, as in {(+) l l}.
 
 \EXAMPLE
 {
@@ -30,14 +50,16 @@ be zero), which are preserved.
 }
 
 \USES
-Applied to goals whose conclusions are universally quantified predicate
-applications of partially applied functions, to put those functions into
-explicit eta-expanded form.
+Use {UNETA_TAC} to turn a partially applied constant in the conclusion into an
+explicit lambda abstraction {\l. ...} with a bound variable name you choose.
 
 \COMMENTS
-Only this one kind of rewriting is described here, on goals with no assumptions
-whose conclusions are universally quantified predicate applications of
-partially applied functions. {UNETA_TAC} may behave differently on other goals.
+Only goals that are returned unchanged or rewritten as above are described
+here. In every goal covered, a constant partially applied to universally bound
+variables sits as the argument of one predicate, and that predicate is the same
+in all of them. These goals either have no assumptions or have unrelated
+assumptions, which stay as they were. {UNETA_TAC} may behave differently on
+other goals.
 
 \LOCATION
 {common/for_hollight.ml}

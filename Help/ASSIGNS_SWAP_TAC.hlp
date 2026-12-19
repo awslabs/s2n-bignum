@@ -3,31 +3,39 @@
 \TYPE {ASSIGNS_SWAP_TAC : tactic}
 
 \SYNOPSIS
-Proves goals asserting that the sequential composition of two {ASSIGNS}
-relations on state components commutes, closing the goal outright.
+{ASSIGNS_SWAP_TAC} proves that two {ASSIGNS} steps joined by {,,} give the same
+result in either order.
 
 \DESCRIBE
-Takes no arguments. Applied to a goal whose conclusion equates
-{ASSIGNS t ,, ASSIGNS u} with {ASSIGNS u ,, ASSIGNS t}, it discharges the goal:
+{ASSIGNS_SWAP_TAC} takes no arguments. It closes the goal below, leaving no
+subgoals:
 {
-   ?- ASSIGNS t ,, ASSIGNS u = ASSIGNS u ,, ASSIGNS t
-   =============================================  ASSIGNS_SWAP_TAC
+   A ?- ASSIGNS t ,, ASSIGNS u = ASSIGNS u ,, ASSIGNS t
+   ==================================================== ASSIGNS_SWAP_TAC
+                     (no subgoals)
 }
-\noindent The components {t} and {u} may be plain state components, or
-components built by composition with accessors such as subword or memory
-selectors.
+\noindent It proceeds in the following steps:
+
+1. It rewrites both sides with {ASSIGNS_CANON_CONV}. 2. It tries reflexivity.
+3. It tries the swap lemmas for elements, bit-elements, bytes and
+element-bytes. 4. It tries the subcomponent swap lemmas, discharging their side
+conditions on valid components by conversion. 5. As a last resort, it uses
+{ASSIGNS_SWAP_ORTHOGONAL_COMPONENTS}, proving the orthogonality of {t} and {u}
+with {ORTHOGONAL_COMPONENTS_CONV}.
+
+Assumptions in {A} have no effect. With one unrelated assumption added, the
+goal is still closed. Memory regions given by address and size need no
+disjointness assumption: the swap lemma for bytes has no side condition, so
+overlapping or identical regions are also closed.
 
 \FAILURE
-Fails when the two components being swapped are ones whose orthogonality cannot
-be decided by the internal component-analysis it performs, reported as an
-unknown-term failure from that analysis, so that no result state is returned;
-such failing cases arise when the two components are overlapping views of the
-same underlying register, whereas components it can resolve are swapped
-successfully.
+{ASSIGNS_SWAP_TAC} fails with {ORTHOGONAL_COMPONENTS_CONV: unknown term} when
+the two components are overlapping registers such as {X1} and {W1}, and when a
+component is a variable or is built on a variable, such as {c :> zerotop_128}.
 
 \EXAMPLE
 {
-  `ASSIGNS ZF ,, ASSIGNS X0 = ASSIGNS X0 ,, ASSIGNS ZF`
+  `ASSIGNS PC ,, ASSIGNS X0 = ASSIGNS X0 ,, ASSIGNS PC`
 
   ====================  ASSIGNS_SWAP_TAC
 
@@ -35,12 +43,17 @@ successfully.
 }
 
 \USES
-Reordering two {ASSIGNS} relations composed with {,,} when the state components
-involved can be shown orthogonal.
+Use {ASSIGNS_SWAP_TAC} to discharge a commutation equation between two
+{ASSIGNS} steps on distinct components, such as registers, flags or memory
+regions.
 
 \COMMENTS
-Only this one kind of outcome is described here, on goals with no assumptions.
-{ASSIGNS_SWAP_TAC} may behave differently on other goals.
+Only the closing outcome is described here, and only on goals of the shape
+above. In these goals {t} and {u} are two different components, which do not
+overlap unless both are memory regions. Such components include registers,
+vector registers and their top-half subcomponents, flags, the program counter,
+{events}, and memory regions given by address and size. {ASSIGNS_SWAP_TAC} may
+behave differently on other goals.
 
 \LOCATION
 {common/relational.ml}

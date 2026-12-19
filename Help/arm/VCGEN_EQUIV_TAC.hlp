@@ -3,41 +3,85 @@
 \TYPE {VCGEN_EQUIV_TAC : thm -> thm -> thm list -> tactic}
 
 \SYNOPSIS
-Reduces an {ensures} goal about one program to a three-part conjunction of side
-conditions relating that goal to a supplied program-equivalence theorem and a
-step-counting {ensures_n} theorem for the other program.
+{VCGEN_EQUIV_TAC equiv_th ensures_n_th mc_length_ths} reduces an
+{ensures arm P Q C} goal to one conjunction of three verification conditions,
+which transfer a proved {ensures_n} specification of a first program to the
+goal's program through an equivalence theorem between the two programs; a
+non-overlap side condition it cannot prove from the assumptions is left as an
+extra subgoal.
 
 \DESCRIBE
-Takes {equiv_th : thm}, the equivalence theorem between the two programs, whose
-input/output state relations and program entry/exit points appear in the
-resulting conjuncts; {ensures_n_th : thm}, the {ensures_n} correctness theorem
-for the first program, whose pre- and postcondition and frame are matched
-against the goal's; and {mc_length_ths : thm list}, theorems giving the lengths
-of the machine-code lists, used to put program-counter offsets in the resulting
-goal into numeric form. Applied to a goal whose conclusion is an {ensures}
-statement, it yields a single goal whose conclusion {u} is a conjunction of
-three parts: a universally quantified implication saying the goal's
-precondition on one state yields an existentially quantified matching state
-satisfying the equivalence relation's input condition and the other theorem's
-precondition; a universally quantified implication saying the equivalence
-relation's output condition together with the other theorem's postcondition
-implies the goal's postcondition; and an existentially quantified claim that
-the two frame ({MAYCHANGE}) relations can be related by some extra component.
+The tactic takes three arguments.
+
+- {equiv_th : thm} is the equivalence theorem. Its pre- and postconditions
+supply the relation parts of the new goal: code loaded at both addresses, both
+program counters, and the input and output relations between the two states
+{s1} and {s2}. Its {MAYCHANGE} frame, written {\(s,s2) (s',s2'). G1 s s' /\ G2
+s2 s2'}, supplies the {G1} and {G2} terms of the third conjunct, and the user
+must relate them to {F1} and the goal's {C} to prove the existential. The
+tactic takes the step-count function from the end of its conclusion and fails
+if that term does not have type {:armstate->num}. - {ensures_n_th : thm} is the
+{ensures_n} specification of the first program. Its precondition {P1},
+postcondition {Q1} and {MAYCHANGE} frame {F1} are the {s1} parts of the new
+goal. Replacing it with another call's {ensures_n_th} replaces all three {s1}
+parts by that theorem's precondition, postcondition and frame, so only the {s1}
+postcondition changes when the two theorems share precondition and frame. -
+{mc_length_ths : thm list} gives code-length theorems. They are used only as
+rewrites while the tactic tries to prove the side condition.
+
+Let {Ein} and {Eout} be the extra conditions that {equiv_th} places on the two
+states. The predicates in the new goal appear beta-reduced. The goal's {P}, {Q}
+and {C} are copied in as they stand, even when the goal belongs to a different
+program from the theorems. The theorems are only specialized with {SPEC_ALL}:
+their universally quantified variables are not matched to the goal's, so the
+side goal and the verification conditions use the theorems' own variable names
+(for example {pc}), which may differ from the goal's.
+
+The tactic also tries to prove the hypotheses of the two theorems. It rewrites
+with {ALL}, the non-overlap clauses and {mc_length_ths}, then uses the
+assumptions and {NONOVERLAPPING_TAC}. When this succeeds, exactly one goal
+results:
 {
-         A ?- t
-    ===================  VCGEN_EQUIV_TAC equiv_th ensures_n_th mc_length_ths
-         A ?- u
+   A ?- ensures arm P Q C
+   ==================================================  VCGEN_EQUIV_TAC equiv_th ensures_n_th mc_length_ths
+   A ?- (!s2. P s2 ==> ?s1. Ein s1 s2 /\ P1 s1) /\
+        (!s1 s2. Eout s1 s2 /\ Q1 s1 ==> Q s2) /\
+        (?C1. !s1 s2 s1' s2'. (G1 s1 s2 /\ G2 s1' s2') /\ F1 s1 s2 <=> C1 s1 s2 /\ C s1' s2')
 }
+\noindent The attempt fails when the assumptions it needs are missing, for
+example when assumptions have been deleted or the goal belongs to another
+program. Two goals then result. Here {h} is the conjunction of the hypotheses
+of the two theorems, that of {ensures_n_th} first:
+{
+   A ?- ensures arm P Q C
+   ==================================================  VCGEN_EQUIV_TAC equiv_th ensures_n_th mc_length_ths
+   A ?- h
+}
+{
+   A ?- (!s2. P s2 ==> ?s1. Ein s1 s2 /\ P1 s1) /\
+        (!s1 s2. Eout s1 s2 /\ Q1 s1 ==> Q s2) /\
+        (?C1. !s1 s2 s1' s2'. (G1 s1 s2 /\ G2 s1' s2') /\ F1 s1 s2 <=> C1 s1 s2 /\ C s1' s2')
+}
+\noindent Adding unrelated assumptions does not change the result.
+
+\FAILURE
+{VCGEN_EQUIV_TAC} fails with {MATCH_MP: No match} when {equiv_th} or
+{ensures_n_th} has no hypothesis (is not an implication after {SPEC_ALL}), and
+when the step-count function of {ensures_n_th} is not the same as the first
+step-count function of {equiv_th}.
 
 \USES
-Applied to an {ensures} goal for one program to discharge it down to the side
-conditions linking it with a program equivalence and an {ensures_n} theorem for
-the other program.
+Use it to prove an {ensures arm} goal for one program from an already proved
+{ensures_n} specification of another program, given an equivalence theorem
+between the two, leaving only the transfer conditions to discharge.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals whose
-conclusion is an {ensures} statement. {VCGEN_EQUIV_TAC} may behave differently
-on other goals.
+Only {ensures arm} goals are covered here, with every theorem argument an
+{ensures_n}/equivalence pair for ARM code; {VCGEN_EQUIV_TAC} may behave
+differently on other goals or theorems. In the uses described here the side
+condition is proved and a single goal results. An empty {mc_length_ths} gives
+the same result in those uses, so the effect of the length theorems is not
+shown.
 
 \LOCATION
 {arm/proofs/equiv.ml}

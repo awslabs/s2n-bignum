@@ -3,36 +3,64 @@
 \TYPE {ENSURES_EXISTING_PRESERVED_TAC : term -> tactic}
 
 \SYNOPSIS
-Strengthens an {ensures} goal so that the postcondition additionally asserts
-that a given state component holds the same value as in the precondition, and
-extends the frame to allow that component to change.
+{ENSURES_EXISTING_PRESERVED_TAC ctm} takes an {ensures} goal whose precondition
+fixes the state component {ctm} to a value {d}, adds {read ctm s = d} to the
+postcondition, and adds {MAYCHANGE [ctm]} to the frame.
 
 \DESCRIBE
-The argument {ctm : term} is the state component whose value is to be recorded
-as preserved; it must be read in the precondition, and its recorded value is
-copied into the postcondition. Applied to a goal whose conclusion is an
-{ensures} triple, ENSURES_EXISTING_PRESERVED_TAC locates the conjunct of the
-precondition that reads {ctm}, appends an identical reading conjunct at the end
-of the postcondition, and appends {MAYCHANGE [ctm]} as a new rightmost
-component of the frame relation. Along the way the precondition and
-postcondition are normalised, nested conjunction groupings being flattened into
-right-associated form, and the parenthesised grouping of the {,,}-composed
-frame is flattened. Below, {u} is the value {P} assigns to {t} and primes
-denote the flattened forms.
+The argument {ctm} is a term naming the state component to carry over. It may
+be given directly or through a bound OCaml variable such as {sp_tm} or
+{x30_tm}. It determines which precondition equation {read ctm s = d} is used,
+and so which conjunct is appended to the postcondition and which
+{MAYCHANGE [ctm]} is appended to the frame.
+
+The goal must have the form {A ?- ensures t P Q R}, where some conjunct of {P}
+is an equation whose left side contains {ctm}, normally {read ctm s = d}. The
+tactic takes the first conjunct of {P} that is an equation whose left side
+contains {ctm}, and uses its right side {d}. It then proves three side
+conditions itself: that {ctm} is a valid component, that the frame {R} leaves
+{ctm} unchanged, and that {P} implies {read ctm s = d}. When {P} has more than
+one conjunct, exactly one goal remains:
 {
-       A ?- ensures m P Q F
-     ====================================  ENSURES_EXISTING_PRESERVED_TAC t
-       A ?- ensures m P' (Q' /\ read t s = u) (F' ,, MAYCHANGE [t])
+             A ?- ensures t P Q R
+   ================================================================  ENSURES_EXISTING_PRESERVED_TAC ctm
+   A ?- ensures t P (\s. Q s /\ read ctm s = d) (R ,, MAYCHANGE [ctm])
 }
+\noindent In the resulting goal, conjunctions are re-associated to the right.
+Nested conjunctions in the precondition are therefore flattened, and the new
+conjunct ends up last in the postcondition. Nested {,,} groupings in the frame
+are also flattened to the right. The resulting goal is also simplified with
+{REWRITE_TAC[]}, so trivial conjuncts such as {y = y} in the precondition or
+the postcondition disappear. The assumptions {A} are used only in proving that
+{P} implies {read ctm s = d}, which the tactic does by stripping and
+{ASM_REWRITE_TAC[]}: when the conjunct found is {read ctm s = d} itself they
+make no difference, but when it is another equation, an assumption can make
+that proof succeed, for example the assumption {x = sp} when the conjunct found
+is {read (memory :> bytes64 (read SP s)) s = x}, in which case {d} is {x}.
+
+\FAILURE
+{ENSURES_EXISTING_PRESERVED_TAC} fails on goals that are not {ensures}
+statements. It fails when no conjunct of the precondition is an equation whose
+left side contains {ctm}, for example when the precondition has no
+{read SP s = ...} conjunct. It fails with {NO_TAC} when the first such conjunct
+is not {read ctm s = d} but another equation mentioning {ctm} on its left side,
+such as {read (memory :> bytes64 (read SP s)) s = x} before {read SP s = sp},
+unless the assumptions and the stripped conjuncts of the precondition let
+{ASM_REWRITE_TAC[]} prove {read ctm s = d} for its right side {d}. It also
+fails, with {REFL_TAC}, when the frame already contains {MAYCHANGE [ctm]},
+whatever the postcondition says. In that case the proof that the frame leaves
+{ctm} unchanged fails.
 
 \USES
-Use on an {ensures} goal to record that a state component read in the
-precondition is preserved, while widening the frame to permit it to change.
+Apply it to an {ensures} goal whose precondition pins a component such as {SP}
+or {X30} to a value, to record in the specification that the component still
+has that value at the end, while allowing it to change in the frame.
 
 \COMMENTS
-Only this one transformation is described here, on goals whose conclusion is an
-{ensures} triple with the named component already read in the precondition.
-ENSURES_EXISTING_PRESERVED_TAC may behave differently on other goals.
+This entry covers only {ctm} equal to {SP} or {X30}. Every successful case
+described has the program {arm} in the {ensures} goal. The tactic is never
+described as closing a goal. {ENSURES_EXISTING_PRESERVED_TAC} may behave
+differently on other components, other programs or other goals.
 
 \LOCATION
 {common/relational.ml}

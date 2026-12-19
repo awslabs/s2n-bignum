@@ -3,29 +3,59 @@
 \TYPE {GEN_PROVE_SAFETY_SPEC_TAC : term list -> tactic -> thm * (thm option array) -> thm list -> ((thm * (thm option array)) -> string -> tactic) -> tactic}
 
 \SYNOPSIS
-{GEN_PROVE_SAFETY_SPEC_TAC} proves an existentially quantified event-trace
-safety specification goal outright, leaving no subgoals.
+{GEN_PROVE_SAFETY_SPEC_TAC} closes an ARM safety goal of the form {?f_events.
+!e x1 ... xn. ... ensures arm pre post frame}, whose postcondition says that
+the event trace grows by some {e2} that equals {f_events} applied to some of
+the variables and satisfies {memaccess_inbounds}.
 
 \DESCRIBE
-{GEN_PROVE_SAFETY_SPEC_TAC} takes five arguments: a {term list} of the
-variables treated as public; a {tactic} (or an optional extra tactic wrapped in
-{Some}) used for auxiliary processing; a {thm * (thm option array)} pair giving
-the program's length theorem together with its per-instruction decoding table;
-a {thm list} of rewrite theorems about program/byte loading and about
-expansions of register and flag frame abbreviations; and a {(thm * (thm option
-array)) -> string -> tactic} stepping function that single-steps the machine of
-the relevant architecture. It applies to a goal with no assumptions whose
-conclusion existentially quantifies a trace-producing function and universally
-quantifies an initial event list together with the program's address and
-pointer parameters {x1 ... xn}, possibly under non-overlapping/alignment
-preconditions, asserting an {ensures} triple whose postcondition states that
-the events appended during execution equal the witness applied to those
-parameters and stay within given memory bounds. Such a goal is discharged
-completely:
+{GEN_PROVE_SAFETY_SPEC_TAC} takes five arguments. The first two are optional
+labelled arguments and the other three are positional.
+
+- The term list is a list of variables. Every {read ... = ...} assumption of
+the initial state that mentions none of these variables is removed. - The
+optional tactic is run just before the frame ({MAYCHANGE}) simplification. -
+The {thm * (thm option array)} argument is the decoded program. Its first
+theorem gives the length of the machine code in the goal, and the goal is
+rewritten with it. - The thm list is a list of rewrite theorems. - The step
+function, of type {(thm * (thm option array)) -> string -> tactic}, is used to
+step the program one instruction at a time.
+
+The program is stepped in chunks of up to 50 instructions. After each chunk the
+optional tactic, the {MAYCHANGE} simplification and the abbreviation of the
+event trace are run, so on longer programs the optional tactic runs several
+times.
+
+The goal has the form {A ?- ?f_events. !e x1 ... xn. P ==> ensures arm pre post
+frame}.
+
+- The antecedent {P} may be absent. When present, it is a conjunction of side
+conditions such as alignment, {nonoverlapping}, {ALL} or {ALLPAIRS} facts. -
+{pre} states the loaded program, the start PC, possibly SP, the return register
+and {C_ARGUMENTS}, and that {read events s = e}. - {post} states the end PC and
+{?e2. read events s = APPEND e2 e /\ e2 = f_events ... /\ memaccess_inbounds e2
+l1 l2}. - {frame} is either trivial or a {MAYCHANGE} chain.
+
+The first universally quantified variable must be the event list {e}. Stepping
+stops at the first state whose PC equals the right-hand side of the
+{read PC s = ...} equation in {post}. {GEN_PROVE_SAFETY_SPEC_TAC} finds the
+witness for {f_events} itself and closes the goal:
 {
-      ?- t
-      =================  GEN_PROVE_SAFETY_SPEC_TAC pubs tac (length_th, decode_table) rewrites step
+       A ?- ?f_events. !e x1 ... xn. P ==> ensures arm pre post frame
+       ===================================================================  GEN_PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars decoded rws ARM_SINGLE_STEP_TAC
 }
+\noindent Here {public_vars} is the term list, {decoded} is the decoded program
+and {rws} is the thm list. The optional tactic is not given.
+
+\FAILURE
+{GEN_PROVE_SAFETY_SPEC_TAC} fails with {dest_binder} when the goal has no
+leading {?f_events}. It fails with {No read events} when the term list includes
+the PC variable {pc} but not the event-list variable {e}, because the
+{read events s0 = e} assumption is then removed. It fails with a message from
+{DISCHARGE_MEMACCESS_INBOUNDS_TAC} when the new events cannot be shown to
+satisfy {memaccess_inbounds} with the read and write ranges of the
+postcondition. When {post} has no {read PC s = ...} equation, it fails with
+{find_term}.
 
 \EXAMPLE
 {
@@ -55,13 +85,21 @@ completely:
 }
 
 \USES
-Use it to close an event-trace safety specification goal of the above shape in
-one step.
+Use {GEN_PROVE_SAFETY_SPEC_TAC} to discharge, in one step, an ARM {ensures}
+safety goal that asks for an event-trace function {f_events}, where the new
+events must be in-bounds memory accesses.
 
 \COMMENTS
-Only this one kind of outcome is described here, on goals of that shape with an
-empty assumption list. {GEN_PROVE_SAFETY_SPEC_TAC} may behave differently on
-other goals.
+This entry describes only goals with an empty assumption list, on the {arm}
+machine. The term list is given as a variable named {public_vars} whose
+contents are not shown, and no value is given for the optional tactic. The thm
+list is always the same three rewrite theorems: - one splitting an appended
+loaded program into program and data; - the definition of the modifiable SIMD
+registers; - the definition of the ABI-permitted {MAYCHANGE} set.
+
+The step function is always {ARM_SINGLE_STEP_TAC}. The only outcome described
+is the goal being closed outright. The effect of other argument values, and the
+behaviour on other goals, is not described here.
 
 \LOCATION
 {common/consttime.ml}

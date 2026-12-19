@@ -3,26 +3,32 @@
 \TYPE {DISCARD_STATE_TAC : string -> tactic}
 
 \SYNOPSIS
-{DISCARD_STATE_TAC s} deletes from the assumption list every hypothesis that
-mentions the state variable named by the string {s}, leaving the conclusion
+{DISCARD_STATE_TAC s} deletes every assumption in which a variable named {s} of
+the ARM machine-state type {:armstate} occurs free, and leaves the conclusion
 unchanged.
 
 \DESCRIBE
-The argument {s : string} is the name of the state variable whose assumptions
-are to be discarded; assumptions referring to any other state variable are
-kept. The retained assumptions — arithmetic facts, non-overlapping conditions,
-bounds — keep their original relative order, while the removed ones are
-typically the register/flag/memory {read ... s} facts, the
-{aligned_bytes_loaded} fact for that state, and the {MAYCHANGE ... s0 s} frame
-assumption. If no assumption mentions the named variable, the goal is returned
-unchanged.
+The argument {s : string} is the name of a state variable. The tactic removes
+exactly those assumptions that mention a free variable with this name and of
+type {:armstate}. Such assumptions include the code-loaded fact, the register,
+flag and memory {read} facts, the {MAYCHANGE ... s0 s} fact and the {read PC}
+fact for that state.
 {
-        A ?- t
-     ================  DISCARD_STATE_TAC s
-        A' ?- t
+   A ?- t
+   ========================  DISCARD_STATE_TAC s
+   A' ?- t
 }
-\noindent where {A'} is {A} with all assumptions containing the named state
-variable removed.
+\noindent Here {A'} is {A} with the assumptions containing the named state
+variable free removed. The removed assumptions can be anywhere in the list,
+including between kept ones. An assumption that appears twice is removed in
+both places. Every other assumption keeps its original order, including facts
+that mention only other state variables, such as the initial state. No
+assumption is added.
+
+When no assumption mentions a state variable with the given name, the goal is
+returned unchanged. This happens when {s} names a different state from the one
+the assumptions mention, when {s} is not the name of a state at all, or when
+the goal has no assumptions.
 
 \EXAMPLE
 {
@@ -46,13 +52,13 @@ variable removed.
 }
 
 \USES
-Applied to a goal carrying accumulated state facts, to clear out the hypotheses
-about one particular state while preserving the rest.
+Use it in ARM machine-state proofs to discard all hypotheses about a particular
+state {s}, keeping the facts about other states such as the initial one.
 
 \COMMENTS
-Only this one kind of outcome is described here: a single subgoal with an
-unchanged conclusion and a possibly shrunken assumption list.
-{DISCARD_STATE_TAC} may behave differently on other goals.
+This entry covers only goals in which the named state variable does not occur
+in the conclusion, and {DISCARD_STATE_TAC} does not fail on such goals. Its
+behaviour when the variable occurs in the conclusion is not described here.
 
 \LOCATION
 {arm/proofs/arm.ml}

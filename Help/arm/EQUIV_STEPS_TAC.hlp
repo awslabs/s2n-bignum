@@ -3,47 +3,100 @@
 \TYPE {EQUIV_STEPS_TAC : ?dead_value_info_left:term list array -> ?dead_value_info_right:term list array -> (string * int * int * int * int) list -> thm * (thm option array) -> thm * (thm option array) -> tactic}
 
 \SYNOPSIS
-{EQUIV_STEPS_TAC} symbolically executes a prescribed number of instruction
-steps of two machine programs in lockstep inside a nested {eventually_n} goal,
-replacing the two initial-state assumptions by assumptions describing the two
-reached states and decreasing the two step counts.
+{EQUIV_STEPS_TAC} symbolically steps a left and a right ARM program in a
+two-program {eventually_n} equivalence goal, following a list of actions that
+each advance one program or both by a given range of instructions, and returns
+one goal with reduced step counts and with the state assumptions moved to the
+new states.
 
 \DESCRIBE
-The optional arguments {dead_value_info_left} and {dead_value_info_right}
-({term list array}) give, per step, the lists of values on the left and right
-side that need not be tracked. The argument {actions} ({(string * int * int *
-int * int) list}) is the step-matching script: each entry names an action (such
-as {"equal"}, {"replace"} or {"delete"}) together with the start and end step
-indices in the left and right program for that action. The arguments {execth1}
-and {execth2} ({thm * (thm option array)}) are the execution/decoding data for
-the left and right program respectively, each a program-length theorem paired
-with an array of per-instruction theorems.
+The arguments are as follows.
 
-The goal has the form {A ?- eventually_n ... n1 (\s. eventually_n ... n2 (\s'.
-...) ...) ...}, where {A} contains assumptions about the two initial states of
-the left and right program. The tactic produces one subgoal in which the two
-step counts are reduced by the number of steps covered by {actions} (often to
-zero) and the bound states in the conclusion are the newly reached states. The
-initial-state assumptions about reads and the trivial {MAYCHANGE} facts are
-discharged, and a large family of new assumptions {z1 ... zp} is added giving,
-for each program, the loaded-code fact, the new program counter, the values
-read from registers, flags, and memory locations at the new state, and a
-{MAYCHANGE} relation from the initial to the new state; the side conditions of
-{A} (nonoverlapping, alignment, arithmetic and named hypotheses) are retained.
+{dead_value_info_left} and {dead_value_info_right} are optional and have type
+{term list array}. What they control is not described here.
+
+{actions} has type {(string * int * int * int * int) list}. It may be given as
+a literal list or as a named list. Each tuple has the form {(kind, lstart,
+lend, rstart, rend)}. The kind is {"equal"}, {"replace"} or {"delete"}; the
+source also accepts {"insert"}. The four numbers are instruction ranges in the
+left and right programs. They are not checked against the programs: each step
+executes the instruction that the PC assumption points to, and the numbers fix
+only how many steps are taken and the names {s<lend>} and {s<rend>'} of the new
+states. With an empty list the goal is returned unchanged.
+
+{execth1} and {execth2} have type {thm * (thm option array)}. They are the
+execution theorems of the left and right programs, and their statements give
+each program's length. When the tactic succeeds, they belong to the programs
+that the goal's code-loaded assumptions name for the first and second state.
+
+The tactic always produces exactly one goal:
 {
-      A ?- eventually_n ... n1 (\s. eventually_n ... n2 (\s'. ...) ...) ...
-     ========================================================================  EQUIV_STEPS_TAC dead_value_info_left dead_value_info_right actions execth1 execth2
-      A', z1, ..., zp ?- eventually_n ... n1' (\s. eventually_n ... n2' (\s'. ...) ...) ...
+   A ?- eventually_n arm n (\s1. eventually_n arm m (\s2. P s1 s2) t2) t1
+   ======================================================================  EQUIV_STEPS_TAC actions execth1 execth2
+   A' ?- eventually_n arm (n - l) (\s1. eventually_n arm (m - r) (\s2. P s1 s2) u2) u1
 }
+\noindent Here {t1} and {t2} are the current left and right states. {l} is the
+total of {lend - lstart} over the actions, and {r} is the total of
+{rend - rstart}. These are the numbers of left and right steps taken. {u1} and
+{u2} are new state variables named after those steps, with the right-hand one
+primed; a program that no action steps keeps its current state, so with only
+{"delete"} actions {u2} is {t2}. For example, one {"equal"} range of 105
+followed by a {"delete"} of 2 left-only steps takes counts of 107 and 105 down
+to 0 and 0. When {l} and {r} equal the counts, the new counts are {0}. When
+they are smaller, as with a list that covers only part of the programs, nonzero
+counts remain.
+
+{A'} is formed from {A} in three ways. First, the facts about each of {t1} and
+{t2} that is stepped are removed: their register and memory reads, their PC
+values, their code-loaded facts, and trivial or earlier {MAYCHANGE} facts; the
+facts about a state that no action steps are kept. Some side facts, such as an
+arithmetic {DIV} fact, are also dropped. In {"equal"} steps, any hypothesis
+that reads an old state is dropped, and so is any hypothesis that uses a
+variable that was the right-hand side of a discarded read equation of the right
+program and occurs in no remaining read equation. Second, new facts are added.
+These say that the code is still loaded in {u1} and {u2} and give their PC
+values. They give register, flag and memory reads, often as fresh {temp_}
+abbreviations shared between the two programs. They include new {MAYCHANGE}
+facts from each initial state to its new state, and sometimes {events} facts
+and conditional PC values at branches. Third, the other hypotheses are kept,
+for example non-overlap, alignment and the named memory-split assumptions.
+
+\FAILURE
+The failures arise in the tactic itself or in the stepping it performs; the
+precise cause of each is not identified. With an action list that is not made
+only of zero-width {"equal"} actions, {EQUIV_STEPS_TAC} fails when the
+conclusion is not a two-program {eventually_n} goal, for example an arithmetic
+goal, an {iterate} equation or a single-program {eventually} goal. With an
+action list that steps at least one instruction, it fails when an otherwise
+valid goal has no assumptions. It fails when an assumption about the starting
+state that a step needs is missing, for example an earlier {MAYCHANGE} fact or,
+in an {"equal"} step, a register read of either state whose value the stepped
+instruction uses; a goal missing a register read that no compared value depends
+on, such as a different register read of the right state, still succeeds. It
+fails when an extra assumption says that the right program is loaded in some
+other state, one that is not in the goal. It also fails when an action's range
+gives a new state the name of the current state, as when the starting actions
+are applied to a later goal; a later stage's actions applied to the starting
+goal succeed. For {"equal"}, {lend - lstart} must equal {rend - rstart};
+otherwise OCaml's {assert} raises {Assert_failure} instead of a HOL {Failure},
+so {ORELSE} and {TRY} do not catch it. {"delete"} fails unless {rstart = rend},
+{"insert"} fails unless {lstart = lend}, and any other kind string fails with
+{Unknown action}. In an {"equal"} step, it fails with {ARM_LOCKSTEP_TAC} when
+the two instructions update different numbers of components, and with
+{ABBREV_READS_TAC} when {WORD_RULE} cannot prove a pair of new values equal.
 
 \USES
-Advancing both programs of a nested {eventually_n} goal through a matched
-sequence of steps, obtaining assumptions that describe the reached states.
+Use {EQUIV_STEPS_TAC} to advance both sides of a nested {eventually_n} ARM
+lockstep equivalence goal by matched instruction ranges, either part of the way
+or until both step counts reach 0, while carrying the state facts over to the
+new states.
 
 \COMMENTS
-Only this one kind of outcome is described here — a single subgoal, on goals
-that are nested {eventually_n} statements relating two programs.
-{EQUIV_STEPS_TAC} may behave differently on other goals.
+This entry covers only ARM lockstep equivalence goals of the nested
+{eventually_n} shape shown, and only calls that omit the dead-value arguments
+and use the {"equal"}, {"replace"} and {"delete"} kinds. {EQUIV_STEPS_TAC} may
+behave differently with the dead-value arguments, with {"insert"} actions, or
+on other goals.
 
 \LOCATION
 {arm/proofs/equiv.ml}

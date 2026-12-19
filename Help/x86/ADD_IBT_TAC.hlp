@@ -3,43 +3,78 @@
 \TYPE {ADD_IBT_TAC : thm -> thm -> thm -> tactic}
 
 \SYNOPSIS
-Closes a correctness goal about a full machine-code program by deriving it from
-a theorem stated for the corresponding trimmed program.
+{ADD_IBT_TAC fullmc trimc th} proves an x86 {ensures} specification for a
+machine-code list with the 4-byte ENDBR64 prefix {f3 0f 1e fa}, using {th}, the
+matching specification for the code without the prefix, and closes the goal.
 
 \DESCRIBE
-Takes three theorem arguments: {fullmc}, the byte-list definition of the full
-machine code; {trimc}, the analogous definition of the trimmed machine code;
-and {th}, an already-proved specification theorem whose statement coincides
-with the goal except that it refers to the trimmed code instead of the full
-code. Applied to a goal whose conclusion is a universally quantified (sometimes
-existentially prefixed) {ensures} specification mentioning the full
-machine-code constant, it discharges the goal entirely:
-{
-       A ?- t
-       ====================================  ADD_IBT_TAC fullmc trimc th
-}
+The three arguments are as follows. {fullmc : thm} is the definition of the
+full code list, whose first four bytes are the prefix. {trimc : thm} is the
+definition of the trimmed list, which is the full list without those four
+bytes. Together, {fullmc} and {trimc} rewrite the full code as {APPEND} of the
+four prefix bytes and the trimmed constant. {th : thm} is the correctness
+theorem for the trimmed code. When the goal has at least one quantified
+variable, {th} has the same quantified variables, the same hypothesis, and the
+same postcondition and frame as the goal, but it names the trimmed code. If the
+goal begins with {?f_events.}, {th} begins with the same existential. The
+program-counter variable must be named {pc} in both the goal and {th}, because
+the shift to {pc + 4} is applied only to a variable of that name.
+
+The goal has the form {A ?- !x1 ... xn. P ==> ensures x86 pre post R}, or the
+same form without the implication, and may optionally sit wholly under
+{?f_events.}. The precondition {pre} states that {fullmc}'s code is loaded at
+{word pc} and that RIP is {word pc}.
+
+The tactic first introduces {x1 ... xn} under their own names. It then
+specialises {th} at those variables, with {pc + 4} in place of {pc}, and
+expands the argument and return macros. Next it derives {th}'s nonoverlapping
+hypothesis from the goal's, which works because the prefixed code region
+contains the trimmed one. Finally it reduces the goal to the shifted {ensures}
+and discharges that with the specialised theorem.
+
+When it succeeds, no goals remain. Unrelated assumptions in {A} do not prevent
+success. The quantifier list may be empty (n = 0). On such goals no
+substitution takes place, so {th} must already be stated with {pc + 4} in place
+of {pc}.
+
+\FAILURE
+{ADD_IBT_TAC} fails in the following cases. First, it fails when a goal
+assumption has a free variable with the same name as one of the goal's
+quantified variables, because introducing that variable under its name fails.
+Second, it fails when {th} cannot be specialised at the goal's quantified
+variables, as on a goal with more quantified variables than {th}. Third, it
+fails when the conclusion is a bare {ensures} whose precondition contains a
+part, such as an arbitrary predicate on the state, that the tactic cannot show
+is unchanged when RIP is written. Fourth, it fails at the last step when {th}
+has a hypothesis that the goal lacks, because the specialised theorem then
+cannot discharge the shifted {ensures}. It also fails when the goal has a
+hypothesis that {th} lacks, or one stronger than {th}'s, since the hypotheses
+must match conjunct by conjunct. It fails when the four-byte prefix is not
+exactly {f3 0f 1e fa}. It fails when the program-counter variable is not named
+{pc}. It fails when the precondition does not have {bytes_loaded} as its first
+conjunct, the read of RIP as its second and at least one further conjunct, and
+when the frame does not contain RIP.
 
 \EXAMPLE
 {
-  `forall z x l pc stackpointer returnaddress.
-       nonoverlapping (stackpointer,8) (z,8 * 9) /\
-       nonoverlapping (word pc,LENGTH bignum_fromlebytes_p521_mc) (z,8 * 9) /\
-       (x = z \/ nonoverlapping (x,66) (z,8 * 9))
+  `forall z x a pc stackpointer returnaddress.
+       nonoverlapping (word pc,LENGTH bignum_tomont_p256k1_mc) (z,8 * 4) /\
+       nonoverlapping (stackpointer,8) (z,8 * 4)
        ==> ensures x86
            (\s.
-                bytes_loaded s (word pc) bignum_fromlebytes_p521_mc /\
+                bytes_loaded s (word pc) bignum_tomont_p256k1_mc /\
                 read RIP s = word pc /\
                 read RSP s = stackpointer /\
                 read (memory :> bytes64 stackpointer) s = returnaddress /\
                 C_ARGUMENTS [z; x] s /\
-                read (memory :> bytelist (x,66)) s = l)
+                bignum_from_memory (x,4) s = a)
            (\s.
                 read RIP s = returnaddress /\
                 read RSP s = word_add stackpointer (word 8) /\
-                bignum_from_memory (z,9) s = num_of_bytelist l)
+                bignum_from_memory (z,4) s = (2 EXP 256 * a) MOD p_256k1)
            (MAYCHANGE [RSP] ,,
             MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
-            MAYCHANGE [memory :> bignum (z,9)])`
+            MAYCHANGE [memory :> bytes (z,8 * 4)])`
 
   ===============================  ADD_IBT_TAC fullmc trimc th
 
@@ -47,14 +82,14 @@ machine-code constant, it discharges the goal entirely:
 }
 
 \USES
-Use it to finish a machine-code correctness statement about full code when the
-matching specification for the trimmed code has already been proved.
+Use it to prove the {ensures} specification of an x86 subroutine whose code is
+a 4-byte prefix followed by already-verified code, reusing the trimmed code's
+correctness theorem.
 
 \COMMENTS
-Only this one kind of outcome is described here, on goals with no assumptions
-whose conclusions are machine-code correctness statements paired with a
-matching specification theorem for the trimmed code. ADD_IBT_TAC may behave
-differently on other goals.
+This entry covers only x86 subroutine specifications in which the stack
+pointer, the return address and the {pc} variable play the same roles.
+{ADD_IBT_TAC} may behave differently on other goals.
 
 \LOCATION
 {x86/proofs/x86.ml}

@@ -3,32 +3,58 @@
 \TYPE {ENSURES_POSTCONDITION_TAC : term -> tactic}
 
 \SYNOPSIS
-Replaces the postcondition of an {ensures} goal by a supplied stronger one,
-leaving a single conjunctive goal that pairs the implication between the two
-postconditions with the restated {ensures}.
+{ENSURES_POSTCONDITION_TAC q'} replaces the postcondition of an {ensures} goal
+with the supplied predicate {q'} and adds a conjunct stating that {q'} implies
+the original postcondition.
 
 \DESCRIBE
-The argument {q'} is a term: the replacement postcondition, a predicate on
-states of the same type as the original postcondition. Applied to a goal whose
-conclusion is an {ensures} statement, ENSURES_POSTCONDITION_TAC produces one
-subgoal conjoining the implication from {q'} to the original postcondition with
-the {ensures} statement restated with {q'}, where {q'} occurs applied in
-unreduced beta-redex form.
+The argument {q'} is a term giving the new postcondition. It is a state
+predicate, given as a lambda {\s. ...}. It appears unchanged in two places: as
+the postcondition of the new {ensures}, and as the antecedent of the added
+implication.
+
+The tactic does not check that {q'} is related to {Q}. It accepts the goal's
+postcondition with one conjunct dropped, a predicate taken from a different
+program's proof, a predicate identical to the goal's postcondition, and a
+predicate with no logical relation to the goal's postcondition. As a result,
+the implication conjunct may be unprovable.
 {
-      A ?- ensures ... pre post frame
-   ======================================= ENSURES_POSTCONDITION_TAC q'
-      A ?- (forall x1. q' x1 ==> post x1) /\ ensures ... pre q' frame
+             A ?- ensures step P Q C
+   ==================================================  ENSURES_POSTCONDITION_TAC q'
+   A ?- (!x. q' x ==> Q x) /\ ensures step P q' C
 }
+\noindent The precondition {P}, the frame {C}, the step relation and the
+assumptions {A}, including any labels, are left unchanged. The applications
+{q' x} and {Q x} are left as unreduced beta-redexes, and the bound variable is
+named {x}, except that when a variable {x} of the state type is free in {q'} or
+{Q} it is renamed to a primed variant such as {x'}. The tactic always produces
+exactly one goal. It never closes the goal and does not try to prove the
+implication. On an {ensures_n} goal {ensures_n step P Q C fn} it gives {(!x. q'
+x ==> Q x) /\ ensures_n step P q' C fn} in the same way, with the cycle-count
+function {fn} unchanged.
+
+\FAILURE
+{ENSURES_POSTCONDITION_TAC} fails when the head constant of the goal's
+conclusion is none of {ensures}, {eventually}, {ensures_n} or {eventually_n}.
+This includes ordinary arithmetic, set and logic goals. It also includes goals
+whose {ensures} sits under universal quantifiers and an implication rather than
+at the top of the conclusion. On failure the goal is unchanged, and the error
+says the term is none of those four forms. Goals whose head is {eventually} or
+{eventually_n} pass this check but still fail, with {MATCH_MP_TAC: No match}.
+The tactic also fails, with an {EXISTS_TAC} type error such as {expected type
+:x86state->bool but got :num->bool}, when {q'} does not have the type of the
+goal's state predicate.
 
 \USES
-Strengthening the postcondition of an {ensures} goal about a machine-level
-program, reducing it to the new {ensures} goal together with the obligation
-that the new postcondition implies the old one.
+Use it on an {ensures} goal to swap in a different postcondition, such as the
+original one with a conjunct dropped, leaving the obligation that the new
+postcondition implies the old one as a separate conjunct to prove.
 
 \COMMENTS
-Only this one single-subgoal outcome is described here, on goals whose
-conclusion is an {ensures} statement for machine-level programs.
-ENSURES_POSTCONDITION_TAC may behave differently on other goals.
+Only goals whose conclusion is a bare {ensures} statement with one particular
+x86 step relation, and only arguments {q'} written as a lambda {\s. ...}, are
+described here. {ENSURES_POSTCONDITION_TAC} may behave differently with other
+step relations, other goal forms or other forms of {q'}.
 
 \LOCATION
 {common/relational.ml}

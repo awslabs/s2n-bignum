@@ -3,51 +3,118 @@
 \TYPE {X86_MACRO_SIM_ABBREV_TAC : thm -> int -> (string * (term list)) list -> term -> tactic -> int -> string list -> tactic}
 
 \SYNOPSIS
-X86_MACRO_SIM_ABBREV_TAC discharges one inlined macro call inside an
-{eventually}-style x86 simulation goal by proving the macro's local
-specification, advancing the symbolic state to a new state variable and
-introducing fresh abbreviation variables for the macro's results.
+{X86_MACRO_SIM_ABBREV_TAC mc codelen localvars template core_tac prep ilist}
+advances a symbolic x86 execution goal {eventually x86 (...) sk} past a call to
+a whole subroutine: it proves an instance of a generic subroutine
+specification, uses it to reach a new state, and abbreviates the result the
+subroutine writes to memory with a fresh variable.
 
 \DESCRIBE
-The arguments are: {mc}, the (execution-trimmed) machine-code theorem for the
-program being simulated; {codelen}, the number of instructions the macro
-occupies, used to step past it; {localvars}, the table mapping local-variable
-names to their base pointer and offset, used to instantiate the macro's address
-arguments; {template}, the parametrized specification (an {ensures} statement,
-usually under several {!}-quantified parameters and hypotheses) that the
-macro's code is shown to satisfy; {core_tac}, the tactic proving that
-specification; {prep}, a count of preparatory instructions executed before the
-macro body proper; and {ilist}, the names of the local variables involved,
-whose first entry names the output, to be abbreviated by a fresh variable of
-that name, and whose remaining entries name the inputs.
+The arguments are as follows.
 
-The tactic leaves exactly one goal. Its conclusion keeps the {eventually} body
-unchanged, but the final state argument is replaced by a fresh later state
-variable. Among the assumptions, every fact mentioning the old state — the
-program-counter value, register and memory reads, flags, the accumulated
-{MAYCHANGE} relation from the initial state, and the {bytes_loaded} fact — is
-removed and re-asserted for the new state, with the program counter advanced
-past the macro, the {MAYCHANGE} relation extended by the locations the macro
-may write, and the memory read for the output location equated to a fresh
-variable {t} named by the first entry of {ilist}. An assumption stating the
-macro's postcondition for {t} (often as an implication guarded by the macro's
-input side conditions) is added. All assumptions not mentioning the state are
-retained.
+{mc : thm} is the machine-code theorem for the program being run.
+
+{codelen : int} is the number of instructions the subroutine call covers. The
+new {RIP} value is the code offset {codelen} instructions after the current
+one, so {word (pc + a)} becomes a later {word (pc + b)}; for example, {codelen}
+may be 19 or 82.
+
+{localvars : (string * term list) list} is a table from names to lists of
+terms.
+
+{template : term} is a generic specification. It quantifies a state {t},
+{pcin}, {pcout} and the subroutine's pointer/offset parameters, and states an
+{ensures x86} triple. The tactic instantiates it with the current state, the
+current and target program counters, and the terms found for {ilist}.
+
+{core_tac : tactic} must prove the instantiated specification as a separate
+goal. That goal has no assumptions: the state is generalized and the template's
+leading equality hypotheses are discharged, so {core_tac} cannot use the outer
+goal's assumptions.
+
+{prep : int} is the number of single instructions stepped before the
+subroutine. With {prep = p}, the state {sk} becomes {s(k+p+1)}, so {prep = 0}
+gives {s(k+1)}.
+
+{ilist : string list} names the {localvars} entries whose term lists are joined
+to supply the template's remaining arguments. Its first name gives the name of
+the new abbreviation variable, primed as often as needed to avoid clashes: a
+first name {d} gives {d'} when {d} is already in use.
+
+The tactic finds an assumption {read RIP sk = word (pc + n)}. If there are
+several, it takes the most recently added one, which is the one printed last in
+the goal. It steps {prep} instructions, proves the instantiated template with
+{core_tac}, and simulates the subroutine.
+
+Assumptions that are not about machine state are kept unchanged. These include
+bounds, congruences, {nonoverlapping_modulo} facts and earlier abbreviations;
+they are written B below. The old state's assumptions are removed: {read RIP},
+{bytes_loaded}, the register and memory {read} facts, and
+{MAYCHANGE ... s0 sk}. {read} assumptions about a different, unrelated state
+are dropped as well.
+
+In their place the tactic adds the following, where m = k+p+1:
 {
-        A ?- eventually ... s
-       =============================================  X86_MACRO_SIM_ABBREV_TAC mc codelen localvars template core_tac prep ilist
-        A' ?- eventually ... s'
+     read RIP sk = word (pc + n), bytes_loaded sk ..., read ... sk = ..., MAYCHANGE ... s0 sk, B ?- eventually x86 P sk
+     ================================================================  X86_MACRO_SIM_ABBREV_TAC mc codelen localvars template core_tac prep ilist
+     read RIP sm = word (pc + n'), Q1, ..., Qj, bytes_loaded sm ..., R1, ..., Ri,
+     MAYCHANGE ... s0 sm, read (memory :> bytes (dest, 8 * k)) sm = v, B ?- eventually x86 P sm
 }
-\noindent where {A'} is {A} with the state-dependent facts re-stated at {s'},
-plus the new abbreviation and postcondition assumptions.
+\noindent Here {n'} is the offset after {codelen} instructions. Q1, ..., Qj are
+the subroutine's postcondition facts about the new value, for example a bound
+and a congruence. R1, ..., Ri are the facts about registers and memory that the
+subroutine leaves unchanged, restated at {sm}; a {read} fact the goal did not
+contain is not restated, and a memory {read} fact whose area cannot be proved
+disjoint from the output area is dropped. The new {MAYCHANGE} is the old frame
+extended with the subroutine's modified locations. {dest} is the area of the
+{read (memory :> bytes ...)} term whose first occurrence comes last in the
+template's postcondition after rewriting with the assumptions; this is the
+output area named in the template when the goal has the assumptions giving the
+subroutine's input pointer registers and input memory contents. {v} is the
+abbreviation variable. When such an input assumption is missing and no
+hypothesis of the template needs it, the tactic does not fail, unless it is the
+register fact giving the output pointer; when the missing one is an input
+pointer register, Q1, ..., Qj are not added.
+
+\FAILURE
+The tactic fails when {ilist} is empty, at the point where it joins the
+looked-up argument lists. It fails with {find} when a name in {ilist} is not a
+key of {localvars}, and it fails when the joined terms do not match the
+template's quantifiers: with too many terms {SPECL} fails, and with too few a
+later step fails. It fails at once with a search failure when the goal has no
+{read RIP s = word ...} assumption, for example when there are no assumptions
+at all or the goal is not an x86 simulation goal. It fails with {int_of_string}
+when the name of the state in that assumption is not one character followed by
+a number, with {dest_pc} when the {RIP} value is not literally {word pc} or
+{word (pc + n)}, and with {dest_numeral} when {n} is not a numeral.
+
+A call also fails when a machine-state assumption the simulation relies on has
+been removed. Examples are the {bytes_loaded} code assumption, the
+{MAYCHANGE [] s0 s0} assumption, or a register the subroutine reads when that
+register occurs in a hypothesis of the template, such as a {nonoverlapping}
+condition, which then cannot be discharged. Such failures arise inside the
+stepping, the code-non-modification check, or the arithmetic proving. Which
+stage, {core_tac} or the tactic itself, raises each one is not determined here.
+
+Removing other assumptions does not cause failure, except a {nonoverlapping}
+fact needed to discharge a hypothesis of the template: without it the call
+fails with {MATCH_MP_TAC: No match}, or one separating the code from the output
+area, without which it fails with {could not prove that updates will not modify
+the program code}, as it does without the register fact giving the output
+pointer. Adding unrelated assumptions does not cause failure either, such as a
+disjointness fact for another buffer or a memory {read} of an unused input.
 
 \USES
-Stepping a symbolic x86 simulation past an inlined macro call, replacing its
-effect by a local specification and a fresh variable for its result.
+Use it in the middle of an x86 symbolic simulation to step over a whole
+subroutine call in one move, replacing the old state's facts with the
+subroutine's postcondition and frame at the new state and naming its memory
+output with a fresh variable.
 
 \COMMENTS
-Only this one kind of outcome is described here, on x86 simulation goals of
-this shape. X86_MACRO_SIM_ABBREV_TAC may behave differently on other goals.
+Only mid-proof x86 simulation goals from elliptic-curve field-arithmetic proofs
+are described here, with {localvars} always the same table {lvs}, whose
+contents are not given, and with {prep} equal to 0, 1 or 2.
+{X86_MACRO_SIM_ABBREV_TAC} may behave differently on other goals or arguments.
 
 \LOCATION
 {x86/proofs/x86.ml}

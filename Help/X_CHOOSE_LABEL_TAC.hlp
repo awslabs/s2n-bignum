@@ -3,22 +3,33 @@
 \TYPE {X_CHOOSE_LABEL_TAC : term -> string -> tactic}
 
 \SYNOPSIS
-Eliminates an existentially quantified labelled assumption, replacing it with
-its body instantiated at a caller-supplied witness variable under the same
-label.
+{X_CHOOSE_LABEL_TAC v l} replaces the existential assumption labelled {l} with
+its body, the bound variable renamed to {v}, under the same label.
 
 \DESCRIBE
-{X_CHOOSE_LABEL_TAC existvar label} takes a term {existvar}, the variable used
-as the witness for the existential variable, and a string {label}, the label of
-the assumption to destruct, which is also the label given to the resulting
-assumption. Applied to a goal whose assumption labelled {label} has the form
-{?x. t[x]}, it removes that assumption and adds {t[existvar]} under the same
-label, leaving the conclusion and all other assumptions unchanged.
+The argument {existvar} (a term, written {v}) is the variable that replaces the
+existentially bound variable; when the bound variable occurs in the body, {v}
+appears in the new goal as a fresh variable in the new assumption. The argument
+{label} (a string, written {l}) names the assumption to work on. If several
+assumptions carry the label {l}, only the most recently added one is used. The
+labelled existential assumption is removed and replaced by its body {t} with
+{v} substituted for the bound variable {x}, labelled {l}. All other assumptions
+and the conclusion are unchanged, and exactly one goal results:
 {
-      A, label: ?x. t[x] ?- u
-    ========================== X_CHOOSE_LABEL_TAC existvar label
-      A, label: t[existvar] ?- u
+       A ∪ {l: ?x. t} ?- u
+      ======================  X_CHOOSE_LABEL_TAC v l
+       A ∪ {l: t[v/x]} ?- u
 }
+
+\FAILURE
+{X_CHOOSE_LABEL_TAC} fails when the goal has no assumption with the given
+label, including when the goal has no assumptions at all. It fails with an
+"invalid variable" error when the chosen variable already occurs free in the
+conclusion, in the other assumptions, or in the existential assumption itself.
+It fails with "X_CHOOSE_TAC: not existential" when the labelled assumption is
+not an existential, and with a type mismatch error ("expected type ... but got
+...") when {v} does not have the type of the bound variable. When {v} is not a
+variable (for example {n + 1}), the tactic fails with a {CHOOSE} failure.
 
 \EXAMPLE
 {
@@ -36,13 +47,20 @@ label, leaving the conclusion and all other assumptions unchanged.
 }
 
 \USES
-Applied to a goal carrying a labelled existential assumption, to work with a
-chosen witness variable in place of the existential statement.
+Use it to eliminate an existential in a labelled assumption, naming the witness
+with a chosen variable while keeping the label.
 
 \COMMENTS
-Only this one kind of change is described here, on goals having a labelled
-existential assumption over a single bound variable. {X_CHOOSE_LABEL_TAC} may
-behave differently on other goals.
+This entry covers only the label {"HSTEPS"}, where the labelled assumption is
+an existential over a single state whose body is a conjunction. In that setting
+{v} is passed as the OCaml value {next_st_var}, so the term itself is not
+shown. Usually it is the state variable one index above the state named in the
+assumption, but it can be an unrelated name when the arguments are taken from
+another call. The cause of the "invalid variable" failure given above comes
+from the source code. That failure has been seen only with arguments taken from
+another call, and the variable passed is not shown there, so the cause is not
+directly confirmed. {X_CHOOSE_LABEL_TAC} may behave differently with other
+labels or assumption shapes.
 
 \LOCATION
 {common/misc.ml}

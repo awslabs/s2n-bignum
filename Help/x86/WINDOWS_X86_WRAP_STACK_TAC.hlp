@@ -3,79 +3,136 @@
 \TYPE {WINDOWS_X86_WRAP_STACK_TAC : thm -> thm -> thm -> term -> int -> tactic}
 
 \SYNOPSIS
-Proves a Windows-ABI x86 correctness/safety specification of a wrapper function
-from the corresponding System V specification of the core routine, either
-closing the goal or leaving a single residual event-trace goal.
+{WINDOWS_X86_WRAP_STACK_TAC winmc stdmc coreth reglist stdstackoff} proves a
+Windows-ABI {ensures x86} specification for a Windows wrapper around a standard
+(SysV) routine, using the core routine's theorem {coreth}. It simulates the
+wrapper's prologue, uses {coreth} for the core, simulates the epilogue, and
+checks the final state.
 
 \DESCRIBE
-{winmc : thm} is the machine-code definition of the Windows wrapper;
-{stdmc : thm} is the machine-code definition of the standard (System V)
-routine; {coreth : thm} is the already-proved specification of the core
-routine, a universally quantified {ensures} statement, possibly wrapped in an
-existential over an event-trace function; {reglist : term} is the list of
-callee-saved registers the wrapper saves and restores; {stdstackoff : int} is
-the stack offset used by the standard routine. The tactic applies to a goal
-{A ?- t} with {A} empty, where {t} is a universally quantified implication
-whose conclusion is an {ensures} statement about the Windows wrapper,
-optionally wrapped in an outer existential over an event-trace function. If the
-event-trace existential is absent, the goal is closed:
+The arguments are as follows.
+
+{winmc : thm} is the Windows machine-code definition. Its constant is the one
+named by {bytes_loaded} and {LENGTH} in the goal.
+
+{stdmc : thm} is the standard routine's machine-code definition, which the
+{BUTLAST} code in the core theorem refers to.
+
+{coreth : thm} is the core routine's theorem. It is either a
+functional-correctness theorem (a universally quantified {ensures} over
+{C_ARGUMENTS}) or a safety theorem ({exists f_events. ...}).
+
+{reglist : term} is the list of callee-saved registers the core routine pushes.
+In the goal left when {H} lacks the conjunct saying the stack does not overlap
+the output, the conclusion checks that the final value of {RSI}, of {RDI} and
+of every register in this list equals its {init_} value.
+
+{stdstackoff : int} is the core routine's stack size. The goal's stack region
+is always {word_sub stackpointer (word (stdstackoff + 16))}, of that length. In
+the leftover goals, the final {RSP} is {stackpointer} plus {stdstackoff + 24}.
+
+The goal has one of two forms. The functional-correctness form is {A ?- !x1 ...
+xn stackpointer returnaddress. H ==> ensures x86 P Q R}. The safety form is {A
+?- exists f_events. !e x1 ... xn stackpointer returnaddress. H ==> ensures x86
+P Q R}. In both forms: {P} contains {WINDOWS_C_ARGUMENTS}, {bytes_loaded} of
+the Windows code, {RSP} and the return address on the stack. {Q} gives the
+return to {returnaddress} with {RSP} raised by 8. {R} includes
+{WINDOWS_MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI}. {R} must also contain
+{MAYCHANGE [RSP]}: without it the tactic leaves a goal stating that the frame
+relates {s0} to the final state.
+
+On a functional-correctness goal whose antecedent {H} has all the needed
+non-overlap facts, the tactic closes the goal, unless an assumption in {A} has
+a free variable with the name and type of one the tactic introduces, such as
+{s0} or {s1} of type {:x86state} or {init_RSI} of type {:int64} (see Failure).
+To close the goal, the conjunct saying the stack does not overlap the output
+must also cover the return-address slot, that is, have length
+{stdstackoff + 24} from {word_sub stackpointer (word (stdstackoff + 16))}; with
+length {stdstackoff + 16} a goal with conclusion {read RIP s = returnaddress}
+on the final state is left.
+
+On a safety goal it leaves one goal:
 {
-   A ?- t
-   =============================  WINDOWS_X86_WRAP_STACK_TAC winmc stdmc coreth reglist stdstackoff
+   A ?- exists f_events. !e x1 ... xn stackpointer returnaddress. H ==> ensures x86 P Q R
+   ======================================================================================  WINDOWS_X86_WRAP_STACK_TAC winmc stdmc coreth reglist stdstackoff
+   A, N, E, F ?- ?e2. trace = APPEND e2 e /\ e2 = f_events ... /\ memaccess_inbounds e2 ...
 }
-\noindent If it is present, exactly one subgoal remains, whose conclusion {u}
-is an existentially quantified equation identifying a concrete symbolic event
-trace with the witness function applied to the wrapper's arguments, conjoined
-with a memory-access-bounds condition:
-{
-   A ?- t
-   =============================  WINDOWS_X86_WRAP_STACK_TAC winmc stdmc coreth reglist stdstackoff
-   A' ?- u
-}
-\noindent Here {A'} is a large set of newly added assumptions: instantiated
-non-overlapping conditions, the core routine's trace and access-bounds
-properties, and facts about the final symbolic state (loaded bytes, register,
-flag and stack-slot contents, the accumulated {MAYCHANGE} relation, and the
-final event list).
+\noindent In this goal, {trace} is the final event list written out: the jump
+to the return address, the epilogue loads, the callee's event function, the
+prologue stores, then {e}. The {f_events} in it stays to be instantiated. The
+added assumptions are: {N}, the antecedent's non-overlap facts, rewritten to
+{nonoverlapping_modulo (2 EXP 64)} form and shifted to the lowered stack
+pointer. {E}, the callee's event equation and its {memaccess_inbounds} fact.
+{F}, the final-state facts: code loaded, registers and saved stack slots equal
+to their {init_} values, a {MAYCHANGE} fact relating {s0} to the final state,
+final {RIP} and {RSP}, and the final events.
+
+When {H} lacks the conjunct saying the stack does not overlap the output, the
+tactic leaves one goal. Its conclusion is that {RIP} equals {returnaddress} and
+that {RSI}, {RDI} and the {reglist} registers equal their {init_} values. Its
+assumptions are the rewritten non-overlap facts plus some final-state facts.
+
+\FAILURE
+{WINDOWS_X86_WRAP_STACK_TAC} fails at once when the goal's conclusion has no
+{WINDOWS_C_ARGUMENTS} term. This includes arithmetic goals, intermediate
+{ensures} goals, and SysV-style specifications that use {C_ARGUMENTS}.
+
+It fails with "coreth must be {exists ..} iff the conclusion is" when {coreth}
+and the goal are not of the same kind, for example a functional-correctness
+{coreth} with a goal of the form {exists ...}.
+
+It also fails when the antecedent lacks the fact that the stack region does not
+overlap the code. Without that fact it cannot show that the routine's writes
+leave the program code alone.
+
+It fails with an invalid-variable error from {X_GEN_TAC} when an assumption in
+{A} has a free variable {s0} of type {:x86state}, or {init_RSI}, {init_RDI} or
+{init_<reg>} of type {:int64} for a register {<reg>} in {reglist}, because the
+tactic introduces variables with these fixed names and types. Assumptions whose
+free variables only share names with the goal's bound variables do not cause
+this failure.
 
 \EXAMPLE
 {
-  `forall z x n pc stackpointer returnaddress.
-       nonoverlapping (word_sub stackpointer (word 24),32) (z,8 * 9) /\
-       ALL (nonoverlapping (word_sub stackpointer (word 24),24))
-       [word pc,LENGTH bignum_tomont_p521_windows_tmc; x,8 * 9] /\
-       nonoverlapping (word pc,LENGTH bignum_tomont_p521_windows_tmc) (z,8 * 9)
+  `forall z x a pc stackpointer returnaddress.
+       nonoverlapping (z,8 * 4) (word_sub stackpointer (word 48),56) /\
+       ALL (nonoverlapping (word_sub stackpointer (word 48),48))
+       [word pc,LENGTH bignum_tomont_p256_windows_tmc; x,8 * 4] /\
+       nonoverlapping (word pc,LENGTH bignum_tomont_p256_windows_tmc) (z,8 * 4)
        ==> ensures x86
            (\s.
-                bytes_loaded s (word pc) bignum_tomont_p521_windows_tmc /\
+                bytes_loaded s (word pc) bignum_tomont_p256_windows_tmc /\
                 read RIP s = word pc /\
                 read RSP s = stackpointer /\
                 read (memory :> bytes64 stackpointer) s = returnaddress /\
                 WINDOWS_C_ARGUMENTS [z; x] s /\
-                bignum_from_memory (x,9) s = n)
+                bignum_from_memory (x,4) s = a)
            (\s.
                 read RIP s = returnaddress /\
                 read RSP s = word_add stackpointer (word 8) /\
-                bignum_from_memory (z,9) s = (2 EXP 576 * n) MOD p_521)
+                bignum_from_memory (z,4) s = (2 EXP 256 * a) MOD p_256)
            (MAYCHANGE [RSP] ,,
             WINDOWS_MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
             MAYCHANGE
-            [memory :> bignum (z,9);
-             memory :> bytes (word_sub stackpointer (word 24),24)])`
+            [memory :> bytes (z,8 * 4);
+             memory :> bytes (word_sub stackpointer (word 48),48)])`
 
-  ============  WINDOWS_X86_WRAP_STACK_TAC bignum_tomont_p521_windows_tmc bignum_tomont_p521_tmc BIGNUM_TOMONT_P521_CORRECT `[RBX]` 8
+  ============  WINDOWS_X86_WRAP_STACK_TAC bignum_tomont_p256_windows_tmc bignum_tomont_p256_tmc BIGNUM_TOMONT_P256_CORRECT `[R12; R13; R14; R15]` 32
 
   (the goal is closed: no subgoals remain)
 }
 
 \USES
-Deriving the Windows-ABI correctness/safety specification of a wrapper function
-from the System V specification of the core routine it calls.
+Use it to prove the Windows-ABI {ensures x86} functional-correctness or safety
+specification of a Windows wrapper from the existing theorem for its SysV core
+routine.
 
 \COMMENTS
-Only these two outcomes are described here, on goals of this single shape with
-no assumptions. {WINDOWS_X86_WRAP_STACK_TAC} may behave differently on other
-goals.
+This entry covers only routines with two to five arguments, and only goals
+whose prior assumptions are unrelated to the specification. In each case
+covered, {coreth} was of the same kind (functional-correctness or safety) as
+the goal. {WINDOWS_X86_WRAP_STACK_TAC} may behave differently in other
+situations.
 
 \LOCATION
 {x86/proofs/x86.ml}

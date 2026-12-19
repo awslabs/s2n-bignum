@@ -3,45 +3,88 @@
 \TYPE {ARM_SINGLE_STEP_TAC : thm * (thm option array) -> string -> tactic}
 
 \SYNOPSIS
-Symbolically executes one machine instruction of an ARM program in an
-{eventually arm}-form goal, advancing the goal's state variable to a freshly
-named successor state and rewriting all state-describing assumptions to refer
-to it.
+{ARM_SINGLE_STEP_TAC th s} symbolically executes one ARM instruction: it moves
+an {eventually arm P s0'} goal to a fresh state variable named {s} and rewrites
+the state assumptions to describe that new state.
 
 \DESCRIBE
-The first argument {th : thm * (thm option array)} pairs the code-length
-theorem for the program being executed with the array of decoded instruction
-theorems used to step it; the second argument {s : string} is the name given to
-the new post-instruction state variable. Applied to a goal whose conclusion is
-{eventually arm P t} for a state term {t}, {ARM_SINGLE_STEP_TAC} yields exactly
-one subgoal whose conclusion has the state replaced by a new variable {u} named
-by {s}. Every assumption describing the old state — the {aligned_bytes_loaded}
-assumption, all {read ...} assumptions for registers, flags, memory components
-and the event list, and the accumulated {MAYCHANGE ... s0 t} frame assumption —
-is discharged and replaced by the corresponding assumption about {u}, with
-component values updated to reflect the executed instruction (notably a new
-program-counter value and new values for the registers and flags it writes);
-the {MAYCHANGE} assumption is extended with the newly modified components.
-Assumptions not mentioning the state, such as arithmetic side conditions, are
-kept, though they may be re-ordered, and newly derived arithmetic facts about
-the freshly introduced result values may be added to the assumption list.
+The argument {th : thm * (thm option array)} is the execution theorem for the
+program. Its first component states {LENGTH mc = n}, where {mc} is the
+machine-code constant named in the goal's code-loaded assumption. Its second
+component is a table of decoded instructions. The argument {s : string} names
+the new state variable, and the post-step state in the new goal has exactly
+this name. The name need not be the old state's number plus one, so moving from
+state 0 to state 2, or from state 19 to state 3, is possible.
+
+The goal has the form {A ?- eventually arm P s0'}. Here {A} includes
+{aligned_bytes_loaded s0' (word pc) mc}, {read PC s0' = word (pc + k)}, a
+{MAYCHANGE ... s0 s0'} assumption, and facts of the form {read c s0' = t}. The
+result is exactly one goal, and only the state in the conclusion changes:
 {
-   A, A_t ?- eventually arm P t
-   ============================  ARM_SINGLE_STEP_TAC th s
-   A, A_u, x1 ... xn ?- eventually arm P u
+       A ?- eventually arm P s0'
+       =========================  ARM_SINGLE_STEP_TAC th s
+       A' ?- eventually arm P s'
 }
-\noindent Here {A_t} are the state assumptions about {t}, {A_u} the
-corresponding ones about the new state {u}, and {x1 ... xn} the extra derived
-arithmetic assumptions, where n may be zero.
+\noindent Here {s'} is the variable named by {s}, and {A'} is built from {A} as
+follows:
+
+- Assumptions that mention no state are kept, though possibly reordered. -
+Every assumption that reads {s0'} through {read} is removed, and so is
+{aligned_bytes_loaded s0' ...}. An assumption that mentions {s0'} only outside
+{read}, such as {Q s0'}, is kept unchanged. {A'} contains
+{aligned_bytes_loaded s' ...} and {read PC s' = word (pc + k')}, where {k'} is
+normally {k + 4}. - Each component the instruction does not write gets a copy
+of its old fact as {read c s' = t}, provided the tactic can show that the write
+does not affect it. - Each register or flag the instruction writes gets a new
+equation giving its value in terms of the old values. - The {MAYCHANGE}
+assumption becomes {MAYCHANGE ... s0 s'}, extended with the written components.
+For example, an initial {MAYCHANGE [] s0 s0} becomes
+{(MAYCHANGE [PC] ,, ...) s0 s'}. - Assumptions that read some other, stale
+state are also dropped. An assumption that mentions another state only outside
+{read}, such as {aligned_bytes_loaded} for that state, is kept unchanged. - A
+duplicated assumption stays duplicated.
+
+After a memory store, a fact {read (memory :> bytes64 c) s0' = d} about another
+memory region is copied to {s'} only when a {nonoverlapping} assumption shows
+that this region does not overlap the stored one. Otherwise it is dropped
+without warning. If the assumption giving an input value is missing, the
+written register gets no value equation, though it still appears in
+{MAYCHANGE}. In one case, a step from the last instruction position added no
+{read PC} assumption for the new state.
+
+On a goal {eventually_n arm n P s0'} with a nonzero numeral {n}, the tactic
+works in the same way, and the new conclusion is {eventually_n arm (n-1) P s'}
+with the numeral decreased by one.
+
+\FAILURE
+{ARM_SINGLE_STEP_TAC} fails in these situations:
+
+- The conclusion is not an {eventually} (or {eventually_n}) goal. - The goal
+has no assumptions, or {th} describes a different program from the one in the
+goal's code-loaded assumption. - There is no {read PC} assumption for any
+state. The failure message is `{ARM_CONV: can't find }read PC .. =
+..{ from ths}{. - The step cannot be shown to be well defined, for example when
+a store through }SP{ has no assumption that the stack pointer is 16-byte
+aligned. The failure message begins }ARM_BASIC_STEP_TAC: Equality between two
+states is ill-formed{. - The }MAYCHANGE{ assumption for the current state has
+been removed. - The goal also carries an }aligned_bytes_loaded{ assumption for
+a state other than the current one, and that assumption comes after the current
+state's }aligned_bytes_loaded{ assumption in the assumption list. The tactic
+then cannot show that the step leaves the program code unchanged. When the
+other state's assumption comes before the current state's one, the step
+succeeds. In one such case }s{ named that extra state, and the failure occurred
+when introducing the new variable. - }s` names the goal's current state. The
+failure then comes from a rewrite step, and its cause is not known.
 
 \USES
-Use it to advance an ARM program verification goal in {eventually arm} form by
-one instruction, obtaining a goal about the successor state with all state
-assumptions updated.
+Use {ARM_SINGLE_STEP_TAC} to advance an ARM program-verification goal
+{eventually arm P s0'} by one instruction, producing a goal about a newly named
+state whose assumptions record the instruction's effect on the registers,
+flags, {PC} and {MAYCHANGE}.
 
 \COMMENTS
-Only this single-subgoal, one-step behaviour on goals of this {eventually arm}
-shape is described here. {ARM_SINGLE_STEP_TAC} may behave differently on other
+This entry covers only ARM program-verification goals whose conclusion is
+{eventually arm ...}. {ARM_SINGLE_STEP_TAC} may behave differently on other
 goals.
 
 \LOCATION

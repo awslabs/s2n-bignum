@@ -3,36 +3,71 @@
 \TYPE {ENSURES_EVENTS_SEQUENCE_TAC : term -> term -> tactic}
 
 \SYNOPSIS
-Splits a single {ensures} goal about an event-trace specification into the
-conjunction of two sequential {ensures} goals meeting at a given intermediate
-program point with a given intermediate state invariant.
+{ENSURES_EVENTS_SEQUENCE_TAC pc inv} splits an {ensures} goal whose
+postcondition defines an event trace {e2 = APPEND u t} into a conjunction of
+two {ensures} goals joined at code offset {pc}, with the intermediate state
+described by {inv} plus the earlier part {t} of the trace.
 
 \DESCRIBE
-The first argument {pc : term} is the address expression for the intermediate
-program point; it is reduced to a numeral and used as the value of the program
-counter in the midpoint assertion. The second argument {inv : term} is a state
-predicate {\s. ...} giving the register/state conditions holding at that
-midpoint. The midpoint predicate {M} is assembled from the code-loaded
-assertion carried over from {P}, the program counter set to the supplied
-intermediate address, the body of {inv}, and an event-trace clause of the same
-shape as the one in {Q} but with the trace equated to the innermost
-(last-appended) component of {Q}'s trace expression and with the same
-memory-access-bounds condition. The frame/relation argument {R} is reused
-unchanged in both conjuncts.
+The argument {pc} is a term giving a numeric code address. It is used in the
+intermediate assertion {read PC s = word pc}, where hex numerals are printed in
+decimal. The argument {inv} is a term, a lambda {\s. i} over the state. Its
+body {i} becomes a conjunct of the intermediate assertion. It is taken as
+given: it may mention registers or variables unrelated to the goal and the
+tactic still succeeds.
+
+The conclusion must be {ensures arm (\s. d /\ read PC s = word p /\ P) Q C},
+where {d} is the code-loaded conjunct. Somewhere inside the postcondition {Q}
+there must be a subterm {?e2. c1 /\ e2 = APPEND u t /\ c3}, with the variable
+named {e2} and of type {:(uarch_event)list}. Only the first such subterm that
+{find_term} reaches is used. When the bound variable of {inv} is the
+postcondition's state variable {s}, the tactic drops the later part {u} of the
+trace and produces a single goal:
 {
-      A ?- ensures step P Q R
-   ======================================= ENSURES_EVENTS_SEQUENCE_TAC pc (\s. ...)
-      A ?- ensures step P M R /\ ensures step M Q R
+   A ?- ensures arm (\s. d /\ read PC s = word p /\ P) Q C
+   ========================================================================  ENSURES_EVENTS_SEQUENCE_TAC pc (\s. i)
+   A ?- ensures arm (\s. d /\ read PC s = word p /\ P)
+                    (\s. d /\ read PC s = word pc /\ i /\ (?e2. c1 /\ e2 = t /\ c3)) C /\
+        ensures arm (\s. d /\ read PC s = word pc /\ i /\ (?e2. c1 /\ e2 = t /\ c3))
+                    Q C
 }
+\noindent When {inv} binds a different variable, {c1} and {c3} are copied
+unchanged, so the postcondition's {s} is left free in the intermediate
+assertion. The original precondition, the postcondition {Q} and the frame {C}
+carry over unchanged. Duplicated, extra or labelled assumptions do not matter,
+and there may be no assumptions at all. The precondition need not record the
+events, and the postcondition need not mention the PC. If the precondition also
+defines {e2}, the tactic still succeeds when {t} is itself {APPEND t1 t2} with
+{t2} equal to the precondition's trace.
+
+\FAILURE
+{ENSURES_EVENTS_SEQUENCE_TAC} fails when the conclusion is not an application
+of {ensures}. This includes goals where {ensures} occurs only nested, for
+example under quantifiers. It fails when the {ensures} postcondition contains
+no {?e2. ...} subterm, including when the trace variable has another name. It
+fails when the body of that {?e2} does not split into exactly three conjuncts,
+so {c1} and {c3} cannot themselves be conjunctions, when the middle conjunct is
+not an equation, and when the right-hand side of {e2 = ...} is not an
+application of {APPEND} to two lists. It also fails when the precondition
+already defines {e2} by a three-conjunct subterm {?e2. c1' /\ e2 = t' /\ c3'}
+with {t'} other than {[]} and the earlier part {t} of the postcondition's trace
+is not an {APPEND} ending in {t'}. It fails when the bound variable of {inv}
+does not have type {:armstate}, for example with {\s. T} where {s} gets no
+type, with the message {EXISTS_TAC: expected type :armstate->bool}. It fails
+when {MAYCHANGE_IDEMPOT_TAC} cannot prove the frame side condition
+{C ,, C = C}, for example with {C} equal to {MAYCHANGE [PC; X1] ,, MAYCHANGE
+SOME_FLAGS}.
 
 \USES
-Applied to an {ensures} goal whose postcondition states the event trace as an
-appended sequence, to break the specification into two consecutive stages at a
-chosen program point and state invariant.
+Use it on an {ensures arm} goal whose postcondition records an event trace
+{APPEND u t}, to cut the program at code offset {pc} into two {ensures}
+obligations around a chosen intermediate invariant carrying the trace prefix
+{t}.
 
 \COMMENTS
-Only this one kind of transformation is described here, on {ensures} goals
-whose postcondition states the event trace as an appended sequence.
+This entry covers only goals whose step relation is {arm}, where {d} is an
+{aligned_bytes_loaded} fact about the code at {word p}, and where the frame {C}
+is either trivially true or a chain of {MAYCHANGE} clauses.
 {ENSURES_EVENTS_SEQUENCE_TAC} may behave differently on other goals.
 
 \LOCATION

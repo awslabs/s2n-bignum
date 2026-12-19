@@ -3,38 +3,65 @@
 \TYPE {ABBREV_READS_TAC : thm * thm -> bool -> tactic}
 
 \SYNOPSIS
-Given a pair of theorems each asserting that some state component read equals a
-value, ABBREV_READS_TAC appends two assumptions to the goal stating that the
-corresponding component in each of the two states equals one common term,
-leaving the conclusion unchanged.
+{ABBREV_READS_TAC (th1,th2) forget_expr} adds two state-read theorems to the
+assumptions, in most cases after replacing their shared right-hand side with a
+new variable {temp_n}, and leaves the conclusion unchanged, unless one of the
+theorems added unchanged solves the goal.
 
 \DESCRIBE
-ABBREV_READS_TAC takes an unnamed {thm * thm} argument: the two theorems, one
-about each of the two states being related, each of whose conclusion equates a
-read of a state component to a term; the theorems may carry hypotheses, which
-play no visible role in the result. The flag {forget_expr : bool} controls the
-shared right-hand side {u} used for the two new assumptions: in some
-applications the original value term is kept verbatim, in others it is replaced
-by a single freshly named variable used in both new assumptions. Exactly one
-subgoal results, with the conclusion untouched, all existing assumptions
-retained in their original positions, and two new assumptions added at the end
-in the order of the two theorems, each saying that the component read in that
-theorem's state equals {u} (with {<=>} in place of {=} when the component is
-boolean-valued).
+The first argument ({thm * thm}) is a pair of theorems. Both describe the same
+value in two different machine states. The first theorem supplies the
+expression {e} to be abbreviated. The second argument {forget_expr} ({bool})
+decides whether the defining equation {e = temp_n} is kept as an assumption.
+
+The tactic first examines {th1}. If its conclusion is not an equation (for
+example a flag read {read ZF s}), or, when the conclusion of {th2} is an
+equation, if it reads {PC} or {events} or its right-hand side is already a
+variable, both theorems are added as assumptions with {STRIP_ASSUME_TAC}. An
+assumption that is already present is not added again, so in some cases nothing
+new appears. In these cases the goal is solved and no goal is left when one of
+the theorems has the goal's conclusion as its conclusion or is {F}.
+
+Otherwise the tactic creates a fresh variable {temp_n} and applies the rule
+below, except that {REWRITE_RULE} may further simplify the added theorems
+({read ZF s <=> T} is added as {read ZF s}) and also replaces {e} by {temp_n}
+wherever it occurs inside their left-hand sides. In the rule, {=} stands for
+{<=>} for flags. The bracketed equation appears only when {forget_expr} is
+false. When {forget_expr} is passed as {forget_expr comp1}, as in equivalence
+proofs, no such equation is added unless {comp1} is {SP}. The right-hand side
+{e'} of the second theorem need not match {e} exactly. The tactic proves the
+two equal with {WORD_RULE} and rewrites the second theorem to use {e}. When
+{WORD_RULE} fails and {e} and {e'} are applications {f h l} and {f h' l'} of
+the same function to two arguments (for example {word_join} values), the tactic
+compares only the second arguments (the low halves) and never checks that {h}
+and {h'} agree. It proves {l' = l} with {WORD_RULE}, rewrites the second
+theorem to use {l}, and abbreviates only {l}. The added assumptions are then
+{read c s = f h temp_n} and {read c' s' = f h' temp_n}, and the bracketed
+equation is {l = temp_n}.
 {
-              A ?- t
-   =================================  ABBREV_READS_TAC (th1, th2)
-     A, read c1 s1 = u, read c2 s2 = u ?- t
+                     A ?- t
+   ==============================================================  ABBREV_READS_TAC (|- read c s = e, |- read c' s' = e') forget_expr
+   A, read c s = temp_n, read c' s' = temp_n, [e = temp_n] ?- t
 }
+\noindent No assumption is removed or changed, and the conclusion is never
+touched, even on goals unrelated to machine states.
+
+\FAILURE
+{ABBREV_READS_TAC} fails with {Failure "ABBREV_READS_TAC"}, after printing
+advice to add a conversion to {extra_word_CONV}, when {WORD_RULE} cannot prove
+{e'} equal to {e} and the low-half comparison also fails. The hypotheses of
+{th1} and {th2} must be among the assumptions of the goal, otherwise the tactic
+is invalid.
 
 \USES
-Applied to goals carrying a large list of component-equality assumptions about
-two states, to record that corresponding components of the two states share a
-common value.
+Use it in equivalence proofs between two programs to record that a value read
+in two machine states is the same, abbreviating that value by a fresh variable.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals of that form.
-ABBREV_READS_TAC may behave differently on other goals.
+The behaviour described here covers calls made within equivalence proofs
+between two programs, goals unrelated to machine states, and calls with
+{forget_expr} set to false. {ABBREV_READS_TAC} may behave differently in other
+situations.
 
 \LOCATION
 {common/equiv.ml}

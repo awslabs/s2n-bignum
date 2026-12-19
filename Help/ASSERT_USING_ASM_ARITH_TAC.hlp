@@ -3,32 +3,61 @@
 \TYPE {ASSERT_USING_ASM_ARITH_TAC : term -> tactic}
 
 \SYNOPSIS
-Adds a supplied arithmetic term to the goal as a new assumption, leaving the
-conclusion unchanged.
+{ASSERT_USING_ASM_ARITH_TAC t} proves the term {t} by arithmetic from the
+goal's assumptions and adds it as a new assumption, leaving the conclusion
+unchanged.
 
 \DESCRIBE
-The argument {t : term} is the proposition to be added as an assumption: an
-arithmetic statement over naturals, such as an inequality, a strict inequality,
-a negation of a comparison, or an equality bound. Applied to a goal, the tactic
-produces exactly one subgoal in which the conclusion is untouched, all existing
-assumptions are retained in their original positions, and {t} is appended as
-the new highest-numbered assumption; the added assumption appears with any type
-annotations on its variables stripped from the printed form.
+The argument {t} is a term: the fact to prove and add. The tactic states {t} as
+a subgoal and proves it with {ASM_ARITH_TAC}. That tactic moves the assumptions
+that are not universally quantified into the goal as hypotheses and calls
+{ARITH_TAC}. Whether the call succeeds therefore depends on which arithmetic
+facts are among the assumptions. The conclusion {u} plays no part. Linear facts
+over {:int} and {:real}, not only over {:num}, are proved and added in the same
+way. On success exactly one goal results:
 {
        A ?- u
-     ================  ASSERT_USING_ASM_ARITH_TAC t
-       A, t ?- u
+   =============  ASSERT_USING_ASM_ARITH_TAC t
+     A, t ?- u
 }
+\noindent The new assumption is exactly {t} as given, and it has no label. The
+existing assumptions keep their labels and are otherwise unchanged. Assumptions
+that arithmetic cannot use, such as machine-state reads, are simply carried
+along. {t} is added even when it is already an assumption, which gives a
+duplicate. A {t} that needs no assumptions, such as a comparison of numerals,
+is also added.
+
+\FAILURE
+{ASSERT_USING_ASM_ARITH_TAC} fails when the arithmetic step cannot prove {t}
+from the goal's assumptions. The error reports that the linear-arithmetic
+search found no contradiction. This happens in several situations:
+
+- {t} needs assumptions and the goal has none, or none that bear on {t}; - an
+assumption that a successful run relied on has been removed; - the fact needed
+is present only in a form that arithmetic cannot use, for example an equation
+between machine words rather than between their numeric values; - the fact
+needed is present only as a universally quantified assumption, which is never
+used even when one of its instances would prove {t}; - {t} is not true by
+arithmetic at all.
+
+The failure comes from this internal arithmetic proof, not from the conclusion.
+When {t} is not a boolean term, {ASSERT_USING_ASM_ARITH_TAC} fails instead with
+{ASSUME: not a proposition}.
 
 \USES
-Apply to a goal whose proof needs an auxiliary arithmetic proposition over
-natural-number expressions available as a hypothesis.
+Use it to record, as a new assumption, a natural-number arithmetic fact that
+follows from the current assumptions, without changing the conclusion.
 
 \COMMENTS
-Only this one kind of outcome is described here — a single subgoal with one
-assumption added — for arguments that are arithmetic propositions over
-natural-number expressions. {ASSERT_USING_ASM_ARITH_TAC} may behave differently
-with other arguments or on other goals.
+Only one successful outcome is described here: {t} is added as an assumption.
+The examples come mostly from large program-verification goals with many
+assumptions. In these goals the conclusion was a symbolic-execution
+{eventually} goal, an implication or a bignum equation. The terms {t} covered
+are natural-number arithmetic facts: inequalities or strict inequalities,
+negated comparisons, and comparisons between numerals. Every call either added
+{t} or failed, so no case is described in which {t} is left open as an unproved
+subgoal. {ASSERT_USING_ASM_ARITH_TAC} may behave differently on other goals or
+terms.
 
 \LOCATION
 {common/misc.ml}

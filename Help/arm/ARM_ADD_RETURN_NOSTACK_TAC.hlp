@@ -3,42 +3,105 @@
 \TYPE {ARM_ADD_RETURN_NOSTACK_TAC : thm * (thm option array) -> thm -> tactic}
 
 \SYNOPSIS
-Given an execution theorem and a core correctness theorem for a subroutine,
-{ARM_ADD_RETURN_NOSTACK_TAC} discharges a top-level {ensures} specification
-stated in terms of a return address, either closing the goal outright or
-leaving one residual subgoal for the part of the postcondition the core theorem
-does not supply.
+{ARM_ADD_RETURN_NOSTACK_TAC execth coreth} proves an ARM {ensures}
+specification for a subroutine that runs a body and then returns through the
+link register, using a correctness or safety theorem {coreth} for the body
+alone; it usually closes the goal, and sometimes leaves one subgoal about the
+final state.
 
 \DESCRIBE
-The first argument {execth : thm * (thm option array)} is the
-code-length/decoding execution record for the machine-code block, used to
-relate the full program to the core specification; the second, {coreth : thm},
-is the correctness theorem for the core of the routine, whose precondition,
-postcondition and frame are matched against the goal. The goal is
-assumption-free and universally quantified (possibly under an outer
-existential), of the form {hypotheses ==> ensures ...}, with a precondition
-that reads the link register as a return address and a postcondition asserting
-that the program counter equals it. In most cases the whole goal is solved.
-Otherwise exactly one subgoal remains: the outer quantifiers are stripped, the
-goal's hypotheses are broken into separate assumptions in expanded (e.g.
-unfolded overlap/list) form, and assumptions {z1 ... zp} about the final state
-are added, namely that the code is loaded, that the link register and program
-counter hold the return address, the register/flag/memory frame relation
-between the initial and final states, and the state-dependent facts carried
-over from the precondition and from the core theorem's postcondition; the
-conclusion becomes just the leftover conjunct {u'} of the postcondition {u},
-instantiated at the final state.
+The argument {execth : thm * (thm option array)} is the execution theorem for
+the machine code named in the goal's {aligned_bytes_loaded} precondition. Its
+first component states the length of that code. The tactic uses it for symbolic
+execution both through the body and for the return instruction.
+
+The argument {coreth : thm} is the theorem for the body, and it differs from
+the goal in three ways:
+
+1. Its precondition matches the goal's, but has no {read X30 s = returnaddress}
+conjunct. 2. Its postcondition ends at a fixed PC offset instead of at
+{returnaddress}. 3. Its frame is an explicit {MAYCHANGE} list rather than the
+ABI-permitted frame.
+
+{coreth} is either a functional-correctness theorem {!x1 ... xn. ... ==>
+ensures ...} or a safety theorem {?f_events. !e x1 ... xn. ...}. Its kind must
+agree with whether the goal is existential. The caller may first rewrite or
+convert {coreth}, for example with the length from {execth}. Such preprocessing
+is not known to change anything else.
+
+The goal has one of two forms:
+
+- the functional form {A ?- !x1 ... xn returnaddress. h ==> ensures arm (\s.
+pre s /\ read X30 s = returnaddress /\ ...) (\s. read PC s = returnaddress /\
+post s) frame}, where the hypothesis {h} may be absent; - the safety form {A ?-
+?f_events. !e x1 ... xn returnaddress. ...}.
+
+The tactic works in these steps:
+
+1. It matches the goal against {coreth}. 2. It discharges the nonoverlapping
+and alignment side conditions. 3. It steps through the body using {coreth}, and
+then through the return instruction. 4. It checks the final state against the
+postcondition and the frame.
+
+On functional-correctness goals it closes the goal and leaves the assumptions
+in {A} untouched:
 {
-       ?- !x1 ... xn. t ==> u
-      ========================  ARM_ADD_RETURN_NOSTACK_TAC execth coreth
-         (no subgoals)
+   A ?- !x1 ... xn returnaddress. h ==> ensures arm (\s. pre s /\ read X30 s = returnaddress /\ ...) (\s. read PC s = returnaddress /\ post s) frame
+   ==================================================  ARM_ADD_RETURN_NOSTACK_TAC execth coreth
+   (no goals)
 }
-{
-       ?- !x1 ... xn. t ==> u
-      ========================  ARM_ADD_RETURN_NOSTACK_TAC execth coreth
-       t1, ..., tm, z1, ..., zp ?- u'
-}
-\noindent where {t1, ..., tm} are the split, expanded hypotheses of {t}.
+\noindent It still closes the goal when the {read PC s = returnaddress}
+conjunct is absent from the postcondition.
+
+In four cases it leaves exactly one goal. The context of that goal holds the
+following:
+
+- the hypotheses of {h}, restated as {nonoverlapping_modulo} facts; - facts
+about the final state {s2}:   - the code is loaded;   - the register and memory
+values come from {coreth}'s postcondition;   - {MAYCHANGE ... s0 s2} holds over
+{coreth}'s frame together with {MAYCHANGE [events]}, not over the goal's frame;
+- when present in the precondition, {read X30 s2 = returnaddress} and
+{read PC s2 = returnaddress}.
+
+The remaining goal depends on the case:
+
+- If the goal's postcondition has a conjunct that {coreth} does not supply, the
+remaining goal is that conjunct instantiated at {s2}. - If
+{read X30 s = returnaddress} is missing from the precondition, the remaining
+goal is {read PC s2 = returnaddress}. - If the goal's frame does not cover
+{coreth}'s frame together with {MAYCHANGE [events]}, the remaining goal is the
+goal's frame applied to {s0 s2}, for example {MAYCHANGE [PC] s0 s2}. - In the
+safety form, the remaining goal is {?e2. ... = APPEND e2 e /\ e2 = f_events ...
+returnaddress /\ memaccess_inbounds e2 ...}. The context also holds the
+event-trace facts from {coreth}, with the callee's event function renamed
+{f_events_callee<n>}, where {n} is a counter that goes up by one on every use
+in the session, so the name is {f_events_callee1} only on the first use.
+
+\FAILURE
+{ARM_ADD_RETURN_NOSTACK_TAC} fails in these situations:
+
+- The goal is existential while {coreth} is not, or {coreth} is existential
+while the goal is not. The tactic checks this explicitly and fails at once. - A
+variable on the right of {read X30 s}, {read SP s} or {read events s} in the
+goal, such as {returnaddress}, is not among the goal's leading universal
+quantifiers. The tactic fails with a message that the variable does not appear
+at forall. - The goal's leading universal quantifiers do not match {coreth}'s
+quantifiers by position and type, with any extra goal variables after them. For
+example, a goal quantified over {x y z pc returnaddress} against a {coreth}
+quantified over {x y pc} fails, while {x y pc z returnaddress} succeeds. - The
+hypotheses of {coreth} cannot be discharged by {ALIGNED_WORD_TAC} and
+{NONOVERLAPPING_TAC} from the goal's hypotheses. The tactic prints an
+{ARM_BIGSTEP_TAC} warning and fails with {MATCH_MP_TAC: No match}. - After the
+quantifiers and hypothesis are stripped, the conclusion is not an
+{ensures}-type statement, for example a set, arithmetic or logical goal. The
+goal shape is not recognised. - The goal is a bare {eventually} statement with
+no quantifiers. This fails during rewriting. - The symbolic step fails, shown
+as a lookup failure. This happens when {execth} and {coreth} belong to a
+different program than the one in the goal. It also happens when the
+{aligned_bytes_loaded} conjunct is missing from the precondition. - An
+assumption in {A} mentions a free variable {s0} of the machine-state type. The
+tactic uses that name for the initial state, so it fails when introducing it. A
+free {s0} of another type does not cause failure.
 
 \EXAMPLE
 {
@@ -58,14 +121,15 @@ instantiated at the final state.
 }
 
 \USES
-Apply to an {ensures} goal phrased with a link-register return address to
-reduce it, via a core correctness theorem, either to nothing or to the single
-residual postcondition conjunct.
+Use it to lift a body-only {ensures} correctness or safety theorem, which ends
+at a fixed PC offset, to the full subroutine specification that returns to
+{returnaddress} via X30 with the ABI-permitted frame.
 
 \COMMENTS
-Only these two outcomes are described here, on goals of this single
-{ensures}-with-return-address shape. {ARM_ADD_RETURN_NOSTACK_TAC} may behave
-differently on other goals.
+The closing behaviour described here covers functional-correctness goals
+arising in real proofs. The successful cases described all have {returnaddress}
+as the last universally quantified variable, and the final state is named {s2}.
+{ARM_ADD_RETURN_NOSTACK_TAC} may behave differently on goals of other shapes.
 
 \LOCATION
 {arm/proofs/arm.ml}

@@ -3,48 +3,70 @@
 \TYPE {BIGNUM_EXPAND_AND_DIGITIZE_TAC : thm -> tactic}
 
 \SYNOPSIS
-Given a theorem equating a multi-word memory region in some state with a term
-{t}, BIGNUM_EXPAND_AND_DIGITIZE_TAC adds to the goal's assumptions the per-word
-reads of that region and a weighted-sum equation for {t}.
+BIGNUM_EXPAND_AND_DIGITIZE_TAC takes a theorem {bignum_from_memory (p,n) s = v}
+and adds to the goal, as assumptions, the expansion of {v} into {n} 64-bit
+memory words, each word abbreviated by a fresh variable.
 
 \DESCRIBE
-The argument {bignum_from_memory_th : thm} is an equation whose left-hand side
-denotes the contents of a contiguous multi-digit memory region of a given
-length in a given state, and whose right-hand side is the value {t} held there;
-it determines the base address, the number of digits, the state, and the value
-being digitized. The conclusion of the goal is unchanged and existing
-assumptions are kept untouched, so repeated use for different regions or states
-accumulates several such blocks of assumptions. The new assumptions are
-appended at the end of the assumption list: first an equation expressing {t} as
-the weighted sum of the digit values, each scaled by a power of two, then one
-equation per digit stating that the word-sized read at the base address offset
-by successive multiples of the word size equals a freshly named digit variable,
-the names being derived from the value term on the right of the supplied
-theorem.
+The argument is {bignum_from_memory_th : thm}, an equation whose left side is
+{bignum_from_memory (p,n) s}, where {n} is a numeral, {s} is a state variable
+and {v} is a variable on the right. Each part of the argument sets a part of
+the result:
+
+- {p} is the base address of the word reads. - {n} is the number of digits. -
+{s} is the state that is read. - {v} is the value on the right of the sum
+equation.
+
+The digit variable {v_i} is named as follows: the name of {v}, then a {'} if
+the name of {s} ends in {'}, then {_} and the index {i}. For example, with
+{v = b}, a primed state gives {b'_0}, {b'_1}, …, and an unprimed state gives
+{b_0}, {b_1}, ….
+
+Word {i} is read at offset {8*i} from {p}, so word 0 is read at {p} itself; the
+addresses are written in the form the rule shows when {p} is a variable. The
+conclusion {t} and the existing assumptions {A} are rewritten to {t'} and {A'}:
+every occurrence of {read (memory :> bytes(p,8 * n)) s} is replaced by the
+digit sum, and every occurrence of a word read {read (memory :> bytes64 a) s}
+whose address {a} is syntactically the address in one of these assumptions is
+replaced by its {v_i}. Every existing assumption is kept, including any copy of
+the theorem itself.
+
+The theorem does not need to be an assumption of the goal. It may match no
+assumption, and it may even name a pointer and size different from those in the
+goal. Its hypotheses must be among the goal's assumptions, however: otherwise
+the tactic runs but its justification is invalid, and {VALID} rejects it.
 {
-   A ?- u
-   ================================  BIGNUM_EXPAND_AND_DIGITIZE_TAC bignum_from_memory_th
-   A, t = weighted_sum(x1,...,xn), read1 = x1, ..., readn = xn ?- u
+   A ?- t
+   ================================================================  BIGNUM_EXPAND_AND_DIGITIZE_TAC (|- bignum_from_memory (p,n) s = v)
+   A', val v_0 + 2 EXP 64 * val v_1 + ... + 2 EXP (64*(n-1)) * val v_(n-1) = v,
+      read (memory :> bytes64 p) s = v_0,
+      read (memory :> bytes64 (word_add p (word 8))) s = v_1,
+      ...,
+      read (memory :> bytes64 (word_add p (word (8*(n-1))))) s = v_(n-1)
+   ?- t'
 }
 
 \FAILURE
-BIGNUM_EXPAND_AND_DIGITIZE_TAC fails while destructing the left-hand side of
-the supplied theorem whenever that side is not of the multi-digit memory-region
-form — in particular when it is a single word-sized memory read or a register
-read rather than a region of a stated length. The failure comes from the
-analysis of the theorem argument alone; the goal plays no role, since the same
-goals succeed with well-formed theorem arguments.
+BIGNUM_EXPAND_AND_DIGITIZE_TAC fails when the theorem's left side is not
+{bignum_from_memory} applied to an address/size pair and a state. For example,
+it fails when the left side is a register read or a single 64-bit memory read.
+It also fails when a name it would introduce is already a variable in the goal,
+because it then introduces an abbreviation whose variable is already in use.
+This happens, for example, when {a'_0} … already occur in the assumptions
+because the same theorem was expanded earlier. It also fails, with {mk_eq},
+when {n} is 0, because the expansion then gives no word read to abbreviate.
 
 \USES
-Applied to a goal carrying many assumptions, to make the individual word-sized
-contents of a bignum memory region and its weighted-sum value available as
-assumptions.
+Use BIGNUM_EXPAND_AND_DIGITIZE_TAC to break a {bignum_from_memory} value into
+named 64-bit memory words. This gives the goal assumptions relating the value
+to its digits and each digit to its memory read.
 
 \COMMENTS
-Only this one kind of successful outcome is described here, on goals that
-already carry many assumptions and with theorem arguments of the
-multi-digit-region form. BIGNUM_EXPAND_AND_DIGITIZE_TAC may behave differently
-on other goals.
+This entry covers only theorems of the form {bignum_from_memory (p,n) s = v},
+with a numeral {n}, a state variable {s} and a variable {v}, and sizes {n} of
+8, 12 and 18 words. It also covers only paired-program equivalence goals whose
+conclusion is an {eventually_n} formula. BIGNUM_EXPAND_AND_DIGITIZE_TAC may
+behave differently on other goals or theorems.
 
 \LOCATION
 {arm/proofs/equiv.ml}

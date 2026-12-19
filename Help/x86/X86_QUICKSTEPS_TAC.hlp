@@ -3,37 +3,75 @@
 \TYPE {X86_QUICKSTEPS_TAC : thm * (thm option array) -> term list -> int list -> tactic}
 
 \SYNOPSIS
-Symbolically executes a block of x86 instructions in an {eventually} goal,
-advancing the state from the current state variable to a freshly named later
-state and replacing the state-describing assumptions accordingly.
+{X86_QUICKSTEPS_TAC th pats snums} symbolically executes one x86 instruction
+for each number in {snums}, advancing an {eventually x86 P s} goal through
+fresh states named {s} followed by that number. After every step it discards
+the assumptions that read an earlier state and those that match neither its
+built-in patterns nor {pats}.
 
 \DESCRIBE
-{X86_QUICKSTEPS_TAC th pats snums} takes {th : thm * (thm option array)}, the
-execution data for the program being stepped (a code-length theorem paired with
-an array of per-instruction decoding theorems); {pats : term list},
-state-component patterns selecting which reads are tracked and kept; and
-{snums : int list}, the step numbers to execute. The goal must be of the form
-{eventually x86 (\s'. P s' /\ MAYCHANGE ... s0 s') s}. The tactic runs the
-requested steps, producing a new state variable {sn}, and leaves one subgoal
-whose conclusion is the same {eventually} statement at {sn}, with the
-postcondition conjunct simplified: parts of {P} that have been discharged, such
-as an implication about the computed result, are dropped, leaving the
-program-counter condition and the {MAYCHANGE} conjunct. The old per-state
-assumptions about the initial state — register and memory reads, the
-instruction-pointer value, the trivial {MAYCHANGE}, and the arithmetic side
-conditions — are discarded, while non-overlapping assumptions are retained, and
-new assumptions about {sn} are added: the code is still loaded, the reads
-selected by {pats} hold of {sn}, the new program-counter value, and an
-accumulated {MAYCHANGE} relating the original state to {sn}.
+The argument {th : thm * (thm option array)} is the execution theorem for the
+program: a code-length theorem paired with an array of per-offset decoding
+theorems. The argument {pats : term list} gives extra assumption patterns to
+keep. The built-in patterns cover {nonoverlapping_modulo}, {bytes_loaded},
+{MAYCHANGE}, {,,}-combined {MAYCHANGE} and {read RIP}. For example, {pats} can
+keep an assumption reading {RSP} in the new state that the built-in patterns
+alone would drop. In one such call, the same call with {pats} empty fails. The
+argument {snums : int list} gives the state numbers to step through, and the
+goal ends at the state named after the last one. With {snums} empty the goal is
+returned unchanged. Otherwise the tactic leaves exactly one subgoal:
+{
+   A ?- eventually x86 P s0
+   ========================  X86_QUICKSTEPS_TAC th pats snums
+   A' ?- eventually x86 P' sk
+}
+\noindent Here {sk} is the state named after the last element of {snums}. {A'}
+holds only assumptions that match the patterns and in which every {read} is of
+{sk}, or that contain no {read} at all. These are the {nonoverlapping_modulo}
+facts, unchanged, and {bytes_loaded sk ...}, updated from the old one. They
+also include {read RIP sk = word (pc + n)} with the new offset, except after an
+instruction such as {RET} that loads RIP from memory, after which no {read RIP}
+assumption is kept unless the assumptions give the loaded memory value. The old
+{MAYCHANGE} assumption is replaced by {(MAYCHANGE [c1] ,, ... ,, MAYCHANGE
+[cm]) s0 sk}, which lists every component the executed instructions wrote.
+Finally, any other new-state facts matched by {pats} are kept. Everything else
+is dropped, including register and memory facts about the old state and pure
+facts such as numeric bounds. {P'} is the same postcondition {P} at the new
+state, but it may come out simplified by rewriting with the assumptions held
+before the step, including ones that are then dropped. For example, a conjunct
+of the postcondition guarded by a hypothesis whose negation is an assumption
+can disappear. The tactic also applies to an {eventually_n x86 n P s0} goal in
+which {n} is a numeral no smaller than the number of steps, where each step
+lowers the step count {n} by one.
+
+\FAILURE
+{X86_QUICKSTEPS_TAC} fails when it cannot decode the next instruction from the
+assumptions. This happens when the goal has no assumptions, or when the
+{read RIP} or {bytes_loaded} assumption for the current state is missing, as it
+is after a step through an instruction such as {RET} that loads RIP from memory
+whose value the assumptions do not give. It fails when no {MAYCHANGE}
+assumption has the current state as its second state. It fails when the
+conclusion is neither an {eventually} nor an {eventually_n} goal. It fails when
+it cannot prove that the state updates leave the code untouched. This happens
+on an instruction that writes memory, such as {PUSH}, when the stack-pointer
+assumption or the fact that code and stack do not overlap is missing. A plain
+{nonoverlapping} assumption, unlike {nonoverlapping_modulo}, and the {read RSP}
+assumption match no built-in pattern, so they are dropped after the first step
+unless {pats} keeps them, and a later memory-writing step then fails. It fails
+when a state name it would introduce already occurs in the goal. It also fails
+on goals about a different program than the one {th} describes; which step
+fails in that case is not known.
 
 \USES
-Use on an {eventually}-with-{MAYCHANGE} goal to advance the symbolic x86 state
-over a chosen block of steps, carrying forward only the state information named
-by {pats}.
+Use {X86_QUICKSTEPS_TAC} on an {eventually x86 P s0} goal to step symbolically
+through a sequence of instructions of the program described by {th}, keeping
+only the code, {MAYCHANGE}, {RIP} and {pats}-selected facts about the final
+state.
 
 \COMMENTS
-Only this one kind of transformation, yielding exactly one subgoal, is
-described here, on goals of this single {eventually}-with-{MAYCHANGE} shape.
+Only one substantial run is described here, a long straight-line execution on a
+single program, plus the trivial case with an empty {snums}.
+{X86_QUICKSTEPS_TAC} may behave differently on other programs or control flow.
 
 \LOCATION
 {x86/proofs/x86.ml}

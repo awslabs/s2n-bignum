@@ -3,32 +3,54 @@
 \TYPE {READ_OVER_WRITE_ORTHOGONAL_TAC : tactic}
 
 \SYNOPSIS
-Proves a goal stating that a {read} of a state component after a sequence of
-{write}s to the state equals the corresponding {read} of the original state,
-discharging it completely using the available assumptions.
+{READ_OVER_WRITE_ORTHOGONAL_TAC} closes a goal stating that reading a component
+after a stack of writes gives the same value as reading it from the original
+state, when every written component is disjoint from the one being read.
 
 \DESCRIBE
-READ_OVER_WRITE_ORTHOGONAL_TAC takes no arguments. Applied to a goal whose
-conclusion is an equation, in either orientation, between a {read} of a memory
-or code region in a written state and the same {read} in the unwritten state,
-it closes the goal using the assumptions in {A} (separation/non-overlap facts
-and facts about the states involved).
+{READ_OVER_WRITE_ORTHOGONAL_TAC} takes no arguments. It applies to a goal whose
+writes all appear on the left-hand side:
 {
-      A ?- read c (write c1 v1 (... (write cn vn s))) = read c s
-     ===========================================================  READ_OVER_WRITE_ORTHOGONAL_TAC
+   A ?- read c (write d1 y1 (write d2 y2 ... (write dn yn s))) = read c s
+   ======================================================================  READ_OVER_WRITE_ORTHOGONAL_TAC
 }
+\noindent The goal is closed with no subgoals and the assumptions are left as
+they are. The tactic peels the writes off one at a time, from the outside in.
+Before each peel it tries {REFL_TAC}, so it closes any reflexive goal,
+including one with zero writes, and the right-hand side may read {c} from any
+inner state of the stack instead of from {s}. For each write it proves that {c}
+and that write's component {di} are disjoint. It finishes by reflexivity once
+only {read c s} remains on both sides.
+
+The disjointness proofs need assumptions only in one case:
+
+- When a register or flag write is checked against a memory read, or a memory
+write against a register read, no assumptions are needed. Such a goal can be
+closed even with all assumptions removed. - When a memory write is checked
+against a memory read, the proof uses the non-overlap assumptions in {A},
+together with arithmetic facts from {A}, except when the two regions are at
+constant offsets from the same base address that keep them apart, which are
+shown disjoint with no assumptions.
+
+Copying, adding, removing or labelling assumptions that the proof does not need
+makes no difference.
 
 \FAILURE
-READ_OVER_WRITE_ORTHOGONAL_TAC fails when the conclusion is not a bare such
-equation but is wrapped in an existential quantifier over the read value, and
-when the equation's two sides are not literally the same component read in a
-pre- and post-write state — for instance when a function is applied around one
-{read}, or the region descriptors (address/length expressions) on the two sides
-are written in different but equal forms, or one side reads a different
-component or a differently-derived state than the other. Such failures surface
-either as a matching failure of an internally applied implication or as a
-term-destructuring error, and arise from the tactic itself rather than from any
-supplied argument, since it takes none.
+{READ_OVER_WRITE_ORTHOGONAL_TAC} fails when the conclusion is neither reflexive
+nor an equation whose left side reads a component from a stack of writes and
+whose right side is the same read from the original state or from an inner
+state of the stack. This includes the cases where the writes are on the
+right-hand side, where the conclusion is an existential, and where the read is
+nested inside another function. It also fails when it cannot prove that the
+read component is disjoint from a written memory region. This happens when a
+code byte list is loaded whose length is written as a literal sum, while the
+non-overlap assumptions give the length of that code region in a different
+form, as the length of a list expression, and no assumption in {A} states the
+value of that list length. Goals whose assumptions use the same form as the
+goal are closed. A failure of any single disjointness check makes the whole
+call fail with no partial progress kept, and the failure messages are
+uninformative, such as {dest_comb: not a combination} or
+{MATCH_MP_TAC: No match}.
 
 \EXAMPLE
 {
@@ -45,15 +67,17 @@ supplied argument, since it takes none.
 }
 
 \USES
-Discharging goals that assert a {read} of a memory or code region is unaffected
-by a sequence of {write}s to the state, given separation facts in the
-assumptions.
+Use {READ_OVER_WRITE_ORTHOGONAL_TAC} to discharge goals showing that a read of
+a memory or code region is unaffected by a sequence of writes to disjoint
+registers, flags, events or memory regions.
 
 \COMMENTS
-Only this one successful outcome — the goal fully closed with no subgoals — is
-described here, on goals that are equations between a {read} in a written state
-and the same {read} in the unwritten state. READ_OVER_WRITE_ORTHOGONAL_TAC may
-behave differently on other goals.
+Only successful closing of goals is described here, with any failures as listed
+above. In the cases covered, {c} is a memory region (a byte block or a byte
+list) or a code region at the program counter. The writes are to registers,
+flags, events or memory regions, or load a code byte list. There are from one
+to more than thirty writes. {READ_OVER_WRITE_ORTHOGONAL_TAC} may behave
+differently on other goals.
 
 \LOCATION
 {common/components.ml}

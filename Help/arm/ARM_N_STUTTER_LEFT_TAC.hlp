@@ -3,47 +3,96 @@
 \TYPE {ARM_N_STUTTER_LEFT_TAC : thm * (thm option array) -> int list -> term list array option -> tactic}
 
 \SYNOPSIS
-Symbolically executes a number of instruction steps of the left-hand program in
-a nested {eventually_n} equivalence goal, decrementing the left step count and
-replacing the left state's assumptions with those of the reached state.
+{ARM_N_STUTTER_LEFT_TAC} symbolically executes the left program of a
+two-program {eventually_n} equivalence goal for a given number of instructions;
+the right program's state does not move, and the step count of the outer
+{eventually_n} drops by the number of steps taken.
 
 \DESCRIBE
-{exec_th : thm * (thm option array)} supplies the executable/decoding data for
-the program being stepped, its statement giving the machine code length.
-{snames : int list} is the list of step indices to execute, fixing how many
-steps are taken and the names of the intermediate states introduced.
-{dead_value_info : term list array option} gives optional per-step information
-about values that need not be carried forward, controlling which assumptions
-about the new state are retained; {None} keeps everything derivable.
+{ARM_N_STUTTER_LEFT_TAC} takes three arguments:
 
-Applied to a goal whose conclusion is a nested {eventually_n} equivalence with
-{t} naming the current left state, the tactic yields one subgoal in which {t}
-is replaced by a fresh later state {t'} and the outer count {n} is reduced by
-the number of steps executed:
+- {exec_th : thm * (thm option array)} is the left program's execution theorem:
+a code-length theorem paired with a decode table. It matches the program named
+in the left state's {aligned_bytes_loaded} assumption. - {snames : int list}
+gives the step numbers, one per instruction stepped. The number of steps taken,
+k, equals the length of the list. After the steps the left state variable is
+named {s} followed by the last number, so {[1]} turns a left state {s0} into
+{s1}. - {dead_value_info : term list array option} is either {None} or a named
+array. With {Some arr}, after the step numbered i the tactic removes the
+assumptions {read c sK = ...} about the new left state for each register {c} in
+the list {arr.(i-1)}. The array must have an entry for every step number used:
+an index past its end raises the OCaml exception {Invalid_argument "index out
+of bounds"}.
+
+The goal's conclusion has the form {eventually_n arm n (\x. eventually_n arm m
+P y) s}, where {s} is the current left state and {y} is the right state. The
+goal is transformed as follows, where {sK} is the new left state:
 {
-   A ?- eventually_n ... n (\x1. eventually_n ... m (\x2. ...) u) t
-   ========================================================================  ARM_N_STUTTER_LEFT_TAC exec_th snames dead_value_info
-   A' ?- eventually_n ... (n - |snames|) (\x1. eventually_n ... m (\x2. ...) u) t'
+    A ?- eventually_n arm n (\x. eventually_n arm m P y) s
+   ============================================================  ARM_N_STUTTER_LEFT_TAC exec_th snames dead_value_info
+    A' ?- eventually_n arm (n-k) (\x. eventually_n arm m P y) sK
 }
-\noindent In {A'}, all assumptions describing the old left state — its loaded
-code, register and memory readings, and its accumulated {MAYCHANGE} relation —
-are discharged and replaced by the corresponding assumptions about the new
-state, with the {MAYCHANGE} relation extended by the components written during
-the executed steps. Assumptions about the right-hand state and the side
-conditions are kept, though their printed positions shift: the right-state
-assumptions move to the front of the list, followed by the side conditions and
-then the new left-state assumptions. Added register/flag assumptions may be
-conditional expressions when a step's effect depends on a flag or guard.
+\noindent {A'} is obtained from {A} as follows.
+
+- **Kept unchanged:** the assumptions about the right state {y} of the
+top-level forms {read c y = ...}, {aligned_bytes_loaded y ...} and
+{MAYCHANGE ... y}, and the side facts that read no state. These include
+non-overlap, alignment and arithmetic facts, and {MAYCHANGE [] y0 y0}. -
+**Removed:** every assumption that reads the old left state {s}, unless its
+left side reads the right state {y}, as in {read c y = read c s}; such an
+assumption is kept unchanged. This includes its {MAYCHANGE ... s0 s}
+assumption, or {MAYCHANGE [] s0 s0} when {s} is the start state. - **Added:**
+facts about {sK}:   - {aligned_bytes_loaded sK ...} for the same code;   - the
+carried-over register and memory equations {read c sK = t}, including any new
+values the executed instructions wrote;   - an updated {MAYCHANGE ... s0 sK};
+- a {read PC sK = ...} equation when the new PC value follows from the
+assumptions about the old state, which after a branch can be a conditional {if
+... then word (pc + a) else word (pc + b)}; after a {RET} through a register
+that no assumption gives a value for, no {read PC sK} equation is added;   -
+flag equations where the code sets flags.
+
+An equation whose new value would depend on an old-state component that no
+assumption gives is dropped rather than carried over: for example, without a
+{read X1 s} assumption, no {read X0 sK} equation is left after an
+{ADD X0 X0 X1}.
+
+With {snames = []} no instruction is executed. The conclusion is left unchanged
+and no assumption is lost; only the order of the assumptions changes. When
+{snames} is nonempty, the tactic closes the goal when the assumptions rewrite
+the new conclusion to {T}, for example when an assumption {!s. eventually_n arm
+(n-k) (\x. eventually_n arm m P y) s} is present.
+
+\FAILURE
+{ARM_N_STUTTER_LEFT_TAC} fails in these cases:
+
+- The goal has no assumptions and {snames} is nonempty, because it then finds
+no assumption about the left program and state to step from. With {snames = []}
+it succeeds on such a goal. - The left state's {MAYCHANGE} assumption is
+missing while the other assumptions are present, and {snames} is nonempty. A
+goal that lacks only an ordinary register-read assumption about the left state
+does not make it fail. - A name clash occurs while it introduces the new state
+variable. Which name clashes is not specified. - {exec_th} is the execution
+theorem of a different program from the one in the left state's
+{aligned_bytes_loaded} assumption. It then fails in decoding, with {ARM_CONV:
+can't find aligned_bytes_loaded ...} for that other program. - {snames} is
+nonempty and the outer step count {n} is not a numeral (failure
+{dest_numeral}), or {snames} has more entries than {n} (failure
+{mk_numeral: negative argument}). - The outer predicate is not a lambda
+abstraction, or the inner {eventually_n} is not applied to a variable. It then
+fails before stepping, with {dest_abs} or {dest_var}.
 
 \USES
-For advancing the left-hand program of a nested {eventually_n} equivalence goal
-by a chosen number of steps, so that the goal's assumptions describe the
-reached state.
+Use {ARM_N_STUTTER_LEFT_TAC} on a two-program ARM {eventually_n} equivalence
+goal to advance the left program by a chosen number of instructions, replacing
+the old left-state assumptions with updated facts about the new state and
+leaving the right state untouched.
 
 \COMMENTS
-Only this one kind of transformation on nested {eventually_n} equivalence goals
-is described here; the goal being closed or split is not covered.
-{ARM_N_STUTTER_LEFT_TAC} may behave differently on other goals.
+Only two-program ARM equivalence goals are described here, in which the left
+state carries a full set of {read}, {aligned_bytes_loaded} and {MAYCHANGE}
+assumptions and the conclusion has the form {eventually_n arm n (\x.
+eventually_n arm m P y) s}. {ARM_N_STUTTER_LEFT_TAC} may behave differently on
+other goals.
 
 \LOCATION
 {arm/proofs/equiv.ml}

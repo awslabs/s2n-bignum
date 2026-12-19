@@ -3,34 +3,57 @@
 \TYPE {VAL_INT64_TAC : term -> tactic}
 
 \SYNOPSIS
-Adds the assumption {val (word t) = t} for a numeric term {t} to the goal,
-leaving the conclusion unchanged.
+{VAL_INT64_TAC t} adds the assumption {val (word t) = t} to the goal, after
+proving by arithmetic from the assumptions that {t} is below 2^64.
 
 \DESCRIBE
-The argument {t : term} is a natural-number term whose word-injection fact is
-asserted. {VAL_INT64_TAC t} produces exactly one subgoal with the original
-conclusion, extending the assumption list at the end with the single new
-assumption {val (word t) = t}, which thereby becomes the highest-numbered
-assumption; all previous assumptions are kept and none are discharged. If an
-assumption of exactly that form for the same {t} is already present, the
-content of the list is nonetheless unchanged (no duplicate is registered as
-added).
+The argument {t} is a natural-number term. It fixes the added assumption, which
+is always {val (word t) = t} with {t} exactly as given. Typical arguments are a
+variable, a numeral, or a small arithmetic expression such as a difference, a
+sum or a multiple of variables. {t} need not occur in the goal: the fact can be
+added for a term that appears nowhere in it.
 {
-          A ?- u
-     ======================  VAL_INT64_TAC t
-      A, val (word t) = t ?- u
+   A ?- u
+   ==========================  VAL_INT64_TAC t
+   A, val (word t) = t ?- u
 }
+\noindent The existing assumptions keep their labels. The underlying fact is
+stated for 64-bit words. The tactic proves the side condition
+{t < 18446744073709551616} with a simple arithmetic decision procedure that
+uses the goal's assumptions. The bound can come from several sources: - a
+hypothesis such as {t < 2 EXP 64}; - a chain of order facts over variables, for
+example {i < k} together with {k < 2 EXP 64}; - an equation linking {t} to
+bounded terms; - for a numeral, the number itself.
+
+The procedure uses only assumptions that are, at the top level, a {num}
+relation ({=}, {<}, {<=}, {>}, {>=}) or the negation of one, and that contain
+none of {val}, {word}, {read}, {write}, {lowdigits}, {highdigits} or
+{bigdigit}; a bound inside a conjunction, such as {a < 2 EXP 64 /\ b = 1}, or
+stated through {val}, such as {a = val x}, is ignored. The tactic does not
+check for duplicates. If {val (word t) = t} is already an assumption, a second
+copy is added.
+
+\FAILURE
+{VAL_INT64_TAC t} fails when the arithmetic procedure cannot prove {t < 2^64}
+from the assumptions. Examples are a goal from which the only assumption
+bounding {t} has been removed, and a term {t} whose size the assumptions say
+nothing about. The arithmetic is linear, so a nonlinear product of variables
+such as {a * b} cannot be bounded even when {a < 2 EXP 32} and {b < 2 EXP 32}
+are assumptions. With an ordinary variable as {t}, the tactic can also fail at
+the step that instantiates the internal theorem with {t}, before any arithmetic
+is tried. This failure, with the error {SPEC}, happens when {t} does not have
+type {:num} exactly: a bare variable written without a type annotation, such as
+{i}, gets an invented type variable, so it must be written {i:num}.
 
 \USES
-Applied to a goal that already carries a substantial assumption list, to make
-available the fact that {val (word t)} equals {t} for a numeric variable or a
-simple arithmetic expression over such variables.
+Use it in 64-bit machine-code proofs to record that {val (word t) = t} for a
+natural-number term {t} whose bound below 2^64 follows from the assumptions or
+from {t} being a small numeral.
 
 \COMMENTS
-Only this one kind of outcome is described here, on goals with substantial
-assumption lists and with {t} a numeric variable or a simple arithmetic
-expression over such variables. {VAL_INT64_TAC} may behave differently on other
-goals or arguments.
+This entry covers only goals from 64-bit machine-code proofs in which the bound
+on {t} follows from the assumptions or from {t} being a small numeral.
+{VAL_INT64_TAC} may behave differently on other goals.
 
 \LOCATION
 {common/components.ml}

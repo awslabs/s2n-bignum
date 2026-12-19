@@ -3,51 +3,98 @@
 \TYPE {ARM_ADD_RETURN_STACK_TAC : ?pre_post_nsteps:(int * int) -> thm * (thm option array) -> thm -> term -> int -> tactic}
 
 \SYNOPSIS
-Proves, or reduces to a residual subgoal, an {ensures} goal for a wrapper that
-allocates a stack frame, saves callee-save registers, and returns to the return
-address, given a correctness/safety theorem for the subroutine body it wraps.
+{ARM_ADD_RETURN_STACK_TAC} proves an ARM {ensures} spec for a wrapper that
+saves registers on the stack, runs a core routine, restores the registers and
+returns; it either closes the goal or leaves one goal holding the final-state
+facts.
 
 \DESCRIBE
-The arguments are: {pre_post_nsteps : int * int} (optional), the numbers of
-instruction steps to symbolically execute in the prologue and in the epilogue;
-{execth : thm * (thm option array)}, the execution/decoding data for the
-machine code, whose first component gives the code length; {coreth : thm}, the
-theorem about the core body being wrapped; {reglist : term}, a HOL list of the
-callee-save register components saved and restored by the wrapper, possibly
-empty; and {stackoff : int}, the size in bytes of the stack frame subtracted
-from the stack pointer.
+{ARM_ADD_RETURN_STACK_TAC} takes five arguments.
 
-The goal is a universally quantified specification, sometimes under an outer
-existential, of the form {... ==> ensures arm ...} for such a stack-allocating
-wrapper. The tactic often discharges it completely; otherwise it leaves exactly
-one subgoal, in which the outer quantifiers are stripped, the hypotheses of the
-implication are split into separate assumptions in normalised form (alignment,
-{nonoverlapping_modulo} conjuncts, and side conditions), and a large block of
-further assumptions is added describing the state after symbolic execution of
-the prologue and epilogue: the loaded code, the restored stack pointer and
-callee-save registers, the saved slots in the stack frame, the accumulated
-event list, the program counter equal to the return address, and a {MAYCHANGE}
-frame relation between the initial and final states. The conclusion becomes the
-postcondition's remaining obligation instantiated at the final state, typically
-an existentially quantified event-list equation together with a memory-access
-bound.
+{pre_post_nsteps} is optional and has type {int * int}. When given as {(a,b)},
+the final simulated state is numbered {a + b + 2}; for example {(1,1)}, {(6,6)}
+and {(7,7)} all follow this. When it is omitted, both counts equal n, where n
+is half the number of registers in {reglist} rounded up, plus 1 unless 16·n
+equals {stackoff}. With 4 registers and offset 160 this gives 3 and 3, and with
+an empty list it gives 1 and 1 when {stackoff} is nonzero and 0 and 0 when
+{stackoff} is 0.
+
+{execth} has type {thm * (thm option array)} and is the program's execution
+theorem. Its first part states the code length, and that length replaces
+{LENGTH} of the code in the results.
+
+{coreth} is the spec of the core routine. It is either a correctness spec
+({!... ==> ensures ...}) or an {exists f_events. ...} safety spec, and its kind
+must match the goal.
+
+{reglist} is a term giving a list of callee-saved registers, possibly empty.
+
+{stackoff} is an {int} giving the size of the stack frame.
+
+The goal has the form {A ?- !x1 ... xn. h ==> ensures arm pre post frame},
+possibly wrapped in {exists f_events.}. The precondition fixes {PC}, {SP} and
+{X30} to bound variables. The postcondition starts with
+{read PC s = returnaddress}. The frame is ABI-style or an explicit {MAYCHANGE}
+list. For correctness specs whose core theorem fits, the tactic usually closes
+the goal completely. Otherwise it leaves exactly one goal:
 {
-       A ?- t
-       ========================================  ARM_ADD_RETURN_STACK_TAC pre_post_nsteps execth coreth reglist stackoff
+        A ?- !x1 ... xn. h ==> ensures arm pre post frame
+   =======================================================  ARM_ADD_RETURN_STACK_TAC pre_post_nsteps execth coreth reglist stackoff
+                        A, B ?- t
 }
-{
-                                                (no subgoals)
-}
-\noindent or
-{
-       A ?- t
-       ========================================  ARM_ADD_RETURN_STACK_TAC pre_post_nsteps execth coreth reglist stackoff
-}
-{
-       A, A' ?- u
-}
-\noindent where {A'} is the added hypothesis and final-state block and {u} the
-residual postcondition.
+\noindent Here {sN} is the final state. After the tactic, {stackpointer} names
+the lowered stack pointer, so {word_sub stackpointer (word stackoff)} from the
+goal appears as plain {stackpointer}.
+
+The new assumptions {B} contain the following facts: 1. Each conjunct of {h},
+with alignment rewritten for the shifted stack pointer, and each nonoverlap
+fact split into pairwise {nonoverlapping_modulo (2 EXP 64) ...} facts. 2.
+{aligned 16 (word_add stackpointer (word stackoff))}. 3. The core's
+postcondition stated at {sN}. For safety specs this also includes
+{e2 = f_events_calleeK ...}, which names a callee event function, and the
+callee's {memaccess_inbounds}. 4. The code-loaded fact and the {SP}, {X30} and
+argument-register facts at {sN}, including {read SP sN = word_add stackpointer
+(word stackoff)}. 5. For each {Xi} in {reglist} other than {X30}, the
+saved-register equation {read Xi sN = init_Xi} when the final rewriting proves
+it. For {X30} in {reglist} the equation is {read X30 sN = returnaddress}. For
+most of them there is also a stack-slot read equal to {init_Xi}. When {X30} is
+in {reglist}, the value saved in the stack is the return address. 6. A
+flattened {MAYCHANGE ... s0 sN} frame fact. 7. For safety specs,
+{read events sN = ...}. 8. Usually, {read PC sN = returnaddress}.
+
+The new goal {t} is what remains of the postcondition at {sN}, conjoined with
+the frame's {MAYCHANGE ... s0 sN} obligation when that is not proved.
+
+For safety specs it is {?e2. <explicit event list> = APPEND e2 e /\ e2 =
+f_events ... /\ memaccess_inbounds e2 ...}.
+
+For correctness specs it contains the parts that could not be closed.
+
+\FAILURE
+{ARM_ADD_RETURN_STACK_TAC} fails in any of these cases: 1. {coreth} is an
+existential safety spec but the goal is not, or the reverse. 2. The goal is not
+universally quantified over the variables that {read X30 s}, {read SP s} or
+{read events s} equal, for example when it is already a bare {ensures} with
+those as free variables. 3. {pre_post_nsteps} is omitted and the default step
+counts do not match the number of instructions before and after the core, for
+example when {stackoff} does not match the frame size used in the goal. The
+failure is then {mk_comb: types do not agree}. 4. The antecedent lacks the
+{aligned 16} stack-pointer conjunct. This gives a failure saying that an
+equality between two states is ill-formed. 5. Symbolic simulation cannot find a
+needed fact. This happens when the precondition lacks {read PC s = word pc},
+and when {execth} belongs to a different program than the goal. 6. An
+assumption already contains a free variable {s0} of type {armstate}, the name
+given to the initial state, so introducing that state fails. 7. The core's
+precondition cannot be proved from the wrapper's, for example when a register
+argument the core needs is missing from the wrapper's precondition. The failure
+is then {mk_comb: types do not agree}. 8. The antecedent has no nonoverlap fact
+between the code and the stack frame. The failure is then {could not prove that
+updates will not modify the program code}. 9. The step that keeps {SP}, {X30}
+and the registers of {reglist} preserved cannot be done: the precondition lacks
+{read SP s}, a register of {reglist} is in the frame's {MAYCHANGE}, or {X30} is
+in {reglist} and the precondition lacks {read X30 s}. The failure is then
+{callee-save registers are still in MAYCHANGE, or }read X30 s{ does not exist
+in precondition}.
 
 \EXAMPLE
 {
@@ -81,14 +128,15 @@ residual postcondition.
 }
 
 \USES
-Use it on a wrapper-specification goal of the above shape to dispatch the
-stack-frame prologue and epilogue reasoning from a core body theorem, leaving
-at most the residual postcondition obligation.
+Use {ARM_ADD_RETURN_STACK_TAC} to prove the correctness or safety {ensures}
+spec of an ARM wrapper that saves callee-saved registers, calls a core routine
+whose spec is already proved, and restores the registers. It derives the
+wrapper's spec from the core's.
 
 \COMMENTS
-Only these two outcomes are described here, and only on goals of this
-wrapper-specification shape; {ARM_ADD_RETURN_STACK_TAC} may behave differently
-on other goals.
+Only two outcomes are described here, closing the goal or leaving one goal
+{A, B ?- t}, and only on goals in the ARM wrapper-spec shape given above.
+{ARM_ADD_RETURN_STACK_TAC} may behave differently on other goals.
 
 \LOCATION
 {arm/proofs/arm.ml}

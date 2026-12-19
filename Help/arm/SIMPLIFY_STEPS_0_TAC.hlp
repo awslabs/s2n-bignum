@@ -3,19 +3,37 @@
 \TYPE {SIMPLIFY_STEPS_0_TAC : tactic}
 
 \SYNOPSIS
-SIMPLIFY_STEPS_0_TAC turns a goal of the form {steps ... 0 t u ==> P u} into
-the instance {P t}.
+{SIMPLIFY_STEPS_0_TAC} discharges the antecedent of an implicational goal
+without keeping it as an assumption, and rewrites the consequent with it. A
+zero-step {steps} antecedent replaces the end state with the start state.
 
 \DESCRIBE
-SIMPLIFY_STEPS_0_TAC takes no arguments. It acts only on the conclusion of the
-goal: it removes the implication whose antecedent asserts a zero-length step
-relation between a concrete state {t} and a variable state {u}, substituting
-{t} for {u} in the consequent.
+{SIMPLIFY_STEPS_0_TAC} takes no arguments. It removes the antecedent of the
+implication from the conclusion, turns it into a theorem and rewrites the
+remaining conclusion with that theorem. The theorem is never added to the
+assumptions. Before rewriting, the theorem is changed in two ways. A zero-step
+{steps} fact becomes an equation between its two states. The sides of the
+equations inside the theorem are swapped. Unless the rewritten conclusion
+becomes {T}, which proves the goal, the result is exactly one subgoal, in which
+the end state {s'} is replaced by the start state {s}:
 {
-      A ?- steps ... 0 t u ==> P u
-     ==============================  SIMPLIFY_STEPS_0_TAC
-      A ?- P t
+   A ?- steps r 0 s s' ==> t
+   =========================  SIMPLIFY_STEPS_0_TAC
+   A ?- t[s/s']
 }
+\noindent When the antecedent is something else, for example an {eventually}
+fact or a disjunction of existentials, it is dropped. Nothing more is described
+for these cases. The assumptions {A} are never changed, and it makes no
+difference whether they are copied, extra, removed or absent.
+
+\FAILURE
+{SIMPLIFY_STEPS_0_TAC} fails whenever the conclusion is neither an implication
+nor a negation at its top level. This includes existentials, conjunctions,
+universally quantified formulas, equivalences and plain atomic predicates. It
+also includes a goal from which the zero-step {steps} antecedent has already
+been removed, leaving only the existential consequent. The failure comes from
+the tactic's own attempt to discharge an antecedent, since it takes no
+arguments that could cause it.
 
 \EXAMPLE
 {
@@ -31,14 +49,17 @@ relation between a concrete state {t} and a variable state {u}, substituting
 }
 
 \USES
-Applied to a goal that is a zero-step implication over machine-state
-assumptions, to discharge the zero-step hypothesis and identify the stepped
-state with the starting state.
+Apply {SIMPLIFY_STEPS_0_TAC} to a goal of the form {steps r 0 s s' ==> t} to
+discharge the zero-step antecedent and restate the consequent in terms of the
+start state {s} instead of the end state {s'}.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals of the
-zero-step implication shape over machine-state assumptions.
-SIMPLIFY_STEPS_0_TAC may behave differently on other goals.
+This entry covers mainly the zero-step {steps} implication. There, {r} is
+always one particular machine step relation, and the consequent states that the
+end state has a successor under {r}, so the result states that the start state
+has one. Other antecedents are described only to the extent given above.
+{SIMPLIFY_STEPS_0_TAC} may behave differently with other relations, consequents
+or antecedents.
 
 \LOCATION
 {arm/proofs/equiv.ml}

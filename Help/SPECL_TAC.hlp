@@ -3,18 +3,30 @@
 \TYPE {SPECL_TAC : term list -> tactic}
 
 \SYNOPSIS
-Universally quantifies the goal's conclusion over a given list of variables.
+{SPECL_TAC [x1; ...; xn]} universally quantifies the conclusion of the goal
+over the listed variables, with {x1} outermost, leaving a single goal.
 
 \DESCRIBE
-SPECL_TAC takes one argument of type {term list}, the variables (each with its
-type) to be universally quantified, listed in the order in which they should
-appear in the resulting quantifier prefix. The conclusion is otherwise
-unchanged and not restructured, and the assumptions are untouched.
+The single argument is a list of terms, each a typed variable. The list fixes
+which variables the new universal quantifiers bind and in what order: the first
+entry becomes the outermost quantifier and the rest follow in list order. The
+tactic applies {SPEC_TAC(x,x)} to each listed term, starting from the last.
 {
-       A ?- t
-     ======================== SPECL_TAC [x1; ...; xn]
-       A ?- !x1 ... xn. t
+           A ?- t
+   ==========================  SPECL_TAC [x1; ...; xn]
+      A ?- !x1 ... xn. t
 }
+\noindent Here n may be zero, and with the empty list the goal is returned
+unchanged. Occurrences of each {xi} in {t} become bound. A listed variable that
+does not occur in {t} still gets a vacuous quantifier. If {t} is already a
+universal quantification, the new quantifiers are placed in front of the
+existing ones. Names are not checked for clashes, so the quantifier prefix can
+repeat a name. The assumptions {A} are left exactly as they were, even when
+they mention the quantified variables.
+
+\FAILURE
+{SPECL_TAC} fails with the message "SPEC_TAC" if an element of the list is not
+a variable.
 
 \EXAMPLE
 {
@@ -29,13 +41,12 @@ unchanged and not restructured, and the assumptions are untouched.
 }
 
 \USES
-Applied to a goal whose conclusion mentions the listed variables free, to
-generalise it into a universally quantified statement.
+Use it to generalise the conclusion of a goal over chosen variables in a chosen
+order, turning {A ?- t} into a universally quantified goal.
 
 \COMMENTS
-Only this one kind of transformation is described here, on goals with no
-assumptions whose conclusions contain the listed variables free. SPECL_TAC may
-behave differently on other goals.
+Only this one kind of outcome is described here, and only with plain variables
+as arguments. {SPECL_TAC} may behave differently with other arguments.
 
 \LOCATION
 {common/for_hollight.ml}

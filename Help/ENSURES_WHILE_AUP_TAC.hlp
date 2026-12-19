@@ -3,45 +3,69 @@
 \TYPE {ENSURES_WHILE_AUP_TAC : term -> term -> term -> term -> term -> tactic}
 
 \SYNOPSIS
-Reduces an {ensures} goal about a counted loop to a single conjunctive goal
-containing a loop-bound side condition, a pre-loop step, two quantified
-loop-body steps, and a post-loop step, all expressed via a supplied loop
-invariant.
+{ENSURES_WHILE_AUP_TAC a b p1 p2 inv} turns an {ensures} goal for a loop whose
+counter counts up from {a} to {b} under invariant {inv} into one conjunction:
+the bound {a < b}, an entry triple, two loop-body triples and an exit triple.
 
 \DESCRIBE
-{ENSURES_WHILE_AUP_TAC} takes five term arguments: the loop's starting index,
-its final index, the program-counter value at the loop-body entry point, the
-program-counter value at the loop back-edge/test point, and an invariant of the
-form {\i s. ...} relating the loop counter to the machine state. It leaves the
-assumptions unchanged and replaces the conclusion by a conjunction of: the
-strict inequality between the given start and end indices; an {ensures} from
-the original precondition to the invariant instantiated at the start index at
-the body-entry PC; a universally quantified {ensures} over the loop index {x1},
-guarded by range and non-degeneracy hypotheses, taking the invariant at {x1} to
-the invariant at {x1 + 1} across the body; a second universally quantified
-{ensures} over {x1}, with a strict lower bound and extra non-degeneracy
-hypotheses, taking the invariant at {x1} back to itself across the back edge;
-and an {ensures} from the invariant at the end index to the original
-postcondition. The same frame ({MAYCHANGE} component) from the original goal is
-reused in every conjunct.
+All five arguments are terms. {a} is the counter's start value and may be any
+{:num} expression, such as a numeral, a variable or a sum. {b} is the counter's
+end value. {p1} is the program-counter address at the top of the loop body, and
+{p2} is the address at the loop's back edge. Both appear as
+{read PC s = word p1} and {read PC s = word p2}, and hex numerals print in
+decimal. {inv} is a lambda {\i s. ...} over the counter and the state.
+
+The goal's precondition has the shape {\s. d s /\ read PC s = word pc0 /\ P s},
+or the same with another component such as {SP} in place of {PC}, which then
+appears in the new triples. The first conjunct {d s} is copied into every new
+state predicate, even when the original postcondition {Q} lacks it. {Q} and the
+frame {C} are reused unchanged apart from the beta-reduction described below.
+The assumptions {A} are carried over unchanged, including when there are none,
+duplicates or labelled ones.
 {
-          A ?- ensures t
-     ======================================  ENSURES_WHILE_AUP_TAC `start` `end` `pc_body` `pc_back` `\i s. ...`
-      A ?- u1 /\ ensures ... /\
-           (!x1. ... ==> ensures ...) /\
-           (!x1. ... ==> ensures ...) /\
-           ensures ...
+   A ?- ensures st (\s. d s /\ read PC s = word pc0 /\ P s) Q C
+   =====================================================================  ENSURES_WHILE_AUP_TAC a b p1 p2 inv
+   A ?- a < b /\
+        ensures st (\s. d s /\ read PC s = word pc0 /\ P s)
+                   (\s. d s /\ read PC s = word p1 /\ inv a s) C /\
+        (forall i. a <= i /\ i < b /\ ~(i = b) /\ ~(b = 0) /\ 0 < b
+                   ==> ensures st (\s. d s /\ read PC s = word p1 /\ inv i s)
+                                  (\s. d s /\ read PC s = word p2 /\ inv (i + 1) s) C) /\
+        (forall i. a < i /\ i < b /\ ~(i = b) /\ ~(i = 0) /\ ~(i = a) /\ ~(b = 0) /\ 0 < b
+                   ==> ensures st (\s. d s /\ read PC s = word p2 /\ inv i s)
+                                  (\s. d s /\ read PC s = word p1 /\ inv i s) C) /\
+        ensures st (\s. d s /\ read PC s = word p2 /\ inv b s) Q C
 }
+\noindent In the new goal each application of {inv} (to {a}, {i}, {i + 1} and
+{b}) is beta-reduced. {BETA_TAC} is applied to the whole new goal, so
+beta-redexes already present in the precondition, in {Q} and in the frame are
+reduced as well. The result is not simplified further: for example, {p - p} is
+left as it is. The side condition {C ,, C = C} on the frame is discharged by
+{MAYCHANGE_IDEMPOT_TAC} and does not appear when the frame is a {MAYCHANGE}
+frame that {MAYCHANGE_IDEMPOT_TAC} can show idempotent. The tactic does not
+check that {a} and {b} match the goal, or that the invariant's registers and
+memory match the program in the goal. It also does not check that the loop or
+{a < b} actually holds; these are left to the later proof.
+
+\FAILURE
+ENSURES_WHILE_AUP_TAC fails when {MAYCHANGE_IDEMPOT_TAC} cannot prove
+{C ,, C = C}, for example with a variable frame {C}, where it fails with
+{ASSIGNS_SEQ_ABSORB_CONV}. It fails with {MATCH_MP_TAC: No match} when the
+precondition does not have the form {\s. d s /\ read c s = word pc0 /\ P s} for
+any component {c}, for example when it has only the two conjuncts
+{d s /\ read PC s = word pc0}. It fails when {p1} or {p2} is not of type
+{:num}, for example a word-typed address, with
+{EXISTS_TAC: expected type :num}.
 
 \USES
-Applied to an {ensures} goal for a machine-code counted loop, it discharges the
-loop structure into invariant-based obligations for the entry, body, back edge
-and exit.
+Apply it to an {ensures} goal over a counted loop to split the proof into a
+bound check, an entry triple, the loop-body triples and an exit triple, all
+stated in terms of a chosen invariant.
 
 \COMMENTS
-Only this one kind of transformation is described here, on {ensures} goals for
-ARM machine-code loops. {ENSURES_WHILE_AUP_TAC} may behave differently on other
-goals.
+This entry covers only goals whose step relation is {arm}, whose program
+counter is {PC}, and whose new quantified variable is named {i}.
+ENSURES_WHILE_AUP_TAC may behave differently in other settings.
 
 \LOCATION
 {common/relational.ml}

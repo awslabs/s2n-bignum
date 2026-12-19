@@ -3,42 +3,57 @@
 \TYPE {SIMPLE_ARITH_TAC : tactic}
 
 \SYNOPSIS
-A no-argument tactic that discharges the goal's assumptions into the conclusion
-and attempts to prove the resulting implication by linear arithmetic, closing
-the goal when it succeeds.
+{SIMPLE_ARITH_TAC} tries to close a goal by linear arithmetic over the natural
+numbers, using the goal's conclusion and a filtered subset of its assumptions.
 
 \DESCRIBE
-SIMPLE_ARITH_TAC takes no arguments. Applied to a goal {A ?- t}, it runs a
-single arithmetic decision procedure on an implication built from (a subset of)
-the assumptions {A} and the conclusion {t}; on success the goal is closed
-outright.
+{SIMPLE_ARITH_TAC} takes no arguments. It keeps only some of the assumptions.
+An assumption is kept when two conditions hold:
+
+- its conclusion is a relation {=}, {<}, {<=}, {>} or {>=} between {:num}
+terms, or the negation of such a relation; - it contains none of the constants
+{lowdigits}, {highdigits}, {bigdigit}, {read}, {write}, {val} or {word}.
+
+The filter looks only at the whole conclusion of an assumption, so a
+conjunction, disjunction, implication or quantified formula built from num
+relations is dropped. Relations between {:int}, {:real} or other non-num terms
+are dropped even when they are linear, and so are equations between Booleans.
+Each kept assumption of the form {~(t = 0)} is rewritten to {1 <= t}. All kept
+assumptions become antecedents of the conclusion, in the order in which the
+printed goal lists the assumptions. {ARITH_RULE} must then prove the whole
+implication. Assumptions about divisibility, congruences, memory reads, word
+values and other non-arithmetic facts are not used, and the assumptions are not
+changed. On success the goal is closed:
 {
-      A ?- t
-      ========  SIMPLE_ARITH_TAC
+       A ?- t
+       ======================  SIMPLE_ARITH_TAC
+       (no subgoals)
 }
-\noindent It succeeds on arithmetic facts over natural numbers (orderings,
-subtraction and division identities, bounds, and conjunctions and conditionals
-of these), including cases where the needed hypotheses come from a large
-assumption list, cases where the conclusion contains non-arithmetic subterms
-(word operations, memory reads) that are treated as atoms, and goals with no
-assumptions at all.
+\noindent The conclusion {t} can be a linear num fact, such as a bound, an
+equation involving truncated subtraction, {DIV} or {MOD} by a constant, or
+{MIN}. It can also be a Boolean combination of such facts, possibly with an
+{if}-expression or a universal quantifier; some conclusions with an existential
+quantifier, such as {?x. x = 1}, are not proved, even when they are true.
+Non-linear subterms such as exponents with a variable, {bitsize}, function
+applications and word or memory terms are treated as atoms, so a goal that
+holds by linear arithmetic with those subterms as atoms is proved.
 
 \FAILURE
-Fails when the implication formed from the assumptions and the conclusion is
-not provable by the underlying linear arithmetic procedure: either the needed
-fact is genuinely not a linear consequence of the assumptions (nonlinear or
-modular reasoning, facts about opaque non-arithmetic atoms), or the available
-assumptions do not pin down the goal (free variables with no bounding
-hypothesis). The failure is reported by the arithmetic rule the tactic invokes,
-which reduces to a real linear-inequality refutation and reports that no
-contradiction was found; since there are no arguments, it never arises from a
-supplied argument.
+The failure is raised by the final {ARITH_RULE} step as a "no contradiction"
+failure, and the message shows the antecedents. This happens in the following
+cases:
+
+- the goal has no assumptions and the conclusion is not valid on its own; - a
+needed fact was dropped by the filter, such as a congruence, a fact involving
+{val} or {word}, or an assumption removed in a replay; - the conclusion is an
+equation between word expressions or about memory that does not hold with those
+expressions treated as atoms, and the kept assumptions are consistent.
 
 \EXAMPLE
 {
   ...
 
-  `i < k`
+  `k4 - i < 2 EXP 64 /\ ~(k4 - i = 0)`
 
   ====================  SIMPLE_ARITH_TAC
 
@@ -46,12 +61,13 @@ supplied argument.
 }
 
 \USES
-Finishing a goal whose conclusion is a linear arithmetic consequence of its
-assumptions.
+Use {SIMPLE_ARITH_TAC} to close goals whose conclusion follows by linear
+natural-number arithmetic from the num-relation assumptions, or whose
+num-relation assumptions are contradictory.
 
 \COMMENTS
-Only this closing behaviour and these failures are described here;
-SIMPLE_ARITH_TAC is not described as transforming or splitting a goal.
+Only two outcomes are described here: the goal is closed, or the tactic fails.
+{SIMPLE_ARITH_TAC} may behave differently on other goals.
 
 \LOCATION
 {common/components.ml}

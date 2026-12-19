@@ -3,52 +3,68 @@
 \TYPE {SAFE_META_EXISTS_TAC : term list ref -> tactic}
 
 \SYNOPSIS
-Strips the outermost existential quantifier from the goal's conclusion,
-replacing the bound variable with a fresh free variable of the same name, and
-records that variable in a supplied reference.
+{SAFE_META_EXISTS_TAC} removes the outermost existential quantifier of the goal
+and replaces the bound variable with a fresh variable, so the witness can be
+chosen later; it also stores the goal's free variables in a reference cell.
 
 \DESCRIBE
-The argument {freevars : term list ref} is a mutable reference holding a list
-of terms; {SAFE_META_EXISTS_TAC} registers the newly introduced free variable
-there, so that later steps can see which variables it created. Applied to a
-goal whose conclusion is {?x1. t}, it yields one subgoal in which {x1} is
-replaced by a fresh free variable {x1'}:
+The argument {freevars : term list ref} is a reference cell. The tactic
+overwrites the cell with the free variables of the conclusion and of all
+assumptions. These are taken before the quantifier is removed, so later tactics
+can read that list. In the calls described here, {freevars} is always the same
+named reference. In one case an empty {ref []} was passed instead, and the
+resulting goal was exactly the same. No effect of the argument on the goals is
+described here.
 {
-       A ?- ?x1. t
-     ================  SAFE_META_EXISTS_TAC freevars
-       A ?- t[x1'/x1]
+       A ?- ?x. t
+   ==================  SAFE_META_EXISTS_TAC freevars
+       A ?- t[x'/x]
 }
-\noindent Only the outermost quantifier is removed; if the conclusion begins
-with several existentials, the rest remain in place. The fresh name is the
-bound variable's name, primed as needed if that name is already taken by an
-assumption or by the conclusion, so the new variable is genuinely free and
-unconstrained.
+\noindent The new variable {x'} keeps the name of the bound variable when that
+name is not free in the conclusion or in any assumption and is not the name of
+a constant. Otherwise primes are added until the name is fresh. Freshness is
+checked on names only, so a free variable with the same name but a different
+type also forces a prime. A bound name that is already free in an assumption
+gets one prime, or as many more as needed when primed versions of it are
+already in use. {x'} is registered as a metavariable, so its value can be fixed
+later in the proof. Only one quantifier is removed. If the conclusion starts
+with several existentials, the rest stay at the front of the new conclusion.
+
+\FAILURE
+{SAFE_META_EXISTS_TAC} fails with {Failure "dest_binder"} when the conclusion
+is not an existential; the reference cell has already been overwritten with the
+goal's free variables when it fails.
 
 \EXAMPLE
 {
   ...
 
-  `exists e2.
-       APPEND e_acc e = APPEND e2 e /\
-       memaccess_inbounds e2 [buf,840; table,2048] [res,1024]`
+  `exists e2'.
+       CONS (EventJump (word (pc + 596),returnaddress)) (APPEND e2 e) =
+       APPEND e2' e /\
+       memaccess_inbounds e2' [buf,val buflen; table,4096; stackpointer,576]
+       [stackpointer,576; res,512]`
 
   =======================================  SAFE_META_EXISTS_TAC allowed_vars_e
 
   ...
 
-  `APPEND e_acc e = APPEND e2 e /\
-   memaccess_inbounds e2 [buf,840; table,2048] [res,1024]`
+  `CONS (EventJump (word (pc + 596),returnaddress)) (APPEND e2 e) =
+   APPEND e2' e /\
+   memaccess_inbounds e2' [buf,val buflen; table,4096; stackpointer,576]
+   [stackpointer,576; res,512]`
 }
 
 \USES
-Use it on a goal whose conclusion is existentially quantified when the witness
-is to be left as a free variable and later steps need to know which variable
-was introduced.
+Use it on a goal whose conclusion is an existential when you want to strip the
+quantifier and postpone choosing the witness, while keeping a record of the
+goal's free variables for later tactics.
 
 \COMMENTS
-Only this one kind of outcome is described here — one subgoal, one quantifier
-stripped — on goals whose conclusion begins with an existential quantifier.
-{SAFE_META_EXISTS_TAC} may behave differently on other goals.
+This entry describes only the change shown above, on goals whose conclusion
+starts with an existential quantifier. These goals may have many assumptions, a
+few or none, with or without labels. {SAFE_META_EXISTS_TAC} may behave
+differently on other goals.
 
 \LOCATION
 {common/misc.ml}

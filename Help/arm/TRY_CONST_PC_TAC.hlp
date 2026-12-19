@@ -3,22 +3,61 @@
 \TYPE {TRY_CONST_PC_TAC : term -> tactic}
 
 \SYNOPSIS
-Given a numeral term, solves an existentially quantified goal asserting
-nonoverlapping and alignment conditions for a program-counter variable by
-instantiating the witness with that term and discharging the remaining
-conditions.
+{TRY_CONST_PC_TAC pc} tries to prove an existential goal about a code address
+using the numeral {pc} as the witness; it closes the goal if this succeeds and
+otherwise leaves the goal exactly as it was.
 
 \DESCRIBE
-The argument {pc} is a {term}, a numeral, supplied as the witness for the
-existentially bound program-counter variable of the goal's conclusion. Applied
-to a goal {A ?- ?x1. t} whose body {t} is a conjunction of
-nonoverlapping/divisibility conditions on {x1}, it closes the goal; the
-assumptions {A}, which are bounds and size facts about the addresses involved,
-are left untouched since no goal remains.
+The argument {pc : term} is the witness for the existential: the tactic begins
+with {EXISTS_TAC pc}. The tactic has two outcomes and never raises an error.
+
+The first outcome applies to a goal {A ?- ?x. c1 /\ ... /\ cn /\ 4 divides val
+(word x)}. Here each {ci} is a {nonoverlapping_modulo (2 EXP 64) (a,l) (b,m)}
+fact about {x} and some {val} terms, and {A} holds numeric bounds on those
+{val} terms. On such a goal the tactic closes the goal and leaves no subgoals
+when {pc} makes the divisibility conjunct true and, by the arithmetic facts in
+{A}, lies outside every other region:
 {
-      A ?- ?x1. t
-   ================  TRY_CONST_PC_TAC pc
+   A ?- ?x. c1 /\ ... /\ cn /\ 4 divides val (word x)
+   ==================================================  TRY_CONST_PC_TAC pc
+   (no subgoals)
 }
+\noindent It does this in four steps:
+
+1. It takes {pc} as the witness. 2. It checks the divisibility conjunct by
+arithmetic. 3. It discards every assumption that mentions
+{nonoverlapping_modulo} or {aligned}. 4. It proves each remaining conjunct from
+{NONOVERLAPPING_MODULO_SIMPLE} and the arithmetic facts in {A}.
+
+Because of step 3, a {nonoverlapping_modulo} or {aligned} assumption is never
+used, even one that states exactly the needed conjunct, so the bounds must be
+given as plain arithmetic assumptions.
+
+If any part of this fails, the whole attempt is undone. The tactic then prints
+the goal and a message naming {pc}, and returns one goal identical to the
+input, with the same conclusion and the same assumptions:
+{
+   A ?- t
+   ======  TRY_CONST_PC_TAC pc
+   A ?- t
+}
+\noindent Since the tactic never fails, a failed attempt is reported only by
+the printed message, and a tactic that follows it with {THEN} runs on the
+unchanged goal.
+
+This second outcome happens on several kinds of goal:
+
+- a goal of the right shape whose assumptions are too weak to pin down where
+the other memory regions lie; - a goal of the right shape where {pc} does not
+make the divisibility conjunct true (for example {pc} not a multiple of 4) or
+lies within one of the other regions; - a goal with no assumptions whose other
+regions start at {val} terms (a goal whose other regions start at numerals can
+be closed without assumptions); - a goal with only the divisibility conjunct,
+or with a conjunct before the last that is not a {nonoverlapping_modulo} fact;
+- goals of completely different shapes.
+
+When the goal is closed, the chosen value of {pc} does not appear in any
+resulting goal.
 
 \EXAMPLE
 {
@@ -39,13 +78,17 @@ are left untouched since no goal remains.
 }
 
 \USES
-Use it to discharge an existential goal that asks for a program-counter value
-satisfying nonoverlapping and alignment conditions, given a candidate numeral.
+Use it to discharge an existential goal asking for a code address {x} that
+satisfies {nonoverlapping_modulo} constraints and {4 divides val (word x)},
+given numeric bounds on the other {val} terms in the assumptions, by supplying
+a candidate numeral address.
 
 \COMMENTS
-Only this one outcome is described here, on goals of the above existential form
-with a numeral argument. {TRY_CONST_PC_TAC} may behave differently on other
-goals.
+Successful closing is described only for goals of the
+existential-of-nonoverlapping shape with plain arithmetic bounds as
+assumptions. Every other kind of goal is described only as being left
+unchanged. {pc} is described only as a small numeral built from the head of a
+list of candidate addresses, always given by the same argument expression.
 
 \LOCATION
 {arm/proofs/equiv.ml}

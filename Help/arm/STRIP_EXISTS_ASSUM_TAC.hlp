@@ -3,33 +3,59 @@
 \TYPE {STRIP_EXISTS_ASSUM_TAC : tactic}
 
 \SYNOPSIS
-Removes an existentially quantified assumption, replacing it by its body with
-the existentials stripped and the resulting conjunction split into separate
-assumptions.
+{STRIP_EXISTS_ASSUM_TAC} takes an assumption whose conclusion is existentially
+quantified, removes it, and adds its body as assumptions: the bound variable is
+left free and each conjunct becomes a separate assumption.
 
 \DESCRIBE
-STRIP_EXISTS_ASSUM_TAC takes no arguments. It picks one assumption of the form
-{?x1 ... xn. t1 /\ ... /\ tk}, deletes it from the assumption list, and adds
-the conjuncts {t1}, ..., {tk} as separate assumptions, the bound variables
-being replaced by (new) free variables of the same names. The number of
-stripped quantifiers n may be one or more, and the conclusion is unchanged.
+{STRIP_EXISTS_ASSUM_TAC} takes no arguments. It acts on an assumption of the
+form {?x. p1 /\ ... /\ pn}, trying the assumptions in order with
+{FIRST_X_ASSUM}, and breaks that assumption up with {STRIP_ASSUME_TAC}.
 {
-      A, (?x1 ... xn. t1 /\ ... /\ tk) ?- u
-     ======================================  STRIP_EXISTS_ASSUM_TAC
-             A, t1, ..., tk ?- u
+      A u {?x. p1 /\ ... /\ pn} ?- t
+      ===============================  STRIP_EXISTS_ASSUM_TAC
+           A u {p1, ..., pn} ?- t
 }
+\noindent The rule shows the case where no conjunct is a disjunction, an
+existential, the conclusion {t}, {F}, or already an assumption. The variable
+{x} becomes free under the same name the quantifier bound, unless that name is
+already free in the goal, in which case it is renamed (for example to {x'}).
+Each conjunct {pi} is added as its own assumption, after all the existing ones,
+except that a conjunct that is already an assumption is not added again. The
+body is stripped recursively: a conjunct that is a disjunction splits the goal
+into one subgoal per disjunct, and a nested existential or conjunction inside
+the body is stripped in the same way. A conjunct that is the conclusion {t}
+closes the goal by {ACCEPT_TAC}, and a conjunct {F} closes it by {CONTR_TAC}.
+The added assumptions have no labels, and the label of the removed assumption
+is lost. A conjunct that is an equation {x = u} is kept as an assumption and is
+not substituted. The conclusion {t} and the other assumptions are unchanged,
+and the other assumptions keep their labels.
+
+\FAILURE
+{STRIP_EXISTS_ASSUM_TAC} fails with a "tryfind" error, whatever the shape of
+the conclusion, when no assumption has a conclusion that is existentially
+quantified at the top level. This covers a goal with no assumptions, a goal
+whose only existentials are inside the conclusion, a goal whose existentials
+sit inside a universally quantified assumption, and a goal from which the one
+existential assumption has been deleted.
 
 \USES
-Applied to a goal with an existentially quantified, conjunctive assumption, it
-makes the witnesses and each conjunct available directly as assumptions.
+Use {STRIP_EXISTS_ASSUM_TAC} on a goal with an existential assumption over a
+conjunction, for example an assumption about an event trace in an {eventually}
+goal from a program proof, to name the witness and get its properties as
+separate assumptions.
 
 \COMMENTS
-Only this one kind of change is described here, on goals containing at least
-one such existentially quantified, conjunctive assumption.
-STRIP_EXISTS_ASSUM_TAC may behave differently on other goals.
+This entry covers only goals in which at most one assumption has a top-level
+existential, so it does not say which assumption is taken when there are
+several. The existential bodies covered are plain conjunctions of two or three
+conjuncts, and the conclusions are mostly {eventually} goals from program
+proofs. {STRIP_EXISTS_ASSUM_TAC} may behave differently on other goals.
 
 \LOCATION
-Each of these 4 proof files defines its own version, for its own code:
+{common/misc.ml}
+
+These proof files define their own version:
 {arm/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
 {arm/proofs/mldsa_rej_uniform_eta2_VARIABLE_TIME.ml}
 {arm/proofs/mldsa_rej_uniform_eta4_VARIABLE_TIME.ml}

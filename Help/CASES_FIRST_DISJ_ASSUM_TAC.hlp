@@ -21,13 +21,17 @@ assumption list (so it carries the highest number), while the remaining
 assumptions keep their relative order and shift down to fill the gap left by
 the removed one. For a right-nested disjunction only the leading disjunct is
 peeled off, the second subgoal keeping the rest of the disjunction as a single
-assumption, so repeated applications walk through the cases.
+assumption, so repeated applications walk through the cases. When several
+assumptions are disjunctions, CASES_FIRST_DISJ_ASSUM_TAC splits the most
+recently added one, and the other disjunctive assumptions stay in place. A
+negated disjunction such as {~(u1 \/ u2)} does not count as a disjunctive
+assumption and is skipped.
 
 \FAILURE
 CASES_FIRST_DISJ_ASSUM_TAC fails on goals whose assumptions contain no
 top-level disjunction, even when the conclusion itself is a disjunction; the
-failure is a search failure raised by the tactic itself when no assumption
-qualifies.
+failure that escapes when no assumption qualifies is {Failure "tryfind"} from
+the assumption search of {FIRST_X_ASSUM}.
 
 \EXAMPLE
 {
@@ -61,6 +65,9 @@ conclusion separately from each disjunct.
 Only this one kind of behaviour is described here, on goals carrying a long
 assumption list. CASES_FIRST_DISJ_ASSUM_TAC may behave differently on other
 goals.
+
+In the s2n-bignum proofs it is written 6 times in 3 files, 2 of them right
+after {ARM_SIM_TAC}.
 
 \LOCATION
 {common/misc.ml}

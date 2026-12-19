@@ -3,46 +3,87 @@
 \TYPE {ENSURES_WHILE_DOWN_TAC : term -> term -> term -> term -> tactic}
 
 \SYNOPSIS
-ENSURES_WHILE_DOWN_TAC reduces an {ensures} goal about a downward-counting loop
-to a single conjunctive goal containing a non-triviality condition, an entry
-step, a loop-body step, a back-branch step and an exit step.
+{ENSURES_WHILE_DOWN_TAC k pc1 pc2 inv} turns an {ensures} goal whose code
+contains a loop with a counter running down from {k} to 0 into a single
+conjunction of five proof obligations: {k} is nonzero, a lead-in, the loop
+body, the back-edge, and an exit.
 
 \DESCRIBE
-ENSURES_WHILE_DOWN_TAC takes four term arguments: a numeric trip count {t}
-bounding the loop counter; two program-point terms {u1} and {u2} giving the
-addresses used as the body entry point and the back-branch point respectively;
-and a term {\i s. ...} giving the loop invariant, a predicate on the counter
-and the machine state. Applied to a goal {A ?- ensures ...} with precondition,
-postcondition and frame, it yields one subgoal with assumptions {A} unchanged
-whose conclusion is the conjunction of:
+The tactic takes four term arguments. The first, {k : num}, is the iteration
+count. It may be a variable or a difference such as a variable minus a
+constant. It appears in the new goal as {~(k = 0)}, as the bound in both loop
+conjuncts, and as {inv k} at the loop entry. The second, {pc1 : num}, is the
+program-counter value written into the loop-head states. The third,
+{pc2 : num}, is the program-counter value written into the loop-tail states.
+Address offsets in the arguments are printed back in decimal. The fourth,
+{inv : num -> state -> bool}, is the loop invariant, a lambda {\i s. ...}. It
+is applied to {k}, {i + 1}, {i} and {0}, and beta-reduced into the new
+conjuncts. The tactic does not check the invariant or the addresses against the
+goal, and it accepts arguments unrelated to the goal's code.
 
-- {~(t = 0)}; - an {ensures} from the original precondition to the invariant
-instantiated at {t} at the first supplied program point; - a universally
-quantified {ensures} over the counter {x1}, guarded by conditions placing {x1}
-strictly below {t} together with {~(x1 = t)}, {~(t = 0)} and {0 < t}, going
-from the invariant at {x1 + 1} at the first program point to the invariant at
-{x1} at the second; - a second universally quantified {ensures} over {x1},
-guarded additionally by {0 < x1} and {~(x1 = 0)}, going from the invariant at
-{x1} at the second program point back to the invariant at {x1} at the first; -
-an {ensures} from the invariant at zero at the second program point to the
-original postcondition.
-
-The invariant bodies are substituted with the program counter set to the
-relevant supplied address, and the loaded-code and frame components are carried
-over from the original goal.
+The goal's conclusion must be an {ensures} triple whose precondition is a
+conjunction of three parts in this order: a first conjunct {d s}, usually the
+program-loaded {aligned_bytes_loaded} fact, though any predicate of {s} is
+accepted (for example {read X1 s = word 3}); then {read c s = word p}, usually
+with {c} the {PC}, though any component {c} matches and {pc1}, {pc2} are then
+written into {c}; then the remainder {P s}. The tactic proves the frame side
+condition {C ,, C = C} itself and discharges nothing else:
 {
-      A ?- ensures ...
-     ============================================  ENSURES_WHILE_DOWN_TAC t u1 u2 (\i s. ...)
-      A ?- ~(t = 0) /\ ... (the five conjuncts above)
+   A ?- ensures arm (\s. d s /\ read PC s = word p /\ P s) Q C
+   ============================================================  ENSURES_WHILE_DOWN_TAC k pc1 pc2 inv
+   A ?- ~(k = 0) /\
+        ensures arm (\s. d s /\ read PC s = word p /\ P s)
+                    (\s. d s /\ read PC s = word pc1 /\ inv k s) C /\
+        (!i. i < k /\ ~(i = k) /\ ~(k = 0) /\ 0 < k
+             ==> ensures arm (\s. d s /\ read PC s = word pc1 /\ inv (i + 1) s)
+                             (\s. d s /\ read PC s = word pc2 /\ inv i s) C) /\
+        (!i. 0 < i /\ i < k /\ ~(i = k) /\ ~(i = 0) /\ ~(k = 0) /\ 0 < k
+             ==> ensures arm (\s. d s /\ read PC s = word pc2 /\ inv i s)
+                             (\s. d s /\ read PC s = word pc1 /\ inv i s) C) /\
+        ensures arm (\s. d s /\ read PC s = word pc2 /\ inv 0 s) Q C
 }
+\noindent The original precondition starts the lead-in and the original
+postcondition {Q} ends the exit, both unchanged except that {BETA_TAC}, which
+the tactic applies to the whole new goal, reduces any beta-redexes inside them,
+such as {(\x. ...) s}. Every intermediate state copies {d s}, and the frame {C}
+is reused in all four triples. The bound variable is {i}; when {k} is the
+variable {i}, it is renamed to {i'} in both loop conjuncts.
+
+Labelled, duplicated or missing assumptions make no difference, and {A} may be
+empty. An assumption {~(k = 0)} does not remove the {~(k = 0)} conjunct. The
+tactic also accepts a goal in which {~(k = 0)} is false, for example with {k}
+given as a variable minus 4 where that variable equals 4.
+
+\FAILURE
+{ENSURES_WHILE_DOWN_TAC} fails with {MATCH_MP_TAC: No match} when the
+precondition is not of the form {\s. d s /\ read c s = word p /\ P s}, for
+example when it has only two conjuncts or when the PC conjunct comes first
+followed by an {aligned_bytes_loaded} conjunct. It fails when
+{MAYCHANGE_IDEMPOT_TAC} cannot prove {C ,, C = C}, for example with a plain
+frame variable {C}, where it fails with {ASSIGNS_SEQ_ABSORB_CONV}. The tactic
+can fail with a type mismatch while it supplies the four arguments as
+witnesses: an argument expected to have type {:num} ends up with a type
+variable instead. Two such failures are known. In both, the arguments of one
+particular call were applied to goals from other proofs. One cause of this
+failure is an argument with no type annotation and nothing else fixing its
+type, for example {n} instead of {n:num}: it is parsed with an invented type
+variable and {EXISTS_TAC} rejects it with {EXISTS_TAC: expected type :num but
+got :?...}. Annotating the argument, as in {n:num}, avoids this. The same
+arguments succeeded on their own goal, other uses on goals from other proofs
+succeeded, and the same call succeeded in a fresh session on one of the failing
+goals.
 
 \USES
-Use on an {ensures} goal describing a loop whose counter decreases, to split it
-into the non-triviality, entry, body, back-branch and exit obligations.
+Use it to split an ARM {ensures} goal over code with a count-down loop into a
+nonzero-count obligation, a lead-in, a loop body, a back-edge and an exit,
+given the count, the loop-head and loop-tail PC values, and an invariant.
 
 \COMMENTS
-Only this single-subgoal transformation is described here, on {ensures} goals
-of this shape. ENSURES_WHILE_DOWN_TAC may behave differently on other goals.
+This entry covers only ARM machine-code {ensures} goals in which the step
+relation is {arm}, the program-loaded conjunct is an {aligned_bytes_loaded}
+fact and the counter read is {PC}. It describes {k} given only as a variable or
+as a variable minus a constant. {ENSURES_WHILE_DOWN_TAC} may behave differently
+on other goals.
 
 \LOCATION
 {common/relational.ml}
