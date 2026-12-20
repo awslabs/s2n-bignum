@@ -742,6 +742,7 @@ let sha3_keccak4_f1600_alt_mc = define_assert_from_elf
                            (* VMOVQ (Memop Quadword (%% (rdi,592))) (%_% xmm15) *)
   0xc5; 0x79; 0x17; 0xbf; 0x18; 0x03; 0x00; 0x00;
                            (* VMOVHPD (Memop Quadword (%% (rdi,792))) (%_% xmm15) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0x4c; 0x89; 0xdc;        (* MOV (% rsp) (% r11) *)
   0xc3                     (* RET *)
 ];;
@@ -753,7 +754,7 @@ let SHA3_KECCAK4_F1600_ALT_EXEC = X86_MK_CORE_EXEC_RULE sha3_keccak4_f1600_alt_t
 let SHA3_KECCAK4_F1600_ALT_CORRECT = prove
   (`forall rc_pointer:int64 bitstate_in:int64 rho8_ptr:int64 rho56_ptr:int64 A1 A2 A3 A4 pc:num stackpointer:int64.
   PAIRWISE (nonoverlapping_modulo (2 EXP 64))
-  [(pc, 0x9d9);
+  [(pc, 0x9dc);
    (val stackpointer, 0x300);
    (val bitstate_in, 800);
    (val rc_pointer, 192);
@@ -772,7 +773,7 @@ let SHA3_KECCAK4_F1600_ALT_CORRECT = prove
               wordlist_from_memory(word_add bitstate_in (word 200),25) s = A2 /\
               wordlist_from_memory(word_add bitstate_in (word 400),25) s = A3 /\
               wordlist_from_memory(word_add bitstate_in (word 600),25) s = A4)
-             (\s. read RIP s = word(pc + 0x9d5) /\
+             (\s. read RIP s = word(pc + 0x9d8) /\
                   wordlist_from_memory(bitstate_in,25) s = keccak 24 A1 /\
                   wordlist_from_memory(word_add bitstate_in (word 200),25) s = keccak 24 A2 /\
                   wordlist_from_memory(word_add bitstate_in (word 400),25) s = keccak 24 A3 /\
@@ -989,7 +990,7 @@ let SHA3_KECCAK4_F1600_ALT_CORRECT = prove
     CONV_TAC NUM_REDUCE_CONV THEN
     REWRITE_TAC [keccak; keccak_round] THEN
     ENSURES_INIT_TAC "s0" THEN
-    X86_STEPS_TAC SHA3_KECCAK4_F1600_ALT_EXEC (1--96) THEN
+    X86_STEPS_TAC SHA3_KECCAK4_F1600_ALT_EXEC (1--97) THEN
     REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o
       CONV_RULE(READ_MEMORY_SPLIT_CONV 2) o
       check (can (term_match [] `read qqq s:int256 = xxx`) o concl))) THEN

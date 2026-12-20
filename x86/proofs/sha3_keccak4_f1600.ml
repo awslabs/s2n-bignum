@@ -862,6 +862,7 @@ let sha3_keccak4_f1600_mc = define_assert_from_elf
                            (* VMOVQ (Memop Quadword (%% (rdi,592))) (%_% xmm1) *)
   0xc4; 0xe3; 0xf9; 0x16; 0x8f; 0x18; 0x03; 0x00; 0x00; 0x01;
                            (* VPEXTRQ (Memop Quadword (%% (rdi,792))) (%_% xmm1) (Imm8 (word 1)) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0x48; 0x89; 0xcc;        (* MOV (% rsp) (% rcx) *)
   0xc3                     (* RET *)
 ];;
@@ -872,9 +873,9 @@ let SHA3_KECCAK4_F1600_EXEC = X86_MK_CORE_EXEC_RULE sha3_keccak4_f1600_tmc;;
 
 let SHA3_KECCAK4_F1600_CORRECT = prove
   (`forall rc_pointer:int64 bitstate_in:int64 A1 A2 A3 A4 pc:num stackpointer:int64.
-  nonoverlapping_modulo (2 EXP 64) (pc, 0xc1b) (val stackpointer, 0x360) /\
-  nonoverlapping_modulo (2 EXP 64) (pc, 0xc1b) (val bitstate_in, 800) /\
-  nonoverlapping_modulo (2 EXP 64) (pc, 0xc1b) (val rc_pointer, 192) /\
+  nonoverlapping_modulo (2 EXP 64) (pc, 0xc1e) (val stackpointer, 0x360) /\
+  nonoverlapping_modulo (2 EXP 64) (pc, 0xc1e) (val bitstate_in, 800) /\
+  nonoverlapping_modulo (2 EXP 64) (pc, 0xc1e) (val rc_pointer, 192) /\
   nonoverlapping_modulo (2 EXP 64) (val bitstate_in,800) (val rc_pointer,192) /\
   nonoverlapping_modulo (2 EXP 64) (val bitstate_in,800) (val stackpointer, 0x360) /\
   nonoverlapping_modulo (2 EXP 64) (val stackpointer, 0x360) (val rc_pointer,192)
@@ -889,7 +890,7 @@ let SHA3_KECCAK4_F1600_CORRECT = prove
               wordlist_from_memory(word_add bitstate_in (word 200),25) s = A2 /\
               wordlist_from_memory(word_add bitstate_in (word 400),25) s = A3 /\
               wordlist_from_memory(word_add bitstate_in (word 600),25) s = A4)
-             (\s. read RIP s = word(pc + 0xc17) /\
+             (\s. read RIP s = word(pc + 0xc1a) /\
                   wordlist_from_memory(bitstate_in,25) s = keccak 24 A1 /\
                   wordlist_from_memory(word_add bitstate_in (word 200),25) s = keccak 24 A2 /\
                   wordlist_from_memory(word_add bitstate_in (word 400),25) s = keccak 24 A3 /\
@@ -1027,7 +1028,7 @@ let SHA3_KECCAK4_F1600_CORRECT = prove
     DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN SUBST1_TAC) THEN
     REWRITE_TAC[MAP2; CONS_11; GSYM CONJ_ASSOC] THEN
     ENSURES_INIT_TAC "s0" THEN
-    X86_STEPS_TAC SHA3_KECCAK4_F1600_EXEC (1--103) THEN
+    X86_STEPS_TAC SHA3_KECCAK4_F1600_EXEC (1--104) THEN
     REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o
       CONV_RULE(READ_MEMORY_SPLIT_CONV 2) o
       check (can (term_match [] `read qqq s:int256 = xxx`) o concl))) THEN
