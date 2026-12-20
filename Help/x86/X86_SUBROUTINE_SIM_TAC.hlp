@@ -70,18 +70,30 @@ removed. On a goal whose conclusion is a reflexive equation, the tactic can
 close the goal with no subgoals.
 
 \FAILURE
-{X86_SUBROUTINE_SIM_TAC} fails in the following cases:
-
-- {is_safety_thm} is false and {ilist0} does not instantiate all of the
+{X86_SUBROUTINE_SIM_TAC} fails in the following cases. It fails when
+{is_safety_thm} is false and {ilist0} does not instantiate all of the
 specification's universal variables (for example when it is empty). The failure
-message says a universal quantifier remains on the left of the implication. -
-The name {s<n>} already occurs in the goal. The generalisation step fails
-because the variable is not fresh. - The goal lacks the frame assumption
-{MAYCHANGE … s0 s<n-1>}, or lacks the {bytes_loaded} assumption for the current
-state. The state-update step fails with a search failure. - The internal step
-that matches {ensures … ==> eventually …} can find no match. This has happened
-in two calls from the same call site, and which side condition or argument
-causes it is not identified.
+message says a universal quantifier remains on the left of the implication. It
+fails when the name {s<n>} already occurs in the goal. The generalisation step
+fails because the variable is not fresh. It fails when the goal lacks the frame
+assumption {MAYCHANGE … s0 s<n-1>}, or lacks the {bytes_loaded} assumption for
+the current state. The state-update step fails with a search failure. It fails
+when the internal step that matches {ensures … ==> eventually …} can find no
+match. This has happened in two calls from the same call site, and which side
+condition or argument causes it is not identified. It fails as soon as it is
+applied to its tuple when {submachinecode} is not the code at byte {offset} of
+{machinecode}, with a message saying {submachinecode (4th of input tuple) isn't
+at offset}. It fails when {ilist0} has more terms than {subth} has universal
+variables, or when a term in it has the wrong type, with {subth vars don't not
+match ilist0}. With {is_safety_thm} true it fails with {dest_binder} when
+{ilist0} instantiates all of the specification's universal variables, so that
+no quantifier remains on the left of the implication. It fails with {Could not
+discharge precond (subgoal after X86_BIGSTEP_TAC)} when the specification's
+{bytes_loaded} conjunct cannot be derived from the outer {bytes_loaded}
+assumption, for example when the outer code is loaded at an address that does
+not match the call address. It also fails with the same message when the
+specification's precondition does not start with its {bytes_loaded} conjunct
+and some precondition conjunct cannot be discharged from the assumptions.
 
 \USES
 Use {X86_SUBROUTINE_SIM_TAC} during symbolic simulation of an x86 program to

@@ -32,12 +32,26 @@ The tactic closes the goal outright, with no subgoals:
 }
 
 \FAILURE
-{PROVE_SAFETY_SPEC_TAC} can fail on a goal it otherwise proves when one
-assumption with free variables is added to that goal. In the failing case one
-free variable of the assumption has the same name as the goal's universally
-quantified {pc}, and another is a machine-state name of the form {s} followed
-by a number. The tactic then tries to introduce a variable whose name is
-already free in the assumptions, and fails.
+{PROVE_SAFETY_SPEC_TAC} fails when the goal left by its initial rewriting is
+not an existential, with {dest_binder}. It fails when the body of the
+existential left by its initial rewriting has no universally quantified
+variables or its first one is not {e}, with a message saying that the goal must
+be of the form {exists f_events. forall e ...}. It fails with {find_term} when
+{post} has no equation on {RIP}. It fails with {No read events} when {pre} does
+not contain {read events s = e}. It fails with {X86_CONV: can't find} when
+{exec} is the execution theorem of a different program from the one that
+{bytes_loaded} loads. When the destination offset in {post} is never reached
+and symbolic execution runs past the end of the code, it fails with the OCaml
+exception {Invalid_argument "index out of bounds"}. It fails when {frame}
+leaves out a register that the program changes, with a message saying that the
+remaining goal is not an {exists e2. ...} goal. It fails when a memory access
+made by the program is not inside the regions given to {memaccess_inbounds},
+with {could not identify the pattern}. {PROVE_SAFETY_SPEC_TAC} can fail on a
+goal it otherwise proves when one assumption with free variables is added to
+that goal. In the failing case one free variable of the assumption is a
+machine-state name of the form {s} followed by a number. The tactic then tries
+to introduce a variable whose name is already free in the assumptions, and
+fails.
 
 \EXAMPLE
 {

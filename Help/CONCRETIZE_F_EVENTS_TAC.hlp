@@ -31,15 +31,20 @@ then refer to whichever goal argument is in that position.
 
 \FAILURE
 {CONCRETIZE_F_EVENTS_TAC} fails at once when the type of the goal's outer
-existential variable differs from the type of {u}. This happens in three cases:
-1. {u} is not a function. 2. {u} is an event function whose parameter list
-differs from the goal's in number or types. 3. The existential variable has a
-generic type, as when it is written without a type in a body that does not
-mention it. A variable that does not occur in the body but has the type of {u}
-is substituted without failure.
-
-{CONCRETIZE_F_EVENTS_TAC} also fails when a free variable of {u} has a name
-that does not begin with {f_ev}, or has a type that is not a function type.
+existential variable differs from the type of {u}, with {type of old f_events
+and new f_events mismatch}. This happens in three cases: when {u} is not a
+function; when {u} is an event function whose parameter list differs from the
+goal's in number or types; and when the existential variable has a generic
+type, as when it is written without a type in a body that does not mention it.
+A variable that does not occur in the body but has the type of {u} is
+substituted without failure. {CONCRETIZE_F_EVENTS_TAC} also fails when a free
+variable of {u} has a name that does not begin with {f_ev}, or has a type that
+is not a function type. It fails with {dest_binder} when the goal is not an
+existential. It can also fail when a free variable of {u} also occurs free in
+the body of the goal outside the applications of {f}. The internal step that
+proves the original goal from the new one then gets a renamed copy of that
+variable and cannot close the goal. It prints the remaining goal and fails with
+{NO_TAC}.
 
 \USES
 Use it to supply a concrete event function as the witness for an existential

@@ -61,7 +61,23 @@ cause no failure. Fourth, it fails with {MATCH_MP_TAC: No match} when the
 goal's quantifiers do not begin with those of {coreth} in the same order.
 Fifth, under {prove} it fails with {TAC_PROOF: Unsolved goals} when the goal's
 frame leaves out {RSP}, for example {MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI}
-alone without {MAYCHANGE [RSP]}.
+alone without {MAYCHANGE [RSP]}. It also fails with {MATCH_MP: No match} as
+soon as it is given both arguments if the first part of {execth} is not a
+theorem of the form {LENGTH c = n}. It fails with {tryfind} when {execth} is
+the execution theorem for different code from the code that the goal and
+{coreth} refer to. It fails with {MATCH_MP_TAC: No match} when the goal loads
+different code from {coreth}. It also fails with {MATCH_MP_TAC: No match} when
+the goal's precondition lacks the conjunct giving RSP or the conjunct giving
+the return address in memory at the stack pointer. It fails with
+{MATCH_MP_TAC: No match} when the goal's frame leaves out a component that
+{coreth}'s frame may change, for example a register of the ABI set such as
+{RAX}. It fails with {MATCH_MP_TAC: No match} when the goal's antecedent lacks
+one of {coreth}'s own nonoverlapping hypotheses entirely, or states it only
+over a smaller code region. Under {prove} it fails with
+{TAC_PROOF: Unsolved goals} when the goal's functional result differs from the
+result stated by {coreth}. Finally, it fails with {tryfind} when {coreth}'s
+postcondition sets RIP to an address at which {execth} decodes no instruction,
+instead of the address of the final return instruction.
 
 \EXAMPLE
 {

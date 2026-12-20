@@ -110,7 +110,18 @@ entries keep the description of the previous version of this directory, which
 was generated from traces without a HOL Light session, and went through steps
 6 and 7.
 
-After step 6, the last check found no wrong claim in 176 of the 197
+For 8 entries, a review of an earlier version had found errors that a model
+still found after step 6, mostly failure conditions left out. For these, one
+more step ran after step 6. In a new HOL Light session, the model read the
+definition of the tactic and of the functions it calls, listed the places
+where the tactic can fail, and ran the tactic on a goal for each of them. It
+added the conditions under which the tactic failed to the `\FAILURE` section
+and changed no other section. The entry was then checked as in step 6, wrong
+claims were narrowed in up to two more rounds, and the version whose check
+found the fewest wrong claims was kept. This changed the `\FAILURE` section of
+6 of the 8 entries. The step was not run on the other entries.
+
+After these steps, the last check found no wrong claim in 177 of the 197
 entries. The check is made by a model as well, so an entry can still contain
 an error.
 

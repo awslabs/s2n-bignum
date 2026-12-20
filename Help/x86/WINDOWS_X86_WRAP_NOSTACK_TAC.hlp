@@ -59,23 +59,30 @@ relating the initial state and {s'}; - {read RSP s' = word_add stackpointer
 {WINDOWS_X86_WRAP_NOSTACK_TAC} fails at once when the goal's conclusion
 contains no {WINDOWS_C_ARGUMENTS} application. Examples are unrelated goals,
 goals already inside a symbolic simulation, and the standard-ABI form of the
-same routine's goal.
-
-It also fails when the antecedent lacks the condition that the stack area is
-disjoint from the code, because it then cannot prove that the stack writes
-leave the program code unchanged.
-
-It fails with the error {X_GEN_TAC: invalid variable} when an assumption
-already has a free variable of type {x86state} named {s0}, {s1} or another of
-the state names the tactic introduces, such as {s5}, or a free variable of type
-{int64} named {init_rsi} or {init_rdi}. A variable with one of these names but
-another type, such as {s0:num} or {init_rsi:num}, does not cause failure.
-
-The tactic expects the Windows code to be a prologue of 2+n instructions for n
-arguments, then {BUTLAST} of the {stdmc} code at byte offset 5, 8, 11, 14, 19
-or 24 for n = 1 to 6, then an epilogue of 3 instructions. It fails when the
-standard code is not at that offset, for example when the prologue has an extra
-instruction.
+same routine's goal. It fails with {dest_eq} when {winmc} is not an equation,
+and with {dest_comb: not a combination} when {winmc} and {stdmc} are passed in
+swapped order. It fails with {MATCH_MP_TAC: No match} when {coreth} is not an
+{ensures x86} theorem, for example {TRUTH}. It fails with the same message when
+the goal's variables are no longer universally quantified, for example after
+{REPEAT GEN_TAC}, or when the variables quantified before {pc} come in a
+different order from those of {coreth}. It fails with
+{X86_CONV: can't find }bytes_loaded .. ..{ ... from ths} when the code in the
+goal's {bytes_loaded} precondition is not the code that {winmc} defines, for
+example the untrimmed code when {winmc} is the trimmed one. It also fails when
+the antecedent lacks the condition that the stack area is disjoint from the
+code, because it then cannot prove that the stack writes leave the program code
+unchanged. It fails with the error {X_GEN_TAC: invalid variable} when an
+assumption already has a free variable of type {x86state} named {s0} or {s1},
+or a free variable of type {int64} named {init_rsi} or {init_rdi}. A variable
+with one of these names but another type, such as {s0:num} or {init_rsi:num},
+does not cause failure. The tactic expects the Windows code to be a prologue of
+2+n instructions for n arguments, then {BUTLAST} of the {stdmc} code at byte
+offset 5, 8, 11, 14, 19 or 24 for n = 1 to 6, then an epilogue of 3
+instructions. It fails when the standard code is not at that offset, for
+example when the prologue has an extra instruction. Because n is the length of
+the list in the goal's {WINDOWS_C_ARGUMENTS}, the tactic also fails, with
+{EQ_MP}, when that list has more entries than the arguments the routine's
+prologue moves.
 
 \EXAMPLE
 {

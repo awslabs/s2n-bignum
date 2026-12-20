@@ -54,7 +54,12 @@ It also fails when a name it would introduce is already a variable in the goal,
 because it then introduces an abbreviation whose variable is already in use.
 This happens, for example, when {a'_0} … already occur in the assumptions
 because the same theorem was expanded earlier. It also fails, with {mk_eq},
-when {n} is 0, because the expansion then gives no word read to abbreviate.
+when {n} is 0, because the expansion then gives no word read to abbreviate. It
+fails with {dest_eq} when the conclusion of the theorem is not an equation. It
+fails with {dest_var: not a variable} when the right side {v} is not a
+variable, for example a numeral or a sum, and also when the state {s} is not a
+variable but a compound term. It fails with {dest_numeral} when the size {n} is
+not a numeral, for example a variable or {SUC 3}.
 
 \USES
 Use BIGNUM_EXPAND_AND_DIGITIZE_TAC to break a {bignum_from_memory} value into
