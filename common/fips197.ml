@@ -9,8 +9,11 @@
 (* This file defines AES key expansion, cipher and inverse cipher following  *)
 (* the NIST spec exactly (SubBytes before ShiftRows). It is independent from *)
 (* the hardware-oriented definitions in common/aes.ml and arm/x86 proofs.    *)
-(* Theorems relating the two, and the inverse cipher to the cipher, are in   *)
-(* common/fips197_bridge.ml.                                                 *)
+(* Theorems relating the two are in common/fips197_lane_order.ml and         *)
+(* common/fips197_bridge.ml. That the inverse cipher and the cipher invert   *)
+(* each other, and that the equivalent inverse cipher with the               *)
+(* KeyExpansionEIC schedule is the inverse cipher, is proved in              *)
+(* common/fips197_inverse.ml.                                                *)
 (* For the ARM aese/aesmc rounds the equivalence is proved by                *)
 (* AES128_CIPHER_RECONSTRUCT and AES256_CIPHER_RECONSTRUCT in                *)
 (* arm/proofs/utils/aes_gcm_common.ml.                                       *)
@@ -574,9 +577,11 @@ let aes256_inv_cipher = new_definition
     fips197_inv_final_round s13 (EL 0 ks)`;;
 
 (* The round keys of the Equivalent Inverse Cipher (FIPS 197 Sec 5.3.5,      *)
-(* KeyExpansionEIC): InvMixColumns applied to round keys 1 .. Nr-1.  This is *)
-(* the decryption key schedule an implementation of the equivalent inverse   *)
-(* cipher, such as AWS-LC's aes_hw_set_decrypt_key, stores.                  *)
+(* KeyExpansionEIC): InvMixColumns applied to round keys 1 .. Nr-1, in FIPS  *)
+(* 197 byte order and in the order of the key schedule. An implementation of *)
+(* the equivalent inverse cipher such as AWS-LC's aes_hw_set_decrypt_key     *)
+(* stores them last first and in lane order, word_reversefields 8 of each    *)
+(* (see aes_dec_key_schedule).                                               *)
 let aes256_eic_key_schedule = new_definition
   `aes256_eic_key_schedule (ks:(128 word) list) : (128 word) list =
     [ EL 0 ks;
@@ -660,9 +665,12 @@ let fips197_eic_schedule = new_definition
           else fips197_inv_mix_columns (EL i w))
      (LENGTH w)`;;
 
-(* The decryption key schedule as AWS-LC's AES_KEY stores it (for example    *)
-(* aes_hw_set_decrypt_key): the EIC round keys in the order the rounds use   *)
-(* them, round key Nr first.                                                 *)
+(* The EIC round keys in the order the rounds use them, round key Nr first,  *)
+(* as in the decryption key schedule of AWS-LC's AES_KEY (for example        *)
+(* aes_hw_set_decrypt_key). The words are in FIPS 197 byte order, whereas    *)
+(* AES_KEY holds each in lane order: its memory contents are                 *)
+(* MAP (word_reversefields 8) (aes_dec_key_schedule w), as                   *)
+(* arm/proofs/aes_xts_spec_checks.ml checks for the FIPS 197 C.3 key.        *)
 let aes_dec_key_schedule = new_definition
   `aes_dec_key_schedule (w:(128 word) list) = REVERSE (fips197_eic_schedule w)`;;
 

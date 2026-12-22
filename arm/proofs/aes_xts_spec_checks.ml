@@ -81,6 +81,22 @@ prove(`REVERSE (MAP (word_reversefields 8)
   REWRITE_TAC[MAP; REVERSE; APPEND] THEN
   CONV_TAC(DEPTH_CONV WORD_RED_CONV) THEN REWRITE_TAC[DEC_ROUND_KEYS]);;
 
+(* The same through the generic aes_dec_key_schedule of common/fips197.ml,   *)
+(* whose words are in FIPS 197 byte order: the memory format, lane order, is *)
+(* MAP (word_reversefields 8) of it.                                         *)
+
+prove(`MAP (word_reversefields 8)
+         (aes_dec_key_schedule
+           (aes256_key_expansion (word 0x000102030405060708090a0b0c0d0e0f)
+                                 (word 0x101112131415161718191a1b1c1d1e1f))) =
+       DEC_ROUND_KEYS`,
+  CONV_TAC(LAND_CONV(RAND_CONV(REWR_CONV aes_dec_key_schedule THENC
+                               RAND_CONV(RAND_CONV AES256_KEY_EXPANSION_CONV THENC
+                                         FIPS197_EIC_SCHEDULE_CONV) THENC
+                               REWRITE_CONV[REVERSE; APPEND]) THENC
+                     REWRITE_CONV[MAP] THENC DEPTH_CONV WORD_RED_CONV)) THEN
+  REWRITE_TAC[DEC_ROUND_KEYS]);;
+
 prove(`aes256_decrypt_fips_key_schedule DEC_ROUND_KEYS =
        aes256_key_expansion (word 0x000102030405060708090a0b0c0d0e0f)
                             (word 0x101112131415161718191a1b1c1d1e1f)`,
