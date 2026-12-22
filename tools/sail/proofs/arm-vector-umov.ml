@@ -1,5 +1,5 @@
-(* The public HOL decoder supports S32 -> W32 and D64 -> X64 only.
-   All four or two lane indices and both actual source read widths remain
+(* Byte/halfword/word lanes to W32, and quadword lanes to X64.
+   Every lane index and both actual source read widths remain
    included. XZR/WZR destination and vector source31 are not excluded.
    Full access checks and decoding are not claimed here; the two distinct
    original successful FP/AdvSIMD access calls require explicit contracts. *)
@@ -39,9 +39,25 @@ let SAIL_HL_ARM_UMOV64E64_EQ = prove
   SAIL_HL_ARM_VECTOR_UMOV_TAC `lane:1 word` DIMINDEX_1
     sail_hl_arm_5fUMOV64E64);;
 
+let SAIL_HL_ARM_UMOV32E8_EQ = prove
+ (`!d n:5 word. !lane:4 word. !s t:armstate.
+   sail_hl_arm_5fUMOV32E8 d n lane s t <=>
+   arm_UMOV (WREG' d) (QREG' n) (val lane) 1 s t`,
+  SAIL_HL_ARM_VECTOR_UMOV_TAC `lane:4 word` DIMINDEX_4
+    sail_hl_arm_5fUMOV32E8);;
+
+let SAIL_HL_ARM_UMOV32E16_EQ = prove
+ (`!d n:5 word. !lane:3 word. !s t:armstate.
+   sail_hl_arm_5fUMOV32E16 d n lane s t <=>
+   arm_UMOV (WREG' d) (QREG' n) (val lane) 2 s t`,
+  SAIL_HL_ARM_VECTOR_UMOV_TAC `lane:3 word` DIMINDEX_3
+    sail_hl_arm_5fUMOV32E16);;
+
 List.iter sail_hl_report [
   "SAIL_HL_ARM_UMOV32E32_EQ", SAIL_HL_ARM_UMOV32E32_EQ;
   "SAIL_HL_ARM_UMOV64E64_EQ", SAIL_HL_ARM_UMOV64E64_EQ;
+  "SAIL_HL_ARM_UMOV32E8_EQ", SAIL_HL_ARM_UMOV32E8_EQ;
+  "SAIL_HL_ARM_UMOV32E16_EQ", SAIL_HL_ARM_UMOV32E16_EQ;
 ];;
 check_axioms ();;
 print_endline "SAIL_HOL_LIGHT_ARM_VECTOR_UMOV_PROOFS_OK";;

@@ -57,7 +57,8 @@ To run the checks or regenerate the models, see
   are `rv32.ml` and `rv32-control.ml`. x86 has the suites
   `x86-arithmetic`, `x86-shift`, `x86-vector`, `x86-avx2`, `x86-move`,
   `x86-select`, `x86-bit`, `x86-count`, `x86-pext`, `x86-sse`, `x86-aes`,
-  `x86-stack`, `x86-avx512` and `x86-memory` for shina and
+  `x86-stack`, `x86-avx512`, `x86-memory`, `x86-string` and
+  `x86-control` for shina and
   `x86-rems-arithmetic` and `x86-rems-shift` for REMS.
 - An **entry**, a notion of the Sail export, is a row of an architecture
   table in [backend/](../backend/) that defines one form on the Sail side,
@@ -164,16 +165,14 @@ of each kind and the number of theorems of each.
 
 | Sail model, pinned commit | Compared with s2n-bignum | Theorems | Result |
 | --- | --- | ---: | --- |
-| [sail-arm](https://github.com/rems-project/sail-arm) `329d500` | all 229 public definitions in `arm/proofs/instruction.ml`, as 1,550 forms | 1,550 | all agree; the 392 memory forms within s2n-bignum's safety guards |
+| [sail-arm](https://github.com/rems-project/sail-arm) `329d500` | all 248 public definitions in `arm/proofs/instruction.ml`, as 1,751 forms | 1,751 | all agree; the 522 memory forms within s2n-bignum's safety guards |
 | [sail-riscv](https://github.com/riscv/sail-riscv) `23337e3` | all 48 RV32IM definitions in `riscv/proofs/instruction.ml`, as 50 forms | 50 | 40 `_EQ`, 8 alignment-guarded `_SAFE_EQ` for branches/jumps, 2 `_DIFF` for ECALL/EBREAK. The memory interpretation copies Sail's alignment test by hand and permits every final state for a misaligned access, so these claims do not check that guard against Sail's code. Forms whose s2n-bignum relation records events are compared through `sail_hl_without_events` ([what is not proved](#what-is-not-proved)) |
-| [shina-lab/sail-x86](https://github.com/shina-lab/sail-x86) `518a8d4` | 515 forms (512 roots; the three two-operand IMUL roots each have two theorems) of all 176 x86 instruction definitions in `x86/proofs/x86.ml`: 28 scalar and 40 AVX2 integer instructions, 26 further scalar ones (flags, moves, conditional forms, extensions, byte swap, bit tests, bit scans and counts, parallel bit extract), 30 AVX2 data-movement, shuffle, compare, blend, insert, extract, mask-extract and carry-less multiply instructions, 25 more (22 legacy SSE instructions with VZEROUPPER, VPEXTRD and VPEXTRQ), the 5 AES-NI instructions, 14 AVX-512 definitions (54 EVEX and opmask forms with and without a writemask, including EVEX forms of VPUNPCKLQDQ, VPUNPCKHQDQ and VPBROADCASTQ), LEAVE, PUSH, POP, CALL and RET with total flat-memory accesses, and LEA with a supplied address, non-REP MOVSB and the VMOVHPD store, listed in [x86_forms.py](../scripts/x86_forms.py) | 531 | 499 agree; the 8 BT, BTS, BTR and BTC forms, the 3 BSF and 3 BSR forms, MOVSB and VMOVHPD differ (each has an `_EXACT` and a `_DIFF` theorem) |
+| [shina-lab/sail-x86](https://github.com/shina-lab/sail-x86) `518a8d4` | 550 forms (547 roots) listed in [x86_forms.py](../scripts/x86_forms.py), including scalar, SSE, AVX2, AVX-512, AES-NI, stack, memory, string and indirect jump forms | 566 | 534 agree, including canonical-address domains for the new memory forms. The 8 BT, BTS, BTR and BTC forms, the 3 BSF and 3 BSR forms, MOVSB and VMOVHPD each have an `_EXACT` and a `_DIFF` theorem |
 | [REMS sail-x86-from-acl2](https://github.com/rems-project/sail-x86-from-acl2) `0c6c023` | the 119 exported forms in the original 205-form GPR and AVX2 integer scope; later shina-only additions are outside this comparison | 119 | 100 agree; 19 differ |
 | [Sail compiler](https://github.com/rems-project/sail) `3df5403` | runs the plugin; not itself compared | | |
 
 [ci/versions.env](../ci/versions.env) pins all five commits for both
-checks. The 176 x86 definitions are the public uppercase `x86_*`
-instruction definitions other than
-the 20 `x86_Exception_*` ones. CI checks that every x86 definition that
+checks. CI checks that every x86 definition that
 x86_forms.py names exists in `x86/proofs/x86.ml`. It does not check the
 other direction: a new x86 definition must be added to x86_forms.py by
 hand, and CI does not notice if it is missing.

@@ -18,3 +18,23 @@ SAIL_HL_ARM_UMNEGL64_EQ
      sail_hl_arm_5fUMNEGL64 d n m s t <=>
      arm_UMNEGL (XREG' d) (WREG' n) (WREG' m) s t
 
+SAIL_HL_ARM_SMADDL64_EQ
+|- forall d n m a s t.
+     sail_hl_arm_5fSMADDL64 d n m a s t <=>
+     arm_SMADDL (XREG' d) (WREG' n) (WREG' m) (XREG' a) s t
+
+SAIL_HL_ARM_SMSUBL64_EQ
+|- forall d n m a s t.
+     sail_hl_arm_5fSMSUBL64 d n m a s t <=>
+     arm_SMSUBL (XREG' d) (WREG' n) (WREG' m) (XREG' a) s t
+
+SAIL_HL_ARM_SMULL64_EQ
+|- forall d n m s t.
+     sail_hl_arm_5fSMULL64 d n m s t <=>
+     arm_SMULL (XREG' d) (WREG' n) (WREG' m) s t
+
+SAIL_HL_ARM_SMNEGL64_EQ
+|- forall d n m s t.
+     sail_hl_arm_5fSMNEGL64 d n m s t <=>
+     arm_SMNEGL (XREG' d) (WREG' n) (WREG' m) s t
+

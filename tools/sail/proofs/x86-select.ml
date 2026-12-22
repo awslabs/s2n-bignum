@@ -137,12 +137,27 @@ let SAIL_HL_X86_BSWAP_CLAIMS =
       (0--7))
     [64;32];;
 
+(* CBW/CWDE/CDQE all use opcode98 and the implicit accumulator, not a
+   supplied general-register source. A 16-bit write preserves the upper
+   48 bits; a 32-bit write clears them; a 64-bit write sign-extends EAX. *)
+let SAIL_HL_X86_ACCUMULATOR_EXTEND_CLAIMS =
+  map (fun (mnemonic,width) ->
+    let root = Printf.sprintf "X86_%s%d" mnemonic width in
+    let destination = SAIL_HL_X86_GPR_COMPONENT width false "(word 0:4 word)"
+    and source = SAIL_HL_X86_GPR_COMPONENT (width / 2) false "(word 0:4 word)" in
+    sail_hl_select_claim root (Printf.sprintf
+      "!s t:x86state. %s s t <=> x86_MOVSX %s %s s t"
+      (sail_hl_select_constant root) destination source)
+      (SAIL_HL_X86_SELECT_TAC sail_hl_select_definitions [width;width / 2] []
+        (x86_MOVSX :: SAIL_HL_X86_SX_TRUNCATE)))
+    ["CBW",16;"CWDE",32;"CDQE",64];;
+
 let SAIL_HL_X86_SELECT_CLAIMS =
   SAIL_HL_X86_CMOV_CLAIMS @ SAIL_HL_X86_SET_CLAIMS @
   SAIL_HL_X86_EXTENSION_CLAIMS @ SAIL_HL_X86_MOVSXD_CLAIMS @
-  SAIL_HL_X86_BSWAP_CLAIMS;;
-if length SAIL_HL_X86_SELECT_CLAIMS <> 92 ||
-   length(setify(map fst SAIL_HL_X86_SELECT_CLAIMS)) <> 92 then
+  SAIL_HL_X86_BSWAP_CLAIMS @ SAIL_HL_X86_ACCUMULATOR_EXTEND_CLAIMS;;
+if length SAIL_HL_X86_SELECT_CLAIMS <> 95 ||
+   length(setify(map fst SAIL_HL_X86_SELECT_CLAIMS)) <> 95 then
   failwith "wrong select claim inventory";;
 List.iter sail_hl_report SAIL_HL_X86_SELECT_CLAIMS;;
 check_axioms ();;

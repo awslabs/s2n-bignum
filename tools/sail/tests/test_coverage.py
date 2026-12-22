@@ -58,7 +58,7 @@ class InventoryTests(unittest.TestCase):
             for name in specification["instructions"]]
         self.assertEqual(len(registered), len(set(registered)))
         self.assertEqual(set(registered), public)
-        self.assertEqual(len(registered), 229)
+        self.assertEqual(len(registered), 248)
         rv32 = {row["hol"] for row in inventory()["rv32im"]["instructions"]}
         self.assertEqual({row["definition"] for row in RV32.values()}, rv32)
         self.assertEqual((len(rv32), len(RV32)), (48, 50))
@@ -67,13 +67,14 @@ class InventoryTests(unittest.TestCase):
         total = sum(len(variants(family, name))
                     for family, specification in coverage.ARM_FAMILIES.items()
                     for name in specification["instructions"])
-        self.assertEqual(total, 1550)
+        self.assertEqual(total, 1751)
         for family, count in (
                 ("vector-doubling", 24), ("vector-saturating-narrow", 12),
-                ("memory-single", 178), ("memory-pair", 48),
+                ("memory-single", 218), ("memory-pair", 48),
                 ("memory-three", 48), ("memory-four", 48),
-                ("memory-lane", 6), ("memory-structure2", 28),
-                ("memory-structure3", 28), ("memory-replicate", 8)):
+                ("memory-lane", 24), ("memory-structure2", 28),
+                ("memory-structure3", 42), ("memory-structure4", 42),
+                ("memory-replicate", 24)):
             specification = coverage.ARM_FAMILIES[family]
             with self.subTest(family=family):
                 self.assertEqual(sum(len(variants(family, name))

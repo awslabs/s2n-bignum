@@ -1,4 +1,4 @@
-(* TBL/TBL2/TBL3 at D64 and Q128. Multi-register tables use the exact
+(* TBL/TBL2/TBL3/TBL4 at D64 and Q128. Multi-register tables use the exact
    consecutive encoded register layout, including wrapping through Q31.
    Byte indices and all register data remain symbolic, including out-of-range
    indices and every destination/table/index-register overlap. *)
@@ -53,6 +53,23 @@ let SAIL_HL_ARM_VECTOR_TABLE_PACK3 = prove
   CONV_TAC NUM_REDUCE_CONV THEN CONV_TAC EXPAND_CASES_CONV THEN
   CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[]);;
 
+let SAIL_HL_ARM_VECTOR_TABLE_PACK4 = prove
+ (`!(x:128 word) (y:128 word) (z:128 word) (w:128 word).
+   (word_insert
+     (word_insert
+       (word_insert
+         (word_insert (word 0:512 word) (0,128) x:512 word)
+         (128,128) y:512 word)
+       (256,128) z:512 word)
+     (384,128) w:512 word) =
+   (word_join (word_join w z:256 word) (word_join y x:256 word):512 word)`,
+  REPEAT GEN_TAC THEN
+  REWRITE_TAC[WORD_EQ_BITS_ALT; BIT_WORD_INSERT; BIT_WORD_JOIN;
+    BIT_WORD_0] THEN
+  CONV_TAC(DEPTH_CONV DIMINDEX_CONV) THEN
+  CONV_TAC NUM_REDUCE_CONV THEN CONV_TAC EXPAND_CASES_CONV THEN
+  CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[]);;
+
 (* Sail advances its integer register number twice, reducing modulo32
    after each step. HOL's third table component adds two to the five-bit
    encoded register. This includes both wrap cases, Q30 and Q31. *)
@@ -60,6 +77,22 @@ let SAIL_HL_ARM_VECTOR_TABLE_NEXT2 = prove
  (`!n:num. ((n + 1) MOD 32 + 1) MOD 32 = (n + 2) MOD 32`,
   GEN_TAC THEN
   MP_TAC(SPECL [`n + 1`; `1`; `32`] MOD_ADD_MOD) THEN
+  CONV_TAC NUM_REDUCE_CONV THEN
+  REWRITE_TAC[GSYM ADD_ASSOC] THEN
+  CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[]);;
+
+let SAIL_HL_ARM_VECTOR_TABLE_NEXT3 = prove
+ (`!n:num. ((n + 2) MOD 32 + 1) MOD 32 = (n + 3) MOD 32`,
+  GEN_TAC THEN
+  MP_TAC(SPECL [`n + 2`; `1`; `32`] MOD_ADD_MOD) THEN
+  CONV_TAC NUM_REDUCE_CONV THEN
+  REWRITE_TAC[GSYM ADD_ASSOC] THEN
+  CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[]);;
+
+let SAIL_HL_ARM_VECTOR_TABLE_NEXT3_DIRECT = prove
+ (`!n:num. ((n + 1) MOD 32 + 2) MOD 32 = (n + 3) MOD 32`,
+  GEN_TAC THEN
+  MP_TAC(SPECL [`n + 1`; `2`; `32`] MOD_ADD_MOD) THEN
   CONV_TAC NUM_REDUCE_CONV THEN
   REWRITE_TAC[GSYM ADD_ASSOC] THEN
   CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[]);;
@@ -95,7 +128,7 @@ let SAIL_HL_ARM_VECTOR_TABLE_LOOKUPS = map
       REPEAT GEN_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN
       CONV_TAC SYM_CONV THEN MATCH_MP_TAC SAIL_HL_ARM_VECTOR_TABLE_OUTSIDE THEN
       CONV_TAC(DEPTH_CONV DIMINDEX_CONV) THEN ASM_ARITH_TAC))
-  [128,16; 256,32; 384,48];;
+  [128,16; 256,32; 384,48; 512,64];;
 
 (* Every bit of an in-range byte is inside the table, and every bit of an
    out-of-range byte is outside it. These arithmetic identities cover each
@@ -106,7 +139,7 @@ let SAIL_HL_ARM_VECTOR_TABLE_BYTE_BOUNDS = List.concat(map
       "!n:num. 8 * n + " ^ string_of_int i ^ " < " ^
       string_of_int (8 * bytes) ^ " <=> n < " ^ string_of_int bytes)))
     (0--7))
-  [16;32;48]);;
+  [16;32;48;64]);;
 
 (* Observe an already selected output bit before following a packing branch.
    BIT_WORD_CONV decides an insert's literal position/range immediately.
@@ -169,7 +202,7 @@ let SAIL_HL_ARM_VECTOR_TABLE_VALUE_TAC =
 
 let SAIL_HL_ARM_VECTOR_TABLE_TAC definition =
   REPEAT GEN_TAC THEN
-  REWRITE_TAC[definition; arm_TBL; arm_TBL2; arm_TBL3;
+  REWRITE_TAC[definition; arm_TBL; arm_TBL2; arm_TBL3; arm_TBL4;
     assign; LET_DEF; LET_END_DEF; FST; SND;
     SAIL_HL_ARM_CONDITIONAL_PAIR;
     SAIL_HL_ARM_CONDITIONAL_INSERT;
@@ -179,17 +212,20 @@ let SAIL_HL_ARM_VECTOR_TABLE_TAC definition =
     INT_OF_NUM_MUL; INT_OF_NUM_REM; INT_OF_NUM_LT;
     VAL_WORD_ADD; VAL_WORD; WORD_VAL; usimd16; usimd8; usimd4; usimd2;
     SAIL_HL_ARM_VECTOR_TABLE_PACK1;
-    SAIL_HL_ARM_VECTOR_TABLE_PACK2; SAIL_HL_ARM_VECTOR_TABLE_PACK3] THEN
+    SAIL_HL_ARM_VECTOR_TABLE_PACK2; SAIL_HL_ARM_VECTOR_TABLE_PACK3;
+    SAIL_HL_ARM_VECTOR_TABLE_PACK4] THEN
   CONV_TAC(DEPTH_CONV DIMINDEX_CONV) THEN
   CONV_TAC NUM_REDUCE_CONV THEN CONV_TAC INT_REDUCE_CONV THEN
   CONV_TAC WORD_REDUCE_CONV THEN
   CONV_TAC(REDEPTH_CONV WORD_SIMPLE_SUBWORD_CONV) THEN
   REWRITE_TAC[INT_OF_NUM_MUL; NUM_OF_INT_OF_NUM; INT_OF_NUM_LT;
     ARITH_RULE `(n:num) * 8 = 8 * n`;
-    SAIL_HL_ARM_VECTOR_TABLE_NEXT2] THEN
+    SAIL_HL_ARM_VECTOR_TABLE_NEXT2; SAIL_HL_ARM_VECTOR_TABLE_NEXT3;
+    SAIL_HL_ARM_VECTOR_TABLE_NEXT3_DIRECT] THEN
   REWRITE_TAC SAIL_HL_ARM_VECTOR_TABLE_LOOKUPS THEN
   REWRITE_TAC[SAIL_HL_ARM_VECTOR_TABLE_PACK1;
     SAIL_HL_ARM_VECTOR_TABLE_PACK2; SAIL_HL_ARM_VECTOR_TABLE_PACK3;
+    SAIL_HL_ARM_VECTOR_TABLE_PACK4;
     EQ_SYM_EQ] THEN
   SAIL_HL_ARM_VECTOR_TABLE_VALUE_TAC THEN PRINT_GOAL_TAC;;
 
@@ -200,7 +236,8 @@ let SAIL_HL_ARM_VECTOR_TABLE_CLAIM regs width definition =
   let target = if regs = 1 then
     "arm_TBL (QREG' d) [QREG' n] (QREG' m)"
     else "arm_TBL" ^ string_of_int regs ^ " (QREG' d) (QREG' n) " ^
-      next 1 ^ (if regs = 3 then " " ^ next 2 else "") ^ " (QREG' m)" in
+      next 1 ^ (if regs >= 3 then " " ^ next 2 else "") ^
+      (if regs = 4 then " " ^ next 3 else "") ^ " (QREG' m)" in
   let statement = parse_term(
     configuration ^ "!d n m:5 word. !s t:armstate. " ^
     source ^ " d n m s t <=> " ^
@@ -221,6 +258,8 @@ let SAIL_HL_ARM_VECTOR_TABLE_CLAIMS = map
   2,128,sail_hl_arm_5fTBL2128;
   3,64,sail_hl_arm_5fTBL364;
   3,128,sail_hl_arm_5fTBL3128;
+  4,64,sail_hl_arm_5fTBL464;
+  4,128,sail_hl_arm_5fTBL4128;
 ];;
 check_axioms ();;
 print_endline "SAIL_HOL_LIGHT_ARM_VECTOR_TABLE_PROOFS_OK";;

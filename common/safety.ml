@@ -55,9 +55,8 @@ let address_uarch_event_INDUCT, address_uarch_event_RECURSION = define_type
     | EventJump (A word#A word#bool)
     // (dividend, divisor) of an integer division or remainder, whose
     // latency may depend on its operands. Narrower operands are
-    // zero-extended to 64 bits. Currently raised only by RISC-V DIV, DIVU,
-    // REM and REMU, since the Arm and x86 models do not yet include
-    // division.
+    // zero-extended to 64 bits. Raised by Arm UDIV and RISC-V DIV, DIVU,
+    // REM and REMU.
     | EventDIV (int64#int64)
 
     // Instructions in X86 that are not in the DOIT list
