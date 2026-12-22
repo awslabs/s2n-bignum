@@ -354,6 +354,9 @@ locally for selected proofs, run this from the repository root:
 Omit `PROOFS` to check the full architecture suite, including tutorials.
 [Batch runner details](tools/proof_batch/README.md)
 
+On a pull request, CI only checks the proofs that the change can affect.
+[How CI selects jobs and proofs](tools/ci/README.md)
+
 The proof process is controlled by a corresponding "proof script" in the
 `proofs` subdirectory with corresponding name `proofs/function_name.ml`
 The technical details of how the machine is modeled and how the proof is

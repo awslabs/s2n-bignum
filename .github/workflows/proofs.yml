@@ -1,0 +1,113 @@
+name: HOL Light proofs
+
+# Check HOL Light proofs in shards planned by tools/ci/plan.py, then merge
+# each architecture's shards: all must pass, a full run must prove every
+# theorem in proofs/specifications.txt, and the merged timings become the
+# proof-timing-<arch>-<tree> artifact that tools/proof_timing/report.py reads.
+on:
+  workflow_call:
+    inputs:
+      shards:
+        description: JSON list of {arch, shard, count, proofs} from tools/ci/plan.py
+        type: string
+        required: true
+      arches:
+        description: JSON list of the architectures that have shards
+        type: string
+        required: true
+      full:
+        description: JSON object mapping each architecture to whether all its proofs are selected
+        type: string
+        required: true
+      fail-fast:
+        description: Stop each shard at its first failed proof
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  shard:
+    name: ${{ matrix.arch }} ${{ matrix.shard }} (${{ matrix.count }})
+    if: inputs.shards != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.shards) }}
+    runs-on: codebuild-s2n-bignum-github-actions-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/proofs
+        with:
+          arch: ${{ matrix.arch }}
+          proofs: ${{ matrix.proofs }}
+          shard: ${{ matrix.shard }}
+          fail-fast: ${{ inputs.fail-fast }}
+
+  # The check of an architecture's proofs as a whole.
+  merge:
+    name: s2n-bignum-proofs (${{ matrix.arch }})
+    needs: shard
+    if: ${{ !cancelled() && inputs.shards != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ${{ fromJSON(inputs.arches) }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download the shards' results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: proof-shard-${{ matrix.arch }}-*
+          path: ${{ runner.temp }}/shards
+      - name: Merge shard timings
+        id: merge
+        env:
+          ARCH: ${{ matrix.arch }}
+          SHARDS: ${{ inputs.shards }}
+        run: |
+          expected=$(jq --arg arch "$ARCH" '[.[] | select(.arch == $arch)] | length' <<< "$SHARDS")
+          shopt -s nullglob
+          timings=("$RUNNER_TEMP"/shards/*/timing.json)
+          if (( ${#timings[@]} == 0 )); then
+            echo "::error::No $ARCH shard recorded timings"
+            exit 1
+          fi
+          python3 tools/proof_timing/merge.py --expected "$expected" \
+            --output "$RUNNER_TEMP/timing.json" --shards "${timings[@]}"
+          echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+      # The same name a single unsharded run would upload.
+      - name: Upload proof timings
+        if: steps.merge.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: proof-timing-${{ matrix.arch }}-${{ steps.merge.outputs.tree }}
+          path: ${{ runner.temp }}/timing.json
+          if-no-files-found: error
+          overwrite: true
+      - name: Require every planned shard to pass
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          jq -e '.proof_success' "$RUNNER_TEMP/timing.json" > /dev/null || {
+            jq -r '.targets[] | select(.status != "ok" and .status != "not run") | "\(.target): \(.status)"' \
+              "$RUNNER_TEMP/timing.json"
+            echo "::error::A $ARCH proof shard failed or did not report; see its job"
+            exit 1
+          }
+      - name: Check the theorem inventory
+        if: fromJSON(inputs.full)[matrix.arch]
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/logs/$ARCH"
+          for shard in "$RUNNER_TEMP"/shards/*/logs/"$ARCH"; do
+            cp -r "$shard"/. "$RUNNER_TEMP/logs/$ARCH"
+          done
+          tools/count-proofs.sh "$ARCH" "$RUNNER_TEMP/logs/$ARCH"

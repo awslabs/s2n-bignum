@@ -10,6 +10,20 @@ inputs:
   proof-jobs:
     description: Parallel proof executions
     default: '64'
+  proofs:
+    description: >-
+      Space-separated Make proof targets, checked in this order. Empty checks
+      every target and tutorial, then the theorem inventory.
+    default: ''
+  shard:
+    description: >-
+      Name of this shard of the architecture's proofs. A shard uploads its
+      timings and proof logs as proof-shard-<arch>-<shard> for the merge job
+      instead of the final timing artifact.
+    default: ''
+  fail-fast:
+    description: Stop at the first failed proof
+    default: 'false'
 runs:
   using: composite
   steps:
@@ -25,7 +39,9 @@ runs:
         PROOF_ARCH: ${{ inputs.arch }}
         BUILD_JOBS: ${{ inputs.build-jobs }}
         PROOF_JOBS: ${{ inputs.proof-jobs }}
-      run: make -C "$PROOF_ARCH" fork-proofs PROOF_OUTPUT="$RUNNER_TEMP/proof-logs"
+        PROOF_TARGETS: ${{ inputs.proofs }}
+        PROOF_FAIL_FAST: ${{ inputs.fail-fast }}
+      run: make -C "$PROOF_ARCH" fork-proofs PROOF_OUTPUT="$RUNNER_TEMP/proof-logs" PROOFS="$PROOF_TARGETS"
 
     - name: Print proof and tutorial timing lines
       shell: bash
@@ -37,7 +53,7 @@ runs:
       if: ${{ failure() && steps.proofs.outcome == 'failure' }}
       uses: actions/upload-artifact@v4
       with:
-        name: proof-errors-${{ inputs.arch }}
+        name: proof-errors-${{ inputs.arch }}${{ inputs.shard && format('-{0}', inputs.shard) || '' }}
         path: |
           ${{ runner.temp }}/proof-logs/base.log
           ${{ runner.temp }}/proof-logs/**/*.partial
@@ -47,7 +63,7 @@ runs:
     - name: Collect crypto proof timings
       if: ${{ !cancelled() }}
       id: collect
-      continue-on-error: ${{ github.event_name == 'pull_request' }}
+      continue-on-error: ${{ github.event_name == 'pull_request' || inputs.shard != '' }}
       shell: bash
       env:
         PROOF_ARCH: ${{ inputs.arch }}
@@ -57,17 +73,42 @@ runs:
         PROOF_SECONDS: ${{ steps.proofs.outputs.proof_seconds }}
         PROOF_OUTCOME: ${{ steps.proofs.outcome }}
       run: |
-        python3 tools/proof_timing/collect.py "$PROOF_ARCH" "$RUNNER_TEMP/timing.json" "$RUNNER_TEMP/proof-logs"
+        mkdir -p "$RUNNER_TEMP/proof-shard"
+        python3 tools/proof_timing/collect.py "$PROOF_ARCH" "$RUNNER_TEMP/proof-shard/timing.json" "$RUNNER_TEMP/proof-logs"
         echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
 
     # tools/proof_timing/report.py finds timings repository-wide by this
     # name. A rerun replaces this run's earlier upload.
     - name: Upload proof timings
-      if: ${{ !cancelled() && steps.collect.outcome == 'success' }}
+      if: ${{ !cancelled() && steps.collect.outcome == 'success' && inputs.shard == '' }}
       uses: actions/upload-artifact@v4
       continue-on-error: ${{ github.event_name == 'pull_request' }}
       with:
         name: proof-timing-${{ inputs.arch }}-${{ steps.collect.outputs.tree }}
-        path: ${{ runner.temp }}/timing.json
+        path: ${{ runner.temp }}/proof-shard/timing.json
         if-no-files-found: error
         overwrite: true
+
+    # The merge job checks the theorem inventory on the shards' confirmed
+    # logs and publishes the architecture's timing artifact from these.
+    - name: Gather the shard's confirmed proof logs
+      if: ${{ !cancelled() && inputs.shard != '' }}
+      shell: bash
+      env:
+        PROOF_ARCH: ${{ inputs.arch }}
+      run: |
+        mkdir -p "$RUNNER_TEMP/proof-shard/logs"
+        if test -d "$RUNNER_TEMP/proof-logs/$PROOF_ARCH"; then
+          (cd "$RUNNER_TEMP/proof-logs" && find "$PROOF_ARCH" -name '*.correct' -print0 \
+            | xargs -0 -r cp --parents -t "$RUNNER_TEMP/proof-shard/logs")
+        fi
+
+    - name: Upload the shard's timings and proof logs
+      if: ${{ !cancelled() && inputs.shard != '' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: proof-shard-${{ inputs.arch }}-${{ inputs.shard }}
+        path: ${{ runner.temp }}/proof-shard
+        if-no-files-found: error
+        overwrite: true
+        retention-days: 7

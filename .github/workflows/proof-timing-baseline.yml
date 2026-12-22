@@ -21,10 +21,14 @@ jobs:
       contents: read
       actions: read
     outputs:
-      arches: ${{ steps.missing.outputs.arches }}
+      proof_shards: ${{ steps.plan.outputs.proof_shards }}
+      proof_arches: ${{ steps.plan.outputs.proof_arches }}
+      proof_full: ${{ steps.plan.outputs.proof_full }}
     steps:
       - uses: actions/checkout@v4
         with:
+          # The previous commit's timings order the shards.
+          fetch-depth: 2
           persist-credentials: false
       - name: Find architectures without timings for this tree
         id: missing
@@ -33,19 +37,23 @@ jobs:
         # If the lookup itself fails, measure both architectures.
         run: |
           arches=$(python3 tools/proof_timing/report.py --missing) || arches='["arm", "x86"]'
-          echo "arches=$arches" >> "$GITHUB_OUTPUT"
+          echo "arches=$(jq -r 'join(",")' <<< "$arches")" >> "$GITHUB_OUTPUT"
+      # Shard like a pull request's full run, so that their timings compare.
+      - name: Plan proof shards
+        id: plan
+        if: steps.missing.outputs.arches != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHES: ${{ steps.missing.outputs.arches }}
+        run: python3 tools/ci/plan.py --all --arches "$ARCHES" --fail-fast false
 
   s2n-bignum-proofs:
-    name: s2n-bignum-proofs (${{ matrix.arch }})
     needs: check
-    if: needs.check.outputs.arches != '[]'
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: ${{ fromJSON(needs.check.outputs.arches) }}
-    runs-on: codebuild-s2n-bignum-github-actions-${{ github.run_id }}-${{ github.run_attempt }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/proofs
-        with:
-          arch: ${{ matrix.arch }}
+    if: needs.check.outputs.proof_shards != '' && needs.check.outputs.proof_shards != '[]'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/proofs.yml
+    with:
+      shards: ${{ needs.check.outputs.proof_shards }}
+      arches: ${{ needs.check.outputs.proof_arches }}
+      full: ${{ needs.check.outputs.proof_full }}

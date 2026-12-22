@@ -9,11 +9,63 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Decide which jobs and proofs this change needs (tools/ci/plan.py). The
+  # job summary lists each decision and the files behind it. A full-proofs
+  # label runs everything; add it, then rerun all jobs or push.
+  plan:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      # Base timings for sharding, and current labels.
+      actions: read
+      pull-requests: read
+    outputs:
+      tests: ${{ steps.plan.outputs.tests }}
+      awslc: ${{ steps.plan.outputs.awslc }}
+      macho: ${{ steps.plan.outputs.macho }}
+      sematest: ${{ steps.plan.outputs.sematest }}
+      cross_sematest: ${{ steps.plan.outputs.cross_sematest }}
+      sde: ${{ steps.plan.outputs.sde }}
+      riscv: ${{ steps.plan.outputs.riscv }}
+      tutorial: ${{ steps.plan.outputs.tutorial }}
+      tutorial_macos: ${{ steps.plan.outputs.tutorial_macos }}
+      sail_generation: ${{ steps.plan.outputs.sail_generation }}
+      sail_proofs: ${{ steps.plan.outputs.sail_proofs }}
+      proof_shards: ${{ steps.plan.outputs.proof_shards }}
+      proof_arches: ${{ steps.plan.outputs.proof_arches }}
+      proof_full: ${{ steps.plan.outputs.proof_full }}
+      fail_fast: ${{ steps.plan.outputs.fail_fast }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        # The tested merge and its base parent.
+        fetch-depth: 2
+        persist-credentials: false
+    # A planner bug would silently skip checks, so test it first.
+    - name: Test the CI tools
+      run: |
+        for dir in tools/ci tools/proof_batch tools/proof_timing; do
+          python3 -m unittest discover -s "$dir"
+        done
+    # Every proof's batch build runs this check, so a skipped proof must
+    # not hide a failure here.
+    - name: Check that no OCaml source redefines check_axioms
+      run: |
+        make -C arm check-axioms
+        make -C x86 check-axioms
+    - name: Plan jobs and proof shards
+      id: plan
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 tools/ci/plan.py
+
   # Compare freshly generated definitions with the checked-in models.
   # The separate proof job below does not consume outputs from this job.
   # Generation needs about 80 GiB with its four compiler processes and
   # test shards running together; the 16 GB hosted runner shuts down.
   sail-hol-generation:
+    needs: plan
+    if: needs.plan.outputs.sail_generation == 'true'
     runs-on:
       - codebuild-s2n-bignum-github-actions-${{ github.run_id }}-${{ github.run_attempt }}
     timeout-minutes: 120
@@ -59,6 +111,8 @@ jobs:
   # Check agreement and explicit counterexamples using checked-in models.
   # Each worker starts a new kernel; no theorem heap or result is restored.
   sail-hol-proofs:
+    needs: plan
+    if: needs.plan.outputs.sail_proofs == 'true'
     runs-on:
       - codebuild-s2n-bignum-github-actions-${{ github.run_id }}-${{ github.run_attempt }}
     timeout-minutes: 360
@@ -93,25 +147,34 @@ jobs:
         retention-days: 7
 
   # The one check to require for the Sail work. GitHub counts a skipped
-  # job as passed, so run even after a failure and test both results.
+  # job as passed, so run even after a failure and test both results. The
+  # plan may skip either job when the change cannot affect it.
   sail-hol:
-    needs: [sail-hol-generation, sail-hol-proofs]
+    needs: [plan, sail-hol-generation, sail-hol-proofs]
     if: always()
     runs-on: ubuntu-24.04
     permissions: {}
     steps:
     - name: Require Sail generation and proofs to pass
+      env:
+        PLAN: ${{ needs.plan.result }}
+        GENERATION: ${{ needs.sail-hol-generation.result }}
+        PROOFS: ${{ needs.sail-hol-proofs.result }}
       run: |
-        test "${{ needs.sail-hol-generation.result }}" = success
-        test "${{ needs.sail-hol-proofs.result }}" = success
+        test "$PLAN" = success
+        for result in "$GENERATION" "$PROOFS"; do
+          test "$result" = success || test "$result" = skipped
+        done
 
   # The valgrind run takes most of the time, so it runs beside the rest.
   s2n-bignum-tests:
     name: s2n-bignum-tests (${{ matrix.arch }}, ${{ matrix.leg }})
+    needs: plan
+    if: needs.plan.outputs.tests != '[]'
     strategy:
       fail-fast: false
       matrix:
-        arch: [arm, x86]
+        arch: ${{ fromJSON(needs.plan.outputs.tests) }}
         leg: [check, valgrind]
 
     runs-on: ${{ matrix.arch == 'arm' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
@@ -132,6 +195,8 @@ jobs:
         cd ${{ matrix.arch }}
         make
         ${{ matrix.arch == 'x86' && 'cd ../x86_att && make clobber && make && git diff --exit-code .' || true}}
+        echo "Assemble every object that the proof batch reads"
+        make -C ../${{ matrix.arch }} batch-inputs
         echo "Make test"
         cd ../tests
         CC=gcc make complete
@@ -154,9 +219,11 @@ jobs:
         CC=gcc VALGRIND="valgrind --" make complete || echo "(incomplete test, but proceeding)"
 
   s2n-bignum-aws-lc-integration:
+    needs: plan
+    if: needs.plan.outputs.awslc != '[]'
     strategy:
       matrix:
-        arch: [arm, x86]
+        arch: ${{ fromJSON(needs.plan.outputs.awslc) }}
 
     runs-on: ${{ matrix.arch == 'arm' && 'ubuntu-24.04-arm' || matrix.arch == 'x86' && 'ubuntu-24.04' }}
 
@@ -192,9 +259,11 @@ jobs:
         ninja-build run_tests
 
   s2n-bignum-sematest:
+    needs: plan
+    if: needs.plan.outputs.sematest != '[]'
     strategy:
       matrix:
-        arch: [arm, x86]
+        arch: ${{ fromJSON(needs.plan.outputs.sematest) }}
 
     runs-on: ${{ matrix.arch == 'arm' && 'ubuntu-24.04-arm' || matrix.arch == 'x86' && 'ubuntu-24.04' }}
 
@@ -209,31 +278,21 @@ jobs:
         cd ${{ matrix.arch }}
         make sematest
 
+  # Each architecture is cosimulated under qemu on a runner of the other one.
   s2n-bignum-cross-sematest:
+    name: s2n-bignum-cross-sematest (${{ matrix.arch }})
+    needs: plan
+    if: needs.plan.outputs.cross_sematest != '[]'
     strategy:
       matrix:
-        include:
-        - arch: arm
-          runner: ubuntu-24.04
-          packages: gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu qemu-user
-          compiler: aarch64-linux-gnu-gcc
-          assembler: aarch64-linux-gnu-as
-          disassembler: aarch64-linux-gnu-objdump
-          executor_env: S2N_BIGNUM_AARCH64_EXECUTOR
-          executor: tools/simulate-persistent arm
-          run: qemu-aarch64
-          expect_features: sha3
-        - arch: x86
-          runner: ubuntu-24.04-arm
-          packages: gcc-x86-64-linux-gnu binutils-x86-64-linux-gnu qemu-user
-          compiler: x86_64-linux-gnu-gcc
-          assembler: x86_64-linux-gnu-as
-          disassembler: x86_64-linux-gnu-objdump
-          executor_env: S2N_BIGNUM_X86_64_EXECUTOR
-          executor: tools/simulate-persistent x86
-          run: qemu-x86_64
+        arch: ${{ fromJSON(needs.plan.outputs.cross_sematest) }}
 
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ matrix.arch == 'arm' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
+
+    env:
+      TARGET: ${{ matrix.arch }}
+      TRIPLE: ${{ matrix.arch == 'arm' && 'aarch64-linux-gnu' || 'x86-64-linux-gnu' }}
+      CC_TRIPLE: ${{ matrix.arch == 'arm' && 'aarch64-linux-gnu' || 'x86_64-linux-gnu' }}
 
     steps:
     - name: Checkout code
@@ -241,20 +300,19 @@ jobs:
 
     - uses: ./.github/actions/setup-hol-light
       with:
-        linux-packages: ${{ matrix.packages }}
+        linux-packages: gcc-${{ env.TRIPLE }} binutils-${{ env.TRIPLE }} qemu-user
 
     - name: Run cross-cosimulation tests
       env:
-        TARGET: ${{ matrix.arch }}
-        COSIM_CC: ${{ matrix.compiler }}
-        COSIM_AS: ${{ matrix.assembler }}
-        COSIM_OBJDUMP: ${{ matrix.disassembler }}
+        COSIM_CC: ${{ env.CC_TRIPLE }}-gcc
+        COSIM_AS: ${{ env.CC_TRIPLE }}-as
+        COSIM_OBJDUMP: ${{ env.CC_TRIPLE }}-objdump
         COSIM_LDFLAGS: -static
-        COSIM_RUN: ${{ matrix.run }}
+        COSIM_RUN: ${{ matrix.arch == 'arm' && 'qemu-aarch64' || 'qemu-x86_64' }}
         COSIM_RUN_ARGS: -cpu max
-        COSIM_EXPECT_FEATURES: ${{ matrix.expect_features }}
-        EXECUTOR_ENV: ${{ matrix.executor_env }}
-        EXECUTOR_COMMAND: ${{ matrix.executor }}
+        COSIM_EXPECT_FEATURES: ${{ matrix.arch == 'arm' && 'sha3' || '' }}
+        EXECUTOR_ENV: ${{ matrix.arch == 'arm' && 'S2N_BIGNUM_AARCH64_EXECUTOR' || 'S2N_BIGNUM_X86_64_EXECUTOR' }}
+        EXECUTOR_COMMAND: tools/simulate-persistent ${{ matrix.arch }}
       run: |
         make -C "$TARGET" \
           HOLDIR="$HOLDIR" \
@@ -276,9 +334,11 @@ jobs:
   # Cosimulate x86 under Intel SDE so AVX-512 instruction models are tested
   # on an emulated AVX-512 CPU regardless of the runner's actual hardware.
   # The executor then passes the whole ZMM and opmask registers (312 state
-  # words); without AVX-512, as under qemu-x86_64 below, it passes the YMM
+  # words); without AVX-512, as under qemu-x86_64 above, it passes the YMM
   # registers only and the cases needing AVX-512 are skipped.
   s2n-bignum-sematest-sde:
+    needs: plan
+    if: needs.plan.outputs.sde == 'true'
     strategy:
       matrix:
         sde_cpu: [spr]
@@ -320,6 +380,8 @@ jobs:
           ./x86/proofs/simulator.native
 
   s2n-bignum-sematest-riscv:
+    needs: plan
+    if: needs.plan.outputs.riscv == 'true'
     runs-on: ubuntu-24.04
 
     steps:
@@ -341,6 +403,8 @@ jobs:
           ./riscv/proofs/simulator.native
 
   s2n-bignum-sematest-riscv-sail:
+    needs: plan
+    if: needs.plan.outputs.riscv == 'true'
     runs-on: ubuntu-24.04
 
     env:
@@ -373,9 +437,11 @@ jobs:
           ./riscv/proofs/simulator.native
 
   s2n-bignum-tutorial:
+    needs: plan
+    if: needs.plan.outputs.tutorial != '[]'
     strategy:
       matrix:
-        arch: [arm, x86, riscv]
+        arch: ${{ fromJSON(needs.plan.outputs.tutorial) }}
 
     runs-on: ${{ matrix.arch == 'arm' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
 
@@ -396,9 +462,11 @@ jobs:
   # link time on Darwin only. That is invisible to every ELF job, so check it
   # here for both architectures.
   s2n-bignum-macho:
+    needs: plan
+    if: needs.plan.outputs.macho != '[]'
     strategy:
       matrix:
-        arch: [arm, x86]
+        arch: ${{ fromJSON(needs.plan.outputs.macho) }}
 
     # macos-latest is arm64: arm assembles natively and x86 cross-assembles.
     # Neither needs to execute, so no Intel runner or Rosetta is required.
@@ -456,6 +524,8 @@ jobs:
         echo "Mach-O check passed: no undefined symbols."
 
   s2n-bignum-tutorial-macos-arm:
+    needs: plan
+    if: needs.plan.outputs.tutorial_macos == 'true'
     runs-on: macos-latest
 
     steps:
@@ -469,24 +539,23 @@ jobs:
         cd arm
         make tutorial -j2
 
+  # Fast proofs report within about half an hour; the slow shard is bounded
+  # by the longest proof. See tools/ci/plan.py for the selection.
   s2n-bignum-proofs:
-    name: s2n-bignum-proofs (${{ matrix.arch }})
+    needs: plan
+    if: needs.plan.outputs.proof_shards != '[]'
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: [arm, x86]
-    runs-on: codebuild-s2n-bignum-github-actions-${{ github.run_id }}-${{ github.run_attempt }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/proofs
-        with:
-          arch: ${{ matrix.arch }}
+    uses: ./.github/workflows/proofs.yml
+    with:
+      shards: ${{ needs.plan.outputs.proof_shards }}
+      arches: ${{ needs.plan.outputs.proof_arches }}
+      full: ${{ needs.plan.outputs.proof_full }}
+      fail-fast: ${{ needs.plan.outputs.fail_fast == 'true' }}
 
   proof-timing-report:
-    needs: s2n-bignum-proofs
-    if: ${{ !cancelled() }}
+    needs: [plan, s2n-bignum-proofs]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.proof_arches != '[]' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -502,3 +571,33 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/proof_timing/report.py --slowest 150 --min-seconds 600
+
+  # A single check to require: every job the plan selected passed. GitHub
+  # counts a skipped job as passed, so this job also fails when the plan
+  # itself failed and so skipped everything.
+  ci-status:
+    needs:
+      - plan
+      - sail-hol
+      - s2n-bignum-tests
+      - s2n-bignum-aws-lc-integration
+      - s2n-bignum-sematest
+      - s2n-bignum-cross-sematest
+      - s2n-bignum-sematest-sde
+      - s2n-bignum-sematest-riscv
+      - s2n-bignum-sematest-riscv-sail
+      - s2n-bignum-tutorial
+      - s2n-bignum-macho
+      - s2n-bignum-tutorial-macos-arm
+      - s2n-bignum-proofs
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+    - name: Require every planned job to pass
+      env:
+        RESULTS: ${{ toJSON(needs) }}
+      run: |
+        jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$RESULTS"
+        jq -e '.plan.result == "success"' <<< "$RESULTS" > /dev/null
+        jq -e 'all(.[]; .result == "success" or .result == "skipped")' <<< "$RESULTS" > /dev/null

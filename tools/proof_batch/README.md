@@ -30,7 +30,7 @@ make -C arm fork-proofs PROOFS="generic/word_min generic/bignum_add"
 make -C x86 fork-proofs PROOFS="p384/bignum_nonzero_6 tutorial/safety" PROOF_JOBS=4
 
 # Check every proof target and tutorial, then the architecture's complete
-# theorem-name inventory (what CI runs).
+# theorem-name inventory (what a full CI run checks, in shards).
 make -C x86 fork-proofs BUILD_JOBS=4 PROOF_JOBS=8
 
 # Stop at the first failed proof.
@@ -174,9 +174,13 @@ helpers. Some proofs read other routines' objects transitively.
 existing theorem inventory check. Each child must exit successfully. Each plugin must also return
 to the worker after printing its timing footer. [Inventory check](../count-proofs.sh)
 
-The proof action uses the same target for PRs and mainline baselines. It records build and run wall
+CI runs the targets that [`tools/ci/plan.py`](../ci/README.md) selects, in a fast and a slow shard
+per architecture, with an explicit `PROOFS` list that skips the inventory check. The
+[proof workflow](../../.github/workflows/proofs.yml)'s merge job checks the inventory on the
+shards' combined logs when every target ran. The proof action records build and run wall
 time including tutorials, preserves available failure diagnostics, and collects per-proof results
-from confirmed logs. Standalone timers include the architecture model. Shared timers start after it
+from confirmed logs. [`merge.py`](../proof_timing/merge.py) combines the shards' timings into the
+artifact that the timing report reads. Standalone timers include the architecture model. Shared timers start after it
 has initialized, so per-proof deltas against a baseline from the stock flow overstate the
 improvement. Phase wall times remain comparable.
 [Timing collector](../proof_timing/collect.py) · [Timing report](../proof_timing/report.py)
