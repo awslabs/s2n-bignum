@@ -98,6 +98,10 @@ Lmldsa_poly_use_hint_88_loop:
         cmp       rax, 0x400
         jne       Lmldsa_poly_use_hint_88_loop
 
+// Clear upper YMM state so that legacy SSE code in the caller avoids
+// SSE/AVX transition costs
+        vzeroupper
+
 #if WINDOWS_ABI
         CFI_STACKLOADU(xmm6,0)
         CFI_STACKLOADU(xmm7,16)

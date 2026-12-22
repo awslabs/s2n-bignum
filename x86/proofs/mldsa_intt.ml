@@ -4270,6 +4270,7 @@ let mldsa_intt_mc = define_assert_from_elf "mldsa_intt_mc" "x86/mldsa/mldsa_intt
                            (* VMOVDQA (Memop Word256 (%% (rdi,352))) (%_% ymm6) *)
   0xc5; 0xfd; 0x7f; 0xbf; 0xe0; 0x01; 0x00; 0x00;
                            (* VMOVDQA (Memop Word256 (%% (rdi,480))) (%_% ymm7) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -4375,8 +4376,8 @@ let MLDSA_INTT_CORRECT = prove
  (`forall a zetas x pc.
     aligned 32 a /\
     aligned 32 zetas /\
-    nonoverlapping (word pc,0x2F39) (a, 1024) /\
-    nonoverlapping (word pc,0x2F39) (zetas, 2496) /\
+    nonoverlapping (word pc,0x2F3C) (a, 1024) /\
+    nonoverlapping (word pc,0x2F3C) (zetas, 2496) /\
     nonoverlapping (a, 1024) (zetas, 2496)
     ==> ensures x86
           (\s. bytes_loaded s (word pc) (BUTLAST mldsa_intt_tmc) /\
@@ -4387,7 +4388,7 @@ let MLDSA_INTT_CORRECT = prove
               forall i. i < 256
                   ==> read(memory :> bytes32(word_add a (word(4 * i)))) s =
                       x i)
-          (\s. read RIP s = word(pc + 0x2F38) /\
+          (\s. read RIP s = word(pc + 0x2F3B) /\
               (forall i. i < 256
                         ==> let zi =
                       read(memory :> bytes32(word_add a (word(4 * i)))) s in
@@ -4464,7 +4465,7 @@ let MLDSA_INTT_CORRECT = prove
                       SIMD_SIMPLIFY_ABBREV_TAC[mldsa_montmul]
                         [WORD_ADD_MLDSA_MONTMUL;
                          WORD_ADD_MLDSA_MONTMUL_ALT; WORD_SUB_MLDSA_MONTMUL])
-        (1--2265) THEN
+        (1--2266) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
 
   (*** Split 256-bit memory back into 32-bit chunks ***)
@@ -4478,7 +4479,7 @@ let MLDSA_INTT_CORRECT = prove
   CONV_TAC(DEPTH_CONV NUM_MULT_CONV THENC DEPTH_CONV NUM_ADD_CONV) THEN
   REWRITE_TAC[INT_ABS_BOUNDS; WORD_ADD_0] THEN
   ASM_REWRITE_TAC[WORD_ADD_0] THEN
-  ASM_REWRITE_TAC[] THEN DISCARD_STATE_TAC "s2265" THEN
+  ASM_REWRITE_TAC[] THEN DISCARD_STATE_TAC "s2266" THEN
 
   (*** Collect Montgomery multiplication abbreviations ***)
   W(fun (asl,w) ->

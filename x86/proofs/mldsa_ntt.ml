@@ -4409,6 +4409,7 @@ let mldsa_ntt_mc = define_assert_from_elf "mldsa_ntt_mc" "x86/mldsa/mldsa_ntt.o"
                            (* VMOVDQA (Memop Word256 (%% (rdi,960))) (%_% ymm3) *)
   0xc5; 0x7d; 0x7f; 0x9f; 0xe0; 0x03; 0x00; 0x00;
                            (* VMOVDQA (Memop Word256 (%% (rdi,992))) (%_% ymm11) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -4520,8 +4521,8 @@ let MLDSA_NTT_CORRECT = prove
   (`forall a zetas (zetas_list:int32 list) x pc.
     aligned 32 a /\
     aligned 32 zetas /\
-    nonoverlapping (word pc,0x3079) (a, 1024) /\
-    nonoverlapping (word pc,0x3079) (zetas, 2496) /\
+    nonoverlapping (word pc,0x307c) (a, 1024) /\
+    nonoverlapping (word pc,0x307c) (zetas, 2496) /\
     nonoverlapping (a, 1024) (zetas, 2496)
     ==> ensures x86
           (\s. bytes_loaded s (word pc) (BUTLAST mldsa_ntt_tmc) /\
@@ -4532,7 +4533,7 @@ let MLDSA_NTT_CORRECT = prove
               forall i. i < 256
                   ==> read(memory :> bytes32(word_add a (word(4 * i)))) s =
                       x i)
-          (\s. read RIP s = word(pc + 0x3078) /\
+          (\s. read RIP s = word(pc + 0x307b) /\
               (forall i. i < 256
                         ==> let zi =
                       read(memory :> bytes32(word_add a (word(4 * i)))) s in
@@ -4615,7 +4616,7 @@ let MLDSA_NTT_CORRECT = prove
                       SIMD_SIMPLIFY_ABBREV_TAC[mldsa_montmul]
                         [WORD_ADD_MLDSA_MONTMUL;
                          WORD_ADD_MLDSA_MONTMUL_ALT; WORD_SUB_MLDSA_MONTMUL])
-        (1--2337) THEN
+        (1--2338) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
 
 (**** Reverse the restructuring by splitting the 256-bit words up ***)
@@ -4633,7 +4634,7 @@ let MLDSA_NTT_CORRECT = prove
 
 (*** Rewrite with assumptions then throw them away ***)
 
-  ASM_REWRITE_TAC[] THEN DISCARD_STATE_TAC "s2337" THEN
+  ASM_REWRITE_TAC[] THEN DISCARD_STATE_TAC "s2338" THEN
 
 (*** Remove one other non-arithmetical oddity ***)
 

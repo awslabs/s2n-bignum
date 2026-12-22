@@ -1030,6 +1030,7 @@ let mlkem_ntt_mc = define_assert_from_elf "mlkem_ntt_mc" "x86/mlkem/mlkem_ntt.o"
                            (* VMOVDQA (Memop Word256 (%% (rdi,448))) (%_% ymm9) *)
   0xc5; 0x7d; 0x7f; 0x9f; 0xe0; 0x01; 0x00; 0x00;
                            (* VMOVDQA (Memop Word256 (%% (rdi,480))) (%_% ymm11) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -1101,8 +1102,8 @@ let MLKEM_NTT_CORRECT = prove
   (`forall a zetas (zetas_list:int16 list) x pc.
     aligned 32 a /\
     aligned 32 zetas /\
-    nonoverlapping (word pc, 3069) (a, 512) /\
-    nonoverlapping (word pc, 3069) (zetas, 1248) /\
+    nonoverlapping (word pc, 3072) (a, 512) /\
+    nonoverlapping (word pc, 3072) (zetas, 1248) /\
     nonoverlapping (a, 512) (zetas, 1248)
     ==> ensures x86
           (\s. bytes_loaded s (word pc) (BUTLAST mlkem_ntt_tmc) /\
@@ -1111,7 +1112,7 @@ let MLKEM_NTT_CORRECT = prove
               wordlist_from_memory(zetas, 624) s = MAP (iword: int -> 16 word) qdata_full /\
               (forall i. i < 256 ==> abs(ival(x i)) <= &8191) /\
               (forall i. i < 256 ==> read(memory :> bytes16(word_add a (word(2 * i)))) s = x i))
-          (\s. read RIP s = word(pc + 3069) /\
+          (\s. read RIP s = word(pc + 3072) /\
               (forall i. i < 256
                         ==> let zi =
                       read(memory :> bytes16(word_add a (word(2 * i)))) s in
@@ -1120,9 +1121,12 @@ let MLKEM_NTT_CORRECT = prove
           (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI  ,,
            MAYCHANGE [ZMM0; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7; ZMM8;
                       ZMM9; ZMM10; ZMM11; ZMM12; ZMM13; ZMM14; ZMM15] ,,
+           MAYCHANGE [ZMM1 :> tophalf] ,,
+           MAYCHANGE [ZMM1 :> bottomhalf :> tophalf] ,,
            MAYCHANGE [RAX] ,, MAYCHANGE SOME_FLAGS ,,
            MAYCHANGE [memory :> bytes(a, 512)])`,
 
+  X86_VZEROUPPER_QUARTERS_TAC(
   MAP_EVERY X_GEN_TAC
    [`a:int64`; `zetas:int64`; `zetas_list:int16 list`; `x:num->int16`; `pc:num`] THEN
   REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; C_ARGUMENTS;
@@ -1169,7 +1173,7 @@ let MLKEM_NTT_CORRECT = prove
 
   MAP_EVERY (fun n -> X86_STEPS_TAC MLKEM_NTT_TMC_EXEC [n] THEN
                       SIMD_SIMPLIFY_ABBREV_TAC[ntt_montmul] [ntt_montmul_add; ntt_montmul_sub])
-        (1--587) THEN
+        (1--588) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
 
   REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o
@@ -1183,7 +1187,7 @@ let MLKEM_NTT_CORRECT = prove
   REWRITE_TAC[INT_ABS_BOUNDS; WORD_ADD_0] THEN
   ASM_REWRITE_TAC[WORD_ADD_0]  THEN
 
-  ASM_REWRITE_TAC[] THEN DISCARD_STATE_TAC "s587" THEN
+  ASM_REWRITE_TAC[] THEN DISCARD_STATE_TAC "s588" THEN
 
   W(fun (asl,w) ->
      let asms =
@@ -1220,7 +1224,7 @@ let MLKEM_NTT_CORRECT = prove
   CONGBOUND_NTT_TAC
     CONGBOUND_LFN_BOUNDED [ntt_montmul] CONGBOUND_SPLIT_X86
     (REWRITE_TAC[INVERSE_MOD_CONV `inverse_mod 3329 65536`])
-    AVX2_FORWARD_NTT_CONV);;
+    AVX2_FORWARD_NTT_CONV));;
 
 let MLKEM_NTT_NOIBT_SUBROUTINE_CORRECT  = prove
   (`forall a zetas (zetas_list:int16 list) x pc stackpointer returnaddress.

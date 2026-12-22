@@ -115,6 +115,10 @@ S2N_BN_SYMBOL(mldsa_decompose_88):
         decompose_vector 0x3c0
         decompose_vector 0x3e0
 
+// Clear upper YMM state so that legacy SSE code in the caller avoids
+// SSE/AVX transition costs
+        vzeroupper
+
 #if WINDOWS_ABI
         CFI_STACKLOADU(xmm10,0)
         CFI_STACKLOADU(xmm11,16)
