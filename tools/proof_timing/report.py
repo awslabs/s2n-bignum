@@ -234,9 +234,14 @@ def select_proofs(current, base, count, min_seconds):
     A proof's time is the slower of its base and PR times, so whether a
     proof is kept does not depend on whether it got faster or slower.
     Proofs that neither run timed are dropped. Without filters, all PR
-    proofs are kept. The baseline keeps the same proofs.
+    proofs are kept. The baseline keeps the same proofs. A passing PR run
+    that skipped proofs keeps only the proofs it ran.
     """
     rows = current['targets'] if isinstance(current, dict) else []
+    # A passing run that left targets unrun only checked the proofs its
+    # change could affect (tools/ci/plan.py). Report those.
+    if isinstance(current, dict) and current['proof_success']:
+        rows = [row for row in rows if row['status'] != 'not run']
     names = [row['target'] for row in rows]
     if count is not None or min_seconds is not None:
         old = {row['target']: row for row in base['targets']} if isinstance(base, dict) else {}

@@ -27,6 +27,16 @@ def timing(*rows, cpu='Xeon', success=True, run_id=1):
 
 
 class ProofTimings(unittest.TestCase):
+    def test_selective_run_reports_only_its_proofs(self):
+        base = timing(proof('a', 700), proof('b', 900))
+        selective = timing(proof('a', 710), proof('b', 'not run'))
+        current, old = report.select_proofs(selective, base, 150, 600)
+        self.assertEqual([row['target'] for row in current['targets']], ['a.correct'])
+        self.assertEqual([row['target'] for row in old['targets']], ['a.correct'])
+        failed = timing(proof('a', 710), proof('b', 'not run'), success=False)
+        current, _ = report.select_proofs(failed, base, 150, 600)
+        self.assertEqual(len(current['targets']), 2)
+
     def test_select_baseline(self):
         pr = timing(proof('a', 20), run_id=42)
         partial = timing(proof('a', 'not run'), run_id=3)
