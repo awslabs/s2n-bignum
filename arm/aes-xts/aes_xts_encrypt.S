@@ -15,6 +15,11 @@
 // those three must not overlap each other. The output may be the input itself
 // (in-place operation, out == in); otherwise "out" must not overlap "in".
 //
+// The length must be from 16 through 2^24 bytes (one XTS data unit). Lengths
+// below 16 return without writing, as do lengths of 2^63 or more, which the
+// signed entry test sees as negative. Longer lengths are not rejected, so the
+// caller must enforce the upper limit.
+//
 // Standard ARM ABI: X0 = in, X1 = out, X2 = length, X3 = key1, X4 = key2, X5 = iv
 // ----------------------------------------------------------------------------
 // Auto-added during import for AWS-LC symbol prefixing support

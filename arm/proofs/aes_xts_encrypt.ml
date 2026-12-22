@@ -2920,8 +2920,11 @@ let AES_XTS_ENCRYPT_SUBROUTINE_CORRECT = prove
 (* structure. Everything else depends only on the length: the dispatch on    *)
 (* the number of blocks, the 5-block main loop, the 1-4 block tails and the  *)
 (* byte loop of cipher stealing. Unlike the functional correctness theorem,  *)
-(* the safety theorem covers every length, including the early exit for      *)
-(* lengths below 16 (signed) and lengths above 2^24.                         *)
+(* which needs 16 <= len <= 2^24, the safety theorem has no length           *)
+(* hypothesis. The only early exit is the signed test len < 16 at entry,     *)
+(* which lengths below 16 and lengths of 2^63 or more take. Every other      *)
+(* length, those above 2^24 included, runs the cipher, and the theorem       *)
+(* covers it too.                                                            *)
 (* ------------------------------------------------------------------------- *)
 
 needs "arm/proofs/consttime.ml";;
