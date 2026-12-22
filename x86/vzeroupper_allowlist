@@ -6,8 +6,6 @@
 # Each of those costs the caller an SSE/AVX transition. Remove an entry when
 # the routine is fixed: "make vzeroupper-check" fails on stale entries as well
 # as on new findings.
-mldsa/mldsa_caddq.o: dirty-return
-mldsa/mldsa_caddq.obj: dirty-return
 mldsa/mldsa_chknorm.o: dirty-return
 mldsa/mldsa_chknorm.obj: dirty-return
 mldsa/mldsa_decompose_32.o: dirty-return

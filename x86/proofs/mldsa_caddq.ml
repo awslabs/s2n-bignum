@@ -246,6 +246,7 @@ let mldsa_caddq_mc = define_assert_from_elf "mldsa_caddq_mc" "x86/mldsa/mldsa_ca
                            (* VPADDD (%_% ymm5) (%_% ymm5) (Memop Word256 (%% (rdi,992))) *)
   0xc5; 0xfd; 0x7f; 0xaf; 0xe0; 0x03; 0x00; 0x00;
                            (* VMOVDQA (Memop Word256 (%% (rdi,992))) (%_% ymm5) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 (*** BYTECODE END ***)
@@ -311,7 +312,7 @@ let mldsa_caddq_upper = prove
 let MLDSA_CADDQ_CORRECT = time prove
  (`forall a x pc.
         aligned 32 a /\
-        nonoverlapping (word pc,876) (a, 1024)
+        nonoverlapping (word pc,879) (a, 1024)
         ==> ensures x86
              (\s. bytes_loaded s (word pc) (BUTLAST mldsa_caddq_tmc) /\
                   read RIP s = word pc /\
@@ -320,7 +321,7 @@ let MLDSA_CADDQ_CORRECT = time prove
                       ==> read(memory :> bytes32(word_add a (word(4 * i)))) s =
                           x i) /\
                   (forall i. i < 256 ==> abs(ival(x i)) < &8380417))
-             (\s. read RIP s = word(pc + 875) /\
+             (\s. read RIP s = word(pc + 878) /\
                   (forall i. i < 256
                       ==> ival(read(memory :> bytes32
                                  (word_add a (word(4 * i)))) s) =
@@ -332,9 +333,12 @@ let MLDSA_CADDQ_CORRECT = time prove
                                  (word_add a (word(4 * i)))) s) < &8380417))
              (MAYCHANGE [RIP] ,, MAYCHANGE [events] ,,
               MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5] ,,
+              MAYCHANGE [ZMM6 :> tophalf; ZMM7 :> tophalf; ZMM8 :> tophalf; ZMM9 :> tophalf; ZMM10 :> tophalf; ZMM11 :> tophalf; ZMM12 :> tophalf; ZMM13 :> tophalf; ZMM14 :> tophalf; ZMM15 :> tophalf] ,,
+              MAYCHANGE [ZMM6 :> bottomhalf :> tophalf; ZMM7 :> bottomhalf :> tophalf; ZMM8 :> bottomhalf :> tophalf; ZMM9 :> bottomhalf :> tophalf; ZMM10 :> bottomhalf :> tophalf; ZMM11 :> bottomhalf :> tophalf; ZMM12 :> bottomhalf :> tophalf; ZMM13 :> bottomhalf :> tophalf; ZMM14 :> bottomhalf :> tophalf; ZMM15 :> bottomhalf :> tophalf] ,,
               MAYCHANGE [RAX] ,, MAYCHANGE SOME_FLAGS ,,
               MAYCHANGE [memory :> bytes(a,1024)])`,
 
+  X86_VZEROUPPER_QUARTERS_TAC(
   MAP_EVERY X_GEN_TAC [`a:int64`; `x:num->int32`; `pc:num`] THEN
   REWRITE_TAC[NONOVERLAPPING_CLAUSES; C_ARGUMENTS; fst MLDSA_CADDQ_TMC_EXEC] THEN
   DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC) THEN
@@ -354,12 +358,12 @@ let MLDSA_CADDQ_CORRECT = time prove
   MAP_EVERY (fun n ->
       X86_STEPS_TAC MLDSA_CADDQ_TMC_EXEC [n] THEN
       SIMD_SIMPLIFY_TAC[mldsa_caddq])
-             (1--132) THEN
+             (1--133) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
   REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o
      CONV_RULE(SIMD_SIMPLIFY_CONV[mldsa_caddq]) o
      CONV_RULE(READ_MEMORY_SPLIT_CONV 3) o
-     check (can (term_match [] `read qqq s132:int256 = xxx`) o concl))) THEN
+     check (can (term_match [] `read qqq s133:int256 = xxx`) o concl))) THEN
   CONV_TAC(ONCE_DEPTH_CONV EXPAND_CASES_CONV THENC
            ONCE_DEPTH_CONV NUM_MULT_CONV) THEN
   ASM_REWRITE_TAC[WORD_ADD_0] THEN
@@ -370,7 +374,7 @@ let MLDSA_CADDQ_CORRECT = time prove
   TRY(MATCH_MP_TAC mldsa_caddq_rem) THEN
   TRY(MATCH_MP_TAC mldsa_caddq_lower) THEN
   TRY(MATCH_MP_TAC mldsa_caddq_upper) THEN
-  ASM_REWRITE_TAC[]);;
+  ASM_REWRITE_TAC[]));;
 
 (* ------------------------------------------------------------------------- *)
 (* Subroutine correctness theorem (includes return)                          *)
@@ -451,7 +455,8 @@ let full_spec,public_vars = mk_safety_spec
 
 let MLDSA_CADDQ_SAFE = time prove
  (full_spec,
-  PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars MLDSA_CADDQ_TMC_EXEC);;
+  X86_VZEROUPPER_QUARTERS_TAC
+   (PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars MLDSA_CADDQ_TMC_EXEC));;
 
 let MLDSA_CADDQ_NOIBT_SUBROUTINE_SAFE = time prove
  (`exists f_events.

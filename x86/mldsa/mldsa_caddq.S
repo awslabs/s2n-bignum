@@ -82,6 +82,10 @@ S2N_BN_SYMBOL(mldsa_caddq):
         caddq_vector 960, ymm4
         caddq_vector 992, ymm5
 
+// Clear upper YMM state so that legacy SSE code in the caller avoids
+// SSE/AVX transition costs
+        vzeroupper
+
 #if WINDOWS_ABI
         CFI_POP(rsi)
         CFI_POP(rdi)
