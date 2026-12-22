@@ -49,9 +49,12 @@ let set_key_schedule = new_definition
       read(memory :> bytes32 (word_add key_ptr (word 240))) s = word 14)`;;
 
 (* The exported subroutine theorems take each key schedule as the list of its
-   15 round keys in memory, as the AES-GCM proofs take theirs
-   (aes128_gcm_enc.ml:2930), and are derived from the forms over the 15
-   separate round keys that set_key_schedule states. *)
+   15 round keys in memory, wordlist_from_memory(key_p,15) s = key, in lane
+   order, together with the rounds word at offset 240, and are derived from
+   the forms over the 15 separate round keys that set_key_schedule states.
+   The AES-GCM theorems (for example AES128_GCM_ENC_CORRECT) instead state
+   the list as MAP (word_reversefields 8) of a FIPS-order schedule, without
+   the rounds word. *)
 let LENGTH_EQ_15 = prove
  (`!l:A list.
      LENGTH l = 15
