@@ -32,6 +32,9 @@ make -C x86 fork-proofs PROOFS="p384/bignum_nonzero_6 tutorial/safety" PROOF_JOB
 # Check every proof target and tutorial, then the architecture's complete
 # theorem-name inventory (what CI runs).
 make -C x86 fork-proofs BUILD_JOBS=4 PROOF_JOBS=8
+
+# Stop at the first failed proof.
+make -C arm fork-proofs PROOFS="generic/word_min generic/word_max" PROOF_FAIL_FAST=1
 ```
 
 | Variable | Meaning | Default |
@@ -40,6 +43,7 @@ make -C x86 fork-proofs BUILD_JOBS=4 PROOF_JOBS=8
 | `PROOF_JOBS` | Concurrent proofs | 2 |
 | `BUILD_JOBS` | Concurrent compilations | `PROOF_JOBS` |
 | `PROOF_OUTPUT` | Fresh directory for the logs | a new temporary directory |
+| `PROOF_FAIL_FAST` | `1` stops the batch at the first failed proof | unset |
 
 The launcher prints the log directory, one line per proof as it compiles and as it finishes
 (`[ 57/361] ok generic/word_min (0.8 s)`, or `FAILED` with the first error line), the slowest
@@ -47,7 +51,8 @@ compiles and proofs, and the build and proof wall times. Build tools' own output
 for a step that fails. The batch runner
 publishes a log such as `arm/generic/word_min.correct` only after it has validated the proof. A
 failed proof makes Make fail. Its diagnostics are in `<target>.correct.partial`, or in `base.log`
-if the shared base failed. Compiled proofs are temporary. Make reuses assembly objects across
+if the shared base failed. Under GitHub Actions each failure is also reported as an `::error`
+annotation on the proof source as soon as it happens. Compiled proofs are temporary. Make reuses assembly objects across
 invocations.
 
 ### Prerequisites

@@ -100,7 +100,8 @@ def read_status(read_fd, on_status):
 def run_worker(args, base_log, on_status):
     """Run the worker in its own process group. However it ends, kill the
     group afterwards, so that no proof outlives the batch. That includes
-    children of a worker that crashed. Status lines go to on_status."""
+    children of a worker that crashed. Status lines go to on_status, which
+    returns True to stop the batch early."""
     read_fd, write_fd = os.pipe()
     env = dict(os.environ, PROOF_BATCH_STATUS=f"/dev/fd/{write_fd}")
     try:
@@ -109,7 +110,12 @@ def run_worker(args, base_log, on_status):
                                        start_new_session=True, pass_fds=(write_fd,), env=env)
     finally:
         os.close(write_fd)
-    reader = threading.Thread(target=read_status, args=(read_fd, on_status), daemon=True)
+    def handle(status, seconds, log):
+        if on_status(status, seconds, log):
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(process.pid, signal.SIGKILL)
+
+    reader = threading.Thread(target=read_status, args=(read_fd, handle), daemon=True)
     reader.start()
     try:
         return process.wait() == 0
@@ -120,14 +126,25 @@ def run_worker(args, base_log, on_status):
         reader.join()
 
 
-def run_batch(worker: Path, artifact_logs, jobs: int, base_log: Path) -> bool:
+def annotate(message: str, source=None) -> None:
+    """Show a failure on the GitHub Actions run page while the batch continues."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        location = f" file={source}," if source else " "
+        message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(f"::error{location}title=Proof failed::{message}", flush=True)
+
+
+def run_batch(worker: Path, artifact_logs, jobs: int, base_log: Path,
+              fail_fast: bool = False, sources=None) -> bool:
     """Publish each normally completed, error-free proof at its requested log.
 
     Supply fresh log paths. Failed proofs keep diagnostics under .partial.
     The worker's own output (startup, then failed-child status lines) goes
     to base_log. Standalone .native files share the concurrency limit with
     .cmxs plugins and are executed directly by a forked child. Prints one
-    line per finished proof, then failures and the slowest proofs.
+    line per finished proof, then failures and the slowest proofs. With
+    fail_fast, the first failed proof stops the batch. sources maps a log to
+    the proof source that GitHub annotations name.
     """
     tasks = []
     for artifact, log in artifact_logs:
@@ -139,6 +156,7 @@ def run_batch(worker: Path, artifact_logs, jobs: int, base_log: Path) -> bool:
     root = base_log.resolve().parent
     verdicts, reasons, seconds = {}, {}, {}
     width = len(str(len(tasks)))
+    stopped = []
 
     def on_status(status, elapsed, partial):
         if status == "ready":
@@ -157,6 +175,13 @@ def run_batch(worker: Path, artifact_logs, jobs: int, base_log: Path) -> bool:
         word = "ok" if verdicts[log] else "FAILED"
         print(f"[{len(verdicts):>{width}}/{len(tasks)}] {word} {name} ({elapsed:.1f} s)"
               + ("" if verdicts[log] else f": {reasons[log]}"), flush=True)
+        if verdicts[log] or stopped:
+            return False
+        annotate(f"{name}: {reasons[log]}", (sources or {}).get(log))
+        if fail_fast:
+            stopped.append(name)
+            print(f"Stopping the batch after the first failure ({name}).", flush=True)
+        return fail_fast
 
     args = [worker.resolve(), str(time.time()), str(jobs)]
     for artifact, _, partial, _ in tasks:
@@ -171,13 +196,16 @@ def run_batch(worker: Path, artifact_logs, jobs: int, base_log: Path) -> bool:
                 exited.rename(log)
             else:
                 ok = False
-                reason = reasons.get(log) or ("shared base failed" if not base_ok else "did not finish")
+                reason = reasons.get(log) or ("shared base failed" if not base_ok
+                                              else "stopped after the first failure" if stopped
+                                              else "did not finish")
                 failed.append(f"  {log.relative_to(root)}: {reason} (log {partial})")
         print_slowest("proofs", seconds)
         if failed:
             print(f"{len(failed)} of {len(tasks)} proofs failed:", *failed, sep="\n", flush=True)
         if not base_ok:
             print(f"The shared base reported an error, see {base_log}", flush=True)
+            annotate(f"The shared base reported an error, see {base_log.name}")
         return ok and base_ok
     finally:
         # Also on interruption: leave every unpublished proof where the

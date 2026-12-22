@@ -7,7 +7,8 @@ BUILD_JOBS ?= $(PROOF_JOBS)
 fork-proofs:
 	@python3 ../tools/proof_batch/run.py "$(notdir $(CURDIR))" \
 	    --holdir "$(HOLDIR)" --build-jobs "$(BUILD_JOBS)" --jobs "$(PROOF_JOBS)" \
-	    $(if $(PROOF_OUTPUT),--output "$(PROOF_OUTPUT)") $(PROOFS)
+	    $(if $(PROOF_OUTPUT),--output "$(PROOF_OUTPUT)") \
+	    $(if $(filter 1 true,$(PROOF_FAIL_FAST)),--fail-fast) $(PROOFS)
 
 # Conservatively check that no OCaml source redefines check_axioms, which
 # every proof footer calls. Only grep's "no matches" exit status passes.

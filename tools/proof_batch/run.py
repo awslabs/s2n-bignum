@@ -99,7 +99,10 @@ def check(args):
                     print(f"Standalone: {target}", flush=True)
         with phase("proof"):
             tasks = [(a, out / args.arch / t) for a, t in zip(artifacts, targets)]
-            if not run_batch(worker, tasks, args.jobs, out / "base.log"):
+            names = {(out / args.arch / t).resolve(): f"{args.arch}/{s}"
+                     for t, s in zip(targets, sources)}
+            if not run_batch(worker, tasks, args.jobs, out / "base.log",
+                             fail_fast=args.fail_fast, sources=names):
                 return 1
             if not args.targets:
                 subprocess.run(["tools/count-proofs.sh", args.arch, out / args.arch], check=True)
@@ -117,6 +120,7 @@ def main():
     parser.add_argument("--build-jobs", type=positive, help="concurrent compilations (defaults to --jobs)")
     parser.add_argument("--holdir", type=Path, default=Path(os.environ.get("HOLDIR", "~/hol-light")).expanduser())
     parser.add_argument("--output", type=Path, help="new directory for logs (default: temporary directory)")
+    parser.add_argument("--fail-fast", action="store_true", help="stop at the first failed proof")
     args = parser.parse_intermixed_args()
     # Turn SIGTERM and SIGHUP into exceptions, so runner.run_worker kills the worker group.
     for sig in (signal.SIGTERM, signal.SIGHUP):
