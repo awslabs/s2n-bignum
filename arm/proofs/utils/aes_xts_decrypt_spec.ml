@@ -30,11 +30,7 @@ d) P := PP XOR T
 
 *)
 
-let xts_init_tweak = new_definition
-  `xts_init_tweak (iv:int128) (key_schedule:int128 list) =
-     word_reversefields 8
-      (aes256_cipher (word_reversefields 8 iv)
-                     (MAP (word_reversefields 8) key_schedule))`;;
+(* T := AES-enc(Key2, i) is xts_init_tweak of aes_xts_common_spec.ml. *)
 
 (* AES-dec is the FIPS 197 aes256_inv_cipher of common/fips197.ml, on        *)
 (* lane-order blocks.  key_schedule is a decryption key schedule, from which *)
@@ -325,9 +321,6 @@ let AES256_INV_LANES_CONV =
               AES256_CIPHER_LANES_REDUCE_CONV ORELSEC
               AES256_DECRYPT_FIPS_KEY_SCHEDULE_REDUCE_CONV ORELSEC
               AES256_INV_CIPHER_LANES_REDUCE_CONV);;
-
-let XTS_INIT_TWEAK_CONV =
-  REWR_CONV xts_init_tweak THENC AES256_LANES_CONV;;
 
 (*
 (REWRITE_CONV [xts_tv_iv_tweak;KEY2] THENC XTS_INIT_TWEAK_CONV)
