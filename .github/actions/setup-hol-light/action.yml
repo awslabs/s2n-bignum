@@ -1,5 +1,5 @@
 name: Set up HOL Light
-description: Install opam and build the pinned HOL Light revision
+description: Install opam and build the pinned HOL Light revision, or restore a cached build
 inputs:
   linux-packages:
     description: Additional apt packages required by the job
@@ -24,7 +24,54 @@ runs:
         wget https://raw.githubusercontent.com/ocaml/opam/master/shell/install.sh
         chmod +x install.sh
         echo /usr/local/bin | sh ./install.sh --version 2.5.2
-        opam init --disable-sandboxing
+
+    # The opam root and HOL Light's local switch hold absolute paths and
+    # link against the image's libraries, so a build is only reused on the
+    # same image with the same home directory. HOL Light lives in $HOME, not
+    # the workspace, whose path differs between CodeBuild builds. macOS
+    # always builds: Homebrew can update the libraries underneath a cached
+    # switch.
+    - name: Compute the HOL Light cache key
+      id: key
+      if: runner.os == 'Linux'
+      shell: bash
+      env:
+        PIN_HASH: ${{ hashFiles('tools/hol-light-version.env', 'tools/setup-hol-light.sh', '.github/actions/setup-hol-light/action.yml') }}
+      run: |
+        . /etc/os-release
+        image="${ImageOS:-${CODEBUILD_BUILD_IMAGE:-unknown}}"
+        place=$(printf '%s' "$HOME" | sha256sum | cut -c1-16)
+        echo "key=hol-light-v1-$RUNNER_ARCH-$ID-$VERSION_ID-${image//[^A-Za-z0-9.]/_}-$place-$PIN_HASH" >> "$GITHUB_OUTPUT"
+
+    - name: Restore the HOL Light build
+      id: restore
+      if: runner.os == 'Linux'
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          ~/.opam
+          ~/hol-light
+        key: ${{ steps.key.outputs.key }}
+
+    - name: Check the restored HOL Light build
+      id: restored
+      if: steps.restore.outputs.cache-hit == 'true'
+      shell: bash
+      run: |
+        source tools/hol-light-version.env
+        if test "$(git -C ~/hol-light rev-parse HEAD)" = "$HOLLIGHT_COMMIT" \
+            && test -x ~/hol-light/hol.sh && test -f ~/hol-light/hol_lib.cmxa \
+            && opam exec --switch "$HOME/hol-light" -- ocamlfind ocamlopt -version; then
+          echo "usable=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "::warning::Discarding an unusable cached HOL Light build"
+          rm -rf ~/hol-light ~/.opam
+        fi
+
+    - name: Initialize opam
+      if: runner.os == 'Linux' && steps.restored.outputs.usable != 'true'
+      shell: bash
+      run: opam init --disable-sandboxing
 
     - name: Install opam on macOS
       if: runner.os == 'macOS'
@@ -34,7 +81,21 @@ runs:
         opam init -a
 
     - name: Build HOL Light
+      if: steps.restored.outputs.usable != 'true'
       shell: bash
-      run: |
-        bash tools/setup-hol-light.sh "$GITHUB_WORKSPACE/hol-light"
-        echo "HOLDIR=$GITHUB_WORKSPACE/hol-light" >> "$GITHUB_ENV"
+      run: bash tools/setup-hol-light.sh "$HOME/hol-light"
+
+    # Pull requests only read the cache, so a PR can neither fill the
+    # repository's cache quota nor plant a build that main would use.
+    - name: Save the HOL Light build
+      if: runner.os == 'Linux' && steps.restored.outputs.usable != 'true' && github.event_name != 'pull_request'
+      uses: actions/cache/save@v4
+      with:
+        path: |
+          ~/.opam
+          ~/hol-light
+        key: ${{ steps.key.outputs.key }}
+
+    - name: Set HOLDIR
+      shell: bash
+      run: echo "HOLDIR=$HOME/hol-light" >> "$GITHUB_ENV"
