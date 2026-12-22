@@ -18290,6 +18290,44 @@ int test_sha3_keccak4_f1600_alt(void)
   return 0;
 }
 
+int test_sha3_keccak4_f1600_avx512vl(void)
+{
+#ifndef __x86_64__
+  return 1;
+#else
+  uint64_t t, i;
+  uint64_t a[100], b[100], c[100];
+  printf("Testing sha3_keccak4_f1600_avx512vl with %d cases\n",tests);
+  for (t = 0; t < tests; ++t)
+   { random_bignum(100,a);
+     for (i = 0; i < 100; ++i) c[i] = a[i];
+     reference_keccak_f1600(b,a);
+     reference_keccak_f1600(b+25,a+25);
+     reference_keccak_f1600(b+50,a+50);
+     reference_keccak_f1600(b+75,a+75);
+     sha3_keccak4_f1600_avx512vl(c,keccak_RC);
+     for (i = 0; i < 100; ++i)
+      { if (b[i] != c[i])
+         { printf("Error in sha3_keccak4_f1600_avx512vl batch = %"PRIu64", element i = %"PRIu64"; "
+                  "code[i] = 0x%016"PRIx64" while reference[i] = 0x%016"PRIx64"\n",
+                  i/25,i%25,c[i],b[i]);
+           return 1;
+         }
+      }
+     if (VERBOSE)
+      { printf("OK: sha3_keccak4_f1600_avx512vl[0x%016"PRIx64",0x%016"PRIx64",...,"
+               "0x%016"PRIx64",0x%016"PRIx64"] = "
+               "[0x%016"PRIx64",0x%016"PRIx64",...,"
+               "0x%016"PRIx64",0x%016"PRIx64"]\n",
+               a[0],a[1],a[98],a[99],
+               c[0],c[1],c[98],c[99]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+#endif
+}
+
 int test_sha3_keccak4_f1600_alt2(void)
 {
 #ifdef __x86_64__
@@ -18322,6 +18360,48 @@ int test_sha3_keccak4_f1600_alt2(void)
                "0x%016"PRIx64",0x%016"PRIx64"]\n",
                a[0],a[1],a[23],a[24],
                c[0],c[1],c[23],c[24]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+#endif
+}
+
+int test_sha3_keccak8_f1600_avx512(void)
+{
+#ifndef __x86_64__
+  return 1;
+#else
+  uint64_t t, i;
+  uint64_t a[200], b[200], c[200];
+  printf("Testing sha3_keccak8_f1600_avx512 with %d cases\n",tests);
+  for (t = 0; t < tests; ++t)
+   { random_bignum(200,a);
+     for (i = 0; i < 200; ++i) c[i] = a[i];
+     reference_keccak_f1600(b,a);
+     reference_keccak_f1600(b+25,a+25);
+     reference_keccak_f1600(b+50,a+50);
+     reference_keccak_f1600(b+75,a+75);
+     reference_keccak_f1600(b+100,a+100);
+     reference_keccak_f1600(b+125,a+125);
+     reference_keccak_f1600(b+150,a+150);
+     reference_keccak_f1600(b+175,a+175);
+     sha3_keccak8_f1600_avx512(c,keccak_RC);
+     for (i = 0; i < 200; ++i)
+      { if (b[i] != c[i])
+         { printf("Error in sha3_keccak8_f1600_avx512 batch = %"PRIu64", element i = %"PRIu64"; "
+                  "code[i] = 0x%016"PRIx64" while reference[i] = 0x%016"PRIx64"\n",
+                  i/25,i%25,c[i],b[i]);
+           return 1;
+         }
+      }
+     if (VERBOSE)
+      { printf("OK: sha3_keccak8_f1600_avx512[0x%016"PRIx64",0x%016"PRIx64",...,"
+               "0x%016"PRIx64",0x%016"PRIx64"] = "
+               "[0x%016"PRIx64",0x%016"PRIx64",...,"
+               "0x%016"PRIx64",0x%016"PRIx64"]\n",
+               a[0],a[1],a[198],a[199],
+               c[0],c[1],c[198],c[199]);
       }
    }
   printf("All OK\n");
@@ -20398,6 +20478,8 @@ void functionaltest(int enabled,char *name,int (*f)(void))
 int main(int argc, char *argv[])
 { int bmi = get_arch_name() == ARCH_AARCH64 || supports_bmi2_and_adx();
   int avx2 = get_arch_name() == ARCH_AARCH64 || supports_avx2();
+  int avx512f = supports_avx512f();
+  int avx512vl = supports_avx512vl();
   int sha3 = get_arch_name() == ARCH_AARCH64 && supports_arm_sha3();
   int aes = get_arch_name() == ARCH_AARCH64 && supports_arm_aes();
   int arm = get_arch_name() == ARCH_AARCH64;
@@ -20797,6 +20879,18 @@ int main(int argc, char *argv[])
   functionaltest(all,"sha3_keccak_f1600",test_sha3_keccak_f1600);
   functionaltest(arm ? sha3 : avx2,"sha3_keccak4_f1600",test_sha3_keccak4_f1600);
   functionaltest(avx2,"sha3_keccak4_f1600_alt",test_sha3_keccak4_f1600_alt);
+
+  // Not every x86 machine that runs "make complete" has AVX-512, so these are
+  // left out where it is missing rather than counted as inapplicable.
+  if (get_arch_name() == ARCH_X86_64) {
+    if (avx512vl)
+      functionaltest(all,"sha3_keccak4_f1600_avx512vl",test_sha3_keccak4_f1600_avx512vl);
+    if (avx512f)
+      functionaltest(all,"sha3_keccak8_f1600_avx512",test_sha3_keccak8_f1600_avx512);
+    if (!avx512vl)
+      printf("Not testing the AVX-512 Keccak functions (no AVX-512F and AVX-512VL)\n");
+  }
+
   functionaltest(bmi,"sm2_montjadd",test_sm2_montjadd);
   functionaltest(all,"sm2_montjadd_alt",test_sm2_montjadd_alt);
   functionaltest(bmi,"sm2_montjdouble",test_sm2_montjdouble);
