@@ -883,6 +883,7 @@ void call_bignum_montinv_p256(void) repeat(bignum_montinv_p256(b0,b1))
 void call_bignum_inv_p384(void) repeat(bignum_inv_p384(b0,b1))
 void call_bignum_montinv_p384(void) repeat(bignum_montinv_p384(b0,b1))
 
+void call_bignum_inv_n521(void) repeat(bignum_inv_n521(b0,b1))
 void call_bignum_inv_p521(void) repeat(bignum_inv_p521(b0,b1))
 
 void call_bignum_inv_sm2(void) repeat(bignum_inv_sm2(b0,b1))
@@ -1864,6 +1865,7 @@ int main(int argc, char *argv[])
   timingtest(all,"bignum_inv_p25519",call_bignum_inv_p25519);
   timingtest(all,"bignum_inv_p256",call_bignum_inv_p256);
   timingtest(all,"bignum_inv_p384",call_bignum_inv_p384);
+  timingtest(all,"bignum_inv_n521",call_bignum_inv_n521);
   timingtest(all,"bignum_inv_p521",call_bignum_inv_p521);
   timingtest(all,"bignum_inv_sm2",call_bignum_inv_sm2);
   timingtest(bmi,"bignum_invsqrt_p25519",call_bignum_invsqrt_p25519);

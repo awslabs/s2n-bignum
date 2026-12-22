@@ -1357,6 +1357,22 @@ let subroutine_signatures = [
    ])
 );
 
+("bignum_inv_n521",
+  ([(*args*)
+     ("z", "uint64_t[static 9]", (*is const?*)"false");
+     ("x", "uint64_t[static 9]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("x", "9"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("z", "9"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
 ("bignum_inv_p25519",
   ([(*args*)
      ("z", "uint64_t[static 4]", (*is const?*)"false");
