@@ -374,6 +374,7 @@ let mldsa_nttunpack_mc = define_assert_from_elf "mldsa_nttunpack_mc" "x86/mldsa/
                            (* VMOVDQA (Memop Word256 (%% (rdi,960))) (%_% ymm3) *)
   0xc5; 0x7d; 0x7f; 0x9f; 0xe0; 0x03; 0x00; 0x00;
                            (* VMOVDQA (Memop Word256 (%% (rdi,992))) (%_% ymm11) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -417,20 +418,20 @@ let NTTUNPACK_UNORDER_EQUIV = prove
 let MLDSA_NTTUNPACK_CORRECT = prove
   (`forall a (l:int32 list) pc.
     aligned 32 a /\
-    nonoverlapping (word pc, 1171) (a, 1024)
+    nonoverlapping (word pc, 1174) (a, 1024)
     ==> ensures x86
          (\s. bytes_loaded s (word pc) (BUTLAST mldsa_nttunpack_tmc) /\
               read RIP s = word pc /\
               C_ARGUMENTS [a] s /\
               read (memory :> bytes(a, 1024)) s = num_of_wordlist l)
-         (\s. read RIP s = word (pc + 1170) /\
+         (\s. read RIP s = word (pc + 1173) /\
               (LENGTH l = 256
                ==> read (memory :> bytes(a, 1024)) s =
                    num_of_wordlist (unpack_nttunpack l)))
          (MAYCHANGE [events] ,,
           MAYCHANGE [memory :> bytes(a, 1024)] ,,
           MAYCHANGE [RIP] ,,
-          MAYCHANGE [ZMM3; ZMM4; ZMM5; ZMM6; ZMM7; ZMM8; ZMM9; ZMM10; ZMM11])`,
+          MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7; ZMM8; ZMM9; ZMM10; ZMM11; ZMM12; ZMM13; ZMM14; ZMM15])`,
 
   MAP_EVERY X_GEN_TAC [`a:int64`; `l:int32 list`; `pc:num`] THEN
   REWRITE_TAC[C_ARGUMENTS; NONOVERLAPPING_CLAUSES] THEN
@@ -438,7 +439,7 @@ let MLDSA_NTTUNPACK_CORRECT = prove
 
   ASM_CASES_TAC `LENGTH(l:int32 list) = 256` THENL
    [ASM_REWRITE_TAC[] THEN ENSURES_INIT_TAC "s0";
-    X86_SIM_TAC MLDSA_NTTUNPACK_TMC_EXEC (1--192)] THEN
+    X86_SIM_TAC MLDSA_NTTUNPACK_TMC_EXEC (1--193)] THEN
 
   UNDISCH_TAC
    `read(memory :> bytes(a,1024)) s0 = num_of_wordlist(l:int32 list)` THEN
@@ -461,7 +462,7 @@ let MLDSA_NTTUNPACK_CORRECT = prove
   MAP_EVERY (fun n ->
     X86_STEPS_TAC MLDSA_NTTUNPACK_TMC_EXEC [n] THEN
     SIMD_SIMPLIFY_TAC[])
-   (1--192) THEN
+   (1--193) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
 
   (* Extract all the memory writes from the execution *)
@@ -687,7 +688,7 @@ let full_spec,public_vars = mk_safety_spec
 let MLDSA_NTTUNPACK_SAFE = time prove
  (`exists f_events.
        forall e a pc.
-           aligned 32 a /\ nonoverlapping (word pc,1171) (a,1024)
+           aligned 32 a /\ nonoverlapping (word pc,1174) (a,1024)
            ==> ensures x86
                (\s.
                     bytes_loaded s (word pc) (BUTLAST mldsa_nttunpack_tmc) /\
@@ -695,7 +696,7 @@ let MLDSA_NTTUNPACK_SAFE = time prove
                     C_ARGUMENTS [a] s /\
                     read events s = e)
                (\s.
-                    read RIP s = word (pc + 1170) /\
+                    read RIP s = word (pc + 1173) /\
                     (exists e2.
                          read events s = APPEND e2 e /\
                          e2 = f_events a pc /\
@@ -704,7 +705,8 @@ let MLDSA_NTTUNPACK_SAFE = time prove
                 MAYCHANGE [memory :> bytes (a,1024)] ,,
                 MAYCHANGE [RIP] ,,
                 MAYCHANGE
-                [ZMM3; ZMM4; ZMM5; ZMM6; ZMM7; ZMM8; ZMM9; ZMM10; ZMM11])`,
+                [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7; ZMM8; ZMM9; ZMM10;
+                 ZMM11; ZMM12; ZMM13; ZMM14; ZMM15])`,
   ASSERT_CONCL_TAC full_spec THEN
   PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars MLDSA_NTTUNPACK_TMC_EXEC);;
 

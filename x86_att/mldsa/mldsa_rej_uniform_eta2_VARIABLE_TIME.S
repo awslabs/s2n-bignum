@@ -188,6 +188,9 @@ Lmldsa_rej_uniform_eta2_x86_high_nibble:
         jmp     Lmldsa_rej_uniform_eta2_x86_scalar
 
 Lmldsa_rej_uniform_eta2_x86_done:
+// Clear upper YMM state so that legacy SSE code in the caller avoids
+// SSE/AVX transition costs
+        vzeroupper
 
 #if WINDOWS_ABI
         CFI_STACKLOADU(%xmm6,0)

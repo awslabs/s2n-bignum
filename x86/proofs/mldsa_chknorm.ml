@@ -155,6 +155,7 @@ let mldsa_chknorm_mc = define_assert_from_elf "mldsa_chknorm_mc" "x86/mldsa/mlds
   0xc4; 0xe2; 0x7d; 0x17; 0xc9;
                            (* VPTEST (%_% ymm1) (%_% ymm1) *)
   0x0f; 0x95; 0xc0;        (* SETNE (% al) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -272,7 +273,7 @@ let WORD_JOIN_BYTE_BIT_TO_BITVAL = prove(
 
 let MLDSA_CHKNORM_CORRECT = prove(
  `forall a (x:num->int32) (bound:int32) pc.
-        nonoverlapping (word pc, 558) (a, 1024)
+        nonoverlapping (word pc, 561) (a, 1024)
         ==> ensures x86
              (\s. bytes_loaded s (word pc) (BUTLAST mldsa_chknorm_tmc) /\
                   read RIP s = word pc /\
@@ -281,11 +282,14 @@ let MLDSA_CHKNORM_CORRECT = prove(
                   (forall i. i < 256 ==>
                      read(memory :> bytes32(word_add a (word(4 * i)))) s = x i) /\
                   (forall i. i < 256 ==> abs(ival(x i)) < &2 pow 31))
-             (\s. read RIP s = word(pc + 557) /\
+             (\s. read RIP s = word(pc + 560) /\
                   read RAX s = word(bitval(~(forall i. i < 256 ==> abs(ival(x i)) < ival bound))))
              (MAYCHANGE [RIP] ,, MAYCHANGE [events] ,,
               MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5] ,,
+              MAYCHANGE [ZMM6 :> tophalf; ZMM7 :> tophalf; ZMM8 :> tophalf; ZMM9 :> tophalf; ZMM10 :> tophalf; ZMM11 :> tophalf; ZMM12 :> tophalf; ZMM13 :> tophalf; ZMM14 :> tophalf; ZMM15 :> tophalf] ,,
+              MAYCHANGE [ZMM6 :> bottomhalf :> tophalf; ZMM7 :> bottomhalf :> tophalf; ZMM8 :> bottomhalf :> tophalf; ZMM9 :> bottomhalf :> tophalf; ZMM10 :> bottomhalf :> tophalf; ZMM11 :> bottomhalf :> tophalf; ZMM12 :> bottomhalf :> tophalf; ZMM13 :> bottomhalf :> tophalf; ZMM14 :> bottomhalf :> tophalf; ZMM15 :> bottomhalf :> tophalf] ,,
               MAYCHANGE [RAX; RSI] ,, MAYCHANGE SOME_FLAGS)`,
+  X86_VZEROUPPER_QUARTERS_TAC(
   (* Bridge the CBMC-aligned universal-negation postcondition to the existential
      form that the rest of the proof reasons about. *)
   REWRITE_TAC[MESON[INT_NOT_LT; INT_GE]
@@ -343,7 +347,7 @@ let MLDSA_CHKNORM_CORRECT = prove(
   GEN_REWRITE_TAC TOP_SWEEP_CONV
     [MESON[] `~(exists i. i < n /\ P i) <=> (forall i. i < n ==> ~P i)`; DE_MORGAN_THM] THEN
   CONV_TAC (ONCE_DEPTH_CONV EXPAND_CASES_CONV) THEN
-  REPEAT AP_TERM_TAC THEN EQ_TAC THEN SIMP_TAC[]);;
+  REPEAT AP_TERM_TAC THEN EQ_TAC THEN SIMP_TAC[]));;
 
 (* ------------------------------------------------------------------------- *)
 (* Subroutine correctness theorem (includes return)                          *)
@@ -407,8 +411,9 @@ let MLDSA_CHKNORM_SAFE =
   (time prove
    (full_spec,
     REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; SOME_FLAGS] THEN
-    PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars
-      MLDSA_CHKNORM_TMC_EXEC));;
+    X86_VZEROUPPER_QUARTERS_TAC
+     (PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars
+      MLDSA_CHKNORM_TMC_EXEC)));;
 
 let MLDSA_CHKNORM_NOIBT_SUBROUTINE_SAFE = time prove
  (`exists f_events.

@@ -508,6 +508,7 @@ let mldsa_polyz_unpack_17_mc = define_assert_from_elf
   0xc5; 0xdd; 0xfa; 0xc0;  (* VPSUBD (%_% ymm0) (%_% ymm4) (%_% ymm0) *)
   0xc5; 0xfd; 0x7f; 0x87; 0xe0; 0x03; 0x00; 0x00;
                            (* VMOVDQA (Memop Word256 (%% (rdi,992))) (%_% ymm0) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -764,18 +765,21 @@ let MLDSA_POLYZ_UNPACK_17_CORRECT = prove
         aligned 32 r /\
         LENGTH l = 256 /\
         ALL (nonoverlapping (r,1024))
-            [(word pc,1611); (b,576)]
+            [(word pc,1614); (b,576)]
         ==> ensures x86
              (\s. bytes_loaded s (word pc) (BUTLAST mldsa_polyz_unpack_17_tmc) /\
                   read RIP s = word pc /\
                   C_ARGUMENTS [r; b] s /\
                   read(memory :> bytes(b,576)) s = num_of_wordlist l)
-             (\s. read RIP s = word(pc + 1610) /\
+             (\s. read RIP s = word(pc + 1613) /\
                   read(memory :> bytes(r,1024)) s = num_of_wordlist (MAP zunpack17 l))
              (MAYCHANGE [RIP] ,, MAYCHANGE [events] ,,
               MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5] ,,
+              MAYCHANGE [ZMM6 :> tophalf; ZMM7 :> tophalf; ZMM8 :> tophalf; ZMM9 :> tophalf; ZMM10 :> tophalf; ZMM11 :> tophalf; ZMM12 :> tophalf; ZMM13 :> tophalf; ZMM14 :> tophalf; ZMM15 :> tophalf] ,,
+              MAYCHANGE [ZMM6 :> bottomhalf :> tophalf; ZMM7 :> bottomhalf :> tophalf; ZMM8 :> bottomhalf :> tophalf; ZMM9 :> bottomhalf :> tophalf; ZMM10 :> bottomhalf :> tophalf; ZMM11 :> bottomhalf :> tophalf; ZMM12 :> bottomhalf :> tophalf; ZMM13 :> bottomhalf :> tophalf; ZMM14 :> bottomhalf :> tophalf; ZMM15 :> bottomhalf :> tophalf] ,,
               MAYCHANGE [RAX] ,, MAYCHANGE SOME_FLAGS ,,
               MAYCHANGE [memory :> bytes(r,1024)])`,
+  X86_VZEROUPPER_QUARTERS_TAC(
   MAP_EVERY X_GEN_TAC [`r:int64`; `b:int64`; `l:(18 word) list`; `pc:num`] THEN
   REWRITE_TAC[C_ARGUMENTS; SOME_FLAGS;
               NONOVERLAPPING_CLAUSES; ALL; fst MLDSA_POLYZ_UNPACK_17_EXEC] THEN
@@ -825,7 +829,7 @@ let MLDSA_POLYZ_UNPACK_17_CORRECT = prove
   MAP_EVERY (fun n ->
     X86_STEPS_TAC MLDSA_POLYZ_UNPACK_17_EXEC [n] THEN
     SIMD_SIMPLIFY_TAC [] THEN
-    ZUNPACK17_FOLD_TAC) (1--276) THEN
+    ZUNPACK17_FOLD_TAC) (1--277) THEN
 
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
 
@@ -856,7 +860,7 @@ let MLDSA_POLYZ_UNPACK_17_CORRECT = prove
   CONV_TAC(ONCE_DEPTH_CONV NUM_MULT_CONV) THEN
   RULE_ASSUM_TAC(CONV_RULE(ONCE_DEPTH_CONV NUM_MULT_CONV) o
                  REWRITE_RULE[BYTES256_WBYTES]) THEN
-  ASM_SIMP_TAC[GSYM POLYZ17_STORE]);;
+  ASM_SIMP_TAC[GSYM POLYZ17_STORE]));;
 
 (* ------------------------------------------------------------------------- *)
 (* Subroutine correctness                                                    *)
@@ -952,7 +956,8 @@ let MLDSA_POLYZ_UNPACK_17_SAFE =
   (time prove
    (full_spec,
     REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; SOME_FLAGS] THEN
-    PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars MLDSA_POLYZ_UNPACK_17_EXEC));;
+    X86_VZEROUPPER_QUARTERS_TAC
+     (PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars MLDSA_POLYZ_UNPACK_17_EXEC)));;
 
 let MLDSA_POLYZ_UNPACK_17_NOIBT_SUBROUTINE_SAFE = time prove
  (`exists f_events.

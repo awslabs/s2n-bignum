@@ -53,12 +53,12 @@ S2N_BN_SYMBOL(mldsa_reduce):
 
 // Load constants - poly_reduce only takes one parameter (the polynomial)
         movl    $8380417, %eax // MLDSA_Q
-        movd    %eax, %xmm0
+        vmovd   %eax, %xmm0
         vpbroadcastd %xmm0, %ymm0 // q in all lanes
 
         // Load offset constant inline to avoid PIE issues
         movl    $4194304, %eax // 1 << 22
-        movd    %eax, %xmm1
+        vmovd   %eax, %xmm1
         vpbroadcastd %xmm1, %ymm1 // off = _mm256_set1_epi32(1<<22)
 
 // Process all 32 vectors (256 coefficients) using NTT-style block processing
@@ -282,6 +282,10 @@ S2N_BN_SYMBOL(mldsa_reduce):
         vmovdqa %ymm9, 928(%rdi) // Store f29
         vmovdqa %ymm10, 960(%rdi) // Store f30
         vmovdqa %ymm11, 992(%rdi) // Store f31
+
+// Clear upper YMM state so that legacy SSE code in the caller, and the
+// Windows ABI register restores below, avoid SSE/AVX transition costs
+        vzeroupper
 
 #if WINDOWS_ABI
         CFI_STACKLOADU(%xmm6,0)

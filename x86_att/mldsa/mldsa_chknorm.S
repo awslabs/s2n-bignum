@@ -91,6 +91,10 @@ S2N_BN_SYMBOL(mldsa_chknorm):
         vptest  %ymm1, %ymm1
         setne   %al
 
+// Clear upper YMM state so that legacy SSE code in the caller avoids
+// SSE/AVX transition costs
+        vzeroupper
+
 #if WINDOWS_ABI
         CFI_POP(%rsi)
         CFI_POP(%rdi)

@@ -98,6 +98,7 @@ let mldsa_rej_uniform_mc = define_assert_from_elf
   0x44; 0x89; 0x04; 0x87;  (* MOV (Memop Doubleword (%%% (rdi,2,rax))) (% r8d) *)
   0x83; 0xc0; 0x01;        (* ADD (% eax) (Imm8 (word 1)) *)
   0xeb; 0xc3;              (* JMP (Imm8 (word 195)) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -1408,9 +1409,9 @@ let VAL_RCX_ADD3_ZX = prove
 let SCALAR_BODY_LEMMA = prove
  (`forall res buf table (inlist:(24 word)list) pc stackpointer N K i.
     LENGTH inlist = 280 /\
-    nonoverlapping (word pc, 243) (res, 1024) /\
-    nonoverlapping (word pc, 243) (buf, 840) /\
-    nonoverlapping (word pc, 243) (table, 2048) /\
+    nonoverlapping (word pc, 246) (res, 1024) /\
+    nonoverlapping (word pc, 246) (buf, 840) /\
+    nonoverlapping (word pc, 246) (table, 2048) /\
     nonoverlapping (res, 1024) (buf, 840) /\
     nonoverlapping (res, 1024) (table, 2048) /\
     24 * N <= 832 /\
@@ -2268,15 +2269,15 @@ let SCALAR_BODY_LEMMA = prove
           REWRITE_TAC[SOME_FLAGS] THEN MONOTONE_MAYCHANGE_TAC]]]]);;
 
 (* ========================================================================= *)
-(* Top-level MLDSA_REJ_UNIFORM_CORRECT proof.                                *)
+(* Loops, up to the final VZEROUPPER.                                      *)
 (* ========================================================================= *)
 
-let MLDSA_REJ_UNIFORM_CORRECT = prove
+let MLDSA_REJ_UNIFORM_LOOPS_CORRECT = prove
  (`forall res buf table (inlist:(24 word)list) pc.
     LENGTH inlist = 280 /\
-    nonoverlapping (word pc, 243) (res, 1024) /\
-    nonoverlapping (word pc, 243) (buf, 840) /\
-    nonoverlapping (word pc, 243) (table, 2048) /\
+    nonoverlapping (word pc, 246) (res, 1024) /\
+    nonoverlapping (word pc, 246) (buf, 840) /\
+    nonoverlapping (word pc, 246) (table, 2048) /\
     nonoverlapping (res, 1024) (buf, 840) /\
     nonoverlapping (res, 1024) (table, 2048)
     ==> ensures x86
@@ -3663,14 +3664,14 @@ let MLDSA_REJ_UNIFORM_CORRECT = prove
     (* Subgoal 3: Post-loop                                              *)
     (* ================================================================= *)
     (* ================================================================= *)
-    (* Subgoal 3: Post-loop (scalar loop + VZEROUPPER + RET)             *)
+    (* Subgoal 3: Post-loop (scalar loop up to the VZEROUPPER)           *)
     (*                                                                   *)
     (* Entry: pc+181 with REJ_SAMPLE(SUB_LIST(0,8*N)) accumulated.       *)
     (* Code structure:                                                   *)
-    (*   pc+181: CMP eax,256; JAE vzeroupper                             *)
-    (*   pc+188: CMP ecx,837; JA vzeroupper                              *)
+    (*   pc+181: CMP eax,256; JAE done                                   *)
+    (*   pc+188: CMP ecx,837; JA done                                    *)
     (*   pc+196..240: scalar coefficient loop (≤ 8 iterations)           *)
-    (*   pc+242: VZEROUPPER                                              *)
+    (*   pc+242: done: VZEROUPPER (stepped in MLDSA_REJ_UNIFORM_CORRECT) *)
     (*                                                                   *)
     (* Preparation: abbreviate outlist/outlen, establish bounds.         *)
     (* ================================================================= *)
@@ -3762,7 +3763,7 @@ let MLDSA_REJ_UNIFORM_CORRECT = prove
            is_eq(concl th)
         then ASSUME_TAC(CONV_RULE(RAND_CONV(DEPTH_CONV WORD_NUM_RED_CONV)) th)
         else failwith "not RIP") THEN
-      (* vzeroupper removed (was step 55); RIP is already at the RET. *)
+      (* RIP is at the VZEROUPPER, stepped in MLDSA_REJ_UNIFORM_CORRECT. *)
       ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
       CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
       SUBGOAL_THEN `SUB_LIST (0,256) (REJ_SAMPLE (inlist:(24 word)list)) =
@@ -3830,7 +3831,7 @@ let MLDSA_REJ_UNIFORM_CORRECT = prove
           let c = concl th in
           if is_conj c && (try can (find_term ((=) `LENGTH (REJ_SAMPLE (SUB_LIST (0,8 * N + K) (inlist:(24 word)list)))`)) c with _ -> false)
           then STRIP_ASSUME_TAC th else failwith "not inv") THEN
-        (* vzeroupper removed (was step 55); RIP is already at the RET. *)
+        (* RIP is at the VZEROUPPER, stepped in MLDSA_REJ_UNIFORM_CORRECT. *)
         ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
         CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
         (* The disjunct at K: either count-exit (256 <= outlen_K) or offset-exit (837 < 24*N+3*K) *)
@@ -3953,6 +3954,52 @@ let MLDSA_REJ_UNIFORM_CORRECT = prove
                 ACCEPT_TAC mem_hyp' (asl, w)
               with _ -> failwith "memory finalize failed")]]]]]);;
 
+(* Step the final VZEROUPPER after the loops. *)
+let MLDSA_REJ_UNIFORM_CORRECT = prove
+ (`forall res buf table (inlist:(24 word)list) pc.
+    LENGTH inlist = 280 /\
+    nonoverlapping (word pc, 246) (res, 1024) /\
+    nonoverlapping (word pc, 246) (buf, 840) /\
+    nonoverlapping (word pc, 246) (table, 2048) /\
+    nonoverlapping (res, 1024) (buf, 840) /\
+    nonoverlapping (res, 1024) (table, 2048)
+    ==> ensures x86
+         (\s. bytes_loaded s (word pc) (BUTLAST mldsa_rej_uniform_tmc) /\
+              read RIP s = word pc /\
+              C_ARGUMENTS [res; buf; table] s /\
+              read(memory :> bytes(buf,840)) s = num_of_wordlist inlist /\
+              read(memory :> bytes(table,2048)) s =
+                num_of_wordlist(mldsa_rej_uniform_table:byte list))
+         (\s. read RIP s = word(pc + 245) /\
+              let outlist = SUB_LIST(0,256) (REJ_SAMPLE inlist) in
+              let outlen = LENGTH outlist in
+              C_RETURN s = word outlen /\
+              read(memory :> bytes(res,4 * outlen)) s =
+                num_of_wordlist outlist)
+         (MAYCHANGE [RIP; RAX; RCX; R8; R9; R10] ,,
+          MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5] ,,
+          MAYCHANGE [ZMM6 :> tophalf; ZMM7 :> tophalf; ZMM8 :> tophalf; ZMM9 :> tophalf; ZMM10 :> tophalf; ZMM11 :> tophalf; ZMM12 :> tophalf; ZMM13 :> tophalf; ZMM14 :> tophalf; ZMM15 :> tophalf] ,,
+          MAYCHANGE [ZMM6 :> bottomhalf :> tophalf; ZMM7 :> bottomhalf :> tophalf; ZMM8 :> bottomhalf :> tophalf; ZMM9 :> bottomhalf :> tophalf; ZMM10 :> bottomhalf :> tophalf; ZMM11 :> bottomhalf :> tophalf; ZMM12 :> bottomhalf :> tophalf; ZMM13 :> bottomhalf :> tophalf; ZMM14 :> bottomhalf :> tophalf; ZMM15 :> bottomhalf :> tophalf] ,,
+          MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
+          MAYCHANGE [memory :> bytes(res,1024)])`,
+  REPEAT GEN_TAC THEN STRIP_TAC THEN
+  REWRITE_TAC[C_ARGUMENTS; SOME_FLAGS] THEN
+  X86_VZEROUPPER_QUARTERS_TAC(
+  ENSURES_INIT_TAC "s0" THEN
+  MP_TAC(SPECL [`res:int64`; `buf:int64`; `table:int64`;
+                `inlist:(24 word)list`; `pc:num`]
+    MLDSA_REJ_UNIFORM_LOOPS_CORRECT) THEN
+  ASM_REWRITE_TAC[C_ARGUMENTS; SOME_FLAGS] THEN
+  X86_BIGSTEP_TAC MLDSA_REJ_UNIFORM_EXEC "s1" THEN
+  RULE_ASSUM_TAC(CONV_RULE(DEPTH_CONV let_CONV)) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE[C_RETURN]) THEN
+  ABBREV_TAC
+    `outlen = LENGTH (SUB_LIST (0,256) (REJ_SAMPLE (inlist:(24 word)list)))` THEN
+  FIRST_X_ASSUM(CONJUNCTS_THEN ASSUME_TAC) THEN
+  X86_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC [2] THEN
+  ENSURES_FINAL_STATE_TAC THEN
+  CONV_TAC(DEPTH_CONV let_CONV) THEN ASM_REWRITE_TAC[C_RETURN]));;
+
 (* ========================================================================= *)
 (* Coefficient bound on the abstract output list                             *)
 (* SUB_LIST (0,256) (REJ_SAMPLE inlist). Every sampled coefficient is a      *)
@@ -4030,9 +4077,9 @@ let VAL_READ_BYTES32_FROM_WORDLIST = prove
 let MLDSA_REJ_UNIFORM_CORRECT_BOUND = prove
  (`forall res buf table (inlist:(24 word)list) pc.
     LENGTH inlist = 280 /\
-    nonoverlapping (word pc, 243) (res, 1024) /\
-    nonoverlapping (word pc, 243) (buf, 840) /\
-    nonoverlapping (word pc, 243) (table, 2048) /\
+    nonoverlapping (word pc, 246) (res, 1024) /\
+    nonoverlapping (word pc, 246) (buf, 840) /\
+    nonoverlapping (word pc, 246) (table, 2048) /\
     nonoverlapping (res, 1024) (buf, 840) /\
     nonoverlapping (res, 1024) (table, 2048)
     ==> ensures x86
@@ -4042,7 +4089,7 @@ let MLDSA_REJ_UNIFORM_CORRECT_BOUND = prove
               read(memory :> bytes(buf,840)) s = num_of_wordlist inlist /\
               read(memory :> bytes(table,2048)) s =
                 num_of_wordlist(mldsa_rej_uniform_table:byte list))
-         (\s. read RIP s = word(pc + 242) /\
+         (\s. read RIP s = word(pc + 245) /\
               let outlist = SUB_LIST(0,256) (REJ_SAMPLE inlist) in
               let outlen = LENGTH outlist in
               C_RETURN s = word outlen /\
@@ -4053,13 +4100,15 @@ let MLDSA_REJ_UNIFORM_CORRECT_BOUND = prove
                                  (word_add res (word(4 * i)))) s) < 8380417))
          (MAYCHANGE [RIP; RAX; RCX; R8; R9; R10] ,,
           MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5] ,,
+          MAYCHANGE [ZMM6 :> tophalf; ZMM7 :> tophalf; ZMM8 :> tophalf; ZMM9 :> tophalf; ZMM10 :> tophalf; ZMM11 :> tophalf; ZMM12 :> tophalf; ZMM13 :> tophalf; ZMM14 :> tophalf; ZMM15 :> tophalf] ,,
+          MAYCHANGE [ZMM6 :> bottomhalf :> tophalf; ZMM7 :> bottomhalf :> tophalf; ZMM8 :> bottomhalf :> tophalf; ZMM9 :> bottomhalf :> tophalf; ZMM10 :> bottomhalf :> tophalf; ZMM11 :> bottomhalf :> tophalf; ZMM12 :> bottomhalf :> tophalf; ZMM13 :> bottomhalf :> tophalf; ZMM14 :> bottomhalf :> tophalf; ZMM15 :> bottomhalf :> tophalf] ,,
           MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
           MAYCHANGE [memory :> bytes(res,1024)])`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   MATCH_MP_TAC ENSURES_STRENGTHEN_POST_X86 THEN
   EXISTS_TAC
    `\s:x86state.
-      read RIP s = word(pc + 242) /\
+      read RIP s = word(pc + 245) /\
       (let outlist = SUB_LIST(0,256) (REJ_SAMPLE (inlist:(24 word)list)) in
        let outlen = LENGTH outlist in
        C_RETURN s = word outlen /\
@@ -4277,9 +4326,9 @@ let DISCHARGE_MEMSAFE_ASM_TAC:tactic =
 let SCALAR_BODY_LEMMA_MEMSAFE = prove
  (`forall res buf table (inlist:(24 word)list) e pc stackpointer N K i.
     LENGTH inlist = 280 /\
-    nonoverlapping (word pc, 243) (res, 1024) /\
-    nonoverlapping (word pc, 243) (buf, 840) /\
-    nonoverlapping (word pc, 243) (table, 2048) /\
+    nonoverlapping (word pc, 246) (res, 1024) /\
+    nonoverlapping (word pc, 246) (buf, 840) /\
+    nonoverlapping (word pc, 246) (table, 2048) /\
     nonoverlapping (res, 1024) (buf, 840) /\
     nonoverlapping (res, 1024) (table, 2048) /\
     24 * N <= 832 /\
@@ -5148,12 +5197,12 @@ let SCALAR_BODY_LEMMA_MEMSAFE = prove
           REWRITE_TAC[SOME_FLAGS] THEN MONOTONE_MAYCHANGE_TAC]]]]);;
 
 
-let MLDSA_REJ_UNIFORM_MEMSAFE = prove
+let MLDSA_REJ_UNIFORM_LOOPS_MEMSAFE = prove
  (`forall res buf table (inlist:(24 word)list) e pc.
     LENGTH inlist = 280 /\
-    nonoverlapping (word pc, 243) (res, 1024) /\
-    nonoverlapping (word pc, 243) (buf, 840) /\
-    nonoverlapping (word pc, 243) (table, 2048) /\
+    nonoverlapping (word pc, 246) (res, 1024) /\
+    nonoverlapping (word pc, 246) (buf, 840) /\
+    nonoverlapping (word pc, 246) (table, 2048) /\
     nonoverlapping (res, 1024) (buf, 840) /\
     nonoverlapping (res, 1024) (table, 2048)
     ==> ensures x86
@@ -7063,6 +7112,47 @@ let MLDSA_REJ_UNIFORM_MEMSAFE = prove
                      else NO_TAC
                    with _ -> NO_TAC))) (asl, w))]]]]]);;
 
+(* Step the final VZEROUPPER after the loops. *)
+let MLDSA_REJ_UNIFORM_MEMSAFE = prove
+ (`forall res buf table (inlist:(24 word)list) e pc.
+    LENGTH inlist = 280 /\
+    nonoverlapping (word pc, 246) (res, 1024) /\
+    nonoverlapping (word pc, 246) (buf, 840) /\
+    nonoverlapping (word pc, 246) (table, 2048) /\
+    nonoverlapping (res, 1024) (buf, 840) /\
+    nonoverlapping (res, 1024) (table, 2048)
+    ==> ensures x86
+         (\s. bytes_loaded s (word pc) (BUTLAST mldsa_rej_uniform_tmc) /\
+              read RIP s = word pc /\
+              C_ARGUMENTS [res; buf; table] s /\
+              read(memory :> bytes(buf,840)) s = num_of_wordlist inlist /\
+              read(memory :> bytes(table,2048)) s =
+                num_of_wordlist(mldsa_rej_uniform_table:byte list) /\
+              read events s = e)
+         (\s. read RIP s = word(pc + 245) /\
+              (exists e2.
+                 read events s = APPEND e2 e /\
+                 memaccess_inbounds e2
+                   [buf,840; table,2048]
+                   [res,1024]))
+         (MAYCHANGE [RIP; RAX; RCX; R8; R9; R10] ,,
+          MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5] ,,
+          MAYCHANGE [ZMM6 :> tophalf; ZMM7 :> tophalf; ZMM8 :> tophalf; ZMM9 :> tophalf; ZMM10 :> tophalf; ZMM11 :> tophalf; ZMM12 :> tophalf; ZMM13 :> tophalf; ZMM14 :> tophalf; ZMM15 :> tophalf] ,,
+          MAYCHANGE [ZMM6 :> bottomhalf :> tophalf; ZMM7 :> bottomhalf :> tophalf; ZMM8 :> bottomhalf :> tophalf; ZMM9 :> bottomhalf :> tophalf; ZMM10 :> bottomhalf :> tophalf; ZMM11 :> bottomhalf :> tophalf; ZMM12 :> bottomhalf :> tophalf; ZMM13 :> bottomhalf :> tophalf; ZMM14 :> bottomhalf :> tophalf; ZMM15 :> bottomhalf :> tophalf] ,,
+          MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
+          MAYCHANGE [memory :> bytes(res,1024)])`,
+  REPEAT GEN_TAC THEN STRIP_TAC THEN
+  REWRITE_TAC[C_ARGUMENTS; SOME_FLAGS] THEN
+  X86_VZEROUPPER_QUARTERS_TAC(
+  ENSURES_INIT_TAC "s0" THEN
+  MP_TAC(SPECL [`res:int64`; `buf:int64`; `table:int64`;
+                `inlist:(24 word)list`; `e:(uarch_event)list`; `pc:num`]
+    MLDSA_REJ_UNIFORM_LOOPS_MEMSAFE) THEN
+  ASM_REWRITE_TAC[C_ARGUMENTS; SOME_FLAGS] THEN
+  X86_BIGSTEP_TAC MLDSA_REJ_UNIFORM_EXEC "s1" THEN
+  X86_STEPS_TAC MLDSA_REJ_UNIFORM_EXEC [2] THEN
+  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]));;
+
 (* ------------------------------------------------------------------------- *)
 (* Subroutine variants for memory safety.                                    *)
 (* ------------------------------------------------------------------------- *)
@@ -7193,8 +7283,9 @@ let MLDSA_REJ_UNIFORM_NOIBT_WINDOWS_SUBROUTINE_CORRECT_NOBOUND = prove
   REWRITE_TAC[WINDOWS_MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN
 
   (* The body only uses volatile xmm0-xmm4, so the new prologue/epilogue only
-     saves/restores rdi/rsi. The nonvolatile xmm6-xmm15 are never touched, so
-     their preservation is automatic and needs no ENSURES_PRESERVED_TAC. *)
+     saves/restores rdi/rsi. The final VZEROUPPER only changes the upper bits
+     of xmm6-xmm15, which the Windows ABI frame allows, so no
+     ENSURES_PRESERVED_TAC is needed for them. *)
   ENSURES_PRESERVED_TAC "rdi_init" `RDI` THEN
   ENSURES_PRESERVED_TAC "rsi_init" `RSI` THEN
 
@@ -7381,8 +7472,9 @@ let MLDSA_REJ_UNIFORM_NOIBT_WINDOWS_SUBROUTINE_SAFE = time prove
   REWRITE_TAC[WINDOWS_MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN
 
   (* The body only uses volatile xmm0-xmm4, so the new prologue/epilogue only
-     saves/restores rdi/rsi. The nonvolatile xmm6-xmm15 are never touched, so
-     their preservation is automatic and needs no ENSURES_PRESERVED_TAC. *)
+     saves/restores rdi/rsi. The final VZEROUPPER only changes the upper bits
+     of xmm6-xmm15, which the Windows ABI frame allows, so no
+     ENSURES_PRESERVED_TAC is needed for them. *)
   ENSURES_PRESERVED_TAC "rdi_init" `RDI` THEN
   ENSURES_PRESERVED_TAC "rsi_init" `RSI` THEN
 

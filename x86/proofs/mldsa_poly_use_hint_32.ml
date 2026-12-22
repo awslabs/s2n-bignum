@@ -119,6 +119,7 @@ let mldsa_poly_use_hint_32_mc = define_assert_from_elf
   0x48; 0x3d; 0x00; 0x04; 0x00; 0x00;
                            (* CMP (% rax) (Imm32 (word 1024)) *)
   0x75; 0x94;              (* JNE (Imm8 (word 148)) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 (* BYTECODE END *)
@@ -1030,7 +1031,7 @@ let MLDSA_POLY_USE_HINT_32_BODY_BLOCK_TAC : tactic =
 let MLDSA_POLY_USE_HINT_32_BLOCK_CORRECT = prove
  (`forall a h xb yb pc.
     aligned 32 a /\ aligned 32 h /\
-    nonoverlapping (word pc, 0xbc) (a, 1024) /\ nonoverlapping (a, 1024) (h, 1024) /\
+    nonoverlapping (word pc, 0xbf) (a, 1024) /\ nonoverlapping (a, 1024) (h, 1024) /\
     (forall b k. b < 32 /\ k < 8 ==> val(word_subword (yb b:int256) (32*k,32):int32) <= 1)
     ==> ensures x86
           (\s. bytes_loaded s (word pc) (BUTLAST mldsa_poly_use_hint_32_tmc) /\
@@ -1038,7 +1039,7 @@ let MLDSA_POLY_USE_HINT_32_BLOCK_CORRECT = prove
                C_ARGUMENTS [a; h] s /\
                (forall b. b < 32 ==> read(memory :> bytes256(word_add a (word(32 * b)))) s = xb b) /\
                (forall b. b < 32 ==> read(memory :> bytes256(word_add h (word(32 * b)))) s = yb b))
-          (\s. read RIP s = word(pc + 0xbc) /\
+          (\s. read RIP s = word(pc + 0xbf) /\
                (forall b. b < 32 ==>
                       read(memory :> bytes256(word_add a (word(32 * b)))) s =
                         simd8 mldsa_use_hint_32_x86_asm (xb b) (yb b)))
@@ -1046,7 +1047,10 @@ let MLDSA_POLY_USE_HINT_32_BLOCK_CORRECT = prove
            MAYCHANGE [RAX; RCX; RDI; RSI; R8; R9] ,,
            MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5;
                       ZMM6; ZMM7; ZMM8; ZMM9; ZMM10; ZMM11] ,,
+           MAYCHANGE [ZMM12 :> tophalf; ZMM13 :> tophalf; ZMM14 :> tophalf; ZMM15 :> tophalf] ,,
+           MAYCHANGE [ZMM12 :> bottomhalf :> tophalf; ZMM13 :> bottomhalf :> tophalf; ZMM14 :> bottomhalf :> tophalf; ZMM15 :> bottomhalf :> tophalf] ,,
            MAYCHANGE SOME_FLAGS ,, MAYCHANGE [memory :> bytes(a, 1024)])`,
+  X86_VZEROUPPER_QUARTERS_TAC(
   MAP_EVERY X_GEN_TAC [`a:int64`;`h:int64`;`xb:num->int256`;`yb:num->int256`;`pc:num`] THEN
   REWRITE_TAC[C_ARGUMENTS; NONOVERLAPPING_CLAUSES; ALL;
               fst MLDSA_POLY_USE_HINT_32_EXEC] THEN
@@ -1090,9 +1094,9 @@ let MLDSA_POLY_USE_HINT_32_BLOCK_CORRECT = prove
    (* EXIT: the invariant at i = 32 is the postcondition. *)
    REWRITE_TAC[ARITH_RULE `32 <= b /\ b < 32 <=> F`] THEN
    ENSURES_INIT_TAC "s0" THEN
-   X86_STEPS_TAC MLDSA_POLY_USE_HINT_32_EXEC (1--1) THEN
+   X86_STEPS_TAC MLDSA_POLY_USE_HINT_32_EXEC (1--2) THEN
    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[]
-  ]);;
+  ]));;
 
 (* ------------------------------------------------------------------------- *)
 (* Core correctness theorem (coefficient form, FIPS 204 UseHint).            *)
@@ -1104,7 +1108,7 @@ let MLDSA_POLY_USE_HINT_32_BLOCK_CORRECT = prove
 let MLDSA_POLY_USE_HINT_32_CORRECT = prove
  (`forall a h x y pc.
     aligned 32 a /\ aligned 32 h /\
-    nonoverlapping (word pc, 0xbc) (a, 1024) /\ nonoverlapping (a, 1024) (h, 1024)
+    nonoverlapping (word pc, 0xbf) (a, 1024) /\ nonoverlapping (a, 1024) (h, 1024)
     ==> ensures x86
           (\s. bytes_loaded s (word pc) (BUTLAST mldsa_poly_use_hint_32_tmc) /\
                read RIP s = word pc /\
@@ -1113,7 +1117,7 @@ let MLDSA_POLY_USE_HINT_32_CORRECT = prove
                (forall i. i < 256 ==> read(memory :> bytes32(word_add h (word(4 * i)))) s = y i) /\
                (forall i. i < 256 ==> val(x i:int32) < 8380417) /\
                (forall i. i < 256 ==> val(y i:int32) <= 1))
-          (\s. read RIP s = word(pc + 0xbc) /\
+          (\s. read RIP s = word(pc + 0xbf) /\
                (forall i. i < 256 ==>
                       read(memory :> bytes32(word_add a (word(4 * i)))) s =
                         word(mldsa_use_hint_32 (val(y i)) (val(x i)))) /\
@@ -1123,6 +1127,8 @@ let MLDSA_POLY_USE_HINT_32_CORRECT = prove
            MAYCHANGE [RAX; RCX; RDI; RSI; R8; R9] ,,
            MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5;
                       ZMM6; ZMM7; ZMM8; ZMM9; ZMM10; ZMM11] ,,
+           MAYCHANGE [ZMM12 :> tophalf; ZMM13 :> tophalf; ZMM14 :> tophalf; ZMM15 :> tophalf] ,,
+           MAYCHANGE [ZMM12 :> bottomhalf :> tophalf; ZMM13 :> bottomhalf :> tophalf; ZMM14 :> bottomhalf :> tophalf; ZMM15 :> bottomhalf :> tophalf] ,,
            MAYCHANGE SOME_FLAGS ,, MAYCHANGE [memory :> bytes(a, 1024)])`,
   MAP_EVERY X_GEN_TAC [`a:int64`;`h:int64`;`x:num->int32`;`y:num->int32`;`pc:num`] THEN
   STRIP_TAC THEN
@@ -1137,7 +1143,7 @@ let MLDSA_POLY_USE_HINT_32_CORRECT = prove
          C_ARGUMENTS [a; h] s /\
          (forall b. b < 32 ==> read(memory :> bytes256(word_add a (word(32 * b)))) s = pack8 x b) /\
          (forall b. b < 32 ==> read(memory :> bytes256(word_add h (word(32 * b)))) s = pack8 y b)`;
-    `\s. read RIP s = word(pc + 0xbc) /\
+    `\s. read RIP s = word(pc + 0xbf) /\
          (forall b. b < 32 ==>
                 read(memory :> bytes256(word_add a (word(32 * b)))) s =
                   simd8 mldsa_use_hint_32_x86_asm (pack8 x b) (pack8 y b))`] THEN
@@ -1311,10 +1317,11 @@ let MLDSA_POLY_USE_HINT_32_SAFE =
   (time prove
    (full_spec,
     REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; SOME_FLAGS] THEN
-    GEN_PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars
+    X86_VZEROUPPER_QUARTERS_TAC
+    (GEN_PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars
       ~tac_before_maychange_simp:NORMALIZE_AND_EXPAND_YMM_TAC
       MLDSA_POLY_USE_HINT_32_EXEC
-      [BYTES_LOADED_APPEND_CLAUSE] X86_SINGLE_STEP_TAC));;
+      [BYTES_LOADED_APPEND_CLAUSE] X86_SINGLE_STEP_TAC)));;
 
 let MLDSA_POLY_USE_HINT_32_NOIBT_SUBROUTINE_SAFE = time prove
  (`exists f_events.

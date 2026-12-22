@@ -111,6 +111,10 @@ S2N_BN_SYMBOL(mldsa_nttunpack):
         nttunpack_64_coefficients 512
         nttunpack_64_coefficients 768
 
+// Clear upper YMM state so that legacy SSE code in the caller avoids
+// SSE/AVX transition costs
+        vzeroupper
+
 #if WINDOWS_ABI
         CFI_STACKLOADU(%xmm6,0)
         CFI_STACKLOADU(%xmm7,16)

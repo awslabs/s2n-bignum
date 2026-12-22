@@ -112,6 +112,10 @@ S2N_BN_SYMBOL(mlkem_mulcache_compute_x86):
  vmovdqa %ymm7, 192(%rdi)
  vmovdqa %ymm8, 224(%rdi)
 
+// Clear upper YMM state so that legacy SSE code in the caller avoids
+// SSE/AVX transition costs
+ vzeroupper
+
 #if WINDOWS_ABI
   CFI_STACKLOADU(%xmm6,0)
   CFI_STACKLOADU(%xmm7,16)

@@ -18,12 +18,12 @@ let mldsa_reduce_mc = define_assert_from_elf "mldsa_reduce_mc" "x86/mldsa/mldsa_
   0xf3; 0x0f; 0x1e; 0xfa;  (* ENDBR64 *)
   0xb8; 0x01; 0xe0; 0x7f; 0x00;
                            (* MOV (% eax) (Imm32 (word 8380417)) *)
-  0x66; 0x0f; 0x6e; 0xc0;  (* MOVD (%_% xmm0) (% eax) *)
+  0xc5; 0xf9; 0x6e; 0xc0;  (* VMOVD (%_% xmm0) (% eax) *)
   0xc4; 0xe2; 0x7d; 0x58; 0xc0;
                            (* VPBROADCASTD (%_% ymm0) (%_% xmm0) *)
   0xb8; 0x00; 0x00; 0x40; 0x00;
                            (* MOV (% eax) (Imm32 (word 4194304)) *)
-  0x66; 0x0f; 0x6e; 0xc8;  (* MOVD (%_% xmm1) (% eax) *)
+  0xc5; 0xf9; 0x6e; 0xc8;  (* VMOVD (%_% xmm1) (% eax) *)
   0xc4; 0xe2; 0x7d; 0x58; 0xc9;
                            (* VPBROADCASTD (%_% ymm1) (%_% xmm1) *)
   0xc5; 0xfd; 0x6f; 0x27;  (* VMOVDQA (%_% ymm4) (Memop Word256 (%% (rdi,0))) *)
@@ -376,6 +376,7 @@ let mldsa_reduce_mc = define_assert_from_elf "mldsa_reduce_mc" "x86/mldsa/mldsa_
                            (* VMOVDQA (Memop Word256 (%% (rdi,960))) (%_% ymm10) *)
   0xc5; 0x7d; 0x7f; 0x9f; 0xe0; 0x03; 0x00; 0x00;
                            (* VMOVDQA (Memop Word256 (%% (rdi,992))) (%_% ymm11) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -413,7 +414,7 @@ let MLDSA_BARRED_CONGBOUND = prove
 let MLDSA_REDUCE_BARRED = prove
  (`forall a x pc.
         aligned 32 a /\
-        nonoverlapping (word pc,0x482) (a, 1024)
+        nonoverlapping (word pc,0x485) (a, 1024)
         ==> ensures x86
              (\s. bytes_loaded s (word pc) (BUTLAST mldsa_reduce_tmc) /\
                   read RIP s = word pc /\
@@ -421,7 +422,7 @@ let MLDSA_REDUCE_BARRED = prove
                   forall i. i < 256
                       ==> read(memory :> bytes32(word_add a (word(4 * i)))) s =
                           x i)
-             (\s. read RIP s = word(pc + 0x482) /\
+             (\s. read RIP s = word(pc + 0x485) /\
                   forall i. i < 256
                       ==> ival(read(memory :> bytes32
                                  (word_add a (word(4 * i)))) s) =
@@ -429,9 +430,12 @@ let MLDSA_REDUCE_BARRED = prove
              (MAYCHANGE [RIP] ,, MAYCHANGE [events] ,,
               MAYCHANGE [ZMM0; ZMM1; ZMM4; ZMM5; ZMM6; ZMM7; ZMM8; ZMM9; ZMM10;
                          ZMM11; ZMM12; ZMM13; ZMM14; ZMM15] ,,
+              MAYCHANGE [ZMM2 :> tophalf; ZMM3 :> tophalf] ,,
+              MAYCHANGE [ZMM2 :> bottomhalf :> tophalf; ZMM3 :> bottomhalf :> tophalf] ,,
               MAYCHANGE [RAX] ,, MAYCHANGE SOME_FLAGS ,,
               MAYCHANGE [memory :> bytes(a,1024)])`,
 
+  X86_VZEROUPPER_QUARTERS_TAC(
   MAP_EVERY X_GEN_TAC [`a:int64`; `x:num->int32`; `pc:num`] THEN
 
   REWRITE_TAC[NONOVERLAPPING_CLAUSES; C_ARGUMENTS; fst MLDSA_REDUCE_TMC_EXEC] THEN
@@ -463,7 +467,7 @@ let MLDSA_REDUCE_BARRED = prove
    MAP_EVERY (fun n ->
       X86_STEPS_TAC MLDSA_REDUCE_TMC_EXEC [n] THEN
       SIMD_SIMPLIFY_TAC[mldsa_barred])
-             (1--198) THEN
+             (1--199) THEN
 
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
 
@@ -472,14 +476,14 @@ let MLDSA_REDUCE_BARRED = prove
   REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o
      CONV_RULE(SIMD_SIMPLIFY_CONV[mldsa_barred]) o
      CONV_RULE(READ_MEMORY_SPLIT_CONV 3) o
-     check (can (term_match [] `read qqq s198:int256 = xxx`) o concl))) THEN
+     check (can (term_match [] `read qqq s199:int256 = xxx`) o concl))) THEN
 
   (*** Now the result is just a replicated instance of our lemma ***)
 
   CONV_TAC(EXPAND_CASES_CONV THENC ONCE_DEPTH_CONV NUM_MULT_CONV) THEN
   ASM_REWRITE_TAC[WORD_ADD_0] THEN
-  DISCARD_STATE_TAC "s198" THEN
-  REWRITE_TAC[GSYM mldsa_barred]);;
+  DISCARD_STATE_TAC "s199" THEN
+  REWRITE_TAC[GSYM mldsa_barred]));;
 
 (* Given the input range hypothesis (each coefficient <= 0x7fbfffff, which     *)
 (* rules out the top 0x400000 positive values where the internal rounding      *)
@@ -488,7 +492,7 @@ let MLDSA_REDUCE_BARRED = prove
 let MLDSA_REDUCE_CORRECT = prove
  (`forall a x pc.
         aligned 32 a /\
-        nonoverlapping (word pc,0x482) (a, 1024)
+        nonoverlapping (word pc,0x485) (a, 1024)
         ==> ensures x86
              (\s. bytes_loaded s (word pc) (BUTLAST mldsa_reduce_tmc) /\
                   read RIP s = word pc /\
@@ -497,7 +501,7 @@ let MLDSA_REDUCE_CORRECT = prove
                   forall i. i < 256
                       ==> read(memory :> bytes32(word_add a (word(4 * i)))) s =
                           x i)
-             (\s. read RIP s = word(pc + 0x482) /\
+             (\s. read RIP s = word(pc + 0x485) /\
                   forall i. i < 256
                       ==> let zi = read(memory :> bytes32
                                  (word_add a (word(4 * i)))) s in
@@ -506,6 +510,8 @@ let MLDSA_REDUCE_CORRECT = prove
              (MAYCHANGE [RIP] ,, MAYCHANGE [events] ,,
               MAYCHANGE [ZMM0; ZMM1; ZMM4; ZMM5; ZMM6; ZMM7; ZMM8; ZMM9; ZMM10;
                          ZMM11; ZMM12; ZMM13; ZMM14; ZMM15] ,,
+              MAYCHANGE [ZMM2 :> tophalf; ZMM3 :> tophalf] ,,
+              MAYCHANGE [ZMM2 :> bottomhalf :> tophalf; ZMM3 :> bottomhalf :> tophalf] ,,
               MAYCHANGE [RAX] ,, MAYCHANGE SOME_FLAGS ,,
               MAYCHANGE [memory :> bytes(a,1024)])`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN

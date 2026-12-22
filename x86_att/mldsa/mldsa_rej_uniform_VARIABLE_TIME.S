@@ -119,6 +119,9 @@ Lmldsa_rej_uniform_VARIABLE_TIME_x86_scalar:
         jmp     Lmldsa_rej_uniform_VARIABLE_TIME_x86_scalar
 
 Lmldsa_rej_uniform_VARIABLE_TIME_x86_done:
+// Clear upper YMM state so that legacy SSE code in the caller avoids
+// SSE/AVX transition costs
+        vzeroupper
 #if WINDOWS_ABI
         CFI_POP(%rsi)
         CFI_POP(%rdi)
