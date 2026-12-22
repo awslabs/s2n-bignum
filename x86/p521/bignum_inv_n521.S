@@ -999,121 +999,11 @@ S2N_BN_SYMBOL(bignum_inv_n521):
         mov     res, rdi
 
 // Copy the input into the g variable, but reduce it strictly mod n_521
-// so that g < f as assumed in the bound proof.
+// so that g < f as assumed in the bound proof. This uses a local copy of
+// bignum_mod_n521_9_alt, which takes any 9-word input.
 
-        mov     r8, [rsi]
-        mov     r9, [rsi+8]
-        mov     r10, [rsi+16]
-        mov     r11, [rsi+24]
-        mov     r12, [rsi+32]
-        mov     r13, [rsi+40]
-        mov     r14, [rsi+48]
-        mov     r15, [rsi+56]
-        mov     rbx, [rsi+64]
-
-// Strict reduction modulo n_521 of [r8,...,r15,rbx] (any value < 2^576).
-// Fold with q = floor(x / 2^521) < 2^55, giving r + q * c < 2^521 + 2^314,
-// which is < 2 * n_521, then subtract n_521 unless that borrows.
-
-        mov     rbp, rbx
-        shr     rbp, 9
-        and     rbx, 0x1FF
-        mov     rax, rbp
-        movabs  rcx, 0x449048e16ec79bf7
-        mul     rcx
-        add     r8, rax
-        adc     r9, rdx
-        adc     r10, 0
-        adc     r11, 0
-        adc     r12, 0
-        adc     r13, 0
-        adc     r14, 0
-        adc     r15, 0
-        adc     rbx, 0
-        mov     rax, rbp
-        movabs  rcx, 0xc44a36477663b851
-        mul     rcx
-        add     r9, rax
-        adc     r10, rdx
-        adc     r11, 0
-        adc     r12, 0
-        adc     r13, 0
-        adc     r14, 0
-        adc     r15, 0
-        adc     rbx, 0
-        mov     rax, rbp
-        movabs  rcx, 0x8033feb708f65a2f
-        mul     rcx
-        add     r10, rax
-        adc     r11, rdx
-        adc     r12, 0
-        adc     r13, 0
-        adc     r14, 0
-        adc     r15, 0
-        adc     rbx, 0
-        mov     rax, rbp
-        movabs  rcx, 0xae79787c40d06994
-        mul     rcx
-        add     r11, rax
-        adc     r12, rdx
-        adc     r13, 0
-        adc     r14, 0
-        adc     r15, 0
-        adc     rbx, 0
-        mov     rax, rbp
-        shl     rax, 2
-        add     rax, rbp
-        add     r12, rax
-        adc     r13, 0
-        adc     r14, 0
-        adc     r15, 0
-        adc     rbx, 0
-
-        mov     [rsp+G], r8
-        mov     [rsp+G+1*N], r9
-        mov     [rsp+G+2*N], r10
-        mov     [rsp+G+3*N], r11
-        mov     [rsp+G+4*N], r12
-        mov     [rsp+G+5*N], r13
-        mov     [rsp+G+6*N], r14
-        mov     [rsp+G+7*N], r15
-        mov     [rsp+G+8*N], rbx
-        xor     ecx, ecx
-        not     rcx
-        mov     edx, 0x1FF
-        movabs  rbp, 0xfffffffffffffffa
-        movabs  rax, 0xbb6fb71e91386409
-        sub     r8, rax
-        movabs  rax, 0x3bb5c9b8899c47ae
-        sbb     r9, rax
-        movabs  rax, 0x7fcc0148f709a5d0
-        sbb     r10, rax
-        movabs  rax, 0x51868783bf2f966b
-        sbb     r11, rax
-        sbb     r12, rbp
-        sbb     r13, rcx
-        sbb     r14, rcx
-        sbb     r15, rcx
-        sbb     rbx, rdx
-        cmovc   r8, [rsp+G]
-        cmovc   r9, [rsp+G+1*N]
-        cmovc   r10, [rsp+G+2*N]
-        cmovc   r11, [rsp+G+3*N]
-        cmovc   r12, [rsp+G+4*N]
-        cmovc   r13, [rsp+G+5*N]
-        cmovc   r14, [rsp+G+6*N]
-        cmovc   r15, [rsp+G+7*N]
-        cmovc   rbx, [rsp+G+8*N]
-
-        mov     [rsp+G], r8
-        mov     [rsp+G+1*N], r9
-        mov     [rsp+G+2*N], r10
-        mov     [rsp+G+3*N], r11
-        mov     [rsp+G+4*N], r12
-        mov     [rsp+G+5*N], r13
-        mov     [rsp+G+6*N], r14
-        mov     [rsp+G+7*N], r15
-        mov     [rsp+G+8*N], rbx
+        lea     rdi, [rsp+G]
+        CFI_CALL(Lbignum_inv_n521_bignum_mod_n521_9)
 
 // Copy the group order n_521 into the f variable
 
@@ -2183,122 +2073,12 @@ Lbignum_inv_n521_midloop:
 
         mov     [rsp+U+8*N], rbx
 
-        mov     r8, [rsp+U]
-        mov     r9, [rsp+U+1*N]
-        mov     r10, [rsp+U+2*N]
-        mov     r11, [rsp+U+3*N]
-        mov     r12, [rsp+U+4*N]
-        mov     r13, [rsp+U+5*N]
-        mov     r14, [rsp+U+6*N]
-        mov     r15, [rsp+U+7*N]
-        mov     rbx, [rsp+U+8*N]
-
-// Strict reduction modulo n_521 of [r8,...,r15,rbx] (any value < 2^576).
-// Fold with q = floor(x / 2^521) < 2^55, giving r + q * c < 2^521 + 2^314,
-// which is < 2 * n_521, then subtract n_521 unless that borrows.
-
-        mov     rbp, rbx
-        shr     rbp, 9
-        and     rbx, 0x1FF
-        mov     rax, rbp
-        movabs  rcx, 0x449048e16ec79bf7
-        mul     rcx
-        add     r8, rax
-        adc     r9, rdx
-        adc     r10, 0
-        adc     r11, 0
-        adc     r12, 0
-        adc     r13, 0
-        adc     r14, 0
-        adc     r15, 0
-        adc     rbx, 0
-        mov     rax, rbp
-        movabs  rcx, 0xc44a36477663b851
-        mul     rcx
-        add     r9, rax
-        adc     r10, rdx
-        adc     r11, 0
-        adc     r12, 0
-        adc     r13, 0
-        adc     r14, 0
-        adc     r15, 0
-        adc     rbx, 0
-        mov     rax, rbp
-        movabs  rcx, 0x8033feb708f65a2f
-        mul     rcx
-        add     r10, rax
-        adc     r11, rdx
-        adc     r12, 0
-        adc     r13, 0
-        adc     r14, 0
-        adc     r15, 0
-        adc     rbx, 0
-        mov     rax, rbp
-        movabs  rcx, 0xae79787c40d06994
-        mul     rcx
-        add     r11, rax
-        adc     r12, rdx
-        adc     r13, 0
-        adc     r14, 0
-        adc     r15, 0
-        adc     rbx, 0
-        mov     rax, rbp
-        shl     rax, 2
-        add     rax, rbp
-        add     r12, rax
-        adc     r13, 0
-        adc     r14, 0
-        adc     r15, 0
-        adc     rbx, 0
-
-        mov     [rsp+U], r8
-        mov     [rsp+U+1*N], r9
-        mov     [rsp+U+2*N], r10
-        mov     [rsp+U+3*N], r11
-        mov     [rsp+U+4*N], r12
-        mov     [rsp+U+5*N], r13
-        mov     [rsp+U+6*N], r14
-        mov     [rsp+U+7*N], r15
-        mov     [rsp+U+8*N], rbx
-        xor     ecx, ecx
-        not     rcx
-        mov     edx, 0x1FF
-        movabs  rbp, 0xfffffffffffffffa
-        movabs  rax, 0xbb6fb71e91386409
-        sub     r8, rax
-        movabs  rax, 0x3bb5c9b8899c47ae
-        sbb     r9, rax
-        movabs  rax, 0x7fcc0148f709a5d0
-        sbb     r10, rax
-        movabs  rax, 0x51868783bf2f966b
-        sbb     r11, rax
-        sbb     r12, rbp
-        sbb     r13, rcx
-        sbb     r14, rcx
-        sbb     r15, rcx
-        sbb     rbx, rdx
-        cmovc   r8, [rsp+U]
-        cmovc   r9, [rsp+U+1*N]
-        cmovc   r10, [rsp+U+2*N]
-        cmovc   r11, [rsp+U+3*N]
-        cmovc   r12, [rsp+U+4*N]
-        cmovc   r13, [rsp+U+5*N]
-        cmovc   r14, [rsp+U+6*N]
-        cmovc   r15, [rsp+U+7*N]
-        cmovc   rbx, [rsp+U+8*N]
-
-// Store it to the final output
+// Reduce u strictly modulo n_521 straight into the output, using the local
+// copy of bignum_mod_n521_9_alt.
 
         mov     rdi, res
-        mov     [rdi], r8
-        mov     [rdi+1*N], r9
-        mov     [rdi+2*N], r10
-        mov     [rdi+3*N], r11
-        mov     [rdi+4*N], r12
-        mov     [rdi+5*N], r13
-        mov     [rdi+6*N], r14
-        mov     [rdi+7*N], r15
-        mov     [rdi+8*N], rbx
+        lea     rsi, [rsp+U]
+        CFI_CALL(Lbignum_inv_n521_bignum_mod_n521_9)
 
 // Restore stack and registers
 
@@ -2318,6 +2098,86 @@ Lbignum_inv_n521_midloop:
         CFI_RET
 
 S2N_BN_SIZE_DIRECTIVE(bignum_inv_n521)
+
+// Local copy of bignum_mod_n521_9_alt
+
+S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lbignum_inv_n521_bignum_mod_n521_9)
+
+Lbignum_inv_n521_bignum_mod_n521_9:
+        CFI_START
+        mov     rcx, [rsi+0x40]
+        mov     rax, 0xfffffffffffffe00
+        or      rax, rcx
+        mov     [rdi+0x40], rax
+        shr     rcx, 0x9
+        add     rcx, 0x1
+        mov     rax, 0x449048e16ec79bf7
+        mul     rcx
+        mov     r8, rax
+        mov     r9, rdx
+        mov     rax, 0xc44a36477663b851
+        mul     rcx
+        xor     r10, r10
+        add     r9, rax
+        adc     r10, rdx
+        mov     rax, 0x8033feb708f65a2f
+        mul     rcx
+        xor     r11, r11
+        add     r10, rax
+        adc     r11, rdx
+        mov     rax, 0xae79787c40d06994
+        mul     rcx
+        imul    rcx, rcx, 0x5
+        add     r11, rax
+        adc     rcx, rdx
+        sbb     rdx, rdx
+        neg     rdx
+        xor     eax, eax
+        add     r8, [rsi]
+        mov     [rdi], r8
+        adc     r9, [rsi+0x8]
+        mov     [rdi+0x8], r9
+        adc     r10, [rsi+0x10]
+        mov     [rdi+0x10], r10
+        adc     r11, [rsi+0x18]
+        mov     [rdi+0x18], r11
+        adc     rcx, [rsi+0x20]
+        mov     [rdi+0x20], rcx
+        adc     rdx, [rsi+0x28]
+        mov     [rdi+0x28], rdx
+        mov     rdx, [rsi+0x30]
+        adc     rdx, rax
+        mov     [rdi+0x30], rdx
+        mov     rdx, [rsi+0x38]
+        adc     rdx, rax
+        mov     [rdi+0x38], rdx
+        mov     rcx, [rdi+0x40]
+        adc     rcx, rax
+        cmc
+        sbb     rdx, rdx
+        mov     r8, 0x449048e16ec79bf7
+        and     r8, rdx
+        mov     r9, 0xc44a36477663b851
+        and     r9, rdx
+        mov     r10, 0x8033feb708f65a2f
+        and     r10, rdx
+        mov     r11, 0xae79787c40d06994
+        and     r11, rdx
+        and     rdx, 0x5
+        sub     [rdi], r8
+        sbb     [rdi+0x8], r9
+        sbb     [rdi+0x10], r10
+        sbb     [rdi+0x18], r11
+        sbb     [rdi+0x20], rdx
+        sbb     [rdi+0x28], rax
+        sbb     [rdi+0x30], rax
+        sbb     [rdi+0x38], rax
+        sbb     ecx, eax
+        and     ecx, 0x1ff
+        mov     [rdi+0x40], rcx
+        CFI_RET
+
+S2N_BN_SIZE_DIRECTIVE(Lbignum_inv_n521_bignum_mod_n521_9)
 
 #if defined(__linux__) && defined(__ELF__)
 .section .note.GNU-stack, "", %progbits

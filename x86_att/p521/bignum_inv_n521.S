@@ -999,121 +999,11 @@ S2N_BN_SYMBOL(bignum_inv_n521):
         movq    %rdi, res
 
 // Copy the input into the g variable, but reduce it strictly mod n_521
-// so that g < f as assumed in the bound proof.
+// so that g < f as assumed in the bound proof. This uses a local copy of
+// bignum_mod_n521_9_alt, which takes any 9-word input.
 
-        movq    (%rsi), %r8
-        movq    8(%rsi), %r9
-        movq    16(%rsi), %r10
-        movq    24(%rsi), %r11
-        movq    32(%rsi), %r12
-        movq    40(%rsi), %r13
-        movq    48(%rsi), %r14
-        movq    56(%rsi), %r15
-        movq    64(%rsi), %rbx
-
-// Strict reduction modulo n_521 of [%r8,...,%r15,%rbx] (any value < 2^576).
-// Fold with q = floor(x / 2^521) < 2^55, giving r + q * c < 2^521 + 2^314,
-// which is < 2 * n_521, then subtract n_521 unless that borrows.
-
-        movq    %rbx, %rbp
-        shrq    $9, %rbp
-        andq    $0x1FF, %rbx
-        movq    %rbp, %rax
-        movabsq $0x449048e16ec79bf7, %rcx
-        mulq    %rcx
-        addq    %rax, %r8
-        adcq    %rdx, %r9
-        adcq    $0, %r10
-        adcq    $0, %r11
-        adcq    $0, %r12
-        adcq    $0, %r13
-        adcq    $0, %r14
-        adcq    $0, %r15
-        adcq    $0, %rbx
-        movq    %rbp, %rax
-        movabsq $0xc44a36477663b851, %rcx
-        mulq    %rcx
-        addq    %rax, %r9
-        adcq    %rdx, %r10
-        adcq    $0, %r11
-        adcq    $0, %r12
-        adcq    $0, %r13
-        adcq    $0, %r14
-        adcq    $0, %r15
-        adcq    $0, %rbx
-        movq    %rbp, %rax
-        movabsq $0x8033feb708f65a2f, %rcx
-        mulq    %rcx
-        addq    %rax, %r10
-        adcq    %rdx, %r11
-        adcq    $0, %r12
-        adcq    $0, %r13
-        adcq    $0, %r14
-        adcq    $0, %r15
-        adcq    $0, %rbx
-        movq    %rbp, %rax
-        movabsq $0xae79787c40d06994, %rcx
-        mulq    %rcx
-        addq    %rax, %r11
-        adcq    %rdx, %r12
-        adcq    $0, %r13
-        adcq    $0, %r14
-        adcq    $0, %r15
-        adcq    $0, %rbx
-        movq    %rbp, %rax
-        shlq    $2, %rax
-        addq    %rbp, %rax
-        addq    %rax, %r12
-        adcq    $0, %r13
-        adcq    $0, %r14
-        adcq    $0, %r15
-        adcq    $0, %rbx
-
-        movq    %r8, G(%rsp)
-        movq    %r9, G+1*N(%rsp)
-        movq    %r10, G+2*N(%rsp)
-        movq    %r11, G+3*N(%rsp)
-        movq    %r12, G+4*N(%rsp)
-        movq    %r13, G+5*N(%rsp)
-        movq    %r14, G+6*N(%rsp)
-        movq    %r15, G+7*N(%rsp)
-        movq    %rbx, G+8*N(%rsp)
-        xorl    %ecx, %ecx
-        notq    %rcx
-        movl    $0x1FF, %edx
-        movabsq $0xfffffffffffffffa, %rbp
-        movabsq $0xbb6fb71e91386409, %rax
-        subq    %rax, %r8
-        movabsq $0x3bb5c9b8899c47ae, %rax
-        sbbq    %rax, %r9
-        movabsq $0x7fcc0148f709a5d0, %rax
-        sbbq    %rax, %r10
-        movabsq $0x51868783bf2f966b, %rax
-        sbbq    %rax, %r11
-        sbbq    %rbp, %r12
-        sbbq    %rcx, %r13
-        sbbq    %rcx, %r14
-        sbbq    %rcx, %r15
-        sbbq    %rdx, %rbx
-        cmovcq  G(%rsp), %r8
-        cmovcq  G+1*N(%rsp), %r9
-        cmovcq  G+2*N(%rsp), %r10
-        cmovcq  G+3*N(%rsp), %r11
-        cmovcq  G+4*N(%rsp), %r12
-        cmovcq  G+5*N(%rsp), %r13
-        cmovcq  G+6*N(%rsp), %r14
-        cmovcq  G+7*N(%rsp), %r15
-        cmovcq  G+8*N(%rsp), %rbx
-
-        movq    %r8, G(%rsp)
-        movq    %r9, G+1*N(%rsp)
-        movq    %r10, G+2*N(%rsp)
-        movq    %r11, G+3*N(%rsp)
-        movq    %r12, G+4*N(%rsp)
-        movq    %r13, G+5*N(%rsp)
-        movq    %r14, G+6*N(%rsp)
-        movq    %r15, G+7*N(%rsp)
-        movq    %rbx, G+8*N(%rsp)
+        leaq    G(%rsp), %rdi
+        CFI_CALL(Lbignum_inv_n521_bignum_mod_n521_9)
 
 // Copy the group order n_521 into the f variable
 
@@ -2183,122 +2073,12 @@ Lbignum_inv_n521_midloop:
 
         movq    %rbx, U+8*N(%rsp)
 
-        movq    U(%rsp), %r8
-        movq    U+1*N(%rsp), %r9
-        movq    U+2*N(%rsp), %r10
-        movq    U+3*N(%rsp), %r11
-        movq    U+4*N(%rsp), %r12
-        movq    U+5*N(%rsp), %r13
-        movq    U+6*N(%rsp), %r14
-        movq    U+7*N(%rsp), %r15
-        movq    U+8*N(%rsp), %rbx
-
-// Strict reduction modulo n_521 of [%r8,...,%r15,%rbx] (any value < 2^576).
-// Fold with q = floor(x / 2^521) < 2^55, giving r + q * c < 2^521 + 2^314,
-// which is < 2 * n_521, then subtract n_521 unless that borrows.
-
-        movq    %rbx, %rbp
-        shrq    $9, %rbp
-        andq    $0x1FF, %rbx
-        movq    %rbp, %rax
-        movabsq $0x449048e16ec79bf7, %rcx
-        mulq    %rcx
-        addq    %rax, %r8
-        adcq    %rdx, %r9
-        adcq    $0, %r10
-        adcq    $0, %r11
-        adcq    $0, %r12
-        adcq    $0, %r13
-        adcq    $0, %r14
-        adcq    $0, %r15
-        adcq    $0, %rbx
-        movq    %rbp, %rax
-        movabsq $0xc44a36477663b851, %rcx
-        mulq    %rcx
-        addq    %rax, %r9
-        adcq    %rdx, %r10
-        adcq    $0, %r11
-        adcq    $0, %r12
-        adcq    $0, %r13
-        adcq    $0, %r14
-        adcq    $0, %r15
-        adcq    $0, %rbx
-        movq    %rbp, %rax
-        movabsq $0x8033feb708f65a2f, %rcx
-        mulq    %rcx
-        addq    %rax, %r10
-        adcq    %rdx, %r11
-        adcq    $0, %r12
-        adcq    $0, %r13
-        adcq    $0, %r14
-        adcq    $0, %r15
-        adcq    $0, %rbx
-        movq    %rbp, %rax
-        movabsq $0xae79787c40d06994, %rcx
-        mulq    %rcx
-        addq    %rax, %r11
-        adcq    %rdx, %r12
-        adcq    $0, %r13
-        adcq    $0, %r14
-        adcq    $0, %r15
-        adcq    $0, %rbx
-        movq    %rbp, %rax
-        shlq    $2, %rax
-        addq    %rbp, %rax
-        addq    %rax, %r12
-        adcq    $0, %r13
-        adcq    $0, %r14
-        adcq    $0, %r15
-        adcq    $0, %rbx
-
-        movq    %r8, U(%rsp)
-        movq    %r9, U+1*N(%rsp)
-        movq    %r10, U+2*N(%rsp)
-        movq    %r11, U+3*N(%rsp)
-        movq    %r12, U+4*N(%rsp)
-        movq    %r13, U+5*N(%rsp)
-        movq    %r14, U+6*N(%rsp)
-        movq    %r15, U+7*N(%rsp)
-        movq    %rbx, U+8*N(%rsp)
-        xorl    %ecx, %ecx
-        notq    %rcx
-        movl    $0x1FF, %edx
-        movabsq $0xfffffffffffffffa, %rbp
-        movabsq $0xbb6fb71e91386409, %rax
-        subq    %rax, %r8
-        movabsq $0x3bb5c9b8899c47ae, %rax
-        sbbq    %rax, %r9
-        movabsq $0x7fcc0148f709a5d0, %rax
-        sbbq    %rax, %r10
-        movabsq $0x51868783bf2f966b, %rax
-        sbbq    %rax, %r11
-        sbbq    %rbp, %r12
-        sbbq    %rcx, %r13
-        sbbq    %rcx, %r14
-        sbbq    %rcx, %r15
-        sbbq    %rdx, %rbx
-        cmovcq  U(%rsp), %r8
-        cmovcq  U+1*N(%rsp), %r9
-        cmovcq  U+2*N(%rsp), %r10
-        cmovcq  U+3*N(%rsp), %r11
-        cmovcq  U+4*N(%rsp), %r12
-        cmovcq  U+5*N(%rsp), %r13
-        cmovcq  U+6*N(%rsp), %r14
-        cmovcq  U+7*N(%rsp), %r15
-        cmovcq  U+8*N(%rsp), %rbx
-
-// Store it to the final output
+// Reduce u strictly modulo n_521 straight into the output, using the local
+// copy of bignum_mod_n521_9_alt.
 
         movq    res, %rdi
-        movq    %r8, (%rdi)
-        movq    %r9, 1*N(%rdi)
-        movq    %r10, 2*N(%rdi)
-        movq    %r11, 3*N(%rdi)
-        movq    %r12, 4*N(%rdi)
-        movq    %r13, 5*N(%rdi)
-        movq    %r14, 6*N(%rdi)
-        movq    %r15, 7*N(%rdi)
-        movq    %rbx, 8*N(%rdi)
+        leaq    U(%rsp), %rsi
+        CFI_CALL(Lbignum_inv_n521_bignum_mod_n521_9)
 
 // Restore stack and registers
 
@@ -2318,6 +2098,86 @@ Lbignum_inv_n521_midloop:
         CFI_RET
 
 S2N_BN_SIZE_DIRECTIVE(bignum_inv_n521)
+
+// Local copy of bignum_mod_n521_9_alt
+
+S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lbignum_inv_n521_bignum_mod_n521_9)
+
+Lbignum_inv_n521_bignum_mod_n521_9:
+        CFI_START
+        movq    0x40(%rsi), %rcx
+        movq    $0xfffffffffffffe00, %rax
+        orq     %rcx, %rax
+        movq    %rax, 0x40(%rdi)
+        shrq    $0x9, %rcx
+        addq    $0x1, %rcx
+        movq    $0x449048e16ec79bf7, %rax
+        mulq    %rcx
+        movq    %rax, %r8
+        movq    %rdx, %r9
+        movq    $0xc44a36477663b851, %rax
+        mulq    %rcx
+        xorq    %r10, %r10
+        addq    %rax, %r9
+        adcq    %rdx, %r10
+        movq    $0x8033feb708f65a2f, %rax
+        mulq    %rcx
+        xorq    %r11, %r11
+        addq    %rax, %r10
+        adcq    %rdx, %r11
+        movq    $0xae79787c40d06994, %rax
+        mulq    %rcx
+        imulq   $0x5, %rcx, %rcx
+        addq    %rax, %r11
+        adcq    %rdx, %rcx
+        sbbq    %rdx, %rdx
+        negq    %rdx
+        xorl    %eax, %eax
+        addq    (%rsi), %r8
+        movq    %r8, (%rdi)
+        adcq    0x8(%rsi), %r9
+        movq    %r9, 0x8(%rdi)
+        adcq    0x10(%rsi), %r10
+        movq    %r10, 0x10(%rdi)
+        adcq    0x18(%rsi), %r11
+        movq    %r11, 0x18(%rdi)
+        adcq    0x20(%rsi), %rcx
+        movq    %rcx, 0x20(%rdi)
+        adcq    0x28(%rsi), %rdx
+        movq    %rdx, 0x28(%rdi)
+        movq    0x30(%rsi), %rdx
+        adcq    %rax, %rdx
+        movq    %rdx, 0x30(%rdi)
+        movq    0x38(%rsi), %rdx
+        adcq    %rax, %rdx
+        movq    %rdx, 0x38(%rdi)
+        movq    0x40(%rdi), %rcx
+        adcq    %rax, %rcx
+        cmc
+        sbbq    %rdx, %rdx
+        movq    $0x449048e16ec79bf7, %r8
+        andq    %rdx, %r8
+        movq    $0xc44a36477663b851, %r9
+        andq    %rdx, %r9
+        movq    $0x8033feb708f65a2f, %r10
+        andq    %rdx, %r10
+        movq    $0xae79787c40d06994, %r11
+        andq    %rdx, %r11
+        andq    $0x5, %rdx
+        subq    %r8, (%rdi)
+        sbbq    %r9, 0x8(%rdi)
+        sbbq    %r10, 0x10(%rdi)
+        sbbq    %r11, 0x18(%rdi)
+        sbbq    %rdx, 0x20(%rdi)
+        sbbq    %rax, 0x28(%rdi)
+        sbbq    %rax, 0x30(%rdi)
+        sbbq    %rax, 0x38(%rdi)
+        sbbl    %eax, %ecx
+        andl    $0x1ff, %ecx
+        movq    %rcx, 0x40(%rdi)
+        CFI_RET
+
+S2N_BN_SIZE_DIRECTIVE(Lbignum_inv_n521_bignum_mod_n521_9)
 
 #if defined(__linux__) && defined(__ELF__)
 .section .note.GNU-stack, "", %progbits

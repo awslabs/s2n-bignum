@@ -719,6 +719,7 @@ S2N_BN_SYMBOL(bignum_inv_n521):
         CFI_PUSH2(x23,x24)
         CFI_PUSH2(x25,x26)
         CFI_PUSH2(x27,x28)
+        CFI_PUSH2(x29,x30)
         CFI_DEC_SP(NSPACE)
 
 // Load the low four words of c = 2^521 - n_521
@@ -733,76 +734,11 @@ S2N_BN_SYMBOL(bignum_inv_n521):
         mov     res, x0
 
 // Copy the input into the g variable, but reduce it strictly mod n_521
-// so that g < f as assumed in the bound proof.
+// so that g < f as assumed in the bound proof. This uses a local copy of
+// bignum_mod_n521_9, which takes any 9-word input.
 
-        ldp     x10, x11, [x1]
-        ldp     x12, x13, [x1, #16]
-        ldp     x14, x15, [x1, #32]
-        ldp     x16, x17, [x1, #48]
-        ldr     x19, [x1, #64]
-
-// Strict reduction modulo n_521 of the unsigned 9-word value in
-// [x10,x11,x12,x13,x14,x15,x16,x17,x19] (any value < 2^576). First fold
-// with q = floor(x / 2^521) < 2^55, giving r + q * c < 2^521 + 2^314 < 2 * n,
-// then subtract n_521 if that does not go negative; that is tested by
-// whether adding c = 2^521 - n_521 reaches bit 521. Clobbers x0-x9.
-
-        lsr     x0, x19, #9
-        and     x19, x19, #0x1FF
-        mul     x1, x0, c0
-        umulh   x2, x0, c0
-        mul     x3, x0, c1
-        umulh   x4, x0, c1
-        mul     x5, x0, c2
-        umulh   x6, x0, c2
-        mul     x7, x0, c3
-        umulh   x8, x0, c3
-        add     x0, x0, x0, lsl #2
-        adds    x10, x10, x1
-        adcs    x11, x11, x3
-        adcs    x12, x12, x5
-        adcs    x13, x13, x7
-        adcs    x14, x14, x0
-        adcs    x15, x15, xzr
-        adcs    x16, x16, xzr
-        adcs    x17, x17, xzr
-        adc     x19, x19, xzr
-        adds    x11, x11, x2
-        adcs    x12, x12, x4
-        adcs    x13, x13, x6
-        adcs    x14, x14, x8
-        adcs    x15, x15, xzr
-        adcs    x16, x16, xzr
-        adcs    x17, x17, xzr
-        adc     x19, x19, xzr
-
-        mov     x9, #5
-        adds    x0, x10, c0
-        adcs    x1, x11, c1
-        adcs    x2, x12, c2
-        adcs    x3, x13, c3
-        adcs    x4, x14, x9
-        adcs    x5, x15, xzr
-        adcs    x6, x16, xzr
-        adcs    x7, x17, xzr
-        adc     x8, x19, xzr
-        tst     x8, #0x200
-        and     x8, x8, #0x1FF
-        csel    x10, x0, x10, ne
-        csel    x11, x1, x11, ne
-        csel    x12, x2, x12, ne
-        csel    x13, x3, x13, ne
-        csel    x14, x4, x14, ne
-        csel    x15, x5, x15, ne
-        csel    x16, x6, x16, ne
-        csel    x17, x7, x17, ne
-        csel    x19, x8, x19, ne
-
-        stp     x10, x11, [g]
-        stp     x12, x13, [g+16]
-        stp     x14, x15, [g+32]
-        stp     x16, x17, [g+48]
-        str     x19, [g+64]
+        add     x0, sp, #(9*N)
+        CFI_BL(Lbignum_inv_n521_bignum_mod_n521_9)
 
 // Copy the group order n_521 into the f variable
 
@@ -1797,90 +1733,17 @@ Lbignum_inv_n521_midloop:
         adc     x5, x5, x9
         str     x5, [u+64]
 
-        ldp     x10, x11, [u]
-        ldp     x12, x13, [u+16]
-        ldp     x14, x15, [u+32]
-        ldp     x16, x17, [u+48]
-        ldr     x19, [u+64]
+// Reduce u strictly modulo n_521 straight into the output, using the local
+// copy of bignum_mod_n521_9.
 
-// Strict reduction modulo n_521 of the unsigned 9-word value in
-// [x10,x11,x12,x13,x14,x15,x16,x17,x19] (any value < 2^576). First fold
-// with q = floor(x / 2^521) < 2^55, giving r + q * c < 2^521 + 2^314 < 2 * n,
-// then subtract n_521 if that does not go negative; that is tested by
-// whether adding c = 2^521 - n_521 reaches bit 521. Clobbers x0-x9.
-
-        lsr     x0, x19, #9
-        and     x19, x19, #0x1FF
-        mul     x1, x0, c0
-        umulh   x2, x0, c0
-        mul     x3, x0, c1
-        umulh   x4, x0, c1
-        mul     x5, x0, c2
-        umulh   x6, x0, c2
-        mul     x7, x0, c3
-        umulh   x8, x0, c3
-        add     x0, x0, x0, lsl #2
-        adds    x10, x10, x1
-        adcs    x11, x11, x3
-        adcs    x12, x12, x5
-        adcs    x13, x13, x7
-        adcs    x14, x14, x0
-        adcs    x15, x15, xzr
-        adcs    x16, x16, xzr
-        adcs    x17, x17, xzr
-        adc     x19, x19, xzr
-        adds    x11, x11, x2
-        adcs    x12, x12, x4
-        adcs    x13, x13, x6
-        adcs    x14, x14, x8
-        adcs    x15, x15, xzr
-        adcs    x16, x16, xzr
-        adcs    x17, x17, xzr
-        adc     x19, x19, xzr
-
-        mov     x9, #5
-        adds    x0, x10, c0
-        adcs    x1, x11, c1
-        adcs    x2, x12, c2
-        adcs    x3, x13, c3
-        adcs    x4, x14, x9
-        adcs    x5, x15, xzr
-        adcs    x6, x16, xzr
-        adcs    x7, x17, xzr
-        adc     x8, x19, xzr
-        tst     x8, #0x200
-        and     x8, x8, #0x1FF
-        csel    x10, x0, x10, ne
-        csel    x11, x1, x11, ne
-        csel    x12, x2, x12, ne
-        csel    x13, x3, x13, ne
-        csel    x14, x4, x14, ne
-        csel    x15, x5, x15, ne
-        csel    x16, x6, x16, ne
-        csel    x17, x7, x17, ne
-        csel    x19, x8, x19, ne
-
-        mov     x0, x10
-        mov     x1, x11
-        mov     x2, x12
-        mov     x3, x13
-        mov     x4, x14
-        mov     x5, x15
-        mov     x6, x16
-        mov     x7, x17
-        mov     x8, x19
-
-// Store it back to the final output
-
-        stp     x0, x1, [res]
-        stp     x2, x3, [res, #16]
-        stp     x4, x5, [res, #32]
-        stp     x6, x7, [res, #48]
-        str     x8, [res, #64]
+        mov     x0, res
+        add     x1, sp, #(18*N)
+        CFI_BL(Lbignum_inv_n521_bignum_mod_n521_9)
 
 // Restore stack and registers
 
         CFI_INC_SP(NSPACE)
+        CFI_POP2(x29,x30)
         CFI_POP2(x27,x28)
         CFI_POP2(x25,x26)
         CFI_POP2(x23,x24)
@@ -1889,6 +1752,85 @@ Lbignum_inv_n521_midloop:
         CFI_RET
 
 S2N_BN_SIZE_DIRECTIVE(bignum_inv_n521)
+
+// Local copy of bignum_mod_n521_9
+
+S2N_BN_FUNCTION_TYPE_DIRECTIVE(Lbignum_inv_n521_bignum_mod_n521_9)
+
+Lbignum_inv_n521_bignum_mod_n521_9:
+        CFI_START
+        ldr     x14, [x1, #64]
+        lsr     x15, x14, #9
+        add     x15, x15, #1
+        mov     x2, #39927
+        movk    x2, #28359, lsl #16
+        movk    x2, #18657, lsl #32
+        movk    x2, #17552, lsl #48
+        mul     x6, x2, x15
+        mov     x3, #47185
+        movk    x3, #30307, lsl #16
+        movk    x3, #13895, lsl #32
+        movk    x3, #50250, lsl #48
+        mul     x7, x3, x15
+        mov     x4, #23087
+        movk    x4, #2294, lsl #16
+        movk    x4, #65207, lsl #32
+        movk    x4, #32819, lsl #48
+        mul     x8, x4, x15
+        mov     x5, #27028
+        movk    x5, #16592, lsl #16
+        movk    x5, #30844, lsl #32
+        movk    x5, #44665, lsl #48
+        mul     x9, x5, x15
+        lsl     x10, x15, #2
+        add     x10, x10, x15
+        umulh   x13, x2, x15
+        adds    x7, x7, x13
+        umulh   x13, x3, x15
+        adcs    x8, x8, x13
+        umulh   x13, x4, x15
+        adcs    x9, x9, x13
+        umulh   x13, x5, x15
+        adc     x10, x10, x13
+        ldp     x12, x13, [x1]
+        adds    x6, x6, x12
+        adcs    x7, x7, x13
+        ldp     x12, x13, [x1, #16]
+        adcs    x8, x8, x12
+        adcs    x9, x9, x13
+        ldp     x13, x11, [x1, #32]
+        adcs    x10, x10, x13
+        adcs    x11, x11, xzr
+        ldp     x12, x13, [x1, #48]
+        adcs    x12, x12, xzr
+        adcs    x13, x13, xzr
+        orr     x14, x14, #0xfffffffffffffe00
+        adcs    x14, x14, xzr
+        csetm   x15, lo
+        and     x2, x2, x15
+        subs    x6, x6, x2
+        and     x3, x3, x15
+        sbcs    x7, x7, x3
+        and     x4, x4, x15
+        sbcs    x8, x8, x4
+        and     x5, x5, x15
+        sbcs    x9, x9, x5
+        mov     x2, #5
+        and     x2, x2, x15
+        sbcs    x10, x10, x2
+        sbcs    x11, x11, xzr
+        sbcs    x12, x12, xzr
+        sbcs    x13, x13, xzr
+        sbc     x14, x14, xzr
+        and     x14, x14, #0x1ff
+        stp     x6, x7, [x0]
+        stp     x8, x9, [x0, #16]
+        stp     x10, x11, [x0, #32]
+        stp     x12, x13, [x0, #48]
+        str     x14, [x0, #64]
+        CFI_RET
+
+S2N_BN_SIZE_DIRECTIVE(Lbignum_inv_n521_bignum_mod_n521_9)
 
 #if defined(__linux__) && defined(__ELF__)
 .section .note.GNU-stack, "", %progbits
