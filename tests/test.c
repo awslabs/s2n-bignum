@@ -6873,11 +6873,7 @@ int test_bignum_inv_p521(void)
 }
 
 int test_bignum_inv_n521(void)
-{
-#ifdef __x86_64__
-  return 1;
-#else
-  uint64_t i, k;
+{ uint64_t i, k;
   int c, d;
   printf("Testing bignum_inv_n521 with %d cases\n",tests);
 
@@ -6939,7 +6935,6 @@ int test_bignum_inv_n521(void)
 
   printf("All OK\n");
   return 0;
-#endif
 }
 
 int test_bignum_inv_sm2(void)
@@ -19182,7 +19177,7 @@ int main(int argc, char *argv[])
   functionaltest(all,"bignum_inv_p25519",test_bignum_inv_p25519);
   functionaltest(all,"bignum_inv_p256",test_bignum_inv_p256);
   functionaltest(all,"bignum_inv_p384",test_bignum_inv_p384);
-  functionaltest(arm,"bignum_inv_n521",test_bignum_inv_n521);
+  functionaltest(all,"bignum_inv_n521",test_bignum_inv_n521);
   functionaltest(all,"bignum_inv_p521",test_bignum_inv_p521);
   functionaltest(all,"bignum_inv_sm2",test_bignum_inv_sm2);
   functionaltest(bmi,"bignum_invsqrt_p25519",test_bignum_invsqrt_p25519);
