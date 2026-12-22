@@ -634,7 +634,8 @@ tutorial/safety.native: tutorial/safety.ml proofs/bignum_mux_4.ml \
 # The AES-GCM proofs share the specification and lemmas in
 # arm/proofs/utils/aes_gcm_{spec,common}.ml, which load the GHASH, POLYVAL,
 # AES and GCM theories in common/.
-AES_GCM_SPEC = ../common/aes.ml ../common/fips197.ml ../common/gcm.ml \
+AES_GCM_SPEC = ../common/aes.ml ../common/fips197.ml ../common/fips197_lane_order.ml \
+               ../common/gcm.ml \
                ../common/ghash.ml ../common/ghash_nist_defs.ml \
                ../common/ghash_nist_bridge.ml ../common/karatsuba_pmul.ml \
                ../common/polyval.ml ../common/polyval_ghash.ml
@@ -664,7 +665,8 @@ AES_XTS_PROOF_UTILS = proofs/utils/aes_xts_common.ml proofs/utils/aes_xts_safety
                       proofs/utils/aes_xts_common_spec.ml \
                       proofs/utils/aes_xts_encrypt_spec.ml proofs/utils/aes_xts_decrypt_spec.ml \
                       proofs/utils/aes_encrypt_spec.ml proofs/utils/aes_decrypt_spec.ml \
-                      ../common/aes.ml ../common/fips197.ml ../common/fips197_bridge.ml \
+                      ../common/aes.ml ../common/fips197.ml ../common/fips197_lane_order.ml \
+                      ../common/fips197_bridge.ml \
                       proofs/consttime.ml ../common/consttime.ml
 aes-xts/aes_xts_encrypt.native: $(AES_XTS_PROOF_UTILS)
 aes-xts/aes_xts_decrypt.native: $(AES_XTS_PROOF_UTILS)
@@ -693,7 +695,8 @@ proofs/aes_xts_spec_checks.native: proofs/aes_xts_spec_checks.ml $(BASE_ML) \
 tutorial/aes_encrypt_decrypt.native: tutorial/aes_encrypt_decrypt.ml \
                                      tutorial/aes_encrypt.o tutorial/aes_decrypt.o \
                                      proofs/utils/aes_encrypt_spec.ml proofs/utils/aes_decrypt_spec.ml \
-                                     ../common/aes.ml ../common/fips197.ml ../common/fips197_bridge.ml ; \
+                                     ../common/aes.ml ../common/fips197.ml ../common/fips197_lane_order.ml \
+                                     ../common/fips197_bridge.ml ; \
   ../tools/build-proof.sh "$<" "$(HOLLIGHT)" "$@"
 
 # other tutorials have their .o files
