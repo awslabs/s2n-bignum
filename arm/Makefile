@@ -664,7 +664,8 @@ AES_XTS_PROOF_UTILS = proofs/utils/aes_xts_common.ml proofs/utils/aes_xts_safety
                       proofs/utils/aes_xts_common_spec.ml \
                       proofs/utils/aes_xts_encrypt_spec.ml proofs/utils/aes_xts_decrypt_spec.ml \
                       proofs/utils/aes_encrypt_spec.ml proofs/utils/aes_decrypt_spec.ml \
-                      ../common/aes.ml ../common/fips197.ml ../common/fips197_bridge.ml
+                      ../common/aes.ml ../common/fips197.ml ../common/fips197_bridge.ml \
+                      proofs/consttime.ml ../common/consttime.ml
 aes-xts/aes_xts_encrypt.native: $(AES_XTS_PROOF_UTILS)
 aes-xts/aes_xts_decrypt.native: $(AES_XTS_PROOF_UTILS)
 # The two 8-way encrypt proofs are one proof for both key sizes,
@@ -687,9 +688,12 @@ proofs/aes_xts_spec_checks.native: proofs/aes_xts_spec_checks.ml $(BASE_ML) \
                                    ../common/fips197_inverse.ml ; \
   ../tools/build-proof.sh "$<" "$(HOLLIGHT)" "$@"
 
-# aes_encrypt_decrypt tutorial concatenates proofs for both aes_encrypt.S and aes_decrypt.S
+# aes_encrypt_decrypt tutorial concatenates proofs for both aes_encrypt.S and aes_decrypt.S,
+# over the AES specifications in arm/proofs/utils/aes_{en,de}crypt_spec.ml.
 tutorial/aes_encrypt_decrypt.native: tutorial/aes_encrypt_decrypt.ml \
-                                     tutorial/aes_encrypt.o tutorial/aes_decrypt.o ; \
+                                     tutorial/aes_encrypt.o tutorial/aes_decrypt.o \
+                                     proofs/utils/aes_encrypt_spec.ml proofs/utils/aes_decrypt_spec.ml \
+                                     ../common/aes.ml ../common/fips197.ml ../common/fips197_bridge.ml ; \
   ../tools/build-proof.sh "$<" "$(HOLLIGHT)" "$@"
 
 # other tutorials have their .o files
