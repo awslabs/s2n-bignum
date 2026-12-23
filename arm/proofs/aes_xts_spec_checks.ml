@@ -8,11 +8,13 @@
 (* once by "make proofs" (see arm/Makefile) rather than at every load of the *)
 (* specification by the AES-XTS proofs.  The specifications are stated over  *)
 (* the FIPS 197 cipher and inverse cipher of common/fips197.ml, whose own    *)
-(* known-answer tests are in common/fips197_kats.ml.                         *)
+(* known-answer tests are in common/fips197_kats.ml and, for the generic     *)
+(* inverse forms, common/fips197_inverse_kats.ml.                            *)
 (* ========================================================================= *)
 
 needs "arm/proofs/base.ml";;
 needs "common/fips197_kats.ml";;
+needs "common/fips197_inverse_kats.ml";;
 needs "common/fips197_inverse.ml";;
 needs "arm/proofs/utils/aes_xts_encrypt_spec.ml";;
 needs "arm/proofs/utils/aes_xts_decrypt_spec.ml";;
