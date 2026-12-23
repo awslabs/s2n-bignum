@@ -318,20 +318,23 @@ Loop5x_dec_after:
 
         b  Lxts_dec_done  // no blocks left + 1block and a tail
 
+// As in the 5x loop, each block from here on takes T ^ k0 as its round-0
+// key and ends with one XOR of T ^ k14, both computed into a scratch register
+// (v2, v3, v27 or v28) off the block's dependency chain.
 .align  4
 Lxts_dec_tail4x:
         ld1  {v0.16b,v1.16b}, [x0],#32              // the first and second blocks
         ld1  {v24.16b,v25.16b}, [x0],#32           // the third and fourth blocks
 
-        eor  v0.16b,v0.16b,v6.16b
-        eor  v1.16b,v1.16b,v8.16b
-        eor  v24.16b,v24.16b,v9.16b
-        eor  v25.16b,v25.16b,v10.16b
+        eor  v2.16b,v6.16b,v16.16b
+        eor  v3.16b,v8.16b,v16.16b
+        eor  v27.16b,v9.16b,v16.16b
+        eor  v28.16b,v10.16b,v16.16b
 
-        aesdr(v0.16b, v16.16b)
-        aesdr(v1.16b, v16.16b)
-        aesdr(v24.16b, v16.16b)
-        aesdr(v25.16b, v16.16b)
+        aesdr(v0.16b, v2.16b)
+        aesdr(v1.16b, v3.16b)
+        aesdr(v24.16b, v27.16b)
+        aesdr(v25.16b, v28.16b)
 
         aesdr(v0.16b, v17.16b)
         aesdr(v1.16b, v17.16b)
@@ -398,17 +401,17 @@ Lxts_dec_tail4x:
         aesd  v24.16b,v23.16b
         aesd  v25.16b,v23.16b
 
-        eor  v0.16b,v0.16b,v7.16b
-        eor  v0.16b,v0.16b,v6.16b
+        eor  v2.16b,v6.16b,v7.16b
+        eor  v0.16b,v0.16b,v2.16b
 
-        eor  v1.16b,v1.16b,v7.16b
-        eor  v1.16b,v1.16b,v8.16b
+        eor  v3.16b,v8.16b,v7.16b
+        eor  v1.16b,v1.16b,v3.16b
 
-        eor  v24.16b,v24.16b,v7.16b
-        eor  v24.16b,v24.16b,v9.16b
+        eor  v27.16b,v9.16b,v7.16b
+        eor  v24.16b,v24.16b,v27.16b
 
-        eor  v25.16b,v25.16b,v7.16b
-        eor  v25.16b,v25.16b,v10.16b
+        eor  v28.16b,v10.16b,v7.16b
+        eor  v25.16b,v25.16b,v28.16b
         // The iv for tail
         fmov  x9,d10
         fmov  x10,v10.d[1]
@@ -424,13 +427,13 @@ Lxts_dec_tail3x:
         ld1  {v0.16b,v1.16b}, [x0],#32
         ld1  {v24.16b}, [x0],#16
 
-        eor  v0.16b,v0.16b,v6.16b
-        eor  v1.16b,v1.16b,v8.16b
-        eor  v24.16b,v24.16b,v9.16b
+        eor  v2.16b,v6.16b,v16.16b
+        eor  v3.16b,v8.16b,v16.16b
+        eor  v27.16b,v9.16b,v16.16b
 
-        aesdr(v0.16b, v16.16b)
-        aesdr(v1.16b, v16.16b)
-        aesdr(v24.16b, v16.16b)
+        aesdr(v0.16b, v2.16b)
+        aesdr(v1.16b, v3.16b)
+        aesdr(v24.16b, v27.16b)
 
         aesdr(v0.16b, v17.16b)
         aesdr(v1.16b, v17.16b)
@@ -484,12 +487,12 @@ Lxts_dec_tail3x:
         aesd  v1.16b,v23.16b
         aesd  v24.16b,v23.16b
 
-        eor  v0.16b,v0.16b,v7.16b
-        eor  v0.16b,v0.16b,v6.16b
-        eor  v1.16b,v1.16b,v7.16b
-        eor  v1.16b,v1.16b,v8.16b
-        eor  v24.16b,v24.16b,v7.16b
-        eor  v24.16b,v24.16b,v9.16b
+        eor  v2.16b,v6.16b,v7.16b
+        eor  v0.16b,v0.16b,v2.16b
+        eor  v3.16b,v8.16b,v7.16b
+        eor  v1.16b,v1.16b,v3.16b
+        eor  v27.16b,v9.16b,v7.16b
+        eor  v24.16b,v24.16b,v27.16b
 
         // The iv for tail
         fmov  x9,d9
@@ -503,11 +506,11 @@ Lxts_dec_tail3x:
 Lxts_dec_tail2x:
         ld1  {v0.16b,v1.16b},[x0],#32  // the first block
 
-        eor  v0.16b,v0.16b,v6.16b
-        eor  v1.16b,v1.16b,v8.16b
+        eor  v2.16b,v6.16b,v16.16b
+        eor  v3.16b,v8.16b,v16.16b
 
-        aesdr(v0.16b, v16.16b)
-        aesdr(v1.16b, v16.16b)
+        aesdr(v0.16b, v2.16b)
+        aesdr(v1.16b, v3.16b)
 
         aesdr(v0.16b, v17.16b)
         aesdr(v1.16b, v17.16b)
@@ -548,10 +551,10 @@ Lxts_dec_tail2x:
         aesd  v0.16b,v23.16b
         aesd  v1.16b,v23.16b
 
-        eor  v0.16b,v0.16b,v7.16b
-        eor  v0.16b,v0.16b,v6.16b
-        eor  v1.16b,v1.16b,v7.16b
-        eor  v1.16b,v1.16b,v8.16b
+        eor  v2.16b,v6.16b,v7.16b
+        eor  v0.16b,v0.16b,v2.16b
+        eor  v3.16b,v8.16b,v7.16b
+        eor  v1.16b,v1.16b,v3.16b
 
         st1  {v0.16b,v1.16b},[x1],#32
 
@@ -564,9 +567,9 @@ Lxts_dec_tail2x:
 Lxts_dec_tail1x:
         ld1  {v0.16b}, [x0],#16  // the first block
 
-        eor  v0.16b,v0.16b,v6.16b
+        eor  v2.16b,v6.16b,v16.16b
 
-        aesdr(v0.16b, v16.16b)
+        aesdr(v0.16b, v2.16b)
 
         aesdr(v0.16b, v17.16b)
 
@@ -591,8 +594,8 @@ Lxts_dec_tail1x:
         aesdr(v0.16b, v22.16b)
         aesd  v0.16b,v23.16b
 
-        eor  v0.16b,v0.16b,v7.16b
-        eor  v0.16b,v0.16b,v6.16b
+        eor  v2.16b,v6.16b,v7.16b
+        eor  v0.16b,v0.16b,v2.16b
         st1  {v0.16b},[x1],#16
         // tweak for tail
         fmov  x9,d6
@@ -617,25 +620,25 @@ Lxts_dec_done:
 
 // Decrypt the second to last block
 Lxts_dec_1st_done:
-        eor    v26.16b,v0.16b,v8.16b
+        eor    v27.16b,v8.16b,v16.16b
 
-        aesdr(v26.16b, v16.16b)
-        aesdr(v26.16b, v17.16b)
-        aesdr(v26.16b, v12.16b)
-        aesdr(v26.16b, v13.16b)
-        aesdr(v26.16b, v14.16b)
-        aesdr(v26.16b, v15.16b)
-        aesdr(v26.16b, v4.16b)
-        aesdr(v26.16b, v5.16b)
-        aesdr(v26.16b, v18.16b)
-        aesdr(v26.16b, v19.16b)
-        aesdr(v26.16b, v20.16b)
-        aesdr(v26.16b, v21.16b)
-        aesdr(v26.16b, v22.16b)
-        aesd  v26.16b,v23.16b
-        eor  v26.16b,v26.16b,v7.16b
+        aesdr(v0.16b, v27.16b)
+        aesdr(v0.16b, v17.16b)
+        aesdr(v0.16b, v12.16b)
+        aesdr(v0.16b, v13.16b)
+        aesdr(v0.16b, v14.16b)
+        aesdr(v0.16b, v15.16b)
+        aesdr(v0.16b, v4.16b)
+        aesdr(v0.16b, v5.16b)
+        aesdr(v0.16b, v18.16b)
+        aesdr(v0.16b, v19.16b)
+        aesdr(v0.16b, v20.16b)
+        aesdr(v0.16b, v21.16b)
+        aesdr(v0.16b, v22.16b)
+        aesd  v0.16b,v23.16b
+        eor  v27.16b,v8.16b,v7.16b
 
-        eor    v26.16b,v26.16b,v8.16b
+        eor    v26.16b,v0.16b,v27.16b
         st1    {v26.16b},[x1]
 
         mov    x20,x0
@@ -652,10 +655,10 @@ Lcomposite_dec_loop:
         b.gt    Lcomposite_dec_loop
 Lxts_dec_load_done:
         ld1    {v26.16b},[x1]
-        eor    v26.16b,v26.16b,v6.16b
+        eor    v2.16b,v6.16b,v16.16b
 
         // Decrypt the composite block to get the last second plain text block
-        aesdr(v26.16b, v16.16b)
+        aesdr(v26.16b, v2.16b)
         aesdr(v26.16b, v17.16b)
         aesdr(v26.16b, v12.16b)
         aesdr(v26.16b, v13.16b)
@@ -669,9 +672,9 @@ Lxts_dec_load_done:
         aesdr(v26.16b, v21.16b)
         aesdr(v26.16b, v22.16b)
         aesd  v26.16b,v23.16b
-        eor  v26.16b,v26.16b,v7.16b
+        eor  v2.16b,v6.16b,v7.16b
 
-        eor    v26.16b,v26.16b,v6.16b
+        eor    v26.16b,v26.16b,v2.16b
         st1    {v26.16b},[x1]
 
 Lxts_dec_abort:

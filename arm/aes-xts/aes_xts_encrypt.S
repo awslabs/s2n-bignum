@@ -305,6 +305,9 @@ Loop5x_enc_after:
 
         b Lxts_enc_done     // no blocks left
 
+// As in the 5x loop, each block from here on takes T ^ k0 as its round-0
+// key and ends with one XOR of T ^ k14, both computed into a scratch register
+// (v2, v3, v27 or v28) off the block's dependency chain.
 .align  4
 Lxts_enc_tail4x:
         ld1  {v0.16b}, [x0],#16  // the first block
@@ -312,15 +315,15 @@ Lxts_enc_tail4x:
         ld1  {v24.16b},[x0],#16  // the third block
         ld1  {v25.16b},[x0],#16  // the fourth block
 
-        eor  v0.16b,v0.16b,v6.16b
-        eor  v1.16b,v1.16b,v8.16b
-        eor  v24.16b,v24.16b,v9.16b
-        eor  v25.16b,v25.16b,v10.16b
+        eor  v2.16b,v6.16b,v16.16b
+        eor  v3.16b,v8.16b,v16.16b
+        eor  v27.16b,v9.16b,v16.16b
+        eor  v28.16b,v10.16b,v16.16b
 
-        aesr(v0.16b, v16.16b)
-        aesr(v1.16b, v16.16b)
-        aesr(v24.16b, v16.16b)
-        aesr(v25.16b, v16.16b)
+        aesr(v0.16b, v2.16b)
+        aesr(v1.16b, v3.16b)
+        aesr(v24.16b, v27.16b)
+        aesr(v25.16b, v28.16b)
 
         aesr(v0.16b, v17.16b)
         aesr(v1.16b, v17.16b)
@@ -387,17 +390,17 @@ Lxts_enc_tail4x:
         aese  v24.16b,v23.16b
         aese  v25.16b,v23.16b
 
-        eor  v0.16b,v0.16b,v7.16b
-        eor  v0.16b,v0.16b,v6.16b
+        eor  v2.16b,v6.16b,v7.16b
+        eor  v0.16b,v0.16b,v2.16b
 
-        eor  v1.16b,v1.16b,v7.16b
-        eor  v1.16b,v1.16b,v8.16b
+        eor  v3.16b,v8.16b,v7.16b
+        eor  v1.16b,v1.16b,v3.16b
 
-        eor  v24.16b,v24.16b,v7.16b
-        eor  v24.16b,v24.16b,v9.16b
+        eor  v27.16b,v9.16b,v7.16b
+        eor  v24.16b,v24.16b,v27.16b
 
-        eor  v25.16b,v25.16b,v7.16b
-        eor  v25.16b,v25.16b,v10.16b
+        eor  v28.16b,v10.16b,v7.16b
+        eor  v25.16b,v25.16b,v28.16b
 
         st1  {v0.16b,v1.16b},[x1],#32
         st1  {v24.16b,v25.16b},[x1],#32
@@ -414,13 +417,13 @@ Lxts_enc_tail3x:
         ld1  {v0.16b,v1.16b}, [x0],#32
         ld1  {v24.16b}, [x0],#16
 
-        eor  v0.16b,v0.16b,v6.16b
-        eor  v1.16b,v1.16b,v8.16b
-        eor  v24.16b,v24.16b,v9.16b
+        eor  v2.16b,v6.16b,v16.16b
+        eor  v3.16b,v8.16b,v16.16b
+        eor  v27.16b,v9.16b,v16.16b
 
-        aesr(v0.16b, v16.16b)
-        aesr(v1.16b, v16.16b)
-        aesr(v24.16b, v16.16b)
+        aesr(v0.16b, v2.16b)
+        aesr(v1.16b, v3.16b)
+        aesr(v24.16b, v27.16b)
 
         aesr(v0.16b, v17.16b)
         aesr(v1.16b, v17.16b)
@@ -474,12 +477,12 @@ Lxts_enc_tail3x:
         aese  v1.16b,v23.16b
         aese  v24.16b,v23.16b
 
-        eor  v0.16b,v0.16b,v7.16b
-        eor  v0.16b,v0.16b,v6.16b
-        eor  v1.16b,v1.16b,v7.16b
-        eor  v1.16b,v1.16b,v8.16b
-        eor  v24.16b,v24.16b,v7.16b
-        eor  v24.16b,v24.16b,v9.16b
+        eor  v2.16b,v6.16b,v7.16b
+        eor  v0.16b,v0.16b,v2.16b
+        eor  v3.16b,v8.16b,v7.16b
+        eor  v1.16b,v1.16b,v3.16b
+        eor  v27.16b,v9.16b,v7.16b
+        eor  v24.16b,v24.16b,v27.16b
 
         st1  {v0.16b,v1.16b},[x1],#32
         st1  {v24.16b},[x1],#16
@@ -494,11 +497,11 @@ Lxts_enc_tail3x:
 Lxts_enc_tail2x:
         ld1  {v0.16b,v1.16b},[x0],#32  // the first block
 
-        eor  v0.16b,v0.16b,v6.16b
-        eor  v1.16b,v1.16b,v8.16b
+        eor  v2.16b,v6.16b,v16.16b
+        eor  v3.16b,v8.16b,v16.16b
 
-        aesr(v0.16b, v16.16b)
-        aesr(v1.16b, v16.16b)
+        aesr(v0.16b, v2.16b)
+        aesr(v1.16b, v3.16b)
 
         aesr(v0.16b, v17.16b)
         aesr(v1.16b, v17.16b)
@@ -539,10 +542,10 @@ Lxts_enc_tail2x:
         aese  v0.16b,v23.16b
         aese  v1.16b,v23.16b
 
-        eor  v0.16b,v0.16b,v7.16b
-        eor  v0.16b,v0.16b,v6.16b
-        eor  v1.16b,v1.16b,v7.16b
-        eor  v1.16b,v1.16b,v8.16b
+        eor  v2.16b,v6.16b,v7.16b
+        eor  v0.16b,v0.16b,v2.16b
+        eor  v3.16b,v8.16b,v7.16b
+        eor  v1.16b,v1.16b,v3.16b
 
         st1  {v0.16b,v1.16b},[x1],#32
 
@@ -555,9 +558,9 @@ Lxts_enc_tail2x:
 Lxts_enc_tail1x:
         ld1  {v0.16b}, [x0],#16  // the first block
 
-        eor  v0.16b,v0.16b,v6.16b
+        eor  v2.16b,v6.16b,v16.16b
 
-        aesr(v0.16b, v16.16b)
+        aesr(v0.16b, v2.16b)
         aesr(v0.16b, v17.16b)
         aesr(v0.16b, v12.16b)
         aesr(v0.16b, v13.16b)
@@ -572,8 +575,8 @@ Lxts_enc_tail1x:
         aesr(v0.16b, v22.16b)
         aese  v0.16b,v23.16b
 
-        eor  v0.16b,v0.16b,v7.16b
-        eor  v0.16b,v0.16b,v6.16b
+        eor  v2.16b,v6.16b,v7.16b
+        eor  v0.16b,v0.16b,v2.16b
         st1  {v0.16b},[x1],#16
 
         // tweak for tail
@@ -600,10 +603,10 @@ Lcomposite_enc_loop:
         b.gt  Lcomposite_enc_loop
 Lxts_enc_load_done:
         ld1  {v26.16b},[x1]
-        eor  v26.16b,v26.16b,v6.16b
+        eor  v2.16b,v6.16b,v16.16b
 
         // Encrypt the composite block to get the last second encrypted text block
-        aesr(v26.16b, v16.16b)
+        aesr(v26.16b, v2.16b)
         aesr(v26.16b, v17.16b)
         aesr(v26.16b, v12.16b)
         aesr(v26.16b, v13.16b)
@@ -617,9 +620,9 @@ Lxts_enc_load_done:
         aesr(v26.16b, v21.16b)
         aesr(v26.16b, v22.16b)
         aese  v26.16b,v23.16b
-        eor  v26.16b,v26.16b,v7.16b
+        eor  v2.16b,v6.16b,v7.16b
 
-        eor  v26.16b,v26.16b,v6.16b
+        eor  v26.16b,v26.16b,v2.16b
         st1  {v26.16b},[x1]
 
 Lxts_enc_abort:
