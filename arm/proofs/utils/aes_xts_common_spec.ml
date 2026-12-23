@@ -33,10 +33,25 @@ let int128_to_bytes = define
       word_subword w (64, 8); word_subword w (72, 8); word_subword w (80, 8); word_subword w (88, 8);
       word_subword w (96, 8); word_subword w (104, 8); word_subword w (112, 8); word_subword w (120, 8)]`;;
 
-(* XTS tweak initialization - encrypt the IV with key2 *)
+(* XTS tweak initialization - encrypt the IV with key2.  The cipher is the  *)
+(* FIPS 197 aes256_cipher of common/fips197.ml; the IV, the tweak and the    *)
+(* round keys of key2 are in lane order, the byte-reversed view of a 128-bit *)
+(* load, hence the word_reversefields 8.                                     *)
 let xts_init_tweak = new_definition
   `xts_init_tweak (iv:int128) (key2:int128 list) =
-     aes256_encrypt iv key2`;;
+     word_reversefields 8
+      (aes256_cipher (word_reversefields 8 iv)
+                     (MAP (word_reversefields 8) key2))`;;
+
+(* The same with the house aes256_encrypt, for a key schedule given as a     *)
+(* list of 15 round keys.                                                    *)
+let XTS_INIT_TWEAK_AES256_ENCRYPT = prove
+ (`!iv k0 k1 k2 k3 k4 k5 k6 k7 k8 k9 k10 k11 k12 k13 k14.
+        xts_init_tweak iv
+          [k0; k1; k2; k3; k4; k5; k6; k7; k8; k9; k10; k11; k12; k13; k14] =
+        aes256_encrypt iv
+          [k0; k1; k2; k3; k4; k5; k6; k7; k8; k9; k10; k11; k12; k13; k14]`,
+  REWRITE_TAC[xts_init_tweak; AES256_ENCRYPT_CIPHER]);;
 
 (* Note: the implementation sequences the calculation of the tweak for each block,
    however, the specification will calculate the tweak from the very beginning for each block.
@@ -96,8 +111,26 @@ time prove(`GF_128_mult_by_primitive (word 0x8b2b4a71228e98aed6aa0ca97775261a)
             CONV_TAC(LAND_CONV GF_128_MULT_BY_PRIMITIVE_CONV) THEN REFL_TAC
           );;
 
+(* Evaluation of the lane-order cipher word_reversefields 8 (aes256_cipher  *)
+(* (word n) ks) for a numeral n and a literal list ks of numerals, and of    *)
+(* terms built from it.  AES256_LANES_CONV works bottom-up, so a cipher      *)
+(* whose input is another cipher's output (the tweak) is evaluated after it. *)
+let AES256_CIPHER_LANES_REDUCE_CONV tm =
+  match tm with
+    Comb(Comb(Const("word_reversefields",_),_),
+         Comb(Comb(Const("aes256_cipher",_),Comb(Const("word",_),n)),_))
+    when is_numeral n ->
+      (RAND_CONV (FIPS197_ENCRYPT_FAST_CONV aes256_cipher TRUTH) THENC
+       WORD_RED_CONV) tm
+  | _ -> failwith "AES256_CIPHER_LANES_REDUCE_CONV";;
+
+let AES256_LANES_CONV =
+  TOP_DEPTH_CONV let_CONV THENC REWRITE_CONV [MAP] THENC
+  DEPTH_CONV (WORD_RED_CONV ORELSEC NUM_RED_CONV ORELSEC
+              AES256_CIPHER_LANES_REDUCE_CONV);;
+
 let XTS_INIT_TWEAK_CONV =
-  REWR_CONV xts_init_tweak THENC AESENC_HELPER_CONV;;
+  REWR_CONV xts_init_tweak THENC AES256_LANES_CONV;;
 
 let xts_tv_iv1 = new_definition
   `xts_tv_iv1 = (word 0x000000000000000000000000000000FF) : int128`;;

@@ -1102,6 +1102,21 @@ let FULL_UNIFY_F_EVENTS_TAC:tactic =
         end
       end) (asl,w)) ORELSE CANONICALIZE_UNIFY_F_EVENTS_TAC;;
 
+(* DISCHARGE_SAFETY_PROPERTY_TAC below with a tactic pre_memaccess_tac run
+   just before the memaccess_inbounds predicates are proved, e.g. to
+   abbreviate terms that would get in the way of arithmetic.
+   DISCHARGE_SAFETY_PROPERTY_TAC is the case ALL_TAC. *)
+let GEN_DISCHARGE_SAFETY_PROPERTY_TAC (pre_memaccess_tac:tactic) =
+  SAFE_META_EXISTS_TAC allowed_vars_e THEN
+  CONJ_TAC THENL [ EXISTS_E2_TAC allowed_vars_e; ALL_TAC ] THEN
+  W (fun (asl,w) ->
+    (if is_conj w then
+      (CONJ_TAC THENL [ FULL_UNIFY_F_EVENTS_TAC; ALL_TAC ])
+    else ALL_TAC) THEN
+    pre_memaccess_tac THEN
+    (* Prove memaccess_inbounds predicates *)
+    DISCHARGE_MEMACCESS_INBOUNDS_TAC);;
+
 (* The input goal:
   exists e2.
     read events s = APPEND e2 e /\
@@ -1109,14 +1124,25 @@ let FULL_UNIFY_F_EVENTS_TAC:tactic =
     memaccess_inbounds e2 ...'
 *)
 let DISCHARGE_SAFETY_PROPERTY_TAC =
-  SAFE_META_EXISTS_TAC allowed_vars_e THEN
-  CONJ_TAC THENL [ EXISTS_E2_TAC allowed_vars_e; ALL_TAC ] THEN
-  W (fun (asl,w) ->
-    (if is_conj w then
-      (CONJ_TAC THENL [ FULL_UNIFY_F_EVENTS_TAC; ALL_TAC ])
-    else ALL_TAC) THEN
-    (* Prove memaccess_inbounds predicates *)
-    DISCHARGE_MEMACCESS_INBOUNDS_TAC);;
+  GEN_DISCHARGE_SAFETY_PROPERTY_TAC ALL_TAC;;
+
+(* Lift the word constructor out of a conditional, e.g. in a branch target. *)
+
+let SAFETY_COND_WORD_LIFT = prove
+ (`!(b:bool) (a:num) (c:num).
+     (if b then word a:int64 else word c) = word (if b then a else c)`,
+  REPEAT GEN_TAC THEN COND_CASES_TAC THEN REWRITE_TAC[]);;
+
+(* Rewrite with ths only the assumptions `read c s = ...` for the components
+   c whose names are in names, e.g. to normalize a pointer or a PC. *)
+
+let SAFETY_REWRITE_READS_TAC names ths =
+  let reads_comp tm =
+    try let c = rand(rator(lhs tm)) in
+        is_const c && mem (fst(dest_const c)) names
+    with Failure _ -> false in
+  RULE_ASSUM_TAC (fun th ->
+    if reads_comp (concl th) then REWRITE_RULE ths th else th);;
 
 (* ------------------------------------------------------------------------- *)
 (* Loop-body memory-safety helpers.                                          *)

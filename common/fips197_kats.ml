@@ -6,9 +6,10 @@
 (* ========================================================================= *)
 (* Known-answer tests of the FIPS 197 AES definitions in common/fips197.ml:  *)
 (* the key expansion, the round steps and whole encryptions under the        *)
-(* expanded key schedules defined there.  No proof depends on them, so they  *)
-(* are checked once, by arm/proofs/aes_gcm_spec_checks.ml, and not at every  *)
-(* load of common/fips197.ml.                                                *)
+(* expanded key schedules defined there, and the inverse cipher and its      *)
+(* steps.  No proof depends on them, so they are checked once, by            *)
+(* arm/proofs/aes_gcm_spec_checks.ml and arm/proofs/aes_xts_spec_checks.ml,  *)
+(* and not at every load of common/fips197.ml.                              *)
 (* ========================================================================= *)
 
 needs "common/fips197.ml";;
@@ -207,3 +208,68 @@ prove(`aes256_cipher (word 0x00000000000000000000000000000000)
        word 0xacbef20579b4b8ebce889bac8732dad7`,
   CONV_TAC(LAND_CONV(FIPS197_ENCRYPT_FAST_CONV aes256_cipher
     NIST_TC15_KEY_SCHEDULE)) THEN REFL_TAC);;
+
+(* ========================================================================= *)
+(* KAT: xtime (FIPS 197 Sec 4.2.1: {57} * {02}, {04}, {08}, {10})            *)
+(* ========================================================================= *)
+
+prove(`fips197_xtime (word 0x57) = word 0xae /\
+       fips197_xtime (word 0xae) = word 0x47 /\
+       fips197_xtime (word 0x47) = word 0x8e /\
+       fips197_xtime (word 0x8e) = word 0x07`,
+  REWRITE_TAC[fips197_xtime] THEN CONV_TAC(DEPTH_CONV WORD_RED_CONV));;
+
+(* ========================================================================= *)
+(* KAT: the inverse steps, on the round 1 values of FIPS 197 Appendix B      *)
+(* read backwards                                                            *)
+(* ========================================================================= *)
+
+prove(`fips197_inv_mix_columns (word 0x046681e5e0cb199a48f8d37a2806264c) =
+       word 0xd4bf5d30e0b452aeb84111f11e2798e5`,
+  CONV_TAC(LAND_CONV FIPS197_INV_MIX_COLUMNS_CONV) THEN REFL_TAC);;
+
+prove(`fips197_inv_shift_rows (word 0xd4bf5d30e0b452aeb84111f11e2798e5) =
+       word 0xd42711aee0bf98f1b8b45de51e415230`,
+  CONV_TAC(LAND_CONV FIPS197_INV_SHIFT_ROWS_CONV) THEN REFL_TAC);;
+
+prove(`fips197_inv_sub_bytes (word 0xd42711aee0bf98f1b8b45de51e415230) =
+       word 0x193de3bea0f4e22b9ac68d2ae9f84808`,
+  CONV_TAC(LAND_CONV FIPS197_INV_SUB_BYTES_CONV) THEN REFL_TAC);;
+
+(* ========================================================================= *)
+(* KAT: AES-256 inverse cipher (FIPS 197 Appendix C.3)                       *)
+(* Key:        000102030405060708090a0b0c0d0e0f                              *)
+(*             101112131415161718191a1b1c1d1e1f                              *)
+(* Ciphertext: 8ea2b7ca516745bfeafc49904b496089                              *)
+(* Plaintext:  00112233445566778899aabbccddeeff                              *)
+(* ========================================================================= *)
+
+(* The last round key, the first one the inverse cipher uses, is            *)
+(* round[ 0].ik_sch of Appendix C.3.                                         *)
+prove(`EL 14 (aes256_key_expansion (word 0x000102030405060708090a0b0c0d0e0f)
+                                   (word 0x101112131415161718191a1b1c1d1e1f)) =
+       word 0x24fc79ccbf0979e9371ac23c6d68de36`,
+  CONV_TAC(LAND_CONV(RAND_CONV AES256_KEY_EXPANSION_CONV THENC EL_CONV)) THEN
+  REFL_TAC);;
+
+prove(`aes256_inv_cipher (word 0x8ea2b7ca516745bfeafc49904b496089)
+        (aes256_key_expansion (word 0x000102030405060708090a0b0c0d0e0f)
+                              (word 0x101112131415161718191a1b1c1d1e1f)) =
+       word 0x00112233445566778899aabbccddeeff`,
+  CONV_TAC(LAND_CONV(RAND_CONV AES256_KEY_EXPANSION_CONV THENC
+                     FIPS197_DECRYPT_CONV)) THEN REFL_TAC);;
+
+(* The inverses of two of the AES-256 encryptions above: NIST AES_Core256   *)
+(* and the first AES-256 GFSbox vector (AESAVS Appendix B).                  *)
+
+prove(`aes256_inv_cipher (word 0xf3eed1bdb5d2a03c064b5a7e3db181f8)
+                         AES256_CORE_KEY_SCHEDULE =
+       word 0x6bc1bee22e409f96e93d7e117393172a`,
+  CONV_TAC(LAND_CONV(REWRITE_CONV[AES256_CORE_KEY_SCHEDULE] THENC
+                     FIPS197_DECRYPT_CONV)) THEN REFL_TAC);;
+
+prove(`aes256_inv_cipher (word 0x5c9d844ed46f9885085e5d6a4f94c7d7)
+                         AESAVS_ZERO_KEY_256_SCHEDULE =
+       word 0x014730f80ac625fe84f026c60bfd547d`,
+  CONV_TAC(LAND_CONV(REWRITE_CONV[AESAVS_ZERO_KEY_256_SCHEDULE] THENC
+                     FIPS197_DECRYPT_CONV)) THEN REFL_TAC);;

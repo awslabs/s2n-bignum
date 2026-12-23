@@ -6,9 +6,14 @@
 (* ========================================================================= *)
 (* AES definitions per FIPS 197.                                             *)
 (*                                                                           *)
-(* This file defines AES key expansion and cipher following the NIST spec    *)
-(* exactly (SubBytes before ShiftRows). It is independent from the           *)
-(* hardware-oriented definitions in common/aes.ml and arm/x86 proofs.        *)
+(* This file defines AES key expansion, cipher and inverse cipher following  *)
+(* the NIST spec exactly (SubBytes before ShiftRows). It is independent from *)
+(* the hardware-oriented definitions in common/aes.ml and arm/x86 proofs.    *)
+(* Theorems relating the two are in common/fips197_lane_order.ml and         *)
+(* common/fips197_bridge.ml. That the inverse cipher and the cipher invert   *)
+(* each other, and that the equivalent inverse cipher with the               *)
+(* KeyExpansionEIC schedule is the inverse cipher, is proved in              *)
+(* common/fips197_inverse.ml.                                                *)
 (* For the ARM aese/aesmc rounds the equivalence is proved by                *)
 (* AES128_CIPHER_RECONSTRUCT and AES256_CIPHER_RECONSTRUCT in                *)
 (* arm/proofs/utils/aes_gcm_common.ml.                                       *)
@@ -463,6 +468,291 @@ let FIPS197_ENCRYPT_FAST_CONV cipher_def ks_def =
   DEPTH_CONV (EL_CONV ORELSEC WORD_RED_CONV ORELSEC NUM_RED_CONV) THENC
   DEPTH_CONV FIPS197_ROUND_REDUCE_FAST_CONV THENC
   FIPS197_FINAL_ROUND_REDUCE_FAST_CONV;;
+
+(* ========================================================================= *)
+(* AES Inverse Cipher steps (FIPS 197 Sec 5.3)                               *)
+(* NIST byte ordering, as for the cipher above.                              *)
+(* NIST InvCipher round order (Algorithm 3):                                 *)
+(* InvShiftRows -> InvSubBytes -> AddRoundKey -> InvMixColumns.              *)
+(* ========================================================================= *)
+
+(* InvShiftRows (FIPS 197 Sec 5.3.1): s'[r, (c+r) mod 4] = s[r,c]. *)
+let fips197_inv_shift_rows = new_definition
+  `fips197_inv_shift_rows (op:128 word) : 128 word =
+    word_join_list_16_8
+    [ (word_subword op (120, 8));
+      (word_subword op (16, 8));
+      (word_subword op (40, 8));
+      (word_subword op (64, 8));
+      (word_subword op (88, 8));
+      (word_subword op (112, 8));
+      (word_subword op (8, 8));
+      (word_subword op (32, 8));
+      (word_subword op (56, 8));
+      (word_subword op (80, 8));
+      (word_subword op (104, 8));
+      (word_subword op (0, 8));
+      (word_subword op (24, 8));
+      (word_subword op (48, 8));
+      (word_subword op (72, 8));
+      (word_subword op (96, 8)) ]`;;
+
+(* InvSubBytes (FIPS 197 Sec 5.3.2): apply the inverse S-box to each byte. *)
+let fips197_inv_sub_bytes = new_definition
+  `fips197_inv_sub_bytes (s:128 word) : 128 word =
+    aes_sub_bytes joined_GF2_inv s`;;
+
+(* InvMixColumns (FIPS 197 Sec 5.3.3): each column is multiplied by the      *)
+(* matrix with rows {0e,0b,0d,09}, {09,0e,0b,0d}, {0d,09,0e,0b},             *)
+(* {0b,0d,09,0e}.                                                            *)
+let fips197_inv_mix_columns = new_definition
+  `fips197_inv_mix_columns (op:128 word) : 128 word =
+    let d00 = aes_inv_mix_word op 120 112 104 96 in
+    let d10 = aes_inv_mix_word op 112 104 96 120 in
+    let d20 = aes_inv_mix_word op 104 96 120 112 in
+    let d30 = aes_inv_mix_word op 96 120 112 104 in
+    let d01 = aes_inv_mix_word op 88 80 72 64 in
+    let d11 = aes_inv_mix_word op 80 72 64 88 in
+    let d21 = aes_inv_mix_word op 72 64 88 80 in
+    let d31 = aes_inv_mix_word op 64 88 80 72 in
+    let d02 = aes_inv_mix_word op 56 48 40 32 in
+    let d12 = aes_inv_mix_word op 48 40 32 56 in
+    let d22 = aes_inv_mix_word op 40 32 56 48 in
+    let d32 = aes_inv_mix_word op 32 56 48 40 in
+    let d03 = aes_inv_mix_word op 24 16 8 0 in
+    let d13 = aes_inv_mix_word op 16 8 0 24 in
+    let d23 = aes_inv_mix_word op 8 0 24 16 in
+    let d33 = aes_inv_mix_word op 0 24 16 8 in
+    word_join_list_16_8
+    [d00; d10; d20; d30; d01; d11; d21; d31;
+     d02; d12; d22; d32; d03; d13; d23; d33]`;;
+
+let FIPS197_INV_SUB_BYTES_CONV =
+  REWRITE_CONV [fips197_inv_sub_bytes] THENC AES_SUB_BYTES_CONV;;
+
+let FIPS197_INV_SHIFT_ROWS_CONV =
+  REWRITE_CONV [fips197_inv_shift_rows] THENC
+  WORD_JOIN_LIST_16_8_CONV THENC
+  DEPTH_CONV (WORD_RED_CONV ORELSEC NUM_RED_CONV);;
+
+let FIPS197_INV_MIX_COLUMNS_CONV =
+  REWRITE_CONV [fips197_inv_mix_columns] THENC
+  AES_INV_MIX_WORD_CONV THENC
+  WORD_JOIN_LIST_16_8_CONV THENC
+  TOP_DEPTH_CONV let_CONV THENC
+  DEPTH_CONV (WORD_RED_CONV ORELSEC NUM_RED_CONV);;
+
+(* ========================================================================= *)
+(* AES Inverse Cipher (FIPS 197 Algorithm 3) -- unrolled                     *)
+(* ========================================================================= *)
+
+let fips197_inv_round = new_definition
+  `fips197_inv_round (state:128 word) (round_key:128 word) : 128 word =
+    fips197_inv_mix_columns
+      (word_xor (fips197_inv_sub_bytes (fips197_inv_shift_rows state))
+                round_key)`;;
+
+let fips197_inv_final_round = new_definition
+  `fips197_inv_final_round (state:128 word) (round_key:128 word) : 128 word =
+    word_xor (fips197_inv_sub_bytes (fips197_inv_shift_rows state)) round_key`;;
+
+(* AES-256 InvCipher: the round keys are those of the cipher, ks being the   *)
+(* key schedule aes256_key_expansion computes, used in reverse order.        *)
+let aes256_inv_cipher = new_definition
+  `aes256_inv_cipher (ciphertext:128 word) (ks:(128 word) list) : 128 word =
+    let s0  = word_xor ciphertext (EL 14 ks) in
+    let s1  = fips197_inv_round s0  (EL 13 ks) in
+    let s2  = fips197_inv_round s1  (EL 12 ks) in
+    let s3  = fips197_inv_round s2  (EL 11 ks) in
+    let s4  = fips197_inv_round s3  (EL 10 ks) in
+    let s5  = fips197_inv_round s4  (EL 9 ks) in
+    let s6  = fips197_inv_round s5  (EL 8 ks) in
+    let s7  = fips197_inv_round s6  (EL 7 ks) in
+    let s8  = fips197_inv_round s7  (EL 6 ks) in
+    let s9  = fips197_inv_round s8  (EL 5 ks) in
+    let s10 = fips197_inv_round s9  (EL 4 ks) in
+    let s11 = fips197_inv_round s10 (EL 3 ks) in
+    let s12 = fips197_inv_round s11 (EL 2 ks) in
+    let s13 = fips197_inv_round s12 (EL 1 ks) in
+    fips197_inv_final_round s13 (EL 0 ks)`;;
+
+(* The round keys of the Equivalent Inverse Cipher (FIPS 197 Sec 5.3.5,      *)
+(* KeyExpansionEIC): InvMixColumns applied to round keys 1 .. Nr-1, in FIPS  *)
+(* 197 byte order and in the order of the key schedule. An implementation of *)
+(* the equivalent inverse cipher such as AWS-LC's aes_hw_set_decrypt_key     *)
+(* stores them last first and in lane order, word_reversefields 8 of each    *)
+(* (see aes_dec_key_schedule).                                               *)
+let aes256_eic_key_schedule = new_definition
+  `aes256_eic_key_schedule (ks:(128 word) list) : (128 word) list =
+    [ EL 0 ks;
+      fips197_inv_mix_columns (EL 1 ks);
+      fips197_inv_mix_columns (EL 2 ks);
+      fips197_inv_mix_columns (EL 3 ks);
+      fips197_inv_mix_columns (EL 4 ks);
+      fips197_inv_mix_columns (EL 5 ks);
+      fips197_inv_mix_columns (EL 6 ks);
+      fips197_inv_mix_columns (EL 7 ks);
+      fips197_inv_mix_columns (EL 8 ks);
+      fips197_inv_mix_columns (EL 9 ks);
+      fips197_inv_mix_columns (EL 10 ks);
+      fips197_inv_mix_columns (EL 11 ks);
+      fips197_inv_mix_columns (EL 12 ks);
+      fips197_inv_mix_columns (EL 13 ks);
+      EL 14 ks ]`;;
+
+(* ========================================================================= *)
+(* The Inverse Cipher and the Equivalent Inverse Cipher for any number of    *)
+(* rounds Nr (FIPS 197 Algorithms 3, 4 and 5).  w is the key schedule, of    *)
+(* Nr + 1 round keys, round key i being EL i w (w[4i..4i+3]).  The           *)
+(* definitions above are the instances for AES-256 (Nr = 14):                *)
+(* AES256_INV_CIPHER_GENERIC and AES256_EIC_KEY_SCHEDULE_GENERIC below.      *)
+(* ========================================================================= *)
+
+(* fips197_inv_rounds r w state applies the rounds r, r - 1, ..., 1 of       *)
+(* InvCipher (Algorithm 3, lines 4-9).                                       *)
+let fips197_inv_rounds = define
+  `(fips197_inv_rounds 0 (w:(128 word) list) (state:128 word) = state) /\
+   (fips197_inv_rounds (SUC r) w state =
+      fips197_inv_rounds r w
+        (fips197_inv_mix_columns
+          (word_xor (fips197_inv_sub_bytes (fips197_inv_shift_rows state))
+                    (EL (SUC r) w))))`;;
+
+(* InvCipher (Algorithm 3). *)
+let fips197_inv_cipher = new_definition
+  `fips197_inv_cipher (nr:num) (input:128 word) (w:(128 word) list)
+     : 128 word =
+    word_xor
+     (fips197_inv_sub_bytes
+       (fips197_inv_shift_rows
+         (fips197_inv_rounds (nr - 1) w (word_xor input (EL nr w)))))
+     (EL 0 w)`;;
+
+(* AES-128 InvCipher (Nr = 10), with the arguments in the order of           *)
+(* aes128_cipher: the round keys are those of aes128_key_expansion.          *)
+let aes128_inv_cipher = new_definition
+  `aes128_inv_cipher (ciphertext:128 word) (ks:(128 word) list) : 128 word =
+    fips197_inv_cipher 10 ciphertext ks`;;
+
+(* The rounds of EqInvCipher (Algorithm 4, lines 4-9): InvSubBytes,          *)
+(* InvShiftRows, InvMixColumns, then the round key of the EIC schedule.      *)
+let fips197_eq_inv_rounds = define
+  `(fips197_eq_inv_rounds 0 (dw:(128 word) list) (state:128 word) = state) /\
+   (fips197_eq_inv_rounds (SUC r) dw state =
+      fips197_eq_inv_rounds r dw
+        (word_xor
+          (fips197_inv_mix_columns
+            (fips197_inv_shift_rows (fips197_inv_sub_bytes state)))
+          (EL (SUC r) dw)))`;;
+
+(* EqInvCipher (Algorithm 4). *)
+let fips197_eq_inv_cipher = new_definition
+  `fips197_eq_inv_cipher (nr:num) (input:128 word) (dw:(128 word) list)
+     : 128 word =
+    word_xor
+     (fips197_inv_shift_rows
+       (fips197_inv_sub_bytes
+         (fips197_eq_inv_rounds (nr - 1) dw (word_xor input (EL nr dw)))))
+     (EL 0 dw)`;;
+
+(* KeyExpansionEIC (Algorithm 5): KeyExpansion with InvMixColumns applied    *)
+(* to the round keys 1 .. Nr - 1 (lines 19-22), as a function of the key     *)
+(* schedule w.                                                               *)
+let fips197_eic_schedule = new_definition
+  `fips197_eic_schedule (w:(128 word) list) : (128 word) list =
+    list_of_seq
+     (\i. if i = 0 \/ i = LENGTH w - 1 then EL i w
+          else fips197_inv_mix_columns (EL i w))
+     (LENGTH w)`;;
+
+(* The EIC round keys in the order the rounds use them, round key Nr first,  *)
+(* as in the decryption key schedule of AWS-LC's AES_KEY (for example        *)
+(* aes_hw_set_decrypt_key). The words are in FIPS 197 byte order, whereas    *)
+(* AES_KEY holds each in lane order: its memory contents are                 *)
+(* MAP (word_reversefields 8) (aes_dec_key_schedule w), as                   *)
+(* arm/proofs/aes_xts_spec_checks.ml checks for the FIPS 197 C.3 key.        *)
+let aes_dec_key_schedule = new_definition
+  `aes_dec_key_schedule (w:(128 word) list) = REVERSE (fips197_eic_schedule w)`;;
+
+(* Expansion of fips197_inv_rounds and fips197_eq_inv_rounds on a numeral    *)
+(* number of rounds: FIPS197_NUMSUC_EXPAND_CONV th, th one of their          *)
+(* definitions.                                                              *)
+let FIPS197_NUMSUC_EXPAND_CONV =
+  let zero = `0` in
+  fun th ->
+    let th0,th1 = CONJ_PAIR th in
+    let rec conv tm =
+      let n = rand(rator(rator tm)) in
+      if n = zero then REWR_CONV th0 tm else
+      (RATOR_CONV(RATOR_CONV(RAND_CONV num_CONV)) THENC REWR_CONV th1 THENC
+       ONCE_DEPTH_CONV conv) tm in
+    conv;;
+
+let AES256_INV_CIPHER_GENERIC = prove
+ (`!ciphertext ks.
+        aes256_inv_cipher ciphertext ks = fips197_inv_cipher 14 ciphertext ks`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[aes256_inv_cipher; fips197_inv_cipher] THEN
+  CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN CONV_TAC(DEPTH_CONV NUM_RED_CONV) THEN
+  CONV_TAC(ONCE_DEPTH_CONV(FIPS197_NUMSUC_EXPAND_CONV fips197_inv_rounds)) THEN
+  CONV_TAC(DEPTH_CONV NUM_RED_CONV) THEN
+  REWRITE_TAC[fips197_inv_round; fips197_inv_final_round]);;
+
+let AES256_EIC_KEY_SCHEDULE_GENERIC = prove
+ (`!ks:(128 word) list.
+        LENGTH ks = 15
+        ==> aes256_eic_key_schedule ks = fips197_eic_schedule ks`,
+  SIMP_TAC[aes256_eic_key_schedule; fips197_eic_schedule] THEN
+  GEN_TAC THEN DISCH_TAC THEN
+  CONV_TAC(ONCE_DEPTH_CONV LIST_OF_SEQ_CONV) THEN
+  CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[]);;
+
+(* ========================================================================= *)
+(* Conversions for evaluating the inverse cipher on concrete inputs          *)
+(* ========================================================================= *)
+
+let FIPS197_INV_ROUND_CONV =
+  REWRITE_CONV [fips197_inv_round] THENC
+  FIPS197_INV_SHIFT_ROWS_CONV THENC
+  FIPS197_INV_SUB_BYTES_CONV THENC
+  DEPTH_CONV (WORD_RED_CONV ORELSEC NUM_RED_CONV) THENC
+  FIPS197_INV_MIX_COLUMNS_CONV;;
+
+let FIPS197_INV_ROUND_REDUCE_CONV tm =
+  match tm with
+    Comb(Comb(Const("fips197_inv_round",_),Comb(Const("word",_),s)),
+         Comb(Const("word",_),k))
+    when is_numeral s && is_numeral k -> FIPS197_INV_ROUND_CONV tm
+    | _ -> failwith "FIPS197_INV_ROUND_REDUCE_CONV";;
+
+let FIPS197_INV_FINAL_ROUND_CONV =
+  REWRITE_CONV [fips197_inv_final_round] THENC
+  FIPS197_INV_SHIFT_ROWS_CONV THENC
+  FIPS197_INV_SUB_BYTES_CONV THENC
+  DEPTH_CONV (WORD_RED_CONV ORELSEC NUM_RED_CONV);;
+
+let FIPS197_INV_FINAL_ROUND_REDUCE_CONV tm =
+  match tm with
+    Comb(Comb(Const("fips197_inv_final_round",_),Comb(Const("word",_),s)),
+         Comb(Const("word",_),k))
+    when is_numeral s && is_numeral k -> FIPS197_INV_FINAL_ROUND_CONV tm
+    | _ -> failwith "FIPS197_INV_FINAL_ROUND_REDUCE_CONV";;
+
+(* Evaluates aes256_inv_cipher c ks for a numeral c and a key schedule ks    *)
+(* given as a literal list of numerals.  The rounds run innermost first, as  *)
+(* ONCE_DEPTH_CONV on the unfolded nest reaches the innermost round with     *)
+(* numeral arguments.                                                        *)
+let FIPS197_DECRYPT_CONV =
+  REWRITE_CONV [aes256_inv_cipher] THENC
+  TOP_DEPTH_CONV let_CONV THENC
+  DEPTH_CONV (EL_CONV ORELSEC WORD_RED_CONV ORELSEC NUM_RED_CONV) THENC
+  REPEATC (CHANGED_CONV (ONCE_DEPTH_CONV FIPS197_INV_ROUND_REDUCE_CONV)) THENC
+  FIPS197_INV_FINAL_ROUND_REDUCE_CONV;;
+
+(* xtime (FIPS 197 Sec 4.2.1): multiplication by {02} in GF(2^8). *)
+let fips197_xtime = new_definition
+  `fips197_xtime (b:byte) : byte =
+    word_xor (word_shl b 1) (word_and (word_neg (word_ushr b 7)) (word 0x1b))`;;
+
 
 (* ========================================================================= *)
 (* Expanded key schedules (round key lists) of some test keys.  They are     *)

@@ -49,6 +49,16 @@ static uint64_t bb[16][BUFFERSIZE];
 
 static uint64_t bigbuff[100000];
 
+// A 16 KiB input and output for the largest AES-XTS benchmarks, which b0 and
+// b1 (8000 bytes each) cannot hold. While big_input_words is nonzero,
+// timingtest refills that many words of the input for each density, as it
+// does b0-b3.
+
+#define XTS_BIG_WORDS (16384 / 8)
+static uint64_t xts_big_in[XTS_BIG_WORDS];
+static uint64_t xts_big_out[XTS_BIG_WORDS];
+static uint64_t big_input_words = 0;
+
 // AES keys and counter block for the AES-XTS and AES-GCM benchmarks
 static s2n_bignum_AES_KEY aes_key1, aes_key2;
 static uint8_t aes_iv[16];
@@ -144,6 +154,7 @@ void timingtest(int enabled,char *name,void (*f)(void))
      random_bignumd(BUFFERSIZE,b1,d);
      random_bignumd(BUFFERSIZE,b2,d);
      random_bignumd(BUFFERSIZE,b3,d);
+     if (big_input_words) random_bignumd(big_input_words,xts_big_in,d);
      start_time = clock();
      (*f)();
      finish_time = clock();
@@ -1480,6 +1491,8 @@ void call_aes_xts_encrypt_64(void) {}
 void call_aes_xts_encrypt_128(void) {}
 void call_aes_xts_encrypt_256(void) {}
 void call_aes_xts_encrypt_512(void) {}
+void call_aes_xts_encrypt_4096(void) {}
+void call_aes_xts_encrypt_16384(void) {}
 
 void call_aes_xts_decrypt_16(void) {}
 void call_aes_xts_decrypt_32(void) {}
@@ -1487,6 +1500,8 @@ void call_aes_xts_decrypt_64(void) {}
 void call_aes_xts_decrypt_128(void) {}
 void call_aes_xts_decrypt_256(void) {}
 void call_aes_xts_decrypt_512(void) {}
+void call_aes_xts_decrypt_4096(void) {}
+void call_aes_xts_decrypt_16384(void) {}
 
 void call_aes128_gcm_dec_16(void) {}
 void call_aes128_gcm_dec_64(void) {}
@@ -1576,7 +1591,7 @@ void call_mlkem_frombytes(void) {}
 void call_mlkem_unpack(void) {}
 
 // Helper function for AES XTS encrypt with parameterized length
-static void aes_xts_encrypt_helper(size_t len)
+static void aes_xts_encrypt_helper_buf(uint8_t *in, uint8_t *out, size_t len)
 {
   int j;
   for (j = 0; j < 30; ++j) {
@@ -1587,8 +1602,16 @@ static void aes_xts_encrypt_helper(size_t len)
   aes_key2.rounds = 14;
   for (j = 0; j < 16; ++j) aes_iv[j] = (uint8_t)(b3[j] & 0xFF);
 
-  aes_xts_encrypt((uint8_t*)b0, (uint8_t*)b1, len, &aes_key1, &aes_key2, aes_iv);
+  aes_xts_encrypt(in, out, len, &aes_key1, &aes_key2, aes_iv);
 }
+
+#define aes_xts_encrypt_helper(len) \
+  aes_xts_encrypt_helper_buf((uint8_t*)b0, (uint8_t*)b1, len)
+
+// b0 and b1 hold 8*BUFFERSIZE = 8000 bytes, enough for 4 KiB but not for
+// 16 KiB, which reads xts_big_in and writes xts_big_out.
+#define aes_xts_encrypt_big_helper(len) \
+  aes_xts_encrypt_helper_buf((uint8_t*)xts_big_in, (uint8_t*)xts_big_out, len)
 
 // AES XTS encrypt wrapper functions for different block sizes
 void call_aes_xts_encrypt_16(void) { repeat(aes_xts_encrypt_helper(16)); }
@@ -1597,9 +1620,11 @@ void call_aes_xts_encrypt_64(void) { repeat(aes_xts_encrypt_helper(64)); }
 void call_aes_xts_encrypt_128(void) { repeat(aes_xts_encrypt_helper(128)); }
 void call_aes_xts_encrypt_256(void) { repeat(aes_xts_encrypt_helper(256)); }
 void call_aes_xts_encrypt_512(void) { repeatfewer(10,aes_xts_encrypt_helper(512)); }
+void call_aes_xts_encrypt_4096(void) { repeatfewer(80,aes_xts_encrypt_helper(4096)); }
+void call_aes_xts_encrypt_16384(void) { repeatfewer(320,aes_xts_encrypt_big_helper(16384)); }
 
 // Helper function for AES XTS decrypt with parameterized length
-static void aes_xts_decrypt_helper(size_t len)
+static void aes_xts_decrypt_helper_buf(uint8_t *in, uint8_t *out, size_t len)
 {
   int j;
   for (j = 0; j < 30; ++j) {
@@ -1610,8 +1635,16 @@ static void aes_xts_decrypt_helper(size_t len)
   aes_key2.rounds = 14;
   for (j = 0; j < 16; ++j) aes_iv[j] = (uint8_t)(b3[j] & 0xFF);
 
-  aes_xts_decrypt((uint8_t*)b0, (uint8_t*)b1, len, &aes_key1, &aes_key2, aes_iv);
+  aes_xts_decrypt(in, out, len, &aes_key1, &aes_key2, aes_iv);
 }
+
+#define aes_xts_decrypt_helper(len) \
+  aes_xts_decrypt_helper_buf((uint8_t*)b0, (uint8_t*)b1, len)
+
+// b0 and b1 hold 8*BUFFERSIZE = 8000 bytes, enough for 4 KiB but not for
+// 16 KiB, which reads xts_big_in and writes xts_big_out.
+#define aes_xts_decrypt_big_helper(len) \
+  aes_xts_decrypt_helper_buf((uint8_t*)xts_big_in, (uint8_t*)xts_big_out, len)
 
 // AES XTS decrypt wrapper functions for different block sizes
 void call_aes_xts_decrypt_16(void) { repeat(aes_xts_decrypt_helper(16)); }
@@ -1620,6 +1653,8 @@ void call_aes_xts_decrypt_64(void) { repeat(aes_xts_decrypt_helper(64)); }
 void call_aes_xts_decrypt_128(void) { repeat(aes_xts_decrypt_helper(128)); }
 void call_aes_xts_decrypt_256(void) { repeat(aes_xts_decrypt_helper(256)); }
 void call_aes_xts_decrypt_512(void) { repeatfewer(10,aes_xts_decrypt_helper(512)); }
+void call_aes_xts_decrypt_4096(void) { repeatfewer(80,aes_xts_decrypt_helper(4096)); }
+void call_aes_xts_decrypt_16384(void) { repeatfewer(320,aes_xts_decrypt_big_helper(16384)); }
 
 // The AES-GCM bulk kernels, all sharing one ABI: the round keys
 // (key->rd_key, 11 or 15 of them), a 16-byte counter (aes_iv), a 16-byte tag
@@ -2200,12 +2235,20 @@ int main(int argc, char *argv[])
   timingtest(aes,"aes_xts_encrypt (128 bytes)",call_aes_xts_encrypt_128);
   timingtest(aes,"aes_xts_encrypt (256 bytes)",call_aes_xts_encrypt_256);
   timingtest(aes,"aes_xts_encrypt (512 bytes)",call_aes_xts_encrypt_512);
+  timingtest(aes,"aes_xts_encrypt (4096 bytes)",call_aes_xts_encrypt_4096);
+  big_input_words = XTS_BIG_WORDS;
+  timingtest(aes,"aes_xts_encrypt (16384 bytes)",call_aes_xts_encrypt_16384);
+  big_input_words = 0;
   timingtest(aes,"aes_xts_decrypt (16 bytes)",call_aes_xts_decrypt_16);
   timingtest(aes,"aes_xts_decrypt (32 bytes)",call_aes_xts_decrypt_32);
   timingtest(aes,"aes_xts_decrypt (64 bytes)",call_aes_xts_decrypt_64);
   timingtest(aes,"aes_xts_decrypt (128 bytes)",call_aes_xts_decrypt_128);
   timingtest(aes,"aes_xts_decrypt (256 bytes)",call_aes_xts_decrypt_256);
   timingtest(aes,"aes_xts_decrypt (512 bytes)",call_aes_xts_decrypt_512);
+  timingtest(aes,"aes_xts_decrypt (4096 bytes)",call_aes_xts_decrypt_4096);
+  big_input_words = XTS_BIG_WORDS;
+  timingtest(aes,"aes_xts_decrypt (16384 bytes)",call_aes_xts_decrypt_16384);
+  big_input_words = 0;
   // The _alt AES-GCM kernels need FEAT_SHA3 as well as FEAT_AES: they use eor3.
   timingtest(aes,"aes128_gcm_dec (16 bytes)",call_aes128_gcm_dec_16);
   timingtest(aes,"aes128_gcm_dec (64 bytes)",call_aes128_gcm_dec_64);
