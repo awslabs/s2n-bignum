@@ -1,0 +1,43 @@
+name: HOL Light cache
+
+# Save HOL Light builds in main's cache scope, which pull requests read
+# (.github/actions/setup-hol-light). Pull requests never save. The cache
+# key changes with the pinned revision, so build after a pin change, and
+# weekly, before GitHub evicts an entry that has gone unused for 7 days.
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/hol-light-version.env
+      - tools/setup-hol-light.sh
+      - .github/actions/setup-hol-light/**
+      - .github/workflows/hol-light-cache.yml
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build (${{ matrix.runner }})
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - ubuntu-24.04
+          - ubuntu-24.04-arm
+          - codebuild
+    timeout-minutes: 60
+    runs-on: ${{ matrix.runner == 'codebuild' && format('codebuild-s2n-bignum-github-actions-{0}-{1}', github.run_id, github.run_attempt) || matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # The proof jobs pass --allow-insecure-repositories on CodeBuild. The
+      # option does not change the build, so it is not part of the key.
+      - uses: ./.github/actions/setup-hol-light
+        with:
+          apt-update-options: ${{ matrix.runner == 'codebuild' && '--allow-insecure-repositories' || '' }}
