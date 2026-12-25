@@ -1,0 +1,94 @@
+\DOC SOLVE_EXISTS_ARM_TAC
+
+\TYPE {SOLVE_EXISTS_ARM_TAC : thm option array -> tactic}
+
+\SYNOPSIS
+{SOLVE_EXISTS_ARM_TAC} closes a goal stating that an ARM state has a successor
+state, {?s''. arm s s''}, by executing the single instruction at the current
+program counter, which it locates through the assumptions.
+
+\DESCRIBE
+The argument {exec_decode_th : thm option array} is the second component of an
+execution theorem pair. The same value is always passed.
+{
+       A ?- ?s''. arm s s''
+       ======================  SOLVE_EXISTS_ARM_TAC exec_decode_th
+}
+\noindent The goal is closed and no subgoals remain. On success, the
+assumptions {A} contain two facts about the state {s} in the conclusion. The
+first is a program-counter fact, either {read PC s = word (pc + k)} or
+{read PC s = word pc}. The second is a fact {aligned_bytes_loaded s (word pc)
+mc} for the machine-code constant {mc}.
+
+{A} usually also contains facts that are not needed:
+
+- non-overlap facts - an {eventually arm ...} hypothesis - a second
+{aligned_bytes_loaded} fact for barrier bytes at the end of the code -
+register-value facts - a step-count bound {n < k}
+
+Each of these can be removed without changing the result. An added
+{read PC t = ...} fact about another state {t}, or a further {read PC s = ...}
+fact, can make the tactic fail (see Failure).
+
+\FAILURE
+{SOLVE_EXISTS_ARM_TAC} fails in the following situations:
+
+- {A} contains no {read PC s = ...} fact. This includes the cases where all
+assumptions are removed, where only the program-counter assumption is removed,
+and goals from unrelated proofs. - No {aligned_bytes_loaded} fact can be found.
+The failure message says so. The message {can't find aligned_bytes_loaded (pc:
+...)} is also raised when an {aligned_bytes_loaded} fact is present but the
+instruction theorem does not apply, so it does not show that the fact is
+missing. - {A} contains both a program-counter fact and an
+{aligned_bytes_loaded} fact, but the conclusion is not a one-step {arm s s''}
+term once any leading existentials are stripped. An example is an
+{eventually arm ...} goal. In this case the instruction theorem cannot be
+rewritten into the goal. - The tactic uses only one {read PC ... = ...}
+assumption and does not check which state it is about. When the one it picks is
+a fact {read PC t = ...} about another state {t}, it fails with {can't find
+aligned_bytes_loaded (pc: }read PC t = ...{)}. - The program-counter fact does
+not have the form {read PC s = word pc} or {read PC s = word (pc + k)} with {k}
+a numeral (for example {word (4 + pc)}). - The offset {k} is not the offset of
+an instruction in {exec_decode_th}. Past the end of the code the tactic fails
+with {Invalid_argument "index out of bounds"}. At an offset whose entry is
+{None}, such as {pc + 2}, it fails with {can't find aligned_bytes_loaded (pc:
+...)}. - The conclusion has no existential, as in {arm s s1}, which fails with
+{dest_binder}, or it has more than one, as in {?x s''. arm s s''}, which fails
+with {dest_eq}. - No {aligned_bytes_loaded} assumption mentions the
+machine-code constant taken from entry 0 of {exec_decode_th} (this applies when
+that entry is present and its constant takes no arguments). The message is then
+{can't find }aligned_bytes_loaded .. .. mc{ from ths}.
+
+\EXAMPLE
+{
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,496 + 4) (val z,8 * 4)`]
+    1 [`eventually arm (\s'. read PC s' = word (pc + 496) /\ P s0 s') s0`] (HEVENTUALLY)
+    2 [`aligned_bytes_loaded s27 (word pc) bignum_montsqr_p256_unopt_core_mc`]
+    3 [`aligned_bytes_loaded s27 (word_add (word pc) (word 496))
+        barrier_inst_bytes`]
+    4 [`read X0 s27 = z`]
+    5 [`read PC s27 = word (pc + 108)`]
+    6 [`n27 < 97`]
+
+  `exists s''. arm s27 s''`
+
+  =====================================  SOLVE_EXISTS_ARM_TAC (snd execth)
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use {SOLVE_EXISTS_ARM_TAC} to discharge a goal {?s''. arm s s''} when the
+assumptions give the program counter and the loaded machine code, showing that
+one instruction step from {s} exists.
+
+\COMMENTS
+Only one outcome is described here: closing the goal. It covers goals where the
+step relation is {arm}, the program is loaded at {word pc}, and the conclusion
+has a single existential over the next state. {SOLVE_EXISTS_ARM_TAC} may behave
+differently on other goals.
+
+\LOCATION
+{arm/proofs/equiv.ml}
+
+\ENDDOC

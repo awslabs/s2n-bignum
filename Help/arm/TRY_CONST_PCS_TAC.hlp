@@ -1,0 +1,104 @@
+\DOC TRY_CONST_PCS_TAC
+
+\TYPE {TRY_CONST_PCS_TAC : int list -> term list -> tactic}
+
+\SYNOPSIS
+{TRY_CONST_PCS_TAC pcs val_word_ptrs} picks an existential witness for a goal
+{?pc. ...} from a list of candidate constants, skipping those that fall inside
+a pointer's address range as read from numeric bound assumptions, and either
+closes the goal or leaves it unchanged.
+
+\DESCRIBE
+The goal has the form {A ?- ?pc. c1 /\ ... /\ cn /\ 4 divides val (word pc)}.
+Each {ci} is a {nonoverlapping_modulo (2 EXP 64)} clause between the code
+region at {pc} and a region at one of the pointers.
+
+The argument {pcs : int list} gives the candidate numeric values for the
+witness. The argument {val_word_ptrs : term list} gives the pointer terms
+(values of address words) whose bounds are read from the assumptions.
+
+The range of each pointer {t} comes from the assumptions in which {n} is a
+numeral: - an assumption {t < n} gives an upper bound, and {n <= t} gives a
+lower bound; - the range runs from the largest lower bound to the smallest
+upper bound; - a missing lower bound counts as 0, and a missing upper bound as
+unbounded.
+
+Only these two exact forms are read: bounds written as {t <= n} or {n < t}, or
+with a non-numeral side such as {2 EXP 64}, are ignored when candidates are
+filtered.
+
+Every candidate inside one of these ranges is dropped. If {val_word_ptrs} is
+empty, no candidate is dropped and the first one is used as it stands.
+
+The first surviving candidate becomes the witness. The tactic then tries to
+prove the divisibility clause by arithmetic, and each non-overlap clause by
+arithmetic from the assumptions. Before this arithmetic step it discards the
+assumptions that mention {nonoverlapping_modulo} or {aligned}, so an assumption
+stating a non-overlap clause does not help to close the goal. If this works,
+the goal is closed:
+{
+   A ?- ?pc. c1 /\ ... /\ cn /\ 4 divides val (word pc)
+   ==================================================== TRY_CONST_PCS_TAC pcs val_word_ptrs
+}
+\noindent If it does not work, the tactic still succeeds, but it prints the
+goal and the message {TRY_CONST_PC_TAC did not work (pc was ...)}, and it
+leaves exactly one goal identical to the input, assumptions included. Causes
+include: - a pointer list that is empty or too short to drop the unsuitable
+candidates; - a missing {val t < 2 EXP 64} assumption.
+
+In particular, with an empty {val_word_ptrs}, a goal that the full pointer list
+closes is left unchanged when its first candidate is unsuitable; when the first
+candidate already works, the goal is closed as well.
+
+\FAILURE
+{TRY_CONST_PCS_TAC} fails when no candidate is left after filtering. The
+failure is raised by the tactic itself, not by an argument. Before failing, it
+prints the line {identified ranges from assumptions:} (without the ranges), an
+empty list of remaining candidates and the goal. This happens in two cases: -
+when {pcs} is empty; - when every candidate falls inside some pointer's range.
+
+The second case includes any pointer term with no bound assumption at all when
+every candidate is non-negative, because its range is then {[0, max_int)} and
+swallows every non-negative candidate below {max_int}; a pointer with only a
+lower bound {n} has the range from {n} upward, so candidates below {n} survive.
+When {val_word_ptrs} is non-empty, this occurs on goals with all assumptions
+removed and on goals of entirely different shapes that do not bound the given
+pointer terms; on goals missing the upper bound on one pointer, it occurs when
+no candidate lies below that pointer's lower bound.
+
+{TRY_CONST_PCS_TAC} also fails with {Z.Overflow} when an assumption of the form
+{t < n} or {n <= t} has a numeral {n} too large for an OCaml int, such as
+{18446744073709551616}, whatever the pointer list.
+
+\EXAMPLE
+{
+    0 [`val x < 2 EXP 64`]
+    1 [`val z < 2 EXP 64`]
+    2 [`val x < 1356`]
+    3 [`2712 <= val z`]
+
+  `exists pc.
+       nonoverlapping_modulo (2 EXP 64) (val z,128) (pc,1164) /\
+       nonoverlapping_modulo (2 EXP 64) (pc,1164) (val x,64) /\
+       4 divides val (word pc)`
+
+  ============  TRY_CONST_PCS_TAC (map (fun i -> i * segsize + maxlen) (0--(List.length word_ptrs))) val_word_ptrs
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to discharge an existential goal that asks for a code address {pc} that
+is 4-divisible and does not overlap given pointer regions, choosing {pc} from
+fixed candidates using the numeric bounds on the pointers in the assumptions.
+
+\COMMENTS
+Only goals of this existential non-overlap shape, whose assumptions are numeric
+bounds on the pointer values, are covered here. In these goals {pcs} is always
+the same OCaml expression, with one candidate per segment index.
+{TRY_CONST_PCS_TAC} may behave differently with other goals or arguments.
+
+\LOCATION
+{arm/proofs/equiv.ml}
+
+\ENDDOC

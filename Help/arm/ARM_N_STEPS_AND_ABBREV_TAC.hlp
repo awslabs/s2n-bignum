@@ -1,0 +1,101 @@
+\DOC ARM_N_STEPS_AND_ABBREV_TAC
+
+\TYPE {ARM_N_STEPS_AND_ABBREV_TAC : thm * (thm option array) -> int list -> (int * thm) list ref -> term list list option -> tactic}
+
+\SYNOPSIS
+ARM_N_STEPS_AND_ABBREV_TAC symbolically runs the left (outer) program of a
+two-program {eventually_n arm} equivalence goal for a list of steps,
+abbreviates each step's new register and memory values with fresh variables,
+and leaves one goal about the final left state.
+
+\DESCRIBE
+The tactic takes four arguments.
+
+{execth : thm * (thm option array)} is the length theorem and decode table of
+the left program, which is the program the left state is loaded with.
+
+{snums : int list} gives the steps. Each number {k} introduces a state named
+{s} followed by {k}. When {snums} is {1--n}, where {n} is the outer step count,
+the outer count drops to 0 and the state becomes the one numbered {n}. With an
+empty list no step is taken and the goal is only reordered.
+
+{store_to : (int * thm) list ref} is overwritten with the abbreviations the
+tactic makes. It has no visible effect on the goal.
+
+{regs_to_avoid_abbrev : term list list option} is either {None} or {Some} with
+one register list per step. With {Some}, the listed registers keep their
+explicit computed values in the new assumptions instead of getting a fresh
+{temp_k} variable. With {None}, no register is exempted.
+
+The goal changes as shown below, where {k} is the number of steps in {snums}
+and {sk} is the state for the last of them:
+{
+   A ?- eventually_n arm n (\s1'. eventually_n arm m P s0') s0
+   ============================================================  ARM_N_STEPS_AND_ABBREV_TAC execth snums store_to regs_to_avoid_abbrev
+   A' ?- eventually_n arm (n - k) (\s1'. eventually_n arm m P s0') sk
+}
+\noindent The inner {eventually_n} and the right state {s0'} are unchanged.
+{A'} is built from {A} as follows.
+
+Assumptions that read the right state {s0'} are kept and move to the top of the
+printed goal, ahead of all others. This reordering also happens when {snums} is
+empty.
+
+Assumptions about the left start state on components that the steps do not
+change are carried over to {sk}; the other assumptions that contain a
+{read c s0} term are removed. Assumptions that read other stray states, whether
+equations or not, and trivial {t = t} assumptions are removed as well.
+
+Side facts such as {nonoverlapping_modulo} and arithmetic bounds are kept.
+
+The tactic adds new assumptions about {sk}. These are an {aligned_bytes_loaded}
+fact saying the program is still loaded, an equation for {PC}, an equation for
+{events} when the last step loads or stores memory, a {MAYCHANGE} fact listing
+the written components, and equations for each written register, flag and
+memory location. The {MAYCHANGE} fact is {MAYCHANGE ... s0 sk} when the start
+fact is {MAYCHANGE [] s0 s0}; when the start fact is {MAYCHANGE l s s0} for
+another state {s}, it becomes {(MAYCHANGE l ,, ...) s sk}. For a load from
+input memory, an extra explicit equation for the memory read, with {bigdigit}
+on the right, is added as well.
+
+Most of these equations have a fresh {temp_k} variable on the right. The right
+side stays explicit when it is the {PC} or {events} value, when it belongs to a
+register exempted by {regs_to_avoid_abbrev}, and for every update equation of a
+step whose instruction writes memory (a store). The auxiliary memory-read
+equations with {bigdigit} also stay explicit, but a register loaded from input
+memory gets a fresh {temp_k} variable.
+
+\FAILURE
+ARM_N_STEPS_AND_ABBREV_TAC fails when the assumptions give no usable start
+facts for the left program. This covers having no assumptions at all when
+{snums} is nonempty, having no {PC} equation for the left state, and having no
+program-loaded fact for it. It fails when the left state is loaded with a
+program other than the one {execth} describes. It fails when there is no
+assumption {MAYCHANGE l s s0} ending at the left start state, such as the
+reflexive {MAYCHANGE [] s0 s0}. It fails when a step stores to memory and the
+assumption that the output buffer does not overlap the left program's code is
+missing, because it then cannot prove that writes leave the code alone. It
+fails when an assumption that is not a read equation, or a read equation on the
+first state it introduces, mentions a variable of type {:armstate} with the
+same name as one of the states it introduces; a variable of another type with
+such a name does no harm. It fails when the outer step count is not a numeral
+({dest_numeral}) or is smaller than the number of steps. With {Some}, it fails
+before touching the goal when the list length differs from the length of
+{snums}.
+
+\USES
+Use ARM_N_STEPS_AND_ABBREV_TAC on an {eventually_n arm} program-equivalence
+goal to step the left program forward symbolically, abbreviating the new state
+values, so that one goal about the final left state remains.
+
+\COMMENTS
+This entry covers only the {arm} machine, with a conclusion made of two nested
+{eventually_n arm} terms. It covers only goals whose left program is the one
+{execth} describes, starting from {s0}, and only calls where {snums} is {1--n}
+with {n} the outer step count. ARM_N_STEPS_AND_ABBREV_TAC may behave
+differently in other situations.
+
+\LOCATION
+{arm/proofs/equiv.ml}
+
+\ENDDOC

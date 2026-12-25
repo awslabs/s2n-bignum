@@ -1,0 +1,79 @@
+\DOC X86_STEPS_TAC
+
+\TYPE {X86_STEPS_TAC : thm * (thm option array) -> int list -> tactic}
+
+\SYNOPSIS
+{X86_STEPS_TAC th snums} symbolically executes one x86 instruction for each
+number in {snums}, moving the goal's current machine state forward through new
+states named {s} followed by each number, and rewrites the state assumptions so
+that they describe the last of these states.
+
+\DESCRIBE
+The argument {th : thm * (thm option array)} is the execution theorem for the
+program. It pairs a theorem giving the length of the program's machine code
+with a decoding table, and the program it names must be the one that the
+assumptions say is loaded. The argument {snums : int list} gives the numbers of
+the new states, in order. Its length is the number of instructions executed, so
+it is typically given as a range such as {(1--5)}, {(36--40)} or {[72]}. Each
+number {k} produces a state variable {sk}, and the last number names the state
+that ends up in the conclusion.
+
+The conclusion has the form {eventually x86 P s} for the current state {s}.
+With {k} the last element of {snums}, the tactic produces one goal, unless an
+assumption contradicts a new state fact, in which case it solves the goal:
+{
+          A ?- eventually x86 P s
+   ==================================  X86_STEPS_TAC th snums
+          A' ?- eventually x86 P sk
+}
+\noindent In {A'}, every assumption that contains a {read} of the old state is
+removed. This includes the code-loaded fact, the program counter, the register,
+flag and memory reads, and the {MAYCHANGE} relation from the initial state.
+Assumptions that mention the old state only through abbreviations such as
+{C_RETURN}, or through a predicate applied to the state with no {read} term,
+are neither updated nor removed, so they keep referring to the old state. In
+their place {A'} has a code-loaded fact for {sk} and the new program counter
+when its new value is known (after a {RET} with an unknown stack it is absent).
+It also has register, flag and memory values given as word expressions over the
+earlier values, and old facts carried forward when the stepped instructions
+left them unchanged. Finally it has an updated {MAYCHANGE ... s0 sk} that lists
+the components written. Any {MAYCHANGE} assumption, not only an empty one, is
+consumed and extended in this way. Some flags come out equal to fresh variables
+named {undefined_N}. Assumptions that read no state are kept, though some move
+later in the list, and labels on kept assumptions stay. The postcondition {P}
+may also be simplified: an implication whose hypothesis is contradicted by an
+assumption can disappear from it. With an empty {snums} the goal is returned
+unchanged. A call with a symbolic range may also leave the goal unchanged,
+which is consistent with that range being empty.
+
+\FAILURE
+{X86_STEPS_TAC} fails when no assumption says that the program of {th} is
+loaded at the current state with a known program counter. This includes goals
+with no assumptions, goals where the loaded program differs from the theorem's,
+and goals where the loaded code is a different form of the same program (for
+example with its last byte dropped). Depending on the goal, the failure is
+either a "can't find" decoding failure or a {tryfind} failure. It fails with
+{tryfind} when there is no {MAYCHANGE} assumption at all. It fails when
+introducing a state variable if {snums} begins with a number whose state name
+already appears in the goal, for example states starting at 1 while the current
+state is a later one and {s1} still appears in an assumption; once every
+mention of {s1} has been removed, starting again at 1 succeeds. Reusing the
+current state's own name, for example {[0]} when the current state is {s0}, or
+repeating a number as in {[1;1]}, fails with {REWRITES_CONV} instead. On a goal
+about a zero-length bignum it failed with a rewriting failure, for a reason not
+identified.
+
+\USES
+Use it to step a goal of the form {eventually x86 P s} forward through a given
+number of x86 instructions, so that the assumptions describe the machine state
+after those instructions.
+
+\COMMENTS
+This entry describes only goals of the form {eventually x86 P s} whose
+assumptions include the program's code-loaded and program-counter facts.
+{X86_STEPS_TAC} may behave differently on other goals.
+
+\LOCATION
+{x86/proofs/x86.ml}
+
+\ENDDOC

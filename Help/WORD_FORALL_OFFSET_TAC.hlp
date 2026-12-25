@@ -1,0 +1,70 @@
+\DOC WORD_FORALL_OFFSET_TAC
+
+\TYPE {WORD_FORALL_OFFSET_TAC : int -> tactic}
+
+\SYNOPSIS
+{WORD_FORALL_OFFSET_TAC n} replaces the outermost universally quantified word
+variable {x} of the goal by {word_add x (word n)} and then simplifies the
+resulting word additions and subtractions on {x}.
+
+\DESCRIBE
+The argument {n : int} is the offset, and it becomes the numeral in
+{word_add x (word n)}. It is often given as an OCaml variable, whose value can
+then be read off the goal after the call.
+{
+       A ?- !x y1 ... ym. P[x]
+       ========================  WORD_FORALL_OFFSET_TAC n
+       A ?- !x y1 ... ym. P'
+}
+\noindent Here m may be zero. {P'} is {P[word_add x (word n)/x]} after one
+rewriting pass over all subterms. In that pass:
+
+- {word_add (word_add x (word n)) (word b)} becomes {word_add x (word c)}, with
+{c} the sum {n + b}, taken modulo 2^32 for a 32-bit {x}. - {word_sub (word_add
+x (word n)) (word b)} becomes {word_add x (word c)}, with {c} the difference
+{n - b} modulo 2^64 for a 64-bit {x}. - A {word_add x (word 0)} produced by one
+of these two rewrites then becomes {x}.
+
+A {word_add x (word 0)} that comes from the substitution alone is not
+simplified: with {n = 0}, every plain occurrence of {x} is left as
+{word_add x (word 0)}. The pass does not go into a subterm it has already
+rewritten, so nested offset terms are not fully normalized: when {word_add
+(word_add t (word a)) (word b)} is rewritten to {word_add t (word c)}, an
+offset term {word_sub (word_add x (word n)) (word k)} inside {t} stays as it
+is.
+
+The substitution reaches the precondition, postcondition and frame, and the
+assumptions under the implication. Only the first quantifier is changed. The
+bound variables after it stay quantified, though one of them may be renamed,
+for example {a} to {a'}.
+
+In the usual case, {n} equals the constant {k} of the {word_sub x (word k)}
+terms in the goal. Those terms then collapse to {x}, {x} alone becomes
+{word_add x (word n)}, and {word_add x (word 8)} becomes
+{word_add x (word (n+8))}.
+
+If {n} does not match {k}, an offset is left over: {word_sub x (word k)}
+becomes {word_add x (word (n-k))}. When {n} is smaller than {k}, the offset is
+the difference {n - k} taken modulo 2^64 for a 64-bit {x}, for example
+{word 18446744073709551600} for {n = 16} and {k = 32}.
+
+\FAILURE
+{WORD_FORALL_OFFSET_TAC n} fails when {n} is negative, and when the conclusion
+of the goal is not a universal quantification whose first bound variable has a
+word type, for example {!n:num x. ...} or {R ==> !x. ...}.
+
+\USES
+Use it to re-base the first quantified word pointer of a goal, typically the
+stack pointer of an {ensures} specification, by an offset {n}, so that terms
+{word_sub x (word n)} become plain {x}.
+
+\COMMENTS
+This entry covers goals that are almost all {ensures} specifications whose
+first quantified variable is the stack pointer. On one goal the first variable
+was a different word pointer, and it was offset in the same way.
+{WORD_FORALL_OFFSET_TAC} may behave differently on other goals.
+
+\LOCATION
+{common/misc.ml}
+
+\ENDDOC

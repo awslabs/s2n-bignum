@@ -1,0 +1,89 @@
+\DOC ABBREV_TRACE_TAC
+
+\TYPE {ABBREV_TRACE_TAC : thm list ref -> tactic}
+
+\SYNOPSIS
+{ABBREV_TRACE_TAC} finds an assumption {read events s = APPEND tr e}, replaces
+the event-trace prefix {tr} throughout the goal by a fresh abbreviation
+{trace_k x1 ... xn}, and replaces any {memaccess_inbounds} assumptions with one
+about the new abbreviation.
+
+\DESCRIBE
+The argument {stored_abbrevs : thm list ref} is a reference to a theorem list.
+The tactic pushes the theorem {(\x1 ... xn. tr) = trace_k |- (\x1 ... xn. tr) =
+trace_k}, the assumed equation that defines the new abbreviation, onto the
+front of this list. That equation does not remain among the assumptions. What
+else the list controls is not known. The number {k} comes from a counter that
+grows by one at each abbreviation over the whole session, and the name is not
+chosen to avoid variables already in the goal.
+
+The tactic first normalises the assumptions in two steps:
+
+1. On the right side of every equation among the assumptions, a leading chain
+of {CONS} events is turned into {APPEND [..] tail}. 2. Every assumption is
+rewritten with list-append associativity, so {APPEND l1 (APPEND l2 l3)} becomes
+{APPEND (APPEND l1 l2) l3}. This affects other assumptions as well; for
+example, a quantified lemma among the assumptions is reassociated in the same
+way.
+
+It then examines the {read events s = ...} assumption. If its right side is a
+bare variable, the tactic makes no change beyond the two normalisation steps.
+If its right side has the form {APPEND tr e}, and the conclusion {t} contains
+{f_events x1 ... xn} and {memaccess_inbounds ... rr wr}, then:
+{
+                    A ?- t
+   =========================================================  ABBREV_TRACE_TAC stored_abbrevs
+     A', memaccess_inbounds (trace_k x1 ... xn) rr wr ?- t'
+}
+\noindent Here {A'} is {A} with every occurrence of {tr} replaced by
+{trace_k x1 ... xn}, both in the events assumption and in any copies of it, and
+with every existing {memaccess_inbounds} assumption removed. {t'} is {t} with
+every occurrence of {tr} replaced in the same way. The arguments {x1 ... xn}
+are those of the {f_events} application in the conclusion. The terms {rr} and
+{wr} are the read and write ranges of the {memaccess_inbounds} in the
+conclusion.
+
+The tactic proves the new {memaccess_inbounds} fact itself. It adds that fact
+even when no such assumption existed before, when {tr} is a concrete event list
+such as {[]}. {tr} may itself contain an earlier {trace_j} application, which
+then ends up inside the new abbreviation. When several {read events}
+assumptions are present, it picks the most recently added one. When they are
+identical copies, all of them are replaced.
+
+\FAILURE
+{ABBREV_TRACE_TAC} fails when no assumption has the form {read events s = ...}.
+This includes goals with no assumptions and goals from which the events
+assumption has been removed. It fails when the right side of that assumption is
+an application other than {APPEND}, for example {REVERSE l}; for {REVERSE l}
+this raises an OCaml {Match_failure} exception rather than a HOL {Failure}. It
+fails when DISCHARGE_MEMACCESS_INBOUNDS_TAC cannot prove
+{memaccess_inbounds tr rr wr} with the ranges of the conclusion, for example
+when {tr} is symbolic and there is no {memaccess_inbounds} assumption about
+{tr}. It fails with {find_term} when the right side has the {APPEND} form and
+the conclusion contains no {memaccess_inbounds} term. It can also fail on a
+goal whose events assumption has the {APPEND} form but whose conclusion
+contains no {f_events} application. It fails with {mk_abs: not a variable} when
+an argument of the {f_events} application in the conclusion is not a variable.
+It fails with {ABBREV_TAC: variable already used} when the fresh name {trace_k}
+is already free in the goal with the same type as the new abbreviation. It can
+fail on a goal whose conclusion is an implication with a {memaccess_inbounds}
+fact as its antecedent; which step causes that failure is not known.
+
+\USES
+Apply it to an ARM {eventually} goal about an event trace, to abbreviate the
+accumulated trace prefix {tr} as {trace_k x1 ... xn} and to restate the
+{memaccess_inbounds} assumption in terms of that abbreviation.
+
+\COMMENTS
+Only successful applications to ARM {eventually} goals about an event trace are
+described here. In these goals the head of the trace function in the conclusion
+is always {f_events}, and the fresh variable is always named {trace_} followed
+by a number. All applications described here pass the same {stored_abbrevs}
+reference, whose contents are not described. When several {read events}
+assumptions were present, they were always identical. {ABBREV_TRACE_TAC} may
+behave differently on other goals.
+
+\LOCATION
+{common/consttime.ml}
+
+\ENDDOC

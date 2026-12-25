@@ -1,0 +1,62 @@
+\DOC ASM_PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC
+
+\TYPE {ASM_PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC : tactic}
+
+\SYNOPSIS
+ASM_PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC removes each pair of
+assumptions stating that two 64-bit-digit expansions equal the same term {t},
+and substitutes the digits of one expansion for those of the other throughout
+the goal.
+
+\DESCRIBE
+ASM_PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC takes no arguments. It looks
+for two assumptions of the forms {val x0 + 2 EXP 64 * val x1 + ... + 2 EXP
+(64*k) * val xk = t} and {val y0 + 2 EXP 64 * val y1 + ... + 2 EXP (64*k) * val
+yk = t}, which have the same right-hand side {t}. Unless the later expansion
+has more digits than the earlier one, the {y} expansion is the one later in the
+printed goal (the more recently added assumption), and the {x} expansion is the
+earlier one. ASM_PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC removes both
+assumptions and replaces every {yi} by {xi} in the conclusion and in all
+remaining assumptions. Writing {[x/y]} for the replacement of each {yi} by
+{xi}:
+{
+   A1, val x0 + ... + 2 EXP (64*k) * val xk = t, A2, val y0 + ... + 2 EXP (64*k) * val yk = t, A3 ?- w
+   ==================================================================================================== ASM_PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC
+   A1[x/y], A2[x/y], A3[x/y] ?- w[x/y]
+}
+\noindent Assumptions that mention a replaced digit are removed and re-added in
+rewritten form. For example, a memory-read assumption {... = yi} becomes
+{... = xi}. Assumptions unrelated to any pair are left unchanged. A conclusion
+{y0 = x0} becomes {x0 = x0}, and this goal stays open. If the newer expansion
+has fewer digits than the older one, both assumptions are still removed, but
+only the lower digits are replaced. For its last digit {yj}, only occurrences
+of {val yj} are rewritten, to the value of the remaining higher digits of the
+older expansion (for a 2-digit {y} and a 3-digit {x}, {val y1} becomes
+{val x1 + 2 EXP 64 * val x2}). A bare {yj} stays, and the link between it and
+those digits is lost. All matching pairs are eliminated in one call, each pair
+with its own right-hand side. When three expansions equal the same {t}, only
+the two most recent are merged: for {x}, {y} and {z} equal to {t}, {z} is
+replaced by {y}, and the assumption for {x} stays. If no pair is found, the
+goal is returned unchanged and no error is raised. This happens on goals with
+no assumptions and on goals without such expansions. The coefficients must be
+written as {2 EXP n} and the digits must be {:int64} words: a pair with a
+numeral coefficient such as {18446744073709551616}, or with {:int32} digits, is
+not found. It can also happen on a goal whose printed form matches one that
+ASM_PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC does rewrite, so a matching
+printed shape does not guarantee the substitution.
+
+\USES
+Use ASM_PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC to merge multiword numbers
+that assumptions show equal to the same term, so that one set of 64-bit digit
+variables is used throughout the goal.
+
+\COMMENTS
+Only rewrites of expansions of 64-bit words with 3, 8, 12 or 18 digits, where
+both expansions in a pair equal the same plain variable, are described here.
+ASM_PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC may behave differently on
+other goals.
+
+\LOCATION
+{arm/proofs/equiv.ml}
+
+\ENDDOC

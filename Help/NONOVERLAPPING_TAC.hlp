@@ -1,0 +1,88 @@
+\DOC NONOVERLAPPING_TAC
+
+\TYPE {NONOVERLAPPING_TAC : tactic}
+
+\SYNOPSIS
+{NONOVERLAPPING_TAC} closes a goal stating that two memory regions do not
+overlap, proving it from the {nonoverlapping} facts and numeric bounds among
+the assumptions.
+
+\DESCRIBE
+{NONOVERLAPPING_TAC} takes no arguments. It applies to a goal {A ?- t} where
+{t} is a statement {nonoverlapping (a,m) (b,n)} or a conjunction of such
+statements. Such a statement often prints in its unfolded form,
+{nonoverlapping_modulo (2 EXP 64) (...) (...)}. The tactic only closes goals
+and produces no subgoals:
+{
+   A ?- t
+   ====================  NONOVERLAPPING_TAC
+   (no subgoals)
+}
+\noindent In the goals it closes, each region takes one of two forms. In the
+first, it is a subregion of a region in some {nonoverlapping} assumption of
+{A}, and that assumption may name its two regions in either order. Examples are
+a shifted start ({pc + c}), a shorter length, or an offset into a buffer
+({word_add z (word ...)}) that stays inside a larger buffer. Assumptions of the
+form {a = b \/ nonoverlapping (a,m) (b,n)} are used in the same way, and they
+also prove disjointness of subregions placed at offsets relative to each
+other's bases, as needed when {a = b}. In the second, it is one of two regions
+at offsets from the same base address.
+
+The arithmetic involved (offsets, lengths, {DIV}, subtraction) is discharged
+using the numeric relations among the assumptions, such as {k < 2 EXP 57},
+{4 * k4 = k} or {i < k4}. These relations are {=}, {<}, {<=}, {>}, {>=} and
+their negations. Numeric assumptions are skipped if they mention {read},
+{write}, {word}, {lowdigits}, {highdigits} or {bigdigit}, if they contain
+{DIV}/{MOD} by a non-numeral, or if they contain {EXP} with a non-constant
+exponent.
+
+Copied or unrelated extra assumptions make no difference. Removing an
+assumption the proof does not need still leaves the goal provable. The tactic
+proves the goal outright and accepts it as a theorem, so the assumptions are
+never changed.
+
+\FAILURE
+{NONOVERLAPPING_TAC} fails in two kinds of situation. In the first, the
+conclusion is not a disjointness statement. Examples are an equation between
+two addresses, an existential goal, a boolean equivalence about bits, an
+implication about program steps, or an equation between state-change frames. In
+the second, the conclusion is a disjointness statement, but no assumption gives
+disjointness of regions containing the ones in the goal, and the two regions
+are not at offsets from the same base address whose disjointness follows from
+the offsets and lengths alone (such as {nonoverlapping (x,8) (word_add x (word
+8),8)}, which is proved with no assumptions). This happens, for example, when
+the goal relates regions at unrelated bases such as {(x,8)} and {(y,8)} and has
+no assumptions, or when the one {nonoverlapping} assumption it needs has been
+removed. The side arithmetic is proved only by linear integer arithmetic
+({INT_ARITH}) from the retained numeric assumptions, so a true goal fails when
+it needs nonlinear reasoning, such as deriving {k * i + k <= k * k} from
+{i < k}, or facts about words, such as {val (word 1) = 1}. If one conjunct of a
+conjunctive goal cannot be proved, the whole tactic fails and no conjunct is
+closed. Depending on the shape of the goal, the failure appears either as
+"tryfind" or as a term-destructuring error.
+
+\EXAMPLE
+{
+  ...
+
+  `nonoverlapping_modulo (2 EXP 64) (val stackpointer,80) (val z,8 * 9)`
+
+  ======================  NONOVERLAPPING_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use {NONOVERLAPPING_TAC} to close goals stating that memory regions do not
+overlap, such as those in AArch64 program proofs, from {nonoverlapping}
+hypotheses and numeric bounds in the assumptions.
+
+\COMMENTS
+Only the closing of disjointness goals of the kind above is described here,
+mostly on goals from AArch64 program proofs that carry many {nonoverlapping}
+hypotheses. {NONOVERLAPPING_TAC} may behave differently on other goals.
+
+\LOCATION
+{common/components.ml}
+
+\ENDDOC

@@ -1,0 +1,50 @@
+\DOC ASSERT_CONCL_TAC
+
+\TYPE {ASSERT_CONCL_TAC : term -> tactic}
+
+\SYNOPSIS
+{ASSERT_CONCL_TAC t} checks that the goal's conclusion is the term {t} and,
+when it is, leaves the goal exactly as it was.
+
+\DESCRIBE
+The argument {t} is a term against which the goal's conclusion is compared
+using OCaml structural equality. If the conclusion is {t}, the tactic does
+nothing to the goal and returns one subgoal identical to the input:
+{
+       A ?- t
+   ============== ASSERT_CONCL_TAC t
+       A ?- t
+}
+\noindent The assumptions play no part in the check. A goal with extra
+assumptions of any kind passes through unchanged as long as its conclusion
+matches. The tactic always first prints the whole goal through
+{PRINT_GOAL_TAC}, and when the check fails it also prints {t}, both to standard
+output.
+
+\FAILURE
+{ASSERT_CONCL_TAC t} fails whenever the goal's conclusion is not the same term
+as {t}, and the goal is not changed. The failure is a plain failure carrying
+the tactic's own name. This includes the following cases: - {t} is a different
+term from the conclusion. - {t} differs from the conclusion only in the names
+of bound variables, since the comparison is not alpha-equivalence. - {t} is a
+specification for a different goal than the one presented. - The goal has an
+unrelated shape: an equation, an implication, a disjunction, or a plain
+{ensures} goal. - An otherwise matching goal has a conjunct removed from its
+precondition or postcondition.
+
+\USES
+Use it to confirm that the current goal is exactly an expected specification
+term, such as one held in an OCaml variable, before continuing the proof,
+without altering the goal.
+
+\COMMENTS
+This entry covers only calls where {t} is an OCaml variable holding a
+specification term. The only successful outcome described is the goal passing
+through unchanged, and only on conclusions that are existentially quantified,
+universally quantified {ensures arm} specifications with an event-trace
+postcondition. {ASSERT_CONCL_TAC} may behave differently on other goals.
+
+\LOCATION
+{common/consttime.ml}
+
+\ENDDOC

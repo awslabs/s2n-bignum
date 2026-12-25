@@ -1,0 +1,95 @@
+\DOC ARM_STEPS_TAC
+
+\TYPE {ARM_STEPS_TAC : thm * (thm option array) -> int list -> tactic}
+
+\SYNOPSIS
+{ARM_STEPS_TAC th snums} symbolically executes one ARM instruction per element
+of {snums} on a goal {eventually arm P s}, naming each new machine state {s}
+followed by that number. The result is a single goal of the same form about the
+last new state.
+
+\DESCRIBE
+The first argument, {th : thm * (thm option array)}, is the program's execution
+theorem. It pairs a theorem giving the length of the machine-code list with an
+array of decode theorems. It must describe the same program that the goal's
+{aligned_bytes_loaded} assumption names.
+
+The second argument, {snums : int list}, sets how many instructions run and
+what the new states are called. There is one step per element, and the k-th new
+state is called {s} followed by the k-th number. The number only names the
+state: {[300]} runs a single instruction and calls the result {s300}. A range
+{(i+1)--j} steps from {s} followed by {i} to {s} followed by {j}. An empty
+list, including a range that evaluates to empty, leaves the goal unchanged. The
+goal may also be {eventually_n arm n P s} with a numeral {n}. Each step then
+lowers {n} by one. Each step prints {Stepping to state sN} and its CPU time.
+
+Each step decodes the next instruction from the assumptions about the current
+state: the program loaded at the program counter, {read PC}, and the other
+register, flag and memory facts. With {sn} the state named by the last element
+of {snums}:
+{
+   A ?- eventually arm P s
+   ========================== ARM_STEPS_TAC th snums
+   A' ?- eventually arm P sn
+}
+\noindent The assumptions {A'} are formed from {A} as follows:
+
+- **Removed.** Assumptions that read an older state are dropped. The empty
+{MAYCHANGE [] s0 s0} assumption goes away. - **Added.** The code-loaded fact
+for {sn} is added, together with the new values of the registers, flags, memory
+and events that the instructions wrote, when those values can be stated without
+reading an older state. These are often large symbolic word expressions or
+conditional terms. A new value that depends on an old-state value not known
+from the assumptions (for example {X0} after {ADD X0 X1 X2} with {X2} unknown)
+is dropped, and no fact about it remains for the new state. Carried-over facts
+about unchanged components are added. The {read PC} assumption for {sn} is
+added when the new PC does not depend on such an unknown value; after a {RET}
+with {X30} unknown there is none. - **Replaced.** The {MAYCHANGE ... s0 s}
+assumption is replaced by one that ends at {sn} and also lists every component
+just written. - **Kept.** Assumptions that never read a machine state are kept,
+including hypotheses stated as theorems. An assumption written in terms of the
+old state but implied by the new facts may come back restated. - **Other
+changes.** Assumptions are often reordered, and a duplicated assumption may be
+collapsed. An extra copy of a code-loaded assumption about the old state can
+remain.
+
+\FAILURE
+{ARM_STEPS_TAC} fails when no instruction can be found to decode. This happens
+when the goal has no assumptions, or when {th} belongs to a different program
+from the one loaded. It also happens when more steps are requested than the
+program runs from its current position, for example a ten-element list on a
+36-byte program of nine instructions started at offset 0.
+
+It also fails in these cases:
+
+- The goal also has a code-loaded assumption for some other, unrelated state,
+and that assumption is more recent than the one for the current state. Only the
+most recent code-loaded assumption for the program is used at each step. The
+tactic then cannot show that the updates leave the program code unchanged. -
+The {MAYCHANGE} assumption linking the start state to the current state has
+been removed. - A name the step must introduce is already a state variable in
+the goal, for example the current state. This shows up as a rewrite failure or
+an invalid-variable failure. - The decoded step cannot be resolved to a unique
+next state, for example a load through {SP} with no assumption that {SP} is
+aligned. The tactic then fails with {ARM_BASIC_STEP_TAC: Equality between two
+states is ill-formed. Did you forget to assume an extra condition like pointer
+alignment?}. - The conclusion is neither {eventually} nor {eventually_n}.
+
+These failures come from the tactic's own decoding and bookkeeping steps, not
+from the argument theorem.
+
+\USES
+Use {ARM_STEPS_TAC} on an {eventually arm P s} goal to step symbolically
+through a run of ARM instructions. It replaces facts about the current state
+with facts about a newly named later state.
+
+\COMMENTS
+This entry covers only goals whose conclusion is {eventually arm}, and only
+straight-line steps from a concrete program-counter offset. Closing or
+splitting a goal is not described here. {ARM_STEPS_TAC} may behave differently
+on other goals.
+
+\LOCATION
+{arm/proofs/arm.ml}
+
+\ENDDOC

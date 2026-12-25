@@ -1,0 +1,57 @@
+\DOC STASH_ASMS_OF_READ_STATES
+
+\TYPE {STASH_ASMS_OF_READ_STATES : string list -> tactic}
+
+\SYNOPSIS
+{STASH_ASMS_OF_READ_STATES stnames} deletes every assumption that describes a
+machine state whose variable name is in {stnames}, and leaves the conclusion
+unchanged.
+
+\DESCRIBE
+The argument {stnames : string list} holds names of state variables. An
+assumption matches when the state {s} in it is a variable whose name is in
+{stnames} and its conclusion has one of these shapes: {read c s = u}, which
+includes flag assumptions {read c s <=> u}; a bare {read c s}, or its negation
+{~(read c s)}; {aligned_bytes_loaded s ...} or {bytes_loaded s ...}; or any
+term that contains the constant {MAYCHANGE} anywhere and whose outermost last
+argument is {s}. So {MAYCHANGE ... s0 s}, {MAYCHANGE [] s s}, a composite
+{(MAYCHANGE a ,, MAYCHANGE b) s0 s} and even {P (MAYCHANGE ...) s} are deleted,
+while {~(MAYCHANGE ... s0 s)} is kept. All other assumptions stay, even when
+they mention the state. These include equations whose left side reads a
+different state but whose right side reads {s}, reads whose state argument is
+not a bare variable, such as {read c (f s) = u}, {nonoverlapping_modulo} facts,
+arithmetic facts and quantified assumptions. The remaining assumptions keep
+their order and labels.
+{
+       A ?- t
+     ==========  STASH_ASMS_OF_READ_STATES stnames
+       A' ?- t
+}
+\noindent Here {A'} is {A} with every matching assumption removed. If nothing
+matches, the goal is returned unchanged. This covers an empty {stnames}, names
+that match no state in the goal, goals with no assumptions, and conclusions
+unrelated to machine states. The deleted assumptions are also pushed onto a
+global stash list, which does not appear in the goal. Each call pushes exactly
+one list onto the stash {stashed_asms}, an empty list when nothing matches.
+{RECOVER_ASMS_OF_READ_STATES} pops the most recent list and appends its
+assumptions back to the goal, so each call should be paired with one
+{RECOVER_ASMS_OF_READ_STATES}.
+
+\USES
+Use it to discard all the {read}, {bytes_loaded}/{aligned_bytes_loaded} and
+{MAYCHANGE} assumptions about a named state while keeping everything else,
+typically in two-state simulation goals whose conclusion is a nested
+{eventually_n}.
+
+\COMMENTS
+Nearly all goals described here are two-state simulation goals, in which the
+assumptions describe two states and the conclusion is a nested {eventually_n}.
+In these uses {stnames} was passed as an OCaml variable, so its actual contents
+are not known. Comparing the goals before and after shows that a single call
+removed the assumptions about one state, sometimes the primed state and
+sometimes the unprimed one. No failing case is described here.
+
+\LOCATION
+{common/equiv.ml}
+
+\ENDDOC

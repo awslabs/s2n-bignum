@@ -1,0 +1,93 @@
+\DOC ARM_QUICKSTEP_TAC
+
+\TYPE {ARM_QUICKSTEP_TAC : thm * (thm option array) -> term list -> string -> tactic}
+
+\SYNOPSIS
+{ARM_QUICKSTEP_TAC th pats s} steps an ARM symbolic-execution goal
+{eventually arm P s_old} forward by one instruction to a new state variable
+named {s}, then prunes the assumptions down to a fixed set of shapes plus those
+matching {pats}.
+
+\DESCRIBE
+The argument {th : thm * (thm option array)} pairs two things. The first is the
+program-length theorem {|- LENGTH mc = n}, where {mc} is the machine code
+appearing in the {aligned_bytes_loaded} assumption. The second is an array of
+per-instruction decoding theorems. Only the length theorem is shown.
+
+The argument {pats : term list} holds extra assumption patterns, and an
+assumption matching one of them survives the pruning. An assumption matches a
+pattern when it is an instance of the whole pattern under {term_match}, with
+every variable of the pattern free, including the state variable, so a pattern
+can keep an assumption of any shape, such as a memory read, a quantified fact
+or a fact that mentions no state. Depending on {pats}, register-read
+assumptions such as {read Xi s = u} are kept for some registers and not for
+others. With {pats = []}, every register-read assumption other than {read PC s}
+is dropped.
+
+The argument {s : string} names the new state. Every new assumption and the
+goal's new state argument use a variable with this name. The tactic produces
+exactly one goal, with the property {P} unchanged:
+{
+       A  ?- eventually arm P s_old
+      ==============================  ARM_QUICKSTEP_TAC (|- LENGTH mc = n, ths) pats s
+       A' ?- eventually arm P s
+}
+\noindent {A'} is built from {A} as follows. The assumptions about the old
+state are replaced by assumptions about {s}: {aligned_bytes_loaded s (word pc)
+mc}, and, for an instruction that does not branch,
+{read PC s = word (pc + k + 4)} in place of {read PC s_old = word (pc + k)}.
+
+The {MAYCHANGE ... s0 s_old} assumption becomes {MAYCHANGE ... s0 s}. Each
+component the instruction wrote is added by sequential composition, so
+{MAYCHANGE l s0 s_old} becomes {(MAYCHANGE l ,, MAYCHANGE [c]) s0 s} for a
+written component {c} and a nonempty {l}, and later steps append further
+{,, MAYCHANGE [...]} terms; the assumption stays as it was if that component is
+already listed.
+
+A read assumption matching a pattern in {pats} is kept for {s} with its old
+value when the instruction left the component intact. Register reads in a
+carried-over set may appear in a different order. If a matching assumption is
+duplicated, both copies are kept.
+
+Any assumption that reads the old state or another state is dropped, while an
+{aligned_bytes_loaded} assumption about another state, such as
+{aligned_bytes_loaded t (word pc) mc}, is kept. Of the assumptions that mention
+no state, {nonoverlapping_modulo} facts are kept, while unrelated facts are
+deleted, such as a side condition like a nonzero test or a cardinality bound.
+So however many other assumptions over the old state the goal has (memory
+contents, extra register values, quantified memory facts), the result has the
+same small set: code loaded, {nonoverlapping_modulo} facts, assumptions of the
+form {(a ,, b) c d}, {MAYCHANGE}, PC and the assumptions matching {pats},
+together with any {aligned_bytes_loaded} assumption for another state.
+
+\FAILURE
+{ARM_QUICKSTEP_TAC} fails when the goal has no {aligned_bytes_loaded}
+assumption or no {read PC} assumption for the current state, including when it
+has no assumptions at all. It also fails when the {MAYCHANGE ... s0 s_old}
+assumption is missing.
+
+It fails when it cannot prove that the step leaves the program code untouched.
+This happens when the {nonoverlapping_modulo} fact separating a written buffer
+from the code has been removed, when the register read giving the store address
+has been removed, or when a second {aligned_bytes_loaded} assumption for
+another state is listed after the one for the current state (when it is listed
+before it, the step succeeds).
+
+Finally, it fails with {Invalid_argument "index out of bounds"} when the
+current PC is {pc + n}, the end of the stepped code.
+
+\USES
+Use {ARM_QUICKSTEP_TAC} to advance an {eventually arm} symbolic-execution goal
+by one instruction to a freshly named state, keeping only the code-loaded, PC,
+{MAYCHANGE}, {nonoverlapping_modulo} and {pats}-selected read assumptions.
+
+\COMMENTS
+Only goals of the form {eventually arm P s_old} are described here, whose
+assumptions include one {aligned_bytes_loaded}, one {MAYCHANGE ... s0 s_old},
+and one {read PC s_old = ...} for the current state. {ARM_QUICKSTEP_TAC} may
+behave differently on other goals.
+
+\LOCATION
+{arm/proofs/arm.ml}
+
+\ENDDOC

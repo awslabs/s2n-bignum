@@ -1,0 +1,82 @@
+\DOC EQUIV_INITIATE_TAC
+
+\TYPE {EQUIV_INITIATE_TAC : thm -> tactic}
+
+\SYNOPSIS
+{EQUIV_INITIATE_TAC th} starts a proof that two programs are equivalent: it
+introduces the start states {s0} and {s0'} of an {ensures2} goal, turns the
+precondition into assumptions, uses {th} to unfold the input-equivalence
+predicate into plain register and memory facts, and leaves a nested
+{eventually_n} goal.
+
+\DESCRIBE
+The argument {th : thm} is a definition theorem of the form {!s1 s1' x1 ... xn.
+P (s1,s1') x1 ... xn <=> body}. Here {P} is the input-equivalence predicate
+that appears as the last conjunct of the goal's precondition. {th} decides
+which facts about {s0} and {s0'} are added as assumptions.
+
+When {body} contains no disjunction and does not rewrite to {F}, the tactic
+produces one goal. The assumptions {A} are kept, and the following are added:
+
+- the conjuncts {pre1 ... prek} instantiated at {s0} and {s0'}, such as code
+loaded and PC values; - {MAYCHANGE [] s0 s0} and {MAYCHANGE [] s0' s0'}; - the
+conjuncts {B1, ..., Bm} obtained by splitting {body}.
+
+In this splitting, each {C_ARGUMENTS} list of at most eight arguments becomes
+one {read Xi s = arg} equation per argument and per state, starting at {X0}.
+{body}, and also {post} and {frame} in the new goal, are rewritten with
+{C_ARGUMENTS}, {SOME_FLAGS}, {mk_equiv_regs}, {mk_equiv_regs2} and
+{mk_equiv_bool_regs}; for example, {mk_equiv_regs [...] (s1,s1')} gives, for
+each listed register {reg}, the equations {read reg s0 = a} and
+{read reg s0' = a} with a fresh {a}. Each existential is stripped to a fresh
+variable. This gives equations such as {bignum_from_memory (...) s0 = a} and
+the same equation with {s0'}. If the theorem's existential variable names are
+already free in the goal, primed variants ({a'}, {b'}, ...) are used. The
+conjunct {P (s0,s0') ...} itself is not kept as an assumption.
+{
+   A ?- ensures2 arm (\(s,s2). pre1 /\ ... /\ prek /\ P (s,s2) x1 ... xn) (\(s,s2). post) (\(s,s2) (s',s2'). frame) (\s. n1) (\s. n2)
+   ==================================================================  EQUIV_INITIATE_TAC (|- !s1 s1' x1 ... xn. P (s1,s1') x1 ... xn <=> body)
+   A, pre1[s0,s0'], ..., prek[s0,s0'], MAYCHANGE [] s0 s0, MAYCHANGE [] s0' s0', B1, ..., Bm
+      ?- eventually_n arm n1 (\s1'. eventually_n arm n2 (\s2'. post[s1',s2'] /\ frame[s0,s0',s1',s2']) s0') s0
+}
+
+\FAILURE
+{EQUIV_INITIATE_TAC} fails in the following situations.
+
+First, it fails when the goal's conclusion is not an {ensures2} term, because
+its first rewrite with the {ensures2} definition then fails. Such goals include
+an arithmetic or logical goal, an {eventually} or {eventually_n} goal
+(including one on which the tactic has already been run), and an implication
+whose conclusion is {ensures2}.
+
+Second, it fails when the goal has the right {ensures2} form but an assumption
+already mentions {s0} or {s0'} of type {armstate} free, because introducing the
+state variables under those names fails. An assumption that mentions a state
+variable other than {s0} and {s0'} does not cause failure.
+
+Third, it fails with {UNDISCH_TAC} when the non-state arguments of the
+predicate in the goal's precondition are not exactly the variables {x1 ... xn}
+quantified in {th} (for example when a numeral stands in place of one of them),
+because the tactic looks for the assumption {P (s0,s0') x1 ... xn} built from
+{th}'s own variable names.
+
+Fourth, it fails with {SPECL} when {th} does not quantify the two states {s1}
+and {s1'} first, as with a definition returned by {new_definition} whose
+quantifiers come in another order.
+
+\USES
+Use it as the opening step of a program-equivalence proof on an {ensures2} goal
+whose precondition ends with an input-equivalence predicate. It reduces the
+goal to a nested {eventually_n} goal, with the equivalence unfolded into
+explicit register and memory equations about {s0} and {s0'}.
+
+\COMMENTS
+This entry describes only the {arm} machine and only goals of the {ensures2}
+form shown, whose precondition ends with the predicate defined by {th}. In
+every case described, the new state variables are named {s0} and {s0'}.
+{EQUIV_INITIATE_TAC} may behave differently on other goals.
+
+\LOCATION
+{arm/proofs/equiv.ml}
+
+\ENDDOC

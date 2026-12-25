@@ -1,0 +1,74 @@
+\DOC X86_ACCSIM_TAC
+
+\TYPE {X86_ACCSIM_TAC : thm * (thm option array) -> int list -> int list -> tactic}
+
+\SYNOPSIS
+{X86_ACCSIM_TAC} symbolically executes a block of x86 instructions through an
+{ensures} goal, recording per-instruction accumulator equations for selected
+steps and leaving the residual arithmetic obligation on the final state.
+
+\DESCRIBE
+The first argument, {execth : thm * (thm option array)}, is the program's
+execution data — a length theorem for the byte list of the code together with
+the per-instruction decoding array — and is used to step through the loaded
+code. The second, {anums : int list}, lists the instruction step numbers to be
+summarised as accumulated arithmetic equations:
+multiply/add/subtract-with-carry relations expressed in terms of fresh {sum_},
+{carry_}, {mullo_} and {mulhi_} variables. Numbers in {anums} that are not in
+{snums} are ignored. For an accumulated step, the assumption {read Xnn s = e}
+giving the destination's value is replaced by {read Xnn s = sum_s} (or
+{mulhi_s}/{mullo_s}), and the carry conditions are rewritten with the {carry_s}
+variable throughout the goal and assumptions, so that the flag fact becomes
+{read CF s <=> carry_s}. The third, {snums : int list}, gives the full range of
+step numbers to execute symbolically.
+
+Applied to a goal whose conclusion is an {ensures} statement, with
+precondition, postcondition and frame describing a code fragment, the tactic
+discharges the {ensures} statement itself and replaces the conclusion by the
+leftover mathematical condition {t} relating the postcondition's quantities to
+the newly introduced symbolic-state variables. The frame conjunct is dropped
+only when {MONOTONE_MAYCHANGE_TAC} proves it: with an unexpanded abbreviation
+such as {SOME_FLAGS} in the frame (not rewritten beforehand, e.g. with
+{REWRITE_TAC[SOME_FLAGS]}), {t} keeps the conjunct {(MAYCHANGE ... ,, MAYCHANGE
+SOME_FLAGS) s0 sN}. If {snums} does not cover all instructions up to the
+postcondition, the tactic does not fail but {t} keeps unprovable conjuncts such
+as {word (pc + 3) = word (pc + 6)} for the program counter. The assumption list
+is extended with the conjuncts of the precondition about components the code
+does not write, restated for the final state (those about written components,
+such as the initial {RIP} and {RAX} values, do not survive), one accumulator
+equation per step named in {anums} whose register value {e} in an assumption
+{read Xnn s = e} for that step's state matches an accumulation pattern, a
+collection of {read}/{bytes_loaded} facts about the final symbolic state, and a
+{MAYCHANGE} frame fact linking the initial and final states; occasionally an
+existing assumption is deleted and re-added, i.e. moved to the end.
+{
+          A ?- ensures ...
+     ======================== X86_ACCSIM_TAC execth anums snums
+        A, x1 ... xn ?- t
+}
+\noindent where {x1 ... xn} are the added assumptions. Alternatively, no goals
+remain, when the residual condition is solved outright.
+
+\FAILURE
+{X86_ACCSIM_TAC} fails when the conclusion is an {ensures} term whose outer
+universal quantifiers have not been stripped first ("The term is neither
+ensures, eventually, ensures_n or eventually_n"), and when {snums} contains a
+step beyond the last instruction of the code.
+
+\USES
+Discharging an {ensures} triple for an x86 code fragment by symbolic execution,
+reducing it to the arithmetic relation between the postcondition and the
+accumulated symbolic state.
+
+\COMMENTS
+Only these two outcomes are described here, on goals whose conclusion is an
+{ensures} triple for x86 code. {X86_ACCSIM_TAC} may behave differently on other
+goals.
+
+In the s2n-bignum proofs it is written 21 times in 14 files, 11 of them right
+after {REWRITE_TAC}.
+
+\LOCATION
+{x86/proofs/x86.ml}
+
+\ENDDOC

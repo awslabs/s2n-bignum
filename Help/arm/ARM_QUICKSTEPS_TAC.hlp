@@ -1,0 +1,80 @@
+\DOC ARM_QUICKSTEPS_TAC
+
+\TYPE {ARM_QUICKSTEPS_TAC : thm * (thm option array) -> term list -> int list -> tactic}
+
+\SYNOPSIS
+{ARM_QUICKSTEPS_TAC th pats snums} symbolically executes one ARM instruction
+for each number in {snums}, moving the {eventually arm} goal through freshly
+named states, and after each step discards every assumption except a small
+fixed set of shapes and those matching {pats}.
+
+\DESCRIBE
+The arguments are as follows.
+
+- {th : thm * (thm option array)} is the program's execution theorem. Its first
+component states the length of the machine code, and the code it names is the
+same as in the goal's {aligned_bytes_loaded} assumption. The contents of the
+decoding array are not described here. - {pats : term list} gives extra
+assumption patterns to keep. It may contain patterns for register reads, such
+as {read X2 s = x}; a {read c sN = t} fact about the final state survives only
+when it matches a pattern in {pats}. - {snums : int list} gives the numbers of
+the new states, each named {s} followed by the number. The final state is named
+with the last number, {sN}. If {snums} is empty, the goal is returned
+unchanged.
+
+Exactly one goal results:
+{
+             A ?- eventually arm P s0
+      =====================================  ARM_QUICKSTEPS_TAC th pats snums
+             A' ?- eventually arm P' sN
+}
+\noindent The new assumption list {A'} contains:
+
+- each assumption of {A} that reads no state other than {sN} and that matches
+{nonoverlapping_modulo _ _ _}, {aligned_bytes_loaded _ _ _}, {MAYCHANGE _ _ _},
+{(_ ,, _) _ _}, {read PC _ = _}, or a pattern in {pats}; - a new
+{aligned_bytes_loaded sN ...}; - a new assumption that the composed {MAYCHANGE
+[c1] ,, ... ,, MAYCHANGE [ck]} holds between the initial state and {sN},
+listing each register, flag, {events} or memory chunk written by a step; - a
+new {read PC sN = word (...)}; - new {read c sN = t} facts about the final
+state that match a pattern in {pats}, both for components written by a step,
+when the written value {t} mentions no earlier state, and for facts about
+components no step writes, which are carried forward from the old state
+({read X5 s0 = d} becomes {read X5 sN = d}).
+
+All other assumptions are discarded. This includes bound facts on variables,
+negated hypotheses, every {read} fact about the initial state, and
+{MAYCHANGE [] s0 s0}.
+
+In the postcondition, a conjunct {h ==> u} of {P} is dropped from {P'} when {A}
+contains {~h}, and is replaced by {u} when {A} contains {h}. If {h} was split
+into separate assumptions, all the conjuncts of {u} stay.
+
+\FAILURE
+The step fails with a message that it cannot find a needed fact in these cases:
+
+- the {aligned_bytes_loaded} fact for the code in {th} is missing, including
+when the loaded code is a different program; - the {read PC} fact for the
+current state is missing; - all assumptions are missing.
+
+It fails with a search failure when no {MAYCHANGE} assumption is present. A
+current state whose program counter lies partway through the code is stepped
+from there, but when the program counter lies past the end of the code covered
+by the decoding array of {th}, the tactic raises the OCaml exception
+{Invalid_argument "index out of bounds"} instead of a HOL failure.
+
+\USES
+Use it to step an {eventually arm} goal through a straight-line run of ARM
+instructions, keeping only the code, program-counter, {MAYCHANGE} and selected
+assumptions about the newest state.
+
+\COMMENTS
+Only goals of the {eventually arm P s0} form with {MAYCHANGE [] s0 s0} among
+the assumptions are covered here. The runs covered are straight-line runs of
+hundreds to about two thousand steps, using a single {th} per program.
+{ARM_QUICKSTEPS_TAC} may behave differently in other settings.
+
+\LOCATION
+{arm/proofs/arm.ml}
+
+\ENDDOC

@@ -1,0 +1,66 @@
+\DOC SHARPEN_INEQ_TAC
+
+\TYPE {SHARPEN_INEQ_TAC : tactic}
+
+\SYNOPSIS
+{SHARPEN_INEQ_TAC} turns a real non-strict inequality {t <= u} whose sides it
+can prove to be integers into the strict inequality {t < u + &1}, and leaves
+every other goal unchanged.
+
+\DESCRIBE
+{SHARPEN_INEQ_TAC} takes no arguments. When the conclusion is a real inequality
+{t <= u} and both {t} and {u} can be shown to be integers, it rewrites the goal
+as follows:
+{
+       A ?- t <= u
+       =================  SHARPEN_INEQ_TAC
+       A ?- t < u + &1
+}
+\noindent The tactic proves on its own, with {REAL_INTEGER_TAC}, that both
+sides are integers. This is decided from the syntax of each side: {&n} and
+{real_of_int} terms closed under {+}, {-}, {*}, {pow}, negation, {abs}, {max}
+and {min}, with a {REAL_POLY_CONV} normalisation of the side tried when this
+fails. Assumptions are not used, so a variable {x} is not accepted even when
+{integer x} is an assumption. A side containing a division that still works out
+to an integer is accepted only when {REAL_POLY_CONV} normalises it into such a
+form, as with {(&2 * &(val v)) / &2}; {&(2 * val v) / &2} is not accepted. The
+{+ &1} is added to the right-hand side exactly as it stands, so a right side
+that already ends in {- &1} becomes {... - &1 + &1}. The tactic runs under
+{TRY}. When the conclusion is not of this form, for example an equation, an
+implication, a conjunction, an unfolded word or state claim, or a quantified
+formula, the goal is returned unchanged and the tactic does not fail. Only the
+real {<=} is handled: a goal written {u >= t}, or a {<=} over {:num} or {:int},
+is returned unchanged even when its sides are integers. When the integer check
+fails on a side, the {<=} goal is likewise returned unchanged without any
+failure, so success is not signalled. In every case exactly one goal results.
+The assumptions are never changed, whether they are duplicated, added, labelled
+or removed, and this holds even when the assumption list is empty.
+
+\EXAMPLE
+{
+  ...
+
+  `&(val z1) <= &130945`
+
+  ====================  SHARPEN_INEQ_TAC
+
+  ...
+
+  `&(val z1) < &130945 + &1`
+}
+
+\USES
+Use it to sharpen an integer-valued real {<=} goal into a strict {<} goal,
+safely, since it leaves any goal of another form untouched.
+
+\COMMENTS
+This entry covers inequalities whose sides are built from numerals, powers of
+{&2}, {&(val w)} terms and their sums, differences and products, possibly with
+a division that works out to an integer. All the goals it describes as actually
+sharpened arise from bounding the values of 64-bit machine words.
+{SHARPEN_INEQ_TAC} may behave differently on other goals.
+
+\LOCATION
+{common/interval.ml}
+
+\ENDDOC

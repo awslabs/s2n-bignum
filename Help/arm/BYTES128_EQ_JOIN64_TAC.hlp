@@ -1,0 +1,73 @@
+\DOC BYTES128_EQ_JOIN64_TAC
+
+\TYPE {BYTES128_EQ_JOIN64_TAC : term -> term -> term -> tactic}
+
+\SYNOPSIS
+{BYTES128_EQ_JOIN64_TAC lhs128 hi64 lo64} adds the assumption
+{lhs128 = word_join hi64 lo64} to the goal, proving it from the goal's
+assumptions about the two 64-bit memory reads that make up a 128-bit read.
+
+\DESCRIBE
+{lhs128} is a term giving the left-hand side of the new assumption: a 128-bit
+memory read {read (memory :> bytes128 addr) s}. {hi64} and {lo64} are 64-bit
+word terms that become the high and low halves of the {word_join} on the
+right-hand side. Unless {hi64} and {lo64} are themselves the reads {read
+(memory :> bytes64 (word_add addr (word 8))) s} and {read (memory :> bytes64
+addr) s}, assumptions of the goal must state that their values equal the 64-bit
+reads at {addr + 8} and {addr} in state {s}.
+{
+                       A ?- t
+   ==============================================================  BYTES128_EQ_JOIN64_TAC (read (memory :> bytes128 addr) s) hi64 lo64
+     A, read (memory :> bytes128 addr) s = word_join hi64 lo64 ?- t
+}
+\noindent Labelled assumptions keep their labels. The new assumption is added
+even when the same equation is already among the assumptions.
+
+To prove the equation, the tactic proceeds in four steps: 1. It rewrites
+backwards with every assumption of the form {read (memory :> bytes64 a) s = v}.
+2. It splits the 128-bit read with {READ_MEMORY_BYTESIZED_SPLIT}, which keeps
+splitting the reads down to {bytes8} reads. 3. It normalises constant address
+offsets with {WORD_ADD_ASSOC_CONSTS}. 4. It finishes with {ARITH_TAC}.
+
+Only the two 64-bit read assumptions covering {addr} and {addr + 8} in state
+{s} are needed. An unrelated 64-bit read assumption {read (memory :> bytes64 a)
+s = v} is still rewritten with backwards, and the tactic may fail when {v}
+occurs in the equation at the time that assumption is used, for example {v} =
+{word 8} used after the relevant assumptions have put {word_add addr (word 8)}
+into the equation. Since the assumptions are used in turn, most recent first,
+the outcome then depends on the order of the assumptions. The halves may be
+plain variables, {word (...)} terms or symbolic digit expressions. Addresses
+may be a base or a base plus a constant offset, including nested
+{word_add}/{word_sub} offsets.
+
+\FAILURE
+{BYTES128_EQ_JOIN64_TAC} fails in two ways. - Building the equation fails
+immediately when {lhs128} does not have the same type as the 128-bit word
+{word_join hi64 lo64}, for example when it is real-valued. It also fails
+immediately, with {mk_comb: types do not agree}, when {hi64} or {lo64} is not
+of type {(64)word}. - The tactic fails when the equation cannot be proved from
+the assumptions. When {hi64} and {lo64} are not the 64-bit reads themselves,
+this happens when the goal has no assumptions, or no assumptions give 64-bit
+reads at the address in {lhs128} (for example a different base pointer). It
+also happens when the 64-bit read assumptions concern a different machine state
+from the one named in {lhs128}, or the goal is unrelated and has no such
+assumptions. A high read at an address that is equal but written differently,
+such as {word_sub x (word 8)} when {addr} is {word_sub x (word 16)}, makes the
+tactic fail. Before failing in this way, the tactic prints the remaining
+subgoal.
+
+\USES
+Use it in symbolic-execution proofs to record that a 128-bit memory read equals
+the {word_join} of two known 64-bit reads, when the goal already has
+assumptions for those 64-bit reads.
+
+\COMMENTS
+This entry covers only cases where {lhs128} is a 128-bit read from {memory} in
+the goal's current state, on symbolic-execution goals whose conclusion is an
+{eventually arm ...} assertion. {BYTES128_EQ_JOIN64_TAC} may behave differently
+on other arguments or goals.
+
+\LOCATION
+{arm/proofs/neon_helper.ml}
+
+\ENDDOC

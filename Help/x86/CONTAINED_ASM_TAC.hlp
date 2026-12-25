@@ -1,0 +1,69 @@
+\DOC CONTAINED_ASM_TAC
+
+\TYPE {CONTAINED_ASM_TAC : tactic}
+
+\SYNOPSIS
+{CONTAINED_ASM_TAC} proves a {contained_modulo}-style containment goal outright
+by arithmetic reasoning from the goal's own assumptions.
+
+\DESCRIBE
+{CONTAINED_ASM_TAC} takes no arguments. Applied to a goal {A ?- t} whose
+conclusion asserts that one address/length region is contained modulo a word
+modulus in another, it first rewrites {val(word ...)} and {val(word_add ...)}
+in both addresses into {MOD 2 EXP 64} form (using {DIMINDEX_64}) and strips the
+{MOD}. It then reduces the goal to one of three fixed sufficient conditions,
+tried in turn: {CONTAINED_MODULO_REFL} (same base, with {len1 <= len2} or
+{2 EXP 64 <= len2}), {CONTAINED_MODULO_OFFSET_SIMPLE} (region {(a + k,l1)}
+inside {(a,l2)} with {k + l1 <= l2}) and {CONTAINED_MODULO_SIMPLE}
+({a2 <= a1 /\ a1 + l1 <= a2 + l2}, which also covers regions with different
+bases). It does no modular wrap-around reasoning. It collects the arithmetic
+facts available in {A}. The only assumptions it uses are single {num} equations
+or inequalities, or their negations, that do not mention {word}, {read},
+{write}, {lowdigits}, {highdigits} or {bigdigit}. Conjunctions, memory-read
+equations and assumptions containing {word} are not used. When one of the three
+conditions follows arithmetically from these facts, it closes the goal:
+{
+      A ?- t
+   =============== CONTAINED_ASM_TAC
+}
+
+\FAILURE
+{CONTAINED_ASM_TAC} fails when none of the three sufficient conditions follows
+arithmetically from the assumptions it uses: the arithmetic decision procedure
+it invokes reports no contradiction and raises a failure, leaving the goal
+unproved. Whether the two regions share a base does not decide this. It fails
+on a true containment that holds only through wrap-around modulo {2 EXP 64},
+and on a goal whose needed facts are only in a conjunctive assumption or in an
+assumption mentioning {word}. It also fails on some goals whose addresses are
+words of a size other than 64 bits, such as an offset region, because their
+{MOD 2 EXP dimindex(...)} is not stripped.
+
+\EXAMPLE
+{
+  ...
+
+  `contained_modulo (2 EXP 64) (val (word_add buf (word (1 * 24 * i))),32)
+   (val buf,840)`
+
+  =====================  CONTAINED_ASM_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Discharging containment-modulo conclusions on goals carrying a large assumption
+list of word/arithmetic bounds and memory-read equations.
+
+\COMMENTS
+Only this one kind of successful outcome is described here, on goals of that
+containment form with such assumption lists. {CONTAINED_ASM_TAC} may behave
+differently on other goals.
+
+In the s2n-bignum proofs it is written 2 times in 1 file, all of them inside
+TRY and all of them inside REPEAT. It is also used in the definition of
+{DISCHARGE_MEMSAFE_ASM_TAC}.
+
+\LOCATION
+{x86/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
+
+\ENDDOC

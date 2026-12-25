@@ -1,0 +1,93 @@
+\DOC PURE_BOUNDER_TAC
+
+\TYPE {PURE_BOUNDER_TAC : thm list -> tactic}
+
+\SYNOPSIS
+{PURE_BOUNDER_TAC ths} proves a real-number inequality goal, or a conjunction
+of such inequalities, by working out numeric interval bounds from the bounds in
+{ths}, and closes the goal.
+
+\DESCRIBE
+The argument {ths : thm list} supplies the facts that bound the atomic subterms
+of the goal. These are lower and upper bounds on variables and on terms such as
+{&(val x)}. Only inequalities in {ths} with a rational constant on one side are
+used; equations, and inequalities between two non-constant terms such as
+{x <= y}, are ignored. Every atom needs both a lower and an upper bound, and a
+compound subterm that has both a lower and an upper bound in {ths} is bounded
+by them directly instead of being decomposed. Built-in bounds cover {&(val w)},
+{&(bitval b)}, {ival}, {word_and} masks and {word_ushr} on {int64} words, and
+{MOD}; for all other terms the list decides which terms the tactic can bound.
+{PURE_BOUNDER_TAC} does not read the goal's assumptions: they are used only
+when they are passed in {ths}, for example with {ASM PURE_BOUNDER_TAC []}.
+
+The goal {A ?- t} is an inequality using {<=}, {<}, {>=} or {>} between real,
+{num} or {int} expressions, or a conjunction of such inequalities; {num} and
+{int} inequalities are moved into real form. {PURE_BOUNDER_TAC} works in four
+steps:
+
+1. It splits the conjunctions. 2. It moves each inequality into the form
+{&0 <= u} or {&0 < u}. 3. It derives a numeric lower bound for {u} from the
+theorems in {ths}. 4. It checks that bound by rational arithmetic.
+
+When {REAL_INTEGER_TAC} proves {integer u}, a goal {&0 <= u} is replaced by the
+equivalent {&0 < u + &1} before step 3.
+
+On success it closes the goal with zero subgoals and leaves no assumptions
+behind. Goals may contain products, powers, divisions by powers of two, or a
+negated quadratic term, and their two sides may differ by a strict margin.
+
+Some changes to the goal's assumptions make no difference, and the goal still
+closes: - copying an assumption; - adding an unrelated assumption; - attaching
+labels.
+
+\FAILURE
+{PURE_BOUNDER_TAC} fails in three kinds of case.
+
+First, it fails when an atom of the inequality has no bound it can use. This
+happens with an empty theorem list, and when all the goal's assumptions are
+removed, when an atom has no built-in bound, as a real variable has none. It
+also happens when the goal divides by a term that does not reduce to a rational
+constant, even a bounded variable, and {ths} has no lower and upper bound on
+{inv} of that term or on the quotient, because {inv} of that term then has no
+bound.
+
+Second, adding or removing one assumption can make it fail. Removing one can
+leave a term with a bound missing. Adding one can complete a lower and an upper
+bound on a compound subterm; that bound is then used instead of decomposing the
+subterm, and when it is too weak the final check fails with {NO_TAC}. Similar
+changes in other cases succeed. The check also fails with {NO_TAC} on some true
+inequalities in which a variable occurs more than once, because the bounds of
+the occurrences are combined independently.
+
+Third, it fails on goals that are not inequalities between real, {num} or {int}
+expressions, such as an implication, an application of a relation variable, or
+an equation between real expressions. These goals fail in the tactic's own
+rewriting into {&0 <= u} or {&0 < u} form, before any bounds are looked at.
+
+\EXAMPLE
+{
+  ...
+
+  `&0 <= &(val a) * (&1 - e35)`
+
+  ==============================  PURE_BOUNDER_TAC (unknown)
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to close real inequality goals, or conjunctions of them, whose atomic
+terms are bounded by the supplied theorems, such as error-bound inequalities
+over bounded error terms and word values.
+
+\COMMENTS
+This entry covers only calls in which {ths} holds exactly the goal's
+assumptions as theorems. It covers only goals from one family of reciprocal and
+division error-bound proofs, which compare polynomial or rational expressions
+in bounded error terms and word values. {PURE_BOUNDER_TAC} may behave
+differently with other theorem lists or on other goals.
+
+\LOCATION
+{common/interval.ml}
+
+\ENDDOC

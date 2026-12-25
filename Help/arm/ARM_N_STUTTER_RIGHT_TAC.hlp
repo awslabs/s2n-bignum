@@ -1,0 +1,93 @@
+\DOC ARM_N_STUTTER_RIGHT_TAC
+
+\TYPE {ARM_N_STUTTER_RIGHT_TAC : thm * (thm option array) -> int list -> string -> term list array option -> tactic}
+
+\SYNOPSIS
+{ARM_N_STUTTER_RIGHT_TAC} symbolically executes ARM instructions of the right
+(second) program in a two-program {eventually_n} equivalence goal, leaving the
+left (first) program where it is.
+
+\DESCRIBE
+The arguments, in order, are as follows. {exec_th : thm * (thm option array)}
+is the execution theorem of the program being stepped; its first component is
+the program-length theorem of the right program. {snames : int list} is the
+list of step numbers. One instruction is executed per element, and the new
+state is named after the last number. A one-element list lowers the inner
+counter by one, and an empty list executes nothing. {st_suffix : string} is the
+suffix added to the new state names; with {"'"} the new states are named like
+{s<k>'}. {dead_value_info : term list array option} is {None} or {Some arr}.
+With {Some arr}, after the step numbered {i} the tactic removes the right-state
+assumptions that read a register in {arr.(i-1)}, so the step numbers are
+1-based indices into {arr}.
+
+The goal has the form {A ?- eventually_n arm n (\x. eventually_n arm m (\y. P x
+y) s') s}. Here {s} is the left program's state, {s'} is the right program's
+current state, and {A} holds facts about both. For each element of {snames} the
+tactic steps the right program once:
+{
+   A ?- eventually_n arm n (\x. eventually_n arm m (\y. P x y) s') s
+   ==================================================================  ARM_N_STUTTER_RIGHT_TAC exec_th snames st_suffix dead_value_info
+   A' ?- eventually_n arm n (\x. eventually_n arm (m - k) (\y. P x y) t') s
+}
+\noindent In this rule {k} is the length of {snames} and {t'} is the new
+right-program state. The term {m - k} appears as a computed numeral. The outer
+counter {n} and the left state {s} are unchanged, but the bound variables of
+both layers may be renamed.
+
+In {A'} the assumptions that read {s'} are removed and replaced by assumptions
+about {t'}. These new assumptions are:
+
+* that the program is loaded at {t'}; * the register and memory reads that are
+still known, rewritten into terms of the earlier symbolic values; * the newly
+computed register values, when the values they are computed from are known; * a
+{MAYCHANGE} fact from the right program's initial state to {t'}; * a value for
+{PC}, which can be an {if … then … else …} when the instruction is a
+conditional branch whose condition flag is known; with the flag unknown no {PC}
+fact is left.
+
+Assumptions about the left state of the forms {read c s = t}, {read c s},
+{~read c s}, {aligned_bytes_loaded s ...}, {bytes_loaded s ...} or a
+{MAYCHANGE} fact ending in {s} are kept, and so are assumptions that mention no
+state. When {snames} is non-empty, any other assumption that reads the left
+state, such as {val (read X1 s) < 10}, is removed. They are reordered so that
+the printed goal shows the left-state ones first, then the state-free ones,
+then the new right-state ones. An assumption about a third, unrelated state can
+be dropped. With an empty {snames} nothing is executed. The only changes are
+then the same reordering of assumptions and the renaming of the bound variables
+of both layers.
+
+\FAILURE
+{ARM_N_STUTTER_RIGHT_TAC} fails with an "ARM_CONV: can't find" error from the
+stepping machinery when the assumptions say nothing about the inner (right)
+program's current state, because it cannot find the program-loaded and {PC}
+facts for that state. This happens when all assumptions have been removed. It
+also happens when the conclusion's nesting is swapped, so that the inner state
+is one with no assumptions, and when only facts about the left state are
+present. It fails with a "tryfind" error on a goal at the right program's
+initial state when the {MAYCHANGE [] s0' s0'} assumption for that state has
+been removed. More generally, it fails with "tryfind" whenever no {MAYCHANGE}
+assumption ends at the right program's current state. It fails with
+"mk_numeral: negative argument" when the inner counter is a numeral smaller
+than the length of {snames}, and with "dest_numeral" when {snames} is non-empty
+and the inner counter is not a numeral, such as {m + 1}. With {Some arr} as
+{dead_value_info}, a step number outside {arr} makes it fail with
+{Invalid_argument "index out of bounds"}. It can also fail with a rewriting
+error when given the arguments of a different call; the cause of that failure
+is not described here.
+
+\USES
+Use {ARM_N_STUTTER_RIGHT_TAC} to advance the right program of an ARM
+two-program {eventually_n} equivalence goal by one or more instructions, while
+keeping the left program's state and the facts about it fixed.
+
+\COMMENTS
+This entry covers only ARM equivalence goals whose two {eventually_n} layers
+use the same {arm} step relation. Most of the calls described step exactly one
+instruction, and {st_suffix} is described only for the value {"'"}.
+{ARM_N_STUTTER_RIGHT_TAC} may behave differently on other goals or with other
+argument values.
+
+\LOCATION
+{arm/proofs/equiv.ml}
+
+\ENDDOC

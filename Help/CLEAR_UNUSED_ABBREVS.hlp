@@ -1,0 +1,60 @@
+\DOC CLEAR_UNUSED_ABBREVS
+
+\TYPE {CLEAR_UNUSED_ABBREVS : tactic}
+
+\SYNOPSIS
+{CLEAR_UNUSED_ABBREVS} deletes from the assumption list every equation {e = v}
+whose right-hand side is a variable {v}, except state reads and assumptions
+whose label ends in {DO_NOT_CLEAR}, and leaves the conclusion unchanged.
+
+\DESCRIBE
+{CLEAR_UNUSED_ABBREVS} takes no arguments. It always produces exactly one goal:
+{
+       A ?- t
+   ============== CLEAR_UNUSED_ABBREVS
+       A' ?- t
+}
+\noindent Here {A'} is {A} minus the removed assumptions. The kept assumptions
+keep their order and their labels. Each time it runs, {CLEAR_UNUSED_ABBREVS}
+prints the message {CLEAR_UNUSED_ABBREVS: cleared k/n assumptions}, where {k}
+is the number of assumptions removed and {n} the number of assumptions in {A}.
+
+An assumption is removed when all three of the following hold:
+
+1. Its conclusion is an equation whose right-hand side is a variable. 2. It is
+not a state read. A state read is an equation whose left side is {read c s}
+with {s} a variable, and this includes flag equations written with {<=>}. 3.
+Its label does not end in {DO_NOT_CLEAR}.
+
+Assumptions removed in this way include arithmetic facts, an expanded sum equal
+to a variable, and named abbreviations such as {word (...) = x} or
+{bignum_of_wordlist [...] = x}. Boolean equivalences that are not state reads,
+such as {(a < 5 <=> c)} with {c} a boolean variable, count as equations with a
+variable right side and are removed as well.
+
+The tactic does not check whether {v} is used anywhere else. Such an equation
+is dropped even when its variable still appears in other assumptions or in the
+conclusion.
+
+Every other assumption stays. This covers state reads, {aligned_bytes_loaded}
+facts, {MAYCHANGE ... s0 s} facts, inequalities and other non-equations,
+equations whose right side is not a variable, and equations labelled
+{..._DO_NOT_CLEAR}.
+
+If the goal has no removable equation, including when it has no assumptions at
+all, it is returned unchanged.
+
+\USES
+Use it to clean up the assumption list in machine-code proofs by discarding
+equations that name a value with a variable. It keeps state reads, loading and
+{MAYCHANGE} facts, and anything labelled {DO_NOT_CLEAR}.
+
+\COMMENTS
+This entry describes {CLEAR_UNUSED_ABBREVS} only on goals from relational
+(equivalence) and single-program proofs about machine code, where most
+assumptions are state reads. It may behave differently on other goals.
+
+\LOCATION
+{common/equiv.ml}
+
+\ENDDOC

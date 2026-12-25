@@ -1,0 +1,105 @@
+\DOC EVENTUALLY_STEPS_EXISTS_STEP_TAC
+
+\TYPE {EVENTUALLY_STEPS_EXISTS_STEP_TAC : thm * (thm option array) -> int -> tactic}
+
+\SYNOPSIS
+{EVENTUALLY_STEPS_EXISTS_STEP_TAC exec_decode k} peels one ARM instruction off
+a goal {steps arm (1 + n) s s' ==> (exists s''. arm s' s'')}: it introduces the
+next machine state, named {s} followed by the number k+1, and moves the state
+assumptions from the current state to that new state.
+
+\DESCRIBE
+The argument {exec_decode : thm * (thm option array)} is the program's decode
+data. Its first part is a theorem giving the {LENGTH} of the machine-code
+constant that appears in the goal's {aligned_bytes_loaded} assumptions. This
+argument changes with the program, but its separate effect is not described
+here. The argument {k : int} sets the name of the new state: per the source,
+the name is {s} followed by the decimal number k+1. The name depends only on k,
+not on the current state's number. Writing {s_i} for the current state and
+{s_j} for the fresh state named from k, the tactic always leaves exactly one
+goal:
+{
+   A  ?- steps arm (1 + n) s_i s' ==> (exists s''. arm s' s'')
+   ============================================================  EVENTUALLY_STEPS_EXISTS_STEP_TAC exec_decode k
+   A' ?- steps arm n s_j s' ==> (exists s''. arm s' s'')
+}
+\noindent The step count may also be a nonzero numeral N, which is first
+rewritten to {1 + (N-1)}, so that the new goal has step count N-1. The
+assumptions {A'} are obtained from {A} as follows. The assumptions about {s_i}
+listed next are removed. These are the two {aligned_bytes_loaded} facts (one
+for the program code, one for the barrier bytes after it) and the
+{read ... s_i = ...} equations. Assumptions that mention {s_i} but contain no
+{read} of it, such as {P s_i}, are kept unchanged and still refer to {s_i}. For
+{s_j} the tactic adds the same two {aligned_bytes_loaded} facts, the {read}
+equations restated for {s_j} (memory reads included) except those whose
+right-hand side reads a component of {s_i} that the instruction writes, which
+are dropped, and {read PC s_j} equal to the old PC value plus 4. A component
+the instruction does not write keeps its old value in the restated equation. A
+register with no {read} equation before has none after unless the instruction
+writes it with a value that reads no state, in which case it gets an equation
+holding the new value; the new equations may appear in a different order. An
+assumption that reads some other state is dropped. Assumptions that mention no
+state are kept. These include the non-overlap and alignment facts, and the
+bound {1 + n < N}, which ends up placed after them. An {eventually} assumption,
+such as the {HEVENTUALLY}-labelled one, is kept when its predicate contains no
+{read} of a free state, and dropped when it does.
+
+\FAILURE
+{EVENTUALLY_STEPS_EXISTS_STEP_TAC} fails, with the error raised inside the
+tactic itself, in five cases. It fails when k makes the new state's name one
+that already occurs free in the goal or its assumptions, such as the current
+state's name or the name of another state read in an assumption, so the new
+state cannot be introduced. It fails when there is no assumption giving
+{read PC} of the current state, including when the goal has no assumptions at
+all, so the instruction at that point cannot be found. It fails when the
+{aligned_bytes_loaded} assumption for the program code is missing, so the
+instruction cannot be decoded. It fails when the {aligned_bytes_loaded}
+assumption for the barrier bytes after the program is missing, so the update
+for that assumption finds nothing to match. It fails when the step count is a
+plain variable rather than {1 + n} or a numeral.
+
+\EXAMPLE
+{
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,496 + 4) (val z,8 * 4)`]
+    1 [`eventually arm (\s'. read PC s' = word (pc + 496) /\ P s0 s') s0`] (HEVENTUALLY)
+    2 [`aligned_bytes_loaded s72 (word pc) bignum_montsqr_p256_unopt_core_mc`]
+    3 [`aligned_bytes_loaded s72 (word_add (word pc) (word 496))
+        barrier_inst_bytes`]
+    4 [`read X0 s72 = z`]
+    5 [`read PC s72 = word (pc + 288)`]
+    6 [`1 + n73 < 52`]
+
+  `steps arm (1 + n73) s72 s' ==> (exists s''. arm s' s'')`
+
+  ==================================  EVENTUALLY_STEPS_EXISTS_STEP_TAC execth i
+
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,496 + 4) (val z,8 * 4)`]
+    1 [`eventually arm (\s'. read PC s' = word (pc + 496) /\ P s0 s') s0`] (HEVENTUALLY)
+    2 [`1 + n73 < 52`]
+    3 [`aligned_bytes_loaded s73 (word pc) bignum_montsqr_p256_unopt_core_mc`]
+    4 [`aligned_bytes_loaded s73 (word_add (word pc) (word 496))
+        barrier_inst_bytes`]
+    5 [`read X0 s73 = z`]
+    6 [`read PC s73 = word (pc + 292)`]
+
+  `steps arm n73 s73 s' ==> (exists s''. arm s' s'')`
+}
+
+\USES
+Use it to step symbolically through an ARM program one instruction at a time,
+on a goal {steps arm (1 + n) ... ==> (exists s''. arm s' s'')}, carrying the
+code-loading facts and register values forward to the next state.
+
+\COMMENTS
+Only goals with transition relation {arm}, right-hand side
+{exists s''. arm s' s''}, state names of the form {s} plus a number, and a step
+count written {1 + n} with {n} a variable, or a numeral, are covered here. The
+only instructions covered are ones whose effect is to move the PC on by 4, and
+the five failure causes above are the only ones described.
+{EVENTUALLY_STEPS_EXISTS_STEP_TAC} may behave differently on other goals or
+instructions.
+
+\LOCATION
+{arm/proofs/equiv.ml}
+
+\ENDDOC

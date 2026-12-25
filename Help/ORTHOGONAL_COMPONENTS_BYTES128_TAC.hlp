@@ -1,0 +1,74 @@
+\DOC ORTHOGONAL_COMPONENTS_BYTES128_TAC
+
+\TYPE {ORTHOGONAL_COMPONENTS_BYTES128_TAC : tactic}
+
+\SYNOPSIS
+Closes a goal {orthogonal_components (bytes128 ...) (bytes128 ...)} stating
+that two 128-bit (16-byte) memory components at the same base address do not
+overlap.
+
+\DESCRIBE
+ORTHOGONAL_COMPONENTS_BYTES128_TAC takes no arguments. It applies to a goal of
+the form
+{
+   A ?- orthogonal_components (bytes128 (word_add a (word m))) (bytes128 (word_add a (word n)))
+   ============================================================================================ ORTHOGONAL_COMPONENTS_BYTES128_TAC
+}
+\noindent and the base {a} must be the same on both sides. Either side may
+instead be the bare base {bytes128 a}, which counts as offset {0}.
+
+The tactic reduces the goal to two side conditions: both 64-bit differences,
+{word_sub (word m) (word n)} and {word_sub (word n) (word m)}, must have a
+value of at least 16. It then simplifies these conditions by word and numeral
+arithmetic. The differences are taken modulo 2^64, so offsets that wrap around,
+such as {0} and {18446744073709551600}, count as 16 apart.
+
+The offsets may be numerals, in either order. They may also be symbolic sums
+that share a common term as their left summand and differ by constants. When
+the offsets are {x + y} and {x}, or {x + y} and {x + z}, the shared {x} is
+cancelled before the arithmetic. A shared term written as the right summand, as
+in {c + x}, is not cancelled.
+
+When the side conditions are proved, the goal is closed with no subgoals and
+the assumptions play no part. The tactic ends with {NO_TAC}, so it either
+closes the goal or fails. It never leaves a goal.
+
+\FAILURE
+ORTHOGONAL_COMPONENTS_BYTES128_TAC fails when the goal does not match the
+pattern above. In every pattern-match failure described here, at least one of
+the two components is not a {bytes128} region: it is a {bytes64}, a general
+{bytes} region or a {bytelist}. In these cases the tactic cannot match the goal
+against its non-overlap lemma, and it fails before any arithmetic is tried.
+ORTHOGONAL_COMPONENTS_BYTES128_TAC also fails, at {NO_TAC}, when the goal
+matches but the side conditions are not reduced to true: when the offsets are
+less than 16 apart, such as {8} and {16}, or when symbolic offsets do not have
+the shared term as left summand, such as {16 + x} and {x}.
+
+\EXAMPLE
+{
+  `orthogonal_components (bytes128 pt_ptr)
+   (bytes128 (word_add pt_ptr (word 32)))`
+
+  ======================================  ORTHOGONAL_COMPONENTS_BYTES128_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to discharge non-overlap goals between two {bytes128} memory regions at
+the same base whose offsets are numerals, or sums differing by constants, at
+least 16 bytes apart.
+
+\COMMENTS
+Only goals with no assumptions are described here, where both components are
+{bytes128} regions 16 or more bytes apart. On these goals the arithmetic proves
+the side conditions when the offsets are numerals or sums with the shared term
+as left summand, and it does not when the shared term is the right summand, as
+in {16 + x} and {32 + x}. The failures described are those where a component is
+not a {bytes128} region and those where the side conditions are not reduced to
+true. ORTHOGONAL_COMPONENTS_BYTES128_TAC may behave differently on other goals.
+
+\LOCATION
+{common/components.ml}
+
+\ENDDOC

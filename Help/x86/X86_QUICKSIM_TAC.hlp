@@ -1,0 +1,88 @@
+\DOC X86_QUICKSIM_TAC
+
+\TYPE {X86_QUICKSIM_TAC : thm * (thm option array) -> term list -> int list -> tactic}
+
+\SYNOPSIS
+{X86_QUICKSIM_TAC execth pats snums} symbolically executes an x86 {ensures}
+goal for the listed steps, starting from a state {s0}, and then tries to prove
+the postcondition and the frame on the final state by rewriting with the
+assumptions.
+
+\DESCRIBE
+The arguments are as follows.
+
+- {execth : thm * (thm option array)} is the execution theorem of the program.
+Its first part states the length of the trimmed code that the goal's
+{bytes_loaded} precondition loads. - {pats : term list} gives extra assumption
+patterns. After each step the tactic keeps the assumptions that match these
+patterns, together with fixed ones: {nonoverlapping_modulo}, {bytes_loaded},
+{MAYCHANGE}, frame compositions and {read RIP s = x}. It drops all other
+assumptions. This includes the hypotheses of A and non-overlap facts of other
+shapes, such as plain {nonoverlapping} facts, that match no pattern, and
+{DISCARD_OLDSTATE_TAC} also drops every assumption that reads a state other
+than the current one. The successful value was a single pattern for the
+stack-pointer read. - {snums : int list} gives the step numbers. Each number
+{n} simulates one instruction into a new state {sn}.
+
+The goal's conclusion must be {ensures} applied to a precondition, a
+postcondition and a frame, or {ensures_n} applied to these and a step-count
+function. The tactic first introduces a state {s0}. It adds each conjunct of
+the precondition, instantiated at {s0}, as an assumption, and also adds
+{MAYCHANGE [] s0 s0}. It then steps through the states named by {snums},
+pruning the assumptions after each step as described above. Finally it tries to
+prove the postcondition and the {MAYCHANGE} frame on the last state by
+rewriting with the assumptions.
+
+When the steps reach the postcondition's program counter, the goal is closed
+with no subgoals, provided rewriting with the kept assumptions proves the rest
+of the postcondition and {MONOTONE_MAYCHANGE_TAC} proves the frame. If they do
+not, the tactic does not fail: the unproved conjuncts of the postcondition and
+frame remain as one goal, so {pats} must keep every register and memory fact
+that later steps and the postcondition need. This happened with {snums} =
+{1--898}, the full step range. When {snums} is empty, no instruction is
+simulated. The frame is discharged when {MONOTONE_MAYCHANGE_TAC} proves it from
+{MAYCHANGE [] s0 s0}, and one goal remains, made of the program-counter
+equality and the postcondition conjuncts that rewriting with the assumptions
+does not prove. In the rule below, which shows the case where the frame is
+proved, C1, ..., Ck are the conjuncts of the precondition P, pc0 is the
+starting program counter, pc1 is the target one, and R1, ..., Rm are the other
+conjuncts of the postcondition Q that rewriting does not prove (with none, the
+conclusion is pc0 = pc1):
+{
+                          A ?- ensures P Q F
+   ======================================================================  X86_QUICKSIM_TAC execth pats []
+    A, C1[s0], ..., Ck[s0], MAYCHANGE [] s0 s0 ?- pc0 = pc1 /\ R1[s0] /\ ... /\ Rm[s0]
+}
+
+\FAILURE
+The failures are failures of the tactic itself; no tactic is supplied as an
+argument. {X86_QUICKSIM_TAC} fails in the following cases.
+
+- The conclusion is not itself an {ensures} or {ensures_n} goal. This includes
+goals that only contain {ensures} under quantifiers, an implication or an
+existential. - The assumptions needed to show that the updates leave the
+program code unchanged are missing. It then fails while stepping, unable to
+prove this. This occurs at a memory write when no assumption separates the
+written memory from the code; a program that only writes registers needs none.
+A plain {nonoverlapping} fact suffices for a write at the first step, but it is
+pruned after that step unless a pattern in {pats} matches it, so a later write
+then fails. It also occurs when {pats} is empty and a later memory write needs
+assumptions that have been pruned. - An assumption already mentions a state
+variable with one of the names the tactic introduces first ({s0}, or {sn} for
+the first number {n} in {snums}). It then fails with an invalid-variable error.
+- The goal's {bytes_loaded} precondition loads code different from the code
+{execth} describes and {snums} is not empty. It then fails during stepping.
+
+\USES
+Use it on an x86 {ensures} goal to simulate the program's instructions step by
+step and discharge the postcondition and frame, closing the goal when the steps
+reach the postcondition's program counter.
+
+\COMMENTS
+A successful run is described here for only one program and one {ensures} goal.
+{X86_QUICKSIM_TAC} may behave differently on other programs and goals.
+
+\LOCATION
+{x86/proofs/x86.ml}
+
+\ENDDOC

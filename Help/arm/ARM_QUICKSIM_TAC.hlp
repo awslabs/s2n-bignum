@@ -1,0 +1,99 @@
+\DOC ARM_QUICKSIM_TAC
+
+\TYPE {ARM_QUICKSIM_TAC : thm * (thm option array) -> term list -> int list -> tactic}
+
+\SYNOPSIS
+{ARM_QUICKSIM_TAC execth pats snums} symbolically executes an ARM program
+through a list of steps on an {ensures arm} goal, then tries to prove the
+postcondition and the frame (MAYCHANGE) condition at the final state.
+
+\DESCRIBE
+The goal has the form {A ?- ensures arm (\s. P) (\s. Q) C}. The arguments are
+as follows.
+
+{execth : thm * (thm option array)} is the program's execution theorem: the
+length of the machine code paired with its decoded instructions. It must
+describe the program that the goal's precondition says is loaded
+({aligned_bytes_loaded}).
+
+{pats : term list} gives extra assumption patterns. Assumptions matching one of
+them are kept during stepping. All other assumptions that match none of the
+fixed patterns below are discarded after each step, including the register and
+memory facts of the precondition and the other hypotheses in {A}. So {pats}
+must match every state fact (for example {read X0 s = y}) that the
+postcondition needs. With {pats} = {[]}, a postcondition conjunct such as
+{read X0 s = ...} is left unproved.
+
+{snums : int list} lists the step numbers, written as ranges such as {1--n}.
+The final state is named {s} followed by the last number, for example {s605}
+for {1--605}.
+
+Before it introduces the start state, the tactic rewrites the goal with
+{!simulation_precanon_thms}. The tactic introduces a new start state {s0}. It
+adds each conjunct of the precondition, applied to {s0}, as an assumption,
+together with {MAYCHANGE [] s0 s0}. It then steps the program once for each
+entry of {snums}. After each step it keeps only these assumptions:
+
+- those matching {nonoverlapping_modulo _ _ _}, {aligned_bytes_loaded _ _ _},
+{MAYCHANGE _ _ _}, {(_ ,, _) _ _} or {read PC s = _}, and - those matching one
+of {pats}.
+
+It also drops every assumption that reads an earlier state, but it keeps the
+MAYCHANGE assumption that relates {s0} to the current state.
+
+The tactic then tries to prove the MAYCHANGE frame condition with
+{MONOTONE_MAYCHANGE_TAC}. When this fails, for example with
+{MAYCHANGE SOME_FLAGS} in the frame, the frame conjunct stays in the goal. The
+tactic then rewrites the postcondition at the final state with the assumptions,
+then with {VAL_WORD_SUB_EQ_0}, and then with the assumptions again. A goal that
+these rewrites do not close is left open; the tactic does not fail on it. In
+most cases this closes the goal. Stepping rewrites with the assumptions present
+at that point. So an implication in the postcondition whose antecedent's
+negation is an assumption, such as {~c}, is removed at the first step, even
+though that assumption is then discarded. This does not close a conjunct whose
+state fact is not matched by {pats}.
+
+When the rewrites do not close the goal, one goal remains. Its conclusion is
+the conjunction of the postcondition conjuncts that were not proved, read at
+the final state, together with the frame conjunct when that was not proved. Of
+the original assumptions in {A}, only those matching a kept pattern are left,
+for example a {nonoverlapping_modulo} assumption. Its other assumptions are the
+final state's {aligned_bytes_loaded}, a chain of single-component {MAYCHANGE}
+terms relating {s0} to the final state, the final {read PC} fact, and the
+final-state facts matching {pats}.
+
+With empty {snums}, no step is taken and {s0} remains the final state. The goal
+is proved when the postcondition already holds at {s0} by the assumptions and
+the frame condition is proved. Otherwise one goal remains. Its assumptions are
+{A} plus the added precondition facts for {s0}. Its conclusion is the
+postcondition conjuncts not proved by the rewrites, read at {s0}, together with
+the frame conjunct when that was not proved, for example the equality between
+the start PC and the target PC.
+
+\FAILURE
+{ARM_QUICKSIM_TAC} fails when the conclusion is not an {ensures}, {eventually},
+{ensures_n} or {eventually_n} term. This includes a goal where {ensures} sits
+under universal quantifiers and an implication. It fails when the goal already
+has a free variable {s0} of type {:armstate}, because the start state cannot be
+introduced. It fails during stepping when the code loaded in the precondition
+is not the program in {execth}. Some {ensures} goals for the right program, but
+with a different start PC and state description, also fail during stepping,
+reporting an ill-formed equality between two states; the exact cause of this
+failure is not determined. All these failures are raised by the tactic itself
+on the arguments given.
+
+\USES
+Use it to discharge an ARM {ensures} goal for a straight-line program by
+symbolically running the code to the end PC and proving the postcondition and
+the MAYCHANGE frame at the final state.
+
+\COMMENTS
+Successful use is described here only on ARM {ensures} goals whose precondition
+loads the program described by {execth} at a fixed start PC and which run
+straight to a fixed end PC. {ARM_QUICKSIM_TAC} may behave differently on other
+goals.
+
+\LOCATION
+{arm/proofs/arm.ml}
+
+\ENDDOC

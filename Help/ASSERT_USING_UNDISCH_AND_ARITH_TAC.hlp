@@ -1,0 +1,57 @@
+\DOC ASSERT_USING_UNDISCH_AND_ARITH_TAC
+
+\TYPE {ASSERT_USING_UNDISCH_AND_ARITH_TAC : term -> term -> tactic}
+
+\SYNOPSIS
+{ASSERT_USING_UNDISCH_AND_ARITH_TAC t t'} adds the term {t} to the goal as a
+new, unlabelled assumption, proving {t} by arithmetic from the existing
+assumption {t'} alone.
+
+\DESCRIBE
+The first argument, {t} (a term), is the fact to assert, and it becomes the new
+assumption. The second argument, {t'} (a term), must already be an assumption
+of the goal. It is matched against the assumptions up to alpha-equivalence,
+whatever the assumption's label. It is the only hypothesis available when {t}
+is proved, so {t} must follow from {t'} by arithmetic. The tactic sets {t} as a
+side goal, moves {t'} from the assumptions into it as an antecedent, and closes
+{t' ==> t} with {ARITH_TAC}. This side goal never appears in the result, which
+is always exactly one goal:
+{
+       A ?- u
+   =============== ASSERT_USING_UNDISCH_AND_ARITH_TAC t t'      (t' in A)
+     A, t ?- u
+}
+\noindent The conclusion {u} is unchanged. Every assumption in {A} stays in
+place, including {t'} and any labels, and the new assumption {t} has no label.
+{t} is added even when an identical assumption is already present, so the goal
+then holds {t} twice.
+
+\FAILURE
+{ASSERT_USING_UNDISCH_AND_ARITH_TAC t t'} fails with the message {UNDISCH_TAC}
+when {t'} is not among the goal's assumptions. This happens, for example, when
+the goal has no assumptions, when the matching assumption has been removed, or
+when the arguments are used on an unrelated goal. It fails at once with
+{ASSUME: not a proposition} when {t} is not of type {:bool}. It also fails when
+{t'} is an assumption but {t} cannot be proved by arithmetic from {t'} alone,
+for instance when {t} is not an arithmetic statement and {t'} is not
+arithmetically contradictory (from a contradictory {t'} such as {x < 0}, any
+boolean {t} is asserted). It fails as well when {t} follows only from {t'}
+together with another assumption, because {ARITH_TAC} does not use the other
+assumptions. In that case the arithmetic decision procedure reports that it
+found no contradiction, and no proof state is returned.
+
+\USES
+Use it to record an arithmetic consequence of a single existing assumption as a
+new hypothesis, without changing the goal's conclusion.
+
+\COMMENTS
+The cases covered here assert natural-number inequalities and (in)equalities
+over {val} of 64-bit words, each derived from one such fact. In some of these
+cases the asserted term {t} is known only as one of several different
+inequalities, not by its exact value. {ASSERT_USING_UNDISCH_AND_ARITH_TAC} may
+behave differently with other kinds of terms.
+
+\LOCATION
+{common/misc.ml}
+
+\ENDDOC

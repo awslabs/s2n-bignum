@@ -1,0 +1,64 @@
+\DOC READ_YMM_SSE_TAC
+
+\TYPE {READ_YMM_SSE_TAC : thm -> thm -> tactic}
+
+\SYNOPSIS
+{READ_YMM_SSE_TAC} proves that, in every state, reading a 256-bit register
+through its SSE view gives the same value as reading the register itself, and
+closes the goal.
+
+\DESCRIBE
+{READ_YMM_SSE_TAC} takes two theorems, {SSE_fn} and {fn}. {SSE_fn} defines the
+SSE view of one register as the matching 512-bit register composed with
+{bottom_256}. {fn} defines the plain register as the same 512-bit register
+composed with {zerotop_256}. Both serve as rewrite rules that unfold the two
+register names in the goal, and both are for the register that the goal names.
+Here {r_SSE} and {r} are the left-hand sides of {SSE_fn} and {fn}:
+{
+   A ?- !s. read r_SSE s = read r s
+   ================================  READ_YMM_SSE_TAC SSE_fn fn
+}
+\noindent No subgoals remain. The tactic works in four steps:
+
+1. It applies {STRIP_TAC} to strip the quantifier. 2. It rewrites with the two
+argument theorems, the definitions of {bottom_256}, {zerotop_256},
+{bottomhalf}, {through} and {read}, {READ_COMPONENT_COMPOSE}, {READ_SUBWORD}
+and the 256-bit width. 3. It applies {MATCH_MP_TAC
+WORD_SUBWORD_EQUAL_WORD_ZX_POS0}. 4. It reduces the remaining width arithmetic
+with the 256- and 512-bit widths and {NUM_REDUCE_CONV}.
+
+The assumptions {A} do not affect the outcome. The goal is closed in the same
+way when an unrelated assumption is present.
+
+\FAILURE
+{READ_YMM_SSE_TAC} fails on goals whose conclusion is an equation between reads
+or a {<=>} between terms with no leading quantifier, implication or
+conjunction. The failure comes from the first step, {STRIP_TAC}, which finds
+nothing to strip. The goal is left unchanged. {READ_YMM_SSE_TAC} also fails,
+with {MATCH_MP_TAC: No match} from the third step, when {SSE_fn}, {fn} or both
+are for a different register than the one the goal names.
+
+\EXAMPLE
+{
+  `forall s. read YMM0_SSE s = read YMM0 s`
+
+  ===============================  READ_YMM_SSE_TAC ssereg reg
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use {READ_YMM_SSE_TAC} to close the lemma that, in every state, reading a
+256-bit register through its SSE view equals reading the register directly,
+given the two definitions that relate them to the same 512-bit register.
+
+\COMMENTS
+This entry covers only goals of exactly the form {!s. read r_SSE s = read r s},
+with the quantified state named {s}. The register is from the YMM family and
+its 512-bit register is from the ZMM family. The only outcome described is the
+goal being closed. {READ_YMM_SSE_TAC} may behave differently on other goals.
+
+\LOCATION
+{x86/proofs/x86.ml}
+
+\ENDDOC

@@ -1,0 +1,101 @@
+\DOC REPEAT_I_N
+
+\TYPE {REPEAT_I_N : int -> int -> (int -> tactic) -> tactic}
+
+\SYNOPSIS
+{REPEAT_I_N i n t} runs the tactic {t} once for each index from {i} up to
+{n - 1}, in order, as {t i THEN t (i+1) THEN ... THEN t (n-1)}, so that each
+run acts on the goals the previous one left.
+
+\DESCRIBE
+{i : int} is the first index given to {t}. {n : int} is the exclusive upper
+index, so {t} is run {n - i} times, and when {i = n} the tactic is {ALL_TAC}
+and does nothing. {t : int -> tactic} is applied to each index in turn and
+makes the actual change to the goal. Every {t k} is computed when the tactic is
+built, before any goal is seen, so an exception raised while computing {t k} is
+raised at that point. Typical choices of {t} are an assumption-introducing
+tactic, a lockstep or single-step simulation tactic for a program, or a
+case-split-and-step tactic. The index argument is used either to name new
+variables or to pick the step.
+
+The result is whatever {t i THEN t (i+1) THEN ... THEN t (n-1)} produces on the
+evolving goal, and the change grows with {n}. When each run of {t} leaves
+exactly one goal, as with the kinds of {t} below, exactly one goal comes out,
+transformed in place, and no goal is closed or split. When {t} splits a goal,
+later runs are applied to every resulting subgoal, so the number of goals can
+multiply, and when {t} proves its goal, the goal is closed. Other assumptions
+pass through, or are rewritten as {t} decides. There are three kinds of
+outcome:
+
+- With an assumption-introducing {t}, it adds {n} new assumptions numbered by
+the index, and the conclusion is unchanged. For example, {n} = 8 or 16 adds 8
+or 16 indexed assumptions. Writing {a0 ... a(n-1)} for the new assumptions:
+{
+             A ?- c
+     =========================  REPEAT_I_N 0 n t
+      A, a0, ..., a(n-1) ?- c
+}
+\noindent - With a simulation {t}, it advances a symbolic execution by {n}
+steps. The assumptions about the old state are replaced by assumptions about
+the new state, and the step count in the conclusion goes down by {n}. Giving 16
+in place of a symbolic {n} steps the machine state 16 steps rather than all the
+way to the end. Giving 30 moves it forward exactly 30 steps.
+
+- With a case-split-and-step {t}, it advances the state, and the bound in a
+numeric assumption goes down by {n}.
+
+\FAILURE
+{REPEAT_I_N} fails whenever {t} fails on one of its runs, and the whole call
+then fails with that tactic's error. When {i <= n}, the failure comes from {t},
+not from {REPEAT_I_N} itself, which only runs {t} in sequence. When {i > n},
+the recursion never reaches {i = n}, so building {REPEAT_I_N i n t} recurses
+without end and raises {Stack_overflow} before any goal is touched. Failures of
+{t} arise on goals of the wrong shape for {t}:
+
+- an unrelated arithmetic, logic or existence goal; - a goal missing the
+program-loaded or register-value assumptions that {t} needs; - a goal with all
+its assumptions removed; - a goal with an extra state assumption added.
+
+\EXAMPLE
+{
+  ...
+    3 [`aligned_bytes_loaded s0 (word pc) bignum_mul_8_16_unopt_core_mc`]
+    4 [`aligned_bytes_loaded s0 (word_add (word pc) (word 1828))
+        barrier_inst_bytes`]
+    5 [`read PC s0 = word pc`]
+    6 [`read X0 s0 = z`]
+    7 [`read X1 s0 = x`]
+    8 [`read X2 s0 = y`]
+  ...
+   10 [`n0 < 457`]
+
+  `steps arm n0 s0 s' ==> (exists s''. arm s' s'')`
+
+  ============  REPEAT_I_N 0 n (fun i -> let n = mk_var("n" ^ (string_of_int i),numty) in let np1 = mk_var("n" ^ (string_of_int (i+1)),numty) in DISJ_CASES_THEN2 SUBST1_TAC (X_CHOOSE_THEN np1 (fun th -> SUBST_ALL_TAC (REWRITE_RULE[ath2] th))) (SPEC n num_CASES) THENL [ (** SUBGOAL 1 **) SIMPLIFY_STEPS_0_TAC THEN SOLVE_EXISTS_ARM_TAC (snd execth); (** SUBGOAL 2 **) EVENTUALLY_STEPS_EXISTS_STEP_TAC execth i THEN FIRST_X_ASSUM (fun th -> let res = MATCH_MP ath th in ASSUME_TAC (CONV_RULE NUM_REDUCE_CONV res)) ] THEN CLARIFY_TAC)
+
+  ...
+    4 [`aligned_bytes_loaded s457 (word pc) bignum_mul_8_16_unopt_core_mc`]
+    5 [`aligned_bytes_loaded s457 (word_add (word pc) (word 1828))
+        barrier_inst_bytes`]
+    6 [`read X0 s457 = z`]
+    7 [`read PC s457 = word (pc + 1828)`]
+    8 [`n457 < 0`]
+
+  `steps arm n457 s457 s' ==> (exists s''. arm s' s'')`
+}
+
+\USES
+Use {REPEAT_I_N} to repeat an indexed tactic a fixed number of times on a
+single goal, for example to introduce a numbered series of assumptions or
+abbreviations, or to step a symbolic program simulation forward by a chosen
+number of steps.
+
+\COMMENTS
+Only simulation and abbreviation uses are described here, all with {i} equal to
+0, so the effect of other start values is not covered. {REPEAT_I_N} may behave
+differently with other start indices or other kinds of {t}.
+
+\LOCATION
+{common/misc.ml}
+
+\ENDDOC

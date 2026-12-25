@@ -1,0 +1,61 @@
+\DOC UNDISCH_LABEL_TAC
+
+\TYPE {UNDISCH_LABEL_TAC : string -> tactic}
+
+\SYNOPSIS
+{UNDISCH_LABEL_TAC label} removes the assumption with label {label} from the
+assumption list and puts it in front of the goal's conclusion as the antecedent
+of an implication.
+
+\DESCRIBE
+The argument {label} is a string naming the assumption to move into the
+conclusion. Let {u} be the assumption carrying {label}, and let {A'} be {A}
+with that assumption removed. The goal changes as follows:
+{
+        A ?- t
+   ================  UNDISCH_LABEL_TAC label
+     A' ?- u ==> t
+}
+\noindent The label is dropped together with the assumption. All other
+assumptions stay as they were, including unlabelled copies of other
+assumptions. The conclusion {t} itself is not changed. It may be any term, such
+as {F} or a conjunction. If {t} is already an implication, the result is a
+chain of implications.
+
+\FAILURE
+{UNDISCH_LABEL_TAC label} fails, leaving the goal unchanged, when no assumption
+of the goal has the label {label}. This covers both a goal whose other
+assumptions have different labels and a goal with no assumptions at all. The
+failure is raised by the tactic's own lookup of the label.
+
+\EXAMPLE
+{
+  ...
+   13 [`eventually arm (\s'. read PC s' = word (pc + 2056) /\ P s0 s') s0`] (HEVENTUALLY)
+
+  `steps arm 3284 s0 s_final
+   ==> read PC s_final = word (pc + 2056) /\ P s0 s_final`
+
+  ===================================  UNDISCH_LABEL_TAC "HEVENTUALLY"
+
+  ...
+
+  `eventually arm (\s'. read PC s' = word (pc + 2056) /\ P s0 s') s0
+   ==> steps arm 3284 s0 s_final
+   ==> read PC s_final = word (pc + 2056) /\ P s0 s_final`
+}
+
+\USES
+Use it to move a labelled hypothesis back into the conclusion as an
+implication's antecedent, removing it from the assumptions.
+
+\COMMENTS
+This entry covers only goals where exactly one assumption carries the requested
+label and that assumption's conclusion occurs nowhere else among the
+assumptions. Only two different labels are covered. {UNDISCH_LABEL_TAC} may
+behave differently on other goals.
+
+\LOCATION
+{common/misc.ml}
+
+\ENDDOC

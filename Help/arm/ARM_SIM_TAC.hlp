@@ -1,0 +1,126 @@
+\DOC ARM_SIM_TAC
+
+\TYPE {ARM_SIM_TAC : ?preprocess_tac:tactic -> ?canonicalize_pc_diff:bool -> thm * (thm option array) -> int list -> tactic}
+
+\SYNOPSIS
+{ARM_SIM_TAC} symbolically executes ARM machine code on a goal
+{ensures arm P Q C} or {ensures_n arm P Q C ...}, running one instruction per
+entry of {snums} from an initial state {s0}, and then either closes the goal or
+leaves the postcondition to prove about the final state.
+
+\DESCRIBE
+The tactic takes two required and two optional arguments:
+
+- {execth : thm * (thm option array)} is the program's executable theorem,
+meaning the code-length fact plus the decoded instructions. It must describe
+the same program that the precondition's {aligned_bytes_loaded} assumption
+names. - {snums : int list} gives the steps. One instruction is executed per
+entry, and the final state {sN} is named {s} followed by the last number ({s1},
+{s17}, {s1430}, ...). If the list is empty, nothing is executed and the final
+state is {s0}. - {preprocess_tac} (optional tactic) runs after the precondition
+has been turned into assumptions and before any stepping. With
+{TRY STRIP_EXISTS_ASSUM_TAC}, an existentially quantified precondition conjunct
+is split into separate assumptions about the witness. - {canonicalize_pc_diff}
+(optional bool, default {true}) adds, when true, a final rewrite with
+{VAL_WORD_SUB_EQ_0} and the assumptions, so this rewrite runs unless it is set
+to {false} explicitly.
+
+The tactic first makes the conjuncts of {P} assumptions about {s0}, together
+with {MAYCHANGE [] s0 s0}. It then steps through the code. After each step it
+drops every assumption that reads a state other than the current one, including
+user assumptions. It also tidies the assumption list: the remaining assumptions
+may be reordered.
+
+At the end, the conjuncts of {Q} are checked against {sN}, and the frame
+condition {C} is discharged when {MONOTONE_MAYCHANGE_TAC} proves it from the
+accumulated {MAYCHANGE} assumption. When it does not, for example when {C} does
+not cover a component the code changes or uses an unexpanded {SOME_FLAGS}, the
+conjunct {C s0 sN} stays in the remaining goal. The goal is either closed (no
+subgoals) or reduced to one goal. For the {ensures} form:
+{
+               A ?- ensures arm P Q C
+   ==========================================  ARM_SIM_TAC execth snums
+        A', P' sN, Rs sN, M s0 sN ?- t
+}
+\noindent The parts of the new goal are ({A'} is {A} without the assumptions
+that read a state other than {sN}, when {snums} is non-empty):
+
+- {P' sN} are the precondition facts that still hold in {sN}. Memory facts
+appear as {read (memory :> bytes ...)} rather than {bignum_from_memory}. -
+{Rs sN} are the computed values of the changed registers, flags, memory words
+and events, together with the PC, where these do not read an earlier state. The
+PC value may be a conditional term. - {M s0 sN} is an accumulated
+{MAYCHANGE ... s0 sN} assumption. - {t} is what remains of {Q sN} after
+rewriting with the assumptions. It may be a conditional PC equation, an
+existential, an implication, or arithmetic and word side conditions. With an
+empty {snums}, {t} is the equation between the initial and target PC values
+together with every other conjunct of {Q} that the assumptions about {s0} do
+not prove.
+
+The goal closes only when {Q} reduces to truth. For example, removing a
+hypothesis that made the postcondition's implication vacuous turns a closing
+call into one that leaves that implication as {t}.
+
+\FAILURE
+{ARM_SIM_TAC} fails in the following cases:
+
+- The goal is a plain arithmetic goal, an existential, or an {ensures} under
+universal quantifiers. An {eventually} goal fails at the rewrite of the initial
+step. - {s0} already occurs free in the assumptions, so the state variable
+cannot be introduced. - The instruction to execute cannot be found, because
+{execth} is for a different program than the goal's code or because the
+precondition gives no PC value. - A needed side fact is missing from the
+assumptions during stepping. With all assumptions removed, it cannot prove that
+the program code is not overwritten (non-overlap). With no stack-pointer
+alignment fact, a state equality is ill-formed. - Changing the {snums} of a
+working call to some other list can make it fail because it cannot find the
+loaded-code assumption. The cause is not determined, since another changed list
+succeeds. - For an {ensures_n} goal, the number of entries in {snums} is not
+equal to the goal's step count. - The numbers in {snums} do not give fresh
+state names: a number is repeated, or {0} is used, which clashes with {s0}. -
+The steps go past the end of the code, or past a return to an address outside
+the code, so no decoded instruction is available for the new PC.
+
+\EXAMPLE
+{
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,416) (val z,8 * 4)`]
+    1 [`~(a EXP 2 <= 2 EXP 256 * p_256k1)`]
+
+  `ensures arm
+   (\s.
+        aligned_bytes_loaded s (word pc) bignum_montsqr_p256k1_mc /\
+        read PC s = word pc /\
+        (read X0 s = z /\ read X1 s = x) /\
+        bignum_from_memory (x,4) s = a)
+   (\s.
+        read PC s = word (pc + 412) /\
+        (a EXP 2 <= 2 EXP 256 * p_256k1
+         ==> bignum_from_memory (z,4) s =
+             (inverse_mod p_256k1 (2 EXP 256) * a EXP 2) MOD p_256k1))
+   (MAYCHANGE
+    [PC; X2; X3; X4; X5; X6; X7; X8; X9; X10; X11; X12; X13; X14; X15; X16] ,,
+    MAYCHANGE [memory :> bytes (z,8 * 4)] ,,
+    MAYCHANGE [NF; ZF; CF; VF] ,,
+    MAYCHANGE [events])`
+
+  ============  ARM_SIM_TAC BIGNUM_MONTSQR_P256K1_EXEC (1--103) (unknown) (unknown)
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Apply {ARM_SIM_TAC} to an ARM {ensures} or {ensures_n} goal to symbolically
+execute a given number of instructions and either prove the goal outright or
+reduce it to the residual postcondition about the final state.
+
+\COMMENTS
+Only ARM {ensures}/{ensures_n} goals about straight-line or loop-body code
+fragments are covered here. {preprocess_tac} is described only as
+{TRY STRIP_EXISTS_ASSUM_TAC}, and only with {canonicalize_pc_diff} set to
+{false}. The effect of {canonicalize_pc_diff} on the result is not described.
+{ARM_SIM_TAC} may behave differently in other settings.
+
+\LOCATION
+{arm/proofs/arm.ml}
+
+\ENDDOC

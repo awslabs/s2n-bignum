@@ -1,0 +1,95 @@
+\DOC SAFE_UNIFY_REFL_TAC
+
+\TYPE {SAFE_UNIFY_REFL_TAC : term list ref -> string list ref -> tactic}
+
+\SYNOPSIS
+{SAFE_UNIFY_REFL_TAC allowed_vars_ref allowed_var_prefixes_ref} closes an
+equation {t = u} whose right side is a variable, or a variable applied to
+arguments, by instantiating that variable so that both sides become identical,
+after checking that every free variable of {t} is permitted.
+
+\DESCRIBE
+The tactic takes two arguments:
+
+- {allowed_vars_ref : term list ref} is a list of variables that may occur free
+in the left side. It is read when the tactic runs. - {allowed_var_prefixes_ref
+: string list ref} is a list of name prefixes. Any left-side variable whose
+name starts with one of these prefixes is also permitted.
+
+The tactic first finds the free variables of the left side {t} that are
+unaccounted for:
+
+- If the right side is a bare variable, no arguments are discounted, but any
+variable in {allowed_vars_ref} and any variable whose name starts with a prefix
+in {allowed_var_prefixes_ref} are still discounted. - If the right side is
+{f x1 ... xn}, three kinds of variable are discounted: the arguments
+{x1 ... xn}, any variable in {allowed_vars_ref}, and any variable whose name
+starts with a prefix in {allowed_var_prefixes_ref}.
+
+If no variables are left and the right-side variable, or the head variable {f}
+of the right side, does not occur free in {t}, the goal is closed with no
+subgoals:
+
+- A goal {A ?- t = v}, with {v} a variable, is closed by instantiating {v} to
+{t}. - A goal {A ?- t = f x1 ... xn}, with {f} a variable, is closed by
+instantiating {f} to {\x1 ... xn. t}. An argument {xi} that is a compound term
+rather than a variable is replaced in this abstraction by a fresh genvar.
+
+The assumptions {A} play no part. Copying, adding, removing or labelling
+assumptions, or removing all of them, does not change the outcome.
+
+The prefix list matters for left sides that mention callee-trace functions
+named with a prefix. Such goals succeed when that prefix is in
+{allowed_var_prefixes_ref}, and fail when the prefix list is empty.
+
+\FAILURE
+The tactic fails when the goal is not an equation. It fails when, after
+discounting, the left side still has a free variable, that is, a free variable
+of {t} that is not an argument of the right side, not in {allowed_vars_ref} and
+not named with a prefix in {allowed_var_prefixes_ref}, whether or not it is a
+function variable. Typical situations are:
+
+- The left side uses a function variable that is neither in {allowed_vars_ref}
+nor covered by a prefix in {allowed_var_prefixes_ref}, typically because the
+prefix list is empty. - The right side is a bare variable and the left side has
+a free variable that is not allowed. - The right side's arguments are compound
+terms rather than variables, so the left side's variables are not discounted.
+
+In this case the tactic prints the allowed variables, the allowed prefixes and
+the left-side variables that are neither arguments of the right side nor in
+{allowed_vars_ref} before failing.
+
+The tactic also fails when the check passes but the head of the right side is a
+constant rather than a variable. This failure comes from the unification step
+that runs after the check. The same step also fails when the check passes but
+the right-side variable, or the head variable of the right side, occurs free in
+the left side.
+
+\EXAMPLE
+{
+  ...
+
+  `[] = e2`
+
+  ============  SAFE_UNIFY_REFL_TAC allowed_vars_e (ref ["f_events_callee"(* allow callee's f_events *)])
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to discharge an equation whose right side is an unknown variable, or an
+unknown function applied to parameters, by solving for that unknown, while
+making sure the left side mentions only permitted free variables.
+
+\COMMENTS
+Only the goal-closing outcome is described here. It is described on goals whose
+right side is an event-list variable, or an event-function variable applied to
+the parameters that occur on the left. {allowed_vars_ref} is either {ref []} or
+a named reference whose contents are not shown. {allowed_var_prefixes_ref} is
+either {ref []} or a one-element list holding the same callee-trace prefix.
+{SAFE_UNIFY_REFL_TAC} may behave differently on other goals or arguments.
+
+\LOCATION
+{common/misc.ml}
+
+\ENDDOC

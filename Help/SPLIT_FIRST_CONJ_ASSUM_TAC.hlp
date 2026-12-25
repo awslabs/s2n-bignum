@@ -1,0 +1,71 @@
+\DOC SPLIT_FIRST_CONJ_ASSUM_TAC
+
+\TYPE {SPLIT_FIRST_CONJ_ASSUM_TAC : tactic}
+
+\SYNOPSIS
+{SPLIT_FIRST_CONJ_ASSUM_TAC} removes the most recently added assumption that is
+a conjunction and adds its two conjuncts as separate assumptions, splitting
+only one assumption and only once.
+
+\DESCRIBE
+{SPLIT_FIRST_CONJ_ASSUM_TAC} takes no arguments. It searches the assumptions
+from the last one in the printed goal (the most recently added) back towards
+the first. It skips any assumption that is not a conjunction and splits the
+first conjunction it reaches. The conclusion is never changed and does not
+affect the outcome.
+{
+       A1, t /\ u, A2 ?- g
+   ==========================  SPLIT_FIRST_CONJ_ASSUM_TAC
+       A1, A2, t, u ?- g
+}
+\noindent Here no assumption in {A2} is a conjunction. {t} is the left conjunct
+and {u} is everything to its right. Because {/\} groups to the right,
+{t1 /\ t2 /\ t3} splits into {t1} and {t2 /\ t3}. A left-nested
+{(t1 /\ t2) /\ t3} splits into {t1 /\ t2} and {t3}. Conjunctions nested inside
+{t} or {u} are left as they are, so breaking an assumption down completely
+takes repeated calls. When the same conjunction appears twice, only the later
+copy is split. Labels on the other assumptions are kept, and the two new
+assumptions are added without labels.
+
+\FAILURE
+{SPLIT_FIRST_CONJ_ASSUM_TAC} fails when no assumption is a conjunction,
+including when the goal has no assumptions. A conjunction in the conclusion
+does not prevent the failure. Nor do conjunctions nested inside assumptions
+whose top level is an existential, a universal or an implication.
+
+\EXAMPLE
+{
+  ...
+   13 [`read (memory :> bytes (z,8 * val width)) s3 = lowdigits m (val width) /\
+        read (memory :> bytes (word_add z (word (8 * val width)),8 * 0)) s3 = 0`]
+  ...
+
+  `i + 1 <= val idx /\ read (memory :> bytes (z,8 * val width)) s3 = 0 \/
+   i + 1 > val idx /\ read (memory :> bytes (z,8 * val width)) s3 = m`
+
+  ==============================  SPLIT_FIRST_CONJ_ASSUM_TAC
+
+  ...
+   36 [`read (memory :> bytes (z,8 * val width)) s3 = lowdigits m (val width)`]
+   37 [`read (memory :> bytes (word_add z (word (8 * val width)),8 * 0)) s3 = 0`]
+
+  `i + 1 <= val idx /\ read (memory :> bytes (z,8 * val width)) s3 = 0 \/
+   i + 1 > val idx /\ read (memory :> bytes (z,8 * val width)) s3 = m`
+}
+
+\USES
+Use it to break the most recent conjunctive assumption into its two conjuncts,
+one level at a time, whatever the conclusion is.
+
+\COMMENTS
+Only split assumptions that were equations, word-equality facts or
+overlap/alignment facts are covered here. The conclusions covered include
+program-execution statements, plain equations, disjunctions and conjunctions.
+
+\LOCATION
+{common/misc.ml}
+
+These proof files define their own version:
+{x86/proofs/bignum_copy_row_from_table.ml}
+
+\ENDDOC

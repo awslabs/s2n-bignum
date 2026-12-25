@@ -1,0 +1,84 @@
+\DOC W64_GEN_TAC
+
+\TYPE {W64_GEN_TAC : term -> tactic}
+
+\SYNOPSIS
+{W64_GEN_TAC w} replaces the outermost universally quantified {:int64} variable
+of the conclusion with a natural-number variable {w}, turning {val x} into {w}
+and every other use of {x} into {word w}, and adds two range facts about {w} as
+assumptions.
+
+\DESCRIBE
+The argument {w} is a term: the {:num} variable that takes the place of the
+bound word variable. Its name does not have to match the bound variable's name.
+It may even share its name with an inner bound variable, and the outer variable
+is still renamed to it. The name of {w} is the one used in the new goal and in
+the two added assumptions.
+
+With {x : int64}, the tactic acts as follows:
+{
+             A ?- !x. t[val x, x]
+   ==================================================  W64_GEN_TAC w
+   A, w < 2 EXP 64, val (word w) = w ?- t[w, word w]
+}
+\noindent Each occurrence of {val x} becomes {w}. Every remaining occurrence of
+{x} becomes {word w}, for example inside argument lists or as a plain word
+argument. The remaining quantifiers and any implication in the body are left as
+they were. The two new facts are added as separate assumptions.
+
+\FAILURE
+{W64_GEN_TAC w} fails when the outermost bound variable of the conclusion is
+not a 64-bit word. This includes the following cases: - the conclusion has no
+leading universal quantifier; - the leading quantifier is over {:num}; - the
+bound variable is a word of unfixed width, even when it is used only under
+{val}.
+
+It also fails when {w} is not of type {:num}, and when {w} already occurs free
+in the goal, for example in an assumption.
+
+\EXAMPLE
+{
+  `forall k a x pc.
+       ensures arm
+       (\s.
+            aligned_bytes_loaded s (word pc) bignum_bitsize_mc /\
+            read PC s = word pc /\
+            C_ARGUMENTS [k; a] s /\
+            bignum_from_memory (a,val k) s = x)
+       (\s'. read PC s' = word (pc + 56) /\ C_RETURN s' = word (bitsize x))
+       (MAYCHANGE [PC; X0; X2; X3; X4; X5] ,,
+        MAYCHANGE SOME_FLAGS ,,
+        MAYCHANGE [events])`
+
+  =======================  W64_GEN_TAC `k:num`
+
+    0 [`k < 2 EXP 64`]
+    1 [`val (word k) = k`]
+
+  `forall a x pc.
+       ensures arm
+       (\s.
+            aligned_bytes_loaded s (word pc) bignum_bitsize_mc /\
+            read PC s = word pc /\
+            C_ARGUMENTS [word k; a] s /\
+            bignum_from_memory (a,k) s = x)
+       (\s'. read PC s' = word (pc + 56) /\ C_RETURN s' = word (bitsize x))
+       (MAYCHANGE [PC; X0; X2; X3; X4; X5] ,,
+        MAYCHANGE SOME_FLAGS ,,
+        MAYCHANGE [events])`
+}
+
+\USES
+Use it on a goal universally quantified over a 64-bit word to work with the
+word's numeric value {w} instead, with the bounds {w < 2 EXP 64} and
+{val (word w) = w} available as assumptions.
+
+\COMMENTS
+This entry covers only goals that begin with one or more universal quantifiers
+over a program-specification ({ensures}) statement, sometimes guarded by an
+implication. {W64_GEN_TAC} may behave differently on other goals.
+
+\LOCATION
+{common/misc.ml}
+
+\ENDDOC

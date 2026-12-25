@@ -1,0 +1,72 @@
+\DOC WORD_JOIN_BOUND_TAC
+
+\TYPE {WORD_JOIN_BOUND_TAC : term -> term -> tactic}
+
+\SYNOPSIS
+{WORD_JOIN_BOUND_TAC x y} closes a goal stating that the value of a joined word
+equals the value of its low part plus 256 times the value of its high part.
+
+\DESCRIBE
+The argument {x : term} is the high word, the first argument of {word_join} in
+the goal. The argument {y : term} is the low word, the second argument. The
+tactic takes the value bounds of both words from these two terms, so they must
+be the two words joined in the goal, but their order does not matter:
+{WORD_JOIN_BOUND_TAC y x} also closes the goal. The goal is closed with no
+subgoals:
+{
+   A ?- val y + 256 * val x = val (word_join x y)
+   ==============================================  WORD_JOIN_BOUND_TAC x y
+}
+\noindent The goal may also be stated the other way round, as {val (word_join x
+y) = val y + 256 * val x}, and is closed in the same way. The tactic first
+rewrites the right-hand side with the definition of the value of {word_join},
+which reduces it modulo a power of 2, and evaluates the widths. It then removes
+the modulo by proving, from the value bounds of {x} and {y}, that the sum is
+below 2 to the power of the result width. It finishes with arithmetic.
+
+\FAILURE
+With no assumptions, {WORD_JOIN_BOUND_TAC} fails when the result width is less
+than the sum of the two operand widths, because the sum can then not be proved
+below 2 to the power of the result width; it still succeeds when the result is
+wider than that sum.
+
+\EXAMPLE
+{
+    0 [`LENGTH x = 16`]
+    1 [`EL 0 x = x0`]
+    2 [`EL 1 x = x1`]
+    3 [`EL 2 x = x2`]
+    4 [`EL 3 x = x3`]
+    5 [`EL 4 x = x4`]
+    6 [`EL 5 x = x5`]
+    7 [`EL 6 x = x6`]
+    8 [`EL 7 x = x7`]
+    9 [`EL 8 x = x8`]
+   10 [`EL 9 x = x9`]
+   11 [`EL 10 x = x10`]
+   12 [`EL 11 x = x11`]
+   13 [`EL 12 x = x12`]
+   14 [`EL 13 x = x13`]
+   15 [`EL 14 x = x14`]
+   16 [`EL 15 x = x15`]
+
+  `val x14 + 256 * val x15 = val (word_join x15 x14)`
+
+  ==================================  WORD_JOIN_BOUND_TAC `x15:byte` `x14:byte`
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to prove that the value of {word_join x y} equals {val y + 256 * val x}.
+
+\COMMENTS
+This entry covers only goals in which {y} is a byte ({:byte}), so the
+multiplier is 256. In these goals {x} is a word whose width is a multiple of 8
+from 8 to 120 bits, and the result width is the sum of the two operand widths.
+{WORD_JOIN_BOUND_TAC} may behave differently on other goals.
+
+\LOCATION
+{arm/proofs/utils/aes_xts_common.ml}
+
+\ENDDOC

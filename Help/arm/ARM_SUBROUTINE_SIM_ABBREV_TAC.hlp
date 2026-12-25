@@ -1,0 +1,89 @@
+\DOC ARM_SUBROUTINE_SIM_ABBREV_TAC
+
+\TYPE {ARM_SUBROUTINE_SIM_ABBREV_TAC : thm * (thm * (thm option array)) * int * thm * thm -> term list -> term -> string -> int -> tactic}
+
+\SYNOPSIS
+{ARM_SUBROUTINE_SIM_ABBREV_TAC tupper ilist0 comp0 abn n} moves an ARM symbolic
+simulation goal past a subroutine call in one step, using the subroutine's
+correctness theorem: it advances the goal from state {s(n-1)} to state {sn} and
+gives the subroutine's result a new variable name.
+
+\DESCRIBE
+The argument {tupper : thm * (thm * (thm option array)) * int * thm * thm} is a
+five-part tuple:
+
+1. the machine-code theorem of the main program; 2. the main program's
+execution theorem; 3. the byte offset of the subroutine code; 4. the
+subroutine's machine-code theorem; 5. the subroutine's correctness theorem.
+
+The correctness theorem's postcondition, {MAYCHANGE} set and required start PC
+determine what the new assumptions say. Where the PC is visible, the PC before
+the call equals {pc} plus the offset when the offset is non-zero. With offset 0
+it is the start PC named by the correctness theorem itself.
+
+The other arguments are as follows:
+
+- {ilist0 : term list} gives the terms that instantiate the correctness
+theorem's universally quantified variables. They are written in the state
+variable {s}, which the tactic replaces by {s(n-1)}. - {comp0 : term} names the
+value to abbreviate. It is written in {s} (the state before the call) and {s'}
+(the state after it). The tactic replaces {s'} by {sn} and {s} by {s(n-1)},
+then rewrites the term once with the assumptions, giving a term {t}. For
+example, a register read inside an address becomes that register's known value.
+- {abn : string} is the name of the new abbreviation variable. - {n : int} is
+the step number.
+{
+      A ?- eventually arm P s(n-1)
+   =================================  ARM_SUBROUTINE_SIM_ABBREV_TAC tupper ilist0 comp0 abn n
+      A' ?- eventually arm P sn
+}
+\noindent {A'} is formed from {A} as follows. Assumptions that mention no state
+are kept, except that {t} in them is replaced by {abn}. Every assumption that
+contains a {read} of a state other than {sn}, {s0} included, is dropped, as are
+the old PC, return-register and {MAYCHANGE} facts. The following assumptions
+about {sn} are added:
+
+- the PC equals the old return address; - the code-loaded fact; - the
+subroutine's postcondition, instantiated; - every earlier read fact about
+{s(n-1)} whose component the subroutine does not modify; - the {MAYCHANGE}
+assumption from {s0} to the current state, extended with the components the
+subroutine may change; - last in the printed goal, as the most recently added
+assumption, {t = abn}.
+
+Wherever {t} appears in the postcondition, {abn} stands in its place. When the
+postcondition is itself an equation about that value, it comes out as {abn = u}
+(or {u = abn}). If a read fact needed to state the postcondition is missing,
+the postcondition keeps the raw {read ... sn} term instead of the variable.
+
+Normally exactly one goal results. When the PC assumption for {s(n-1)} is
+missing, two goals may result. The first is the unproved PC precondition as its
+own goal, with the abbreviation assumption added. The second is the advanced
+goal.
+
+\FAILURE
+{ARM_SUBROUTINE_SIM_ABBREV_TAC} fails with a no-match failure when the
+hypotheses of the instantiated correctness theorem (aliasing or non-overlap
+conditions) are not proved automatically, so the goal never reaches the
+expected form. On the same goal, one correctness theorem may succeed while
+others with different aliasing hypotheses fail. It also fails when {ilist0}
+leaves universal quantifiers in the theorem's hypothesis, as an empty list
+does. It fails when {abn} is already the name of a variable in the goal,
+because the abbreviation step refuses to reuse it. Finally, it fails with a
+{tryfind} failure when the goal has no {MAYCHANGE} assumption linking {s0} to
+the current state.
+
+\USES
+Use it when symbolically simulating ARM code with a goal of the form
+{eventually arm P s(n-1)} that reaches a subroutine call: it steps over the
+whole call using the subroutine's correctness theorem and names the result as
+{abn}.
+
+\COMMENTS
+Only {eventually arm ...} goals arising from simulating ARM subroutine calls
+are described here. {ARM_SUBROUTINE_SIM_ABBREV_TAC} may behave differently on
+other goals.
+
+\LOCATION
+{arm/proofs/arm.ml}
+
+\ENDDOC

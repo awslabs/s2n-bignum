@@ -1,0 +1,85 @@
+\DOC PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC
+
+\TYPE {PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC : thm -> thm -> (thm * 'a) * (thm * 'b) -> thm * thm -> tactic}
+
+\SYNOPSIS
+{PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC} closes an {ensures arm} goal about
+one machine-code program by combining an equivalence between that program and a
+second program with a cycle-counted {ensures_n} specification of the second
+program.
+
+\DESCRIBE
+The tactic takes four arguments:
+
+{equiv_th : thm} is the equivalence theorem between the two programs. Its
+statement is not given here, but the tactic takes the step-count function from
+its conclusion.
+
+{ensures_n_th : thm} is the {ensures_n} specification of the program that the
+goal does not mention. Where its statement is known, it has the same
+precondition and postcondition shape as the goal. Its code is that other
+program with {barrier_inst_bytes} appended, loaded at {pc}. Its frame is
+smaller than the goal's, since it has no {MODIFIABLE_SIMD_REGS} part. It gives
+a constant step count.
+
+{(P1_EXEC,P2_EXEC) : (thm * 'a) * (thm * 'b)} is a pair of pairs. Each first
+component is a {LENGTH ... = n} theorem. In {P1_EXEC} it is for the program in
+{ensures_n_th}, and in {P2_EXEC} it is for the program in the goal, called
+{mc2} below. The second components are not used.
+
+{(eqin_th,eqout_th) : thm * thm} define the input and output relations used by
+{equiv_th}. Both are equations relating two states {(s1,s1')}. The input
+relation says that both states have the same C arguments, possibly the same
+{SP}, and the same input bignums. The output relation says that they have the
+same output bignum, and the same {SP} where that is present.
+
+The goal has the following form, and the tactic proves it outright, leaving no
+subgoals:
+{
+   A ?- ensures arm (\\s. aligned_bytes_loaded s (word pc2) mc2 /\\ read PC s = word pc2 /\\ ...)
+                    (\\s. read PC s = word (pc2 + LENGTH mc2) /\\ ...) F
+   ====================================================================================  PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC equiv_th ensures_n_th (P1_EXEC,P2_EXEC) (eqin_th,eqout_th)
+   (no subgoals)
+}
+\noindent In the cases described, the assumptions {A} contain non-overlap facts
+for the other program (with the barrier appended) at {pc}, the fact
+{4 divides val (word pc)}, and non-overlap facts for {mc2} at {pc2}. Some goals
+also have stack-pointer alignment and stack non-overlap facts. When
+{4 divides val (word pc)} is missing from {A} and the hypotheses of {equiv_th}
+and {ensures_n_th} do not require it, the tactic does not fail but leaves two
+subgoals {aligned_bytes_loaded (write (memory :> bytelist (word pc,LENGTH
+(APPEND p1_mc barrier_inst_bytes))) (APPEND p1_mc barrier_inst_bytes) (write PC
+(word pc) s2)) (word pc) (APPEND p1_mc barrier_inst_bytes)}, where {p1_mc} is
+the other program.
+
+To prove the goal, the tactic bridges three things:
+
+- It turns the goal's precondition into the equivalence's input relation. - It
+obtains the goal's postcondition from the output relation together with the
+{ensures_n} postcondition. - It proves that the goal's frame, which includes
+the SIMD registers that the ABI allows a function to modify, is the frame that
+{equiv_th} gives for {mc2}; it does not extend the frame beyond that one.
+
+\FAILURE
+{PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC} fails when the goal's frame is
+larger than the frame that {equiv_th} gives for {mc2}, and when the step-count
+function of {ensures_n_th} is not the step-count function that {equiv_th} gives
+for the other program. It fails at once when the last argument in the
+conclusion of {equiv_th} does not have type {armstate->num}.
+
+\USES
+Use it to transfer a cycle-counted {ensures_n} correctness result from one ARM
+program to an equivalent program, closing that program's {ensures arm} goal
+with an ABI-sized frame.
+
+\COMMENTS
+Only ARM goals about pairs of programs computing modular Montgomery
+multiplication, squaring or plain multiplication are covered here, and on all
+of them the tactic closes the goal.
+{PROVE_ENSURES_FROM_EQUIV_AND_ENSURES_N_TAC} may behave differently on other
+goals.
+
+\LOCATION
+{arm/proofs/equiv.ml}
+
+\ENDDOC

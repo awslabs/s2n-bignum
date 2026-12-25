@@ -1,0 +1,100 @@
+\DOC SUB_LIST_16_TAC
+
+\TYPE {SUB_LIST_16_TAC : term -> term -> tactic}
+
+\SYNOPSIS
+{SUB_LIST_16_TAC n exp} peels one element off the front of a {SUB_LIST} on the
+right-hand side of the goal's equation, and adds the bound {exp < LENGTH l} as
+a new assumption after proving it by arithmetic from the existing assumptions.
+
+\DESCRIBE
+The argument {n : term} is a numeral that should equal the length currently
+shown in the {SUB_LIST} being split. Typical values are {0x10} or, inside a
+loop, the numeral {16 - i}. The argument {exp : term} is the start index of
+that {SUB_LIST}, typically {n} or {n + i}. It is also the term in the side
+condition {exp < LENGTH l} that becomes the new assumption, which is stated for
+a list named {l} of type {:A list}. When the arguments match the goal's
+{SUB_LIST}, the rule is:
+{
+           A ?- t = C[SUB_LIST (exp,n) l]
+     ================================================================  SUB_LIST_16_TAC n exp
+     A, exp < LENGTH l ?- t = C[APPEND [EL exp l] (SUB_LIST (exp + 1,n - 1) l)]
+}
+\noindent Here {C} is the surrounding {APPEND} nest. Offsets such as
+{n + i + 1} are normalised to a single numeral. The existing assumptions keep
+their labels. When {i} runs through successive values in a loop, the start
+index and length of the trailing {SUB_LIST} follow it ({exp + 1} and {n - 1}).
+Any {if u < LENGTH l then [EL u l] else []} in the conclusion whose condition
+is already an assumption is simplified to {[EL u l]}. When the split reaches a
+length-1 {SUB_LIST}, that piece becomes the conditional {if u < LENGTH l then
+[EL u l] else []}. It stays a conditional if {u < LENGTH l} is not among the
+assumptions. The split is made on every {SUB_LIST} of length {n} in the
+right-hand side, not only the one starting at {exp}, while the rewriting of
+{SUB_LIST (u,1) l} into the conditional and the simplification act on the whole
+conclusion, including the left-hand side. The split acts on the operand of the
+conclusion's outermost application: for an equation this is the right-hand
+side, and for a negation {~u} it is {u}. The simplification uses all
+assumptions as rewrites, not only the index bounds, so it can rewrite other
+parts of the conclusion or prove the goal outright. When {n} is not the length
+of any {SUB_LIST} in the right-hand side, no {SUB_LIST} is split. When {n} is
+the length but {exp} is not the start index {u}, the {SUB_LIST} is still split,
+and its first piece stays the conditional {if u < LENGTH l then [EL u l] else
+[]} unless {u < LENGTH l} is an assumption.
+
+\FAILURE
+{SUB_LIST_16_TAC} fails when the side condition {exp < LENGTH l} cannot be
+proved by arithmetic from the assumptions. This happens in the following cases:
+- the goal has no assumptions; - the bound {n + 16 <= LENGTH l} has been
+removed and no remaining assumption implies {exp < LENGTH l}; - the goal is
+unrelated to {SUB_LIST} and no assumption implies the bound (with
+{n + 16 <= LENGTH l} present, {SUB_LIST_16_TAC 16 n} succeeds on such a goal
+and adds {n < LENGTH l}); - the list has a concrete element type instead of
+{:A}.
+
+It also failed in the same way, for an unknown reason, on two goals that had
+{n + 16 <= LENGTH l} plus one unrelated extra assumption. It fails with
+{dest_numeral} when {n} is not a numeral, for example an unevaluated {16 - i},
+and with {num_CONV} when {n} is {0}. It fails with
+{RAND_CONV: Not a combination} when the conclusion is not a combination, for
+example a bare boolean variable. With {n} the numeral {1} and a length-1
+{SUB_LIST} on the right-hand side it does not fail but loops without returning,
+because {num_CONV} turns {1} into {SUC 0} and {SUB_LIST_SUCSPLIT} keeps
+producing new {SUB_LIST (_,1)} pieces.
+
+\EXAMPLE
+{
+    0 [`n + 16 <= LENGTH l`]
+
+  `[EL (n + 0) l; EL (n + 1) l; EL (n + 2) l; EL (n + 3) l; EL (n + 4) l;
+    EL (n + 5) l; EL (n + 6) l; EL (n + 7) l; EL (n + 8) l; EL (n + 9) l;
+    EL (n + 10) l; EL (n + 11) l; EL (n + 12) l; EL (n + 13) l; EL (n + 14) l;
+    EL (n + 15) l] =
+   SUB_LIST (n,16) l`
+
+  ==================================  SUB_LIST_16_TAC `0x10` `n:num`
+
+    0 [`n + 16 <= LENGTH l`]
+    1 [`n < LENGTH l`]
+
+  `[EL (n + 0) l; EL (n + 1) l; EL (n + 2) l; EL (n + 3) l; EL (n + 4) l;
+    EL (n + 5) l; EL (n + 6) l; EL (n + 7) l; EL (n + 8) l; EL (n + 9) l;
+    EL (n + 10) l; EL (n + 11) l; EL (n + 12) l; EL (n + 13) l; EL (n + 14) l;
+    EL (n + 15) l] =
+   APPEND [EL n l] (SUB_LIST (n + 1,15) l)`
+}
+
+\USES
+Use it to unfold a {SUB_LIST} of a list {l} on the right-hand side of an
+equational goal one element at a time into {APPEND [EL e l] ...} form,
+recording each index bound {e < LENGTH l} as an assumption.
+
+\COMMENTS
+Only goals with a list named {l}, a start index built from {n}, and an
+assumption {n + 16 <= LENGTH l} are described here, and only applications that
+transform the goal in place. {SUB_LIST_16_TAC} may behave differently on other
+goals.
+
+\LOCATION
+{arm/proofs/utils/aes_xts_common.ml}
+
+\ENDDOC

@@ -1,0 +1,79 @@
+\DOC MAYCHANGE_IDEMPOT_TAC
+
+\TYPE {MAYCHANGE_IDEMPOT_TAC : tactic}
+
+\SYNOPSIS
+{MAYCHANGE_IDEMPOT_TAC} closes a goal stating that sequencing a state-change
+relation with itself ({t ,, t}) gives back that same relation.
+
+\DESCRIBE
+{MAYCHANGE_IDEMPOT_TAC} takes no arguments. The conclusion of the goal must be
+exactly {(t ,, t) = t}, with the same term {t}, syntactically identical, in all
+three places. The tactic proves this equation and closes the goal, leaving no
+subgoals:
+{
+   A ?- (t ,, t) = t
+   =================  MAYCHANGE_IDEMPOT_TAC
+}
+\noindent The assumptions are never used. Goals with no assumptions, many
+assumptions, a duplicated assumption or labelled assumptions are all closed in
+the same way. In the source there is a special case: when {t} is a lambda
+abstraction, possibly paired, whose body is {true}, the goal is matched against
+the theorem {SEQ_TRIVIAL}. Otherwise {t} is first put into a canonical form.
+The equation is then proved from {SEQ_ID} when the canonical form is a
+constant, and otherwise by an idempotence conversion for {ASSIGNS} sequences.
+
+\FAILURE
+{MAYCHANGE_IDEMPOT_TAC} fails when the conclusion is not an equation of the
+form {(t ,, t) = t} with all three copies of {t} identical. Examples of such
+conclusions are arithmetic or divisibility statements, a {subsumed} statement,
+an applied relation, and an equation {t ,, u = u ,, t} where {t} and {u}
+differ. The copies are compared as terms including their types, so copies that
+differ only in their types also make it fail: in {MAYCHANGE [] ,, MAYCHANGE []
+= MAYCHANGE []} written without type annotations, each {[]} gets its own type
+variable and the tactic fails, while the same goal with {[]} typed as
+{((x86state,int64)component)list} is closed. Only the conclusion is checked, so
+the tactic still fails when an assumption has exactly the right form but the
+conclusion does not. It also fails on a conclusion of the right form when {t}
+is a relation variable {r}, as in {r ,, r = r}; the error is then raised by
+{ASSIGNS_SEQ_ABSORB_CONV}, not by {MAYCHANGE_IDEMPOT_TAC}.
+
+\EXAMPLE
+{
+    0 [`k < 2 EXP 64`]
+    1 [`val (word k) = k`]
+    2 [`n < 2 EXP 64`]
+    3 [`val (word n) = n`]
+    4 [`a < 2 EXP (64 * k)`]
+    5 [`~(k = 0)`]
+
+  `(MAYCHANGE [RIP; RAX; RCX; R8] ,,
+    MAYCHANGE [CF; PF; AF; ZF; SF; OF] ,,
+    MAYCHANGE [events]) ,,
+   MAYCHANGE [RIP; RAX; RCX; R8] ,,
+   MAYCHANGE [CF; PF; AF; ZF; SF; OF] ,,
+   MAYCHANGE [events] =
+   MAYCHANGE [RIP; RAX; RCX; R8] ,,
+   MAYCHANGE [CF; PF; AF; ZF; SF; OF] ,,
+   MAYCHANGE [events]`
+
+  =========================  MAYCHANGE_IDEMPOT_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to close a goal asserting that a state-change relation sequenced with
+itself equals itself, such as a repeated {MAYCHANGE} or {ASSIGNS} chain.
+
+\COMMENTS
+This entry covers only goals that {MAYCHANGE_IDEMPOT_TAC} closes in one uniform
+way. In those goals, {t} is either a {,,}-chain of {MAYCHANGE [...]} lists or a
+{,,}-chain of {ASSIGNS} terms over machine registers, flags, {events} and
+memory regions, possibly with nested brackets. {MAYCHANGE_IDEMPOT_TAC} may
+behave differently for other forms of {t}.
+
+\LOCATION
+{common/relational.ml}
+
+\ENDDOC

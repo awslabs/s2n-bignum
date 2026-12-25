@@ -1,0 +1,111 @@
+\DOC X86_SUBROUTINE_SIM_TAC
+
+\TYPE {X86_SUBROUTINE_SIM_TAC : ?is_safety_thm:bool -> thm * (thm * (thm option array)) * int * thm * thm -> term list -> int -> tactic}
+
+\SYNOPSIS
+{X86_SUBROUTINE_SIM_TAC} steps a symbolic x86 simulation over a whole
+subroutine call, using the subroutine's {ensures} specification to move the
+goal from state {s<n-1>} to a new state {s<n>}, replacing the assumptions about
+the old state with the subroutine's postcondition and the facts the call leaves
+unchanged.
+
+\DESCRIBE
+The arguments are:
+
+- {is_safety_thm} (bool, optional, default false) selects a mode that produces
+an extra event-list subgoal. - {machinecode} is the outer program. - {execth}
+is its execution theorem; its {LENGTH} part is used. - {offset} is the byte
+offset at which the subroutine's code sits inside the outer program. -
+{submachinecode} is the subroutine's code. - {subth} is the subroutine's
+specification. It is universally quantified, its precondition holds at the call
+address, and its postcondition and frame end up in the new assumptions. -
+{ilist0} (term list) gives the terms that instantiate the specification's
+universal variables, in order. Each free {s} in them stands for the current
+state. - {n} (int) is the index of the new state. For example, with 41 the
+state goes from {s40} to {s41}.
+
+The goal is {A ?- eventually x86 t s<n-1>}. Its assumptions describe {s<n-1>}
+and include a frame assumption {MAYCHANGE … s0 s<n-1>} and a {bytes_loaded}
+assumption for the outer code. The tactic instantiates {subth} with {ilist0}.
+It discharges the side conditions (non-overlap, preconditions on the current
+state) from the assumptions, then steps to {s<n>}:
+{
+           A ?- eventually x86 t s<n-1>
+   =============================================  X86_SUBROUTINE_SIM_TAC (machinecode, execth, offset, submachinecode, subth) ilist0 n
+           A' ?- eventually x86 t s<n>
+}
+\noindent The conclusion {t} is unchanged. {A'} is built from {A} as follows:
+
+- Assumptions that do not mention the state are kept. - Assumptions that
+contain {read … s'} for some state {s'} other than {s<n>} are removed. -
+Old-state facts about components the subroutine may change are not carried
+over. - The following assumptions are added:   - the specification's
+postcondition at {s<n>}, including the new {RIP} value and any result facts;
+- the old-state facts about components the subroutine's frame leaves untouched,
+restated for {s<n>}, when they read no state other than {s<n-1>};   - a
+{bytes_loaded} assumption for {s<n>};   - a frame assumption
+{MAYCHANGE … s0 s<n>}, which extends the old one with the subroutine's
+{MAYCHANGE} components.
+
+With {is_safety_thm} true and a specification whose precondition is {read
+events s = APPEND e_tail e}, there are two goals. Here {u} is the event list in
+the old state's {read events} assumption, and {e_tail} is a fresh name
+introduced by the tactic. {B} stands for the first goal's assumptions, which
+this entry does not specify:
+{
+                     A ?- eventually x86 t s<n-1>
+   ==================================================================  X86_SUBROUTINE_SIM_TAC with is_safety_thm = true
+      B ?- u = APPEND e_tail e
+      A' ?- eventually x86 t s<n>
+}
+\noindent In the second goal, when the specification's postcondition has {read
+events s = APPEND e2 (APPEND e_tail e)}, {A'} also contains {read events s<n> =
+APPEND e2 (APPEND e_tail e)} and the specification's {e2 = …} and
+{memaccess_inbounds e2 …} facts.
+
+When the specification's precondition starts with its {bytes_loaded} conjunct,
+the precondition conjuncts that cannot be discharged are left together as one
+extra first goal. This happens, for example, when the {RIP} assumption has been
+removed. On a goal whose conclusion is a reflexive equation, the tactic can
+close the goal with no subgoals.
+
+\FAILURE
+{X86_SUBROUTINE_SIM_TAC} fails in the following cases. It fails when
+{is_safety_thm} is false and {ilist0} does not instantiate all of the
+specification's universal variables (for example when it is empty). The failure
+message says a universal quantifier remains on the left of the implication. It
+fails when the name {s<n>} already occurs in the goal. The generalisation step
+fails because the variable is not fresh. It fails when the goal lacks the frame
+assumption {MAYCHANGE … s0 s<n-1>}, or lacks the {bytes_loaded} assumption for
+the current state. The state-update step fails with a search failure. It fails
+when the internal step that matches {ensures … ==> eventually …} can find no
+match. This has happened in two calls from the same call site, and which side
+condition or argument causes it is not identified. It fails as soon as it is
+applied to its tuple when {submachinecode} is not the code at byte {offset} of
+{machinecode}, with a message saying {submachinecode (4th of input tuple) isn't
+at offset}. It fails when {ilist0} has more terms than {subth} has universal
+variables, or when a term in it has the wrong type, with {subth vars don't not
+match ilist0}. With {is_safety_thm} true it fails with {dest_binder} when
+{ilist0} instantiates all of the specification's universal variables, so that
+no quantifier remains on the left of the implication. It fails with {Could not
+discharge precond (subgoal after X86_BIGSTEP_TAC)} when the specification's
+{bytes_loaded} conjunct cannot be derived from the outer {bytes_loaded}
+assumption, for example when the outer code is loaded at an address that does
+not match the call address. It also fails with the same message when the
+specification's precondition does not start with its {bytes_loaded} conjunct
+and some precondition conjunct cannot be discharged from the assumptions.
+
+\USES
+Use {X86_SUBROUTINE_SIM_TAC} during symbolic simulation of an x86 program to
+step over a subroutine call in a single step, using the subroutine's
+specification instead of simulating its instructions.
+
+\COMMENTS
+This entry covers only goals with an {eventually x86} conclusion over a
+numbered state, a frame assumption from {s0}, and a {bytes_loaded} assumption.
+{X86_SUBROUTINE_SIM_TAC} may behave differently on other goals.
+
+\LOCATION
+{x86/proofs/x86.ml}
+
+\ENDDOC

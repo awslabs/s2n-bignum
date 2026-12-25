@@ -1,0 +1,77 @@
+\DOC EQUIV_TRANS_TAC
+
+\TYPE {EQUIV_TRANS_TAC : thm * thm -> thm * thm * thm -> thm -> (thm * 'a) * (thm * 'b) * (thm * 'c) -> tactic}
+
+\SYNOPSIS
+{EQUIV_TRANS_TAC} closes an {ensures2} equivalence goal between two programs by
+chaining two given equivalence theorems through an intermediate program.
+
+\DESCRIBE
+The pair {(equiv1_th,equiv2_th) : thm * thm} gives the two equivalences to
+chain. {equiv1_th} is intended to relate the goal's first program to the
+intermediate program. {equiv2_th} is intended to relate the intermediate
+program to the goal's second program. Their exact statements are not given
+here. {EQUIV_TRANS_TAC} instantiates the first two universally quantified
+variables of {equiv1_th} to {pc} and {pc3}, and those of {equiv2_th} to {pc3}
+and {pc2}. So the goal must use the variables {pc} and {pc2} for the addresses
+of its first and second programs, and {pc3} for the intermediate program's
+address.
+
+The triple {(eq1_in_state_th,eq2_in_state_th,eq_main_in_state_th) : thm * thm *
+thm} gives the definitions of the precondition relations. Each is an {<=>}
+equation with universally quantified variables. Usually all three are the same
+definition. Where they differ, {eq_main_in_state_th} defines the relation that
+appears in the goal's precondition. When the tactic proves the first
+equivalence's precondition, it unfolds the goal's precondition relation only
+with {eq1_in_state_th}, so {eq1_in_state_th} must also unfold that relation. In
+practice only {eq2_in_state_th} can differ from {eq_main_in_state_th}.
+
+{eq_out_state_trans_th : thm} is a transitivity theorem for the postcondition
+relation, of the form {!... R (s,s') ... /\ R' (s',s2) ... ==> R (s,s2) ...}.
+The relation in its conclusion is the one in the goal's postcondition.
+
+The triple {(P1_EXEC,P2_EXEC,P3_EXEC) : (thm * 'a) * (thm * 'b) * (thm * 'c)}
+holds pairs, such as the ones {ARM_MK_EXEC_RULE} builds, whose first components
+are {LENGTH ... = n} theorems for the three programs. {P1_EXEC} and {P3_EXEC}
+are for the two programs named in the goal. {P2_EXEC} is for the intermediate
+program.
+
+The goal has the form {A ?- ensures2 arm P Q R c1 c2}. Its precondition says
+three things: the first program is loaded at {word pc} and the second at
+{word pc2}, what their PC values are, and that the precondition relation holds
+between the two states. The assumptions {A} contain non-overlap facts about
+these addresses and about the intermediate program's address. They also contain
+a {4 divides val (...)} alignment fact for the intermediate program's address.
+
+The tactic closes the goal completely, leaving no subgoals. First it combines
+{equiv1_th} and {equiv2_th} into a single equivalence. Next it splits the
+{ALL nonoverlapping} assumptions into separate facts and weakens to the goal.
+It then builds the intermediate state from the goal's second state: it places
+the intermediate program's code at the address the assumptions give for it and
+sets its PC. So the intermediate program's side of both precondition relations
+has to follow from what the goal's precondition says about the second state.
+Finally it proves the postcondition using {eq_out_state_trans_th}, and proves
+that the MAYCHANGE frame is covered.
+
+\FAILURE
+{EQUIV_TRANS_TAC} fails when an antecedent of the instantiated {equiv1_th} or
+{equiv2_th} cannot be proved from the assumptions by {NONOVERLAPPING_TAC}, for
+example when a non-overlap fact for the intermediate program's address is
+missing. When it cannot prove the combined equivalence's precondition from the
+goal's precondition, it prints the remaining goal and fails with {NO_TAC}.
+
+\USES
+Use it to prove an {arm} {ensures2} equivalence between two programs when you
+already have an equivalence from the first program to an intermediate program
+and one from that intermediate program to the second program.
+
+\COMMENTS
+Only goal-closing behaviour is described here, on {arm} {ensures2} goals in
+which the intermediate program's address is the variable {pc3}, the name used
+in the tactic's own source. {EQUIV_TRANS_TAC} may behave differently on other
+goals.
+
+\LOCATION
+{arm/proofs/equiv.ml}
+
+\ENDDOC

@@ -1,0 +1,108 @@
+\DOC DISCHARGE_MEMSAFE_ASM_TAC
+
+\TYPE {DISCHARGE_MEMSAFE_ASM_TAC : tactic}
+
+\SYNOPSIS
+{DISCHARGE_MEMSAFE_ASM_TAC} proves a memory-safety goal stating that some event
+list {e'} makes the current trace equal to {APPEND e' e} with
+{memaccess_inbounds e'} holding for the given read and write regions. It either
+closes the goal or leaves one containment subgoal for each access it could not
+prove in bounds.
+
+\DESCRIBE
+{DISCHARGE_MEMSAFE_ASM_TAC} takes no arguments. It applies to goals of the form
+{A ?- ?e'. CONS ev1 (... (CONS evk (APPEND e0 e))) = APPEND e' e /\
+memaccess_inbounds e' R W}. Here {R} and {W} are the lists of read and write
+regions, and {A} contains {memaccess_inbounds e0 R W} for the earlier part of
+the trace. The new events {ev1 ... evk} can be loads, stores or jumps,
+including jumps whose target is an if-then-else term.
+{DISCHARGE_MEMSAFE_ASM_TAC} is defined locally in
+{arm/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}, not in the common library.
+
+The tactic chooses {e'} as the new events prepended to {e0}. It splits the
+{memaccess_inbounds} obligation into one part for the new events and one part
+for {e0}, and closes the {e0} part with the matching assumption. It does not
+take, add or remove assumptions. Duplicated assumptions and labels on
+assumptions do not change the result, and extra assumptions change it only when
+they supply a bound that the bounds argument needs, such as {val idx < k}.
+
+To close the goal it proves, by arithmetic from {A}, that each new load or
+store lies inside one of the regions. The bounds this needs include
+buffer-length facts and {val idx < k} bounds on table indices. The arithmetic
+uses only assumptions that are {=}, {<}, {<=}, {>} or {>=} facts between
+numbers, or negations of them, and that do not mention {word}, {read}, {write},
+{lowdigits}, {highdigits} or {bigdigit}; other assumptions, such as
+{i = word 3}, are ignored. Usually this succeeds:
+{
+   A ?- ?e'. CONS ev1 (... (CONS evk (APPEND e0 e))) = APPEND e' e /\ memaccess_inbounds e' R W
+   ============================================================================================ DISCHARGE_MEMSAFE_ASM_TAC
+}
+\noindent When it cannot prove one such access in bounds, it leaves exactly one
+goal. This includes the case where an assumption needed for the bounds argument
+has been removed. In that goal {(a,n)} is the address and size of the access,
+and {(r1,l1) ... (rm,lm)} are the regions of the list for that access:
+{
+   A ?- ?e'. CONS ev1 (... (CONS evk (APPEND e0 e))) = APPEND e' e /\ memaccess_inbounds e' R W
+   ============================================================================================ DISCHARGE_MEMSAFE_ASM_TAC
+   A ?- contained_modulo (2 EXP 64) (val a,n) (val r1,l1) \/ ... \/ contained_modulo (2 EXP 64) (val a,n) (val rm,lm)
+}
+\noindent When several new accesses cannot be proved in bounds, it leaves one
+such goal for each of them. When the region list for some new load or store is
+empty, the obligation for that access becomes {F}, and the tactic leaves the
+single goal {A ?- F} in place of all the containment goals.
+
+\FAILURE
+Four kinds of input on which {DISCHARGE_MEMSAFE_ASM_TAC} fails are known.
+First, the goal binds more than one variable at the front, so that the body is
+still an existential rather than a conjunction after the first one is removed.
+Second, the goal is a single existential whose body is not a trace equation of
+the form {... = APPEND e' e}. The goals of this kind described here are general
+mathematical goals. Third, the event list ends directly in {e} and has no
+earlier accumulated part. Only one such goal is described here, and in that
+instance a trace that did end in {APPEND e0 e} succeeded. Fourth, no assumption
+states {memaccess_inbounds e0 R W} for the earlier part of the trace. This case
+is described here only for goals that the tactic otherwise closes, with all
+their assumptions removed. The tactic also fails, instead of leaving a goal,
+when the assumption about {e0} does not match {memaccess_inbounds e0 R W}
+exactly, for example when its write regions differ from those of the goal, and
+when that assumption is missing from a goal with an access that cannot be
+proved in bounds.
+
+\EXAMPLE
+{
+  ...
+
+  `exists e_acc'.
+       CONS (EventJump (word (pc + 376),word (pc + 380))) (APPEND e_acc e) =
+       APPEND e_acc' e /\
+       memaccess_inbounds e_acc' [buf,buflen; table,4096; stackpointer,576]
+       [stackpointer,576; res,512]`
+
+  =============================  DISCHARGE_MEMSAFE_ASM_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use {DISCHARGE_MEMSAFE_ASM_TAC} in assembly safety proofs to discharge a trace
+goal whose event list ends in {APPEND e0 e}, showing that each newly added load
+and store lies inside one of the given read and write regions.
+
+\COMMENTS
+This entry covers only trace goals from assembly safety proofs of the shape
+shown above, where {A} contains {memaccess_inbounds e0 R W}. The
+subgoal-leaving outcome is described here for only two goals, plus goals from
+which an assumption needed for the bounds argument had been removed. In those
+cases the access was always a load and the regions were those of {R}.
+{DISCHARGE_MEMSAFE_ASM_TAC} may behave differently on other goals.
+
+\LOCATION
+{common/consttime.ml}
+
+These proof files define their own version:
+{arm/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
+{arm/proofs/mldsa_rej_uniform_eta2_VARIABLE_TIME.ml}
+{arm/proofs/mldsa_rej_uniform_eta4_VARIABLE_TIME.ml}
+{x86/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
+
+\ENDDOC

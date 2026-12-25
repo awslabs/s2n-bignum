@@ -1,0 +1,106 @@
+\DOC ARM_STEP_TAC
+
+\TYPE {ARM_STEP_TAC : thm * (thm option array) -> thm list -> string -> term ref option -> thm_tactic -> tactic}
+
+\SYNOPSIS
+{ARM_STEP_TAC} symbolically executes one ARM instruction: it moves an
+{eventually arm} / {eventually_n arm} goal from the current machine state {s}
+to a fresh successor state {s'} and rewrites the state assumptions for {s'}.
+
+\DESCRIBE
+The arguments are as follows.
+
+{(mc_length_th,decode_ths)} has type {thm * (thm option array)}. The first
+component states the length of the machine code, which is the code named in the
+goal's {aligned_bytes_loaded} assumption. The second component is the array of
+decoded instructions; its contents are not described here. Passing another
+program's pair makes the tactic fail.
+
+{subths} has type {thm list} and is {[]} or a variable. Each theorem in it has
+as its first conjunct a length theorem {LENGTH m = n} for some subroutine code
+{m}, and the tactic tries (with {TRY}) to carry the {aligned_bytes_loaded}
+assumption for {m} over to the new state as well.
+
+{sname} has type {string}. The tactic uses it verbatim as the name of the new
+state variable. It is passed as a variable, and callers usually give the
+successor of the old name, for example {s2} to {s3}, or {s144'} to {s145'}.
+
+{store_inst_term_to} has type {term ref option} and is {None} or a variable
+reference. When a reference is given, the tactic stores in it the step equation
+that gives the new state as writes applied to the old one, of the form
+{write ... s = s'}, not the decoded instruction. It has no visible effect on
+the goal.
+
+{strip_component_tac} has type {thm_tactic}. It may be {K STRIP_TAC} or a
+larger custom function. It is applied to a goal whose antecedent is the
+conjunction of the new component equations. With {K STRIP_TAC} those equations
+end up as separate assumptions. With another function the result is whatever
+that function does, and with {K ALL_TAC} they stay as an antecedent of the
+conclusion.
+
+The rule below writes {c} for the loaded code and {A} for the remaining
+assumptions. {B} stands for a copy for {s'} of every assumption about {s} that
+the tactic proves still holds after the step, such as reads of registers, flags
+or memory the instruction does not write. An assumption it cannot prove
+preserved is not copied to {s'}. Examples are a memory read at an address not
+shown to be disjoint from a store, and an arbitrary predicate such as
+{f s = 1}. Duplicated assumptions are copied as duplicates. {E} stands for
+equations giving the new values of the components the instruction writes. These
+include {read PC s' = word (...)} and, where relevant, {read events s' = CONS
+... (...)}. {MAYCHANGE l' s0 s'} stands for {(MAYCHANGE l ,, MAYCHANGE [c1] ,,
+... ,, MAYCHANGE [ck]) s0 s'}, with one {MAYCHANGE [ci]} for each written
+component {ci} not already in {l}. If {l} is {[]} the term {MAYCHANGE l} is
+left out. If all the written components are already in {l}, the assumption
+stays {MAYCHANGE l s0 s'}.
+{
+   A ∪ {aligned_bytes_loaded s c, MAYCHANGE l s0 s} ?- eventually arm P s
+   ======================================================================  ARM_STEP_TAC (mc_length_th,decode_ths) subths sname store_inst_term_to strip_component_tac
+   A ∪ {aligned_bytes_loaded s' c, MAYCHANGE l' s0 s'} ∪ B ∪ E ?- eventually arm P s'
+}
+\noindent For a goal {eventually_n arm (k+1) P s}, the new conclusion is
+{eventually_n arm k P s'}. Only the outermost count drops, and any nested
+{eventually_n} is left unchanged.
+
+{A} contains both the assumptions not about the state, which are unchanged, and
+the old-state assumptions other than the two removed ones. The new values in
+{E} are written in terms of old-state values (for example {read X2 s127}) or of
+the right-hand sides of old-state assumptions. If an assumption about a
+register is absent, the new value may appear as {read <reg> s} instead of the
+simplified form.
+
+\FAILURE
+{ARM_STEP_TAC} fails in any of these cases:
+
+- the goal has no assumptions; - the conclusion is headed by neither
+{eventually} nor {eventually_n} (failure "neither eventually nor eventually_n"
+when the conclusion has the form {Q s} for a state {s}); - for an
+{eventually_n} goal, the step count is not a numeral of at least 1: a count of
+{0} fails with "mk_numeral: negative argument", and a symbolic count such as
+{n + 1} fails with "dest_numeral"; - the code-length and decoding pair belongs
+to a different program from the one loaded in the goal; - the current PC is not
+a known offset into the loaded code, for example a symbolic return address; -
+the {MAYCHANGE} assumption for the current state is missing; - an assumption
+already mentions the state the new state would be named after, so the fresh
+name is taken; - a more recently added {aligned_bytes_loaded} assumption of the
+same program exists for a different state, so the tactic cannot show that the
+update leaves the program code unchanged; - the instruction stores to memory
+and the assumptions do not show (for example with {nonoverlapping}) that the
+written memory is disjoint from the code (failure "could not prove that updates
+will not modify the program code").
+
+On a goal produced by another tactic's call, it can fail in a rewriting step
+for an unidentified reason.
+
+\USES
+Use {ARM_STEP_TAC} to advance an {eventually arm} or {eventually_n arm} goal by
+one ARM instruction, so that the machine-state assumptions describe the
+successor state.
+
+\COMMENTS
+Only straight-line steps on single-program and two-program (equivalence) goals
+are described here. {ARM_STEP_TAC} may behave differently in other situations.
+
+\LOCATION
+{arm/proofs/arm.ml}
+
+\ENDDOC

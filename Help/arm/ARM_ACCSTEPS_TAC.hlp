@@ -1,0 +1,100 @@
+\DOC ARM_ACCSTEPS_TAC
+
+\TYPE {ARM_ACCSTEPS_TAC : thm * (thm option array) -> int list -> int list -> tactic}
+
+\SYNOPSIS
+{ARM_ACCSTEPS_TAC th anums snums} symbolically executes one ARM instruction per
+element of {snums}, moving an {eventually arm} (or {eventually_n arm}) goal
+from the current machine state to a new state, and at the steps listed in
+{anums} introduces abbreviation variables for carries, sums and products.
+
+\DESCRIBE
+The argument {th : thm * (thm option array)} is the executable for the program
+being run. It pairs a theorem giving the length of the machine-code list with
+an array whose contents are not described here.
+
+The argument {snums : int list} gives one instruction step per element, and
+each element names the state reached. The state after step {k} is called {sk},
+and the goal ends at the state named by the last element. For example, {3--69}
+starting at {s2} ends at {s69}, and {101--109} starting at {s0} takes nine
+steps and ends at {s109}. With an empty {snums} the goal is returned unchanged.
+
+The argument {anums : int list} selects the steps, by their {snums} number, at
+which abbreviations are attempted. At a selected step {k}, the first assumption
+{read c sk = e} whose value {e} has the form of an add, add-with-carry,
+subtract, subtract-with-borrow, multiply-high/low or shift is rewritten with
+fresh variables {sum_sk}/{carry_sk} or {mulhi_sk}/{mullo_sk}. At most one value
+is abbreviated per step. It need not be the value computed by the step's own
+instruction: it may be a value from an earlier instruction carried forward to
+{sk}, or, through a fact {read ZF sk <=> val e = 0}, a value
+{read (rvalue e) sk}. Values read from {SP} are never abbreviated. The carry
+variable replaces the carry comparison throughout the assumptions, so a carry
+flag fact is rewritten as well, for example to {read CF sk <=> ~carry_sk}.
+Defining equations for these variables are added, such as: - {&2 pow 64 *
+&(bitval carry_sk) + &(val sum_sk) = ...} - {--(&2 pow 64) * &(bitval carry_sk)
++ &(val sum_sk) = ...} for subtraction - {&2 pow 64 * &(val mulhi_sk) + &(val
+mullo_sk) = ...} - {word (...) = mullo_sk}
+
+No abbreviation is produced for numbers in {anums} that are not in {snums}, or
+for selected steps at which no read of the new state (other than {SP}) has one
+of these shapes. Such a step does not make the tactic fail. With {anums} empty
+the instructions are executed and no {sum_}/{carry_}/{mulhi_}/{mullo_}
+variables appear.
+{
+        A ?- eventually arm P s
+      ============================  ARM_ACCSTEPS_TAC th anums snums
+        A' ?- eventually arm P sk
+}
+\noindent Here {sk} is the state named by the last element of {snums}. On an
+{eventually_n arm n P s} goal, the count {n} instead drops by the number of
+steps taken.
+
+{A'} is formed from {A} as follows. Assumptions about the old state are
+removed: the code-loaded fact, the {read PC} fact, register, flag and memory
+reads, and the {MAYCHANGE ... s0 s} fact. In their place come the same kinds of
+facts about {sk}: - register, flag and memory reads, carried forward or updated
+by the instructions; - a new {read PC sk = word (pc + ...)}; - a {MAYCHANGE}
+assumption from the start state to {sk} listing every component written.
+
+The {anums} abbreviations and their defining equations are also added. An
+initial {MAYCHANGE [] s0 s0} is replaced. Assumptions that mention no state are
+kept with their labels, though they may be moved within the list and duplicates
+may be merged. Assumptions that mention no machine state and have nothing to do
+with the program, such as an equation about some function, are also kept.
+
+\FAILURE
+{ARM_ACCSTEPS_TAC} fails in the following cases: - The assumptions do not let
+it find the current state's PC inside the program given by {th}. This includes
+the case where all assumptions have been removed, and the case where the goal's
+code-loaded fact names a different program from the one in {th}. - {snums} asks
+for more steps than the execution path can take, so that execution reaches a
+point where the tactic cannot place the PC in the loaded code. - The goal has
+no {MAYCHANGE} assumption from the start state to the current state. - The goal
+has a second code-loaded assumption for another state, added after the one for
+the current state. The tactic then cannot prove that the updates leave the
+program code unchanged. - A state name it is about to introduce, such as {s1},
+already occurs in the goal. - The conclusion is not an {eventually arm} or
+{eventually_n arm} application. - On an {eventually_n arm n P s} goal, {n} is
+not a numeral, or {snums} has more elements than {n}, so that the count would
+go below 0.
+
+It also failed, for an unknown cause, on a goal whose current state already had
+the name of the first new state and whose assumptions included contradictions
+such as {0 < 0}.
+
+\USES
+Use it to step forward through ARM machine code in an {eventually arm} or
+{eventually_n arm} goal, updating the state assumptions instruction by
+instruction. Selecting steps in {anums} names their carry, sum and product
+results with defining equations.
+
+\COMMENTS
+This entry covers only ARM bignum and elliptic-curve code, on goals whose state
+is described by a loaded-code fact, a PC fact and a {MAYCHANGE} fact. The
+{eventually_n} case is described only for a step count that reaches 0.
+{ARM_ACCSTEPS_TAC} may behave differently on other goals.
+
+\LOCATION
+{arm/proofs/arm.ml}
+
+\ENDDOC

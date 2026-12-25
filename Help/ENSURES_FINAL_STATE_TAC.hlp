@@ -1,0 +1,99 @@
+\DOC ENSURES_FINAL_STATE_TAC
+
+\TYPE {ENSURES_FINAL_STATE_TAC : tactic}
+
+\SYNOPSIS
+{ENSURES_FINAL_STATE_TAC} turns a goal saying that a program state eventually
+satisfies a postcondition and frame into the plain postcondition at the current
+state, and discharges the frame ({MAYCHANGE}) part from the assumptions where
+it can.
+
+\DESCRIBE
+{ENSURES_FINAL_STATE_TAC} takes no arguments. The goal must be an {eventually}
+statement about a state, or an {eventually_n} statement whose step count is
+{0}. On a goal whose step relation is {x86} and whose postcondition is a lambda
+over a state variable, the tactic does the following:
+
+1. It replaces the goal with the lambda body applied to the current state. It
+does this without checking whether the postcondition can hold now. If more
+execution steps are needed, the tactic still succeeds and leaves the
+postcondition at the current state as the goal. 2. It splits the result into
+conjuncts and separates those that mention {MAYCHANGE} from the rest. 3. It
+rearranges the conjunction into a pair: the conjunction of the non-{MAYCHANGE}
+conjuncts, followed by the conjunction of the {MAYCHANGE} conjuncts.
+
+In the rules below, {m} is a {MAYCHANGE} term, and the original conjuncts {t1},
+..., {tn} may be nested in any grouping.
+
+The {MAYCHANGE} conjuncts are proved and dropped when SUBSUMED_MAYCHANGE_TAC
+shows that the frame of the most recently added assumption in {A} that mentions
+{MAYCHANGE}, even one whose start state differs from the goal's, is subsumed by
+the goal's frame. If its frame is not subsumed, no earlier assumption is tried:
+{
+   A ?- eventually x86 (\s'. (t1 /\ ... /\ tn) /\ m s0 s') s
+   ========================================================= ENSURES_FINAL_STATE_TAC
+   A ?- t1[s/s'] /\ ... /\ tn[s/s']
+}
+\noindent Otherwise the frame conjunct is left in place. This includes a goal
+with no assumptions at all:
+{
+   A ?- eventually x86 (\s'. (t1 /\ ... /\ tn) /\ m s0 s') s
+   ========================================================= ENSURES_FINAL_STATE_TAC
+   A ?- (t1[s/s'] /\ ... /\ tn[s/s']) /\ m s0 s
+}
+\noindent When there are several {MAYCHANGE} conjuncts and any one of them
+cannot be discharged, none of them is dropped. They all stay together as the
+second conjunct.
+
+\FAILURE
+{ENSURES_FINAL_STATE_TAC} fails at once when the head of the conclusion is not
+{ensures}, {eventually}, {ensures_n} or {eventually_n}. This covers goals
+headed by a universal quantifier (even when an {ensures} sits underneath), an
+implication, an existential, an equivalence, a set inclusion, or another
+predicate. It also fails with a rewrite failure when the conclusion is an
+{ensures} triple rather than an {eventually} statement, because the rewrite
+that unfolds {eventually} does not apply. It fails with a rewrite failure as
+well on an {eventually_n} goal whose step count is not {0}.
+
+\EXAMPLE
+{
+  ...
+
+  `eventually x86
+   (\s'.
+        (read RIP s' = word (pc + 98) /\
+         read RAX s' = word ((a DIV 2 EXP n) MOD 2 EXP l)) /\
+        (MAYCHANGE [RIP; RDX; RCX; RAX; R8; R9; R10; R11] ,,
+         MAYCHANGE [CF; PF; AF; ZF; SF; OF] ,,
+         MAYCHANGE [events])
+        s0
+        s')
+   s12`
+
+  ===========================  ENSURES_FINAL_STATE_TAC
+
+  ...
+
+  `read RIP s12 = word (pc + 98) /\
+   read RAX s12 = word ((a DIV 2 EXP n) MOD 2 EXP l)`
+}
+
+\USES
+Use {ENSURES_FINAL_STATE_TAC} on an {eventually x86} goal whose postcondition
+pairs state facts with a {MAYCHANGE} frame. It reduces the goal to those state
+facts at the current state and discharges the frame from a matching {MAYCHANGE}
+assumption.
+
+\COMMENTS
+This entry covers only {eventually x86} goals whose postcondition is a lambda
+over a state variable, pairing a conjunction of state facts with a {MAYCHANGE}
+frame. On these goals the tactic always produces exactly one goal. A
+postcondition made only of {MAYCHANGE} conjuncts is not covered, so this entry
+does not say whether {ENSURES_FINAL_STATE_TAC} can close the goal outright.
+{ENSURES_FINAL_STATE_TAC} may behave differently with other step relations or
+postcondition forms.
+
+\LOCATION
+{common/relational.ml}
+
+\ENDDOC

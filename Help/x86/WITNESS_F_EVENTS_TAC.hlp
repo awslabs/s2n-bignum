@@ -1,0 +1,67 @@
+\DOC WITNESS_F_EVENTS_TAC
+
+\TYPE {WITNESS_F_EVENTS_TAC : thm -> tactic}
+
+\SYNOPSIS
+{WITNESS_F_EVENTS_TAC th_noexists} removes an existential over an event-trace
+function from the goal. It supplies as witness a lambda that calls the
+{f_events} function found in {th_noexists}, with its program-counter argument
+increased by 4.
+
+\DESCRIBE
+The witness is built from the argument {th_noexists : thm}. The tactic looks in
+the conclusion of {th_noexists} for an application of a function named
+{f_events}. Only the first application that {find_term} finds is used, so if
+that is a partial application of {f_events}, the lambda has only that many
+parameters and, when {pc} is not among its arguments, no {+ 4}. The witness is
+a lambda over one parameter per argument of that application. Its body applies
+that function to the parameters, with {+ 4} added to the parameter named {pc}.
+The shift applies only to an argument that is a variable named {pc}, and that
+parameter is the theorem's own {pc} variable. When no argument is such a
+variable, no {+ 4} is added. Each other parameter is a fresh generated variable
+passed through unchanged. A theorem taken from a related routine produces the
+same witness shape on a goal from another routine.
+
+On an existential goal, the existential is removed and the lambda is
+substituted into the body:
+{
+                 A ?- ?f. t[f]
+   =========================================================== WITNESS_F_EVENTS_TAC th_noexists
+      A ?- t[(\x1 ... pc ... xn. f_events x1 ... (pc + 4) ... xn)]
+}
+\noindent The {x1 ... xn} are fresh generated variables. Where the lambda is
+applied to the goal's arguments, it is left unreduced, with no beta-reduction.
+The tactic does not check the name of the existential variable: it instantiates
+the outermost existential and leaves any inner existentials in place. When the
+conclusion is not an existential, the goal is returned unchanged as a single
+subgoal. This holds for universally quantified {ensures} goals, {eventually}
+goals, implications and other plain terms, with or without assumptions.
+
+\FAILURE
+On an existential goal, {WITNESS_F_EVENTS_TAC} fails with {find_term} when the
+conclusion of {th_noexists} has no application of something named {f_events}.
+It fails with {mk_binary} when the {pc} argument of that application has a type
+other than {:num}. It fails in {EXISTS_TAC} when the type of the witness does
+not match the type of the existential variable.
+
+\USES
+Use it on an x86 {ensures} goal quantified over an event function, to
+instantiate that function with the shifted {f_events} call taken from an
+existing specification theorem.
+
+\COMMENTS
+Only existential goals of one form are covered here. They are x86 {ensures}
+specifications quantified over an event function, whose postcondition says the
+new events equal that function applied to the routine's arguments. In them, the
+existential variable and the function in {th_noexists} are both named
+{f_events}, and the bound program-counter variable is named {pc}. Where the
+statement of {th_noexists} is known in the cases covered, it is a universally
+quantified {ensures} specification with no existential. In the cases covered,
+{f_events} is applied in it to the routine's pointer arguments, {pc}, an
+adjusted stack pointer and the return address. {WITNESS_F_EVENTS_TAC} may
+behave differently on other goals.
+
+\LOCATION
+{x86/proofs/x86.ml}
+
+\ENDDOC

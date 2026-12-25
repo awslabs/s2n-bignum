@@ -1,0 +1,65 @@
+\DOC REABBREV_TAC
+
+\TYPE {REABBREV_TAC : term -> tactic}
+
+\SYNOPSIS
+{REABBREV_TAC tm}, where {tm} has the form {v = t}, abbreviates the term {t} as
+a new variable {v} in the goal and in every assumption, and flips any
+assumption that gave {t} a value so that it reads {s = v}.
+
+\DESCRIBE
+The argument {tm} is a term, an equation {v = t}. Its left side {v} is the name
+of the new variable and its right side {t} is the term to abbreviate. The
+argument may also be written as {modterm} applied to a fixed term. That
+expression can supply different equations in different calls, for example
+abbreviating different registers under different variable names, so the {v} and
+{t} it supplies are not fixed by the expression. How they are chosen is not
+specified.
+
+Every occurrence of {t} in the conclusion and in the assumptions is replaced by
+{v}, and assumptions that merely contain {t} are rewritten in place. The
+assumption {t = v} is added. An assumption of the form {t = s} becomes {v = s}
+after the rewrite. It is then removed and re-added flipped, as {s = v}, after
+the abbreviation. A flipped assumption loses its label. Only assumptions with
+{t} on the left are flipped: an assumption {s = t} becomes {s = v} and keeps
+that orientation. Subterms that only look like {t} are left alone, for example
+a read of the same register in a different, bound state. If {t} does not occur
+anywhere and the conclusion is not {T}, the only change is the added assumption
+{t = v}.
+{
+                    A ?- u
+   ==========================================  REABBREV_TAC `v = t`
+    A', t = v, s1 = v, ..., sk = v ?- u[v/t]
+}
+\noindent Here, for a conclusion {u} other than {T}, {A'} is {A} with {t}
+replaced by {v} and with the assumptions {t = s1}, ..., {t = sk} removed. {k}
+may be zero.
+
+\FAILURE
+{REABBREV_TAC} fails when the chosen variable {v} already occurs free in the
+conclusion or in some assumption. The failure is raised inside the {ABBREV_TAC}
+step that the tactic runs, and the goal is left unchanged. It also fails, with
+{dest_eq}, when the argument is not an equation. When an assumption becomes
+{v = v} after the rewrite, for example a reflexive assumption {t = t}, and the
+conclusion is not {T}, the flipping repeats without end and the tactic fails
+with a stack overflow.
+
+\USES
+Use it to name a term, typically a register or memory read in some state, by a
+fresh variable throughout the goal and its assumptions. It keeps a defining
+assumption {t = v} and reorients existing value assumptions to {s = v}.
+
+\COMMENTS
+In the cases described here, {v} is always a variable and {t} is usually a
+register or memory read, though other terms also occur. The goals are of two
+kinds. Some are symbolic-execution goals from machine-code proofs, and in those
+{k} was one. The others are goals in which {k} was zero, because they had no
+assumption giving {t} a value or no assumptions at all. The failure causes
+described are a {v} that already occurs free, an argument that is not an
+equation, and an assumption that becomes {v = v}. {REABBREV_TAC} may behave
+differently on other goals.
+
+\LOCATION
+{common/misc.ml}
+
+\ENDDOC

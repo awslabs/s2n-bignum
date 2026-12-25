@@ -1,0 +1,65 @@
+\DOC MAYCHANGE_STATE_UPDATE_TAC
+
+\TYPE {MAYCHANGE_STATE_UPDATE_TAC : tactic}
+
+\SYNOPSIS
+{MAYCHANGE_STATE_UPDATE_TAC} takes a goal whose conclusion is an implication
+from a state-update equation, and replaces the {MAYCHANGE} assumption about the
+old state with one about the new state, extended by the components the update
+writes.
+
+\DESCRIBE
+{MAYCHANGE_STATE_UPDATE_TAC} takes no arguments. It applies to a goal whose
+conclusion has the form {write c_n y_n (... (write c_1 y_1 s) ...) = s' ==> t}
+and whose assumptions include one of the form {M s0 s} built with {MAYCHANGE}.
+It removes that assumption and adds one stating the extended {MAYCHANGE} about
+{s'}:
+{
+      M s0 s, A ?- write c_n y_n (... (write c_1 y_1 s) ...) = s' ==> t
+      ==================================================================  MAYCHANGE_STATE_UPDATE_TAC
+      (M ,, MAYCHANGE [c_i1] ,, ... ,, MAYCHANGE [c_ik]) s0 s', A
+           ?- write c_n y_n (... (write c_1 y_1 s) ...) = s' ==> t
+}
+\noindent The conclusion, implication included, is unchanged. The written
+components are appended one at a time, innermost write first. A component that
+occurs in {M} as the same term, once the {MAYCHANGE} lists are expanded, or one
+that is written twice, may get no new {MAYCHANGE} entry. This check compares
+terms and not their meaning, so a group such as {SOME_FLAGS} does not absorb
+its members: {MAYCHANGE SOME_FLAGS s0 s} with {write NF T s = s'} gives
+{(MAYCHANGE SOME_FLAGS ,, MAYCHANGE [NF]) s0 s'}. If {M} is a single
+{MAYCHANGE} list that contains every written component, the new assumption is
+just {M s0 s'}. An antecedent with no write at all, {s = s'}, is accepted and
+also gives {M s0 s'}. If {M} is {MAYCHANGE []}, it is dropped and the new
+assumption starts with the first written component. A label on the {MAYCHANGE}
+assumption is lost, because the new assumption is added without a label. All
+other assumptions in {A} are kept as they were, including labelled assumptions,
+duplicates, and assumptions that mention unrelated states.
+
+\FAILURE
+{MAYCHANGE_STATE_UPDATE_TAC} fails when the conclusion is neither an
+implication nor a negation, for example an equation, an {eventually} goal with
+no antecedent, or a universally quantified formula. A negated conclusion {~(e)}
+is accepted and comes back as {e ==> F}. It also fails with the message
+{tryfind} when the conclusion is an implication but no assumption contains
+{MAYCHANGE}. This includes a goal with no assumptions at all, and a goal that
+has its other assumptions but lacks the {MAYCHANGE} one. It also fails with
+{tryfind} when the antecedent is not an equation, or when the innermost state
+of the write chain is not the state in the {MAYCHANGE} assumption.
+
+\USES
+Use {MAYCHANGE_STATE_UPDATE_TAC} on a goal whose antecedent is a state-update
+equation, to carry the {MAYCHANGE} assumption forward from the old state to the
+new state {s'}, adding the components the update writes.
+
+\COMMENTS
+This entry covers only ARM machine-state proofs. In these goals the
+state-update equation is the antecedent of an {eventually arm} goal, and the
+{MAYCHANGE} assumption relates the start state {s0} to the innermost state of
+the write chain. It also covers only goals with exactly one assumption
+containing {MAYCHANGE}. When there are several such assumptions, the order in
+which {MAYCHANGE_STATE_UPDATE_TAC} tries them is not described here.
+
+\LOCATION
+{common/relational.ml}
+
+\ENDDOC

@@ -1,0 +1,68 @@
+\DOC ENSURES_INIT_TAC
+
+\TYPE {ENSURES_INIT_TAC : string -> tactic}
+
+\SYNOPSIS
+{ENSURES_INIT_TAC sname} opens an {ensures} (or {ensures_n}) goal: it names the
+initial state, assumes the conjuncts of the precondition and a trivial
+{MAYCHANGE [] s0 s0} fact at that state, and leaves an {eventually} (or
+{eventually_n}) goal starting from that state.
+
+\DESCRIBE
+The argument {sname : string} is the name of the new state variable, written
+{s0} below. The variable {s0} occurs only in the resulting goal, in the new
+assumptions and as the starting state of the new conclusion. Exactly one goal
+is produced. For an {ensures} conclusion:
+{
+   A ?- ensures step (\s. p1 s /\ ... /\ pk s) (\s. q s) c
+   ======================================================================================  ENSURES_INIT_TAC "s0"
+   A, p1 s0, ..., pk s0, MAYCHANGE [] s0 s0 ?- eventually step (\s'. q s' /\ c s0 s') s0
+}
+\noindent For an {ensures_n} conclusion with step-count function {\s. n}, the
+new conclusion is {eventually_n step n (\s'. q s' /\ c s0 s') s0}, where the
+count has been applied to {s0} and beta-reduced. The precondition is split all
+the way down, including nested conjunctions. Each conjunct becomes its own
+assumption with {s0} in place of the bound state. Duplicate conjuncts become
+duplicate assumptions. A precondition that lacks some of its usual conjuncts is
+handled in the same way. A precondition that is not a lambda abstraction, such
+as a variable {P}, gives the single assumption {P s0}. The existing assumptions
+{A} are kept unchanged. The postcondition and the frame {c} are also kept as
+they are, except that the bound state is renamed {s'}, the frame is applied to
+{s0} and {s'}, and beta-redexes inside them are reduced. {BETA_TAC} is applied
+to the whole conclusion, so any beta-redex inside the postcondition, the frame
+or the step count is reduced as well, for example
+{(\x. x = word 4) (read PC s')} becomes {read PC s' = word 4}. The bound state
+in the new conclusion is named {s'}, except when a variable {s'} of the state
+type occurs free in the postcondition or in the frame, in which case it is
+named {s''}.
+
+\FAILURE
+{ENSURES_INIT_TAC} fails when the head of the conclusion is not {ensures},
+{eventually}, {ensures_n} or {eventually_n}. This includes ordinary arithmetic
+or logical goals, and {ensures} statements still under outer universal
+quantifiers and implications. It also fails when the conclusion is already an
+{eventually} goal: such a goal passes the head check, but the step that unfolds
+{ensures} cannot rewrite it. Finally, it fails with
+{X_GEN_TAC: invalid variable} when a variable named {sname} of the state type
+already occurs free in the assumptions or in the conclusion (for example in the
+postcondition), because the new state variable cannot then be introduced; a
+free variable of that name with another type, such as {s0:num}, does not cause
+a failure.
+
+\USES
+Use it as the opening step on an {ensures} or {ensures_n} goal, to turn it into
+an {eventually} or {eventually_n} goal from a named initial state whose
+precondition facts are available as assumptions.
+
+\COMMENTS
+Only the value {"s0"} for {sname} is covered here, and only goals whose machine
+argument {step} is the ARM machine constant. {ENSURES_INIT_TAC} may behave
+differently with other names or machines.
+
+\LOCATION
+{common/relational.ml}
+
+These proof files define their own version:
+{x86/proofs/mlkem_reduce.ml}
+
+\ENDDOC

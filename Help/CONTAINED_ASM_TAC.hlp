@@ -1,0 +1,89 @@
+\DOC CONTAINED_ASM_TAC
+
+\TYPE {CONTAINED_ASM_TAC : tactic}
+
+\SYNOPSIS
+{CONTAINED_ASM_TAC} proves a goal {contained_modulo (2 EXP 64) (val t,l1) (val
+u,l2)}, which says one memory region lies inside another, by unfolding the
+64-bit word arithmetic in the start addresses and proving the remaining bounds
+by linear arithmetic from the goal's numeric assumptions.
+
+\DESCRIBE
+{CONTAINED_ASM_TAC} takes no arguments. It is defined locally in
+{arm/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}, not in the common library. It
+first rewrites both start addresses into plain sums such as {val a + k}. It
+then tries three ways of proving that the inner region lies inside the outer
+one. If both regions start at the same address, it proves that the inner length
+is at most the outer one, or that the outer length is at least {2 EXP 64}. If
+the inner region starts at the outer start {a} plus an offset {k}, it proves
+{k + l1 <= l2}. Otherwise it proves the two-sided bound {val b <= start /\
+start + l1 <= val b + l2}, where {val b} is the outer start.
+
+The arithmetic step uses only those assumptions that are {=}, {<}, {<=}, {>} or
+{>=} comparisons on {:num}, or negations of such comparisons, and that mention
+no {word}, {read} or similar constants, and it turns {~(n = 0)} into {1 <= n}.
+When the arithmetic step fails, the exception text lists exactly these
+assumptions, together with the goal of the last alternative, the two-sided
+bound, even when both regions have the same base. The assumptions of the goal
+are not changed. Duplicated assumptions, an unrelated added assumption and
+assumption labels make no difference. The tactic still succeeds when one bound
+that can also be derived from other assumptions is removed.
+{
+   A ?- contained_modulo (2 EXP 64) (val t,l1) (val u,l2)
+   ======================================================  CONTAINED_ASM_TAC
+}
+\noindent The goal is closed with no subgoals.
+
+\FAILURE
+{CONTAINED_ASM_TAC} fails with an arithmetic failure in two cases. The first is
+when the inner region's start address is not syntactically the outer region's
+start plus an offset, and the numeric assumptions do not give the two-sided
+bound, such as {val b <= val a} and {val a + l1 <= val b + l2}. Examples are a
+different buffer, or a variable that equals an offset address only through an
+assumption about words. The second is when the bases match but the numeric
+assumptions do not suffice for the length bound, for example when there are no
+assumptions at all. Only {word_add} and {word} are unfolded in the start
+addresses, so a goal whose two different start addresses use {word_sub} can
+fail even when the regions are nested. The start addresses are compared as
+plain sums with no reduction modulo {2 EXP 64}, so a goal that holds only by
+wrap-around, such as an outer start {word_add a (word k)} with a large constant
+{k} that stands for a negative offset, fails. It fails at its first rewriting
+step when the conclusion is not a {contained_modulo} statement. It has also
+failed with an arithmetic failure on two goals with a constant offset inside a
+single outer region with the same base, where the bound was true by itself. The
+reason for these failures is not known.
+
+\EXAMPLE
+{
+  ...
+
+  `contained_modulo (2 EXP 64) (val (word_add table (word (16 * val idx1))),16)
+   (val table,4096)`
+
+  =====================  CONTAINED_ASM_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use {CONTAINED_ASM_TAC} to close region-containment goals on 64-bit addresses
+where the inner region is the outer start plus an offset, and the length bound
+follows by linear arithmetic from numeric assumptions.
+
+\COMMENTS
+This entry covers only goals whose modulus is {2 EXP 64} and whose addresses
+are {val} of 64-bit words. Success is described only for goals where the inner
+region starts at the outer region's start plus a scaled index or length, with
+the bound following from numeric bounds in the assumptions. {CONTAINED_ASM_TAC}
+may behave differently on other goals.
+
+\LOCATION
+{common/consttime.ml}
+
+These proof files define their own version:
+{arm/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
+{arm/proofs/mldsa_rej_uniform_eta2_VARIABLE_TIME.ml}
+{arm/proofs/mldsa_rej_uniform_eta4_VARIABLE_TIME.ml}
+{x86/proofs/mldsa_rej_uniform_VARIABLE_TIME.ml}
+
+\ENDDOC

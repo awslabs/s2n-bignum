@@ -1,0 +1,86 @@
+\DOC EQUIV_TRANS_GEN_TAC
+
+\TYPE {EQUIV_TRANS_GEN_TAC : thm * thm -> thm * thm * thm -> thm -> (thm * 'a) * (thm * 'b) * (thm * 'c) -> tactic}
+
+\SYNOPSIS
+{EQUIV_TRANS_GEN_TAC} closes an {ensures2} equivalence goal between a first and
+a third program by chaining two {ensures2} theorems through an intermediate
+program: one relates the first program to the intermediate one, the other
+relates the intermediate one to the third.
+
+\DESCRIBE
+The tactic takes the following arguments.
+
+- {(equiv1_th, equiv2_th) : thm * thm} are the two equivalence theorems. The
+first is specialised at program counters {pc}/{pc3} and the second at
+{pc3}/{pc2}, and the two are then joined. The names are fixed: the goal must
+use the variables {pc}, {pc2} and {pc3} of type {num}, and the first two
+universally quantified variables of each equivalence theorem must be its two
+program counters. - {(eq1_in_state_th, eq2_in_state_th, eq_main_in_state_th) :
+thm * thm * thm} are definitions of the state-equality preconditions of the
+first step, the second step and the goal. The third is the definition of the
+goal's precondition relation. The tactic rewrites with these to show that the
+goal's precondition gives both step preconditions for a constructed
+intermediate state. - {eq_out_state_trans_th : thm} is a transitivity lemma. It
+states that the two step postcondition relations imply the goal's postcondition
+relation, possibly with further hypotheses such as equality of some extra
+registers between the intermediate and final states. The tactic passes it to
+{ASM_MESON_TAC} to derive the goal's postcondition. -
+{(P1_EXEC, P2_EXEC, P3_EXEC)} are pairs, one per program. The first component
+of each is a theorem {LENGTH mc = n} giving that program's machine-code length.
+The intermediate program's code {mc} is taken from the left-hand side of
+{P2_EXEC}'s length theorem. The second components are not used and may be of
+any type, for example {()}.
+
+The goal has the form {A ?- ensures2 arm P Q R C1 C2}. The assumptions {A}
+contain {ALL (nonoverlapping ...)} facts about the memory regions of the three
+programs, with the intermediate program loaded at {pc3}. They also contain
+alignment and size facts.
+
+The tactic proceeds as follows:
+
+1. It chains the two equivalences. 2. It uses the code-length theorems to split
+the nonoverlapping assumptions into separate facts. 3. It weakens the goal to
+the chained theorem. 4. It discharges three side conditions:    - The goal's
+precondition gives the combined precondition. The witness is the second
+program's state with the intermediate code written at {pc3} and {PC} set to
+{pc3}.    - The goal's postcondition follows from the two step postconditions
+by {eq_out_state_trans_th}.    - The goal's {MAYCHANGE} frame covers the
+combined frames, when the two are identical.
+{
+   A ?- ensures2 arm P Q R C1 C2
+   ============================== EQUIV_TRANS_GEN_TAC (equiv1_th, equiv2_th) (eq1_in_state_th, eq2_in_state_th, eq_main_in_state_th) eq_out_state_trans_th (P1_EXEC, P2_EXEC, P3_EXEC)
+   (no subgoals)
+}
+
+\FAILURE
+{EQUIV_TRANS_GEN_TAC} fails when an antecedent of a specialised equivalence
+theorem (its nonoverlapping side condition) is not proved from the assumptions
+by {NONOVERLAPPING_TAC}, for instance when the theorem's antecedent uses
+numeric lengths while the assumptions use {LENGTH mc}. It fails when the two
+equivalences do not chain, that is when the second-program frame or step
+function of {equiv1_th} differs from the first-program frame or step function
+of {equiv2_th}, and when the goal's step functions are not the first-program
+one of {equiv1_th} and the second-program one of {equiv2_th}, since only the
+pre- and postconditions and the frame are weakened. It also fails, after
+printing the remaining goal, when the proof of the goal's precondition does not
+finish, for instance when {4 divides val (word pc3)} is not among the
+assumptions, so that {aligned_bytes_loaded} of the constructed intermediate
+state cannot be proved.
+
+\USES
+Use it to prove an {ensures2} equivalence between two programs by composing two
+existing equivalences through an intermediate program, given the precondition
+definitions, a postcondition transitivity lemma and the code-length theorems.
+
+\COMMENTS
+Only the closing outcome is described here, with no argument variation that
+changes the result. It covers goals where the main program starts at {pc}, the
+second program starts at {pc2}, the intermediate program is at {pc3}, and the
+assumptions have the shape given above. {EQUIV_TRANS_GEN_TAC} may behave
+differently on other goals.
+
+\LOCATION
+{arm/proofs/equiv.ml}
+
+\ENDDOC

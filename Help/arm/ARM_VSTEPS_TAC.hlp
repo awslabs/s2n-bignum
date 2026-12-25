@@ -1,0 +1,85 @@
+\DOC ARM_VSTEPS_TAC
+
+\TYPE {ARM_VSTEPS_TAC : thm * (thm option array) -> int list -> tactic}
+
+\SYNOPSIS
+{ARM_VSTEPS_TAC th snums} symbolically executes one ARM instruction for each
+number in {snums}, moving the goal's state forward to a fresh state variable
+named {s} followed by that number and recording the facts about each new state
+as assumptions.
+
+\DESCRIBE
+{th : thm * (thm option array)} is the program's execution theorem. Its first
+component states the length of the machine-code program, and in successful uses
+it is for the same program that the goal's code-loaded assumption and
+conclusion refer to.
+
+{snums : int list} gives the new states in order. Each number {n} makes one
+step and names the resulting state {s} followed by {n}. A range such as {3--5}
+gives three steps, through states 3, 4 and 5. A list such as {[218; 219]} gives
+two steps, and the numbers need not be consecutive. With {[]} no step is made
+and the goal is returned unchanged.
+
+The conclusion has the form {eventually arm P s}, where {s} is the current
+state. The result is exactly one subgoal, in which {sk} is the state named by
+the last number in {snums} and {P} is unchanged:
+{
+          A ?- eventually arm P s
+     ================================  ARM_VSTEPS_TAC th snums
+         A' ?- eventually arm P sk
+}
+\noindent A conclusion {eventually_n arm n P s} with a numeral {n} is also
+accepted, and each step lowers {n} by one.
+
+Each step from a state {si} to the next state {sj} changes the assumptions as
+follows. It removes the most recently added code-loaded assumption
+({aligned_bytes_loaded si ...}) and the {MAYCHANGE ... s0 si} assumption, and
+adds a code-loaded assumption for {sj}. It carries the {read ... si}
+assumptions over to {sj}, including duplicates: an assumption present twice is
+carried twice. An assumption about a register or other component that the
+instruction writes is dropped and not carried over, and so is a memory
+assumption whose non-overlap with the memory written by a store cannot be
+proved from the assumptions. It adds a new program-counter value, together with
+new values for the registers, flags, memory and event list that the instruction
+writes. Inputs in these values are written in terms of earlier facts, or as
+{read R si} when no assumption gives the value of {R}. It also adds a
+{MAYCHANGE ... s0 sj} assumption, extended with the components that were
+written. Assumptions about earlier states are kept, so assumptions accumulate
+for every intermediate state.
+
+\FAILURE
+{ARM_VSTEPS_TAC} fails when it cannot find the facts it needs to decode the
+next instruction. This happens when the goal has no assumptions at all, and
+when the code-loaded assumption names a different program from {th}. The
+program counter is taken from the most recently added {read PC} assumption
+whatever state it is about, and the tactic fails when that assumption is about
+a state other than the current one. It fails when a code-loaded assumption for
+some other state was added after the current state's one: that later assumption
+is taken, and the tactic then cannot prove that the step leaves the program
+code unchanged. A store fails, with the message that the updates could not be
+proved not to modify the program code, unless the assumptions prove that the
+written memory does not overlap the code, for example with an assumption
+{nonoverlapping (word pc,len) (addr,n)}. It fails with the message that the
+equality between two states is ill-formed when the effect of the decoded
+instruction depends on a condition that the assumptions do not settle, for
+example a load through {SP} with no assumption that {SP} is 16-byte aligned. It
+fails when the {MAYCHANGE} assumption for the current state is missing. It
+fails when the conclusion is neither an {eventually} nor an {eventually_n}
+goal. It fails when a state name requested through {snums} is already a free
+variable of the goal, both when that name is the current state in the
+conclusion and when it is a state mentioned only in the assumptions.
+
+\USES
+Use {ARM_VSTEPS_TAC} to step an {eventually arm P s} goal forward through a
+chosen number of ARM instructions, accumulating as assumptions the facts about
+each new machine state.
+
+\COMMENTS
+This entry covers only {eventually arm} goals from Montgomery-arithmetic bignum
+routines, in which the code-loaded and program-counter facts come from the
+assumptions. {ARM_VSTEPS_TAC} may behave differently on other goals.
+
+\LOCATION
+{arm/proofs/arm.ml}
+
+\ENDDOC

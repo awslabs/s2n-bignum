@@ -1,0 +1,68 @@
+\DOC GHOST_INTRO_TAC
+
+\TYPE {GHOST_INTRO_TAC : term -> term -> tactic}
+
+\SYNOPSIS
+{GHOST_INTRO_TAC t comp} replaces the value of the state function {comp} in the
+precondition of an {ensures} goal with a new variable {t}, and adds the
+equation {comp s = t} as a conjunct of the precondition.
+
+\DESCRIBE
+{t} is a term: the new variable. Its name and type appear in the result, and
+its type is the type of {comp}'s value, of any type, for example a word of any
+width (such as a 64-bit or a 128-bit word), a {num} or a {bool}. {comp} is a
+term giving a function from the machine state. Any term of type state to value
+is accepted, for example a partial application, such as a register or flag read
+or a {bignum_from_memory (...)} read, a variable of function type, or a lambda
+{\s. ...}. {comp} determines which state-dependent subterm is abstracted. Its
+applied form {comp s} is the left-hand side of the added equation, beta-reduced
+when {comp} is a lambda. The tactic produces exactly one goal:
+{
+        A ?- ensures step (\s. P[comp s]) post frame
+   ==========================================================  GHOST_INTRO_TAC t comp
+        A ?- ensures step (\s. P[t] /\ comp s = t) post frame
+}
+\noindent Every occurrence of {comp s} in the precondition becomes {t},
+including occurrences inside existentials, tuples and lists. If {comp s} does
+not occur, no subterm is replaced, and the precondition changes only by the new
+conjunct and the flattening described next. Nested conjunctions in the
+precondition are flattened into one right-associated chain, and {comp s = t} is
+the last conjunct. When {comp} is boolean, the equation prints as
+{(comp s <=> t)}. The postcondition, the frame and the assumptions are
+unchanged, and the assumptions keep any labels they have. On an {ensures_n}
+goal the tactic works in the same way: the precondition is changed as above and
+the step count is unchanged.
+
+\FAILURE
+{GHOST_INTRO_TAC} fails in the following cases. It fails when the goal's
+conclusion is not headed by {ensures} or {ensures_n}. This includes ordinary
+arithmetic or logical goals, and also an {ensures} statement wrapped in
+universal quantifiers. On an {eventually} goal it fails with
+{MATCH_MP_TAC: No match}. It fails with {MATCH_MP_TAC: No match} when the
+precondition is not a literal lambda, for example when it is a variable. It
+fails with {X_GEN_TAC: not a variable} when {t} is not a variable, and with
+{X_GEN_TAC: expected type ...} when the type of {t} differs from the type of
+{comp}'s value. It fails to introduce {t} as the new variable when {t} already
+occurs free in the goal, either in the conclusion or in an assumption. It fails
+with a type-instantiation failure when {comp} is not of function type (for
+example, a plain number), because it cannot then be fitted to the precondition.
+It also fails when the {comp} argument is text that does not parse as a term;
+this failure comes from the argument itself.
+
+\USES
+Use it on an {ensures} goal to give a state-dependent value in the
+precondition, such as a register, flag or bignum memory read, a fresh name {t},
+with its defining equation recorded in the precondition.
+
+\COMMENTS
+This entry covers only goals whose step relation is {x86}, and successful
+behaviour is described only for goals whose conclusion is a bare {ensures}
+statement. {GHOST_INTRO_TAC} may behave differently on other goals.
+
+\LOCATION
+{common/relational.ml}
+
+These proof files define their own version:
+{x86/proofs/mlkem_reduce.ml}
+
+\ENDDOC

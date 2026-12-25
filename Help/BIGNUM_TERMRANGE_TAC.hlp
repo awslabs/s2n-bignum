@@ -1,0 +1,64 @@
+\DOC BIGNUM_TERMRANGE_TAC
+
+\TYPE {BIGNUM_TERMRANGE_TAC : term -> term -> tactic}
+
+\SYNOPSIS
+{BIGNUM_TERMRANGE_TAC k m} adds the assumption {m < 2 EXP (64 * k)} to an
+{ensures} goal whose precondition states that a {k}-digit bignum read from
+memory equals {m}.
+
+\DESCRIBE
+The argument {k : term} is the digit count. It is a {num} term and becomes the
+{k} in the bound {2 EXP (64 * k)}. The argument {m : term} is the {num} value
+being bounded and is the left-hand side of the added assumption. On success
+there is always exactly one subgoal:
+{
+                   A ?- t
+   ========================================  BIGNUM_TERMRANGE_TAC k m
+       A, m < 2 EXP (64 * k) ?- t
+}
+\noindent The bound is not simplified: with {k} given as {4} it reads
+{m < 2 EXP (64 * 4)}. The existing assumptions keep their labels. The new
+assumption is added even when an identical one is already present, so the goal
+can end up holding it twice. The tactic also applies to {ensures_n} goals in
+the same way. Internally the tactic splits on the fact that either
+{m < 2 EXP (64 * k)} or no memory state has {bignum_from_memory (x,k) s = m}.
+In the second case it rewrites with that fact and {ENSURES_TRIVIAL} (or
+{ENSURES_N_TRIVIAL} for {ensures_n} goals), and that branch must close at once.
+This works when the precondition contains that conjunct in either orientation:
+rewriting turns the conjunct false, which leaves a trivially true {ensures}. It
+also works when the precondition rewrites to {F} without that fact, as
+{\s. read RIP s = word pc /\ F} does; the tactic then succeeds with no bignum
+conjunct and adds the bound on whatever {k} and {m} are given, even when they
+do not occur in the goal. The tactic still succeeds after an unrelated conjunct
+has been removed.
+
+\FAILURE
+{BIGNUM_TERMRANGE_TAC} fails at its final {NO_TAC} check on {ensures} goals
+whose precondition has no conjunct {bignum_from_memory (x,k) s = m} or
+{m = bignum_from_memory (x,k) s} matching the given arguments and does not
+otherwise rewrite to {F}, because the branch that should close does not. This
+happens when the precondition reads a bignum with a different digit count from
+{k}, for example when a numeral is given where the goal uses a variable, or
+when some unrelated term is given as {k}. It also happens when that conjunct
+has been removed. The tactic also fails on goals that are not {ensures},
+{ensures_n}, {eventually} or {eventually_n} statements. Such a failure says
+that the term is neither {ensures}, {eventually}, {ensures_n} nor
+{eventually_n}. It fails with {SPECL}, whatever the goal, when {k} or {m} does
+not have type {num}, for example when an unannotated variable such as {k} or
+{a} is given and gets an invented type variable.
+
+\USES
+Use it on an {ensures} goal whose precondition reads a {k}-digit bignum from
+memory as {m}, to obtain the bound {m < 2 EXP (64 * k)} as an assumption.
+
+\COMMENTS
+Only one kind of successful outcome is described here: x86 {ensures} goals
+whose precondition carries the matching {bignum_from_memory} conjunct, with {k}
+given as either a variable or the numeral {4}. {BIGNUM_TERMRANGE_TAC} may
+behave differently on other goals.
+
+\LOCATION
+{common/bignum.ml}
+
+\ENDDOC

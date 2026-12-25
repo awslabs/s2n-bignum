@@ -1,0 +1,115 @@
+\DOC ACCUMULATOR_POP_ASSUM_LIST
+
+\TYPE {ACCUMULATOR_POP_ASSUM_LIST : ((thm list) -> tactic) -> tactic}
+
+\SYNOPSIS
+{ACCUMULATOR_POP_ASSUM_LIST ttac} removes every assumption that is a real
+carry/accumulator equation {&2 pow 64 * c + h = x} or
+{--(&2 pow 64) * c + h = x}, puts all other assumptions back, rewrites the
+right-hand sides of the removed equations, and passes the rewritten list to
+{ttac}.
+
+\DESCRIBE
+The argument {ttac : (thm list) -> tactic} receives the list of removed and
+rewritten equations and decides what becomes of them. Typical arguments are
+{K ALL_TAC}, which discards them, and {MP_TAC o end_itlist CONJ}, which
+conjoins them into an antecedent of the goal. Others first apply a rule such as
+{DESUM_RULE}, {DECARRY_RULE} or {DECARRY_RULE'} and then conjoin, or use
+{chop_list} / {rev} to select part of the list before conjoining. An argument
+{STRIP_ASSUME_TAC o ...} conjoins the rule's output and adds it back as new
+assumptions. Finally, {ttac} may be a full arithmetic proof that closes the
+goal.
+
+The tactic pops all assumptions. Each one whose conclusion matches either carry
+pattern, with {c}, {h} and {x} real, is set aside. The equations described as
+matching are carry/sum chains and product equations {&2 pow 64 * &(val hi) +
+&(val lo) = ...}. Duplicate copies of an equation are all removed and all
+passed on. The match is syntactic: an equation in the reversed orientation
+{x = &2 pow 64 * c + h}, or one with the power written as the numeral
+{&18446744073709551616}, is not set aside and stays among the assumptions.
+
+All other assumptions are re-added in their original order, and they lose any
+labels they had. An assumption put back this way may appear as both removed and
+added.
+
+The right-hand side of each set-aside equation is rewritten:
+
+1. {val (word (bitval b))} becomes {bitval b}. 2. {val (word 0)} and
+{val (word 1)} become numerals. 3. {&(val (word_neg (word (bitval b))))}
+becomes {(&2 pow 64 - &1) * &(bitval b)}. 4. {&(val (word_not x))} becomes
+{&2 pow 64 - &1 - &(val x)}.
+
+Rewrites 3 and 4 apply only to words of type {:int64}, while rewrites 1 and 2
+apply at any word width.
+
+The list is passed to {ttac} with the most recently added assumption first. A
+plain {end_itlist CONJ} therefore lists the equations from the last printed
+assumption back to the first.
+
+With {MP_TAC o end_itlist CONJ}, let {A'} be {A} without the carry equations
+and let {e1}, ..., {en} be the rewritten equations:
+{
+       A ?- t
+   ================================  ACCUMULATOR_POP_ASSUM_LIST (MP_TAC o end_itlist CONJ)
+       A' ?- e1 /\ ... /\ en ==> t
+}
+\noindent When a rule is applied before conjoining, the {ei} are the rule's
+transformed equations. With {K ALL_TAC} the equations are simply dropped, and
+when no assumption matches, the goal comes back unchanged except that the
+assumptions lose their labels. With {STRIP_ASSUME_TAC o ...} the transformed
+facts become new assumptions. With a large arithmetic {ttac} the goal is
+closed. A successful application leaves the goals that {ttac} produces: exactly
+one goal or none with the arguments above, and more with an argument such as
+{K CONJ_TAC} on a conjunction.
+
+\FAILURE
+{ACCUMULATOR_POP_ASSUM_LIST ttac} fails when no assumption has the carry form
+and {ttac} cannot handle an empty list. This happens with arguments that
+conjoin the list using {end_itlist CONJ}, so the error comes from the argument
+rather than from the tactic itself. The same goals succeed with {K ALL_TAC}.
+More generally, {ACCUMULATOR_POP_ASSUM_LIST ttac} fails whenever the tactic
+{ttac} returns fails on the goal, with no recovery.
+
+\EXAMPLE
+{
+  ...
+
+  `integer
+   (((&2 pow 128 * (&(val sum_s24) + &2 pow 64 * &(val sum_s25)) +
+      &(val mullo_s3) +
+      &2 pow 64 * &(val sum_s22)) -
+     (&(val x_0) * &(val y_0) +
+      &2 pow 64 pow 2 * &(val x_1) * &(val y_1) +
+      &2 pow 64 *
+      (&(val x_0) * &(val y_0) +
+       &(val x_1) * &(val y_1) +
+       -- &1 pow bitval (val y_1 <= val y_0 <=> val x_1 < val x_0) *
+       abs (&(val x_1) - &(val x_0)) *
+       abs (&(val y_0) - &(val y_1))))) /
+    &2 pow 256 +
+    &0)`
+
+  ============  ACCUMULATOR_POP_ASSUM_LIST (fun thl -> MP_TAC(end_itlist CONJ(rev thl)) THEN REWRITE_TAC[WORD_XOR_MASK] THEN REWRITE_TAC[REAL_OF_NUM_LT; REAL_OF_NUM_LE; GSYM NOT_LE] THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[BITVAL_CLAUSES] THEN CONV_TAC(DEPTH_CONV WORD_NUM_RED_CONV) THEN REWRITE_TAC[REAL_VAL_WORD_NOT; DIMINDEX_64] THEN DISCH_THEN(MP_TAC o end_itlist CONJ o DESUM_RULE o CONJUNCTS) THEN DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN CONV_TAC(RAND_CONV REAL_POLY_CONV) THEN REWRITE_TAC(filter(is_ratconst o rand o concl) (DECARRY_RULE thl)) THEN REAL_INTEGER_TAC)
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to collect the carry and accumulator equations among a goal's
+assumptions, typically from symbolic simulation of arm code, so that they can
+be discarded, moved into the goal as an antecedent, transformed and re-assumed,
+or used to finish an arithmetic proof.
+
+\COMMENTS
+The behaviour described here is for goals that are mostly machine states from
+symbolic simulation of arm code, with many carry equations among their
+assumptions. Removal is described only for carry/sum chains and for {&2 pow 64
+* &(val hi) + &(val lo) = ...} product equations. The failure behaviour is
+described only for arguments using {end_itlist CONJ}.
+{ACCUMULATOR_POP_ASSUM_LIST} may behave differently on other goals, other
+equations or with other arguments.
+
+\LOCATION
+{common/interval.ml}
+
+\ENDDOC

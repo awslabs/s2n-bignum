@@ -1,0 +1,102 @@
+\DOC PROVE_SAFETY_SPEC_TAC
+
+\TYPE {PROVE_SAFETY_SPEC_TAC : ?public_vars:term list -> thm * (thm option array) -> tactic}
+
+\SYNOPSIS
+{PROVE_SAFETY_SPEC_TAC} proves an x86 safety specification: it chooses an event
+function itself and closes a goal stating that the program, run from a start
+address to an end address, produces trace events given by that function, and
+that every memory access in those events stays within the stated regions.
+
+\DESCRIBE
+{PROVE_SAFETY_SPEC_TAC} takes two arguments. {public_vars} is an optional term
+list; what it controls is not described here. {exec}, of type
+{thm * (thm option array)}, is the execution theorem of the program. Its first
+component states the length of the same machine-code list that the goal's
+{bytes_loaded} precondition loads.
+
+The goal has the form {A ?- ?f. !e x1 ... xn. P ==> ensures x86 pre post
+frame}. Its parts are as follows. {e} is the first universally quantified
+variable and stands for the initial event list. {P} gives the nonoverlapping
+conditions. {pre} loads the code at {word pc}, sets {RIP} to a start offset,
+fixes {RSP} and possibly the C arguments, and sets {read events s = e}. {post}
+says that {RIP} equals a destination offset and that {?e2. read events s =
+APPEND e2 e /\ e2 = f ... /\ memaccess_inbounds e2 ...}. {frame} is a
+{MAYCHANGE} combination covering registers, flags, events and stack or output
+memory.
+
+The tactic closes the goal outright, with no subgoals:
+{
+    ?- ?f. !e x1 ... xn. P ==> ensures x86 pre post frame
+   ========================================================  PROVE_SAFETY_SPEC_TAC public_vars exec
+}
+
+\FAILURE
+{PROVE_SAFETY_SPEC_TAC} fails when the goal left by its initial rewriting is
+not an existential, with {dest_binder}. It fails when the body of the
+existential left by its initial rewriting has no universally quantified
+variables or its first one is not {e}, with a message saying that the goal must
+be of the form {exists f_events. forall e ...}. It fails with {find_term} when
+{post} has no equation on {RIP}. It fails with {No read events} when {pre} does
+not contain {read events s = e}. It fails with {X86_CONV: can't find} when
+{exec} is the execution theorem of a different program from the one that
+{bytes_loaded} loads. When the destination offset in {post} is never reached
+and symbolic execution runs past the end of the code, it fails with the OCaml
+exception {Invalid_argument "index out of bounds"}. It fails when {frame}
+leaves out a register that the program changes, with a message saying that the
+remaining goal is not an {exists e2. ...} goal. It fails when a memory access
+made by the program is not inside the regions given to {memaccess_inbounds},
+with {could not identify the pattern}. {PROVE_SAFETY_SPEC_TAC} can fail on a
+goal it otherwise proves when one assumption with free variables is added to
+that goal. In the failing case one free variable of the assumption is a
+machine-state name of the form {s} followed by a number. The tactic then tries
+to introduce a variable whose name is already free in the assumptions, and
+fails.
+
+\EXAMPLE
+{
+  `exists f_events.
+       forall e pc stackpointer.
+           nonoverlapping (stackpointer,208) (word pc,5013)
+           ==> ensures x86
+               (\s.
+                    bytes_loaded s (word pc)
+                    (TRIM_LIST (17,18) bignum_inv_p25519_tmc) /\
+                    read RIP s = word (pc + 1276) /\
+                    read RSP s = stackpointer /\
+                    read events s = e)
+               (\s.
+                    read RIP s = word (pc + 4638) /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 = f_events pc stackpointer /\
+                         memaccess_inbounds e2 [stackpointer,192]
+                         [word_add stackpointer (word 160),32]))
+               (MAYCHANGE
+                [RIP; RDI; RSI; RAX; RBX; RCX; RDX; RBP; R8; R9; R10; R11; R12;
+                 R13; R14; R15] ,,
+                MAYCHANGE
+                [memory :> bytes (word_add stackpointer (word 160),32)] ,,
+                MAYCHANGE SOME_FLAGS ,,
+                MAYCHANGE [events])`
+
+  =======================  PROVE_SAFETY_SPEC_TAC CORE_INV_P25519_EXEC (unknown)
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use {PROVE_SAFETY_SPEC_TAC} to discharge an x86 {ensures} safety goal that asks
+for an event function with in-bounds memory accesses, given the program's
+execution theorem.
+
+\COMMENTS
+Only successful closure is described here, on goals with no assumptions, in
+this x86 {ensures} form with {e} as the first quantified variable, and using
+the variable names {e}, {pc} and {stackpointer}. {PROVE_SAFETY_SPEC_TAC} may
+behave differently on other goals.
+
+\LOCATION
+{x86/proofs/consttime.ml}
+
+\ENDDOC

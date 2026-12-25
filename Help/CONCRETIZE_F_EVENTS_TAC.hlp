@@ -1,0 +1,67 @@
+\DOC CONCRETIZE_F_EVENTS_TAC
+
+\TYPE {CONCRETIZE_F_EVENTS_TAC : term -> tactic}
+
+\SYNOPSIS
+{CONCRETIZE_F_EVENTS_TAC u} instantiates the outer existential variable {f} of
+a goal {?f. t} with the event-function term {u}, then existentially quantifies
+the free variables of {u}.
+
+\DESCRIBE
+The argument {u} ({concrete_f_events}, a term) is substituted for the outer
+existential variable. Its type must match the type of that variable. Its free
+variables {x1 ... xn} become the new existential variables, in the order HOL
+Light's {frees} returns them for {u}. When a variable occurs more than once,
+this need not be the order of first occurrence. When {u} has no free variables,
+no existential is added and the new goal is just the beta-reduced body.
+{
+           A ?- ?f. t[f]
+     ========================  CONCRETIZE_F_EVENTS_TAC u
+       A ?- ?x1 ... xn. t[u]
+}
+\noindent The result is beta-reduced, so each application {f a1 ... ak} in {t}
+becomes the body of {u} with its parameters replaced by {a1 ... ak}. The
+assumptions are left unchanged, including when they are duplicated, added or
+removed.
+
+The tactic compares only types. It does not check that the lambda's parameter
+names match the goal's arguments. If the parameters have the same types but a
+different role, the substitution still succeeds. Terms such as a loop count
+then refer to whichever goal argument is in that position.
+
+\FAILURE
+{CONCRETIZE_F_EVENTS_TAC} fails at once when the type of the goal's outer
+existential variable differs from the type of {u}, with {type of old f_events
+and new f_events mismatch}. This happens in three cases: when {u} is not a
+function; when {u} is an event function whose parameter list differs from the
+goal's in number or types; and when the existential variable has a generic
+type, as when it is written without a type in a body that does not mention it.
+A variable that does not occur in the body but has the type of {u} is
+substituted without failure. {CONCRETIZE_F_EVENTS_TAC} also fails when a free
+variable of {u} has a name that does not begin with {f_ev}, or has a type that
+is not a function type. It fails with {dest_binder} when the goal is not an
+existential. It can also fail when a free variable of {u} also occurs free in
+the body of the goal outside the applications of {f}. The internal step that
+proves the original goal from the new one then gets a renamed copy of that
+variable and cannot close the goal. It prints the remaining goal and fails with
+{NO_TAC}.
+
+\USES
+Use it to supply a concrete event function as the witness for an existential
+goal over event functions, leaving the free event-function variables of that
+witness still to be found existentially.
+
+\COMMENTS
+This entry covers only the following cases. The goals are existentials over an
+event function whose body is a universally quantified {ensures} specification,
+with {f} applied inside the postcondition. The arguments are lambda
+abstractions over the parameters, whose body has type {(uarch_event)list}. That
+body is built from free function variables with names beginning {f_ev},
+combined with {APPEND}, {ENUMERATEL} and conditionals. The stated ordering of
+{x1 ... xn} is confirmed only for these cases. {CONCRETIZE_F_EVENTS_TAC} may
+behave differently on other goals or arguments.
+
+\LOCATION
+{common/consttime.ml}
+
+\ENDDOC

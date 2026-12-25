@@ -1,0 +1,61 @@
+\DOC WITH_GOAL
+
+\TYPE {WITH_GOAL : (term -> tactic) -> tactic}
+
+\SYNOPSIS
+{WITH_GOAL tac} passes the conclusion of the current goal to the function
+{tac}, then applies the tactic that {tac} returns to that same goal.
+
+\DESCRIBE
+The argument {tac : term -> tactic} is called with the goal's conclusion {t}
+and must return a tactic. {tac} receives only the conclusion and never the
+assumptions, so its choice of tactic cannot depend on them, although the
+returned tactic is applied to the whole goal and can use them. On a goal
+{A ?- t}, {WITH_GOAL tac} behaves exactly as {tac t} does on {A ?- t}. The
+returned tactic therefore decides everything that happens to the goal,
+including how many subgoals result. Depending on that tactic, the goal may be
+closed, rewritten in place into one new goal, or split into two goals. It may
+also be left unchanged and still succeed, for example when the returned tactic
+applies a conversion that changes nothing. Two kinds of {tac} are described
+here. The first matches on the outer shape of the conclusion and picks a tactic
+from that shape. The second extracts a subterm of the conclusion and picks a
+conversion-based tactic according to the type of that subterm.
+
+\FAILURE
+{WITH_GOAL} fails when {tac} raises an exception while being applied to the
+conclusion. In the failures described here, this happens before any tactic is
+returned. In each of them {tac} tries to take apart a part of the conclusion
+that does not have the shape it expects, for example by asking for the body of
+something that is not an abstraction. Such failures come from the supplied
+argument, not from {WITH_GOAL} itself. {WITH_GOAL} also fails when the tactic
+returned by {tac} fails on the goal, with that tactic's exception.
+
+\EXAMPLE
+{
+  `list_linear_f
+   ((\dst l. let src = operand_of_RM Lower_32 rm in SOME (VMOVD dst src,l))
+   dst)`
+
+  ============  WITH_GOAL (function | Comb(Comb(Const("/\\",_),_),_) -> CONJ_TAC | Comb(Const("!",_),_) -> GEN_TAC | Comb(Const("list_linear_f",_),Abs(l,tm)) -> FIRST (lookup tm !net) | Comb(Const("list_linear_f",_),Comb(_,_)) -> CHANGED_TAC (REWRITE_TAC []) | _ -> failwith "LL_TAC")
+
+  `list_linear_f
+   (\l. let src = operand_of_RM Lower_32 rm in SOME (VMOVD dst src,l))`
+}
+
+\USES
+Use {WITH_GOAL} when the tactic to apply depends on the goal's conclusion, such
+as its outer shape or the type of one of its subterms, so that the tactic can
+be computed from the conclusion and run on the same goal.
+
+\COMMENTS
+This entry covers only the two argument functions {tac} described above, and
+other choices of {tac} are not covered. The behaviour described here comes
+mainly from assumption-free goals in proofs about one particular predicate
+applied to a lambda term. The described failures arise from {tac} raising an
+exception or from the returned tactic failing on the goal, and {WITH_GOAL} may
+behave differently on other goals.
+
+\LOCATION
+{common/for_hollight.ml}
+
+\ENDDOC

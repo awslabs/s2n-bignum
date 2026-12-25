@@ -1,0 +1,113 @@
+\DOC ADD_IBT_OPEN_EXISTS
+
+\TYPE {ADD_IBT_OPEN_EXISTS : thm -> (thm -> tactic) -> tactic}
+
+\SYNOPSIS
+{ADD_IBT_OPEN_EXISTS th k} passes the theorem {th} to the theorem-tactic {k},
+first opening {th} if its conclusion is existential.
+
+\DESCRIBE
+The arguments have these roles:
+
+- {th : thm} is the theorem handed to {k}. Where its statement is known, it is
+a universally quantified correctness statement about one code object, and the
+goal is the same statement about a related code object. - {k : thm -> tactic}
+receives that theorem and does all of the actual proving. Whether the tactic
+succeeds or fails depends on {k}, except that when {th} is existential, the
+{STRIP_TAC} of step 1 can close the goal whatever {k} is, and when the goal is
+also existential, the witness step in step 3 below can fail whatever {k} is.
+Two forms of {k} are covered here. One applies {X_GEN_TAC} to the goal's own
+quantified variables and then uses {SPECL}. The other uses {REPEAT GEN_TAC} and
+specialises with {pc} replaced by {pc + 4}.
+
+The goal is {A ?- t}, where {t} is either {!x1 ... xn. u ==> ensures ...} or
+{?f_events. !x1 ... xn. ...}.
+
+When the conclusion of {th} is not existential, the tactic just runs {k th} on
+the goal.
+
+When the conclusion of {th} is existential, the tactic does the following:
+
+1. It discharges {th} into the goal and strips it with {STRIP_TAC}. This fixes
+the witness and adds the body as an assumption. A conjunction in the body is
+split into separate assumptions, and a disjunction in the body gives one goal
+per disjunct. 2. Using {FIRST_X_ASSUM}, it removes an assumption, starting with
+the one just added, keeps it as a theorem and runs steps 3 and 4 on it. If step
+3 or step 4 fails, it puts that assumption back and tries the next one, so when
+the body was split only one of its parts goes to {k}, and {k} can succeed by
+using an unrelated assumption. 3. If the goal's conclusion is itself an
+existential, it supplies a witness. The witness is a lambda over {pc} and fresh
+variables that applies the function at the first application in the theorem
+whose head is named exactly {f_events} to those variables. An argument that is
+a variable named {pc} is replaced by {pc + 4}, and every other argument is
+replaced by a fresh variable. When an assumption has a free {f_events}, the
+variable of the opened theorem is renamed {f_events'}, no such application is
+found in it, and the witness is taken from another assumption that applies
+{f_events}. 4. It runs {k} on the opened theorem.
+
+When the {STRIP_TAC} of step 1 does not close the goal, the tactic leaves what
+{k} leaves. With the two forms of {k} covered here, on success the goal is
+closed with 0 subgoals, including when the goal carries unrelated assumptions.
+
+\FAILURE
+When {th} is not existential, failures are raised inside {k}. When {th} is
+existential, every failure is reported as {tryfind}, not with the message of
+{k}. On an existential goal the witness step also fails by itself when the
+opened theorem contains no application whose head is a variable named exactly
+{f_events}, for example when the bound variable of {th} has another name. The
+tactic then fails unless another assumption leads to success. With the {k} that
+uses {X_GEN_TAC}, the tactic fails in these cases:
+
+- An assumption has a free variable with the same name and type as one of the
+goal's universally quantified variables. Unrelated assumptions do not cause
+failure. - The goal's quantified variables do not fit the quantifiers of {th},
+so the specialisation in {k} fails.
+
+The tactic also fails on an {ensures} goal unrelated to {th} that carries
+assumptions. There a reflexivity step inside {k} fails, and which part of the
+goal causes this is not determined.
+
+\EXAMPLE
+{
+  `forall k x n a pc stackpointer returnaddress.
+       ALL (nonoverlapping (word_sub stackpointer (word 16),16))
+       [word pc,LENGTH bignum_digit_windows_mc; x,8 * val k]
+       ==> ensures x86
+           (\s.
+                bytes_loaded s (word pc) bignum_digit_windows_mc /\
+                read RIP s = word pc /\
+                read RSP s = stackpointer /\
+                read (memory :> bytes64 stackpointer) s = returnaddress /\
+                WINDOWS_C_ARGUMENTS [k; x; n] s /\
+                bignum_from_memory (x,val k) s = a)
+           (\s.
+                read RIP s = returnaddress /\
+                read RSP s = word_add stackpointer (word 8) /\
+                WINDOWS_C_RETURN s = word (bigdigit a (val n)))
+           (MAYCHANGE [RSP] ,,
+            WINDOWS_MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+            MAYCHANGE [memory :> bytes (word_sub stackpointer (word 16),16)])`
+
+  ============  ADD_IBT_OPEN_EXISTS th (fun th_inner -> MP_TAC th_inner THEN DISCH_THEN (fun th -> W(fun (asl,w) -> let avs = fst(strip_forall w) in MAP_EVERY X_GEN_TAC avs THEN MP_TAC(SPECL (map tweak avs) th))) THEN REWRITE_TAC(!simulation_precanon_thms) THEN REWRITE_TAC[C_ARGUMENTS; C_RETURN; MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; WINDOWS_C_ARGUMENTS; ALL; ALLPAIRS; WINDOWS_MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN TRY(MATCH_MP_TAC MONO_IMP THEN CONJ_TAC THENL [REPEAT(REWRITE_TAC[] THEN ((MATCH_MP_TAC MONO_AND THEN CONJ_TAC) ORELSE (MATCH_MP_TAC MONO_OR THEN CONJ_TAC))) THEN REWRITE_TAC[expth; LENGTH; ARITH; LENGTH_APPEND] THEN REWRITE_TAC[NONOVERLAPPING_CLAUSES] THEN MATCH_MP_TAC(ONCE_REWRITE_RULE [IMP_CONJ_ALT] NONOVERLAPPING_MODULO_SUBREGIONS) THEN REWRITE_TAC[CONTAINED_MODULO_REFL; LE_REFL] THEN MATCH_MP_TAC CONTAINED_MODULO_SIMPLE THEN ARITH_TAC; ALL_TAC]) THEN DISCH_TAC THEN REWRITE_TAC[expth; GSYM APPEND_ASSOC] THEN IBT_WRAP_TAC (FIRST_X_ASSUM ACCEPT_TAC ORELSE ((* When the goal contains LENGTH .._mc and LENGTH .._tmc . *) FIRST_X_ASSUM MP_TAC THEN REWRITE_TAC[LENGTH_APPEND] THEN CONV_TAC (ONCE_DEPTH_CONV LENGTH_CONV) THEN ASM_REWRITE_TAC[ADD_ASSOC] THEN NO_TAC)))
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to prove an {ensures} correctness specification, universally quantified
+or {f_events}-existential, from a matching theorem {th} about a related code
+object, possibly one whose conclusion is existential.
+
+\COMMENTS
+Only two forms of {k} are covered here. The successful goals described are
+universally quantified or {f_events}-existential {ensures} specifications that
+match {th}, plus one quantifier-free {ensures} goal whose matching statement is
+already an assumption. Every existential goal described has the bound name
+{f_events}, and {pc} is the only argument shown being shifted.
+{ADD_IBT_OPEN_EXISTS} may behave differently with other {k}, on other goals, or
+on other bound names and arguments.
+
+\LOCATION
+{x86/proofs/x86.ml}
+
+\ENDDOC

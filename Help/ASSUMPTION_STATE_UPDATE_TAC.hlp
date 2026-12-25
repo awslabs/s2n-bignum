@@ -1,0 +1,70 @@
+\DOC ASSUMPTION_STATE_UPDATE_TAC
+
+\TYPE {ASSUMPTION_STATE_UPDATE_TAC : tactic}
+
+\SYNOPSIS
+{ASSUMPTION_STATE_UPDATE_TAC} takes the antecedent {write ... s = s'} of an
+implication goal and copies to the new state {s'} every assumption about the
+old state {s} that the writes leave unaffected, without changing the goal's
+conclusion.
+
+\DESCRIBE
+{ASSUMPTION_STATE_UPDATE_TAC} takes no arguments. It discharges the antecedent
+of the goal, works with it, and then restores it as the antecedent, so the
+conclusion is unchanged. The antecedent normally has the form {write c1 v1 (...
+(write cn vn s)) = s'}, and {s} is taken to be the innermost argument of its
+left-hand side.
+
+For each assumption that mentions {s}, the tactic rewrites the assumption at
+{s'}, using the equation to simplify reads over the writes. If the result is
+the same statement with {s'} in place of {s}, that new assumption is added. If
+the left-hand side contains {memory}, the assumptions that do not mention {s}
+(such as non-overlap facts) are also used as context for this simplification.
+
+Assumptions whose content is touched by a write are not carried over. Examples
+are reads of the written registers, flags or PC, reads of memory that may
+overlap the written region, and {MAYCHANGE ... s} facts. All the original
+assumptions are kept.
+{
+             A ?- (write ... s = s') ==> t
+      =========================================  ASSUMPTION_STATE_UPDATE_TAC
+           A, B ?- (write ... s = s') ==> t
+}
+\noindent Here {B} holds the carried-over copies, at {s'}, of the assumptions
+about {s}. {B} may be empty, for example when there are no assumptions. The
+copies appear in the printed goal in the reverse of the order their originals
+had. An assumption that occurs twice is copied twice.
+
+When the antecedent has another shape, the behaviour differs. With a
+conjunction as the antecedent, the goal comes back unchanged. More generally,
+when the antecedent is a binary application but not an equation, or the
+innermost argument of its left-hand side is not a variable, the tactic succeeds
+with no error and the goal comes back unchanged. A goal {~(write ... s = s')}
+comes back as {(write ... s = s') ==> F} (printed {... ==> false}), and the
+copies at {s'} are added as in the implication case.
+
+\FAILURE
+{ASSUMPTION_STATE_UPDATE_TAC} fails when the goal's conclusion cannot be
+discharged, that is, when it is neither an implication nor a negation. Such
+goals include bare equations, equivalences, conjunctions, universally
+quantified formulas, and {eventually} goals from which the step equation has
+been removed. The failure is raised by the tactic itself, at the point where it
+tries to discharge the antecedent. It also fails, with
+{rator: Not a combination}, when the antecedent or the negated term has no
+left-hand side, for example an atomic proposition as in {p ==> q} or {~p}.
+
+\USES
+Use it on an ARM program-step goal whose antecedent is a chain of state writes,
+to carry the unaffected assumptions about the old state over to the new state.
+
+\COMMENTS
+This entry describes only the case where exactly one goal results; the tactic
+is never described as closing a goal or splitting it. Apart from the
+conjunction and negation cases noted above, the goals covered are ARM
+program-step goals whose antecedent is a chain of state writes.
+{ASSUMPTION_STATE_UPDATE_TAC} may behave differently on other goals.
+
+\LOCATION
+{common/components.ml}
+
+\ENDDOC

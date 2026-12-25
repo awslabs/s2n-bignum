@@ -1,0 +1,51 @@
+\DOC AUTO_ABBREV_TAC
+
+\TYPE {AUTO_ABBREV_TAC : term -> tactic}
+
+\SYNOPSIS
+{AUTO_ABBREV_TAC tm} abbreviates the term {tm} by a fresh generated variable:
+it replaces {tm} by that variable throughout the goal and adds the defining
+equation as a new assumption.
+
+\DESCRIBE
+The argument {tm : term} is the term to abbreviate. It also determines the new
+assumption, which always has the form {tm = g}. Here {g} is a fresh generated
+variable of the same type as {tm}, printed as an underscore followed by a
+number. The name of {g} cannot be chosen and is not known in advance, so later
+tactics have to reach {g} through the assumption {tm = g}. Different choices of
+{tm} change which term is abbreviated, the type of {g} and the new assumption,
+and every free occurrence of {tm} is replaced, not just one. The conclusion {t}
+becomes {t'}, which is {t} with its occurrences of {tm} replaced by {g}. The
+assumptions {A} become {A'}, rewritten in the same way. An occurrence of {tm}
+under a binder that binds one of the free variables of {tm} is not replaced:
+with {tm} = {x + 1}, the subterm {!x. Q(x + 1)} stays unchanged. The new
+assumption appears last in the printed goal.
+{
+           A ?- t
+   =====================  AUTO_ABBREV_TAC tm
+     A', tm = g ?- t'
+}
+\noindent An existing assumption {tm = u} becomes {g = u}, so the old fact is
+kept as an equation about {g}. If {tm} does not occur in the goal at all, the
+conclusion and the other assumptions are unchanged and only {tm = g} is added.
+The same holds when the goal has no assumptions. {AUTO_ABBREV_TAC} does not
+fail on a well-typed {tm}, so a {tm} that does not occur in the goal is not
+reported and only adds a useless assumption.
+
+\USES
+Use it to name a particular term in a goal with a fresh variable, so that the
+goal refers to the variable instead and an assumption {tm = g} records its
+definition.
+
+\COMMENTS
+This entry covers only cases where {tm} is a single application of one constant
+(a lane-wise Barrett-style multiply) to one indexed element. In those cases
+{tm} occurs at most once in the conclusion, inside the antecedent of an
+implication. Only successful calls producing exactly one subgoal are described
+here. Goals with several occurrences of {tm} are not covered, and
+{AUTO_ABBREV_TAC} may behave differently on other goals.
+
+\LOCATION
+{common/mlkem_mldsa.ml}
+
+\ENDDOC

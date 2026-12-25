@@ -1,0 +1,80 @@
+\DOC HINT_EXISTS_REFL_TAC
+
+\TYPE {HINT_EXISTS_REFL_TAC : tactic}
+
+\SYNOPSIS
+{HINT_EXISTS_REFL_TAC} removes the first existential quantifier of the goal and
+uses as its witness the other side of an equation in the body that has the
+quantified variable alone on one side.
+
+\DESCRIBE
+{HINT_EXISTS_REFL_TAC} takes no arguments. It reads the leading existential
+quantifiers {?x1 ... xn.} of the conclusion and splits the body into its
+conjuncts, flattening nested conjunctions. Only these top-level conjuncts are
+searched: an equation under a disjunction, a negation, an implication or an
+existential inside a conjunct is never used as a hint, even when it defines
+{x1}. It finds the first conjunct that is an equation {x1 = t} or {t = x1} in
+which {t} contains none of {x2 ... xn} free. It then instantiates {x1} with
+{t}:
+{
+   A ?- ?x1 x2 ... xn. ... /\ x1 = t /\ ...
+   =============================================  HINT_EXISTS_REFL_TAC
+   A ?- ?x2 ... xn. (... /\ t = t /\ ...)[t/x1]
+}
+\noindent Here n may be 1. The same rule applies when the equation is written
+{t = x1}.
+
+The witness replaces {x1} everywhere in the body, including inside nested
+existentials and other equations. When {t} does not contain {x1}, the equation
+that supplied the witness becomes the trivial {t = t}, and the tactic does not
+simplify it away. The witness {t} is not checked for {x1} itself: an equation
+such as {x1 = x1 + 1} is used as a hint, {x1} then occurs free in the new goal,
+and the supplying equation becomes {t = t[t/x1]} (for example
+{x + 1 = (x + 1) + 1}), which may make the goal unprovable. When there are
+several leading quantifiers, only the first is removed. The equation may be at
+any position among the conjuncts. Earlier conjuncts that mention {x1} but are
+not a suitable equation are skipped. The assumptions and any labels on them are
+unchanged.
+
+\FAILURE
+{HINT_EXISTS_REFL_TAC} fails in two cases. First, it fails when the conclusion
+does not start with an existential quantifier. This includes conclusions that
+are conjunctions of existentially quantified parts, plain equations,
+implications and inequalities. Second, it fails when the conclusion is
+existentially quantified but no conjunct of its body is an equation with the
+first bound variable alone on one side and the other side free of the remaining
+bound variables. For example, it fails when the variable appears only inside a
+larger expression on one side of an equation, or when the body contains no
+equations. Only the first bound variable is considered: the tactic fails when
+it has no hint even if a later bound variable has a defining equation, and it
+does not reorder the quantifiers.
+
+\EXAMPLE
+{
+  ...
+
+  `exists c.
+       bignum_from_memory (z,16) s457 = c /\
+       bignum_from_memory (z,16) s493' = c`
+
+  ========================  HINT_EXISTS_REFL_TAC
+
+  ...
+
+  `bignum_from_memory (z,16) s457 = bignum_from_memory (z,16) s457 /\
+   bignum_from_memory (z,16) s493' = bignum_from_memory (z,16) s457`
+}
+
+\USES
+Use {HINT_EXISTS_REFL_TAC} on an existentially quantified goal whose body
+contains a defining equation for the first bound variable, to discharge that
+quantifier by substituting the variable's value.
+
+\COMMENTS
+In the cases described here, the bound variable is almost always shared by two
+equations, so one of the resulting conjuncts is a trivial reflexive equation.
+
+\LOCATION
+{common/misc.ml}
+
+\ENDDOC

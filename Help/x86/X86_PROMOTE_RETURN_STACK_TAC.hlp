@@ -1,0 +1,125 @@
+\DOC X86_PROMOTE_RETURN_STACK_TAC
+
+\TYPE {X86_PROMOTE_RETURN_STACK_TAC : thm -> thm -> term -> int -> tactic}
+
+\SYNOPSIS
+{X86_PROMOTE_RETURN_STACK_TAC mc core regs off} proves an x86 {ensures} goal
+for a whole subroutine that ends by returning to a return address on the stack,
+using a core theorem {core} that covers only the subroutine's body.
+
+\DESCRIBE
+The arguments are as follows.
+
+- {mc : thm} is the machine-code object. An execution theorem is built from it,
+and the goal must load this same code object. - {core : thm} is the core
+theorem. It is either a functional-correctness theorem or a safety theorem
+({?f_events. ...}). A functional-correctness theorem is universally quantified,
+and its body precondition loads all but the last byte of the code. The form of
+{core} must match the goal: a universally quantified goal needs a correctness
+theorem, and an {?f_events.} goal needs a safety theorem. - {regs : term} is
+the list of callee-saved registers that the wrapper saves and restores. -
+{off : int} is how far the stack pointer is lowered. It matches the {word_sub
+stackpointer (word off)} in the goal's stack-region conditions.
+
+The tactic simulates the steps that save registers and adjust the stack. It
+then applies {core} in one big step, and finally simulates the restore and
+return steps.
+
+The goal has the form {A ?- !x1 ... xn stackpointer returnaddress. h ==>
+ensures x86 P Q C}. In this goal:
+
+- {P} loads the code from {mc} at {word pc}, sets {RSP} to {stackpointer}, and
+puts {returnaddress} on the stack. - {Q} requires {RIP} to equal
+{returnaddress} and {RSP} to equal {stackpointer + 8}. - {C} uses
+{MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI} or its expansion.
+
+The other form of goal is the same statement under {?f_events.}, with {e} as an
+extra bound variable.
+
+On a universally quantified correctness goal the tactic closes the goal.
+Unrelated assumptions in {A} make no difference:
+{
+   A ?- !x1 ... xn stackpointer returnaddress. h ==> ensures x86 P Q C
+   ==================================================================== X86_PROMOTE_RETURN_STACK_TAC mc core regs off
+   (no subgoals)
+}
+\noindent On an {?f_events.} safety goal the tactic leaves one goal, {?e2. ev =
+APPEND e2 e /\ e2 = f_events ... /\ memaccess_inbounds e2 ...}. Here {ev} is
+the event list of the final state, written out explicitly.
+
+The new goal has these new assumptions:
+
+- the hypotheses of {h}, restated as {nonoverlapping_modulo} facts; - the
+callee's {e2 = f_events_calleeK ...} and {memaccess_inbounds} facts; - facts
+about the final state.
+
+The final-state facts include {bytes_loaded}, a fact {read R s = init_R} for
+each register in {regs}, and the saved register values on the stack. They also
+include a {MAYCHANGE ... s0 sN} fact, {RIP = returnaddress}, the final {RSP},
+and the final event list. In these facts {stackpointer} names the lowered
+pointer. The return address is therefore read at {stackpointer + off}, and the
+final stack pointer is {stackpointer + off + 8}.
+
+Sometimes a correctness goal is missing a stack-overlap hypothesis that {core}
+does not need. In that case the tactic leaves one goal, made of those conjuncts
+of {read RIP sN = returnaddress /\ read R sN = init_R /\ ...} (one
+{read R sN = init_R} per register in {regs}) that the assumptions do not prove.
+Its assumptions hold the {nonoverlapping_modulo} facts and the final-state
+facts.
+
+\FAILURE
+{X86_PROMOTE_RETURN_STACK_TAC} fails in any of these cases:
+
+- The goal loads a different code object from the one {mc} describes. - The
+goal lacks one of the hypotheses needed to discharge the antecedent of {core}.
+- The goal is a bare {ensures} statement that is not universally quantified
+over the return-address variable its precondition reads from the stack. - The
+goal lacks the hypothesis that the lowered stack region does not overlap the
+code. The failure then comes from the stepping stage, which cannot show that
+the stores leave the program code unchanged.
+
+\EXAMPLE
+{
+  `forall z x a pc stackpointer returnaddress.
+       nonoverlapping (z,8 * 4) (word_sub stackpointer (word 32),40) /\
+       ALL (nonoverlapping (word_sub stackpointer (word 32),32))
+       [word pc,LENGTH bignum_tomont_p256_tmc; x,8 * 4] /\
+       nonoverlapping (word pc,LENGTH bignum_tomont_p256_tmc) (z,8 * 4)
+       ==> ensures x86
+           (\s.
+                bytes_loaded s (word pc) bignum_tomont_p256_tmc /\
+                read RIP s = word pc /\
+                read RSP s = stackpointer /\
+                read (memory :> bytes64 stackpointer) s = returnaddress /\
+                C_ARGUMENTS [z; x] s /\
+                bignum_from_memory (x,4) s = a)
+           (\s.
+                read RIP s = returnaddress /\
+                read RSP s = word_add stackpointer (word 8) /\
+                bignum_from_memory (z,4) s = (2 EXP 256 * a) MOD p_256)
+           (MAYCHANGE [RSP] ,,
+            MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+            MAYCHANGE
+            [memory :> bytes (z,8 * 4);
+             memory :> bytes (word_sub stackpointer (word 32),32)])`
+
+  ============  X86_PROMOTE_RETURN_STACK_TAC bignum_tomont_p256_tmc BIGNUM_TOMONT_P256_CORRECT `[R12; R13; R14; R15]` 32
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to lift a correctness or safety theorem for a subroutine's body to the
+full subroutine wrapper, including the register saves, stack adjustment,
+restores and return.
+
+\COMMENTS
+Only goals from wrappers of this one shape are covered here. For {core}, only
+the two forms described above are covered. On {?f_events.} safety goals, only
+the outcome where the event-trace goal is left open is described. Its behaviour
+on other goals is not described here.
+
+\LOCATION
+{x86/proofs/x86.ml}
+
+\ENDDOC

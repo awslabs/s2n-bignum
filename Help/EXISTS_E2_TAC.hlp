@@ -1,0 +1,98 @@
+\DOC EXISTS_E2_TAC
+
+\TYPE {EXISTS_E2_TAC : term list ref -> tactic}
+
+\SYNOPSIS
+{EXISTS_E2_TAC allowed_vars_e} closes an event-trace goal {t = APPEND v e} by
+unifying the variable {v} with the part of {t} in front of {e}, after checking
+which free variables that part uses.
+
+\DESCRIBE
+The argument {allowed_vars_e : term list ref} is the list of free variables
+that the event prefix may contain. Variables whose names start with
+{f_events_callee} are allowed whether or not they are listed. The list
+typically holds the program-counter, pointer and loop variables of the proof.
+It may be passed as a named reference.
+
+The goal has the form {t = APPEND v e}. Here {t} is a nest of {CONS x (...)}
+and {APPEND l (...)} cells ending in {e} that contains at most two separate
+runs of {CONS} cells, and {v} is a variable that does not occur in {t}. The
+tactic works in three steps:
+
+1. It turns runs of {CONS} cells into an {APPEND} of an explicit list, either
+for a leading run only or, failing that, in two passes, so a third separate run
+is left as it is. 2. It reassociates the {APPEND}s, so that {t} becomes
+{APPEND p e}. 3. It strips the shared tail {e} and makes {v} equal to {p}.
+
+{v} is instantiated by unification as a metavariable, so the tactic is meant to
+run after {META_EXISTS_TAC} on a goal {?v. t = APPEND v e}. The instantiated
+prefix is not normalized: for example {CONS a (APPEND l (CONS b e)) = APPEND v
+e} gives {v} as {APPEND (APPEND [a] []) (APPEND l [b])}. The tactic is not
+limited to event traces: some equations {f p y = f v y}, including one written
+with {<=>}, are closed by unifying {v} with {p} (but not
+{CONS p y = CONS v y}), and only the free variables of {p} are checked, not
+those of the shared tail {y} or of {f}.
+
+The assumptions are not used, so adding, duplicating or removing assumptions
+does not change the result. The tactic also has a branch that closes
+{e = APPEND v e} by proving {e = e} and {[] = v}.
+{
+   A ?- t = APPEND v e
+   =====================  EXISTS_E2_TAC allowed_vars_e
+      (no subgoals)
+}
+
+\FAILURE
+First, it fails when it tries to strip the common argument from the two sides
+and cannot. This happens when the conclusion is an equation with no shared tail
+from which {APPEND v} can be peeled off. It also happens, with {AP_THM_TAC},
+when {t} contains three or more separate runs of {CONS} cells separated by
+{APPEND}s, even when all variables of the prefix are allowed. It also happens
+when the conclusion is not an equation at all, for example an {ensures},
+{eventually} or {eventually_n} goal, or an implication. An arithmetic or {<=>}
+statement fails in the same way unless it has the form {f p y = f v y} or
+{f p y <=> f v y}.
+
+Second, it fails when the goal has the right shape but the event prefix
+contains a free variable that is neither in {allowed_vars_e} nor named with the
+{f_events_callee} prefix. Examples are an empty list, or a list that lacks
+pointer variables the prefix mentions. In this case the variable-checking
+unification step fails and the goal is left unchanged. Before failing, it
+prints the allowed variables, the allowed name prefixes and the variables used
+in the prefix that are not in {allowed_vars_e}, including those with an allowed
+name prefix. Replacing the list with an empty one can therefore make an
+otherwise successful call fail.
+
+\EXAMPLE
+{
+  ...
+
+  `CONS (EventJump (word (pc + 40),word (pc + 4636)))
+   (APPEND
+    (f_events_callee16 scalar (word_add stackpointer (word 816)) (pc + 4768)
+    (word (pc + 28)))
+   (APPEND [EventJump (word (pc + 24),word (pc + 4768))] e)) =
+   APPEND e_tail e`
+
+  ============  EXISTS_E2_TAC (ref [`scalar:int64`;`point:int64`;`res:int64`;`pc:num`; `stackpointer:int64`; (* inside the loop... *) `i:num`; `f_ev_loop:int64->int64->int64->num->int64->num->(uarch_event)list`])
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to close an equation between event traces of the form {t = APPEND v e},
+instantiating {v} with the event prefix of {t} while restricting the free
+variables that prefix may use.
+
+\COMMENTS
+This entry covers only equations of event traces of the form above, in which
+the shared tail is a variable named {e} and the right-hand variable may have
+various names. The branch that proves {[] = v} for a goal {e = APPEND v e} is
+taken from the source and is not otherwise described here. The contents of
+named reference arguments are not known. {EXISTS_E2_TAC} may behave differently
+on other goals.
+
+\LOCATION
+{common/consttime.ml}
+
+\ENDDOC

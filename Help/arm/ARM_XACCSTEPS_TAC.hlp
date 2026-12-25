@@ -1,0 +1,108 @@
+\DOC ARM_XACCSTEPS_TAC
+
+\TYPE {ARM_XACCSTEPS_TAC : thm * (thm option array) -> term list -> int list -> int list -> tactic}
+
+\SYNOPSIS
+{ARM_XACCSTEPS_TAC th excs anums snums} symbolically executes one ARM
+instruction for each number in {snums}, moving the conclusion's state forward.
+At steps whose numbers are also in {anums}, it replaces the value in one {read}
+assumption about the new state, usually the 64-bit register written at that
+step, by fresh sum/carry or high/low-product variables and adds the arithmetic
+equations that define them.
+
+\DESCRIBE
+The arguments are as follows.
+
+{th : thm * (thm option array)} is the program's execution/decoding theorem.
+Its printed statement gives the length of the machine code. This code is the
+same one named in the goal's {aligned_bytes_loaded} assumption.
+
+{excs : term list} lists registers whose updated values are never abstracted.
+The assumptions giving the new values of these registers stay in plain word
+form, but a {sum_} variable for the same value can still be introduced from the
+ZF fact (see {anums}). In the uses described here it always contains {SP}, and
+sometimes also address registers.
+
+{anums : int list} selects the steps at which abstraction is tried. At a step
+whose number N is in {anums}, the tactic introduces fresh variables {sum_sN}
+and {carry_sN}, or {mulhi_sN} and {mullo_sN}, together with their defining
+equations. The abstraction applies to the first non-excluded {read c sN = e}
+assumption whose value matches an addition, subtraction, multiply or shift
+pattern. This is usually the register written at step N, but when that register
+is excluded or its value matches no pattern, it can be a register written at an
+earlier step, with the variables still named after step N, or the ZF fact
+{read ZF sN <=> val e = 0}, which is then consumed and turned into
+{read (rvalue e) sN = sum_sN}. If no assumption matches, the step is still
+performed and no variable is introduced. At other steps the register simply
+keeps its expression.
+
+{snums : int list} fixes the number of steps and the names of the states. Each
+entry is one instruction step, and the state after it is named {s} followed by
+that entry. The name comes from the list, not from an actual step count:
+{[119]} performs a single step to a state {s119}. An empty list leaves the goal
+unchanged.
+
+A successful call produces exactly one goal, where {sm} is named after the last
+entry of {snums}:
+{
+       A ?- eventually arm P sk
+      ===========================  ARM_XACCSTEPS_TAC th excs anums snums
+       A' ?- eventually arm P sm
+}
+\noindent To form {A'}, the tactic removes the assumptions about the old state.
+These are its {aligned_bytes_loaded}, its {read c sk = …} facts, its {read PC}
+fact and the {MAYCHANGE … s0 sk} assumption. A new value whose expression would
+still read the old state, such as a register computed from registers with no
+known value, is dropped rather than kept.
+
+It adds the following for the new state: - an {aligned_bytes_loaded sm …} fact;
+- {read} facts for registers, flags and memory in {sm}, some of the form
+{read (rvalue e) sm = …}; - {read PC sm = word (pc + n)}; - a single
+{MAYCHANGE … s0 sm} that accumulates every component written along the way.
+
+For the abstracted steps it adds defining equations: - addition steps give {&2
+pow 64 * &(bitval carry_sN) + &(val sum_sN) = …}; - subtraction steps give
+{--(&2 pow 64) * &(bitval carry_sN) + &(val sum_sN) = …}; - multiply steps
+({MUL}) give {&2 pow 64 * &(val mulhi_sN) + &(val mullo_sN) = …}, plus side
+facts {word … = mulhi_sN} and {word … = mullo_sN}; {UMULH} and shift steps give
+the same kind of equation with side facts only about {mullo_sN}.
+
+In the other assumptions, carry conditions such as {2 EXP 64 <= val x + val y}
+are replaced by {carry_sN}, so for addition steps the CF fact becomes
+{read CF sN <=> carry_sN}, and the expressions of the multiply side facts are
+replaced by the new variables; other occurrences of the abstracted expression,
+as in the NF, ZF and VF facts, are kept. Assumptions that do not mention a
+machine state are kept, possibly in a different order. The tactic keeps
+stepping even when the PC already equals the target address in the conclusion.
+
+\FAILURE
+{ARM_XACCSTEPS_TAC} fails in these cases: - The goal has no
+{aligned_bytes_loaded} assumption for the program in {th}. This includes a goal
+with no assumptions and a goal whose loaded program differs from the one {th}
+describes. - It cannot prove that a step leaves the program code untouched.
+This happens when the non-overlap assumption between the code and the written
+memory is missing, or when an extra {aligned_bytes_loaded} assumption for the
+same program about a different state was added after the one for the current
+state. - The {MAYCHANGE … s0 sk} assumption is missing. - The {aligned 16} fact
+about the stack pointer is missing at a step that loads through {SP}, such as
+{LDR X0,[SP]}. The error then says that a state equality is ill-formed.
+
+On some goals taken from other points of a proof, it fails with errors from
+internal rewriting, from introducing a variable, or from finding the loaded
+code at the current PC.
+
+\USES
+Use it to advance an ARM symbolic-simulation goal {eventually arm P sk} through
+a chosen number of instructions. At selected arithmetic steps it abstracts
+register values into fresh sum/carry or high/low-product variables with their
+defining equations.
+
+\COMMENTS
+Only ARM bignum or crypto symbolic-simulation goals of the form
+{eventually arm … s} are covered here. {ARM_XACCSTEPS_TAC} may behave
+differently on other goals.
+
+\LOCATION
+{arm/proofs/arm.ml}
+
+\ENDDOC

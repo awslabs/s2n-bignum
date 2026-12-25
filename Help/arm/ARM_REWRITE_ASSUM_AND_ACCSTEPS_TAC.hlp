@@ -1,0 +1,103 @@
+\DOC ARM_REWRITE_ASSUM_AND_ACCSTEPS_TAC
+
+\TYPE {ARM_REWRITE_ASSUM_AND_ACCSTEPS_TAC : thm * (thm option array) -> int list -> thm list -> int list -> int list -> tactic}
+
+\SYNOPSIS
+ARM_REWRITE_ASSUM_AND_ACCSTEPS_TAC symbolically executes ARM instructions
+through a list of numbered states, moving a goal {eventually arm P s} to the
+last listed state, carrying assumptions forward to each new state and, at
+chosen states, adding arithmetic facts about the computed results, with
+assumptions first rewritten by extra rules at some of those states.
+
+\DESCRIBE
+The tactic takes five arguments, in the order {execth},
+{acc_rewrite_states_list}, {acc_rewrite_rules}, {acc_states_list},
+{states_list}.
+
+{execth : thm * (thm option array)} is the execution theorem of the program. It
+supplies the program's code length and its decoding, and it should be the
+theorem of the program loaded in the goal.
+
+{states_list : int list} lists the states to step through, one instruction
+each. The goal's state becomes {sN}, where N is the last number in the list. An
+empty list leaves the goal unchanged. The numbers only name the new states and
+are not checked for order or continuity: each step goes from whatever state the
+goal is in.
+
+{acc_states_list : int list} lists the states after which facts about the
+computed values are added as assumptions. Each state number appears as the
+suffix of the fresh variables in those facts, for example {mulhi_sN},
+{mullo_sN}, {sum_sN} and {carry_sN}.
+
+{acc_rewrite_states_list : int list} lists the states at which assumptions are
+rewritten with {acc_rewrite_rules} together with {WORD_BITMANIP_SIMP_LEMMAS}
+before the facts are added. This rewriting happens only at states that are also
+in {acc_states_list}, after that state's instruction has been executed. At the
+other states of {acc_states_list}, assumptions are rewritten with
+{WORD_BITMANIP_SIMP_LEMMAS} alone. With the original list, some states produce
+{mulhi}/{mullo} facts in the form of the rules' right-hand sides. When the list
+is replaced by another one, some of those states that are in {acc_states_list}
+but not in the new list instead produce sum-and-carry facts containing the raw
+32-bit-split product expression.
+
+{acc_rewrite_rules : thm list} gives the rewrite rules applied at those states.
+The rewritten assumptions stay in the goal. A rewrite that changes the form of
+a computed result can stop the accumulation facts for that state from being
+added.
+
+On success the tactic produces exactly one goal, where P' is P with some
+computed expressions replaced by the fresh variables of the accumulation facts:
+{
+        A ?- eventually arm P s
+   =================================  ARM_REWRITE_ASSUM_AND_ACCSTEPS_TAC execth acc_rewrite_states_list acc_rewrite_rules acc_states_list states_list
+        A' ?- eventually arm P' sN
+}
+\noindent A' is built from A as follows. Assumptions that mention no machine
+state are kept, such as the nonoverlapping facts and the bignum equations.
+Assumptions about the current state (register and memory reads, the PC, the
+{aligned_bytes_loaded} fact) are replaced by matching ones about {sN}, except
+that an assumption that cannot be updated, such as a memory read not shown
+disjoint from a memory write, is dropped. Registers and flags written by the
+instructions get their new values, and the PC assumption is updated. The old
+MAYCHANGE assumption is replaced by one from the initial state to {sN} that
+lists every component written. After each step, an assumption that contains a
+{read} of a state other than the new one is removed, even when it also reads
+the new state, so the information it carries is lost. An assumption that
+mentions another state only outside a {read} is kept.
+
+For each state in {acc_states_list} where an assumption about the new state
+matches one of the accumulation patterns, equations with fresh variables are
+added, of forms including {&2 pow 64 * &(val hi) + &(val lo) = ...},
+{word (...) = hi}, {word (...) = lo} and {&2 pow 64 * &(bitval c) + &(val s) =
+...}. When no assumption matches, nothing is added for that state and the
+tactic does not fail. Later assumptions then refer to those variables. If one
+memory-read assumption is removed beforehand, the tactic still succeeds but
+adds a different, smaller set of facts.
+
+\FAILURE
+ARM_REWRITE_ASSUM_AND_ACCSTEPS_TAC fails in each of the following cases. The
+goal has no assumptions at all. The assumption giving the PC in the current
+state is missing. The {aligned_bytes_loaded} assumption for the current state
+is missing. The MAYCHANGE assumption for the current state is missing, in which
+case the tactic fails trying to update it. The assumption giving the value of
+the register holding the address of a memory write is missing, such as the
+output address, so the tactic cannot prove that the write leaves the program
+code unchanged. {execth} is the theorem of a different program from the one
+loaded in the goal, so instruction decoding fails.
+
+\USES
+Use ARM_REWRITE_ASSUM_AND_ACCSTEPS_TAC to step an {eventually arm P s} goal
+through a stretch of ARM instructions to a later state, keeping the state
+assumptions up to date and recording arithmetic facts about intermediate
+results as named variables.
+
+\COMMENTS
+This entry covers only programs from one family of squaring routines, on goals
+whose conclusion is an {eventually arm} statement, and only one two-theorem
+value of {acc_rewrite_rules}. ARM_REWRITE_ASSUM_AND_ACCSTEPS_TAC may behave
+differently on other programs, goals or rule lists.
+
+\LOCATION
+{arm/proofs/neon_helper.ml}
+
+\ENDDOC

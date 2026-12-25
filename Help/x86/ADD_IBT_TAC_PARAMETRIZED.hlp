@@ -1,0 +1,75 @@
+\DOC ADD_IBT_TAC_PARAMETRIZED
+
+\TYPE {ADD_IBT_TAC_PARAMETRIZED : thm -> thm -> tactic}
+
+\SYNOPSIS
+{ADD_IBT_TAC_PARAMETRIZED bridge_th th} proves an x86 {ensures} correctness
+goal for a code block that begins with a 4-byte prefix, by reducing it to the
+correctness theorem {th} for the code that follows the prefix, starting at
+{pc + 4}.
+
+\DESCRIBE
+{bridge_th : thm} is an equation, universally quantified over {pc} and other
+parameters. It rewrites the code constant named in the goal's {bytes_loaded}
+precondition into {APPEND} of a fixed list of four byte words and a second code
+constant applied to {pc + 4}. {th : thm} is the correctness theorem for the
+code after the prefix; its form is not specified here. Every universally
+quantified variable of {th} named {pc} is instantiated as {pc + 4}. If {th} is
+an existential, it is opened and its body is used.
+
+The goal has the form {!x1 ... xn. hyps ==> ensures x86 pre post R}, possibly
+under {?f_events.}. Here {pre} includes {bytes_loaded s (word pc) (mc ...)} and
+{read RIP s = word pc}. The {hyps} contain bounds and {nonoverlapping} side
+conditions on {pc} and the other variables. The tactic closes the goal and
+leaves no subgoals:
+{
+       A ?- !x1 ... xn. hyps ==> ensures x86 pre post R
+       ================================================  ADD_IBT_TAC_PARAMETRIZED bridge_th th
+}
+{
+       A ?- ?f_events. !x1 ... xn. hyps ==> ensures x86 pre post R
+       ===========================================================  ADD_IBT_TAC_PARAMETRIZED bridge_th th
+}
+\noindent In the existential case, the witness for {f_events} is built from the
+{f_events} contained in {th}, with its {pc} argument shifted to {pc + 4}.
+
+The tactic works in these steps:
+
+1. It strips the quantifiers and hypotheses and rewrites the code with
+{bridge_th}. 2. It expands the C/Windows argument and ABI register-clobber
+definitions. 3. It treats the prefix as a step that changes only {RIP}. 4. It
+closes the remainder with the {pc + 4} instance of {th}. The goal's hypotheses
+discharge the side conditions of {th}, and the {nonoverlapping} facts for the
+shifted region are derived where needed.
+
+\FAILURE
+{ADD_IBT_TAC_PARAMETRIZED} fails when the four prefix bytes given by
+{bridge_th} are not the ENDBR64 encoding {f3 0f 1e fa}. It fails when the
+precondition does not have the shape {bytes_loaded s (word pc) mc /\\ read RIP
+s = word pc /\\ P s}, with the conjuncts in that order and at least one
+conjunct after {read RIP s = word pc}, when the frame {R} does not subsume
+{MAYCHANGE [RIP]}, and when {MAYCHANGE_IDEMPOT_TAC} does not prove
+{R ,, R = R}. Only {pc} is shifted: every other universally quantified variable
+of {th} is instantiated as itself, so the tactic fails when the goal's
+quantified variables do not have the same names as those of {th}. On a goal
+under {?f_events.}, it fails when {th} is not an existential, since no witness
+is then supplied. It fails, rather than leaving goals, when a side condition of
+{th} is neither a hypothesis of the goal nor proved by {NONOVERLAPPING_TAC}.
+
+\USES
+Use it to prove an x86 {ensures} goal for code that consists of a fixed 4-byte
+prefix followed by another routine, by transferring an existing correctness
+theorem for that routine at {pc + 4}.
+
+\COMMENTS
+Only the case where the goal is closed is described here. The goals covered are
+top-level {ensures} statements with no assumptions, either universally
+quantified or under an {?f_events.} existential. The prefix is always the same
+four bytes, and the two code constants are the full code with the ENDBR64
+prefix and the trimmed code without it. {ADD_IBT_TAC_PARAMETRIZED} may behave
+differently on other goals.
+
+\LOCATION
+{x86/proofs/x86.ml}
+
+\ENDDOC

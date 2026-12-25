@@ -1,0 +1,85 @@
+\DOC SUBSUMED_MAYCHANGE_TAC
+
+\TYPE {SUBSUMED_MAYCHANGE_TAC : tactic}
+
+\SYNOPSIS
+{SUBSUMED_MAYCHANGE_TAC} closes a goal {t subsumed u}, where {t} and {u} are
+{MAYCHANGE} lists chained with {,,}, when every location that {t} may change is
+covered by a single component of {u} (for byte ranges, a containment that
+simple arithmetic proves) and every other component of {u} is extensionally
+valid.
+
+\DESCRIBE
+{SUBSUMED_MAYCHANGE_TAC} takes no arguments. It either closes the goal with no
+subgoals and no added assumptions, or it fails:
+{
+   A ?- t subsumed u
+   ================== SUBSUMED_MAYCHANGE_TAC
+}
+\noindent Any goal {R subsumed (\s s'. true)} is closed at once by
+{SUBSUMED_TRIVIAL}, before any canonicalisation. The tactic works in three
+steps. First, it puts both sides into canonical form: it unfolds {MAYCHANGE}
+lists into single-location {,,} sequences, drops identity steps and
+reassociates. Second, when the right side's {,,} sequence is idempotent, it
+splits the left side's sequence into its single locations. Third, it discharges
+each location in one of three ways. It may match an identical location on the
+right. It may use containment of a sub-component, such as a register within its
+full register. It may show, with simple arithmetic, that a byte range lies
+inside a larger byte range.
+
+The third step is tried first with the assumptions discarded, and then again
+with them; the canonicalisation and the splitting run once. The byte-range
+arithmetic uses the numeric assumptions of the goal: relations {=}, {<}, {<=},
+{>}, {>=} on {:num} and their negations that mention none of {val}, {word},
+{read}, {write}, {lowdigits}, {highdigits} and {bigdigit}. For example,
+{MAYCHANGE [memory :> bytes(a,n)] subsumed MAYCHANGE [memory :> bytes(a,10)]}
+is closed when {n <= 10} is an assumption, and a {bytes64} cell at offset
+{word(8*i)} inside {bytes(a,32)} when {i < 4} is an assumption.
+
+The goals it closes include the following kinds: identical sides, including
+both sides being the same {\(s,s2) (s',s2'). ...} abstraction; the empty
+{MAYCHANGE []} on the left; word-sized memory cells with symbolic offsets
+inside a {bytes} or {bignum} region; singleton lists inside larger lists;
+nested and reordered {,,} sequences; and a register's {tophalf} inside a large
+sequence that lists it.
+
+\FAILURE
+{SUBSUMED_MAYCHANGE_TAC} fails with a "not a combination" conversion error when
+the left side is a {MAYCHANGE} sequence and the right side of {subsumed} is an
+unpaired lambda abstraction {\s s'. ...} over states that is neither
+{\s s'. true} nor syntactically identical to the left side. The error comes
+from the tactic itself, not from any argument. It fails with an {ARITH_RULE}
+error when the right side is a single byte range and a byte-range or
+symbolic-offset containment does not follow by arithmetic from the numeric
+assumptions, for example when no bound assumption on the length or offset is
+present. It fails with "MATCH_MP_TAC: No match" when a left-side location is
+covered only by the union of several right-side components, such as
+{bytes(a,16)} against the two adjacent ranges {bytes(a,8)} and
+{bytes(word_add a (word 8),8)}.
+
+\EXAMPLE
+{
+  ...
+
+  `MAYCHANGE [memory :> bytes128 (word_add pt_ptr (word curr_len))] subsumed
+   MAYCHANGE [memory :> bytes (pt_ptr,vallen)]`
+
+  ==========================  SUBSUMED_MAYCHANGE_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use {SUBSUMED_MAYCHANGE_TAC} on goals of the form {t subsumed u} between
+{MAYCHANGE} sequences, to show that one set of possibly-changed locations
+(registers, sub-registers, memory cells or byte ranges) is covered by another.
+
+\COMMENTS
+Only closing the goal outright or failing are described here, on goals of the
+kinds listed above. {SUBSUMED_MAYCHANGE_TAC} may behave differently on other
+goals.
+
+\LOCATION
+{common/relational.ml}
+
+\ENDDOC

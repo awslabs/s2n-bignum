@@ -1,0 +1,67 @@
+\DOC ASSUME_CALLEE_SAFETY_TAILED_TAC
+
+\TYPE {ASSUME_CALLEE_SAFETY_TAILED_TAC : thm -> string -> tactic}
+
+\SYNOPSIS
+{ASSUME_CALLEE_SAFETY_TAILED_TAC safety_th name} adds an existential safety
+theorem for a callee to the goal as a labelled assumption: the witness becomes
+a fresh variable, and the event list {e} is generalised to {APPEND e_tail e}
+with a new universally quantified {e_tail}.
+
+\DESCRIBE
+{safety_th} is a theorem of the form {|- ?f. !e x1 ... xn. u}. The outer
+existential is over an event-trace function, the first universal variable is
+the event list {e}, and {u} is an {ensures} statement, sometimes under
+hypotheses. The body of {safety_th} is what the new assumption states. {name}
+is a string used only as the label of the new assumption. Any string, including
+an arbitrary one, gives the same result apart from the label.
+{
+                    A ?- t
+   ========================================  ASSUME_CALLEE_SAFETY_TAILED_TAC (|- ?f. !e x1 ... xn. u) name
+    A, name: !e x1 ... xn e_tail. u' ?- t
+}
+\noindent Here {u'} is {u} with two substitutions:
+
+- Every {e} is replaced by {APPEND e_tail e}. So the precondition's
+{read events s = e} becomes {... = APPEND e_tail e}, and the postcondition's
+{APPEND e2 e} becomes {APPEND e2 (APPEND e_tail e)}. - The existential witness
+is replaced by a fresh free variable named {f_events_callee} followed by a
+number. The number comes from a single global counter that is never reset and
+is shared with {ASSUME_CALLEE_SAFETY_TAC}. The counter grows by one each time
+the tactic is applied to its two arguments, before it meets a goal, so a failed
+or unused application also uses up a number, and the numbers in a proof
+continue from wherever earlier calls left the counter.
+
+When {e_tail} already occurs free in {safety_th}, the new bound variable is
+renamed, for example to {e_tail'}. {e_tail} is always the last bound variable,
+and the other bound variables keep their order from {safety_th}. The
+generalisation happens only when {e} has type {(uarch_event)list}. For another
+type, when no other bound variable has type {(uarch_event)list}, no {e_tail} is
+introduced and {e} becomes the last bound variable. The conclusion {t} and the
+existing assumptions {A} are unchanged. The tactic behaves the same whether {t}
+is the matching existential safety goal or an unrelated term.
+
+\FAILURE
+The tactic fails when the name it picks for the witness already occurs free,
+with the same type, in the goal's conclusion or assumptions. This is a failure
+of the tactic itself, not of its arguments. Successive calls never pick the
+same number, so this happens, for example, when the goal already contains a
+variable with the picked name, such as {f_events_callee8}, that no earlier call
+introduced. The same arguments succeed on other goals. The tactic also fails
+when the picked name occurs free in {safety_th} itself.
+
+\USES
+Use it to bring a callee's existential safety theorem into a goal as a named
+assumption, with its witness fixed as a fresh variable and its event list
+generalised by a universally quantified prefix {e_tail}.
+
+\COMMENTS
+Only theorem arguments of the shape {|- ?f. !e x1 ... xn. u}, an existential
+followed by the event list {e}, are described here.
+ASSUME_CALLEE_SAFETY_TAILED_TAC may behave differently on theorems of other
+forms.
+
+\LOCATION
+{common/safety.ml}
+
+\ENDDOC

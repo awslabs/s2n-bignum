@@ -1,0 +1,79 @@
+\DOC ENSURES_PRESERVED_DREG_TAC
+
+\TYPE {ENSURES_PRESERVED_DREG_TAC : string -> term -> tactic}
+
+\SYNOPSIS
+{ENSURES_PRESERVED_DREG_TAC pname ctm} changes an {ensures} goal so that it
+must also show that the machine component {ctm} is preserved, recording its
+initial value in a new variable named {pname}.
+
+\DESCRIBE
+The tactic applies to a goal {A ?- ensures arm P Q R} and takes two arguments.
+{pname} (string) is the name of the new variable that holds the component's
+initial value; a plain string gives a variable with exactly that name. {ctm}
+(term) is the component to preserve, such as a general-purpose register or a D
+register.
+
+The tactic adds {read ctm s = pname} to both the precondition and the
+postcondition, and appends {MAYCHANGE [ctm]} to the frame. It returns exactly
+one goal:
+{
+   A ?- ensures arm P Q R
+   =========================================================================================== ENSURES_PRESERVED_DREG_TAC pname ctm
+   A ?- ensures arm (\s. P s /\ read ctm s = pname) (\s. Q s /\ read ctm s = pname) (R ,, MAYCHANGE [ctm])
+}
+\noindent For a D register {Dn} ({D8}–{D15}), the tactic works on the bottom
+half of the matching Q register {Qn}, and the frame gains the whole register:
+{
+   A ?- ensures arm P Q R
+   =========================================================================================================================== ENSURES_PRESERVED_DREG_TAC pname Dn
+   A ?- ensures arm (\s. P s /\ word_zx (read Qn s) = pname) (\s. Q s /\ word_zx (read Qn s) = pname) (R ,, MAYCHANGE [Qn])
+}
+\noindent In the D-register case described here, the frame already listed
+{Qn :> tophalf} as changeable. When the frame does not list {Qn :> tophalf} as
+changeable, the frame gains {MAYCHANGE [Qn :> bottomhalf]} instead of
+{MAYCHANGE [Qn]}.
+
+The tactic also does some normalisation. It flattens nested conjunctions in the
+precondition and postcondition into one right-associated chain, and it flattens
+a nested {,,} frame into one sequence. It also rewrites the precondition and
+postcondition with the basic rewrites of {REWRITE_TAC[]}, so trivial conjuncts
+such as {read X1 s = read X1 s} are dropped.
+
+The assumptions come out unchanged, including their labels, duplicates and
+unrelated assumptions. The tactic also works on a goal with no assumptions. It
+needs no particular conjunct in the precondition or postcondition, and still
+works when the code-loading conjunct or the PC conjunct is absent.
+
+\FAILURE
+{ENSURES_PRESERVED_DREG_TAC} fails when the frame {R} already lists the chosen
+component as one that may change. In that case {R} cannot be shown to preserve
+the component, and the tactic's own check that the frame leaves the component
+unchanged fails. In the failing goals described, the frame already lists the
+callee-saved registers (from {X19} up) that successful calls add one by one.
+One such goal already contains both {read X19 s = init_X19} and
+{MAYCHANGE [X19]}. The component passed in those calls is not known.
+{ENSURES_PRESERVED_DREG_TAC} also fails, with {X_GEN_TAC: invalid variable},
+when a variable named {pname} of the component's type is already free in the
+goal or its assumptions. It fails, with {tryfind}, on a D register other than
+{D8}–{D15}, such as {D0} or {D7}. It fails, with {dest_eq}, when the frame is
+an abstract variable rather than a concrete {MAYCHANGE} sequence.
+
+\USES
+Use {ENSURES_PRESERVED_DREG_TAC} on an ARM {ensures} goal for a subroutine to
+add, one component at a time, the obligation that a register (such as a
+callee-saved general-purpose register or a D register) keeps its initial value.
+
+\COMMENTS
+This entry covers only goals with machine {arm} that are {ensures} statements
+for a whole subroutine, with frames made of standard ARM {MAYCHANGE} lists. In
+every call covered here, {pname} is the expression {"init_"} followed by the
+constant name of the component {c}, giving names such as {init_X20}, and {ctm}
+is a bound term {c}. The component was a general-purpose register in most cases
+and a D register in only one. {ENSURES_PRESERVED_DREG_TAC} may behave
+differently on other goals or arguments.
+
+\LOCATION
+{arm/proofs/arm.ml}
+
+\ENDDOC

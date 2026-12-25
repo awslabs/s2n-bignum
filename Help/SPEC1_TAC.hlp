@@ -1,0 +1,66 @@
+\DOC SPEC1_TAC
+
+\TYPE {SPEC1_TAC : term -> tactic}
+
+\SYNOPSIS
+{SPEC1_TAC x} universally quantifies the conclusion of the goal over the
+variable {x}, using {x} as the name of the new bound variable and placing the
+new quantifier outside any quantifiers already there.
+
+\DESCRIBE
+The single argument {x} is a term: the variable to quantify over, possibly
+written with a type annotation. It becomes the new outermost bound variable of
+the conclusion, with the same name and type. Without a type annotation, {x}
+does not take its type from the goal: a bare {x} gets a fresh type variable, so
+when the {x} free in the conclusion has a type such as {:num}, the new
+quantifier binds nothing and that {x} stays free. Free occurrences of {x} in
+the conclusion {t} become bound by the new quantifier:
+{
+          A ?- t
+   ==================== SPEC1_TAC x
+        A ?- !x. t
+}
+\noindent If the conclusion already starts with universal quantifiers, the new
+one goes outside them and the body is unchanged:
+{
+      A ?- !x1 ... xn. t
+   ======================== SPEC1_TAC x
+     A ?- !x x1 ... xn. t
+}
+\noindent The quantifier is added even when {x} does not occur free in the
+conclusion, for example when {x} appears only bound inside it or does not
+appear at all. In that case the quantifier binds nothing. The assumptions {A}
+are left exactly as they were, even when {x} occurs free in them. In that case
+the bound {x} is no longer tied to what the assumptions say about {x}, so the
+new goal can be harder than the old one or unprovable.
+
+\FAILURE
+{SPEC1_TAC} fails with the message {SPEC_TAC} when the argument is not a
+variable.
+
+\EXAMPLE
+{
+  `forall l a.
+       read_word_n n l = SOME (a,l') <=>
+       (exists l1. l = APPEND l1 l' /\ LENGTH l1 = n /\ a = num_of_bytelist l1)`
+
+  =======================  SPEC1_TAC (unknown)
+
+  `forall n l a.
+       read_word_n n l = SOME (a,l') <=>
+       (exists l1. l = APPEND l1 l' /\ LENGTH l1 = n /\ a = num_of_bytelist l1)`
+}
+
+\USES
+Use it to generalize a goal's conclusion over a chosen variable, making that
+variable the outermost universally quantified variable of the conclusion.
+
+\COMMENTS
+Only arguments that are a single plain variable, sometimes with a type
+annotation, are described here, and in each case one goal results, changed as
+shown. {SPEC1_TAC} may behave differently with other arguments.
+
+\LOCATION
+{common/for_hollight.ml}
+
+\ENDDOC

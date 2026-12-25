@@ -1,0 +1,67 @@
+\DOC PROVE_CONJ_OF_EQ_READS_TAC
+
+\TYPE {PROVE_CONJ_OF_EQ_READS_TAC : thm * 'a -> tactic}
+
+\SYNOPSIS
+{PROVE_CONJ_OF_EQ_READS_TAC execth} splits a conjunction into its conjuncts and
+tries to prove each one: equalities between reads of an updated machine state
+({write ... (write PC ... s)}) and their expected values, and
+{aligned_bytes_loaded} facts about that state. The conjuncts it cannot prove
+are returned unchanged as subgoals.
+
+\DESCRIBE
+The argument {execth : thm * 'a} is a pair. Its first component is a theorem
+{LENGTH mc = n}, where {mc} is the code list written into memory in the goal's
+updated state and {n} is a number. This theorem is used only to rewrite
+{LENGTH} while proving a conjunct, so leftover subgoals keep the unrewritten
+{LENGTH mc} term. The second component is not used. The memory and
+{aligned_bytes_loaded} cases also rewrite with the assumptions and with the
+theorems in the global reference {prove_conj_of_eq_reads_unfold_rules} (on arm,
+the unfoldings of {aligned_bytes_loaded} and {bytes_loaded}, and
+{LENGTH barrier_inst_bytes = 4}).
+
+The tactic breaks the conclusion at every {/\}, including nested and
+left-grouped conjunctions. It does not go inside existentials. It then tries to
+prove each conjunct, and also tries each conjunct with its equation flipped. It
+can prove four kinds of conjunct:
+
+1. A conjunct that becomes reflexive, or that {ASM_REWRITE_TAC[]} proves (for
+example a conjunct that is itself an assumption), once reads have been pushed
+past the register, PC and memory writes. 2. A conjunct whose right side is the
+right side of an equation in the assumptions. The tactic rewrites the conjunct
+with that equation and pushes the read past the writes. 3. A memory read that
+is unchanged because of {nonoverlapping_modulo} assumptions. 4. An
+{aligned_bytes_loaded} goal for the code just written into memory, when that
+memory write is the outermost write (not under a {PC} write), the alignment
+fact {4 divides val pc} is among the assumptions and no assumption
+{LENGTH mc = n} is. Such an assumption makes the assumption rewriting replace
+{LENGTH mc} before {READ_OVER_WRITE_MEMORY_BYTELIST} is matched, and the
+conjunct is left unchanged.
+{
+               A ?- t1 /\ ... /\ tn
+   ============================================  PROVE_CONJ_OF_EQ_READS_TAC (|- LENGTH mc = n, y)
+     A ?- ti1      ...      A ?- tik
+}
+\noindent Here {ti1, ..., tik} (with {i1 < ... < ik}) are exactly the conjuncts
+it could not prove, in their original order. {k} may be zero, which closes the
+goal, one, or many. Leftover goals are typically existentials {?x. ...} and
+state-relation predicates on the updated state. If the conclusion is a single
+conjunct that the tactic cannot prove, the goal comes back unchanged and the
+tactic still succeeds.
+
+\USES
+Use it on a conjunctive goal about an updated machine state to discharge the
+routine register, memory and {aligned_bytes_loaded} conjuncts, leaving the
+rest, such as existentials and state-relation predicates, to be proved
+separately.
+
+\COMMENTS
+Only successful applications are described here. They are all on states built
+from writes of a code list and of the {PC} over a state variable, with at most
+sixteen remaining goals. {PROVE_CONJ_OF_EQ_READS_TAC} may behave differently on
+other goals.
+
+\LOCATION
+{common/equiv.ml}
+
+\ENDDOC

@@ -1,0 +1,118 @@
+\DOC X86_ADD_RETURN_NOSTACK_TAC
+
+\TYPE {X86_ADD_RETURN_NOSTACK_TAC : thm * (thm option array) -> thm -> tactic}
+
+\SYNOPSIS
+{X86_ADD_RETURN_NOSTACK_TAC execth coreth} closes a goal stating that an x86
+subroutine, entered with a return address on top of the stack, returns
+correctly. It derives this from {coreth}, a correctness theorem for the same
+code that stops just before the final return instruction, together with a
+symbolic run of that last instruction.
+
+\DESCRIBE
+The first argument, {execth : thm * (thm option array)}, is the execution
+theorem for the machine code. Its first part states that the code has length n.
+It is the execution theorem for the same code that the goal and {coreth} refer
+to. The second argument, {coreth : thm}, is the core correctness theorem. It is
+universally quantified and has the form "optional nonoverlapping hypotheses
+{==> ensures x86 P Q C}". Its precondition loads the code at {word pc}, sets
+RIP to {word pc} and gives the C arguments. Its postcondition sets RIP to
+{word (pc + n-1)} together with the functional result. Its frame lists the
+registers, flags, events and output memory that may change.
+
+The goal must be the return-wrapped form of {coreth}, using the same code, the
+same argument list and the same result statement. Its quantifiers are those of
+{coreth} plus two more, the stack pointer {sp} and the return address {ret}.
+Its precondition {P'} adds that RSP equals the stack pointer and that the
+64-bit word in memory at the stack pointer is the return address. Its
+postcondition {Q'} says that RIP equals the return address and RSP equals the
+stack pointer plus 8, alongside {coreth}'s result. Goals whose postcondition
+omits the RIP conjunct, the RSP conjunct or the functional-result conjunct are
+also closed. Its frame {C'} is {MAYCHANGE [RSP]} combined with the ABI's
+permitted registers and flags and with any output memory. The ABI part may
+appear folded as {MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI} or already
+expanded. Its antecedent {H} repeats {coreth}'s nonoverlapping hypotheses, with
+the code length written either as the number or as {LENGTH} of the code. When
+the subroutine writes memory, {H} also states that the 8-byte return-address
+slot is disjoint from the output region. This may be a separate conjunct or
+folded into an {ALL (nonoverlapping ...)} list. When the subroutine writes no
+memory, there may be no antecedent at all. Unrelated assumptions in {A} mostly
+do no harm; the exceptions are given under Failure.
+{
+   A ?- !x1 ... xn sp ret. H ==> ensures x86 P' Q' C'
+   ==================================================  X86_ADD_RETURN_NOSTACK_TAC execth (|- !x1 ... xn. H0 ==> ensures x86 P Q C)
+   (no goals)
+}
+
+\FAILURE
+{X86_ADD_RETURN_NOSTACK_TAC} fails in the following five cases, among others.
+First, it fails immediately when exactly one of {coreth} and the goal's
+conclusion is an existential, for example an existential goal with a
+non-existential {coreth}. Second, it fails when the goal's antecedent lacks the
+hypothesis that the return-address stack slot is disjoint from the output
+memory. It then cannot prove that the program, stack pointer and return address
+survive the core run, and it aborts. Third, it fails with
+{X_GEN_TAC: invalid variable} when an assumption already contains a free
+variable of type {:x86state} named {s0} or {s1}. These are the names the tactic
+gives the machine state before and after the stepped return instruction, so it
+cannot introduce them. Free variables with other state-like names, such as {s3}
+or {s9}, and free variables named {s0} or {s1} of another type, such as {:num},
+cause no failure. Fourth, it fails with {MATCH_MP_TAC: No match} when the
+goal's quantifiers do not begin with those of {coreth} in the same order.
+Fifth, under {prove} it fails with {TAC_PROOF: Unsolved goals} when the goal's
+frame leaves out {RSP}, for example {MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI}
+alone without {MAYCHANGE [RSP]}. It also fails with {MATCH_MP: No match} as
+soon as it is given both arguments if the first part of {execth} is not a
+theorem of the form {LENGTH c = n}. It fails with {tryfind} when {execth} is
+the execution theorem for different code from the code that the goal and
+{coreth} refer to. It fails with {MATCH_MP_TAC: No match} when the goal loads
+different code from {coreth}. It also fails with {MATCH_MP_TAC: No match} when
+the goal's precondition lacks the conjunct giving RSP or the conjunct giving
+the return address in memory at the stack pointer. It fails with
+{MATCH_MP_TAC: No match} when the goal's frame leaves out a component that
+{coreth}'s frame may change, for example a register of the ABI set such as
+{RAX}. It fails with {MATCH_MP_TAC: No match} when the goal's antecedent lacks
+one of {coreth}'s own nonoverlapping hypotheses entirely, or states it only
+over a smaller code region. Under {prove} it fails with
+{TAC_PROOF: Unsolved goals} when the goal's functional result differs from the
+result stated by {coreth}. Finally, it fails with {tryfind} when {coreth}'s
+postcondition sets RIP to an address at which {execth} decodes no instruction,
+instead of the address of the final return instruction.
+
+\EXAMPLE
+{
+  `forall a pc stackpointer returnaddress.
+       ensures x86
+       (\s.
+            bytes_loaded s (word pc) word_clz_tmc /\
+            read RIP s = word pc /\
+            read RSP s = stackpointer /\
+            read (memory :> bytes64 stackpointer) s = returnaddress /\
+            C_ARGUMENTS [a] s)
+       (\s.
+            read RIP s = returnaddress /\
+            read RSP s = word_add stackpointer (word 8) /\
+            C_RETURN s = word (word_clz a))
+       (MAYCHANGE [RSP] ,, MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI)`
+
+  ============  X86_ADD_RETURN_NOSTACK_TAC (X86_MK_EXEC_RULE mc) (X86_CORE_PROMOTE core)
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to prove the return-wrapper {ensures x86} specification of a subroutine
+from its core correctness theorem, which ends just before the final return
+instruction, closing the goal outright.
+
+\COMMENTS
+Only return-wrapper {ensures x86} goals of the form above are covered here, and
+the only success outcome described is that the goal is closed. In the cases
+described, {coreth} is either a named correctness theorem or a promoted core
+theorem, and it is never an existential. {X86_ADD_RETURN_NOSTACK_TAC} may
+behave differently on other goals or with other kinds of {coreth}.
+
+\LOCATION
+{x86/proofs/x86.ml}
+
+\ENDDOC

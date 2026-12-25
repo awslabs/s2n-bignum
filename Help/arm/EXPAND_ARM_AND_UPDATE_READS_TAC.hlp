@@ -1,0 +1,108 @@
+\DOC EXPAND_ARM_AND_UPDATE_READS_TAC
+
+\TYPE {EXPAND_ARM_AND_UPDATE_READS_TAC : string -> thm option array -> thm -> tactic}
+
+\SYNOPSIS
+EXPAND_ARM_AND_UPDATE_READS_TAC consumes the labelled one-step assumption
+{arm s s'}, executes the single instruction it describes, and records the
+result as assumptions about the new state {s'}, leaving the conclusion
+unchanged.
+
+\DESCRIBE
+EXPAND_ARM_AND_UPDATE_READS_TAC takes three arguments:
+
+- {h_arm_hyp : string} is the label of the assumption {arm s s'}, which the
+tactic consumes. - {exec_decode_th : thm option array} is the program's table
+of decode theorems. The instruction at the current PC is decoded through it.
+Nothing more of its role is described here. - {exec_decode_len : thm} is a
+theorem {|- LENGTH prog = n} giving the program's length. With it, the
+assumption that {prog} is loaded, {aligned_bytes_loaded s (word pc) prog}, is
+moved from {s} to {s'}.
+
+The result is a single goal with the same conclusion {t}, and there is no case
+split. The labelled assumption {arm s s'} is removed. The two
+{aligned_bytes_loaded s ...} assumptions are also removed. One is for the
+program and one is for the barrier instruction bytes after it. They are
+replaced by the same two facts about {s'}. Every other assumption in {A} stays
+as it is, including those about {s}.
+
+The following assumptions are added:
+
+- For each assumption in {A} that mentions {s} through reads of components the
+instruction does not overwrite, such as {read c s = u} or {x < val (read c s)},
+a copy with {s'} in place of {s}, for example {read c s' = u}. For a memory
+component the copy is made only when the tactic can prove from the
+{nonoverlapping} assumptions that it is disjoint from the memory the
+instruction writes. A memory assumption whose disjointness cannot be proved
+gets no counterpart about {s'}, and the tactic does not fail because of it. -
+For each register, flag, memory location or event list the instruction writes,
+an equation {read c s' = e}, or {read f s' <=> e} for a flag. Here {e} is
+written in terms of reads of {s}, except that a read of {s} is replaced by its
+value {u} when an assumption {read c s = u} gives it. -
+{read PC s' = word (pc + k + 4)}, where {pc + k} is the old PC.
+{
+   arm s s', aligned_bytes_loaded s (word pc) prog, aligned_bytes_loaded s ..., A ?- t
+   ===================================================================================  EXPAND_ARM_AND_UPDATE_READS_TAC h_arm_hyp exec_decode_th (|- LENGTH prog = n)
+   aligned_bytes_loaded s' (word pc) prog, aligned_bytes_loaded s' ...,
+   read c s' = u, ..., read c s' = e, ..., read PC s' = word (pc + k + 4), A ?- t
+}
+
+\FAILURE
+EXPAND_ARM_AND_UPDATE_READS_TAC fails with the message "could not prove that
+updates will not modify the program code" when the instruction stores to memory
+and the tactic cannot prove from the {nonoverlapping} assumptions that the
+bytes written are disjoint from the program bytes and from the barrier bytes
+after them. It fails when the assumption {aligned_bytes_loaded s (word pc)
+prog} or the assumption {aligned_bytes_loaded s ... barrier_inst_bytes} is
+missing. The length of the barrier bytes comes from
+{BARRIER_INST_BYTES_LENGTH}, not from an argument. It fails with the message
+"ARM_CONV: can't find {read PC .. = ..} from ths" when there is no assumption
+{read PC s = word ...}.
+
+\EXAMPLE
+{
+  ...
+    6 [`aligned_bytes_loaded s128 (word pc) p384_montjdouble_unopt_core_mc`]
+    7 [`aligned_bytes_loaded s128 (word_add (word pc) (word 4284))
+        barrier_inst_bytes`]
+  ...
+   16 [`arm s128 s129`] (HARM)
+
+  `steps arm n129 s129 s' ==> (exists s''. arm s' s'')`
+
+  ============  EXPAND_ARM_AND_UPDATE_READS_TAC "HARM" exec_decode_th exec_decode_len
+
+  ...
+   14 [`aligned_bytes_loaded s129 (word pc) p384_montjdouble_unopt_core_mc`]
+   15 [`aligned_bytes_loaded s129 (word_add (word pc) (word 4284))
+        barrier_inst_bytes`]
+   16 [`read Q1 s129 = word 79228162495817593524129366015`]
+   17 [`read X26 s129 = p1`]
+   18 [`read SP s129 = word_add stackpointer (word 48)`]
+   19 [`read X25 s129 = p3`]
+   20 [`read X0 s129 = word_add stackpointer (word 48)`]
+   21 [`read X30 s129 = word (pc + 3200)`]
+   22 [`read X14 s129 =
+        word_sub (read X7 s128) (word (0 + bitval (~read CF s128)))`]
+   23 [`read PC s129 = word (pc + 2156)`]
+
+  `steps arm n129 s129 s' ==> (exists s''. arm s' s'')`
+}
+
+\USES
+Use EXPAND_ARM_AND_UPDATE_READS_TAC to symbolically execute one ARM instruction
+in a program-correctness goal: it turns a one-step {arm s s'} assumption into
+explicit facts about the state {s'} after that step.
+
+\COMMENTS
+This entry covers only single ARM instructions of these kinds: data-processing
+operations that set flags, conditional selects, multiplies, loads and stores.
+The transition relation is always {arm}, and the same label is always used. The
+conclusion is either a {steps arm ...} implication or an {eventually ... ==>
+steps ... ==> ...} implication. EXPAND_ARM_AND_UPDATE_READS_TAC may behave
+differently on other instructions or goals.
+
+\LOCATION
+{arm/proofs/equiv.ml}
+
+\ENDDOC

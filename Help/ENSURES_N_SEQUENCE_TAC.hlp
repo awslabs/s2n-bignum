@@ -1,0 +1,61 @@
+\DOC ENSURES_N_SEQUENCE_TAC
+
+\TYPE {ENSURES_N_SEQUENCE_TAC : term -> term -> term -> term -> tactic}
+
+\SYNOPSIS
+{ENSURES_N_SEQUENCE_TAC pc q n1 n2} splits an {ensures_n} goal at an
+intermediate program point into a single goal: a triple into the midpoint, a
+triple out of it, and an equation saying the step counts add up.
+
+\DESCRIBE
+The arguments are:
+
+- {pc} (term), the midpoint address. It becomes {word pc} in the
+program-counter conjunct of the midpoint condition, and hex numerals appear as
+their decimal value. - {q} (term), a lambda over the state. Its beta-reduced
+body, written {q'} below, forms the rest of the midpoint condition. - {n1} and
+{n2} (terms), the step counts of the first and second triples, written {\s. n1}
+and {\s. n2}. Both are arbitrary {num} terms and can be large non-numeral
+expressions.
+
+The goal must be an {ensures_n} triple whose precondition has the form {\s. d s
+/\ read PC s = word p /\ P s}, where {d s} is a code-loaded conjunct.
+{
+   A ?- ensures_n step (\s. d s /\ read PC s = word p /\ P s) R C (\s. n)
+   ======================================================================  ENSURES_N_SEQUENCE_TAC pc q n1 n2
+   A ?- ensures_n step (\s. d s /\ read PC s = word p /\ P s)
+                       (\s. d s /\ read PC s = word pc /\ q') C (\s. n1) /\
+        ensures_n step (\s. d s /\ read PC s = word pc /\ q') R C (\s. n2) /\
+        n = n1 + n2
+}
+\noindent The frame {C} is copied over unchanged, and the precondition and the
+postcondition {R} are copied over unchanged except for beta-reduction.
+{ENSURES_N_SEQUENCE_TAC} applies {BETA_TAC} to the whole new goal, not only to
+the midpoint, so lambda applications inside the precondition and the
+postcondition are beta-reduced as well. The tactic does not check the count
+equation {n = n1 + n2}, and the equation remains a conjunct even when it is
+false. It also does not check whether the midpoint is sensible, so it accepts
+arguments meant for a different call. Assumptions pass through untouched,
+including their labels and any duplicates, and the tactic behaves the same when
+there are no assumptions.
+
+\FAILURE
+{ENSURES_N_SEQUENCE_TAC} fails, with {ASSIGNS_SEQ_ABSORB_CONV}, when
+{MAYCHANGE_IDEMPOT_TAC} cannot prove {C ,, C = C} for the frame {C}, for
+example when the frame is a variable {C} or {MAYCHANGE l} with a variable list
+{l}.
+
+\USES
+Use it to break an {ensures_n} goal into two triples meeting at a chosen
+program point, with the step counts split as {n1} and {n2}.
+
+\COMMENTS
+This entry covers only {arm} triples over a single program, with the same
+code-loaded conjunct {d s}, a {MAYCHANGE} frame, and step counts that do not
+depend on the state. {ENSURES_N_SEQUENCE_TAC} may behave differently on other
+goals.
+
+\LOCATION
+{common/relational.ml}
+
+\ENDDOC

@@ -1,0 +1,105 @@
+\DOC MONOTONE_MAYCHANGE_CONJ_TAC
+
+\TYPE {MONOTONE_MAYCHANGE_CONJ_TAC : tactic}
+
+\SYNOPSIS
+{MONOTONE_MAYCHANGE_CONJ_TAC} closes a goal that is a conjunction of two
+{MAYCHANGE} frame conditions, one for each of two state pairs (two program
+runs). It proves each conjunct from a {MAYCHANGE} assumption about the same
+pair of states, or directly when both states of the conjunct are the same term.
+
+\DESCRIBE
+{MONOTONE_MAYCHANGE_CONJ_TAC} takes no arguments. It applies to a goal
+{A ?- C s0 s1 /\ C' s0' s1'}, where {C} and {C'} are chains of
+{MAYCHANGE [...]} joined with {,,}. It closes the goal and leaves no subgoals
+when, for each conjunct, the chain of the {MAYCHANGE} assumption it uses is
+subsumed by the conjunct's chain, or the conjunct's two states are the same
+term.
+
+It splits the conjunction and proves each half separately.
+
+For the left half, it first discards every assumption that mentions {s0'}. It
+then finds an assumption {D s0 s1}, where {D} is a {MAYCHANGE} chain, and
+finishes by showing that {D} is subsumed by {C}.
+
+The right half is handled the same way with the two runs swapped. It discards
+the assumptions that mention {s0} and uses a {MAYCHANGE} assumption about
+{s0' s1'}.
+
+If this first attempt fails, it adds {MAYCHANGE [] s0 s0} (or the primed
+version) as an assumption and tries again. This handles conjuncts such as
+{C t t}, whose two states are the same term, including goals that have no
+{MAYCHANGE} assumption at all.
+
+Each conjunct must follow from one single assumption about exactly its own
+start and end states: assumptions {MAYCHANGE ... s0 s1} and
+{MAYCHANGE ... s1 s2} are not composed to prove a conjunct over {s0 s2}.
+
+Subsumption allows wide variation between the assumption's chain and the
+target. The assumption may list single {bytes64} cells, single flags and single
+registers as many separate {MAYCHANGE} pieces. These pieces may be grouped or
+ordered differently, nested differently, or include empty lists. The target may
+cover them with fewer but larger components, such as a whole {bytes} or
+{bignum} memory region. It may also list extra registers that the assumption
+does not. Abbreviations in the target such as {SOME_FLAGS} are not expanded:
+separate pieces {MAYCHANGE [NF]} and {MAYCHANGE [ZF]} are not subsumed by
+{MAYCHANGE SOME_FLAGS}, but are subsumed by {MAYCHANGE [NF;ZF;CF;VF]}.
+
+Assumptions are tried with {FIRST_ASSUM}, most recent first, and the most
+recent {MAYCHANGE} assumption left after the discarding is used, whatever its
+two states are. There is no backtracking: if that assumption's chain is not
+subsumed by the target, the tactic fails even when an older assumption would
+have worked.
+
+The tactic still closes the goal in each of these cases: - an assumption is
+duplicated; - unrelated assumptions are added, including another code-loaded
+fact about a different state; - labels are added; - non-{MAYCHANGE} assumptions
+are removed, such as the non-overlap facts or the first code-loaded assumption.
+
+\FAILURE
+{MONOTONE_MAYCHANGE_CONJ_TAC} fails, rather than leaving a subgoal, when a
+conjunct whose two states differ has no suitable {MAYCHANGE} assumption, or
+when the chain of the assumption used is not subsumed by the target. The error
+message, {RAND_CONV: Not a combination}, does not say which of these happened.
+
+\EXAMPLE
+{
+  ...
+
+  `(MAYCHANGE
+    [PC; X1; X2; X3; X4; X5; X6; X7; X8; X9; X10; X11; X12; X13; X14; X15; X16;
+     X17; X19; X20; X21; X22; X23; X24] ,,
+    MAYCHANGE [memory :> bytes (z,8 * 16)] ,,
+    MAYCHANGE [NF; ZF; CF; VF] ,,
+    MAYCHANGE [events])
+   s0
+   s457 /\
+   (MAYCHANGE
+    [PC; X1; X2; X3; X4; X5; X6; X7; X8; X9; X10; X11; X12; X13; X14; X15; X16;
+     X17; X19; X20; X21; X22; X23; X24] ,,
+    MAYCHANGE [Q0; Q1; Q2; Q3; Q4; Q5] ,,
+    MAYCHANGE [memory :> bytes (z,8 * 16)] ,,
+    MAYCHANGE [NF; ZF; CF; VF] ,,
+    MAYCHANGE [events])
+   s0'
+   s493'`
+
+  ===============================  MONOTONE_MAYCHANGE_CONJ_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to discharge a two-run frame-condition goal {C s0 s1 /\ C' s0' s1'} from
+finer-grained {MAYCHANGE} assumptions about each run, or when a conjunct's two
+states are identical.
+
+\COMMENTS
+Only closures of goals with this two-run shape, where each run has its own pair
+of state variables, are described here. {MONOTONE_MAYCHANGE_CONJ_TAC} may
+behave differently on other goals.
+
+\LOCATION
+{common/relational2.ml}
+
+\ENDDOC

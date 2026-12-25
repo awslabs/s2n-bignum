@@ -1,0 +1,72 @@
+\DOC ENSURES_WHILE_UP2_TAC
+
+\TYPE {ENSURES_WHILE_UP2_TAC : term -> term -> term -> term -> tactic}
+
+\SYNOPSIS
+{ENSURES_WHILE_UP2_TAC k pc1 pc2 inv} replaces an {ensures} goal with a single
+goal that splits it into three parts: reaching the loop head, {k} counted
+upward loop iterations, and the code after the loop.
+
+\DESCRIBE
+The tactic is applied to a goal of the form {A ?- ensures m (\s. d s /\ read c
+s = word p /\ P s) Q C}, where {d} is the conjunct saying which code is loaded.
+It takes four term arguments:
+
+- {k} is a term of type {num}, for example a numeral or a variable, giving the
+iteration count. It appears in the side condition {~(k = 0)}, in the bounds on
+the iteration variable, and as the index of the invariant after the loop. -
+{pc1} is the loop-head address. It appears in the program-counter conjunct of
+the state reached before the loop, of each iteration's precondition, and of the
+{then} branch of each iteration's postcondition. - {pc2} is the exit address.
+It is used in the {else} branch and as the start of the code after the loop. -
+{inv} is a function of an iteration index and a state.
+
+The goal is transformed as follows:
+{
+   A ?- ensures m (\s. d s /\ read c s = word p /\ P s) Q C
+   ====================================================== ENSURES_WHILE_UP2_TAC k pc1 pc2 inv
+   A ?- ~(k = 0) /\
+        ensures m (\s. d s /\ read c s = word p /\ P s)
+                  (\s. d s /\ read c s = word pc1 /\ inv 0 s) C /\
+        (!i. i < k /\ ~(i = k) /\ ~(k = 0) /\ 0 < k
+             ==> ensures m (\s. d s /\ read c s = word pc1 /\ inv i s)
+                           (\s. d s /\ read c s = word (if i + 1 < k then pc1 else pc2) /\
+                                inv (i + 1) s) C) /\
+        ensures m (\s. d s /\ read c s = word pc2 /\ inv k s) Q C
+}
+\noindent The conjunct {d} is copied into every new state predicate. The
+original precondition and the postcondition {Q} are carried over up to
+beta-reduction, and the frame {C} unchanged. The goal's {C} is used even when
+the invariant comes from a different proof. The applications of {inv} at {0},
+{i}, {i + 1} and {k} are beta-reduced, so the substituted body appears directly
+with no lambda left. {BETA_TAC} is applied to the whole new goal, so
+beta-redexes anywhere in it, including in the original precondition and in {Q},
+are reduced as well. Arithmetic in the result is not simplified: {~(k = 0)},
+{k - 0}, and a conditional whose two branches are equal all stay unreduced. The
+tactic does not check {k}: with {k} equal to {0} it succeeds and leaves the
+unprovable conjunct {~(0 = 0)}. The assumptions {A} do not affect the result.
+Duplicate, unrelated or missing assumptions, or none at all, give the same
+conclusion.
+
+\FAILURE
+{ENSURES_WHILE_UP2_TAC} fails unless {MAYCHANGE_IDEMPOT_TAC} proves
+{C ,, C = C} for the goal's frame {C}, for example when the frame is a bare
+variable {C}; the failure is then reported as {ASSIGNS_SEQ_ABSORB_CONV}.
+
+\USES
+Use it on an {ensures} goal for code containing a loop. It splits the proof
+into the code before the loop, a generic iteration step under the invariant
+{inv}, and the code after the loop.
+
+\COMMENTS
+This entry covers only goals on a single machine and a single program-counter
+register, whose precondition begins with the code-loading conjunct followed by
+the program-counter equation. On goals whose precondition has the form {\s. d s
+/\ read c s = word p /\ P s}, the tactic produced exactly one goal whenever
+{MAYCHANGE_IDEMPOT_TAC} proved {C ,, C = C} for the frame, and failed
+otherwise. {ENSURES_WHILE_UP2_TAC} may behave differently on other goals.
+
+\LOCATION
+{common/relational.ml}
+
+\ENDDOC

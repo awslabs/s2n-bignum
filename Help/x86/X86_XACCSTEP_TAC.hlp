@@ -1,0 +1,64 @@
+\DOC X86_XACCSTEP_TAC
+
+\TYPE {X86_XACCSTEP_TAC : thm * (thm option array) -> term list -> bool -> string -> tactic}
+
+\SYNOPSIS
+X86_XACCSTEP_TAC symbolically executes one x86 instruction of the program in an
+{eventually}-style goal, advancing the goal's state variable to a fresh
+successor state and re-deriving state-component assumptions for it.
+
+\DESCRIBE
+The argument {th : thm * (thm option array)} is the program's code-length
+theorem paired with a cache of per-instruction decoding theorems, used to step
+the loaded bytes; {excs : term list} is a list of state components whose
+{read c s = ...} assumptions the arithmetic accumulation after the step skips,
+and it plays no part in the instruction step itself; {aflag : bool} selects
+whether {TRY(ACCUMULATEX_ARITH_TAC excs s THEN CLARIFY_TAC)} is run after the
+step (the wrapper {X86_XACCSTEPS_TAC} computes it per instruction as
+{mem n anums}); {s : string} is the name given to the state after the step.
+{
+       A ?- eventually x86 P t
+      ========================  X86_XACCSTEP_TAC th excs aflag s
+       A' ?- eventually x86 P u
+}
+\noindent Here {u} is the new state term, named by {s}, and the postcondition
+{P} is unchanged. {A'} is {A} with all assumptions that contain a {read} of the
+old state discarded and replaced by their new-state counterparts where these
+can be derived: every surviving register, flag and memory read, the
+{bytes_loaded} assumption, and the accumulated {MAYCHANGE} frame, which is
+sometimes extended with further components written by the instruction. The
+instruction's effect appears as new reads of the updated components, an updated
+program-counter assumption, and updated flag assumptions, the component and
+flag reads appearing only when their new values contain no read of the old
+state; in addition, zero or more arithmetic facts about the freshly introduced
+result variables (and any flag-defining conditions) are added, typically
+migrating into the block of purely arithmetic assumptions kept at the front of
+the assumption list. With {aflag} true, the accumulation replaces an existing
+state-read assumption: a result read such as {read RAX s = word_add a b} is
+rewritten to fresh variables named {carry_s}/{sum_s} or {mulhi_s}/{mullo_s},
+and when the result component is in {excs} a flag assumption such as {read ZF s
+<=> val (word_add a b) = 0} can be used up instead, replaced by {read (rvalue
+(word_add a b)) s = sum_s}. When no arithmetic pattern matches, the
+accumulation does nothing and the tactic just performs the plain step.
+
+\FAILURE
+X86_XACCSTEP_TAC fails when the assumptions contain no {MAYCHANGE} assumption,
+and when the instruction at the address given by the {RIP} assumption cannot be
+decoded from the cache and the {bytes_loaded} assumption, for example at an
+offset whose cache entry is {None}.
+
+\USES
+Advancing one instruction at a time on goals of this {eventually} form with
+large assumption sets about machine state.
+
+\COMMENTS
+Only this single-step, one-subgoal behaviour on goals of the above {eventually}
+form is described here. X86_XACCSTEP_TAC may behave differently on other goals.
+
+It is not written in any proof script; it is used only in the definition of
+{X86_XACCSTEPS_TAC}.
+
+\LOCATION
+{x86/proofs/x86.ml}
+
+\ENDDOC

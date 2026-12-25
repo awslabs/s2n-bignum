@@ -1,0 +1,60 @@
+\DOC RECOVER_ASMS_OF_READ_STATES
+
+\TYPE {RECOVER_ASMS_OF_READ_STATES : tactic}
+
+\SYNOPSIS
+{RECOVER_ASMS_OF_READ_STATES} adds back to the goal a list of assumptions that
+an earlier step set aside, leaving the conclusion unchanged.
+
+\DESCRIBE
+{RECOVER_ASMS_OF_READ_STATES} takes no arguments and produces exactly one goal:
+{
+       A ?- t
+     ==========  RECOVER_ASMS_OF_READ_STATES
+      A, B ?- t
+}
+\noindent The conclusion {t} and the assumptions in {A} are left as they are.
+{B} is the most recently stored list of assumptions on a global stack.
+{RECOVER_ASMS_OF_READ_STATES} pops that list off the stack, so each call
+restores the next older list. The stack is filled by
+{STASH_ASMS_OF_READ_STATES}, which moves out of the goal every assumption that
+reads one of the named machine states. {RECOVER_ASMS_OF_READ_STATES} does not
+compare {B} with {A}, so an assumption of {B} that is already in {A} is added
+again as a duplicate.
+
+The restored facts typically describe a single state variable: register and
+memory reads, the {aligned_bytes_loaded} code fact, the {MAYCHANGE} frame, and
+the program counter. That state is often the one bound by the inner or outer
+{eventually_n} in the conclusion.
+
+{B} may be empty, in which case the goal is unchanged. The added list does not
+depend on the current goal. Even on an unrelated goal, with or without
+assumptions, {RECOVER_ASMS_OF_READ_STATES} still adds its stored list when the
+stack is not empty and the call is not checked as a step of its own by the
+goalstack (see Failure).
+
+\FAILURE
+{RECOVER_ASMS_OF_READ_STATES} fails with {Failure "hd"} when the stack is
+empty, for example when no {STASH_ASMS_OF_READ_STATES} came before it. Applied
+as a separate goalstack step ({e} or {apply_tactic}), it fails with "VALID:
+Invalid tactic" when an assumption of {B} is not already an assumption of the
+goal; to restore stashed assumptions it has to run in the same compound tactic
+as the matching {STASH_ASMS_OF_READ_STATES}, for example
+{STASH_ASMS_OF_READ_STATES ["s"] THEN ... THEN RECOVER_ASMS_OF_READ_STATES}.
+The stack is popped before this check, so after such a failure the list {B} is
+lost from the stack.
+
+\USES
+Use {RECOVER_ASMS_OF_READ_STATES} after {STASH_ASMS_OF_READ_STATES} to put back
+the stashed assumptions about a machine state, typically in two-program
+{eventually_n} equivalence proofs.
+
+\COMMENTS
+Only successful calls are described here, mostly on two-program {eventually_n}
+equivalence goals. {RECOVER_ASMS_OF_READ_STATES} may behave differently in
+other situations.
+
+\LOCATION
+{common/equiv.ml}
+
+\ENDDOC

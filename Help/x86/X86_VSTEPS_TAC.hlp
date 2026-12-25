@@ -1,0 +1,60 @@
+\DOC X86_VSTEPS_TAC
+
+\TYPE {X86_VSTEPS_TAC : thm * (thm option array) -> int list -> tactic}
+
+\SYNOPSIS
+Symbolically executes a specified consecutive block of x86 instructions in an
+{eventually}-style goal, advancing the goal's current state variable and
+recording the resulting state facts as assumptions.
+
+\DESCRIBE
+{X86_VSTEPS_TAC th snums} takes {th : thm * (thm option array)}, the execution
+record for the program under verification (a code-length theorem paired with
+per-instruction decoding theorems), used to decode and step the instructions,
+and {snums : int list}, the list of step numbers to execute, which fixes the
+names of the intermediate state variables introduced (one per step). The
+numbers in {snums} only name the new states ({s7} for 7): the instruction
+executed at each step is the one at the address that the {read RIP} assumption
+gives for the current state, not one selected by the step number. For each step
+number in {snums}, in order, the tactic introduces a fresh state variable and
+adds assumptions describing that state: register, flag, vector-register, memory
+and event-trace reads, the accumulated {MAYCHANGE} relation from the initial
+state to the new state, and a {bytes_loaded} fact for the final new state. The
+{bytes_loaded} assumption and the {MAYCHANGE} assumption for the previous
+current state are removed, being superseded by their counterparts for the new
+state; all other prior assumptions are kept unchanged. The conclusion keeps its
+shape, with the {eventually} postcondition untouched and only the trailing
+state argument replaced by the final new state variable {u}, the state after
+the executed steps; {B} denotes the newly added state facts.
+{
+             A ?- eventually ... t
+     ======================================  X86_VSTEPS_TAC th snums
+            A, B ?- eventually ... u
+}
+
+\FAILURE
+{X86_VSTEPS_TAC} fails with {tryfind} when no assumption is a {MAYCHANGE}
+relation on the current state, and it fails when there is no {bytes_loaded}
+assumption for the program. For an instruction that writes memory, it fails
+with "could not prove that updates will not modify the program code" unless it
+can prove that the write does not overlap the code, for example from a
+{nonoverlapping} assumption between the written range and the code. It fails
+when a state name built from {snums} is already a free variable of the goal,
+for example {[0]} when the current state is {s0}.
+
+\USES
+Applied to a goal of this {eventually} form with a current-state argument, to
+step through a chosen block of instructions and make the resulting state facts
+available as assumptions.
+
+\COMMENTS
+Only this one kind of outcome is described here, on goals of this {eventually}
+form with a current-state argument. {X86_VSTEPS_TAC} may behave differently on
+other goals.
+
+In the s2n-bignum proofs it is written 34 times in 4 files.
+
+\LOCATION
+{x86/proofs/x86.ml}
+
+\ENDDOC

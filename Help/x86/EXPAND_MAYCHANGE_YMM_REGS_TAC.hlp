@@ -1,0 +1,66 @@
+\DOC EXPAND_MAYCHANGE_YMM_REGS_TAC
+
+\TYPE {EXPAND_MAYCHANGE_YMM_REGS_TAC : tactic}
+
+\SYNOPSIS
+{EXPAND_MAYCHANGE_YMM_REGS_TAC} rewrites an assumption {(MAYCHANGE [...] ,, ...
+,, MAYCHANGE [...]) s s'} into an equivalent one in which each changed
+component has its own single-element {MAYCHANGE}, leaving the conclusion
+untouched. When a YMM register occurs, it is replaced by the matching ZMM
+register, and the new assumption is then only implied by the original.
+
+\DESCRIBE
+{EXPAND_MAYCHANGE_YMM_REGS_TAC} takes no arguments. It selects an assumption
+whose statement contains {MAYCHANGE} and has the form {(MAYCHANGE l1 ,, ... ,,
+MAYCHANGE lk) s s'}.
+
+1. It collects all components in {l1 ... lk}: registers, flags, {events} and
+memory regions. Each register {YMMi} is replaced by the matching {ZMMi}, so
+{YMMi} and {ZMMi} in the same frame become a single {ZMMi} entry. 2. It sorts
+them into a fixed order and removes duplicates. This order does not depend on
+the order of the input lists. For example, registers and flags are ordered by
+name (ASCII order), so {CF}, {RAX}, {RIP}, {ZF} come in that order, and
+{memory :> bytes} regions come before {memory :> bytes64} cells. 3. From the
+resulting distinct components {c1 ... cm} it builds {(MAYCHANGE [c1] ,,
+MAYCHANGE [c2] ,, ... ,, MAYCHANGE [cm]) s s'}, over the same two states. 4. It
+replaces the original assumption with this new one. The new assumption is
+proved inside the tactic, so no side goal remains. While proving it, the tactic
+prints the subsumption goal. The new assumption carries no label, even if the
+original one had one.
+{
+     (MAYCHANGE l1 ,, ... ,, MAYCHANGE lk) s s', A ?- t
+     ====================================================  EXPAND_MAYCHANGE_YMM_REGS_TAC
+     (MAYCHANGE [c1] ,, ... ,, MAYCHANGE [cm]) s s', A ?- t
+}
+\noindent All other assumptions are left as they were, including duplicated or
+labelled ones. The conclusion {t} is unchanged whatever its shape, for example
+an {eventually} goal, an implication or an arithmetic equation.
+
+\FAILURE
+{EXPAND_MAYCHANGE_YMM_REGS_TAC} fails when no assumption mentions {MAYCHANGE}.
+This includes goals with no assumptions, goals whose only {MAYCHANGE} term is
+in the conclusion, and goals with no {MAYCHANGE} anywhere. It also fails when
+the only such assumption has an empty component list, as in
+{MAYCHANGE [] s s'}, because there is no component to rebuild from. It also
+fails, with the message {tryfind}, when the only assumption that mentions
+{MAYCHANGE} is not a {,,}-chain of {MAYCHANGE} applied to explicit lists and
+then to two states, for example a conjunction {MAYCHANGE [RAX] s s' /\ q} or
+{MAYCHANGE l s s'} with a list variable {l}. Such an assumption is skipped when
+another assumption has the required form.
+
+\USES
+Use {EXPAND_MAYCHANGE_YMM_REGS_TAC} on a goal with a {MAYCHANGE} frame
+assumption to normalise that assumption into a sorted, duplicate-free chain of
+one-component {MAYCHANGE}s.
+
+\COMMENTS
+This entry covers only goals in which exactly one assumption mentions
+{MAYCHANGE}. Which assumption {EXPAND_MAYCHANGE_YMM_REGS_TAC} chooses when
+several do is not described. It also covers only component lists made of x86
+registers, flags, {events} and memory components.
+{EXPAND_MAYCHANGE_YMM_REGS_TAC} may behave differently in other cases.
+
+\LOCATION
+{x86/proofs/consttime.ml}
+
+\ENDDOC

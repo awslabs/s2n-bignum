@@ -1,0 +1,81 @@
+\DOC COMPONENT_READ_OVER_WRITE_LHS_TAC
+
+\TYPE {COMPONENT_READ_OVER_WRITE_LHS_TAC : tactic}
+
+\SYNOPSIS
+{COMPONENT_READ_OVER_WRITE_LHS_TAC} simplifies a goal
+{read c (write d y s) = u} by dropping the outermost write, or by replacing the
+read with the written value when {c} and {d} are the same component.
+
+\DESCRIBE
+{COMPONENT_READ_OVER_WRITE_LHS_TAC} takes no arguments. The conclusion of the
+goal must be an equation whose left side has the form {read c (write d y s)}. A
+boolean equivalence {read c (write d y s) <=> u} is accepted as such an
+equation. The tactic proves one of two equations for that left side and
+rewrites the whole conclusion once with it, so every occurrence of that term is
+rewritten, including occurrences inside the right side {u}.
+
+When {c} and {d} are shown to be different, non-overlapping components, only
+the outermost write is dropped, and any writes nested inside it remain:
+{
+       A ?- read c (write d y s) = u
+      ================================  COMPONENT_READ_OVER_WRITE_LHS_TAC
+           A ?- read c s = u
+}
+\noindent When {c} and {d} are the same component and {VALID_COMPONENT_CONV}
+proves {valid_component c}:
+{
+       A ?- read c (write c y s) = u
+      ================================  COMPONENT_READ_OVER_WRITE_LHS_TAC
+              A ?- y = u
+}
+\noindent The resulting goal is not closed even when it is a trivial equation
+such as {y = y}. The goal is closed when the two sides of the original equation
+are identical, for example {read PC (write PC (word 4) s) = read PC (write PC
+(word 4) s)}. The orthogonality proof does not use the assumptions, so adding,
+copying, removing or labelling assumptions, or removing all of them, does not
+change the result.
+
+\FAILURE
+{COMPONENT_READ_OVER_WRITE_LHS_TAC} fails in three cases:
+
+1. The conclusion is not an equation, for example an existential conjunction.
+2. The left side of the equation is not a single {read c (write d y s)}, for
+example a read with no write inside it, a tuple of reads, a lambda abstraction,
+or an unrelated boolean equivalence. 3. The left side has the right form, but
+the tactic cannot show that the two components are either identical or
+orthogonal. A read of memory bytes at {a} over a write of a memory byte list at
+an unrelated address {b} fails this way, even when an assumption states that
+the two regions do not overlap. A read over a write of the same component also
+fails this way when {VALID_COMPONENT_CONV} does not prove {valid_component c},
+for example when {c} is a variable.
+
+\EXAMPLE
+{
+  ...
+
+  `read X2 (write PC (word pc) s2) = y`
+
+  =====================================  COMPONENT_READ_OVER_WRITE_LHS_TAC
+
+  ...
+
+  `read X2 s2 = y`
+}
+
+\USES
+Use {COMPONENT_READ_OVER_WRITE_LHS_TAC} to simplify a goal equation whose left
+side reads a state component over a write to the state, either removing the
+outermost write or reducing the read to the written value.
+
+\COMMENTS
+The cases described here have the outermost write to {PC} or to a memory byte
+list. The orthogonal case covers a register, the flags, {PC} or {SP} read over
+a write of a memory byte list or over a {PC} write. The only same-component
+case covered is {PC} read over a {PC} write.
+{COMPONENT_READ_OVER_WRITE_LHS_TAC} may behave differently on other components.
+
+\LOCATION
+{common/equiv.ml}
+
+\ENDDOC

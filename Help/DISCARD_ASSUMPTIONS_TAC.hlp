@@ -1,0 +1,51 @@
+\DOC DISCARD_ASSUMPTIONS_TAC
+
+\TYPE {DISCARD_ASSUMPTIONS_TAC : (thm -> bool) -> tactic}
+
+\SYNOPSIS
+{DISCARD_ASSUMPTIONS_TAC P} deletes every assumption whose theorem satisfies
+the predicate {P} and leaves the conclusion unchanged.
+
+\DESCRIBE
+The argument {P : thm -> bool} is a predicate applied to the theorem of each
+assumption. {P} sees only the theorem and not the label, so assumptions cannot
+be selected by label, and the kept assumptions keep their labels. Assumptions
+for which {P} returns true are removed and the others are kept. The tactic
+always produces exactly one goal:
+{
+       A ?- t
+   ============== DISCARD_ASSUMPTIONS_TAC P
+       A' ?- t
+}
+\noindent Here {A'} is {A} without the assumptions whose theorems satisfy {P}.
+The remaining assumptions are unchanged and keep their relative order, and no
+assumption is added. {P} is applied to each assumption separately, so any
+number of assumptions may be removed, from any positions in the list. If no
+assumption satisfies {P}, the goal is returned unchanged and the tactic still
+succeeds. This includes a goal with no assumptions and a predicate that matches
+none of them. Example predicates select assumptions in which a given state
+variable occurs free, or that do or do not match one of a list of term
+patterns. Others select assumptions that read a state outside an allowed set,
+that are {read} equations with no public variables, or that mention a given
+constant. A predicate may also do side work, such as collecting abbreviation
+variables or printing a log line. None of this side work affects the goal.
+
+\FAILURE
+{DISCARD_ASSUMPTIONS_TAC P} fails with the exception raised by {P} when {P}
+raises an exception on any assumption; that assumption is not treated as
+unselected and kept.
+
+\USES
+Use it to remove unwanted assumptions selected by a test on their theorems, for
+example in machine-state goals with many assumptions or in plain arithmetic
+goals, while keeping the conclusion and the other assumptions as they are.
+
+\COMMENTS
+Only successful outcomes are described here: assumptions removed, or the goal
+returned unchanged, on machine-state goals with many assumptions and on plain
+arithmetic goals. No failure behaviour is described.
+
+\LOCATION
+{common/misc.ml}
+
+\ENDDOC

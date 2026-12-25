@@ -1,0 +1,105 @@
+\DOC X86_SUBROUTINE_SIM_ABBREV_TAC
+
+\TYPE {X86_SUBROUTINE_SIM_ABBREV_TAC : thm * (thm * (thm option array)) * int * thm * thm -> term list -> term -> string -> int -> tactic}
+
+\SYNOPSIS
+{X86_SUBROUTINE_SIM_ABBREV_TAC} steps an x86 simulation goal from state
+{s(n-1)} to a new state {sn} over one call to a subroutine, using the
+subroutine's specification theorem, and abbreviates the value of a chosen state
+component in the new state.
+
+\DESCRIBE
+The tactic takes five arguments.
+
+- {tupper : thm * (thm * (thm option array)) * int * thm * thm} is a 5-tuple.
+Its components are the outer machine code, the outer execution theorem pair, an
+integer offset, the subroutine's machine code, and the subroutine's
+specification theorem. The offset is the {k} in the goal's assumption {read RIP
+s(n-1) = word (pc + k)}, so it is where the subroutine starts inside the outer
+code. - {ilist0 : term list} is a list of terms over a state variable {s}. They
+instantiate the specification theorem's universally quantified variables, with
+{s(n-1)} substituted for {s}. - {comp0 : term} is a term over {s} and {s'}. {s}
+is replaced by {s(n-1)} and {s'} by {sn}, and the result is rewritten once with
+the assumptions. For example, a register read at {s(n-1)} becomes the
+register's value taken from the assumptions. The assumptions used are those of
+the goal before the step, so a read at {sn} in {comp0} is not rewritten. The
+resulting term is what gets abbreviated. - {abn : string} is the name of the
+abbreviation variable. - {n : int} fixes the state names: the old state is
+{s(n-1)} and the new one is {sn}.
+
+The usual effect is:
+{
+        A ?- eventually x86 P s(n-1)
+        ============================  X86_SUBROUTINE_SIM_ABBREV_TAC tupper ilist0 comp0 abn n
+        A' ?- eventually x86 P sn
+}
+\noindent {A'} is formed from {A} in these steps:
+
+1. Assumptions that mention no state are kept, except that occurrences of the
+abbreviated term in them are replaced by {abn}. 2. These assumptions about
+{s(n-1)} are removed: register and flag values, memory reads, {bytes_loaded},
+the {MAYCHANGE ... s0 s(n-1)} fact, {RIP} and {RSP}. An assumption mentioning
+an older state variable may also be removed. 3. The facts about {s(n-1)} that
+the subroutine does not clobber are restated for {sn}. 4. The subroutine's
+postconditions are added for {sn}. They include {read RIP sn = ...} set to the
+return address found on the stack, a restored {RSP}, and the subroutine's
+result facts, for example a congruence or a conditional value. 5.
+{MAYCHANGE ... s0 sn} is added, with the components the subroutine may change
+appended to its list. 6. The assumption {t = abn} is added, where {t} is the
+term computed from {comp0} (it is {read (...) sn} when {comp0} is a read at
+{s'}), and {abn} replaces {t} elsewhere, in the assumptions and in the
+conclusion.
+
+Three variants occur:
+
+- If the assumption giving the stack's return address is absent and {ilist0}
+gives the return address as that stack read, the new {RIP} assumption equates
+{read RIP sn} with the stack read rather than with a concrete address. - If the
+{RIP} assumption is absent, the tactic produces two goals. The first is the
+unproved precondition {read RIP s(n-1) = word (pc + offset)}, under the
+original assumptions plus the abbreviation assumption about {sn}. The second is
+the stepped goal shown above. - If the conclusion is a {MAYCHANGE} goal that is
+simply one of the assumptions, the tactic closes it and leaves no goals.
+
+\FAILURE
+{X86_SUBROUTINE_SIM_ABBREV_TAC} fails in the following cases.
+
+- If the subroutine's machine code is not found at the given offset of the
+outer machine code, the tactic fails as soon as {tupper} and {ilist0} are
+supplied, with the error {X86_SUBROUTINE_SIM_TAC: submachinecode (4th of input
+tuple) isn't at offset ... of machinecode (1st of tuple)}. - If {ilist0} has
+fewer terms than the specification theorem has quantified variables, for
+example when it is empty, the tactic fails with its own error saying that a
+universal quantifier remains on the left of the implication. If {ilist0} has
+more terms than that, or a term of the wrong type, it fails with
+{X86_SUBROUTINE_SIM_TAC: subth vars don't not match ilist0}. -
+{X86_SUBROUTINE_SIM_ABBREV_TAC} calls {X86_SUBROUTINE_SIM_TAC} without
+{~is_safety_thm:true}, so it cannot be used with a safety-style specification
+theorem that needs that option. - The abbreviation step fails if a variable
+named {abn} with the type of the abbreviated term is already free in the goal.
+If a variable of that name has another type, the tactic does not fail and the
+abbreviation variable is named {abn'} instead. - If there is no assumption
+{MAYCHANGE ... s0 s(n-1)}, the tactic fails because it finds no candidate. -
+The subroutine's code precondition is discharged only from an assumption
+{bytes_loaded s(n-1) (word pc) mc} for the outer code {mc}, and the tactic
+fails when that assumption is absent. - The tactic may also fail because it
+cannot match its stepping lemma against the goal, even when the goal and
+arguments look the same as in successful calls. The cause of this failure is
+not known.
+
+\USES
+Apply it to an {eventually x86 P s(n-1)} goal whose next step is a subroutine
+call: it advances symbolic execution over the whole call in one step, using the
+subroutine's specification, and names a chosen component of the resulting
+state.
+
+\COMMENTS
+This entry covers only goals with machine {x86} and initial state {s0} in the
+positions shown, all from a single modular-exponentiation proof, stepping over
+calls to a few of its subroutines. {X86_SUBROUTINE_SIM_ABBREV_TAC} may behave
+differently on other goals.
+
+\LOCATION
+{x86/proofs/x86.ml}
+
+\ENDDOC

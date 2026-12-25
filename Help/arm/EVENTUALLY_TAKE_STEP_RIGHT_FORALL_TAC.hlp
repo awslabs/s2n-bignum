@@ -1,0 +1,121 @@
+\DOC EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC
+
+\TYPE {EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC : thm * (thm option array) -> int -> tactic}
+
+\SYNOPSIS
+{EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC} executes one ARM instruction on the
+current state of an {eventually arm ... s ==> steps arm n s s_final ==> ...}
+goal: the goal moves to a fresh successor state, the step count drops by one,
+and the state assumptions are rewritten for the new state.
+
+\DESCRIBE
+{EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC} takes two arguments:
+
+- {exec_decode : thm * (thm option array)} is a pair. Its first component is a
+theorem giving the {LENGTH} of the machine-code constant that the goal's
+{aligned_bytes_loaded} assumption refers to. Its second component holds the
+decoded instructions for that code. - {k : int} only names the new state
+variable, {s} followed by k+1. The new state is named with the index one above
+the current state's, which fits {k} being the current state's index.
+
+The rule is as follows, where {n} is a numeral and {n-1} is the reduced
+numeral:
+{
+   A ?- eventually arm (\s'. read PC s' = word (pc + e) /\ P s0 s') sk ==> steps arm n sk s_final ==> Q
+   ==================================================================================================== EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC exec_decode k
+   A' ?- eventually arm (\s'. read PC s' = word (pc + e) /\ P s0 s') s(k+1) ==> steps arm (n-1) s(k+1) s_final ==> Q
+}
+\noindent The assumptions {A'} are formed from {A} as follows:
+
+- Assumptions that mention no machine state, such as non-overlap facts and
+alignment of the stack pointer, are kept unchanged. - The two
+{aligned_bytes_loaded} assumptions (program code and barrier bytes) are
+replaced by versions about the new state. - Every {read c sk = v} assumption,
+including memory reads, is replaced by a version about the new state, except
+that a memory read at a location that a store of the instruction writes to,
+with no non-overlap fact separating the two locations, is dropped. Its value is
+recomputed from what the instruction did: the PC goes up by 4, or is set to the
+branch target by a branch such as {arm_B}, and a register the instruction
+writes gets its new value. - Some other assumptions about the current state,
+such as a bound {val (read c sk) < v} on a register the instruction does not
+write, are also carried over to the new state. - Any assumption that reads some
+state other than the new one is dropped. - No assumption about the step
+relation itself is left behind.
+
+\FAILURE
+{EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC} fails on goals that are not an
+{eventually arm ... ==> steps arm n ... ==> ...} implication. These include a
+bare {eventually} goal with no {steps} antecedent, and unrelated arithmetic,
+word or {ensures} goals. Some of these are rejected by the tactic's own check
+for a {steps arm} antecedent, and others by a term-destructor error. The step
+count must be a numeral of at least 1: a non-numeral count such as {n + 1}
+fails with {dest_numeral}, and a count of {0} fails with
+{mk_numeral: negative argument}. {EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC} also
+fails, with {MATCH_MP: No match}, when the name {s(k+1)} is already used in the
+goal or its assumptions, for example when it is the current state's name.
+
+It also fails on goals of the right shape when the assumptions are inadequate:
+
+- A rewriting step fails when no assumption gives the PC of the goal's current
+state. This happens, for example, when all assumptions have been removed, or
+when only assumptions about the previous state are present. - When the
+program-code {aligned_bytes_loaded} assumption is missing, the instruction at
+the current PC cannot be found. - When the barrier-bytes {aligned_bytes_loaded}
+assumption is missing, the update of the loaded-bytes assumptions finds no
+matching candidate. - When the assumptions rewrite {P s0 sk} to true, the
+PC-mismatch rewrite finds no target and the tactic fails with {REWRITES_CONV}.
+- An extra {aligned_bytes_loaded} assumption for the same program about another
+state, added after the one about the current state, makes the tactic fail with
+{could not prove that updates will not modify the program code}.
+
+\EXAMPLE
+{
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,496 + 4) (val z,8 * 4)`]
+    1 [`aligned_bytes_loaded s77 (word pc) bignum_montsqr_p256_unopt_core_mc`]
+    2 [`aligned_bytes_loaded s77 (word_add (word pc) (word 496))
+        barrier_inst_bytes`]
+    3 [`read X0 s77 = z`]
+    4 [`read PC s77 = word (pc + 308)`]
+
+  `eventually arm (\s'. read PC s' = word (pc + 496) /\ P s0 s') s77
+   ==> steps arm 47 s77 s_final
+   ==> read PC s_final = word (pc + 496) /\ P s0 s_final`
+
+  =============================  EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC execth i
+
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,496 + 4) (val z,8 * 4)`]
+    1 [`aligned_bytes_loaded s78 (word pc) bignum_montsqr_p256_unopt_core_mc`]
+    2 [`aligned_bytes_loaded s78 (word_add (word pc) (word 496))
+        barrier_inst_bytes`]
+    3 [`read X0 s78 = z`]
+    4 [`read PC s78 = word (pc + 312)`]
+
+  `eventually arm (\s'. read PC s' = word (pc + 496) /\ P s0 s') s78
+   ==> steps arm 46 s78 s_final
+   ==> read PC s_final = word (pc + 496) /\ P s0 s_final`
+}
+
+\USES
+Use {EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC} to step symbolically through an ARM
+program one instruction at a time. It applies to an {eventually arm ... ==>
+steps arm n ...} goal and advances it to the successor state with updated
+register, memory and PC assumptions.
+
+\COMMENTS
+This entry covers only the following goals and calls:
+
+- Goals whose step relation is {arm}, whose final state is {s_final}, and whose
+{Q} is {read PC s_final = ... /\ P s0 s_final}. - Goals with an assumption
+giving the current PC, where that PC differs from the target PC. - Calls where
+{k} is the variable {i}, so its value is not shown. - Successful calls where
+{exec_decode} is for the program named in the {aligned_bytes_loaded}
+assumption.
+
+Only the length theorem of {exec_decode} is shown.
+{EVENTUALLY_TAKE_STEP_RIGHT_FORALL_TAC} may behave differently on other goals
+or arguments.
+
+\LOCATION
+{arm/proofs/equiv.ml}
+
+\ENDDOC

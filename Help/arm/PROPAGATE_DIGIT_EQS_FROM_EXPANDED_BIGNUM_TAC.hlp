@@ -1,0 +1,68 @@
+\DOC PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC
+
+\TYPE {PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC : thm -> tactic}
+
+\SYNOPSIS
+PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC takes an equation between two
+multi-word numbers written as base-{2 EXP 64} digit sums, deduces that each
+left-hand digit equals the matching right-hand digit, and replaces every
+left-hand digit variable with its right-hand counterpart throughout the goal.
+
+\DESCRIBE
+The single argument {th} is a theorem whose hypotheses, if it has any, must be
+among the assumptions of the goal. Its conclusion is an equation {val a0 + 2
+EXP 64 * val a1 + ... + 2 EXP (64*n) * val an = val b0 + 2 EXP 64 * val b1 +
+... + 2 EXP (64*n) * val bn}, where the digits have type {int64} and each
+exponent {2 EXP (64*n)} is written as a numeral ({2 EXP 128}, {2 EXP 192},
+...). Each side is a right-nested sum of word values, and both sides have the
+same number of digits. The base {2 EXP 64} is fixed by the implementation. The
+left side supplies the variables to be replaced and the right side supplies
+their replacements, so swapping the sides of {th} swaps which digits survive.
+The tactic produces one goal, except that a goal whose conclusion is {T} is
+closed:
+{
+                       A ?- t
+   =========================================================  PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC (|- val a0 + 2 EXP 64 * val a1 + ... + 2 EXP (64*n) * val an = val b0 + 2 EXP 64 * val b1 + ... + 2 EXP (64*n) * val bn)
+     A[b0,...,bn/a0,...,an] ?- t[b0,...,bn/a0,...,an]
+}
+\noindent The substitutions are made one digit at a time, {a0} first, so the
+result is this simultaneous substitution only when no {bi} is one of the {aj}:
+with {th} equal to {val a0 + 2 EXP 64 * val a1 = val a1 + 2 EXP 64 * val a0},
+assumptions {x = a0} and {y = a1} become {x = a0} and {y = a0}. Every
+assumption that mentions some {ai} is replaced by its rewritten form. For
+example, an assumption stating that some value equals {ai} becomes the same
+assumption stating that it equals {bi}. When {th} is itself an assumption of
+the goal (taken for example with {FIRST_ASSUM}), that assumption stays and
+becomes a trivial reflexive equation. Assumptions and conclusions that mention
+no {ai} are unchanged. A conclusion of the form {ai = bi}, or a conjunction of
+such equations, becomes trivial reflexive equations, and
+PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC leaves these open rather than
+closing them. If the right side has more digits than the left,
+PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC does not fail: it substitutes the
+leftover right-hand sum for {val an} of the last left-hand digit, and leaves
+{an} itself in place.
+
+\FAILURE
+PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC is an invalid tactic (rejected by
+{VALID} with "Invalid tactic") when {th} has a hypothesis that is not an
+assumption of the goal and the goal mentions some {ai}. It fails with "Unknown
+dividend" when an exponent is not a numeral, for example {2 EXP (64*2)} instead
+of {2 EXP 128}, and with "MATCH_MP: No match" when the digits are words of a
+width other than 64, such as {int32}.
+
+\USES
+Use PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC when an equation between two
+multi-word digit sums is available and you want the left-hand digit variables
+replaced by the right-hand ones throughout the assumptions and conclusion of
+the goal.
+
+\COMMENTS
+This entry covers only equations whose digits are word variables, whose two
+sides have the same shape, and whose digit counts are 3, 8, 12 or 18.
+PROPAGATE_DIGIT_EQS_FROM_EXPANDED_BIGNUM_TAC may behave differently on other
+equations.
+
+\LOCATION
+{arm/proofs/equiv.ml}
+
+\ENDDOC

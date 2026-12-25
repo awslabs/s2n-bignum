@@ -1,0 +1,88 @@
+\DOC ENSURES_OR_ENSURES_N_TAC
+
+\TYPE {ENSURES_OR_ENSURES_N_TAC : (goal -> goalstate) -> (goal -> goalstate) -> tactic}
+
+\SYNOPSIS
+{ENSURES_OR_ENSURES_N_TAC tac_for_ensures tac_for_ensures_n} inspects the head
+constant of the goal's conclusion and applies one of its two tactic arguments
+to the goal as it stands.
+
+\DESCRIBE
+Both arguments have type {goal -> goalstate}. {tac_for_ensures} is used when
+the conclusion is an application of {ensures} or {eventually}.
+{tac_for_ensures_n} is used when the conclusion is an application of
+{ensures_n} or {eventually_n}; it is typically the {_n} counterpart of the
+first tactic. {ENSURES_OR_ENSURES_N_TAC} splits the conclusion into its head
+and arguments and passes the unchanged goal to the selected tactic. The choice
+is made from the name of the head term alone. A variable named {ensures}
+applied to an argument is therefore also sent to {tac_for_ensures}, and so is
+the constant {ensures} on its own or partly applied. The other tactic is never
+run. {ENSURES_OR_ENSURES_N_TAC} makes no change of its own, so the number of
+subgoals and every change to the conclusion come from the selected tactic. If
+the selected tactic is a {REWRITE_TAC} rewrite that does not apply, the goal
+comes back unchanged and no failure is raised, so a wrong argument can make no
+progress without any error.
+
+Typical first arguments are a rewrite, a {MATCH_MP_TAC}, an {MP_TAC} of a
+lemma, or a rewrite followed by {DISJ1_TAC}. With such arguments the selected
+tactic either closes the goal or leaves one goal with a rewritten conclusion.
+That rewriting can take several forms:
+
+- {ensures} unfolds to a {forall s. ... ==> eventually ...} statement. -
+{ensures_n} unfolds to such a statement ending in {eventually_n}. -
+Conjunctions are re-associated. - A constant conjunct of the precondition is
+moved out as an antecedent. - An {eventually} is reduced to the postcondition
+applied to the current state. - An implication or existential from a lemma is
+placed in front.
+
+The assumptions are left unchanged, whether they are duplicated, labelled,
+extra or absent.
+
+\FAILURE
+{ENSURES_OR_ENSURES_N_TAC} fails when the head constant of the conclusion is
+not {ensures}, {eventually}, {ensures_n} or {eventually_n}. Examples include
+equations, disjunctions, iffs, implications, conjunctions and predicate
+applications. It also fails on conclusions that begin with a quantifier, even
+when an {ensures} term occurs further inside. It also fails when the head is
+valid but the selected tactic fails on the goal. A {REWRITE_TAC} rewrite that
+rewrites nothing does not fail, though: on an {eventually} goal, a first tactic
+that only rewrites with the definition of {ensures} leaves the goal unchanged.
+
+\EXAMPLE
+{
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,88) (val z,8 * 4)`]
+
+  `ensures arm
+   (\s.
+        aligned_bytes_loaded s (word pc) bignum_mod_m25519_4_mc /\
+        read PC s = word pc /\
+        (read X0 s = z /\ read X1 s = x) /\
+        bignum_from_memory (x,4) s = m)
+   (\s.
+        read PC s = word (pc + 84) /\
+        bignum_from_memory (z,4) s = m MOD m_25519)
+   (MAYCHANGE [PC; X2; X3; X4; X5; X6; X7; X8; X9] ,,
+    MAYCHANGE [NF; ZF; CF; VF] ,,
+    MAYCHANGE [events] ,,
+    MAYCHANGE [memory :> bignum (z,4)])`
+
+  ============  ENSURES_OR_ENSURES_N_TAC (REWRITE_TAC[th; ENSURES_TRIVIAL]) (REWRITE_TAC[th; ENSURES_N_TRIVIAL])
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use it to write one proof step that handles both the {ensures}/{eventually} and
+the {ensures_n}/{eventually_n} forms of a goal, by supplying a tactic for each
+form.
+
+\COMMENTS
+This entry covers only the argument tactics listed above. It describes the
+routing of {ensures} and {eventually} conclusions to the first tactic and of
+{ensures_n} conclusions to the second. No case with an {eventually_n}
+conclusion is described here.
+
+\LOCATION
+{common/relational.ml}
+
+\ENDDOC

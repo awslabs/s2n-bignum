@@ -1,0 +1,93 @@
+\DOC ARM_GEN_ACCSTEP_TAC
+
+\TYPE {ARM_GEN_ACCSTEP_TAC : tactic -> thm * (thm option array) -> bool -> string -> tactic}
+
+\SYNOPSIS
+{ARM_GEN_ACCSTEP_TAC acc_preproc th aflag s} symbolically executes one ARM
+instruction: it moves the state in an {eventually arm} goal forward one step to
+a fresh state named {s}, and rewrites the state assumptions to describe that
+new state.
+
+\DESCRIBE
+The tactic takes four arguments.
+
+- {acc_preproc : tactic} is run after the step. It is almost always the same
+expression, built from the state name. It may also be a function that rewrites
+the assumptions. What it changes is not described here. -
+{th : thm * (thm option array)} pairs a theorem giving the length of the
+machine-code constant with a decode array. The length theorem names the same
+program as the goal's {aligned_bytes_loaded} assumption. - {aflag : bool} has
+an effect that is not described here, except that {acc_preproc} and the
+arithmetic-accumulation step run only when it is true. When the accumulation
+step fails, it is skipped and the tactic still succeeds. - {s : string} is the
+name of the new state variable. The resulting goal uses it as the state in the
+conclusion and in every per-state assumption. It is typically the old state's
+index plus one. A list-style name has produced a state called {s1}.
+
+On success the tactic produces exactly one subgoal, where {s_new} is the
+variable named by {s} and {P'} is {P} possibly rewritten with the assumptions:
+{
+   A ?- eventually arm P s_old
+   ============================  ARM_GEN_ACCSTEP_TAC acc_preproc th aflag s
+   A' ?- eventually arm P' s_new
+}
+\noindent Assumptions that mention no state are kept unchanged. Assumptions
+that mention the initial state or another old state only outside {read}, such
+as {P s1} or a {bignum_from_memory ... s1} term, are kept as well. Every
+assumption that contains a {read c s} subterm for a state {s} other than
+{s_new} that is not bound inside the assumption is removed, including direct
+reads of the initial state such as {read X30 s0 = r} and a stray assumption
+about an unrelated state. In their place {A'} contains:
+
+- an {aligned_bytes_loaded s_new ...} assumption; - the {read c s_new = v}
+facts for registers, flags and memory the instruction did not overwrite, except
+that when {aflag} is true the accumulation step may replace one of them; - new
+{read} facts for the components it wrote, when their new values mention no
+{read} of an old state; - the {MAYCHANGE ... s0 s_new} assumption, extended
+with the components just written; - a {read PC s_new = word (pc + k)}
+assumption, with {k} 4 more than before for a straight-line instruction; for a
+branch, {k} gives the branch target instead (a {B #8} adds 8).
+
+It may also add facts that introduce fresh variables named after the new state.
+These can be a carry/sum equation {&2 pow 64 * &(bitval carry_s_new) + &(val
+sum_s_new) = ...} or the matching high/low product equations, together with
+{read} facts that give a register's value as that new variable.
+
+\FAILURE
+{ARM_GEN_ACCSTEP_TAC} fails in these cases:
+
+- The goal has no assumptions, so no loaded-code or program-counter assumption
+can be found to decode the instruction. - The program-counter assumption gives
+the return address rather than an offset into the loaded code, so decoding
+fails for the same reason. - The new state name {s} is the same as the goal's
+current state. - The new state name already occurs free in an assumption as a
+variable of type {:armstate}, so it cannot be introduced as a fresh variable
+({X_GEN_TAC: invalid variable}). A free variable of another type with that name
+does not make it fail. - The goal has no {MAYCHANGE} assumption for the current
+state, so the search for one to update fails. The case described is a goal at
+the initial state with that assumption removed. - {aflag} is true and
+{acc_preproc} fails. - The successor state cannot be shown to exist because a
+side condition such as pointer alignment is missing, for example a load from
+{SP} with no assumption that {SP} is 16-byte aligned. The tactic then prints
+the goal and fails with {ARM_BASIC_STEP_TAC: Equality between two states is
+ill-formed. Did you forget to assume an extra condition like pointer
+alignment?}.
+
+It can also fail on an otherwise ordinary stepped goal when given another
+call's arguments, for a reason not determined here.
+
+\USES
+Use it to step an {eventually arm} goal through one ARM instruction, so that
+the conclusion and the state assumptions are restated for a fresh successor
+state.
+
+\COMMENTS
+Only goals arising from two big-number squaring programs are covered here. In
+these goals the conclusion is an {eventually arm} statement whose state is the
+last stepped state, with the program counter at a fixed offset into the loaded
+code. {ARM_GEN_ACCSTEP_TAC} may behave differently on other goals.
+
+\LOCATION
+{arm/proofs/arm.ml}
+
+\ENDDOC

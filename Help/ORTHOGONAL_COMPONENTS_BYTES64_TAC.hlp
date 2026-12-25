@@ -1,0 +1,64 @@
+\DOC ORTHOGONAL_COMPONENTS_BYTES64_TAC
+
+\TYPE {ORTHOGONAL_COMPONENTS_BYTES64_TAC : tactic}
+
+\SYNOPSIS
+{ORTHOGONAL_COMPONENTS_BYTES64_TAC} closes a goal stating that two 64-bit
+memory components {bytes64} at numeral offsets from the same base address are
+orthogonal.
+
+\DESCRIBE
+{ORTHOGONAL_COMPONENTS_BYTES64_TAC} takes no arguments. It applies to a goal of
+the form {A ?- orthogonal_components (bytes64 (word_add a (word m))) (bytes64
+(word_add a (word n)))}, where both components use the same base address {a}.
+Either side may instead be the bare base {bytes64 a}, which is treated as
+offset 0. The tactic first reduces the goal to the condition that the two
+offsets, subtracted in both directions modulo 2^64, differ by at least 8. It
+then evaluates that condition by word and numeral arithmetic and, on success,
+closes the goal. The offsets need not be numerals: offsets of the form {x + c}
+against {x + d}, or {x} against {x + c}, with a common term {x}, are rewritten
+so that only the numeral parts are subtracted, and such a goal is closed when
+those parts are at least 8 apart (for example {x + 8} against {x + 16}, or {x}
+against {x + 8}). The assumptions in {A} are not used, and a goal with an
+unrelated assumption added is closed in the same way.
+{
+   A ?- orthogonal_components (bytes64 (word_add a (word m))) (bytes64 (word_add a (word n)))
+   ==========================================================================================  ORTHOGONAL_COMPONENTS_BYTES64_TAC
+   (no subgoals)
+}
+
+\FAILURE
+{ORTHOGONAL_COMPONENTS_BYTES64_TAC} fails with a no-match error from its
+matching step whenever the conclusion does not have the shape above. This
+happens, for example, when the two components name different base addresses, or
+when one or both sides are not {bytes64} components, such as a byte-list
+component or a single-element component. In these cases it fails before doing
+any arithmetic. When the shape matches but the offsets are less than 8 apart
+modulo 2^64, or are symbolic offsets such as {x} against {y} that the
+arithmetic cannot reduce, {ORTHOGONAL_COMPONENTS_BYTES64_TAC} fails with
+{NO_TAC}. Because the comparison is modulo 2^64, numerals that are congruent
+modulo 2^64, such as {8} and {18446744073709551624} (2^64 + 8), are also
+rejected with {NO_TAC}.
+
+\EXAMPLE
+{
+  `orthogonal_components (bytes64 (word_add z (word 8)))
+   (bytes64 (word_add z (word 208)))`
+
+  =====================================  ORTHOGONAL_COMPONENTS_BYTES64_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use {ORTHOGONAL_COMPONENTS_BYTES64_TAC} to discharge a goal that two {bytes64}
+memory components at numeral offsets from a common base address are orthogonal.
+
+\COMMENTS
+This entry covers goals whose offsets are numeral literals or of the forms
+{x + c} against {x + d} and {x} against {x + c} described above.
+
+\LOCATION
+{common/components.ml}
+
+\ENDDOC

@@ -1,0 +1,145 @@
+\DOC GEN_X86_ADD_RETURN_STACK_TAC
+
+\TYPE {GEN_X86_ADD_RETURN_STACK_TAC : thm * (thm option array) -> thm -> term -> int -> int * int -> tactic}
+
+\SYNOPSIS
+{GEN_X86_ADD_RETURN_STACK_TAC execth coreth reglist stackoff (n,m)} proves a
+full subroutine specification ({ensures x86} with stack pointer, return address
+and standard-ABI frame) from a correctness theorem {coreth} for the inner code.
+It symbolically simulates {n} steps before the inner block, applies {coreth} as
+one big step, and then simulates {m} more steps.
+
+\DESCRIBE
+The arguments are as follows.
+
+- {execth : thm * (thm option array)} is the program's execution theorem pair.
+Its first part gives the code length as a numeral, and that numeral replaces
+{LENGTH ...} in any assumptions left behind. - {coreth : thm} is the inner
+code's specification. It is either a functional-correctness theorem or, when
+its conclusion has the form {?f_events. ...}, a safety theorem. An existential
+{coreth} goes with an existential goal. - {reglist : term} is the list of
+callee-saved registers that the code modifies and restores. It is required in
+every call, and the tactic proves each listed register preserved with
+{ENSURES_PRESERVED_TAC}. When a modified register is left out of {reglist}, the
+goal is not closed: the call leaves a goal whose conclusion is a
+{MAYCHANGE ... s0 s(n+m+1)} frame subsumption. Leftover goals carry
+{read R s = init_R} assumptions for the preserved registers. - {stackoff : int}
+equals the size {k} of the stack frame {word_sub sp (word k)} written in the
+goal, for example 16, 32 or 48. In leftover goals the stack pointer is re-based
+by this amount, so {word_sub sp (word k)} appears as plain {sp}. A different
+value can make the tactic fail, although on some goals it still closes the goal
+with a wrong value. - {(n,m)} gives the number of steps simulated before and
+after the {coreth} step. The final state is named {s(n+m+1)}. If {n} is correct
+but {m} is smaller than the number of instructions after the {coreth} block,
+simulation stops early. The leftover goal then has the program counter not yet
+at the return address.
+
+The goal has the form {A ?- !x1 ... xk. P ==> ensures x86 pre post frame}, or
+the same form under {?f_events.}. Here {pre} fixes the starting program
+counter, the {RSP} value and the return-address word on the stack.
+
+For a functional-correctness goal, the tactic can close the goal with no
+subgoals, as when the step counts match the code. This holds even when {A}
+contains unrelated assumptions.
+
+For a safety goal (existential {f_events}), it returns one goal. That goal's
+conclusion is the event-trace obligation, with the existential {f_events}
+already fixed by the bound variables:
+{
+   A ?- ?f_events. !x1 ... xk. P ==> ensures x86 pre post frame
+   ============================================================  GEN_X86_ADD_RETURN_STACK_TAC execth coreth reglist stackoff (n,m)
+   A, H1, ..., Hp ?- ?e2. <concrete event list> = APPEND e2 e /\ e2 = f_events ... /\ memaccess_inbounds e2 ...
+}
+\noindent In this conclusion {f_events} is a metavariable introduced by
+{META_EXISTS_TAC}, not a fixed term. Proving the goal must instantiate it after
+choosing {e2}, for example with {UNIFY_REFL_TAC} on the conjunct
+{e2 = f_events ...}.
+
+The added assumptions {H1, ..., Hp} are many. They include:
+
+- the antecedent's non-overlap facts, rewritten to {nonoverlapping_modulo (2
+EXP 64) ...} form, together with any other antecedent conjuncts; - the callee's
+event equation and {memaccess_inbounds} fact, taken from {coreth}; -
+{bytes_loaded} for the final state; - flag and register values, including
+{read R s = init_R} for restored registers; - the saved stack words; - the
+{MAYCHANGE} relation between {s0} and the final state; - the final {RIP}, {RSP}
+and {events} values.
+
+When some postcondition facts cannot be derived, one goal of the same kind is
+left, and its conclusion is the remaining conjuncts. These are, for example,
+{read RIP s = returnaddress} or register-preservation equations. This happens
+when {m} is too small, when a non-overlap hypothesis is missing, or when the
+return-address conjunct is absent from {pre}. The leftover goal can instead be
+a {MAYCHANGE ... s0 s(n+m+1)} frame obligation, for example when the goal's
+frame lacks {MAYCHANGE [RSP]}.
+
+\FAILURE
+{GEN_X86_ADD_RETURN_STACK_TAC} fails in the following cases:
+
+- The {RSP} value or the return-address word in the precondition is a variable
+that is not universally quantified at the head of the goal. In particular, bare
+{ensures} goals with no quantifier prefix fail. - Exactly one of {coreth} and
+the goal is existential. The tactic then fails with {coreth must be }exists
+..{ iff the conclusion is}. - The step counts are wrong in a way other than a
+too small {m}: a wrong {n} fails (for example with
+{mk_comb: types do not agree}), and an {m} larger than the number of
+instructions after the {coreth} block fails while stepping (for example with
+{tryfind}). - The antecedent lacks non-overlap facts needed to discharge
+{coreth}'s hypotheses or to show that stack writes leave the code untouched.
+Some missing facts cause failure, but another missing fact still lets the call
+succeed and leaves a goal. - The precondition no longer fixes the starting
+program counter, so the instruction cannot be found during simulation. -
+{stackoff} does not match the frame size, at least on some goals. - An added
+assumption mentions the goal's bound program-counter variable. This can make
+the call fail at generalising a variable. An added assumption mentioning a
+different bound variable need not cause failure, and the exact cause is not
+known.
+
+\EXAMPLE
+{
+  `forall z x a pc stackpointer returnaddress.
+       nonoverlapping (z,8 * 4) (word_sub stackpointer (word 8),16) /\
+       ALL (nonoverlapping (word_sub stackpointer (word 8),8))
+       [word pc,LENGTH bignum_demont_p256_tmc; x,8 * 4] /\
+       nonoverlapping (word pc,LENGTH bignum_demont_p256_tmc) (z,8 * 4)
+       ==> ensures x86
+           (\s.
+                bytes_loaded s (word pc) bignum_demont_p256_tmc /\
+                read RIP s = word pc /\
+                read RSP s = stackpointer /\
+                read (memory :> bytes64 stackpointer) s = returnaddress /\
+                C_ARGUMENTS [z; x] s /\
+                bignum_from_memory (x,4) s = a)
+           (\s.
+                read RIP s = returnaddress /\
+                read RSP s = word_add stackpointer (word 8) /\
+                (a < p_256
+                 ==> bignum_from_memory (z,4) s =
+                     (inverse_mod p_256 (2 EXP 256) * a) MOD p_256))
+           (MAYCHANGE [RSP] ,,
+            MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+            MAYCHANGE
+            [memory :> bytes (z,8 * 4);
+             memory :> bytes (word_sub stackpointer (word 8),8)])`
+
+  ============  GEN_X86_ADD_RETURN_STACK_TAC execth coreth reglist stackoff (n,n+1)
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use {GEN_X86_ADD_RETURN_STACK_TAC} to lift a correctness or safety theorem for
+an inner code block to the full {ensures x86} subroutine specification with
+stack frame and return address. It closes functional-correctness goals outright
+and reduces safety goals to an event-trace obligation.
+
+\COMMENTS
+This entry covers only goals produced by stack-wrapper statements of the shape
+above, where the starting program counter is at the code base and the return
+address is on top of the stack. {GEN_X86_ADD_RETURN_STACK_TAC} may behave
+differently on other goals.
+
+\LOCATION
+{x86/proofs/x86.ml}
+
+\ENDDOC

@@ -1,0 +1,124 @@
+\DOC X86_SIM_TAC
+
+\TYPE {X86_SIM_TAC : ?preprocess_tac:tactic -> ?canonicalize_pc_diff:bool -> thm * (thm option array) -> int list -> tactic}
+
+\SYNOPSIS
+{X86_SIM_TAC} symbolically runs a numbered list of x86 instructions on an
+{ensures x86} goal: it names the initial state {s0}, steps through the
+instructions, and leaves only the part of the postcondition still unproved at
+the final state.
+
+\DESCRIBE
+The argument {execth} has type {thm * (thm option array)}. It is the execution
+theorem for a program, and its first component is a statement of the program's
+length. It must describe the program named in the precondition's {bytes_loaded}
+conjunct.
+
+The argument {snums} (int list) gives the step numbers. One instruction is
+executed per entry, and the final state {sN} is {s} followed by the last
+number: {(1--7)} ends in {s7}, and a list ending in 27 ends in {s27}. The
+numbers only name the states, so a nine-entry list running from 18 to 27
+executes nine instructions. With the empty list nothing is executed and the
+state stays {s0}.
+
+There are two optional arguments. {preprocess_tac} is a tactic run right after
+the initial state is introduced. {canonicalize_pc_diff} is a bool: when it is
+true (the default), a final rewrite with {VAL_WORD_SUB_EQ_0} and the
+assumptions is repeated.
+
+The goal must be {A ?- ensures x86 P Q C} or {A ?- ensures_n x86 P Q C N}. When
+at least one step is executed, the precondition {P} must include a
+{bytes_loaded} fact and a {read RIP} fact; with the empty list the tactic
+succeeds without them. For an {ensures_n} goal the number of steps executed
+must match the step count {N}; with {N = (\s. 2)}, {(1--2)} succeeds and
+{(1--1)} fails in the final rewriting with {REWRITES_CONV}. The conjuncts of
+{P} become assumptions about {s0}, together with {MAYCHANGE [] s0 s0}. Each
+step replaces the {bytes_loaded}, {read} and {MAYCHANGE} assumptions about the
+old state with ones about the new state: {bytes_loaded}, {read RIP}, register,
+flag and memory values, and a combined {MAYCHANGE ... s0 sN} fact.
+{bignum_from_memory} reads are shown expanded as {read (memory :> bytes ...)}.
+Flags that the code does not determine can appear as fresh {undefined_k}
+variables.
+
+The frame condition {C} is discharged when {MONOTONE_MAYCHANGE_TAC} proves it
+from the combined {MAYCHANGE} fact. When {C} does not cover everything the
+instructions change, including the {events} component that a memory write adds,
+{C s0 sN} is left as a conjunct of the remaining goal, or as the whole goal
+when nothing else of {Q} remains. The postcondition {Q}, applied to the final
+state, is rewritten with the assumptions, so conjuncts that already hold
+disappear:
+{
+           A ?- ensures x86 P Q C
+   =====================================  X86_SIM_TAC execth snums
+           A, h1, ..., hk ?- Q'
+}
+\noindent Here {h1 ... hk} describe the final state {sN}, and {Q'} is what
+remains of {Q sN}. {Q'} is typically word-arithmetic equalities, a conditional
+program-counter equation, or a numeric identity. Assumptions in {A} that do not
+mention machine state are kept, though some are listed in a different order.
+When a step is executed, assumptions in {A} that read a machine state other
+than the new state, such as {read RDX s = c}, are deleted. When nothing remains
+of {Q} and the frame condition is discharged, the goal is closed with no
+subgoals. The tactic never splits the goal.
+
+\FAILURE
+{X86_SIM_TAC} fails when the goal is not an {ensures} or {ensures_n} statement,
+for example a universally quantified implication or an {orthogonal_components}
+goal. It fails when the goal is an {eventually} statement; the failure occurs
+inside the rewriting step. When at least one step is executed, it fails when
+the precondition lacks the {bytes_loaded} conjunct or the {read RIP} conjunct,
+because the simulator cannot find the term it needs among the assumptions. It
+fails when an assumption needed to show that memory writes do not overlap the
+program code is missing, for example after removing all assumptions, or just
+the code/write-region {nonoverlapping_modulo} fact; removing an unrelated
+assumption, or an unrelated register conjunct of the precondition, does not
+cause failure. It also fails when {execth} and the goal do not fit together.
+This covers three situations: the theorem is for a different program than the
+one loaded, the step numbers go past what the program allows, or the
+precondition is a hand-built code-append goal. Which of these is the exact
+cause in each case is not determined.
+
+\EXAMPLE
+{
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,5314) (val p3,32)`]
+    1 [`~(n < p_sm2)`]
+
+  `ensures x86
+   (\s.
+        bytes_loaded s (word pc) (BUTLAST sm2_montjdouble_tmc) /\
+        read RIP s = word (pc + 4874) /\
+        read RSP s = stackpointer /\
+        read RDI s = p3 /\
+        read RSI s = p1 /\
+        read (memory :> bytes (word_add stackpointer (word 128),8 * 4)) s = m /\
+        read (memory :> bytes (word_add stackpointer (word 160),8 * 4)) s = n)
+   (\s.
+        read RIP s = word (pc + 5052) /\
+        (n < p_sm2
+         ==> &(read (memory :> bytes (p3,8 * 4)) s) = (&4 * &m - &n) rem &p_sm2))
+   (MAYCHANGE [RIP; RAX; RCX; RDX; R8; R9; R10; R11; R12] ,,
+    MAYCHANGE [memory :> bytes (p3,8 * 4)] ,,
+    MAYCHANGE [CF; PF; AF; ZF; SF; OF] ,,
+    MAYCHANGE [events])`
+
+  ===============  X86_SIM_TAC SM2_MONTJDOUBLE_EXEC (1--38) (unknown) (unknown)
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use {X86_SIM_TAC} on an {ensures x86} goal to execute a numbered run of the
+program's instructions symbolically, discharge the frame condition, and reduce
+the postcondition to the obligations that still remain at the final state.
+
+\COMMENTS
+Successful behaviour is described here only for {ensures x86} goals whose
+precondition has a {bytes_loaded} fact and an RIP value. Only two outcomes are
+covered: one transformed goal, or no goals. The effect of actually supplying
+{preprocess_tac} or {canonicalize_pc_diff} is not covered. {X86_SIM_TAC} may
+behave differently in other situations.
+
+\LOCATION
+{x86/proofs/x86.ml}
+
+\ENDDOC

@@ -1,0 +1,83 @@
+\DOC ARM_VERBOSE_STEP_TAC
+
+\TYPE {ARM_VERBOSE_STEP_TAC : thm * (thm option array) -> string -> tactic}
+
+\SYNOPSIS
+{ARM_VERBOSE_STEP_TAC (exth1,exth2) sname} symbolically executes one ARM
+instruction: it moves an {eventually arm} goal from the current machine state
+to a new state named {sname}, and adds the facts that hold in that new state as
+assumptions.
+
+\DESCRIBE
+The first argument {(exth1,exth2)} has type {thm * (thm option array)}. {exth1}
+is a theorem stating the length of the program's machine code. {exth2} is an
+array of decoding theorems for that program; its contents are not shown in this
+entry. The pair must describe the same program as the code-loaded assumption
+{aligned_bytes_loaded … (word pc) mc} in the goal. The second argument {sname}
+has type {string} and names the new state variable {s'}. This variable replaces
+the old state {s} in the conclusion and is the state in every added assumption.
+According to the source, the tactic also prints "Stepping to state {sname}".
+
+The goal has the form {A ?- eventually arm P s}. {A} contains a code-loaded
+fact about {s}, a fact of the form {read PC s = …}, and a fact
+{MAYCHANGE … s0 s}. Exactly one goal results:
+{
+            A ?- eventually arm P s
+   =========================================  ARM_VERBOSE_STEP_TAC (exth1,exth2) sname
+            A' ?- eventually arm P s'
+}
+\noindent {A'} is obtained from {A} by removing two assumptions: the
+code-loaded fact for {s} and the {MAYCHANGE … s0 s} fact. Every other
+assumption is kept, including all other facts about {s}. The following
+assumptions are then added:
+
+1. The code-loaded fact for {s'}. 2. A copy restated for {s'} of each fact
+about {s} whose state component the instruction did not change. When the
+instruction stores to memory, a memory fact about {s} is restated only when the
+tactic can prove from the assumptions (for example from a {nonoverlapping}
+fact) that it does not overlap the stored bytes. Otherwise that memory fact is
+dropped and not restated, even if the store does not in fact touch it. An
+assumption that appears twice is restated twice. 3. A {MAYCHANGE … s0 s'} fact.
+Each component written by this instruction that is not already listed is added
+as a separate {,, MAYCHANGE [c]} term, so that for example {MAYCHANGE [X0]}
+becomes {MAYCHANGE [X0] ,, MAYCHANGE [PC] ,, …}. 4. New facts giving the values
+of the components the instruction wrote: registers, flags, memory, the events
+list, and {read PC s'}. For a conditional branch, the new PC is an
+{if … then … else …} term.
+
+\FAILURE
+{ARM_VERBOSE_STEP_TAC} fails in the following cases:
+
+- While decoding the instruction, when the goal has no {read PC … = …}
+assumption. - In the same way, when {(exth1,exth2)} belongs to a different
+program from the one in the code-loaded assumption. - When the
+{MAYCHANGE … s0 s} assumption is missing, because no assumption is found to
+update. - When a second code-loaded assumption about a different state was
+added to the goal after the real one. Here it cannot prove that the
+instruction's updates leave the program code unchanged. - When the instruction
+stores to memory and the assumptions do not let it prove that the store does
+not overlap the program code, for example through a fact {nonoverlapping (word
+pc,n) (addr,k)}. The message is "could not prove that updates will not modify
+the program code". - When {sname} names a state variable that is already free
+in the goal, such as {s0} or {s}. - When it cannot show that the successor
+state exists, for example for a store through {SP} with no assumption that {SP}
+is 16-byte aligned. The message asks whether an extra condition such as pointer
+alignment was forgotten.
+
+Removing or duplicating an ordinary register or memory assumption does not
+cause failure.
+
+\USES
+Use it to advance an {eventually arm P s} goal by one instruction of a loaded
+ARM program, so that the new state and its component values appear as
+assumptions.
+
+\COMMENTS
+Only goals of the form {eventually arm …} in which {P} mentions the initial
+state {s0} are described here. {ARM_VERBOSE_STEP_TAC} may behave differently on
+other goals.
+
+\LOCATION
+{arm/proofs/arm.ml}
+
+\ENDDOC

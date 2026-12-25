@@ -1,0 +1,79 @@
+\DOC ENSURES_WHILE_PUP_TAC
+
+\TYPE {ENSURES_WHILE_PUP_TAC : term -> term -> term -> term -> tactic}
+
+\SYNOPSIS
+{ENSURES_WHILE_PUP_TAC k pc1 pc2 inv} replaces an {ensures} goal for code
+containing a loop that counts up from {0} to {k} with one conjunction:
+{~(k = 0)}, a pre-loop triple, two loop-body triples quantified over {i}, and a
+post-loop triple.
+
+\DESCRIBE
+All four arguments are terms. {k} (a {:num}) is the iteration count. It appears
+as {~(k = 0)}, as the bound in the guards of the quantified triples, and as the
+invariant index in the post-loop triple. {pc1} and {pc2} are program-counter
+offsets. They appear as {read <pc> s = word pc1} and {read <pc> s = word pc2}
+in the new intermediate states. {inv} must have the form {\i s. P /\ Q}, and it
+is split at its top-level conjunction. {P} is the invariant {p i s} that holds
+at {pc1}, and {P /\ Q} holds at {pc2}. When the body of {inv} has more than two
+conjuncts, {P} is only the first conjunct and all the remaining conjuncts form
+{Q}, so they are assumed and established only at {pc2}, not at {pc1}.
+
+The goal must have the shape shown below, where {d s} is the program-loaded
+conjunct. The tactic also needs {C ,, C = C}, which it proves itself with
+{MAYCHANGE_IDEMPOT_TAC}, for example for the frame {MAYCHANGE [RIP; RAX] ,,
+MAYCHANGE [ZF; CF]}. The result is exactly one goal:
+{
+   A ?- ensures step (\s. d s /\ read pcr s = word pc0 /\ pre s) post C
+   ======================================================================  ENSURES_WHILE_PUP_TAC k pc1 pc2 (\i s. P /\ Q)
+   A ?- ~(k = 0) /\
+        ensures step (\s. d s /\ read pcr s = word pc0 /\ pre s)
+                     (\s. d s /\ read pcr s = word pc1 /\ P[0/i]) C /\
+        (!i. i < k /\ ~(i = k) /\ ~(k = 0) /\ 0 < k
+             ==> ensures step (\s. d s /\ read pcr s = word pc1 /\ P)
+                   (\s. d s /\ read pcr s = word pc2 /\ P[i+1/i] /\ Q[i+1/i]) C) /\
+        (!i. 0 < i /\ i < k /\ ~(i = k) /\ ~(i = 0) /\ ~(k = 0) /\ 0 < k
+             ==> ensures step (\s. d s /\ read pcr s = word pc2 /\ P /\ Q)
+                   (\s. d s /\ read pcr s = word pc1 /\ P) C) /\
+        ensures step (\s. d s /\ read pcr s = word pc2 /\ P[k/i] /\ Q[k/i]) post C
+}
+\noindent The invariant is beta-reduced. Substituted indices are left
+unsimplified (for example {x + 0}). The frame {C} and the conjunct {d s} are
+copied into every triple. The original precondition and postcondition are kept,
+except that beta-redexes inside them are reduced too, for example
+{(\x. read RAX s = x) (word n)} becomes {read RAX s = word n}. The assumptions
+{A} stay exactly as they were, including duplicates and labels.
+
+Nothing checks {k}, {pc1}, {pc2} or {inv} against the assumptions or the code.
+Arguments meant for one goal, applied to another, still produce the four-part
+conjunction.
+
+\FAILURE
+{ENSURES_WHILE_PUP_TAC} fails with {ASSIGNS_SEQ_ABSORB_CONV} when
+{MAYCHANGE_IDEMPOT_TAC} cannot prove {C ,, C = C}, as for a frame containing
+{MAYCHANGE SOME_FLAGS}; writing {SOME_FLAGS} out as the explicit list
+{MAYCHANGE [CF; PF; AF; ZF; SF; OF]} avoids this. It fails with {EXISTS_TAC:
+expected type :num but got :(64)word} when {pc1} or {pc2} is a word such as
+{word(pc + 3):int64} rather than a {:num}. It fails with
+{MATCH_MP_TAC: No match} when the precondition has only the code-loaded and
+program-counter conjuncts and no third conjunct. It fails with {dest_binary}
+when the body of {inv} is not a conjunction.
+
+\USES
+Use it to break an {ensures} goal over code with a counted loop from {0} to {k}
+into a pre-loop triple, loop-body triples and a post-loop triple governed by
+the given invariant.
+
+\COMMENTS
+Only x86 {ensures} goals are described here. Their precondition starts with the
+code-loaded and instruction-pointer conjuncts, and their frame is a chain of
+{MAYCHANGE} terms. In the cases covered, {pc1} and {pc2} are offset macros or
+terms {pc + <numeral>}. The one exception is a single case in which an
+unrelated term was passed as {pc1} and was simply placed inside {word (...)}.
+In every case covered, {Q} is a flag or register condition.
+{ENSURES_WHILE_PUP_TAC} may behave differently on other goals or arguments.
+
+\LOCATION
+{common/relational.ml}
+
+\ENDDOC

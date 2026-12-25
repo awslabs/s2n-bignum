@@ -1,0 +1,61 @@
+\DOC FIND_ASM_THEN
+
+\TYPE {FIND_ASM_THEN : (term -> 'a) -> 'a -> (thm -> tactic) -> tactic}
+
+\SYNOPSIS
+{FIND_ASM_THEN part pat ttac} finds an assumption whose conclusion, with {part}
+applied, equals {pat}, removes that assumption from the goal, and passes it to
+{ttac}.
+
+\DESCRIBE
+The arguments are as follows. {part : term -> 'a} picks out the piece of each
+assumption's conclusion that is compared with {pat}. {pat : 'a} is the value
+that piece must equal. {ttac : thm -> tactic} is run on the selected
+assumption. The comparison uses plain equality, not matching. For example, an
+assumption whose left-hand side reads the same component in a different state
+is not selected. The assumptions are tried in turn, starting from the most
+recently added one (the head of the assumption list), and, when no two
+assumptions have alpha-equivalent conclusions, the first one on which both the
+test and {ttac} succeed is used. An assumption is passed over if {part} raises
+a {Failure} exception on it or if {ttac} fails on it. Any other exception from
+{part}, such as {Not_found}, is not caught: it aborts the whole tactic and
+later assumptions are not tried. Only the selected assumption is removed. Every
+other assumption is left as it was, including labelled ones, duplicated ones
+and ones added or removed elsewhere in the list.
+
+With {part} = {lhand} and {ttac} = {MP_TAC}, take {pat} to be a state-read term
+(the program counter read in a particular state) and {u} an assumption in {A}
+whose left-hand side is {pat}. The tactic then gives:
+{
+           A ?- t
+   ========================  FIND_ASM_THEN lhand pat MP_TAC
+      A - {u} ?- u ==> t
+}
+\noindent When {t} is already an implication, {u} is simply put in front as
+another antecedent.
+
+\FAILURE
+{FIND_ASM_THEN} fails when its own search finds no assumption that works, that
+is, when no assumption has {part} of its conclusion equal to {pat} with {ttac}
+succeeding on it. It therefore also fails when assumptions pass the test but
+{ttac} fails on every one of them. This includes the following cases: - goals
+with no assumptions; - goals from which the one matching assumption has been
+removed; - goals whose only similar assumption reads the same component in a
+different state; - unrelated goals.
+
+\USES
+Use it to pull out an equation assumption whose left-hand side is a given
+state-read term (such as the program counter in a particular state) and make it
+an antecedent of the conclusion with {MP_TAC}, for example in
+program-verification goals with an {eventually} conclusion.
+
+\COMMENTS
+This entry covers only {part} = {lhand}, {pat} a state-read term and {ttac} =
+{MP_TAC}, applied to program-verification goals with an {eventually} conclusion
+where exactly one assumption satisfies the test. {FIND_ASM_THEN} may behave
+differently with other {part}, {pat} or {ttac} values.
+
+\LOCATION
+{common/misc.ml}
+
+\ENDDOC

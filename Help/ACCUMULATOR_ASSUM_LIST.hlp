@@ -1,0 +1,98 @@
+\DOC ACCUMULATOR_ASSUM_LIST
+
+\TYPE {ACCUMULATOR_ASSUM_LIST : ((thm list) -> tactic) -> tactic}
+
+\SYNOPSIS
+{ACCUMULATOR_ASSUM_LIST ttac} collects every assumption that is a real
+carry-chain equation, cleans up the right-hand side of each, and applies the
+theorem-tactic {ttac} to that list and the current goal.
+
+\DESCRIBE
+The argument {ttac : (thm list) -> tactic} receives the list of collected
+theorems and is then run on the unchanged goal. It alone decides what happens
+to the goal.
+
+The tactic keeps only the assumptions whose conclusion has one of these forms
+over the reals:
+{
+   &2 pow 64 * c + h = x
+   --(&2 pow 64) * c + h = x
+}
+\noindent The match is purely syntactic: {c}, {h} and {x} can be any real
+terms, so any real equation of this shape is collected, whether or not it comes
+from a carry chain. An equation without the low part, {&2 pow 64 * c = x}, is
+not collected.
+
+In the right-hand side of each kept theorem it makes these rewrites. The last
+two apply only to words of type {:int64}, and the same terms over other word
+sizes are left unchanged:
+{
+   val (word (bitval b))                  -->  bitval b
+   val (word 0)                           -->  0
+   val (word 1)                           -->  1
+   &(val (word_neg (word (bitval b))))    -->  (&2 pow 64 - &1) * &(bitval b)
+   &(val (word_not x))                    -->  &2 pow 64 - &1 - &(val x)
+}
+\noindent The list runs from the last such assumption in the printed goal (the
+most recently added) back to the first one. The order of the conjuncts produced
+by the {MP_TAC}-based arguments reflects this. {ttac} is then applied to the
+list and the goal.
+
+The tactic itself never adds, removes or changes an assumption. The assumptions
+come out unchanged, including labels and duplicate copies. Adding unrelated
+assumptions makes no difference. Each duplicate copy of a matching assumption
+goes into the list, so a derived fact can appear more than once, for example
+twice as a conjunct of the antecedent. With the {MP_TAC}-based arguments, a
+successful call yields exactly one goal.
+
+With {ttac} = {K ALL_TAC} the list is ignored and the goal is unchanged.
+
+With {ttac} = {MP_TAC o end_itlist CONJ o R}, where {R} is one of
+{DECARRY_RULE}, {DESUM_RULE}, {DECARRY_RULE'} or {DESUM_RULE'}, the theorems
+derived by {R} are conjoined and placed in front of the conclusion as an
+antecedent. Here {c1 ... cn} are the facts {R} derived from the collected
+equations:
+{
+                 A ?- t
+     ==========================  ACCUMULATOR_ASSUM_LIST (MP_TAC o end_itlist CONJ o R)
+      A ?- c1 /\ ... /\ cn ==> t
+}
+\noindent Functions built on {ASSUM_LIST} and {GEN_DECARRY_RULE} do one of two
+things. They either {MP_TAC} the conjoined derived facts, as above, or they
+rewrite the conclusion with those derived facts whose right-hand side is a
+rational constant. In the rewriting case, unless the rewriting proves the goal
+outright and leaves no goal, {t'} is {t} with the carry terms that the derived
+facts fix to constants replaced by those constants, which can be {&0} or {&1}:
+{
+      A ?- t
+     ========  ACCUMULATOR_ASSUM_LIST ttac
+      A ?- t'
+}
+
+\FAILURE
+{ACCUMULATOR_ASSUM_LIST ttac} fails when {ttac} fails on the collected list.
+This happens, for example, when the goal has no assumptions and {ttac} fails on
+the empty list, as the {MP_TAC}-based arguments do ({end_itlist} fails); with
+{K ALL_TAC} the tactic succeeds on such a goal. It also happens when the list
+is non-empty but the rule inside {ttac} rejects it. Typical causes are that an
+assumption needed by the intended call is missing, or that the goal comes from
+a different proof step. Removing an assumption does not necessarily cause
+failure.
+
+\USES
+Apply it to goals carrying many real carry-chain equations among the
+assumptions, to hand the cleaned-up equations to a rule such as {DECARRY_RULE}
+or {DESUM_RULE}. The derived facts can then be added as an antecedent of the
+goal, or used to rewrite carry terms to constants.
+
+\COMMENTS
+This entry covers only the {ttac} arguments listed above, applied to goals left
+by symbolic execution of machine code that have many carry equations among
+their assumptions. In the rewriting case, only replacement of carry terms by
+constants is described. {ACCUMULATOR_ASSUM_LIST} may behave differently with
+other arguments or on other goals.
+
+\LOCATION
+{common/interval.ml}
+
+\ENDDOC

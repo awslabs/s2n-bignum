@@ -1,0 +1,98 @@
+\DOC ARM_N_STEP_TAC
+
+\TYPE {ARM_N_STEP_TAC : thm * (thm option array) -> thm list -> string -> ((thm list) * (thm list)) ref option -> term ref option -> tactic}
+
+\SYNOPSIS
+{ARM_N_STEP_TAC} symbolically executes one ARM instruction in an {eventually_n}
+goal: it decrements the outermost step count, moves the goal to a fresh state,
+and updates the state assumptions to match.
+
+\DESCRIBE
+The arguments are as follows.
+
+{(mc_length_th,decode_th) : thm * (thm option array)} pairs a theorem stating
+the length of a machine-code program with that program's decode table. It must
+describe the program that the assumptions record as loaded for the state being
+stepped.
+
+{subths : thm list} lists theorems about subroutine code, each a conjunction
+whose first conjunct states the length of a subroutine, in the form of
+{mc_length_th}. For each one the tactic tries to show that the instruction does
+not modify that code, and so to carry the subroutine's
+{aligned_bytes_loaded s ...} assumption over to {s'}. If it cannot show this,
+it goes on without that fact.
+
+{sname : string} is the name of the new state variable {s'} in the result.
+
+{store_update_to : ((thm list) * (thm list)) ref option} decides where the
+facts about components written by the instruction go. With {None} they are
+added as assumptions: the new PC value, register values, new {events} entries
+and stored memory words. With {Some r} they do not appear in the goal, and are
+presumably saved in {r}.
+
+{store_inst_term_to : term ref option} makes no visible difference to the
+resulting goals. With {Some r} the tactic stores the decoded transition term
+{write ... s = s'} in {r}. With {None} it stores nothing.
+
+The goal must have the form {A ?- eventually_n arm n P s}, where {n} is a
+positive numeral, or the form {A ?- eventually arm P s}. {P} may itself be a
+nested {eventually_n} over a second program.
+{
+             A ?- eventually_n arm n P s
+   =================================================  ARM_N_STEP_TAC (mc_length_th,decode_th) subths sname store_update_to store_inst_term_to
+            A' ?- eventually_n arm (n-1) P s'
+}
+\noindent Any inner step count in {P} is kept, though {P} may be rewritten with
+the assumptions. On a goal {A ?- eventually arm P s} there is no count to
+decrement, and the tactic leaves {A' ?- eventually arm P s'}.
+
+{A'} is obtained from {A} by removing two facts about {s}: the
+{aligned_bytes_loaded s ...} assumption and the {MAYCHANGE ... s0 s}
+assumption. All other assumptions are kept, including every {read c s = t}. The
+tactic then adds the following assumptions: - {aligned_bytes_loaded s' ...}; -
+a copy for {s'} of each {read} assumption about a component that the tactic can
+show the instruction does not change. A memory {read} assumption that cannot be
+shown disjoint from the memory written by a store is silently dropped and not
+copied; - an updated {MAYCHANGE ... s0 s'} that lists the components just
+written; - when {store_update_to} is {None}, equations for the new values: the
+new {read PC s'}, any written registers, flags or memory, and the extended
+{events} list.
+
+If a {read} assumption about {s} other than the {read PC s} assumption is
+missing, for example a register read, that fact is simply not carried over to
+{s'}.
+
+\FAILURE
+{ARM_N_STEP_TAC} fails in the following cases: - {sname} names a variable of
+type {:armstate} that already occurs free in the goal or its assumptions. - The
+assumptions contain no {aligned_bytes_loaded} fact (and PC read) for the
+conclusion's state and the program given in the first argument. This includes
+goals with no assumptions at all, and calls whose first argument describes the
+other program of an equivalence proof. The failure arises in instruction
+decoding. - The conclusion is neither an {eventually_n} nor an {eventually}
+term, for example a bare {MAYCHANGE} goal. When the {aligned_bytes_loaded} and
+PC assumptions are missing, this failure arises in decoding. When they are
+present, the tactic fails with {ARM_BASIC_STEP_TAC: neither eventually nor
+eventually_n}. - The step count of an {eventually_n} goal is {0}. - The
+instruction stores to memory, and the assumptions do not show that the written
+memory does not overlap the program code, for example through a
+{nonoverlapping} assumption between the code region and the stored bytes. The
+error is {could not prove that updates will not modify the program code}. -
+There is no {MAYCHANGE ... s} assumption for the state being stepped.
+
+\USES
+Use it to step through an ARM program one instruction at a time in an
+{eventually_n} goal, so that the state assumptions track the effect of each
+instruction.
+
+\COMMENTS
+This entry covers calls made within equivalence proofs between pairs of ARM
+programs, stepping either the left or the right program, with {subths} empty.
+Every successful call described here produces exactly one goal.
+{ARM_N_STEP_TAC} may behave differently in other settings or with a non-empty
+{subths}.
+
+\LOCATION
+{arm/proofs/equiv.ml}
+
+\ENDDOC

@@ -1,0 +1,109 @@
+\DOC ARM_ACCSIM_TAC
+
+\TYPE {ARM_ACCSIM_TAC : thm * (thm option array) -> int list -> int list -> tactic}
+
+\SYNOPSIS
+{ARM_ACCSIM_TAC execth anums snums} symbolically runs an ARM program for the
+steps listed in {snums} on an {ensures arm P Q C} goal, adds arithmetic
+"accumulation" assumptions for the steps in {anums}, tries to discharge the
+frame part of the postcondition and rewrites the rest with the assumptions,
+either closing the goal or leaving one goal about the final state.
+
+\DESCRIBE
+The arguments are as follows.
+
+{execth : thm * (thm option array)} is the execution/decoding theorem of the
+machine code. Its program must be the one named in the goal's
+{aligned_bytes_loaded} precondition.
+
+{snums : int list} lists the steps to simulate. Each step {k} produces a state
+{sk}. Each element of {snums} simulates one instruction from the current PC,
+and the number only names the new state {sk}. The last number in {snums} names
+the final state {sN} that the resulting goal is about; for example {(1--9)}
+leaves facts about {s9}. If {snums} is empty, nothing is simulated and the goal
+stays at {s0}.
+
+{anums : int list} picks which simulated steps get accumulation assumptions.
+For an add-with-carry step {k} this is an equation of the form {&2 pow 64 *
+&(bitval carry_sk) + &(val sum_sk) = ...}. For a subtract step the equation has
+the form {--(&2 pow 64) * &(bitval carry_sk) + &(val sum_sk) = ...}, and the
+carry flag assumption is stated in terms of {carry_sk}. For a multiply step it
+is {&2 pow 64 * &(val mulhi_sk) + &(val mullo_sk) = ...}, together with
+{word ... = mullo_sk} facts and, for a step that computes the low half ({MUL}),
+a {word ... = mulhi_sk} fact; a {UMULH} step gets only the
+{word ... = mullo_sk} facts when the {MUL} of the same product is not in
+{anums}. The result of a step not in {anums} stays an explicit word expression
+rather than a fresh {sum_sk} variable. Numbers in {anums} that are not in
+{snums} have no effect. For a step in {anums} at which no assumption
+{read c sk = e} with {c} other than {SP} matches an add, subtract, multiply or
+shift pattern, no accumulation assumption is added and the tactic does not
+fail.
+
+The tactic introduces the initial state {s0}, splits the precondition into its
+conjuncts and steps through the program. It also accepts {ensures_n arm} goals
+whose step count is the number of elements of {snums}. For the final state {sN}
+it adds five kinds of assumptions. The first is the accumulation assumptions
+chosen by {anums}. The second is {aligned_bytes_loaded sN ...}. The third is
+{read R sN = ...} facts for registers, flags and memory, where bignum reads
+appear as {read (memory :> bytes (x,8 * k)) sN}. The fourth is
+{MAYCHANGE [...] s0 sN}, and the fifth is {read PC sN = ...}.
+
+Precondition conjuncts that do not mention the state, such as congruences, are
+kept as assumptions. Assumptions in {A} that read a component of a state other
+than the current one (a subterm {read c t}) are removed when at least one step
+is simulated; assumptions that mention such a state {t} only in other ways,
+such as {P t}, are kept. A few unrelated assumptions are removed and added back
+unchanged. The {MAYCHANGE} part of the postcondition is discharged when
+MONOTONE_MAYCHANGE_TAC proves it; it is left in the goal when the frame uses an
+unexpanded abbreviation such as {SOME_FLAGS}, or when a memory write adds
+{MAYCHANGE [events]} that the frame does not list. The remaining postcondition
+conjuncts are rewritten with the assumptions:
+{
+        A ?- ensures arm (\s. p1 s /\ ... /\ pm s) (\s. Q s) C
+   =================================================================  ARM_ACCSIM_TAC execth anums snums
+                          A', B ?- Q'
+}
+\noindent Here {A'} is {A} without the assumptions that read from other state
+variables, and {B} is the new assumptions. {Q'} is the conjunction of the
+postcondition conjuncts that rewriting could not prove, together with the frame
+conjunct when it is not discharged. These can be word-arithmetic equalities
+such as {word_add (word i) (word 1) = word (i + 1)}, or the main arithmetic
+invariant at {sN}. If nothing is left, the goal is closed with zero subgoals;
+otherwise exactly one goal remains. Leftover conjuncts can be unprovable, for
+example a PC equality between two different addresses when too few steps were
+simulated.
+
+\FAILURE
+{ARM_ACCSIM_TAC} fails in the following cases. It fails when the conclusion is
+not an {ensures} or {ensures_n} statement, for example a plain arithmetic or
+logical goal. It also fails on a goal whose conclusion is an
+{eventually arm ...} statement and which already has {s0} assumptions. It fails
+when an assumption already contains a free variable {s0} of type {:armstate},
+so that the initial state cannot be introduced. It fails when {execth}
+describes a different program from the one loaded in the goal, so that the
+instructions cannot be decoded. It fails when a simulated instruction writes
+memory and no {nonoverlapping} assumption separates the written memory from the
+program code, because the tactic cannot show that the writes leave the program
+code unchanged; this is the case in particular when the goal has no
+assumptions. A goal with no assumptions whose instructions write no memory
+succeeds. Finally, it fails when a simulated step reaches a PC at which
+{execth} has no decoded instruction, for example when {snums} has more elements
+than there are instructions left before the end of the code.
+
+\USES
+Use {ARM_ACCSIM_TAC} to symbolically execute a chosen run of ARM instructions
+in an {ensures arm} goal, recording carry/multiply accumulation facts for
+selected steps, and either close the goal or reduce it to the postcondition
+conjuncts at the final state that rewriting could not prove.
+
+\COMMENTS
+This entry covers only goals of the {ensures arm} form whose precondition
+contains facts about {aligned_bytes_loaded} and the PC. The successful cases
+described are bignum/field routines that have a {nonoverlapping_modulo}
+assumption whenever memory is written. {ARM_ACCSIM_TAC} may behave differently
+on other goals.
+
+\LOCATION
+{arm/proofs/arm.ml}
+
+\ENDDOC

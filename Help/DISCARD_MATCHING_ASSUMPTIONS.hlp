@@ -1,0 +1,79 @@
+\DOC DISCARD_MATCHING_ASSUMPTIONS
+
+\TYPE {DISCARD_MATCHING_ASSUMPTIONS : term list -> tactic}
+
+\SYNOPSIS
+{DISCARD_MATCHING_ASSUMPTIONS pats} deletes every assumption whose whole
+conclusion is an instance of at least one pattern in {pats}, leaving one goal
+with the conclusion unchanged.
+
+\DESCRIBE
+The argument {pats : term list} is a list of patterns. An assumption is removed
+when its entire conclusion matches some pattern in {pats}. In the match, free
+variables of the pattern can stand for any terms, but constants of the pattern
+must appear in the assumption exactly as written. Types are matched as well. An
+explicitly typed pattern such as {val (a:int64) = b} matches only that type, so
+it does not remove {val (v:int32) = 4}. An unannotated pattern such as
+{read c s = y} gets type variables that match any type, so it removes both bool
+flag reads such as {read ZF s <=> F} and word-valued register reads.
+
+- A pattern of the form {read C s = y} with a fixed register or flag constant
+{C} removes only the reads of that one register or flag. - A pattern with a
+variable in that position removes the reads of every register, flag, memory
+location or value expression. - A pattern headed by an equation of the form
+{f a = b} with a constant {f} removes only equations whose left-hand side has
+{f} at the top. Assumptions that contain such an equation only inside a larger
+term are kept. When {f} is a variable, as in {(f:A->B) a = b}, the pattern
+matches every equation whose left-hand side is any application, including
+register reads such as {read X0 s = word 1}, flag reads such as
+{read ZF s <=> T}, {val w = 3} and {g 1 = 2}.
+{
+        A ?- t
+     ============  DISCARD_MATCHING_ASSUMPTIONS pats
+        A' ?- t
+}
+\noindent Here {A'} is {A} with every matching assumption deleted. The kept
+assumptions stay in their original order and are unchanged, no assumptions are
+added, and {t} is untouched. The tactic never splits or closes the goal. When
+nothing matches, the goal is returned unchanged and the tactic still succeeds.
+This happens with an empty pattern list, with patterns that no assumption fits,
+and with goals that have no assumptions.
+
+\EXAMPLE
+{
+    0 [`aligned 16 stackpointer`]
+    1 [`nonoverlapping_modulo (2 EXP 64) (val stackpointer,160) (pc,4620)`]
+    2 [`nonoverlapping_modulo (2 EXP 64) (val stackpointer,160) (val p3,96)`]
+    3 [`nonoverlapping_modulo (2 EXP 64) (val stackpointer,160) (val p1,96)`]
+    4 [`nonoverlapping_modulo (2 EXP 64) (val p3,96) (pc,4620)`]
+  ...
+
+  `edwards25519_projective (edwards_add edwards25519 (x1,y1) (x1,y1))
+   ((t1'' * t3') MOD p_25519,(t2' * t4) MOD p_25519,(t3' * t2') MOD p_25519)`
+
+  ============  DISCARD_MATCHING_ASSUMPTIONS [`aligned a b`; `nonoverlapping_modulo a b c`]
+
+  ...
+
+  `edwards25519_projective (edwards_add edwards25519 (x1,y1) (x1,y1))
+   ((t1'' * t3') MOD p_25519,(t2' * t4) MOD p_25519,(t3' * t2') MOD p_25519)`
+}
+
+\USES
+Use it to clear unwanted assumptions of a given shape from a goal, such as
+reads of particular registers, flags or memory locations, or equations about a
+given function, without touching the conclusion.
+
+\COMMENTS
+Only one kind of outcome is described here: a single goal with zero or more
+assumptions removed. The matching rule above comes from the source code and is
+consistent with that outcome. No case is described in which a pattern made of a
+bare constant removes an assumption.
+
+\LOCATION
+{common/misc.ml}
+
+These proof files define their own version:
+{x86/proofs/mlkem_reduce.ml}
+
+\ENDDOC

@@ -1,0 +1,73 @@
+\DOC KECCAK_BITBLAST_TAC
+
+\TYPE {KECCAK_BITBLAST_TAC : tactic}
+
+\SYNOPSIS
+{KECCAK_BITBLAST_TAC} closes a goal whose conclusion is an equation between two
+machine-word expressions whose bits reduce to the same chain of {<=>} and {~}.
+
+\DESCRIBE
+{KECCAK_BITBLAST_TAC} takes no arguments. It applies to a goal {A ?- t = u}
+where {t} and {u} are word expressions without carrying operations whose bits,
+once expanded, reduce to the same chain of {<=>} and {~} up to the order of
+conjuncts, and proves it outright. Some identities that hold bit for bit but
+need other boolean laws, such as {word_or x y = word_or y x} or the
+distributivity of {word_and} over {word_or}, are not proved. Before the bit
+expansion it strips universal quantifiers and splits conjunctions, so it also
+accepts universally quantified goals and conjunctions of such equations, and it
+proves a goal that {REWRITE_TAC[]} closes, such as {(n:num) = n}, even when
+that goal is not a word equation.
+{
+   A ?- t = u
+   ==========  KECCAK_BITBLAST_TAC
+   (no subgoals)
+}
+\noindent The tactic works in these steps:
+
+1. It discards all assumptions. 2. It rewrites {word_add x x} to
+{word_shl x 1}. 3. It expands both sides bit by bit. 4. It puts the resulting
+boolean equivalences into a normal form. 5. It succeeds only if each bit comes
+out as a trivial identity.
+
+The assumptions play no part in the proof. Adding an unrelated assumption, or
+removing one of the assumptions, does not stop the goal from being closed.
+
+\FAILURE
+{KECCAK_BITBLAST_TAC} fails when the goal is not one that the bit-by-bit check
+can settle. Examples are a relation between natural-number terms that
+{REWRITE_TAC[]} does not close, such as {n + 0 = n}, or a disjunction about
+machine-state predicates. It also fails on some identities that contain a
+carrying operation and hold bit for bit, such as {word_add x y = word_add y x}.
+Because the assumptions are discarded, a goal that holds only given its
+assumptions, such as {x = y ?- x = y}, fails. In these examples, the final
+check, that each bit is a trivial identity, fails with
+{Failure "REWRITES_CONV"}.
+
+\EXAMPLE
+{
+  ...
+
+  `init_X16 = word_rol init_X16 0`
+
+  =======================  KECCAK_BITBLAST_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use {KECCAK_BITBLAST_TAC} to prove an equality between two word expressions
+that hold bitwise, such as two arrangements of XOR, AND, NOT and rotation
+operations.
+
+\COMMENTS
+This entry covers only the case where {KECCAK_BITBLAST_TAC} closes the goal
+completely. The goals described are 64-bit word equalities from a Keccak round.
+In these goals the two sides differ only in how XOR, AND, NOT and rotations are
+grouped and ordered, possibly also in sub-word/join or zero-extension wrappers,
+and the identity holds for every bit. {KECCAK_BITBLAST_TAC} may behave
+differently on other goals.
+
+\LOCATION
+{arm/proofs/utils/keccak_spec.ml}
+
+\ENDDOC

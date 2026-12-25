@@ -1,0 +1,97 @@
+\DOC PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC
+
+\TYPE {PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC : thm * (thm option array) -> tactic}
+
+\SYNOPSIS
+PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC execth closes a goal of the form
+{eventually arm Q s ==> eventually_n arm n Q s} for a straight-line ARM program
+by stepping through the program symbolically {n} times, where {n} is read from
+the numeral in the conclusion.
+
+\DESCRIBE
+The argument {execth : thm * (thm option array)} is the execution theorem of
+the program. Its first component states the length of the program's machine
+code. Its second component is an array of per-instruction decoding theorems.
+
+The step count is not an argument. It is taken from the {eventually_n} numeral
+in the goal, and it is sometimes different from the code length divided by 4.
+
+The goal is closed outright:
+{
+   A ?- eventually arm (\s'. read PC s' = word (pc + k) /\ P s0 s') s0 ==> eventually_n arm n (\s'. read PC s' = word (pc + k) /\ P s0 s') s0
+   =========================================================================================================================================== PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC execth
+}
+\noindent Here {k} is the code length, so the postcondition pairs a final PC at
+the end of the code with an arbitrary {P s0 s'}. The assumptions {A} describe
+the initial state {s0}. They state that the program's code is loaded at
+{word pc} in {s0}. They state that a barrier instruction is loaded immediately
+after the code, at {word_add (word pc) (word k)}. They give the starting PC as
+either {read PC s0 = word pc} or {read PC s0 = word (pc + c)}. They give the
+values of the argument registers in {s0}. Finally, they state non-overlap facts
+between the memory regions the program writes and the code region together with
+the barrier instruction after it.
+
+According to the source, the tactic works in three steps. It unfolds
+{eventually_n} into two conjuncts. It steps the ARM semantics {n} times in each
+conjunct. It then uses the loaded barrier instruction to show that the machine
+is stuck at the final PC.
+
+The goal can also still be closed when an argument-register assumption is
+absent.
+
+\FAILURE
+PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC fails when an assumption it needs for
+symbolic execution is missing, and these failures come from its own stepping
+machinery working on {execth}: - If the goal has no assumptions at all, or
+lacks the assumption giving the PC in {s0}, a rewriting step fails. - If it
+lacks the assumption that the program code is loaded at {word pc}, the
+instruction at the current PC cannot be found. - If it lacks the assumption
+that the barrier instruction is loaded after the code, the first symbolic step
+already fails (with {tryfind}), because every step also updates that barrier
+assumption. - If it lacks the non-overlap assumption between the code and the
+written memory, or lacks the register assumption giving that memory's base
+address, it cannot prove that memory writes leave the program code unchanged.
+It also fails unless the {eventually_n} numeral is exactly the number of
+instructions from the starting PC to the end of the code: a smaller count fails
+with {PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC} and a larger one with
+{REWRITES_CONV}. It fails with {Unknown goal} when the consequent is not an
+{eventually_n} application or its step count is not a numeral (for example
+{1+1}), and with {dest_binary} when the goal is not an implication.
+
+\EXAMPLE
+{
+    0 [`nonoverlapping_modulo (2 EXP 64) (pc,1648 + 4) (val z,8 * 9)`]
+    1 [`aligned_bytes_loaded s0 (word pc) bignum_sqr_p521_unopt_core_mc`]
+    2 [`aligned_bytes_loaded s0 (word_add (word pc) (word 1648))
+        barrier_inst_bytes`]
+    3 [`read PC s0 = word pc`]
+    4 [`read X0 s0 = z`]
+    5 [`read X1 s0 = x`]
+
+  `eventually arm (\s'. read PC s' = word (pc + 1648) /\ P s0 s') s0
+   ==> eventually_n arm 412 (\s'. read PC s' = word (pc + 1648) /\ P s0 s') s0`
+
+  ============  PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC BIGNUM_SQR_P521_UNOPT_CORE_EXEC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC to discharge the {eventually ...
+==> eventually_n ...} goal for a straight-line ARM code core, given its
+execution theorem and assumptions describing the loaded code, the barrier, the
+starting PC, the registers and memory non-overlap.
+
+\COMMENTS
+This entry covers only the {arm} step relation, with a postcondition pairing a
+final PC equal to the code length with an arbitrary {P s0 s'}. It covers
+straight-line code cores whose assumptions follow the layout described above.
+It also covers only the case where {execth} belongs to the same program that
+the code-loading assumption names; what happens when the two differ is not
+described. PROVE_EVENTUALLY_IMPLIES_EVENTUALLY_N_TAC may behave differently on
+other goals.
+
+\LOCATION
+{arm/proofs/equiv.ml}
+
+\ENDDOC

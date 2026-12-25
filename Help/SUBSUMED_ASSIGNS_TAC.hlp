@@ -1,0 +1,83 @@
+\DOC SUBSUMED_ASSIGNS_TAC
+
+\TYPE {SUBSUMED_ASSIGNS_TAC : tactic}
+
+\SYNOPSIS
+{SUBSUMED_ASSIGNS_TAC} proves a goal {ASSIGNS c1 subsumed ASSIGNS c2}, which
+says that assigning state component {c1} is covered by assigning component
+{c2}, when the components are the same or when both are memory byte regions and
+the first lies inside the second.
+
+\DESCRIBE
+{SUBSUMED_ASSIGNS_TAC} takes no arguments. It closes the goal with no subgoals.
+The assumptions {A} are used only by the arithmetic step of the memory-region
+case below:
+{
+   A ?- ASSIGNS c1 subsumed ASSIGNS c2
+   ===================================  SUBSUMED_ASSIGNS_TAC
+}
+\noindent It succeeds in four kinds of case.
+
+In the first case, {c1} and {c2} are the same component: a register, a flag or
+a memory region. This case is handled with the reflexivity theorem
+{R subsumed R}. Adding an unrelated assumption to such a goal does not change
+the result, and the goal is still closed.
+
+It also proves goals {(=) subsumed ASSIGNS c} when {c} is an extensionally
+valid component, for example {(=) subsumed ASSIGNS X0}. It proves goals in
+which, after canonical form, {c1} is a subcomponent {c :> d} of {c2 = c}, for
+example {ASSIGNS W0 subsumed ASSIGNS X0} or {ASSIGNS (memory :> bytes64 a)
+subsumed ASSIGNS memory}.
+
+In the last case, {c1} is memory at a fixed-width access ({bytes8} to
+{bytes256}) or a {bytes} region. {c2} is a {bytes (base, length)} region or a
+fixed-width access on the same base or a related one, and the region of {c1}
+fits inside it. Here the tactic first puts both components in canonical form.
+It then strips the shared {memory :>} prefix and rewrites the fixed-width
+accesses as {bytes} regions. Finally it reduces the goal to a
+{contained_modulo} fact about addresses modulo {2 EXP 64} and proves that fact
+by simple arithmetic. The assumptions in {A} that are a single relation between
+numbers (or its negation) and mention no {val}, {word}, {read}, {write},
+{lowdigits}, {highdigits} or {bigdigit} are passed to this arithmetic, so a
+containment with a symbolic offset or length needs an assumption such as
+{n + 8 <= k}: {ASSIGNS (memory :> bytes64 (word_add a (word n))) subsumed
+ASSIGNS (memory :> bytes(a,k))} is proved with that assumption and fails
+without it.
+
+\FAILURE
+{SUBSUMED_ASSIGNS_TAC} fails when the two components differ, are not both
+memory byte regions, and {c1} is not a subcomponent of {c2}. Examples are two
+different registers or flags, a memory region subsumed by a register, and a
+register subsumed by a memory region. In these cases the step that matches the
+goal against the byte-region containment theorem finds no match, and the tactic
+fails with a match failure. The assumptions make no difference: a goal with a
+long list of assumptions fails in the same way. The failure comes from the
+tactic itself, since it takes no arguments. When both sides are memory byte
+regions but the arithmetic cannot prove the containment, for example
+{bytes64 (word_add a (word 8))} inside {bytes(a,8)}, the tactic fails with an
+{ARITH_RULE} error ({linear_ineqs: no contradiction}) instead.
+
+\EXAMPLE
+{
+  `ASSIGNS (memory :> bytes (m,32)) subsumed ASSIGNS (memory :> bytes (m,32))`
+
+  ========================  SUBSUMED_ASSIGNS_TAC
+
+  (the goal is closed: no subgoals remain)
+}
+
+\USES
+Use {SUBSUMED_ASSIGNS_TAC} to discharge {ASSIGNS c1 subsumed ASSIGNS c2} goals
+in which the components are identical or {c1} is a memory region contained in a
+{bytes} region {c2}.
+
+\COMMENTS
+The successes described here are only on goals whose two sides are identical
+components, both memory byte regions, a subcomponent and its parent component,
+or {(=)} and an extensionally valid component. {SUBSUMED_ASSIGNS_TAC} may
+behave differently on other goals.
+
+\LOCATION
+{common/relational.ml}
+
+\ENDDOC

@@ -1,0 +1,120 @@
+\DOC ARM_BASIC_STEP_TAC
+
+\TYPE {ARM_BASIC_STEP_TAC : thm option array -> string -> term ref option -> tactic}
+
+\SYNOPSIS
+{ARM_BASIC_STEP_TAC decode_ths sname store_inst_term_to} steps an
+{eventually arm} or {eventually_n arm} goal forward by one ARM instruction,
+leaving an implication whose antecedent says that a new state named {sname} is
+the current state after that instruction's writes.
+
+\DESCRIBE
+The arguments are as follows:
+
+- {decode_ths : thm option array} is the decoding table. It is passed to
+{ARM_CONV}, together with the assumptions, to work out the instruction. What it
+controls is not documented here. - {sname : string} is the name of the new
+state variable. The state in the new conclusion is a variable with this name. -
+{store_inst_term_to : term ref option}: when it is {Some r}, the decoded effect
+term (the right-hand side of the decoding equation) is stored in {r}.
+
+The tactic decodes the instruction at the current program counter. It finds
+this instruction from the assumptions, mainly the one saying that the code is
+loaded at some address and the one giving the current state's {read PC}. It
+proves internally that a successor state exists and introduces that successor
+under the name {sname}. In the rules below, {s'} is the variable named by
+{sname}. The left side of the antecedent is the chain of register, flag, memory
+and event writes that the instruction makes to {s}.
+{
+                    A ?- eventually arm P s
+   =========================================================  ARM_BASIC_STEP_TAC decode_ths sname store_inst_term_to
+        A ?- write ... s = s' ==> eventually arm P s'
+}
+{
+                 A ?- eventually_n arm k P s
+   ============================================================  ARM_BASIC_STEP_TAC decode_ths sname store_inst_term_to
+       A ?- write ... s = s' ==> eventually_n arm (k-1) P s'
+}
+\noindent For {eventually_n} the step count {k} must be a numeral, and the new
+count is the numeral for {k-1} (for example {3} becomes {2}). For a conditional
+branch the new {PC} value is an {if ... then ... else ...} term. A branch, load
+or store also adds an event to {events}.
+
+\FAILURE
+{ARM_BASIC_STEP_TAC} fails in the following cases:
+
+- The conclusion is neither an {eventually} nor an {eventually_n} goal, for
+example a plain {MAYCHANGE} goal. - For {eventually_n}, the step count is not a
+numeral of at least 1: a symbolic count such as {n+1} fails with
+{dest_numeral}, and a count of {0} fails with {mk_numeral: negative argument}.
+- Decoding fails because the assumptions do not give what is needed to find the
+current instruction. This happens when there are no assumptions at all. It also
+happens when only the current state's {read PC} assumption is missing. A
+missing {MAYCHANGE} fact or non-overlap fact does not cause failure. - When
+{decode_ths.(0)} names a machine-code constant, the {aligned_bytes_loaded}
+assumption is about a different constant; the tactic then fails with an
+{ARM_CONV: can't find ... from ths} error that names the table's constant. It
+also fails with {ARM_CONV: can't find aligned_bytes_loaded} when the {read PC}
+value does not have an address form that the table gives, for example
+{word (pc + 0)} where the table gives {word pc}. - {ARM_CONV} uses the first
+{read PC .. = ..} assumption it finds, which is the most recently added one,
+without checking its state. When that assumption is about another state, for
+example {read PC s0 = ...} added after the current state's {read PC}
+assumption, the tactic fails. - The successor-state equality cannot be shown to
+be non-trivial, for example for a load from {SP} when there is no assumption
+that {SP} is aligned. The tactic then prints the goal and fails with
+{ARM_BASIC_STEP_TAC: Equality between two states is ill-formed. Did you forget
+to assume an extra condition like pointer alignment?}. - {sname} is the name of
+the current state variable; the tactic then fails with a rewrite error. -
+{sname} names a variable that already appears free in the goal or its
+assumptions, such as an earlier or later state mentioned in an assumption; the
+tactic then fails when introducing the new state.
+
+\EXAMPLE
+{
+  ...
+
+  `eventually arm
+   (\s'.
+        read PC s' = returnaddress /\
+        (exists e2.
+             read events s' = APPEND e2 e /\
+             e2 = f_events rc a pc stackpointer returnaddress /\
+             memaccess_inbounds e2 [a,800; rc,192; stackpointer,224]
+             [a,800; stackpointer,224]))
+   s3144`
+
+  =====================  ARM_BASIC_STEP_TAC decode_ths sname store_inst_term_to
+
+  ...
+
+  `write Q27 ((read Q3 s3144 ^^ read Q8 s3144) ^^ read Q13 s3144)
+   (write PC (word (pc + 1732)) s3144) =
+   s3145
+   ==> eventually arm
+       (\s'.
+            read PC s' = returnaddress /\
+            (exists e2.
+                 read events s' = APPEND e2 e /\
+                 e2 = f_events rc a pc stackpointer returnaddress /\
+                 memaccess_inbounds e2 [a,800; rc,192; stackpointer,224]
+                 [a,800; stackpointer,224]))
+       s3145`
+}
+
+\USES
+Use it to symbolically execute one ARM instruction in an {eventually arm} or
+{eventually_n arm} goal, so that the goal is restated about the successor
+state.
+
+\COMMENTS
+This entry covers only {arm} goals whose assumptions describe one machine
+state, with argument values differing only in the name chosen for the new state
+variable. The roles of {decode_ths} and {store_inst_term_to} are described only
+as stated above. {ARM_BASIC_STEP_TAC} may behave differently on other goals or
+with other arguments.
+
+\LOCATION
+{arm/proofs/arm.ml}
+
+\ENDDOC

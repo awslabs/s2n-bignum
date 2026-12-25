@@ -1,0 +1,80 @@
+\DOC X86_SINGLE_STEP_TAC
+
+\TYPE {X86_SINGLE_STEP_TAC : thm * (thm option array) -> string -> tactic}
+
+\SYNOPSIS
+{X86_SINGLE_STEP_TAC th s} symbolically executes one x86 instruction, turning a
+goal {eventually x86 P s0} into {eventually x86 P s} for a new machine state
+{s} and replacing the assumptions about the old state with assumptions about
+{s}.
+
+\DESCRIBE
+The argument {th : thm * (thm option array)} is the program being executed. Its
+first component is a theorem giving the length of a machine-code list, and that
+list is the program named in the goal's {bytes_loaded} assumption. Its second
+component holds decoding theorems and is not described further here. The
+argument {s : string} is the name of the new state variable, and the stepped
+goal's state is exactly that name.
+{
+   A ?- eventually x86 P s0
+   ========================  X86_SINGLE_STEP_TAC th s
+   A' ?- eventually x86 P s
+}
+\noindent On a goal {eventually_n x86 n P s0} with a nonzero numeral {n}, it
+works in the same way and gives {eventually_n x86 (n - 1) P s} with the count
+already computed as a numeral, so {3} becomes {2}. The predicate {P} is
+unchanged, except that a final clean-up rewrites it with the assumptions and
+with simplification rules such as {WORD_ADD_0}, {NOT_LT} and {NOT_LE}. For
+example, a variable that an assumption {x = 5} equates to {5} is replaced by
+{5}, and a negated comparison becomes its positive form.
+
+The new assumptions {A'} are built from {A} as follows. Every assumption that
+reads only the old state, and only components the instruction does not write,
+is removed and re-added with {s} in place of the old state. The exception is a
+memory assumption that cannot be shown disjoint from a memory write of the
+instruction: it is removed and not re-added. This covers {bytes_loaded}, the
+register, flag and memory reads, and the {MAYCHANGE ... s0 s_old} assumption.
+The {MAYCHANGE} assumption is extended with the components the instruction
+writes, and an initial {MAYCHANGE [] s0 s0} is replaced by one relating the
+start state to {s}. New assumptions are added for what the instruction changed,
+but only for values that do not still contain a {read} of the old state: the
+new {RIP} value, the written registers, the flags and the memory cells. Fresh
+variables are introduced only for undefined values, and no equation defining
+them is added. Sums, carries and products are written out inline in the new
+assumptions. Assumptions that contain a {read} of some other state are
+discarded. An assumption about another state that contains no {read}, such as a
+{bytes_loaded} assumption for another state, is kept. Assumptions that read no
+state are kept unchanged. An assumption that appears twice comes back twice.
+
+\FAILURE
+{X86_SINGLE_STEP_TAC} fails when the goal has no assumptions at all, or lacks
+the {MAYCHANGE} assumption for the current state. It fails with an {X86_CONV}
+error saying that it cannot find the {bytes_loaded} assumption for the program
+of {th} when {th} describes a program other than the one in the goal's
+{bytes_loaded} assumption, or when the loaded code is not a concrete
+instruction list. In particular, an argument that works on one program fails on
+a goal about a different program. It fails when an assumption already mentions
+a state named {s}, because the fresh state variable cannot then be introduced.
+It fails when a second {bytes_loaded} assumption for another state was added
+later than the one for the current state, because it cannot then prove that the
+step leaves the program code unmodified. When the instruction writes memory, it
+fails with "could not prove that updates will not modify the program code"
+unless the assumptions show that the written memory does not overlap the code,
+for example through a {nonoverlapping} assumption. It also fails when the
+conclusion is neither an {eventually x86} nor an {eventually_n x86}
+application, for example when it is {false}.
+
+\USES
+Use it to step a symbolic execution of an x86 program by one instruction on a
+goal {eventually x86 P s0}, so that the assumptions describe the machine state
+after that instruction.
+
+\COMMENTS
+Only goals of the form {eventually x86 P s0} that have a {bytes_loaded}
+assumption for the current state are described here. {X86_SINGLE_STEP_TAC} may
+behave differently on other goals.
+
+\LOCATION
+{x86/proofs/x86.ml}
+
+\ENDDOC

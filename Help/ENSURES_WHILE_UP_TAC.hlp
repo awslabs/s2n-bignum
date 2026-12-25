@@ -1,0 +1,84 @@
+\DOC ENSURES_WHILE_UP_TAC
+
+\TYPE {ENSURES_WHILE_UP_TAC : term -> term -> term -> term -> tactic}
+
+\SYNOPSIS
+{ENSURES_WHILE_UP_TAC k pc1 pc2 J} reduces an ARM {ensures} goal to a single
+conjunction of five parts: a proof that {k} is nonzero, a step from the start
+into the loop, two loop-body steps for a counter {i} counting up from {0} to
+{k}, and a step from the loop exit to the original postcondition.
+
+\DESCRIBE
+The tactic takes four term arguments:
+
+{k : num} is the iteration count. It appears in the conjunct {~(k = 0)}, in the
+bounds on {i}, and in the final invariant {J k}.
+
+{pc1} is the address of the loop head. It appears as {read PC s = word pc1}
+where the start step ends, where the first body step begins, and where the
+second body step ends. Hex numerals print in decimal in the result.
+
+{pc2} is the second loop address. It appears as {read PC s = word pc2} in the
+corresponding places. Any number term is accepted: an arbitrary {MOD}
+expression is placed verbatim inside {word (...)}.
+
+{J} is a lambda {\i s. ...} giving the loop invariant. Below, {J 0 s}, {J i s},
+{J (i + 1) s} and {J k s} stand for its beta-reduction with {0}, {i}, {i + 1}
+or {k} put in for {i}.
+
+The tactic produces one goal:
+{
+   A ?- ensures arm (\s. d s /\ read PC s = word pc /\ P s) Q C
+   ==================================================================  ENSURES_WHILE_UP_TAC k pc1 pc2 J
+   A ?- ~(k = 0) /\
+        ensures arm (\s. d s /\ read PC s = word pc /\ P s)
+                    (\s. d s /\ read PC s = word pc1 /\ J 0 s) C /\
+        (!i. i < k /\ ~(i = k) /\ ~(k = 0) /\ 0 < k
+             ==> ensures arm (\s. d s /\ read PC s = word pc1 /\ J i s)
+                             (\s. d s /\ read PC s = word pc2 /\ J (i + 1) s) C) /\
+        (!i. 0 < i /\ i < k /\ ~(i = k) /\ ~(i = 0) /\ ~(k = 0) /\ 0 < k
+             ==> ensures arm (\s. d s /\ read PC s = word pc2 /\ J i s)
+                             (\s. d s /\ read PC s = word pc1 /\ J i s) C) /\
+        ensures arm (\s. d s /\ read PC s = word pc2 /\ J k s) Q C
+}
+\noindent Here {d s} is the program-loaded conjunct and {pc} is the start
+address, both taken from the original precondition. {P}, {Q} and the change set
+{C} are copied unchanged, except that the tactic applies {BETA_TAC} to the
+whole resulting goal, so any beta-redex in the original precondition or
+postcondition is reduced as well. A side condition {C ,, C = C} is closed
+internally by {MAYCHANGE_IDEMPOT_TAC} and does not appear in the result. The
+assumptions {A} are kept exactly as they were, including labels, duplicate
+assumptions and an empty list, and nothing is added to them.
+
+The arguments are not checked against the goal. The tactic succeeds when the
+invariant or {k} does not match the precondition or the assumptions, and when
+the postcondition comes from an unrelated goal. {k = 0} is accepted too, and
+then the first conjunct is the unprovable {~(0 = 0)}.
+
+\FAILURE
+The tactic fails when {MAYCHANGE_IDEMPOT_TAC} cannot prove {C ,, C = C}. For
+example, it fails with {ASSIGNS_SEQ_ABSORB_CONV} when the change set is a
+variable {C}. It fails with {MATCH_MP_TAC: No match} when the precondition has
+no conjunct {P s} after the PC equation, as in
+{\s. d s /\ read PC s = word pc}. It fails in {EXISTS_TAC} when {J} does not
+have type {num->armstate->bool}, for example an unannotated {\i s. ...} whose
+body does not fix the type of {s}.
+
+\USES
+Use it on an ARM {ensures} goal for code containing a counted loop, to break
+the proof into an entry step, invariant-preserving loop-body steps and an exit
+step, given an iteration count, two loop addresses and an invariant.
+
+\COMMENTS
+Only ARM {ensures} goals whose precondition begins with the program-loaded
+conjunct followed by a PC equation are covered here. On these the tactic
+succeeds and produces exactly one goal when the PC equation has the form
+{read PC s = word pc}, the precondition has a further conjunct after the PC
+equation, {k}, {pc1} and {pc2} have type {num}, {MAYCHANGE_IDEMPOT_TAC} proves
+{C ,, C = C}, and {J} has type {num->armstate->bool}. {ENSURES_WHILE_UP_TAC}
+may behave differently on other goals.
+
+\LOCATION
+{common/relational.ml}
+
+\ENDDOC
