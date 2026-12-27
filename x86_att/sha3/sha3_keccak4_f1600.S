@@ -52,7 +52,7 @@ S2N_BN_SYMBOL(sha3_keccak4_f1600):
 #endif
 
    movq   %rsp, %rcx
-   .cfi_register %rsp, %rcx
+   .cfi_def_cfa_register %rcx
    andq   $0xffffffffffffffe0, %rsp
    sub $0x360, %rsp
 
@@ -792,8 +792,7 @@ Lsha3_keccak4_f1600_loop:
    // Windows ABI register restores below, avoid SSE/AVX transition costs
    vzeroupper
    movq   %rcx, %rsp
-   .cfi_same_value %rcx
-   .cfi_same_value %rsp
+   .cfi_def_cfa_register %rsp
 
 #if WINDOWS_ABI
     CFI_STACKLOADU(%xmm6,0)
