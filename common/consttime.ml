@@ -490,10 +490,10 @@ let ABBREV_TRACE_TAC (stored_abbrevs:thm list ref)=
 
   let CORE_ABBREV_TRACE_TAC (trace:term):tactic =
     fun (asl,w) ->
+      let is_f_events t = name_of (fst (strip_comb t)) = "f_events" in
       let f_events_term =
-        find_term
-          (fun t -> name_of (fst (strip_comb t)) = "f_events")
-          w in
+        try find_term is_f_events w
+        with Failure _ -> tryfind (find_term is_f_events o concl o snd) asl in
       let fv,args = strip_comb f_events_term in
       let fv = mk_freshvar (type_of fv) in
       let newvarth = ref TRUTH in
@@ -576,6 +576,16 @@ let GEN_PROVE_SAFETY_SPEC_TAC =
       TRY DISCH_TAC THEN
       REPEAT SPLIT_FIRST_CONJ_ASSUM_TAC THEN
 
+      (* Abbreviate the f_events application so that the metavariable occurs
+         only in an assumption. When f_events is instantiated with the full
+         trace at the end, every step's justification instantiates its
+         theorem; with f_events under the binders of the postcondition, the
+         kernel's capture check walks the whole trace at each step, which
+         makes the justification quadratic in the program length. *)
+      W (fun (_,w) ->
+        let fe = find_term (fun t -> fst (strip_comb t) = f_events) w in
+        ABBREV_TAC (mk_eq (mk_var ("f_events_app", type_of fe), fe))) THEN
+
       ENSURES_INIT_TAC "s0" THEN
       (* Drop any 'read .. = ..' statement that does not have any public_var *)
       (match public_vars with
@@ -619,6 +629,7 @@ let GEN_PROVE_SAFETY_SPEC_TAC =
       ASM_REWRITE_TAC[] THEN
       W (fun (asl,w) -> REWRITE_TAC(map GSYM !stored_abbrevs)) THEN
 
+      EXPAND_TAC "f_events_app" THEN
       (* e2 can be []! *)
       REWRITE_TAC[pth] THEN
       (X_META_EXISTS_TAC e2_var ORELSE
