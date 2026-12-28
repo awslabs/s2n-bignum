@@ -3,6 +3,11 @@ name: CI
 on:
   pull_request:
 
+# A new push to a pull request supersedes its running checks.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # Compare freshly generated definitions with the checked-in models.
   # The separate proof job below does not consume outputs from this job.
@@ -100,23 +105,29 @@ jobs:
         test "${{ needs.sail-hol-generation.result }}" = success
         test "${{ needs.sail-hol-proofs.result }}" = success
 
+  # The valgrind run takes most of the time, so it runs beside the rest.
   s2n-bignum-tests:
+    name: s2n-bignum-tests (${{ matrix.arch }}, ${{ matrix.leg }})
     strategy:
+      fail-fast: false
       matrix:
         arch: [arm, x86]
+        leg: [check, valgrind]
 
-    runs-on: ${{ matrix.arch == 'arm' && 'ubuntu-24.04-arm' || matrix.arch == 'x86' && 'ubuntu-24.04' }}
+    runs-on: ${{ matrix.arch == 'arm' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
 
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
 
     - name: Install dependent packages
+      if: matrix.leg == 'valgrind'
       run: |
         sudo apt update
         sudo apt install valgrind
 
     - name: Run tests
+      if: matrix.leg == 'check'
       run: |
         cd ${{ matrix.arch }}
         make
@@ -125,9 +136,6 @@ jobs:
         cd ../tests
         CC=gcc make complete
         make ctCheck
-        echo "Make test with valgrind"
-        make clean
-        CC=gcc VALGRIND="valgrind --" make complete || echo "(incomplete test, but proceeding)"
         echo "Make test (clang, build only)"
         make clean
         CC=clang make
@@ -136,6 +144,14 @@ jobs:
         CC=gcc make
         make clean
         CC=clang make
+
+    - name: Run tests with valgrind
+      if: matrix.leg == 'valgrind'
+      run: |
+        cd ${{ matrix.arch }}
+        make
+        cd ../tests
+        CC=gcc VALGRIND="valgrind --" make complete || echo "(incomplete test, but proceeding)"
 
   s2n-bignum-aws-lc-integration:
     strategy:
