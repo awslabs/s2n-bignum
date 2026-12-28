@@ -6244,7 +6244,16 @@ let MLDSA_REJ_UNIFORM_MEMSAFE = prove
                n = "N" || n = "newlen" || n = "curlist") fvs ||
              is_forall c)) THEN
           REPEAT CONJ_TAC THEN
+          (* The memsafe existential goes first: it carries the whole events
+             list, so the arithmetic alternatives take minutes to fail on it. *)
           (FIRST_ASSUM ACCEPT_TAC ORELSE
+           (W(fun (_,w) ->
+             if (try let n = fst(dest_var(fst(dest_exists w))) in
+                     n = "e_acc'" || n = "e_acc" || String.length n >= 5 &&
+                     String.sub n 0 5 = "e_acc"
+                 with _ -> false)
+             then DISCHARGE_MEMSAFE_ASM_TAC
+             else NO_TAC)) ORELSE
            (MATCH_MP_TAC(TAUT `p ==> (if p then (a:int64) else b) = a`) THEN
             REWRITE_TAC[NOT_CLAUSES; DE_MORGAN_THM;
                         VAL_WORD_ZX_GEN; VAL_WORD_SUB_CASES; VAL_WORD_ADD;
@@ -6296,13 +6305,6 @@ let MLDSA_REJ_UNIFORM_MEMSAFE = prove
             ASM_REWRITE_TAC[] THEN
             REWRITE_TAC[EQ_ADD_LCANCEL; EQ_MULT_LCANCEL; EXP_EQ_0; ARITH_EQ] THEN
             ASM_REWRITE_TAC[] THEN NO_TAC) ORELSE
-           (W(fun (_,w) ->
-             if (try let n = fst(dest_var(fst(dest_exists w))) in
-                     n = "e_acc'" || n = "e_acc" || String.length n >= 5 &&
-                     String.sub n 0 5 = "e_acc"
-                 with _ -> false)
-             then DISCHARGE_MEMSAFE_ASM_TAC
-             else NO_TAC)) ORELSE
            ASM_REWRITE_TAC[]);
 
           (* J1-B: JAE at s37 falls through to pc+111. VSTEPS 38-39 do CMP ecx/JA
@@ -6466,6 +6468,13 @@ let MLDSA_REJ_UNIFORM_MEMSAFE = prove
           ASM_REWRITE_TAC[] THEN
           REPEAT CONJ_TAC THEN
           (FIRST_ASSUM ACCEPT_TAC ORELSE
+           (W(fun (_,w) ->
+             if (try let n = fst(dest_var(fst(dest_exists w))) in
+                     n = "e_acc'" || n = "e_acc" || String.length n >= 5 &&
+                     String.sub n 0 5 = "e_acc"
+                 with _ -> false)
+             then DISCHARGE_MEMSAFE_ASM_TAC
+             else NO_TAC)) ORELSE
            (REWRITE_TAC[GSYM VAL_EQ; VAL_WORD_ZX_GEN; VAL_WORD_ADD;
                         VAL_WORD; DIMINDEX_32; DIMINDEX_64] THEN
             CONV_TAC NUM_REDUCE_CONV THEN
@@ -6505,13 +6514,6 @@ let MLDSA_REJ_UNIFORM_MEMSAFE = prove
                 RULE_ASSUM_TAC (REWRITE_RULE [newlen_eq_lr]) (asl, w)
               with _ -> ALL_TAC (asl, w)) THEN
             ASM_REWRITE_TAC[] THEN NO_TAC) ORELSE
-           (W(fun (_,w) ->
-             if (try let n = fst(dest_var(fst(dest_exists w))) in
-                     n = "e_acc'" || n = "e_acc" || String.length n >= 5 &&
-                     String.sub n 0 5 = "e_acc"
-                 with _ -> false)
-             then DISCHARGE_MEMSAFE_ASM_TAC
-             else NO_TAC)) ORELSE
            ASM_REWRITE_TAC[])];
         (* J2: 248 < LENGTH(REJ_SAMPLE(SUB_LIST(0,8*N))): count exit.
            Body is identical to J1-A's (which already has 248 < LENGTH... in
@@ -6666,9 +6668,18 @@ let MLDSA_REJ_UNIFORM_MEMSAFE = prove
             with _ -> false))) THEN
           REPEAT CONJ_TAC THEN
           (* PR1040 closing ladder: each TRY catches failure, so the right
-             tactic for each conjunct closes it independently. *)
+             tactic for each conjunct closes it independently. The memsafe
+             existential is tried before ASM_ARITH_TAC, which is slow to fail
+             on it. *)
           TRY(FIRST_ASSUM ACCEPT_TAC) THEN
           TRY(ASM_REWRITE_TAC[] THEN NO_TAC) THEN
+          TRY (W(fun (_,w) ->
+            if (try let n = fst(dest_var(fst(dest_exists w))) in
+                    n = "e_acc'" || n = "e_acc" || String.length n >= 5 &&
+                    String.sub n 0 5 = "e_acc"
+                with _ -> false)
+            then DISCHARGE_MEMSAFE_ASM_TAC
+            else NO_TAC)) THEN
           TRY(ASM_ARITH_TAC) THEN
           TRY(MATCH_MP_TAC(TAUT `p ==> (if p then (a:int64) else b) = a`) THEN
               REWRITE_TAC[NOT_CLAUSES; DE_MORGAN_THM;
@@ -6721,13 +6732,6 @@ let MLDSA_REJ_UNIFORM_MEMSAFE = prove
               ASM_REWRITE_TAC[] THEN
               REWRITE_TAC[EQ_ADD_LCANCEL; EQ_MULT_LCANCEL; EXP_EQ_0; ARITH_EQ] THEN
               ASM_REWRITE_TAC[] THEN NO_TAC) THEN
-          TRY (W(fun (_,w) ->
-            if (try let n = fst(dest_var(fst(dest_exists w))) in
-                    n = "e_acc'" || n = "e_acc" || String.length n >= 5 &&
-                    String.sub n 0 5 = "e_acc"
-                with _ -> false)
-            then DISCHARGE_MEMSAFE_ASM_TAC
-            else NO_TAC)) THEN
           TRY DISCHARGE_MEMSAFE_ASM_TAC]];
 
     (* ================================================================= *)
