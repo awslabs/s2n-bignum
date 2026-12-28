@@ -412,9 +412,9 @@ let BIGNUM_MUL_P384_ALT_TAC execth =
       ACCUMULATOR_POP_ASSUM_LIST(fun ths ->
         let ths1,ths2 =
           partition (fun th -> mem `carry_s157:bool` (frees(concl th))) ths in
-        MP_TAC(end_itlist CONJ (DECARRY_RULE ths1 @ ths2))) THEN
+        MP_TAC(end_itlist CONJ (DECARRY_RULE ths1 @ DESUM_RULE ths2))) THEN
       REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
-      REAL_ARITH_TAC];
+      DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN REAL_ARITH_TAC];
     ACCUMULATOR_POP_ASSUM_LIST(K ALL_TAC)] THEN
 
   (*** The part g = r1 DIV 2^384 has a top word g2 <= 1, and g >= 1 ***)
@@ -473,7 +473,7 @@ let BIGNUM_MUL_P384_ALT_TAC execth =
       ACCUMULATOR_POP_ASSUM_LIST(MP_TAC o end_itlist CONJ o
         GEN_DECARRY_RULE [REWRITE_RULE[GSYM REAL_OF_NUM_LE] bth])) THEN
     REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES] THEN
-    REAL_ARITH_TAC;
+    DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN REAL_ARITH_TAC;
     ACCUMULATOR_POP_ASSUM_LIST(K ALL_TAC)] THEN
 
   (*** The final correction, adding p_384 modulo 2^384 when the carry ***)
