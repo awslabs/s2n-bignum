@@ -168,6 +168,7 @@ let mldsa_pointwise_mc = define_assert_from_elf "mldsa_pointwise_mc" "x86/mldsa/
   0xc5; 0xfd; 0x7f; 0x17;  (* VMOVDQA (Memop Word256 (%% (rdi,0))) (%_% ymm2) *)
   0xc5; 0xfd; 0x7f; 0x67; 0x20;
                            (* VMOVDQA (Memop Word256 (%% (rdi,32))) (%_% ymm4) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -185,10 +186,10 @@ let MLDSA_POINTWISE_CORRECT = prove
     aligned 32 a /\
     aligned 32 b /\
     aligned 32 consts /\
-    nonoverlapping (word pc, 0x0199) (r, 1024) /\
-    nonoverlapping (word pc, 0x0199) (a, 1024) /\
-    nonoverlapping (word pc, 0x0199) (b, 1024) /\
-    nonoverlapping (word pc, 0x0199) (consts, 64) /\
+    nonoverlapping (word pc, 0x019c) (r, 1024) /\
+    nonoverlapping (word pc, 0x019c) (a, 1024) /\
+    nonoverlapping (word pc, 0x019c) (b, 1024) /\
+    nonoverlapping (word pc, 0x019c) (consts, 64) /\
     nonoverlapping (r, 1024) (a, 1024) /\
     nonoverlapping (r, 1024) (b, 1024) /\
     nonoverlapping (r, 1024) (consts, 64) /\
@@ -207,7 +208,7 @@ let MLDSA_POINTWISE_CORRECT = prove
                 read(memory :> bytes32(word_add a (word(4 * i)))) s = x i) /\
               (forall i. i < 256 ==>
                 read(memory :> bytes32(word_add b (word(4 * i)))) s = y i))
-          (\s. read RIP s = word(pc + 0x0198) /\
+          (\s. read RIP s = word(pc + 0x019b) /\
               (forall i. i < 256 ==>
                 let zi = read(memory :> bytes32(word_add r (word(4 * i)))) s in
                 (ival zi == mldsa_pointwise (ival o x) (ival o y) i)
@@ -219,6 +220,7 @@ let MLDSA_POINTWISE_CORRECT = prove
            MAYCHANGE [RAX] ,, MAYCHANGE SOME_FLAGS ,,
            MAYCHANGE [memory :> bytes(r, 1024)])`,
 
+  X86_VZEROUPPER_QUARTERS_TAC(
   (* Setup - strip quantifiers, introduce preconditions *)
   MAP_EVERY X_GEN_TAC
     [`r:int64`; `a:int64`; `b:int64`; `consts:int64`;
@@ -307,17 +309,17 @@ let MLDSA_POINTWISE_CORRECT = prove
      CONV_TAC INT_REDUCE_CONV];
    ALL_TAC] THEN
 
-  (* Execute all 543 instructions with SIMD simplification *)
+  (* Execute all 544 instructions with SIMD simplification *)
   MAP_EVERY (fun n -> X86_STEPS_TAC MLDSA_POINTWISE_TMC_EXEC [n] THEN
                       SIMD_SIMPLIFY_TAC[mldsa_pointwise_montred])
-        (1--543) THEN
+        (1--544) THEN
   ENSURES_FINAL_STATE_TAC THEN
   ASM_REWRITE_TAC[] THEN
 
   (* Split bytes256 -> bytes32 *)
   REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o
     CONV_RULE(READ_MEMORY_SPLIT_CONV 3) o
-    check (can (term_match [] `read qqq s543:int256 = xxx`) o concl))) THEN
+    check (can (term_match [] `read qqq s544:int256 = xxx`) o concl))) THEN
 
   (* Expand output cases, substitute, collapse subwords, fold *)
   CONV_TAC(TOP_DEPTH_CONV EXPAND_CASES_CONV) THEN
@@ -369,7 +371,7 @@ let MLDSA_POINTWISE_CORRECT = prove
     in
     REPEAT(W(fun (_,w) ->
       if length(conjuncts w) > 2 then CONJ_TAC else NO_TAC)) THEN
-    prove_group));;
+    prove_group)));;
 
 (* ========================================================================= *)
 (* Subroutine form                                                           *)
@@ -686,8 +688,9 @@ let MLDSA_POINTWISE_SAFE =
   (time prove
    (full_spec,
     REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; SOME_FLAGS] THEN
-    PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars
-      MLDSA_POINTWISE_TMC_EXEC));;
+    X86_VZEROUPPER_QUARTERS_TAC
+     (PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars
+      MLDSA_POINTWISE_TMC_EXEC)));;
 
 let MLDSA_POINTWISE_NOIBT_SUBROUTINE_SAFE = time prove
  (`exists f_events.

@@ -796,6 +796,7 @@ let mlkem_basemul_k2_mc =
                            (* VMOVDQA (Memop Word256 (%% (rdi,448))) (%_% ymm7) *)
   0xc5; 0x7d; 0x7f; 0x8f; 0xe0; 0x01; 0x00; 0x00;
                            (* VMOVDQA (Memop Word256 (%% (rdi,480))) (%_% ymm9) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -857,7 +858,7 @@ let MLKEM_BASEMUL_K2_CORRECT = prove(
         aligned 32 src2t /\
         aligned 32 dst /\
         ALL (nonoverlapping (dst, 512)) [(src1, 1024); (src2, 1024); (src2t, 512)] /\
-        nonoverlapping (dst, 512) (word pc, 2502)
+        nonoverlapping (dst, 512) (word pc, 2505)
         ==> ensures x86
               (\s. bytes_loaded s (word pc) (BUTLAST mlkem_basemul_k2_tmc) /\
                    read RIP s = word pc /\
@@ -893,7 +894,7 @@ let MLKEM_BASEMUL_K2_CORRECT = prove(
                    (forall i. i < 16 ==> forall j. j < 8
                         ==> read(memory :> bytes16
                              (word_add src2t (word (256 + 32*j + 2*i)))) s = dz1 i j))
-              (\s. read RIP s = word (pc + 2502) /\
+              (\s. read RIP s = word (pc + 2505) /\
                    (forall i. i < 16 ==> forall j. j < 4
                         ==> (let j' = 2*j in
                               (abs(ival(a0 i j')) <= &2 pow 12  /\
@@ -934,8 +935,11 @@ let MLKEM_BASEMUL_K2_CORRECT = prove(
                MAYCHANGE [RIP] ,, MAYCHANGE [RAX] ,,
                MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7;
                           ZMM8; ZMM9; ZMM10; ZMM11; ZMM12; ZMM13; ZMM14] ,,
+               MAYCHANGE [ZMM15 :> tophalf] ,,
+               MAYCHANGE [ZMM15 :> bottomhalf :> tophalf] ,,
                MAYCHANGE [memory :> bytes(dst, 512)])`,
 
+  X86_VZEROUPPER_QUARTERS_TAC(
   REWRITE_TAC [MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI;
     NONOVERLAPPING_CLAUSES; ALL; C_ARGUMENTS; fst mlkem_basemul_k2_tmc_EXEC] THEN
   REPEAT STRIP_TAC THEN
@@ -959,7 +963,7 @@ let MLKEM_BASEMUL_K2_CORRECT = prove(
 
   MAP_EVERY (fun n -> X86_STEPS_TAC mlkem_basemul_k2_tmc_EXEC [n] THEN
                       SIMD_SIMPLIFY_TAC [montmul_x86; montmul_odd_x86])
-            (1--470) THEN
+            (1--471) THEN
 
   ENSURES_FINAL_STATE_TAC THEN
   ASM_REWRITE_TAC[] THEN
@@ -978,13 +982,13 @@ let MLKEM_BASEMUL_K2_CORRECT = prove(
            DEPTH_CONV let_CONV) THEN
   ASM_REWRITE_TAC[WORD_ADD_0] THEN
 
-  DISCARD_STATE_TAC "s470" THEN
+  DISCARD_STATE_TAC "s471" THEN
 
   REPEAT CONJ_TAC THEN
   REWRITE_TAC[pmulaccred0; pmulacc0; pmul0; pmulaccred0_odd;
               pmulacc0_odd; pmul0_odd; pmulaccred1; pmulacc1; pmul1] THEN
   STRIP_TAC THEN
-  CONGBOUND_INT_RING_TAC
+  CONGBOUND_INT_RING_TAC)
 );;
 
 let MLKEM_BASEMUL_K2_NOIBT_SUBROUTINE_CORRECT = prove(

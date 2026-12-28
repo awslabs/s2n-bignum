@@ -220,6 +220,10 @@ Lpointwise_looptop1:
         vmovdqa %ymm2, (c)
         vmovdqa %ymm4, 32(c)
 
+// Clear upper YMM state so that legacy SSE code in the caller, and the
+// Windows ABI register restores below, avoid SSE/AVX transition costs
+        vzeroupper
+
 #if WINDOWS_ABI
         CFI_STACKLOADU(%xmm6,0)
         CFI_STACKLOADU(%xmm7,16)

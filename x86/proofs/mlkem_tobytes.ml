@@ -263,6 +263,7 @@ let mlkem_tobytes_mc =
                            (* VMOVDQU (Memop Word256 (%% (rdi,320))) (%_% ymm3) *)
   0xc5; 0x7e; 0x7f; 0x8f; 0x60; 0x01; 0x00; 0x00;
                            (* VMOVDQU (Memop Word256 (%% (rdi,352))) (%_% ymm9) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -284,15 +285,15 @@ let BIT_BOUND = BITBLAST_RULE
 let MLKEM_TOBYTES_CORRECT = prove(
   `forall r a (l:int16 list) pc.
         aligned 32 a /\
-        nonoverlapping (word pc, 764) (a, 512) /\
-        nonoverlapping (word pc, 764) (r, 384) /\
+        nonoverlapping (word pc, 767) (a, 512) /\
+        nonoverlapping (word pc, 767) (r, 384) /\
         nonoverlapping (a, 512) (r, 384)
         ==> ensures x86
              (\s. bytes_loaded s (word pc) (BUTLAST mlkem_tobytes_tmc) /\
                   read RIP s = word pc /\
                   C_ARGUMENTS [r; a] s /\
                   read (memory :> bytes(a, 512)) s = num_of_wordlist l)
-             (\s. read RIP s = word (pc + 764) /\
+             (\s. read RIP s = word (pc + 767) /\
                   (LENGTH l = 256
                    ==> (forall i. i < LENGTH l ==> val(EL i l) < 3329)
                    ==> read(memory :> bytes(r, 384)) s =
@@ -301,8 +302,15 @@ let MLKEM_TOBYTES_CORRECT = prove(
               MAYCHANGE [memory :> bytes(r, 384)] ,,
               MAYCHANGE [RIP] ,, MAYCHANGE [RAX] ,,
               MAYCHANGE [ZMM0; ZMM1; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7;
-                         ZMM8; ZMM9; ZMM10; ZMM11; ZMM12])`,
+                         ZMM8; ZMM9; ZMM10; ZMM11; ZMM12] ,,
+              MAYCHANGE [ZMM2 :> tophalf; ZMM13 :> tophalf;
+                         ZMM14 :> tophalf; ZMM15 :> tophalf] ,,
+              MAYCHANGE [ZMM2 :> bottomhalf :> tophalf;
+                         ZMM13 :> bottomhalf :> tophalf;
+                         ZMM14 :> bottomhalf :> tophalf;
+                         ZMM15 :> bottomhalf :> tophalf])`,
 
+  X86_VZEROUPPER_QUARTERS_TAC(
   MAP_EVERY X_GEN_TAC [`r:int64`; `a:int64`; `l:int16 list`; `pc:num`] THEN
   REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; C_ARGUMENTS;
               NONOVERLAPPING_CLAUSES] THEN
@@ -313,7 +321,7 @@ let MLKEM_TOBYTES_CORRECT = prove(
 
   ASM_CASES_TAC `LENGTH(l:int16 list) = 256` THENL
    [ASM_REWRITE_TAC[] THEN ENSURES_INIT_TAC "s0";
-    X86_SIM_TAC mlkem_tobytes_TMC_EXEC (1--135)] THEN
+    X86_SIM_TAC mlkem_tobytes_TMC_EXEC (1--136)] THEN
 
   UNDISCH_TAC
    `read(memory :> bytes(a,512)) s0 = num_of_wordlist(l:int16 list)` THEN
@@ -333,7 +341,7 @@ let MLKEM_TOBYTES_CORRECT = prove(
   MAP_EVERY (fun n ->
     X86_STEPS_TAC mlkem_tobytes_TMC_EXEC [n] THEN
     SIMD_SIMPLIFY_TAC[])
-   (1--135) THEN
+   (1--136) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
 
   REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o
@@ -371,7 +379,7 @@ let MLKEM_TOBYTES_CORRECT = prove(
     GEN_REWRITE_CONV I [BITVAL_CLAUSES; OR_CLAUSES; AND_CLAUSES])) THEN
   ASM_REWRITE_TAC[] THEN
   REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES] THEN
-  ABBREV_TAC `twae = &2:real` THEN REAL_ARITH_TAC
+  ABBREV_TAC `twae = &2:real` THEN REAL_ARITH_TAC)
 );;
 
 let MLKEM_TOBYTES_NOIBT_SUBROUTINE_CORRECT = prove

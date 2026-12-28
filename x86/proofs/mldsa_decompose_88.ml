@@ -718,6 +718,7 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rdi,992))) (%_% ymm1) *)
   0xc5; 0xfd; 0x7f; 0x96; 0xe0; 0x03; 0x00; 0x00;
                            (* VMOVDQA (Memop Word256 (%% (rsi,992))) (%_% ymm2) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -1190,7 +1191,7 @@ let DECOMPOSE88_A0_BOUND_HI = prove(
 
 let MLDSA_DECOMPOSE_88_CORRECT = prove(
  `forall a1 a (x:num->int32) pc.
-        ALL (nonoverlapping (word pc, 2144))
+        ALL (nonoverlapping (word pc, 2147))
             [(a1,1024); (a,1024)] /\
         nonoverlapping (a1,1024) (a,1024) /\
         aligned 32 a1 /\ aligned 32 a
@@ -1201,7 +1202,7 @@ let MLDSA_DECOMPOSE_88_CORRECT = prove(
                   (forall i. i < 256 ==>
                      read(memory :> bytes32(word_add a (word(4 * i)))) s = x i) /\
                   (forall i. i < 256 ==> val(x i:int32) < 8380417))
-             (\s. read RIP s = word(pc + 2143) /\
+             (\s. read RIP s = word(pc + 2146) /\
                   (forall i. i < 256
                        ==> val(read(memory :> bytes32(word_add a1 (word(4*i)))) s) =
                            FST(mldsa_decompose_88(val(x i)))) /\
@@ -1219,7 +1220,10 @@ let MLDSA_DECOMPOSE_88_CORRECT = prove(
               MAYCHANGE [memory :> bytes(a,1024)] ,,
               MAYCHANGE [RIP] ,, MAYCHANGE [RAX] ,,
               MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3;
-                         ZMM10; ZMM11; ZMM12; ZMM13; ZMM14])`,
+                         ZMM10; ZMM11; ZMM12; ZMM13; ZMM14] ,,
+              MAYCHANGE [ZMM4 :> tophalf; ZMM5 :> tophalf; ZMM6 :> tophalf; ZMM7 :> tophalf; ZMM8 :> tophalf; ZMM9 :> tophalf; ZMM15 :> tophalf] ,,
+              MAYCHANGE [ZMM4 :> bottomhalf :> tophalf; ZMM5 :> bottomhalf :> tophalf; ZMM6 :> bottomhalf :> tophalf; ZMM7 :> bottomhalf :> tophalf; ZMM8 :> bottomhalf :> tophalf; ZMM9 :> bottomhalf :> tophalf; ZMM15 :> bottomhalf :> tophalf])`,
+  X86_VZEROUPPER_QUARTERS_TAC(
   MAP_EVERY X_GEN_TAC [`a1:int64`; `a:int64`; `x:num->int32`; `pc:num`] THEN
   REWRITE_TAC[C_ARGUMENTS; ALL;
               NONOVERLAPPING_CLAUSES; fst MLDSA_DECOMPOSE_88_TMC_EXEC] THEN
@@ -1237,20 +1241,20 @@ let MLDSA_DECOMPOSE_88_CORRECT = prove(
   STRIP_TAC THEN
   MAP_EVERY (fun n ->
     X86_STEPS_TAC MLDSA_DECOMPOSE_88_TMC_EXEC [n] THEN
-    SIMD_SIMPLIFY_TAC[decompose88_a1; decompose88_a0]) (1--399) THEN
+    SIMD_SIMPLIFY_TAC[decompose88_a1; decompose88_a0]) (1--400) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[WORD_NOT_JOIN_256; WORD_NOT_JOIN_128; WORD_NOT_JOIN_64]) THEN
   REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o
      CONV_RULE(SIMD_SIMPLIFY_CONV[decompose88_h; decompose88_a1; decompose88_a0]) o
      CONV_RULE(READ_MEMORY_SPLIT_CONV 3) o
-     check (can (term_match [] `read (memory :> bytes256 zzz) s399 = xxx`) o concl))) THEN
+     check (can (term_match [] `read (memory :> bytes256 zzz) s400 = xxx`) o concl))) THEN
   CONV_TAC(ONCE_DEPTH_CONV EXPAND_CASES_CONV THENC ONCE_DEPTH_CONV NUM_MULT_CONV) THEN
   ASM_REWRITE_TAC[WORD_ADD_0] THEN
   REPEAT CONJ_TAC THEN
   FIRST (map (fun th -> MATCH_MP_TAC th THEN FIRST_ASSUM ACCEPT_TAC)
      [DECOMPOSE88_A1_CORRECT; DECOMPOSE88_A0_CORRECT;
       DECOMPOSE88_A1_BOUND_LEMMA; DECOMPOSE88_A0_BOUND_LO;
-      DECOMPOSE88_A0_BOUND_HI]));;
+      DECOMPOSE88_A0_BOUND_HI])));;
 
 (* ========================================================================= *)
 (* Subroutine form with return, bounds matching the CBMC contract.           *)
@@ -1359,8 +1363,9 @@ let MLDSA_DECOMPOSE_88_SAFE =
   (time prove
    (full_spec,
     REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; SOME_FLAGS] THEN
-    PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars
-      MLDSA_DECOMPOSE_88_TMC_EXEC));;
+    X86_VZEROUPPER_QUARTERS_TAC
+     (PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars
+      MLDSA_DECOMPOSE_88_TMC_EXEC)));;
 
 let MLDSA_DECOMPOSE_88_NOIBT_SUBROUTINE_SAFE = time prove
  (`exists f_events.

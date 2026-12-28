@@ -1,0 +1,9 @@
+# Known findings of ../tools/check-vzeroupper.py, as "object: rule".
+#
+# An entry tolerates a routine that returns with the upper halves of
+# ymm0-ymm15 dirty (dirty-return), or that runs legacy SSE instructions in
+# that state (sse-dirty), such as movups restores of xmm6-xmm15 in a Windows
+# ABI epilogue. Each of those costs the caller an SSE/AVX transition, so
+# prefer fixing the routine to adding an entry. Remove an entry when the
+# routine is fixed: "make vzeroupper-check" fails on stale entries as well as
+# on new findings.

@@ -473,6 +473,14 @@ libs2nbignum.a: $(OBJ) ; ar -rc libs2nbignum.a $(OBJ)
 
 winobj: $(WINOBJ) ;
 
+# Check that code using ymm/zmm registers ends with vzeroupper, in both ABIs.
+# Set OBJDUMP and NM to x86-64 binutils when cross-assembling.
+
+OBJDUMP?=objdump
+NM?=nm
+
+vzeroupper-check: $(OBJ) $(WINOBJ) ; @python3 ../tools/check-vzeroupper.py --strict --allowlist vzeroupper_allowlist --objdump $(OBJDUMP) --nm $(NM) --objects $(OBJ) $(WINOBJ)
+
 clean:; rm -f libs2nbignum.a */*.o */*.obj */*.correct */*.native
 
 # Dynamically regenerate or destroy the files recording which functions

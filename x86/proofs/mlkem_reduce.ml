@@ -18,12 +18,12 @@ let mlkem_reduce_mc =
   0xf3; 0x0f; 0x1e; 0xfa;  (* ENDBR64 *)
   0xb8; 0x01; 0x0d; 0x01; 0x0d;
                            (* MOV (% eax) (Imm32 (word 218172673)) *)
-  0x66; 0x0f; 0x6e; 0xc0;  (* MOVD (%_% xmm0) (% eax) *)
+  0xc5; 0xf9; 0x6e; 0xc0;  (* VMOVD (%_% xmm0) (% eax) *)
   0xc4; 0xe2; 0x7d; 0x58; 0xc0;
                            (* VPBROADCASTD (%_% ymm0) (%_% xmm0) *)
   0xb8; 0xbf; 0x4e; 0xbf; 0x4e;
                            (* MOV (% eax) (Imm32 (word 1321160383)) *)
-  0x66; 0x0f; 0x6e; 0xc8;  (* MOVD (%_% xmm1) (% eax) *)
+  0xc5; 0xf9; 0x6e; 0xc8;  (* VMOVD (%_% xmm1) (% eax) *)
   0xc4; 0xe2; 0x7d; 0x58; 0xc9;
                            (* VPBROADCASTD (%_% ymm1) (%_% xmm1) *)
   0xc5; 0xfd; 0x6f; 0x17;  (* VMOVDQA (%_% ymm2) (Memop Word256 (%% (rdi,0))) *)
@@ -280,6 +280,7 @@ let mlkem_reduce_mc =
                            (* VMOVDQA (Memop Word256 (%% (rdi,448))) (%_% ymm8) *)
   0xc5; 0x7d; 0x7f; 0x8f; 0xe0; 0x01; 0x00; 0x00;
                            (* VMOVDQA (Memop Word256 (%% (rdi,480))) (%_% ymm9) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 let mlkem_reduce_tmc = define_trimmed "mlkem_reduce_tmc" mlkem_reduce_mc;;
@@ -328,7 +329,7 @@ let helper_lemma = prove
 let MLKEM_REDUCE_CORRECT = prove(
   `forall a x pc.
         aligned 32 a /\
-        nonoverlapping (word pc, 854) (a, 512)
+        nonoverlapping (word pc, 857) (a, 512)
         ==> ensures x86
              (\s. bytes_loaded s (word pc) (BUTLAST mlkem_reduce_tmc) /\
                   read RIP s = word pc /\
@@ -336,7 +337,7 @@ let MLKEM_REDUCE_CORRECT = prove(
                   forall i. i < 256
                       ==> read(memory :> bytes16(word_add a (word(2 * i)))) s =
                           x i)
-             (\s. read RIP s = word (pc + 854) /\
+             (\s. read RIP s = word (pc + 857) /\
                   forall i. i < 256
                       ==> ival(read(memory :> bytes16
                                  (word_add a (word(2 * i)))) s) =
@@ -346,8 +347,11 @@ let MLKEM_REDUCE_CORRECT = prove(
               MAYCHANGE [memory :> bytes(a,512)] ,,
               MAYCHANGE [RIP] ,, MAYCHANGE [RAX] ,,
               MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5;
-                         ZMM6; ZMM7; ZMM8; ZMM9; ZMM12])`,
+                         ZMM6; ZMM7; ZMM8; ZMM9; ZMM12] ,,
+              MAYCHANGE [ZMM10 :> tophalf; ZMM11 :> tophalf; ZMM13 :> tophalf; ZMM14 :> tophalf; ZMM15 :> tophalf] ,,
+              MAYCHANGE [ZMM10 :> bottomhalf :> tophalf; ZMM11 :> bottomhalf :> tophalf; ZMM13 :> bottomhalf :> tophalf; ZMM14 :> bottomhalf :> tophalf; ZMM15 :> bottomhalf :> tophalf])`,
 
+  X86_VZEROUPPER_QUARTERS_TAC(
   REWRITE_TAC[fst mlkem_reduce_TMC_EXEC] THEN
   REPEAT STRIP_TAC THEN
   REWRITE_TAC[C_ARGUMENTS] THEN
@@ -372,7 +376,7 @@ let MLKEM_REDUCE_CORRECT = prove(
 
   MAP_EVERY (fun n -> X86_STEPS_TAC mlkem_reduce_TMC_EXEC [n] THEN
                       SIMD_SIMPLIFY_TAC_LOCAL[barred_x86])
-            (1--166) THEN
+            (1--167) THEN
 
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
 
@@ -387,10 +391,10 @@ let MLKEM_REDUCE_CORRECT = prove(
   check (can (term_match [] `read qqq s:int256 = xxx`) o concl))) THEN
 
   CONV_TAC(EXPAND_CASES_CONV THENC ONCE_DEPTH_CONV NUM_MULT_CONV) THEN
-  ASM_REWRITE_TAC[WORD_ADD_0] THEN DISCARD_STATE_TAC "s166" THEN
+  ASM_REWRITE_TAC[WORD_ADD_0] THEN DISCARD_STATE_TAC "s167" THEN
   REWRITE_TAC[GSYM barred_x86; overall_lemma4] THEN
   REWRITE_TAC[helper_lemma]
-);;
+));;
 
 let MLKEM_REDUCE_NOIBT_SUBROUTINE_CORRECT = prove
  (`forall a x pc stackpointer returnaddress.
@@ -583,7 +587,7 @@ let full_spec,public_vars = mk_safety_spec
 let MLKEM_REDUCE_SAFE = time prove
  (`exists f_events.
        forall e a pc.
-           aligned 32 a /\ nonoverlapping (word pc,854) (a,512)
+           aligned 32 a /\ nonoverlapping (word pc,857) (a,512)
            ==> ensures x86
                (\s.
                     bytes_loaded s (word pc) (BUTLAST mlkem_reduce_tmc) /\
@@ -591,7 +595,7 @@ let MLKEM_REDUCE_SAFE = time prove
                     C_ARGUMENTS [a] s /\
                     read events s = e)
                (\s.
-                    read RIP s = word (pc + 854) /\
+                    read RIP s = word (pc + 857) /\
                     (exists e2.
                          read events s = APPEND e2 e /\
                          e2 = f_events a pc /\
@@ -602,8 +606,11 @@ let MLKEM_REDUCE_SAFE = time prove
               MAYCHANGE [RAX] ,,
               MAYCHANGE
               [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7; ZMM8; ZMM9;
-               ZMM12])`,
-  PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars mlkem_reduce_TMC_EXEC);;
+               ZMM12] ,,
+              MAYCHANGE [ZMM10 :> tophalf; ZMM11 :> tophalf; ZMM13 :> tophalf; ZMM14 :> tophalf; ZMM15 :> tophalf] ,,
+              MAYCHANGE [ZMM10 :> bottomhalf :> tophalf; ZMM11 :> bottomhalf :> tophalf; ZMM13 :> bottomhalf :> tophalf; ZMM14 :> bottomhalf :> tophalf; ZMM15 :> bottomhalf :> tophalf])`,
+  X86_VZEROUPPER_QUARTERS_TAC
+   (PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars mlkem_reduce_TMC_EXEC));;
 
 let MLKEM_REDUCE_NOIBT_SUBROUTINE_SAFE = time prove
  (`exists f_events.

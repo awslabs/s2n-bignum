@@ -421,6 +421,10 @@ S2N_BN_SYMBOL(mldsa_intt):
         levels6t7 2
         levels6t7 3
 
+// Clear upper YMM state so that legacy SSE code in the caller avoids
+// SSE/AVX transition costs
+        vzeroupper
+
 #if WINDOWS_ABI
         CFI_STACKLOADU(xmm6,0)
         CFI_STACKLOADU(xmm7,16)

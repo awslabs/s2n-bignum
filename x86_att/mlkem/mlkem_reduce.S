@@ -42,12 +42,12 @@ S2N_BN_SYMBOL(mlkem_reduce):
 
         // Load 3329 (0x0D01) into all elements of %ymm0:
         movl $0x0D010D01, %eax
-        movd %eax, %xmm0
+        vmovd %eax, %xmm0
         vpbroadcastd %xmm0, %ymm0
 
         // Load 20159 (0x4EBF) into all elements of %ymm1:
         movl $0x4EBF4EBF, %eax
-        movd %eax, %xmm1
+        vmovd %eax, %xmm1
         vpbroadcastd %xmm1, %ymm1
 
         // We process 128 coefficients (8 %ymm regs) at once.
@@ -220,6 +220,10 @@ S2N_BN_SYMBOL(mlkem_reduce):
         vmovdqa %ymm7, 0x1a0(%rdi)
         vmovdqa %ymm8, 0x1c0(%rdi)
         vmovdqa %ymm9, 0x1e0(%rdi)
+
+// Clear upper YMM state so that legacy SSE code in the caller avoids
+// SSE/AVX transition costs
+        vzeroupper
 
 #if WINDOWS_ABI
         CFI_STACKLOADU(%xmm6,0)

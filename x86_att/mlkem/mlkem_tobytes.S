@@ -180,6 +180,10 @@ S2N_BN_SYMBOL(mlkem_tobytes):
  vmovdqu %ymm3, 320(%rdi)
  vmovdqu %ymm9, 352(%rdi)
 
+// Clear upper YMM state so that legacy SSE code in the caller avoids
+// SSE/AVX transition costs
+ vzeroupper
+
 #if WINDOWS_ABI
  CFI_STACKLOADU(%xmm6,0)
  CFI_STACKLOADU(%xmm7,16)
