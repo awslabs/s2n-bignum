@@ -3252,9 +3252,21 @@ let NONOVERLAPPING_RULE =
       let ltm,rtm = dest_conj(lhand(concl ith)) in
       MP ith (CONJ (rule ltm) (rule rtm)) in
     rule in
+  (* Keep only the context theorems linked to tm through shared free
+     variables. The others (e.g. hundreds of bounds on input values) are
+     irrelevant to an address fact unless they are themselves contradictory,
+     yet they make every failing INT_ARITH call take seconds. *)
+  let relevant_context ths tm =
+    let rec grow vs acc rest =
+      let near,far = partition
+        (fun (_,fvs) -> exists (fun v -> mem v vs) fvs) rest in
+      if near = [] then map fst acc else
+      grow (itlist (union o snd) near vs) (near @ acc) far in
+    grow (frees tm) [] (map (fun th -> th,frees(concl th)) ths) in
   let CONTEXT_INT_ARITH ths tm =
     try SIMPLE_INT_POS_RULE tm with Failure _ ->
     try INT_ARITH tm with Failure _ ->
+    let ths = relevant_context ths tm in
     if ths = [] then failwith "CONTEXT_INT_ARITH_RULE" else
     let tm' = itlist (curry mk_imp o concl) ths tm in
     rev_itlist (C MP) ths (INT_ARITH tm') in
