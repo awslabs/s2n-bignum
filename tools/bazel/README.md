@@ -83,6 +83,78 @@ a red build, never a skipped proof. That answers the concern raised on #540.
 - `--keep_going` reports every failure. Interrupted runs resume from the
   cache.
 
+### The edit-check loop of a proof author or agent
+
+I edited one proof (a comment at the top) and checked only that proof.
+Make has to compile the base again and initialize it again every time,
+which takes about 40 s. Bazel takes the base from its cache and forks the
+proof from a worker that is already running.
+
+| Proof (CI time) | `make fork-proofs PROOFS=…` | Bazel, warm worker |
+|---|---|---|
+| `generic/bignum_add` (6 s) | 50.8 s | 7.7 s |
+| `p384/bignum_tomont_p384` (22 s) | 52.7 s | 12.1 s |
+| `p384/bignum_montsqr_p384_alt` (106 s) | 91.2 s | 63.0 s |
+| `curve25519/edwards25519_pdouble_alt` (406 s) | 315 s | 272 s |
+
+Other parallel agents also benefit:
+- **A fresh worktree that shares the disk cache:** 36 s for the same edit.
+  The base comes from the cache; the worker still initializes once.
+- **A second agent checking identical content:** 2.9 s.
+- **Memory:** an idle worker holds about 170 MB (ARM) or 330 MB (x86).
+
+### A year of history
+
+`analysis/history.py` replays the 146 first-parent commits on `main` since
+2025-12-30. For each commit it counts the proofs CI would check and their
+CPU time, using CI's recorded per-proof times. The schemes are:
+
+- **full:** today's CI.
+- **pr540:** #540's rules.
+- **bazel:** the actions here.
+- **cutoff:** bazel, assuming that Makefile and assembly-header edits leave
+  objects byte-identical.
+- **splitsig:** cutoff, with `subroutine_signatures.ml` split into one file
+  per routine.
+
+Every commit uses today's dependency closures. "Critical path" is the
+slowest selected proof, which bounds a run's wall time.
+
+| Scheme | Proofs per commit (median) | CPU vs full | Commits with critical path < 30 min |
+|---|---|---|---|
+| full | 765 | 100% | 0 of 146 |
+| pr540 | 765 | 70% | 16 |
+| bazel | 383 | 55% | 28 |
+| cutoff | 382 | 51% | 30 |
+| splitsig | 382 | 45% | 42 |
+
+Most commits still rerun every proof of one architecture. Those commits
+edit the shared base: `x86/proofs/x86.ml` changed in 27 of them, and
+`arm/proofs/decode.ml` in 25. Every proof depends on the whole base, so
+no file-level scheme can avoid those reruns, and neither can splitting the
+base's files (`analysis/base_usage.py`: almost every base file is used by
+the base files after it).
+
+Commits that add a proof without touching the base are the work proof
+agents do. They show the largest difference:
+
+| Scheme (26 such commits) | Proofs (median) | CPU vs full | Critical path p50 | Under 30 min |
+|---|---|---|---|---|
+| full | 765 | 100% | 164 min | 0 |
+| pr540 | 765 | 98% | 164 min | 0 |
+| bazel | 412 | 68% | 164 min | 2 |
+| cutoff | 161 | 53% | 164 min | 3 |
+| splitsig | 16 | 20% | 26 min | 14 |
+
+The remaining cost is `<arch>/proofs/subroutine_signatures.ml`. It's
+generated from `include/s2n-bignum.h`, so it changes whenever a routine
+is added (37 commits). About 230 proofs load it, including the slowest
+ones. Each proof looks up only its own entry
+(`assoc "name" subroutine_signatures`), and some proofs already inline
+their signature "to avoid touching the shared subroutine_signatures.ml
+table". One file per routine would make adding a routine rerun only the
+proofs that use it.
+
 ## Limitations and next steps
 
 - `HOLDIR` and the OCaml switch aren't hermetic. They're keyed by a
