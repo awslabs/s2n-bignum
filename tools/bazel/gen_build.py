@@ -28,7 +28,9 @@ import deps
 ARCHES = ("arm", "x86")
 # Every action that runs a tool from the tree gets these.
 PROOF_TOOLS = ("tools/build-proof.sh", "tools/collect-specs.sh")
-HEADER_GLOB = "include/*.h"
+# Assembly includes only these (the same rule as proofs.mk). A source
+# that includes another header fails to assemble in its tree.
+HEADER_GLOB = "include/_internal_s2n_bignum*.h"
 
 
 def label(path: str) -> str:
