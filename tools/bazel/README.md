@@ -148,7 +148,7 @@ agents do. They show the largest difference:
 
 The remaining cost is `<arch>/proofs/subroutine_signatures.ml`. It's
 generated from `include/s2n-bignum.h`, so it changes whenever a routine
-is added (37 commits). About 230 proofs load it, including the slowest
+is added (20 commits for ARM, 17 for x86). About 230 proofs load it, including the slowest
 ones. Each proof looks up only its own entry
 (`assoc "name" subroutine_signatures`), and some proofs already inline
 their signature "to avoid touching the shared subroutine_signatures.ml
