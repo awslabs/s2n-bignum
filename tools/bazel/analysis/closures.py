@@ -46,7 +46,7 @@ def _libraries(root: Path) -> dict[str, frozenset[str]]:
 def batch_targets(root: Path, arch: str) -> list[str]:
     output = subprocess.check_output(["bazel", "query", f"kind(hol_proof, //{arch}:*)", "--output=label"],
                                      cwd=root, text=True, stderr=subprocess.DEVNULL)
-    return sorted(label.split(":", 1)[1] + ".correct" for label in output.split())
+    return sorted(label.split(":", 1)[1].removesuffix(".log") + ".correct" for label in output.split())
 
 
 def proof_source(target: str) -> str:

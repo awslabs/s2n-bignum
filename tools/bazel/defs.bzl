@@ -20,6 +20,7 @@ HolLibInfo = provider(
     fields = {
         "files": "depset of sources that inline_load.ml reads",
         "objects": "depset of objects that the code reads when it runs",
+        "src": "the library's own source file",
     },
 )
 
@@ -32,6 +33,11 @@ _TOOLS = {
     "_proof_tools": attr.label(default = "//:proof_tools"),
     "_toolchain": attr.label(default = "@hol_light//:toolchain"),
 }
+
+_LintInfo = provider(
+    doc = "A library's direct declarations, for hol_lint_test.",
+    fields = ["src", "deps", "objects", "implicit"],
+)
 
 def _repo_path(f):
     """The repository path of an input. Objects are built under <package>/_obj/."""
@@ -75,6 +81,13 @@ def _library_impl(ctx):
         HolLibInfo(
             files = depset([ctx.file.src] + ctx.files.data, transitive = [d[HolLibInfo].files for d in ctx.attr.deps]),
             objects = depset(ctx.files.objects, transitive = [d[HolLibInfo].objects for d in ctx.attr.deps]),
+            src = ctx.file.src,
+        ),
+        _LintInfo(
+            src = ctx.file.src,
+            deps = [d[HolLibInfo].src for d in ctx.attr.deps],
+            objects = ctx.files.objects,
+            implicit = ctx.attr.implicit,
         ),
     ]
 
@@ -86,6 +99,7 @@ hol_library = rule(
         "deps": attr.label_list(providers = [HolLibInfo], doc = "Files its needs/loadt lines load"),
         "objects": attr.label_list(allow_files = [".o", ".obj"], doc = "Objects it reads when it runs"),
         "data": attr.label_list(allow_files = True, doc = "Other repository files it reads"),
+        "implicit": attr.string_list(doc = "Repository paths that s2n_proof adds whether or not the source names them"),
     },
 )
 
@@ -215,7 +229,51 @@ hol_inventory = rule(
     },
 )
 
-# Macros for the architecture BUILD files.
+def _log_test_impl(ctx):
+    exe = ctx.actions.declare_file(ctx.label.name + ".sh")
+
+    # Proof checks are build actions, so that they run in the persistent
+    # worker; a test action cannot. The log exists only if the proof passed.
+    ctx.actions.write(exe, "#!/bin/sh\nexit 0\n", is_executable = True)
+    return [DefaultInfo(executable = exe, runfiles = ctx.runfiles(files = ctx.files.log))]
+
+hol_log_test = rule(
+    implementation = _log_test_impl,
+    test = True,
+    doc = "Passes when its proof or inventory log builds, which `bazel test` then caches.",
+    attrs = {"log": attr.label(mandatory = True)},
+)
+
+def _lint_impl(ctx):
+    manifest = ctx.actions.declare_file(ctx.label.name + ".json")
+    entries = []
+    srcs = []
+    for lib in ctx.attr.libs:
+        info = lib[_LintInfo]
+        srcs.append(info.src)
+        entries.append({
+            "label": str(lib.label),
+            "src": info.src.short_path,
+            "deps": [d.short_path for d in info.deps],
+            "objects": [_repo_path(o) for o in info.objects],
+            "implicit": info.implicit,
+        })
+    ctx.actions.write(manifest, json.encode(entries))
+    exe = ctx.actions.declare_file(ctx.label.name + ".sh")
+    ctx.actions.write(exe, "#!/bin/sh\nexec /usr/bin/python3 %s --manifest %s\n" % (ctx.file._lint.short_path, manifest.short_path), is_executable = True)
+    return [DefaultInfo(executable = exe, runfiles = ctx.runfiles(files = srcs + [manifest, ctx.file._lint]))]
+
+hol_lint_test = rule(
+    implementation = _lint_impl,
+    test = True,
+    doc = "Checks that each library's deps and objects match what its source loads and reads (tools/bazel/lint.py).",
+    attrs = {
+        "libs": attr.label_list(providers = [_LintInfo]),
+        "_lint": attr.label(default = "//tools/bazel:lint.py", allow_single_file = True),
+    },
+)
+
+# Macros for the BUILD files.
 
 def _proof_source(target):
     """Mirrors proof_source in tools/proof_batch/run.py."""
@@ -235,6 +293,8 @@ def s2n_objects(srcs, suffixes = [".o"]):
                 name = "obj/" + target,
                 target = target,
                 srcs = [src, ":Makefile", "//:tools/proof_batch/proofs.mk", "//:asm_headers"],
+                # Not part of //...: most objects are never read by a proof.
+                tags = ["manual"],
             )
 
 # x86 proofs also check the Windows ABI variant, <name>.obj.
@@ -249,19 +309,32 @@ def s2n_proof(target, deps = [], objects = None, data = [], tags = []):
         objects: <target>.o, and on x86 also <target>.obj."""
     src = _proof_source(target)
     lib = "lib/" + src[:-len(".ml")]
+    default_suffixes = _OBJECT_SUFFIXES.get(native.package_name(), [".o"])
+    has_source_default = objects == None and native.glob([target + ".S"], allow_empty = True)
     if objects == None:
-        suffixes = _OBJECT_SUFFIXES.get(native.package_name(), [".o"])
-        has_source = native.glob([target + ".S"], allow_empty = True)
-        objects = [":obj/" + target + suffix for suffix in suffixes] if has_source else []
+        objects = [":obj/" + target + suffix for suffix in default_suffixes] if has_source_default else []
     if not native.existing_rule(lib):
-        hol_library(name = lib, src = src, deps = [":lib/proofs/base"] + deps, objects = objects, data = data)
+        implicit = [native.package_name() + "/proofs/base.ml"]
+        if has_source_default:
+            implicit += [native.package_name() + "/" + target + suffix for suffix in default_suffixes]
+        hol_library(name = lib, src = src, deps = [":lib/proofs/base"] + deps, objects = objects, data = data, implicit = implicit)
     hol_plugin(name = target + ".plugin", target = target, lib = ":" + lib, base = ":base", tags = tags)
-    hol_proof(name = target, target = target, lib = ":" + lib, base = ":base", plugin = ":%s.plugin" % target, tags = tags)
+    hol_proof(name = target + ".log", target = target, lib = ":" + lib, base = ":base", plugin = ":%s.plugin" % target, tags = tags)
+    hol_log_test(name = target, log = ":%s.log" % target, tags = tags)
+
+def hol_lint_all():
+    """A hol_lint_test, :lint, over every hol_library in this package. Call it last."""
+    hol_lint_test(name = "lint", libs = sorted([":" + r["name"] for r in native.existing_rules().values() if r["kind"] == "hol_library"]))
 
 def s2n_proof_suite():
     """The base, the theorem inventory of every s2n_proof in this package,
-    and :proofs, which checks both. Call it last."""
+    :lint, and :proofs, a test_suite of every proof and the inventory.
+    Call it last."""
     hol_base(name = "base", lib = ":lib/proofs/base")
-    proofs = sorted([":" + r["name"] for r in native.existing_rules().values() if r["kind"] == "hol_proof"])
-    hol_inventory(name = "inventory", proofs = proofs, specifications = ":proofs/specifications.txt")
-    native.filegroup(name = "proofs", srcs = proofs + [":inventory"])
+    rules = native.existing_rules().values()
+    logs = sorted([":" + r["name"] for r in rules if r["kind"] == "hol_proof"])
+    tests = sorted([":" + r["name"] for r in rules if r["kind"] == "hol_log_test"])
+    hol_inventory(name = "inventory.txt", proofs = logs, specifications = ":proofs/specifications.txt")
+    hol_log_test(name = "inventory", log = ":inventory.txt")
+    native.test_suite(name = "proofs", tests = tests + [":inventory"])
+    hol_lint_all()

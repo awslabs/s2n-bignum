@@ -47,7 +47,6 @@ hol_library(
         "//common:lib/decode32",
         "//common:lib/elf",
     ],
-    objects = [":obj/generic/bignum_madd.o"],
 )
 
 hol_library(

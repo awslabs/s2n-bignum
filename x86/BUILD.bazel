@@ -43,7 +43,6 @@ hol_library(
     name = "lib/proofs/decode",
     src = "proofs/decode.ml",
     deps = ["//common:lib/elf"],
-    objects = [":obj/generic/bignum_madd.o"],
 )
 
 hol_library(

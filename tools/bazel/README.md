@@ -12,8 +12,10 @@ no change.
 With `HOLDIR` set as for `make fork-proofs`:
 
 ```bash
-bazel build //arm:proofs                # every ARM proof and the theorem inventory
-bazel build //arm:generic/bignum_add    # one proof: //<arch>:<Make target>
+bazel test //...                        # every proof, theorem inventory and lint
+bazel test //arm:proofs                 # every ARM proof and the theorem inventory
+bazel test //arm:generic/bignum_add     # one proof: //<arch>:<Make target>
+bazel test //arm:lint                   # BUILD declarations match needs/loadt and object names
 python3 tools/bazel/check_targets.py    # BUILD files declare exactly the Make proof targets
 ```
 
@@ -41,8 +43,10 @@ s2n_proof(
 To add a proof, add its `s2n_proof` next to its Make target, with a
 dependency for each `needs` beyond the base. Objects come from a glob of
 `.S` files. A missing dependency fails the proof (see below).
-`check_targets.py` fails CI if the Makefile has a proof target that the
-BUILD file lacks.
+Each package's `:lint` test (`lint.py`) reads every source and fails with
+the line to add for a missing dependency or object, or the line to remove
+for a stale one, before any proof runs. `check_targets.py` fails CI if the
+Makefile has a proof target that the BUILD file lacks.
 
 Each proof expands to four kinds of action:
 
@@ -52,6 +56,10 @@ Each proof expands to four kinds of action:
 | `hol_base` | `proofs/base.ml` closure | `compiler.py`: `Proof_base` and `serve.native` |
 | `hol_plugin` | the proof's `.ml` closure, base | `compiler.py`: one `.cmxs`, or a standalone `.native` |
 | `hol_proof` | plugin, closure, objects | forks the proof from an initialized base |
+
+The `hol_proof` action (`<target>.log`) is a build action so that it can
+use the persistent worker, which tests can't. The test `<target>` only
+wraps its log, so `bazel test` reports one result per proof.
 
 Two pieces make this as fast as `fork-proofs` and safer than a dependency
 scanner:

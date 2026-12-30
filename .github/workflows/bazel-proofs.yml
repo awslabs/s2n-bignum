@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       targets:
-        description: Bazel targets to build
-        default: //arm:proofs //x86:proofs
+        description: Bazel targets to test
+        default: //...
 
 permissions:
   contents: read
@@ -28,26 +28,27 @@ jobs:
         linux-packages: binutils-aarch64-linux-gnu binutils-x86-64-linux-gnu
         apt-update-options: --allow-insecure-repositories
 
-    # Bazelisk runs the version in .bazelversion.
-    - uses: bazelbuild/setup-bazelisk@v3
-
-    # Results are keyed by their inputs, so a cache from any earlier run
-    # is safe to restore: only unchanged actions hit.
-    - name: Restore the Bazel disk cache
-      uses: actions/cache@v4
+    # Installs the Bazel version in .bazelversion, and saves and restores
+    # the disk cache through the GitHub Actions cache. Results are keyed by
+    # their inputs, so any earlier cache is safe to restore: only unchanged
+    # actions hit. Pull requests only read it, so they can't evict main's.
+    # Ideally this moves to a bazel-remote cache (S3 backed) shared with
+    # developers and agents, which also avoids restoring the whole cache.
+    - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
       with:
-        path: ~/.cache/s2n-bignum-bazel
-        key: bazel-proofs-${{ github.sha }}
-        restore-keys: bazel-proofs-
+        bazelisk-cache: true
+        disk-cache: bazel-proofs
+        repository-cache: true
+        cache-save: ${{ github.event_name != 'pull_request' }}
 
     - name: Check that BUILD.bazel declares every Make proof target
       shell: bash
       run: python3 tools/bazel/check_targets.py
 
-    - name: Check proofs
+    - name: Check proofs and BUILD declarations
       shell: bash
       env:
         TARGETS: ${{ inputs.targets }}
       run: |
         read -r -a targets <<< "$TARGETS"
-        bazel build --keep_going --jobs=64 --worker_max_multiplex_instances=HolProof=64 "${targets[@]}"
+        bazel test --keep_going --jobs=64 --worker_max_multiplex_instances=HolProof=64 "${targets[@]}"

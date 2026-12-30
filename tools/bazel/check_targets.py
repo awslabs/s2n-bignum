@@ -27,7 +27,7 @@ def make_targets(arch: str) -> set[str]:
 def bazel_targets(arch: str, bazel: str) -> set[str]:
     output = subprocess.check_output([bazel, "query", f"kind(hol_proof, //{arch}:*)", "--output=label"],
                                      text=True, stderr=subprocess.DEVNULL)
-    return {label.split(":", 1)[1] for label in output.split()}
+    return {label.split(":", 1)[1].removesuffix(".log") for label in output.split()}
 
 
 def main() -> int:

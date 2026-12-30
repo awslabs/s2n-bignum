@@ -1,6 +1,6 @@
 # Proof rules: see tools/bazel/README.md.
 
-load("//tools/bazel:defs.bzl", "hol_library")
+load("//tools/bazel:defs.bzl", "hol_library", "hol_lint_all")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -267,3 +267,5 @@ hol_library(
     name = "lib/words2",
     src = "words2.ml",
 )
+
+hol_lint_all()
