@@ -481,7 +481,7 @@ let P384_REDUCE_TAC execth n0 ls hs =
                    (ASSUME (RI `val(sum_s149:int64) < 2 EXP 32`)))]) THEN
     REWRITE_TAC[bignum_of_wordlist; GSYM REAL_OF_NUM_CLAUSES;
                 VAL_WORD_BITVAL] THEN
-    REAL_ARITH_TAC;
+    DISCH_THEN(fun th -> REWRITE_TAC[th]) THEN REAL_ARITH_TAC;
     ACCUMULATOR_POP_ASSUM_LIST(K ALL_TAC)] THEN
 
   (*** Fold 2: e' = 2^64 * s' - s' with s' = 2^32 * g ***)
