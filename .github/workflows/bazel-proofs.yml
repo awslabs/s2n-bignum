@@ -7,7 +7,7 @@ on:
     inputs:
       targets:
         description: Bazel targets to build
-        default: //:arm_proofs //:x86_proofs
+        default: //arm:proofs //x86:proofs
 
 permissions:
   contents: read
@@ -40,9 +40,9 @@ jobs:
         key: bazel-proofs-${{ github.sha }}
         restore-keys: bazel-proofs-
 
-    - name: Generate BUILD.bazel
+    - name: Check that BUILD.bazel declares every Make proof target
       shell: bash
-      run: python3 tools/bazel/gen_build.py --output BUILD.bazel
+      run: python3 tools/bazel/check_targets.py
 
     - name: Check proofs
       shell: bash

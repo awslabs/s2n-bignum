@@ -1,39 +1,42 @@
 """Rules that check s2n-bignum's HOL Light proofs with Bazel.
 
+A `hol_library` is one HOL Light source file. It lists the files its
+`needs`/`loadt` lines load (`deps`) and the objects it reads (`objects`),
+and carries both transitively, as OCaml libraries do. `s2n_proof` checks
+one Make proof target on top of its architecture's base.
+
 Each action runs in a private directory tree that holds only its declared
 inputs, at their repository paths (tools/bazel/actions.py). A proof that
-reads a repository file its target does not declare therefore fails
-instead of silently missing a dependency. The generator
-(tools/bazel/gen_build.py) only has to over-approximate the inputs.
+reads a repository file its target does not declare fails; it can't
+silently miss a dependency.
 
-The steps themselves are those of `make fork-proofs`
-(tools/proof_batch): objects come from the architecture Makefile, the base
-and plugins from compiler.py, and the proof runs fork from a base that is
-initialized once per worker process.
+The steps are those of `make fork-proofs` (tools/proof_batch): objects come
+from the architecture Makefile, the base and plugins from compiler.py, and
+proofs fork from a base that is initialized once per worker process.
 """
+
+HolLibInfo = provider(
+    doc = "The HOL Light sources and objects that loading a file needs.",
+    fields = {
+        "files": "depset of sources that inline_load.ml reads",
+        "objects": "depset of objects that the code reads when it runs",
+    },
+)
 
 _TOOLS = {
     "_actions": attr.label(default = "//tools/bazel:actions.py", allow_single_file = True),
     "_worker": attr.label(default = "//tools/bazel:proof_worker.py", allow_single_file = True),
     "_tree": attr.label(default = "//tools/bazel:tree.py", allow_single_file = True),
     "_serve": attr.label(default = "//tools/bazel:serve.ml", allow_single_file = True),
-    "_batch": attr.label_list(default = [
-        "//:tools/proof_batch/compiler.py",
-        "//:tools/proof_batch/runner.py",
-        "//:tools/proof_batch/export_opens.ml",
-        "//:tools/proof_batch/worker.ml",
-    ], allow_files = True),
+    "_batch": attr.label(default = "//:proof_batch"),
+    "_proof_tools": attr.label(default = "//:proof_tools"),
     "_toolchain": attr.label(default = "@hol_light//:toolchain"),
 }
 
 def _repo_path(f):
-    """The repository path of a source file or of a generated file that this
-    package places under _obj/, _hol/ or _logs/."""
-    path = f.short_path
-    for prefix in ("_obj/",):
-        if path.startswith(prefix):
-            return path[len(prefix):]
-    return path
+    """The repository path of an input. Objects are built under <package>/_obj/."""
+    package, sep, rest = f.short_path.partition("/_obj/")
+    return package + "/" + rest if sep else f.short_path
 
 def _manifest(ctx, files):
     """A file mapping each input's repository path to its execution path."""
@@ -46,6 +49,9 @@ def _tool_files(ctx):
 
 def _env_file(ctx):
     return [f for f in ctx.files._toolchain if f.basename == "env.json"][0]
+
+def _requirements(ctx):
+    return {tag: "" for tag in ctx.attr.tags if tag.startswith("no-")}
 
 def _run(ctx, mnemonic, args, inputs, outputs, progress, **kwargs):
     manifest = _manifest(ctx, inputs)
@@ -60,79 +66,109 @@ def _run(ctx, mnemonic, args, inputs, outputs, progress, **kwargs):
         **kwargs
     )
 
+def _arch(ctx):
+    return ctx.label.package
+
+def _library_impl(ctx):
+    return [
+        DefaultInfo(files = depset([ctx.file.src])),
+        HolLibInfo(
+            files = depset([ctx.file.src] + ctx.files.data, transitive = [d[HolLibInfo].files for d in ctx.attr.deps]),
+            objects = depset(ctx.files.objects, transitive = [d[HolLibInfo].objects for d in ctx.attr.deps]),
+        ),
+    ]
+
+hol_library = rule(
+    implementation = _library_impl,
+    doc = "One HOL Light source file and what loading it needs.",
+    attrs = {
+        "src": attr.label(allow_single_file = [".ml"], mandatory = True),
+        "deps": attr.label_list(providers = [HolLibInfo], doc = "Files its needs/loadt lines load"),
+        "objects": attr.label_list(allow_files = [".o", ".obj"], doc = "Objects it reads when it runs"),
+        "data": attr.label_list(allow_files = True, doc = "Other repository files it reads"),
+    },
+)
+
 def _object_impl(ctx):
-    out = ctx.actions.declare_file("_obj/%s/%s" % (ctx.attr.arch, ctx.attr.target))
+    out = ctx.actions.declare_file("_obj/" + ctx.attr.target)
     _run(
         ctx,
         "S2nObject",
-        ["object", "--arch", ctx.attr.arch, "--target", ctx.attr.target, "--out", out.path],
+        ["object", "--arch", _arch(ctx), "--target", ctx.attr.target, "--out", out.path],
         ctx.files.srcs,
         [out],
-        "Assembling %s/%s" % (ctx.attr.arch, ctx.attr.target),
+        "Assembling %s/%s" % (_arch(ctx), ctx.attr.target),
     )
     return [DefaultInfo(files = depset([out]))]
 
 s2n_object = rule(
     implementation = _object_impl,
-    attrs = dict(_TOOLS, arch = attr.string(mandatory = True), target = attr.string(mandatory = True), srcs = attr.label_list(allow_files = True)),
+    attrs = dict(_TOOLS, target = attr.string(mandatory = True), srcs = attr.label_list(allow_files = True)),
 )
 
 def _base_impl(ctx):
-    out = ctx.actions.declare_directory("_hol/%s/base" % ctx.attr.arch)
+    out = ctx.actions.declare_directory("_hol/base")
     _run(
         ctx,
         "HolBase",
-        ["base", "--arch", ctx.attr.arch, "--out", out.path],
-        ctx.files.srcs,
+        ["base", "--arch", _arch(ctx), "--out", out.path],
+        ctx.attr.lib[HolLibInfo].files.to_list(),
         [out],
-        "Compiling the %s proof base" % ctx.attr.arch,
+        "Compiling the %s proof base" % _arch(ctx),
     )
     return [DefaultInfo(files = depset([out]))]
 
 hol_base = rule(
     implementation = _base_impl,
-    attrs = dict(_TOOLS, arch = attr.string(mandatory = True), srcs = attr.label_list(allow_files = True)),
+    attrs = dict(_TOOLS, lib = attr.label(providers = [HolLibInfo], mandatory = True)),
 )
 
 def _plugin_impl(ctx):
-    out = ctx.actions.declare_directory("_hol/%s/%s.plugin" % (ctx.attr.arch, ctx.attr.target))
+    out = ctx.actions.declare_directory("_hol/%s.plugin" % ctx.attr.target)
     _run(
         ctx,
         "HolPlugin",
-        ["plugin", "--arch", ctx.attr.arch, "--target", ctx.attr.target, "--base", ctx.file.base.path, "--out", out.path],
-        ctx.files.srcs,
+        ["plugin", "--arch", _arch(ctx), "--target", ctx.attr.target, "--base", ctx.file.base.path, "--out", out.path],
+        ctx.attr.lib[HolLibInfo].files.to_list() + ctx.files._proof_tools,
         [out],
-        "Compiling %s/%s" % (ctx.attr.arch, ctx.attr.target),
-        execution_requirements = {tag: "" for tag in ctx.attr.tags if tag.startswith("no-")},
+        "Compiling %s/%s" % (_arch(ctx), ctx.attr.target),
+        execution_requirements = _requirements(ctx),
         tools = [ctx.file.base],
     )
     return [DefaultInfo(files = depset([out]))]
 
 hol_plugin = rule(
     implementation = _plugin_impl,
-    attrs = dict(_TOOLS, arch = attr.string(mandatory = True), target = attr.string(mandatory = True), base = attr.label(allow_single_file = True), srcs = attr.label_list(allow_files = True)),
+    attrs = dict(
+        _TOOLS,
+        target = attr.string(mandatory = True),
+        lib = attr.label(providers = [HolLibInfo], mandatory = True),
+        base = attr.label(allow_single_file = True, mandatory = True),
+    ),
 )
 
 def _proof_impl(ctx):
-    log = ctx.actions.declare_file("_logs/%s/%s" % (ctx.attr.arch, ctx.attr.target))
-    manifest = _manifest(ctx, ctx.files.srcs)
+    log = ctx.actions.declare_file("_logs/%s.correct" % ctx.attr.target)
+    lib = ctx.attr.lib[HolLibInfo]
+    srcs = lib.files.to_list() + lib.objects.to_list()
+    manifest = _manifest(ctx, srcs)
 
     # Startup arguments name the base, so a new base starts a new worker.
     # The per-request arguments go in a flag file.
     args = ctx.actions.args()
-    args.add_all(["--plugin", ctx.file.plugin.path, "--inputs", manifest.path, "--log", log.path, "--target", ctx.attr.arch + "/" + ctx.attr.target])
+    args.add_all(["--plugin", ctx.file.plugin.path, "--inputs", manifest.path, "--log", log.path, "--target", _arch(ctx) + "/" + ctx.attr.target])
     args.use_param_file("@%s", use_always = True)
     args.set_param_file_format("multiline")
     requirements = {"supports-multiplex-workers": "1", "requires-worker-protocol": "json"}
-    requirements.update({tag: "" for tag in ctx.attr.tags if tag.startswith("no-")})
+    requirements.update(_requirements(ctx))
     ctx.actions.run(
         executable = ctx.file._worker,
         arguments = ["--base", ctx.file.base.path, "--env", _env_file(ctx).path, args],
-        inputs = ctx.files.srcs + [manifest, ctx.file.plugin],
+        inputs = srcs + [manifest, ctx.file.plugin],
         tools = [ctx.file.base, ctx.file._tree] + ctx.files._batch + ctx.files._toolchain,
         outputs = [log],
         mnemonic = "HolProof",
-        progress_message = "Checking %s/%s" % (ctx.attr.arch, ctx.attr.target),
+        progress_message = "Checking %s/%s" % (_arch(ctx), ctx.attr.target),
         execution_requirements = requirements,
         use_default_shell_env = True,
     )
@@ -140,36 +176,92 @@ def _proof_impl(ctx):
 
 hol_proof = rule(
     implementation = _proof_impl,
-    attrs = dict(_TOOLS, arch = attr.string(mandatory = True), target = attr.string(mandatory = True), base = attr.label(allow_single_file = True), plugin = attr.label(allow_single_file = True), srcs = attr.label_list(allow_files = True)),
+    attrs = dict(
+        _TOOLS,
+        target = attr.string(mandatory = True),
+        lib = attr.label(providers = [HolLibInfo], mandatory = True),
+        base = attr.label(allow_single_file = True, mandatory = True),
+        plugin = attr.label(allow_single_file = True, mandatory = True),
+    ),
 )
 
 def _inventory_impl(ctx):
-    """tools/count-proofs.sh over every proof log: the full run's theorem
+    """tools/count-proofs.sh over every proof log: a full run's theorem
     inventory must match proofs/specifications.txt."""
-    out = ctx.actions.declare_file("_logs/%s/inventory.txt" % ctx.attr.arch)
+    out = ctx.actions.declare_file("_logs/inventory.txt")
     logs = ctx.files.proofs
     ctx.actions.run_shell(
         command = "\n".join([
             "set -euo pipefail",
             "logs=$(mktemp -d)",
             "trap 'rm -rf \"$logs\"' EXIT",
-            "for log in \"${@:4}\"; do dest=\"$logs/${log#*/_logs/$1/}\"; mkdir -p \"$(dirname \"$dest\")\"; cp \"$log\" \"$dest\"; done",
+            "for log in \"${@:4}\"; do dest=\"$logs/${log#*/_logs/}\"; mkdir -p \"$(dirname \"$dest\")\"; cp \"$log\" \"$dest\"; done",
             "\"$2\" \"$1\" \"$logs\" > \"$3\" || { tail -n 20 \"$3\" >&2; exit 1; }",
         ]),
-        arguments = [ctx.attr.arch, ctx.file._count.path, out.path] + [f.path for f in logs],
+        arguments = [_arch(ctx), ctx.file._count.path, out.path] + [f.path for f in logs],
         inputs = logs + [ctx.file._count, ctx.file.specifications],
         outputs = [out],
         mnemonic = "HolInventory",
-        progress_message = "Checking the %s theorem inventory" % ctx.attr.arch,
+        progress_message = "Checking the %s theorem inventory" % _arch(ctx),
     )
     return [DefaultInfo(files = depset([out]))]
 
 hol_inventory = rule(
     implementation = _inventory_impl,
     attrs = {
-        "arch": attr.string(mandatory = True),
         "proofs": attr.label_list(),
-        "specifications": attr.label(allow_single_file = True),
+        "specifications": attr.label(allow_single_file = True, mandatory = True),
         "_count": attr.label(default = "//:tools/count-proofs.sh", allow_single_file = True),
     },
 )
+
+# Macros for the architecture BUILD files.
+
+def _proof_source(target):
+    """Mirrors proof_source in tools/proof_batch/run.py."""
+    top, _, rest = target.partition("/")
+    if top in ("proofs", "tutorial"):
+        return target + ".ml"
+    return "proofs/" + target.split("/")[-1] + ".ml"
+
+def s2n_objects(srcs, suffixes = [".o"]):
+    """One s2n_object per assembly source and suffix, named obj/<path>.
+
+    Objects are only built when a proof needs them."""
+    for src in srcs:
+        for suffix in suffixes:
+            target = src[:-len(".S")] + suffix
+            s2n_object(
+                name = "obj/" + target,
+                target = target,
+                srcs = [src, ":Makefile", "//:tools/proof_batch/proofs.mk", "//:asm_headers"],
+            )
+
+# x86 proofs also check the Windows ABI variant, <name>.obj.
+_OBJECT_SUFFIXES = {"x86": [".o", ".obj"]}
+
+def s2n_proof(target, deps = [], objects = None, data = [], tags = []):
+    """Check the Make proof target <target>.correct of this architecture.
+
+    deps: libraries that the proof's needs/loadt lines load, other than the
+        base. Name another proof's file as ":lib/proofs/<name>".
+    objects: objects it reads. By default, if <target>.S exists, its
+        objects: <target>.o, and on x86 also <target>.obj."""
+    src = _proof_source(target)
+    lib = "lib/" + src[:-len(".ml")]
+    if objects == None:
+        suffixes = _OBJECT_SUFFIXES.get(native.package_name(), [".o"])
+        has_source = native.glob([target + ".S"], allow_empty = True)
+        objects = [":obj/" + target + suffix for suffix in suffixes] if has_source else []
+    if not native.existing_rule(lib):
+        hol_library(name = lib, src = src, deps = [":lib/proofs/base"] + deps, objects = objects, data = data)
+    hol_plugin(name = target + ".plugin", target = target, lib = ":" + lib, base = ":base", tags = tags)
+    hol_proof(name = target, target = target, lib = ":" + lib, base = ":base", plugin = ":%s.plugin" % target, tags = tags)
+
+def s2n_proof_suite():
+    """The base, the theorem inventory of every s2n_proof in this package,
+    and :proofs, which checks both. Call it last."""
+    hol_base(name = "base", lib = ":lib/proofs/base")
+    proofs = sorted([":" + r["name"] for r in native.existing_rules().values() if r["kind"] == "hol_proof"])
+    hol_inventory(name = "inventory", proofs = proofs, specifications = ":proofs/specifications.txt")
+    native.filegroup(name = "proofs", srcs = proofs + [":inventory"])

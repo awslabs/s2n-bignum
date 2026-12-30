@@ -11,8 +11,7 @@ def main() -> None:
     p.add_argument("--repo", type=Path, required=True)
     p.add_argument("--arch", required=True)
     a = p.parse_args()
-    sys.path.insert(0, str(a.repo / "tools/bazel"))
-    import deps
+    import closures as deps
     root = a.repo
     base = sorted(f for f in deps.base_closure(root, a.arch) if f.endswith(".ml") and (root / f).is_file())
     targets = deps.batch_targets(root, a.arch)

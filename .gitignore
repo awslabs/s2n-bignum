@@ -12,7 +12,6 @@ arm/simulator_iclasses_log.txt
 riscv/proofs/cosim-runner.bin
 riscv/proofs/cosim-runner.elf
 riscv/proofs/sail-cosim.elf
-/BUILD.bazel
 /bazel-*
 /user.bazelrc
 /MODULE.bazel.lock

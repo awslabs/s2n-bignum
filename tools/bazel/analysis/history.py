@@ -35,8 +35,7 @@ def main() -> None:
     p.add_argument("--json", type=Path, required=True)
     a = p.parse_args()
     root = a.repo.resolve()
-    sys.path.insert(0, str(root / "tools/bazel"))  # deps.py
-    import deps
+    import closures as deps
     info = {}
     for arch, tfile in zip(ARCHES, a.timing):
         targets = deps.batch_targets(root, arch)

@@ -12,19 +12,39 @@ no change.
 With `HOLDIR` set as for `make fork-proofs`:
 
 ```bash
-python3 tools/bazel/gen_build.py --output BUILD.bazel   # about 30 s; BUILD.bazel is not checked in
-bazel build //:arm_proofs                               # every ARM proof and the theorem inventory
-bazel build //:arm_generic_bignum_add                   # one proof: <arch>_<target with / as _>
+bazel build //arm:proofs                # every ARM proof and the theorem inventory
+bazel build //arm:generic/bignum_add    # one proof: //<arch>:<Make target>
+python3 tools/bazel/check_targets.py    # BUILD files declare exactly the Make proof targets
 ```
 
-Proof logs are at `bazel-bin/_logs/<arch>/<target>.correct`. Results go to
+Proof logs are at `bazel-bin/<arch>/_logs/<target>.correct`. Results go to
 the disk cache in `~/.cache/s2n-bignum-bazel` (see `.bazelrc`). If the
 linker cannot find `libgmp`, also export `LIBRARY_PATH`.
 
 ## How it works
 
-`gen_build.py` declares four kinds of action per architecture. Their
-inputs come from `deps.py`, a copy of `tools/ci/deps.py` from #540.
+The BUILD files are checked in: `common/`, `arm/`, `x86/` and the root.
+Each HOL Light source file is a `hol_library` that lists what its
+`needs`/`loadt` lines load (`deps`) and the objects it reads (`objects`).
+Libraries pass both on transitively, so each entry lists only direct
+dependencies, like an OCaml library. Each Make proof target is one
+`s2n_proof`:
+
+```python
+s2n_proof("generic/bignum_add")             # base and own object only (about half the proofs)
+s2n_proof(
+    "curve25519/curve25519_ladderstep",
+    deps = ["//common:lib/ecencoding"],        # needs "common/ecencoding.ml"
+)
+```
+
+To add a proof, add its `s2n_proof` next to its Make target, with a
+dependency for each `needs` beyond the base. Objects come from a glob of
+`.S` files. A missing dependency fails the proof (see below).
+`check_targets.py` fails CI if the Makefile has a proof target that the
+BUILD file lacks.
+
+Each proof expands to four kinds of action:
 
 | Action | Inputs | Runs |
 |---|---|---|
@@ -38,8 +58,8 @@ scanner:
 
 - **Each action runs in a tree of only its declared inputs**, at their
   repository paths (`tree.py`). Proofs open files by relative path, so an
-  input that the generator missed makes the proof fail. It can't be
-  silently skipped. The generator only has to over-approximate.
+  input missing from the BUILD file makes the proof fail. It can't be
+  silently skipped. An extra dependency only costs reruns.
 - **Proof checks run in a persistent multiplex worker** (`proof_worker.py`,
   `serve.ml`). The worker initializes the base once (about 40 s on ARM),
   then forks one child per proof, the same way `worker.ml` does. A new
@@ -71,7 +91,7 @@ a red build, never a skipped proof. That answers the concern raised on #540.
 **Convenience.**
 
 - One mechanism covers what #540 does with bespoke rules: selection,
-  sharding and result reuse. `bazel query 'rdeps(//:arm_proofs, //:common/misc.ml)'`
+  sharding and result reuse. `bazel query 'rdeps(//arm:proofs, //common:misc.ml)'`
   answers "what does this change affect?"
 - Results are cached by content, not by changed path. Reverting a change, or
   making an edit that doesn't change the object code, costs nothing.
@@ -161,8 +181,8 @@ proofs that use it.
   fingerprint (`hol_light.bzl`): the HOL Light commit, the digests of its
   build products, and the tool versions.
 - The trees block undeclared repository-relative reads, not reads by
-  absolute path. Proofs with a load the generator can't place get
-  `no-cache` (none today).
+  absolute path. A proof that loads files from outside the repository
+  should be tagged `no-cache` (none does today).
 - `inline_load.ml` writes absolute paths. `actions.py` rewrites them to
   `/proc/self/cwd`, so the base matches every proof byte for byte, and
   outputs don't depend on where an action ran.
