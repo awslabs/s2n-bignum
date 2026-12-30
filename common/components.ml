@@ -2917,10 +2917,40 @@ let orthogonal_components_conv_cache:
 let orthogonal_components_conv_custom_cache:
     ((term * term * (unit -> thm)) -> thm option) ref = ref (fun _ -> None);;
 
+(* Hash tables of theorems keyed by the exact term they prove. Pairs of
+   components such as `memory :> bytes64 a` and `PC` recur at every
+   symbolic step, and each one would otherwise cost a tactic proof. The
+   hash walks the whole term but skips types: Hashtbl.hash stops after a
+   few values, which are spent on the types of the outer constants, so it
+   maps all such pairs to one bucket. *)
+module Termtbl = Hashtbl.Make(struct
+  type t = term
+  let equal s t = compare s t = 0
+  let hash =
+    let rec h acc tm =
+      match tm with
+        Var(n,_) | Const(n,_) -> (acc * 31 + Hashtbl.hash n) land max_int
+      | Comb(s,t) -> h (h ((acc * 7 + 1) land max_int) s) t
+      | Abs(v,t) -> h (h ((acc * 7 + 2) land max_int) v) t in
+    h 0
+end);;
+
+let memo_term_conv (tbl:thm Termtbl.t) (conv:conv) : conv =
+  fun tm ->
+    try Termtbl.find tbl tm with Not_found ->
+    let th = conv tm in
+    if hyp th = [] then Termtbl.add tbl tm th;
+    th;;
+
+let orthogonal_components_conv_term_cache : thm Termtbl.t =
+  Termtbl.create 4096;;
+
 let ORTHOGONAL_COMPONENTS_CONV tm =
   try
     let lhs,rhs = dest_binary "orthogonal_components" tm in
-    let eval () = prove(tm,SIMPLE_ORTHOGONAL_COMPONENTS_TAC) in
+    let eval () =
+      memo_term_conv orthogonal_components_conv_term_cache
+        (fun tm -> prove(tm,SIMPLE_ORTHOGONAL_COMPONENTS_TAC)) tm in
     (* Use cache if lhs and rhs are constants, e.g., `PC` or `X1`. *)
     if is_const lhs && is_const rhs then
       try
