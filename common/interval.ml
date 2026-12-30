@@ -606,6 +606,13 @@ let (PURE_BOUNDER_TAC:thm list -> tactic),(BOUNDER_TAC:thm list -> tactic) =
 (* Tool to simplify assumptions and possibly prove carries are zero.         *)
 (* ------------------------------------------------------------------------- *)
 
+(* The rewrite net that PURE_REWRITE_CONV (ths @ oths) would build, given
+   the one it builds for oths. The zonkers below rewrite with every result
+   so far, and building the net from scratch each time is quadratic. *)
+
+let add_rewrites ths net =
+  itlist (net_of_thm true) (itlist (mk_rewrites false) ths []) net;;
+
 (*** Might be some arguments against saving the restore0 theorem?
  *** It's valid and in principle useful but does slightly change the
  *** fact that the lhs's are variables to eliminate.
@@ -675,29 +682,30 @@ let GEN_DECARRY_RULE =
   fun boths ->
     let rec zonker ths =
       match ths with
-        [] -> []
+        [] -> [],empty_net
       | th::oths ->
-            let oths' = zonker oths in
+            let oths',net = zonker oths in
             let th' =
-              CONV_RULE (RAND_CONV(PURE_REWRITE_CONV oths' THENC
+              CONV_RULE (RAND_CONV(TOP_DEPTH_CONV(REWRITES_CONV net) THENC
                                    REAL_POLY_CONV))
                         (simper th) in
             let etm = concl th' in
             let lrth = time (BOUNDER_RULE boths) (rand etm) in
-            if rat_of_term(rand(rand(concl lrth))) </ num_1 then
-              let ith = uncarry (CONJ th' lrth) in
-              let bth = REAL_RAT_LT_CONV(lhand(concl ith)) in
-              let th'' = MP ith (EQT_ELIM bth) in
-              th''::(restore (CONJ th th'') @ oths')
-            else if bitty(lhand etm) &&
-                    rat_of_term(lhand(lhand(concl lrth))) >/ num_0 then
-              let ith = upcarry (CONJ th' lrth) in
-              let bth = REAL_RAT_LT_CONV(lhand(concl ith)) in
-              let th'' = MP ith (EQT_ELIM bth) in
-              th''::(destore (CONJ th th'') @ oths')
-            else
-              th'::oths' in
-  zonker;;
+            let nths =
+              if rat_of_term(rand(rand(concl lrth))) </ num_1 then
+                let ith = uncarry (CONJ th' lrth) in
+                let bth = REAL_RAT_LT_CONV(lhand(concl ith)) in
+                let th'' = MP ith (EQT_ELIM bth) in
+                th''::restore (CONJ th th'')
+              else if bitty(lhand etm) &&
+                      rat_of_term(lhand(lhand(concl lrth))) >/ num_0 then
+                let ith = upcarry (CONJ th' lrth) in
+                let bth = REAL_RAT_LT_CONV(lhand(concl ith)) in
+                let th'' = MP ith (EQT_ELIM bth) in
+                th''::destore (CONJ th th'')
+              else [th'] in
+            nths @ oths',add_rewrites nths net in
+    fst o zonker;;
 
 let DECARRY_RULE = GEN_DECARRY_RULE [];;
 
@@ -726,15 +734,15 @@ let DESUM_RULE =
     simper2 th in
   let rec zonker ths =
     match ths with
-      [] -> []
+      [] -> [],empty_net
     | th::oths ->
-          let oths' = zonker oths in
+          let oths',net = zonker oths in
           let th' =
-            CONV_RULE (RAND_CONV(PURE_REWRITE_CONV oths' THENC
+            CONV_RULE (RAND_CONV(TOP_DEPTH_CONV(REWRITES_CONV net) THENC
                                  REAL_POLY_CONV))
                       (simper th) in
-          th'::oths' in
-  zonker;;
+          th'::oths',add_rewrites [th'] net in
+  fst o zonker;;
 
 (* ------------------------------------------------------------------------- *)
 (* Do something with the "accumulator" assumptions, removing them            *)
