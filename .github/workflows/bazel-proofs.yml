@@ -1,0 +1,53 @@
+# Shadow run of the Bazel proof check (tools/bazel). Manual only: it does
+# not gate anything, and `make fork-proofs` in ci.yml stays authoritative.
+name: Bazel proofs (shadow)
+
+on:
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: Bazel targets to build
+        default: //:arm_proofs //:x86_proofs
+
+permissions:
+  contents: read
+
+jobs:
+  bazel-proofs:
+    runs-on:
+      - codebuild-s2n-bignum-github-actions-${{ github.run_id }}-${{ github.run_attempt }}
+    timeout-minutes: 360
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+
+    - uses: ./.github/actions/setup-hol-light
+      with:
+        linux-packages: binutils-aarch64-linux-gnu binutils-x86-64-linux-gnu
+        apt-update-options: --allow-insecure-repositories
+
+    # Bazelisk runs the version in .bazelversion.
+    - uses: bazelbuild/setup-bazelisk@v3
+
+    # Results are keyed by their inputs, so a cache from any earlier run
+    # is safe to restore: only unchanged actions hit.
+    - name: Restore the Bazel disk cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/s2n-bignum-bazel
+        key: bazel-proofs-${{ github.sha }}
+        restore-keys: bazel-proofs-
+
+    - name: Generate BUILD.bazel
+      shell: bash
+      run: python3 tools/bazel/gen_build.py --output BUILD.bazel
+
+    - name: Check proofs
+      shell: bash
+      env:
+        TARGETS: ${{ inputs.targets }}
+      run: |
+        read -r -a targets <<< "$TARGETS"
+        bazel build --keep_going --jobs=64 --worker_max_multiplex_instances=HolProof=64 "${targets[@]}"

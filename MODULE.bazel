@@ -1,0 +1,7 @@
+# Bazel drives CI proof checking only. Make remains the build for
+# developers and the definition of every step that Bazel runs.
+module(name = "s2n_bignum")
+
+hol_light = use_repo_rule("//tools/bazel:hol_light.bzl", "hol_light")
+
+hol_light(name = "hol_light")
