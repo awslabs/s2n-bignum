@@ -1197,3 +1197,59 @@ let CHACHA20_POLY1305_4BLOCK_XOR_HASH_SUBROUTINE_CORRECT = time prove
       (REWRITE_RULE[fst CHACHA20_POLY1305_4BLOCK_XOR_HASH_EXEC]
         CHACHA20_POLY1305_4BLOCK_XOR_HASH_CORRECT))
     `[X19;X20;X21;X22]` 32);;
+
+(* ------------------------------------------------------------------------- *)
+(* Constant-time and memory safety proof.                                    *)
+(* ------------------------------------------------------------------------- *)
+
+needs "arm/proofs/consttime.ml";;
+needs "arm/proofs/subroutine_signatures.ml";;
+
+let full_spec,public_vars = mk_safety_spec
+    ~keep_maychanges:false
+    (assoc "chacha20_poly1305_4block_xor_hash" subroutine_signatures)
+    CHACHA20_POLY1305_4BLOCK_XOR_HASH_SUBROUTINE_CORRECT
+    CHACHA20_POLY1305_4BLOCK_XOR_HASH_EXEC;;
+
+let CHACHA20_POLY1305_4BLOCK_XOR_HASH_SUBROUTINE_SAFE = time prove
+ (`exists f_events.
+       forall e out inp key ctr st hm h r ms pc stackpointer returnaddress.
+           aligned 16 stackpointer /\
+           ALL (nonoverlapping (word_sub stackpointer (word 32),32))
+           [word pc,LENGTH chacha20_poly1305_4block_xor_hash_mc; inp,256;
+            key,32; ctr,16; st,40; hm,256; out,256] /\
+           ALL (nonoverlapping (st,24))
+           [word pc,LENGTH chacha20_poly1305_4block_xor_hash_mc; inp,256;
+            out,256] /\
+           nonoverlapping
+           (word pc,LENGTH chacha20_poly1305_4block_xor_hash_mc)
+           (out,256) /\
+           (out = inp \/ nonoverlapping (out,256) (inp,256)) /\
+           h < 8 * 2 EXP 128 /\
+           val (poly1305_clamp (word r)) = r /\
+           LENGTH (ms:int128 list) = 16
+           ==> ensures arm
+               (\s.
+                    aligned_bytes_loaded s (word pc)
+                    chacha20_poly1305_4block_xor_hash_mc /\
+                    read PC s = word pc /\
+                    read SP s = stackpointer /\
+                    read X30 s = returnaddress /\
+                    C_ARGUMENTS [out; inp; key; ctr; st; hm] s /\
+                    read events s = e)
+               (\s.
+                    read PC s = returnaddress /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 =
+                         f_events inp key ctr hm out st pc
+                         (word_sub stackpointer (word 32))
+                         returnaddress /\
+                         memaccess_inbounds e2
+                         [inp,256; key,32; ctr,16; st,40; hm,256; out,256;
+                          st,24; word_sub stackpointer (word 32),32]
+                         [out,256; st,24; word_sub stackpointer (word 32),32]))
+               (\s s'. true)`,
+  ASSERT_CONCL_TAC full_spec THEN
+  PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars
+    CHACHA20_POLY1305_4BLOCK_XOR_HASH_EXEC);;
