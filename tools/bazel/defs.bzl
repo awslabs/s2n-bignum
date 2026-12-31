@@ -276,6 +276,10 @@ hol_lint_test = rule(
     },
 )
 
+# make_check's hol_light. Only checks that need it depend on it, so that the
+# others build without HOLDIR set.
+HOL_LIGHT = "@hol_light//:toolchain"
+
 def _make_check_impl(ctx):
     log = ctx.actions.declare_file("_checks/%s" % ctx.label.name)
     outs = [ctx.actions.declare_file(o) for o in ctx.attr.outs]
@@ -288,7 +292,7 @@ def _make_check_impl(ctx):
         args += ["--output", "%s/%s=%s" % (ctx.label.package, name, f.path)]
     srcs = depset(ctx.files.srcs, transitive = [lib[HolLibInfo].files for lib in ctx.attr.libs]).to_list()
     manifest = _manifest(ctx, srcs)
-    toolchain = ctx.files._hol_light if ctx.attr.hol_light else ctx.files._host_tools
+    toolchain = ctx.files.hol_light or ctx.files._host_tools
     env = [f for f in toolchain if f.basename == "env.json"][0]
     toolchain = toolchain + ctx.files.fingerprints
     ctx.actions.run(
@@ -311,12 +315,11 @@ make_check = rule(
         "libs": attr.label_list(providers = [HolLibInfo], doc = "HOL Light libraries whose sources the steps read"),
         "outs": attr.string_list(doc = "Files the steps make, relative to this package, to keep as outputs"),
         "unchanged": attr.string_list(doc = "Directories whose input files the steps must leave as they are"),
-        "hol_light": attr.bool(doc = "Run with HOL Light's OCaml environment instead of only the host tools"),
+        "hol_light": attr.label(doc = "HOL_LIGHT, to run with HOL Light's OCaml environment instead of only the host tools"),
         "fingerprints": attr.label_list(doc = "Other host tool fingerprints (host_tools.bzl) that the steps depend on"),
         "_make_check": attr.label(default = "//tools/bazel:make_check.py", allow_single_file = True),
         "_tree": attr.label(default = "//tools/bazel:tree.py", allow_single_file = True),
         "_host_tools": attr.label(default = "@host_tools//:toolchain"),
-        "_hol_light": attr.label(default = "@hol_light//:toolchain"),
     },
 )
 
@@ -417,7 +420,7 @@ def make_test(name, steps, srcs, unchanged = [], cpu = None, hol_light = False, 
     hol_light runs the steps in HOL Light's environment, with the sources
     of libs."""
     compatible = ["@platforms//cpu:" + cpu] if cpu else []
-    make_check(name = name + ".log", steps = steps, srcs = srcs, unchanged = unchanged, hol_light = hol_light,
+    make_check(name = name + ".log", steps = steps, srcs = srcs, unchanged = unchanged, hol_light = HOL_LIGHT if hol_light else None,
                libs = libs, target_compatible_with = compatible, tags = tags)
     log_test(name = name, log = ":%s.log" % name, target_compatible_with = compatible, tags = tags)
 
@@ -458,7 +461,7 @@ def s2n_sematest(cpu, executor, shards, cases, srcs = [], objects = []):
     arch = native.package_name()
     make_check(
         name = "simulator",
-        hol_light = True,
+        hol_light = HOL_LIGHT,
         libs = [":lib/proofs/simulator"],
         srcs = srcs + [
             ":Makefile",

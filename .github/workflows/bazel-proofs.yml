@@ -33,7 +33,8 @@ jobs:
         linux-packages: binutils-aarch64-linux-gnu binutils-x86-64-linux-gnu
         apt-update-options: --allow-insecure-repositories
 
-    # Installs the Bazel version in .bazelversion, and saves and restores
+    # Installs the Bazel version in .bazelversion (through Bazelisk, which
+    # the CodeBuild image lacks), and saves and restores
     # the disk cache through the GitHub Actions cache. Results are keyed by
     # their inputs, so any earlier cache is safe to restore: only unchanged
     # actions hit. While no main run has saved a cache, pull requests save
@@ -43,6 +44,7 @@ jobs:
     # developers and agents, which also avoids restoring the whole cache.
     - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
       with:
+        bazelisk-version: 1.x
         bazelisk-cache: true
         disk-cache: bazel-proofs
         repository-cache: true
@@ -77,6 +79,7 @@ jobs:
 
     - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
       with:
+        bazelisk-version: 1.x
         bazelisk-cache: true
         disk-cache: bazel-c-checks-${{ matrix.runner }}
         repository-cache: true
@@ -110,6 +113,7 @@ jobs:
 
     - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
       with:
+        bazelisk-version: 1.x
         bazelisk-cache: true
         disk-cache: bazel-sematest-${{ matrix.arch }}
         repository-cache: true
@@ -137,6 +141,7 @@ jobs:
 
     - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
       with:
+        bazelisk-version: 1.x
         bazelisk-cache: true
         disk-cache: bazel-sematest-riscv
         repository-cache: true

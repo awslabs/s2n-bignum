@@ -3,7 +3,7 @@
 # The RISC-V proofs are standalone: each is a Make target (<name>.correct)
 # that builds its own .native and runs it, so each is a make_test.
 
-load("//tools/bazel:defs.bzl", "hol_library", "hol_lint_all", "make_check", "make_test", "sematest_shards")
+load("//tools/bazel:defs.bzl", "HOL_LIGHT", "hol_library", "hol_lint_all", "make_check", "make_test", "sematest_shards")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -124,7 +124,7 @@ _RUNNER_SRCS = [
 
 make_check(
     name = "simulator",
-    hol_light = True,
+    hol_light = HOL_LIGHT,
     libs = [":lib/proofs/simulator"],
     srcs = _RUNNER_SRCS + [
         ":Makefile",
