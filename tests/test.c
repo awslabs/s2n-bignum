@@ -19222,12 +19222,8 @@ int test_chacha20_4block_xor(void)
 
 int test_chacha20_8block_xor(void)
 {
-#ifdef __x86_64__
   return test_chacha20_nblock_xor("chacha20_8block_xor", 8,
                                   chacha20_8block_xor);
-#else
-  return 0;
-#endif
 }
 
 // Check a stitched function against the reference ChaCha20 and Poly1305
@@ -21164,6 +21160,7 @@ int main(int argc, char *argv[])
     functionaltest(all,"bignum_copy_row_from_table_32",test_bignum_copy_row_from_table_32);
     functionaltest(all,"bignum_emontredc_8n_cdiff",test_bignum_emontredc_8n_cdiff);
     functionaltest(all,"chacha20_4block_xor",test_chacha20_4block_xor);
+    functionaltest(all,"chacha20_8block_xor",test_chacha20_8block_xor);
     functionaltest(all,"chacha20_poly1305_4block_xor_hash",test_chacha20_poly1305_4block_xor_hash);
     functionaltest(sha3,"sha3_keccak_f1600_alt",test_sha3_keccak_f1600_alt);
     functionaltest(arm,"sha3_keccak_f1600_alt2",test_sha3_keccak_f1600_alt2);

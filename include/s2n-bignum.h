@@ -1043,7 +1043,7 @@ extern void chacha20_poly1305_4block_xor_hash(uint8_t out[S2N_BIGNUM_STATIC 256]
 // ChaCha20 encryption of eight 64-byte blocks, out := in XOR keystream
 // key[i] is the i-th little-endian 32-bit word of the key; counter[0] is the first block counter, counter[1..3] the nonce
 // Block j uses counter[0] + j mod 2^32; out must either be in (in-place operation) or not overlap it
-// Requires AVX2
+// On x86, requires AVX2
 // Inputs in[512], key[8], counter[4]; output out[512]
 extern void chacha20_8block_xor(uint8_t out[S2N_BIGNUM_STATIC 512], const uint8_t in[S2N_BIGNUM_STATIC 512], const uint32_t key[S2N_BIGNUM_STATIC 8], const uint32_t counter[S2N_BIGNUM_STATIC 4]);
 

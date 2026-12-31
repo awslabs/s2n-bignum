@@ -155,6 +155,7 @@ POINT_OBJ = curve25519/curve25519_ladderstep.o \
             sm2/sm2_montjscalarmul_alt.o
 
 BIGNUM_OBJ = chacha/chacha20_4block_xor.o \
+             chacha/chacha20_8block_xor.o \
              chacha/chacha20_poly1305_4block_xor_hash.o \
              chacha/poly1305_blocks.o \
              curve25519/bignum_add_p25519.o \
@@ -528,8 +529,9 @@ proofs/subroutine_signatures.ml: ../include/s2n-bignum.h ; cd .. && python3 tool
 
 # Cases where a proof uses other proofs for lemmas and/or subroutines
 
-# The ChaCha20 proof uses the specification in common/chacha20.ml.
+# The ChaCha20 proofs use the specification in common/chacha20.ml.
 chacha/chacha20_4block_xor.native: ../common/chacha20.ml
+chacha/chacha20_8block_xor.native: ../common/chacha20.ml
 
 # The Poly1305 proof uses the specification in common/poly1305.ml.
 chacha/poly1305_blocks.native: ../common/poly1305.ml

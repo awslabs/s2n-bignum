@@ -389,7 +389,6 @@ onlyInX86 = [
   "bignum_triple_p384_alt",
   "bignum_triple_p521_alt",
   "bignum_triple_sm2_alt",
-  "chacha20_8block_xor",
   "chacha20_poly1305_8block_xor_hash",
   "mldsa_intt",
   "mldsa_ntt",
