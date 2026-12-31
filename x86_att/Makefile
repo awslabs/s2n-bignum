@@ -6,6 +6,7 @@
 # These are the object files corresponding to sources for translation
 
 OBJ = chacha/chacha20_8block_xor.o \
+      chacha/chacha20_poly1305_8block_xor_hash.o \
       chacha/poly1305_blocks.o \
       curve25519/bignum_add_p25519.o \
       curve25519/bignum_cmul_p25519.o \

@@ -19230,6 +19230,75 @@ int test_chacha20_8block_xor(void)
 #endif
 }
 
+// Check the stitched function against the reference ChaCha20 and Poly1305
+// with the hashed buffer separate, equal to the input or equal to the output.
+
+int test_chacha20_poly1305_8block_xor_hash(void)
+{
+#ifdef __x86_64__
+  uint64_t t, i;
+  uint8_t in[512], out[512], ref[512], hm[512], hmref[512];
+  uint8_t *h;
+  uint32_t key[8], counter[4];
+  uint64_t st[5], r[2], g[3], a[3];
+  uint64_t p[3] = { UINT64_C(0xFFFFFFFFFFFFFFFB), UINT64_C(0xFFFFFFFFFFFFFFFF),
+                    3 };
+  static const char *mode[3] = { "", " hm=in", " hm=out" };
+
+  printf("Testing chacha20_poly1305_8block_xor_hash with %d cases\n",tests);
+
+  for (t = 0; t < (uint64_t)tests; ++t)
+   { random_bytes(in, 512);
+     random_bytes(out, 512);
+     random_bytes(hm, 512);
+     random_bytes((uint8_t *) key, sizeof(key));
+     random_bytes((uint8_t *) counter, sizeof(counter));
+     if ((t & 3) == 0) counter[0] = 0xFFFFFFFF - (uint32_t) ((t >> 2) % 8);
+     st[0] = random64(); st[1] = random64(); st[2] = random64() & 7;
+     st[3] = random64() & UINT64_C(0x0FFFFFFC0FFFFFFF);
+     st[4] = random64() & UINT64_C(0x0FFFFFFC0FFFFFFC);
+     if ((t & 7) == 1)
+      { st[0] = st[1] = ~UINT64_C(0); st[2] = 7;
+        st[3] = UINT64_C(0x0FFFFFFC0FFFFFFF);
+        st[4] = UINT64_C(0x0FFFFFFC0FFFFFFC);
+        for (i = 0; i < 512; ++i) hm[i] = in[i] = out[i] = 0xFF;
+      }
+     h = (t % 3 == 0) ? hm : (t % 3 == 1) ? in : out;
+     for (i = 0; i < 512; ++i) hmref[i] = h[i];
+     reference_chacha20_xor(ref, in, key, counter, 8);
+     reference_copy(3,a,3,st);
+     reference_mod(3,g,a,p);
+     r[0] = st[3]; r[1] = st[4];
+     reference_poly1305_blocks(g,r,hmref,32);
+     chacha20_poly1305_8block_xor_hash(out, in, key, counter, st, h);
+     for (i = 0; i < 512; ++i)
+      { if (out[i] != ref[i])
+         { printf("### Disparity: chacha20_poly1305_8block_xor_hash%s "
+                  "at byte %"PRIu64": ...0x%02x not ...0x%02x\n",
+                  mode[t % 3], i, out[i], ref[i]);
+           return 1;
+         }
+      }
+     reference_mod(3,a,st,p);
+     if (st[2] >= 8 || st[3] != r[0] || st[4] != r[1] ||
+         reference_compare(3,a,3,g) != 0)
+      { printf("### Disparity: chacha20_poly1305_8block_xor_hash%s: "
+               "...0x%016"PRIx64" not ...0x%016"PRIx64" (st[2] = %"PRIu64")\n",
+               mode[t % 3], a[0], g[0], st[2]);
+        return 1;
+      }
+     if (VERBOSE)
+      { printf("OK: chacha20_poly1305_8block_xor_hash%s counter=0x%08x\n",
+               mode[t % 3], counter[0]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+#else
+  return 0;
+#endif
+}
+
 int test_aes_xts_encrypt(void)
 {
 #ifdef __x86_64__
@@ -20938,6 +21007,7 @@ int main(int argc, char *argv[])
   functionaltest(bmi,"bignum_triple_sm2",test_bignum_triple_sm2);
   functionaltest(all,"bignum_triple_sm2_alt",test_bignum_triple_sm2_alt);
   functionaltest(avx2,"chacha20_8block_xor",test_chacha20_8block_xor);
+  functionaltest(avx2,"chacha20_poly1305_8block_xor_hash",test_chacha20_poly1305_8block_xor_hash);
   functionaltest(bmi,"curve25519_ladderstep",test_curve25519_ladderstep);
   functionaltest(all,"curve25519_ladderstep_alt",test_curve25519_ladderstep_alt);
   functionaltest(bmi,"curve25519_pxscalarmul",test_curve25519_pxscalarmul);

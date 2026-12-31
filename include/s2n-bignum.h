@@ -1041,6 +1041,13 @@ extern void chacha20_4block_xor(uint8_t out[S2N_BIGNUM_STATIC 256], const uint8_
 // Inputs in[512], key[8], counter[4]; output out[512]
 extern void chacha20_8block_xor(uint8_t out[S2N_BIGNUM_STATIC 512], const uint8_t in[S2N_BIGNUM_STATIC 512], const uint32_t key[S2N_BIGNUM_STATIC 8], const uint32_t counter[S2N_BIGNUM_STATIC 4]);
 
+// ChaCha20 encryption of eight 64-byte blocks stitched with Poly1305 absorption of 32 16-byte blocks
+// The ChaCha20 part is as chacha20_8block_xor; the Poly1305 part is as poly1305_blocks with n = 32
+// hm may be equal to or overlap in or out, and is read before out is written
+// Requires AVX2
+// Inputs in[512], key[8], counter[4], st[5], hm[512]; outputs out[512], st[3]
+extern void chacha20_poly1305_8block_xor_hash(uint8_t out[S2N_BIGNUM_STATIC 512], const uint8_t in[S2N_BIGNUM_STATIC 512], const uint32_t key[S2N_BIGNUM_STATIC 8], const uint32_t counter[S2N_BIGNUM_STATIC 4], uint64_t st[S2N_BIGNUM_STATIC 5], const uint8_t hm[S2N_BIGNUM_STATIC 512]);
+
 // Montgomery ladder step for curve25519
 // Inputs point[8], pp[16], b; output rr[16]
 extern void curve25519_ladderstep(uint64_t rr[16],const uint64_t point[8],const uint64_t pp[16],uint64_t b);
