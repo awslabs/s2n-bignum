@@ -4,6 +4,7 @@ The steps run in a private tree of copies of the declared inputs. Copies,
 unlike tree.py's links, let Make rules rewrite inputs, as the x86_att
 rules do, without writing through a link into the source. The log keeps
 the tail of each step's output; it exists only if every step passed.
+Files that the steps make can be kept as outputs (--output).
 """
 
 # Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
@@ -28,6 +29,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tree  # noqa: E402
 
 
+INPUT_TIME = 946684800  # 2000-01-01, older than anything a step makes
+
+
 class CheckError(Exception):
     pass
 
@@ -44,6 +48,10 @@ def copy_inputs(root: Path, manifest: Path, execroot: Path) -> None:
         dest = root / repo_path
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(source, dest)
+        # One time for every input, so that Make treats each checked-in
+        # file as up to date with its prerequisites, as in a checkout
+        # where it was regenerated, whatever order the copies were made in.
+        os.utime(dest, (INPUT_TIME, INPUT_TIME))
 
 
 FAILURE = re.compile(r"disparity|error|fail|mismatch", re.IGNORECASE)
@@ -83,6 +91,9 @@ def run_steps(args: argparse.Namespace, root: Path, env: dict[str, str]) -> None
                if not path.is_file() or path.read_bytes() != text]
     if changed:
         raise CheckError("checked-in files differ from what Make regenerates:\n  " + "\n  ".join(changed))
+    for output in args.output:
+        repo_path, _, dest = output.partition("=")
+        shutil.copy(root / repo_path, dest)
     Path(args.out).write_text("\n".join(kept) + "\n")
 
 
@@ -93,6 +104,7 @@ def main() -> int:
     parser.add_argument("--step", action="append", required=True, help="DIR:TARGET [VAR=VALUE...], run in order")
     parser.add_argument("--unchanged", action="append", default=[], help="directory whose input files must not change")
     parser.add_argument("--out", required=True, help="log of the steps, written if they all pass")
+    parser.add_argument("--output", action="append", default=[], help="REPO_PATH=DEST: a file the steps make")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     env = dict(os.environ, **json.loads(args.env.read_text()))

@@ -9,8 +9,11 @@ hol_library(
 )
 
 exports_files([
+    "include/s2n-bignum.h",
     "tools/count-proofs.sh",
+    "tools/list-x86-insns.sh",
     "tools/proof_batch/proofs.mk",
+    "tools/simulate-persistent",
 ])
 
 # The parts of `make fork-proofs` that every HOL action runs.

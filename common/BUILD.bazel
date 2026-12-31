@@ -268,4 +268,15 @@ hol_library(
     src = "words2.ml",
 )
 
+# The cosimulation harness of the sematest simulators.
+hol_library(
+    name = "lib/cosim",
+    src = "cosim.ml",
+)
+
+hol_library(
+    name = "lib/sematest",
+    src = "sematest.ml",
+)
+
 hol_lint_all()

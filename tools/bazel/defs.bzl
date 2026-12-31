@@ -36,7 +36,7 @@ _TOOLS = {
 
 _LintInfo = provider(
     doc = "A library's direct declarations, for hol_lint_test.",
-    fields = ["src", "deps", "objects", "implicit"],
+    fields = ["src", "deps", "objects", "implicit", "unread"],
 )
 
 def _repo_path(f):
@@ -88,6 +88,7 @@ def _library_impl(ctx):
             deps = [d[HolLibInfo].src for d in ctx.attr.deps],
             objects = ctx.files.objects,
             implicit = ctx.attr.implicit,
+            unread = ctx.attr.unread,
         ),
     ]
 
@@ -100,6 +101,7 @@ hol_library = rule(
         "objects": attr.label_list(allow_files = [".o", ".obj"], doc = "Objects it reads when it runs"),
         "data": attr.label_list(allow_files = True, doc = "Other repository files it reads"),
         "implicit": attr.string_list(doc = "Repository paths that s2n_proof adds whether or not the source names them"),
+        "unread": attr.string_list(doc = "Repository paths the source names but doesn't load or read, for hol_lint_test"),
     },
 )
 
@@ -257,6 +259,7 @@ def _lint_impl(ctx):
             "deps": [d.short_path for d in info.deps],
             "objects": [_repo_path(o) for o in info.objects],
             "implicit": info.implicit,
+            "unread": info.unread,
         })
     ctx.actions.write(manifest, json.encode(entries))
     exe = ctx.actions.declare_file(ctx.label.name + ".sh")
@@ -274,24 +277,29 @@ hol_lint_test = rule(
 )
 
 def _make_check_impl(ctx):
-    out = ctx.actions.declare_file("_checks/%s" % ctx.label.name)
-    args = ["--out", out.path]
+    log = ctx.actions.declare_file("_checks/%s" % ctx.label.name)
+    outs = [ctx.actions.declare_file(o) for o in ctx.attr.outs]
+    args = ["--out", log.path]
     for step in ctx.attr.steps:
         args += ["--step", step]
     for directory in ctx.attr.unchanged:
         args += ["--unchanged", directory]
-    manifest = _manifest(ctx, ctx.files.srcs)
-    env = [f for f in ctx.files._toolchain if f.basename == "env.json"][0]
+    for name, f in zip(ctx.attr.outs, outs):
+        args += ["--output", "%s/%s=%s" % (ctx.label.package, name, f.path)]
+    srcs = depset(ctx.files.srcs, transitive = [lib[HolLibInfo].files for lib in ctx.attr.libs]).to_list()
+    manifest = _manifest(ctx, srcs)
+    toolchain = ctx.files._hol_light if ctx.attr.hol_light else ctx.files._host_tools
+    env = [f for f in toolchain if f.basename == "env.json"][0]
     ctx.actions.run(
         executable = "/usr/bin/python3",
         arguments = [ctx.file._make_check.path, "--env", env.path, "--inputs", manifest.path] + args,
-        inputs = ctx.files.srcs + ctx.files._toolchain + [manifest, ctx.file._make_check, ctx.file._tree],
-        outputs = [out],
+        inputs = srcs + toolchain + [manifest, ctx.file._make_check, ctx.file._tree],
+        outputs = [log] + outs,
         mnemonic = "MakeCheck",
         progress_message = "Checking %s" % ctx.label,
         use_default_shell_env = True,
     )
-    return [DefaultInfo(files = depset([out]))]
+    return [DefaultInfo(files = depset(outs or [log]))]
 
 make_check = rule(
     implementation = _make_check_impl,
@@ -299,10 +307,49 @@ make_check = rule(
     attrs = {
         "steps": attr.string_list(mandatory = True, doc = "DIR:TARGET [VAR=VALUE...], run in order"),
         "srcs": attr.label_list(allow_files = True),
+        "libs": attr.label_list(providers = [HolLibInfo], doc = "HOL Light libraries whose sources the steps read"),
+        "outs": attr.string_list(doc = "Files the steps make, relative to this package, to keep as outputs"),
         "unchanged": attr.string_list(doc = "Directories whose input files the steps must leave as they are"),
+        "hol_light": attr.bool(doc = "Run with HOL Light's OCaml environment instead of only the host tools"),
         "_make_check": attr.label(default = "//tools/bazel:make_check.py", allow_single_file = True),
         "_tree": attr.label(default = "//tools/bazel:tree.py", allow_single_file = True),
-        "_toolchain": attr.label(default = "@host_tools//:toolchain"),
+        "_host_tools": attr.label(default = "@host_tools//:toolchain"),
+        "_hol_light": attr.label(default = "@hol_light//:toolchain"),
+    },
+)
+
+def _sematest_impl(ctx):
+    files = ctx.files.simulator + ctx.files.srcs
+    manifest = ctx.actions.declare_file(ctx.label.name + ".inputs")
+    ctx.actions.write(manifest, "".join(["%s\t%s\n" % (_repo_path(f), f.short_path) for f in files]))
+    exe = ctx.actions.declare_file(ctx.label.name + ".sh")
+    ctx.actions.write(exe, "#!/bin/sh\nexec /usr/bin/python3 %s --inputs %s --simulator %s --seed %d --cases %d\n" % (
+        ctx.file._sematest.short_path,
+        manifest.short_path,
+        _repo_path(ctx.file.simulator),
+        ctx.attr.seed,
+        ctx.attr.cases,
+    ), is_executable = True)
+    # The host tools' fingerprint is there only so that a new compiler,
+    # which the executor runs, invalidates cached results.
+    runfiles = ctx.runfiles(files = files + ctx.files._host_tools + [manifest, ctx.file._sematest, ctx.file._tree])
+    return [DefaultInfo(executable = exe, runfiles = runfiles)]
+
+sematest_test = rule(
+    implementation = _sematest_impl,
+    test = True,
+    doc = """Cosimulates `cases` random instruction cases from `seed` (tools/bazel/sematest.py).
+
+    The seed and case count fix the cases, so a result is a function of the
+    inputs and Bazel can cache it, unlike `make sematest`'s timed campaign.""",
+    attrs = {
+        "simulator": attr.label(allow_single_file = True, mandatory = True),
+        "srcs": attr.label_list(allow_files = True, doc = "The executor: tools/simulate-persistent and its files"),
+        "seed": attr.int(mandatory = True, doc = "0: a random seed, for a timed campaign that finds new cases"),
+        "cases": attr.int(mandatory = True),
+        "_sematest": attr.label(default = "//tools/bazel:sematest.py", allow_single_file = True),
+        "_tree": attr.label(default = "//tools/bazel:tree.py", allow_single_file = True),
+        "_host_tools": attr.label(default = "@host_tools//:toolchain"),
     },
 )
 
@@ -316,6 +363,59 @@ def make_test(name, steps, srcs, unchanged = [], cpu = None, tags = []):
                target_compatible_with = compatible, tags = tags)
     log_test(name = name, log = ":%s.log" % name, target_compatible_with = compatible, tags = tags)
 
+
+def s2n_sematest(cpu, executor, shards, cases, srcs = [], objects = []):
+    """Builds proofs/simulator.native and cosimulates it in `shards` tests,
+    sematest/<seed>, of `cases` cases each; :sematest runs them all, and
+    :sematest_explore runs a random campaign.
+
+    executor: this architecture's files that tools/simulate-persistent runs.
+    srcs: other Make prerequisites of the simulator.
+    objects: objects the simulator reads when it starts.
+    Like `make sematest`, the tests run natively, on hosts of `cpu`."""
+    arch = native.package_name()
+    make_check(
+        name = "simulator",
+        hol_light = True,
+        libs = [":lib/proofs/simulator"],
+        srcs = srcs + [
+            ":Makefile",
+            "//:include/s2n-bignum.h",
+            "//:proof_tools",
+            "//:tools/proof_batch/proofs.mk",
+        ],
+        steps = [arch + ":proofs/simulator.native"],
+        outs = ["proofs/simulator.native"],
+    )
+    compatible = ["@platforms//cpu:" + cpu]
+    tests = []
+    for seed in range(1, shards + 1):
+        name = "sematest/%d" % seed
+        sematest_test(
+            name = name,
+            simulator = ":simulator",
+            srcs = executor + objects + ["//:tools/simulate-persistent"],
+            seed = seed,
+            cases = cases,
+            target_compatible_with = compatible,
+            tags = ["sematest"],
+            timeout = "eternal",
+        )
+        tests.append(":" + name)
+    native.test_suite(name = "sematest", tests = tests)
+
+    # The fixed shards never find new cases. This finds them, as `make
+    # sematest` does: a 40-minute campaign from a random seed, never cached.
+    sematest_test(
+        name = "sematest_explore",
+        simulator = ":simulator",
+        srcs = executor + objects + ["//:tools/simulate-persistent"],
+        seed = 0,
+        cases = 0,
+        target_compatible_with = compatible,
+        tags = ["external", "manual"],
+        timeout = "eternal",
+    )
 
 def _proof_source(target):
     """Mirrors proof_source in tools/proof_batch/run.py."""

@@ -51,7 +51,7 @@ jobs:
         TARGETS: ${{ inputs.targets }}
       run: |
         read -r -a targets <<< "$TARGETS"
-        bazel test --keep_going --jobs=64 --worker_max_multiplex_instances=HolProof=64 -- "${targets[@]}"
+        bazel test --keep_going --test_tag_filters=-sematest --jobs=64 --worker_max_multiplex_instances=HolProof=64 -- "${targets[@]}"
 
   # The C tests and generated-file checks (tests/BUILD.bazel). The library
   # is assembled natively, so each runner checks its own architecture and
@@ -77,3 +77,38 @@ jobs:
 
     - name: Check C tests and generated files
       run: bazel test --keep_going //tests:c
+
+  # Instruction semantics against the runner's CPU (s2n_sematest in
+  # tools/bazel/defs.bzl): fixed-seed shards, cached until the model, the
+  # simulator or the executor changes. Like the sematest job in ci.yml,
+  # each architecture runs natively. //<arch>:sematest_explore is the
+  # uncached random campaign that finds new cases.
+  bazel-sematest:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - arch: x86
+          runner: ubuntu-24.04
+        - arch: arm
+          runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+
+    - uses: ./.github/actions/setup-hol-light
+
+    - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+      with:
+        bazelisk-cache: true
+        disk-cache: bazel-sematest-${{ matrix.arch }}
+        repository-cache: true
+        cache-save: ${{ github.event_name != 'pull_request' }}
+
+    - name: Cosimulate instruction semantics
+      env:
+        ARCH: ${{ matrix.arch }}
+      run: bazel test --keep_going "//$ARCH:sematest"

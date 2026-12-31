@@ -17,6 +17,7 @@ bazel test //arm:proofs                 # every ARM proof and the theorem invent
 bazel test //arm:generic/bignum_add     # one proof: //<arch>:<Make target>
 bazel test //arm:lint                   # BUILD declarations match needs/loadt and object names
 bazel test //tests:c                    # C tests and the x86_att check, for this host's arch
+bazel test //x86:sematest               # instruction semantics against this host's CPU
 python3 tools/bazel/check_targets.py    # BUILD files declare exactly the Make proof targets
 ```
 
@@ -85,6 +86,22 @@ host tools change: a proof-only change skips them. The host compilers are
 fingerprinted (`host_tools.bzl`), not hermetic, as HOL Light is. The
 library is assembled natively, so the arm targets are skipped on x86
 hosts and the other way round. These targets don't need `HOLDIR`.
+
+## Instruction semantics (sematest)
+
+`make sematest` cosimulates random instructions against the host CPU for
+40 minutes on every core, from a random seed. In Bazel, `s2n_sematest`
+builds `proofs/simulator.native` through the Makefile, then runs 16 shards
+(`sematest/<seed>`) of 375 cases each from seeds 1 to 16: about as many
+cases as one CI run of `make sematest`. A shard takes 13 to 15 minutes
+on a loaded 16-core host, so shards get the 60-minute (`eternal`) test
+timeout. A fixed seed and case count fix the
+cases, so a shard's result is cached until the model, the simulator, the
+executor or the host compilers change; most proof changes skip it. A
+failing shard is reproducible from its seed. Fixed seeds don't find new
+cases, so `sematest_explore` runs the random 40-minute campaign and is
+never cached, for a scheduled job. Each runs natively, so each arch's
+targets are skipped on the other's hosts.
 
 ## Why this setup is better
 

@@ -1,6 +1,6 @@
 # Proof rules: see tools/bazel/README.md.
 
-load("//tools/bazel:defs.bzl", "hol_library", "s2n_objects", "s2n_proof", "s2n_proof_suite")
+load("//tools/bazel:defs.bzl", "hol_library", "make_check", "s2n_objects", "s2n_proof", "s2n_proof_suite", "s2n_sematest")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -1908,5 +1908,57 @@ s2n_proof(
 )
 
 s2n_proof("tutorial/simple")
+
+# Instruction semantics against the host CPU (make sematest).
+hol_library(
+    name = "lib/proofs/simulator",
+    src = "proofs/simulator.ml",
+    deps = [
+        "//common:lib/cosim",
+        "//common:lib/sematest",
+        ":lib/proofs/base",
+        ":lib/proofs/simulator_forms",
+        ":lib/x86-insns",
+    ],
+)
+
+hol_library(
+    name = "lib/proofs/simulator_forms",
+    src = "proofs/simulator_forms.ml",
+)
+
+# The instructions that the x86 code uses, from the native assembler.
+make_check(
+    name = "insns",
+    srcs = glob(["*/*.S"]) + [
+        ":Makefile",
+        "//:asm_headers",
+        "//:tools/list-x86-insns.sh",
+        "//:tools/proof_batch/proofs.mk",
+    ],
+    steps = ["x86:x86-insns.ml"],
+    outs = ["x86-insns.ml"],
+    target_compatible_with = ["@platforms//cpu:x86_64"],
+)
+
+hol_library(
+    name = "lib/x86-insns",
+    src = ":insns",
+)
+
+s2n_sematest(
+    cases = 375,
+    cpu = "x86_64",
+    executor = [
+        "proofs/cpufeatures.c",
+        "proofs/simulator.c",
+        "proofs/template.S",
+        "proofs/template_zmm.S",
+        "proofs/x86simulate",
+    ],
+    shards = 16,
+    # In the Makefile's BASE_ML, but not loaded.
+    srcs = ["proofs/subroutine_signatures.ml"],
+)
 
 s2n_proof_suite()

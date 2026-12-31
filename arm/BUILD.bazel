@@ -1,6 +1,6 @@
 # Proof rules: see tools/bazel/README.md.
 
-load("//tools/bazel:defs.bzl", "hol_library", "s2n_objects", "s2n_proof", "s2n_proof_suite")
+load("//tools/bazel:defs.bzl", "hol_library", "s2n_objects", "s2n_proof", "s2n_proof_suite", "s2n_sematest")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -2424,5 +2424,44 @@ s2n_proof(
 )
 
 s2n_proof("tutorial/simple")
+
+# Instruction semantics against the host CPU (make sematest).
+hol_library(
+    name = "lib/proofs/simulator",
+    src = "proofs/simulator.ml",
+    deps = [
+        "//common:lib/cosim",
+        "//common:lib/sematest",
+        ":lib/proofs/base",
+        ":lib/proofs/simulator_iclasses",
+    ],
+)
+
+hol_library(
+    name = "lib/proofs/simulator_iclasses",
+    src = "proofs/simulator_iclasses.ml",
+    # Skipped by its scan of the library objects.
+    unread = ["arm/proofs/simulator.o"],
+)
+
+s2n_sematest(
+    cases = 375,
+    cpu = "aarch64",
+    executor = [
+        "proofs/armsimulate",
+        "proofs/cpufeatures.c",
+        "proofs/simulator.c",
+        "proofs/template.S",
+    ],
+    # It checks that its iclasses cover every instruction of the library,
+    # the Makefile's OBJ.
+    objects = [":obj/" + f[:-len(".S")] + ".o" for f in glob(
+        ["**/*.S"],
+        exclude = ["proofs/**", "tutorial/**", "*/unopt/**"],
+    )],
+    shards = 16,
+    # In the Makefile's BASE_ML, but not loaded.
+    srcs = ["proofs/subroutine_signatures.ml"],
+)
 
 s2n_proof_suite()

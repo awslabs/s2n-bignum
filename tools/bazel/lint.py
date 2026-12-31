@@ -83,9 +83,10 @@ def lint(entries: list[dict]) -> list[str]:
         src = entry["src"]
         loads, objects = referenced(Path(src).read_text(errors="replace"))
         implicit = set(entry["implicit"])
+        unread = set(entry["unread"])
         for kind, found, declared in (("deps", loads, set(entry["deps"])),
                                       ("objects", objects, set(entry["objects"]))):
-            for path in sorted(found - declared):
+            for path in sorted(found - declared - unread):
                 errors.append(f"{entry['label']}: {src} loads or reads {path}; add \"{label_of(path)}\" to {kind}")
             for path in sorted(declared - found - implicit):
                 errors.append(f"{entry['label']}: {src} never loads or reads {path}; remove it from {kind}")
