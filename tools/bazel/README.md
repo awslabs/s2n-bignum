@@ -20,6 +20,7 @@ bazel test //tests:c                    # C tests and the x86_att check, for thi
 bazel test //x86:sematest               # instruction semantics against this host's CPU
 bazel test //riscv:proofs               # the RISC-V model checks and tutorial proofs
 bazel test //riscv:sematest //riscv:sematest_sail  # RV32IM against QEMU and Sail
+bazel test //tools/sail:proofs          # Sail/HOL suites on the checked-in models
 python3 tools/bazel/check_targets.py    # BUILD files declare exactly the Make proof targets
 ```
 
@@ -112,6 +113,19 @@ the Sail RISC-V model, pinned by `http_archive` in `MODULE.bazel`
 (`:sematest_sail`). Both need the bare-metal RISC-V toolchain, so their
 targets are manual and run only when named.
 
+## Sail/HOL proofs
+
+`tools/sail/ci/check.py proofs` runs every suite on the checked-in models
+in a snapshot of the checkout. `sail_suites` (in `tools/sail/BUILD.bazel`)
+splits it so each suite can be cached on its own: `//tools/sail:<suite>`
+gets only its driver, its statements, its model, the shared helpers in
+`proofs/` and the s2n-bignum base it loads, and runs `check-proof.sh` and
+`check.py`'s audit of the log (`tools/bazel/sail_proof.py`). The Arm
+suites link one compiled `:arm-base`. `:audit` runs `check.py`'s checks
+that need every file: the full model set, and the forbidden-text and
+`check_axioms` checks of every proof source. Regenerating one model
+reruns one suite; editing a shared helper reruns them all.
+
 ## Why this setup is better
 
 **Correctness.** I removed `arm/generic/bignum_add.o` from that proof's
@@ -160,6 +174,9 @@ the proofs that use it.
 - `inline_load.ml` writes absolute paths. `actions.py` rewrites them to
   `/proc/self/cwd`, so the base matches every proof byte for byte, and
   outputs don't depend on where an action ran.
+- `check.py proofs` requires the HOL Light commit pinned in
+  `tools/hol-light-version.env`; the Sail targets only key their results
+  by the commit in use.
 - The arm C checks and sematest shards have only been analyzed, on an x86
   host; the shadow workflow is their first run.
 - When a worker pool restarts, Bazel logs `Could not parse json work

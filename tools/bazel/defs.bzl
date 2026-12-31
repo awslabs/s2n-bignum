@@ -370,6 +370,45 @@ sematest_test = rule(
     },
 )
 
+def _sail_check_impl(ctx):
+    log = ctx.actions.declare_file("_checks/%s" % ctx.label.name)
+    srcs = depset(ctx.files.srcs, transitive = [lib[HolLibInfo].files for lib in ctx.attr.libs]).to_list()
+    manifest = _manifest(ctx, srcs)
+    args = ["--inputs", manifest.path, "--out", log.path]
+    if ctx.attr.suite:
+        env = [f for f in ctx.files._hol_light if f.basename == "env.json"][0]
+        args += ["--suite", ctx.attr.suite, "--env", env.path]
+    else:
+        args.append("--audit")
+    outs = [ctx.actions.declare_file("_arm_base/" + name) for name in ctx.attr.base_outs]
+    for f in ctx.files.base + outs:
+        args += ["--base", f.path]
+    ctx.actions.run(
+        executable = "/usr/bin/python3",
+        arguments = [ctx.file._sail_proof.path] + args,
+        inputs = srcs + ctx.files.base + ctx.files._hol_light + [manifest, ctx.file._sail_proof, ctx.file._tree],
+        outputs = [log] + outs,
+        mnemonic = "SailProof",
+        progress_message = "Checking %s" % ctx.label,
+        use_default_shell_env = True,
+    )
+    return [DefaultInfo(files = depset(outs or [log]))]
+
+sail_check = rule(
+    implementation = _sail_check_impl,
+    doc = "Checks a Sail/HOL proof suite, or audits them all (tools/bazel/sail_proof.py).",
+    attrs = {
+        "suite": attr.string(doc = "A suite in tools/sail/statements/, or arm-base; empty for the audit"),
+        "srcs": attr.label_list(allow_files = True),
+        "libs": attr.label_list(providers = [HolLibInfo], doc = "s2n-bignum HOL Light libraries that the suite loads"),
+        "base": attr.label_list(allow_files = True, doc = "The compiled arm-base, for an Arm suite"),
+        "base_outs": attr.string_list(doc = "For arm-base: the files of the compiled module"),
+        "_sail_proof": attr.label(default = "//tools/bazel:sail_proof.py", allow_single_file = True),
+        "_tree": attr.label(default = "//tools/bazel:tree.py", allow_single_file = True),
+        "_hol_light": attr.label(default = "@hol_light//:toolchain"),
+    },
+)
+
 # Macros for the BUILD files.
 
 def make_test(name, steps, srcs, unchanged = [], cpu = None, hol_light = False, libs = [], tags = []):
@@ -502,3 +541,45 @@ def s2n_proof_suite():
     log_test(name = "inventory", log = ":inventory.txt")
     native.test_suite(name = "proofs", tests = tests + [":inventory"])
     hol_lint_all()
+
+def sail_suites():
+    """The Sail/HOL proof checks of tools/sail/ci/check.py's `proofs`
+    command: a test per suite in statements/, which sees only its own
+    driver, statements and model, and :audit, which checks the whole
+    model set and every proof source. :proofs runs them all."""
+    suites = [f[len("statements/"):-len(".txt")] for f in native.glob(["statements/*.txt"])]
+    drivers = ["proofs/%s.ml" % s for s in suites]
+    common = ["check-proof.sh", "ci/check.py"] + native.glob(["scripts/*.py"])
+    helpers = native.glob(["proofs/*.ml"], exclude = drivers)
+    sail_check(
+        name = "audit.log",
+        srcs = common + drivers + helpers + native.glob(["generated/**", "statements/*.txt"]),
+        libs = ["//arm:lib/proofs/instruction", "//riscv:lib/proofs/instruction", "//x86:lib/proofs/x86"],
+    )
+    log_test(name = "audit", log = ":audit.log")
+    sail_check(
+        name = "arm-base",
+        suite = "arm-base",
+        srcs = ["check-proof.sh"],
+        libs = ["//arm:lib/proofs/base"],
+        base_outs = ["arm_common_base.cmx", "arm_common_base.cmi", "arm_common_base.o"],
+    )
+    tests = [":audit"]
+    for suite in suites:
+        models = ["generated/rv32.ml", "generated/rv32-control.ml"] if suite == "rv32" else ["generated/%s.ml" % suite]
+        if suite.startswith("arm-"):
+            libs, base = [], [":arm-base"]
+        elif suite == "rv32":
+            libs, base = ["//riscv:lib/proofs/base"], []
+        else:
+            libs, base = ["//x86:lib/proofs/base", "//x86:lib/proofs/aes"], []
+        sail_check(
+            name = suite + ".log",
+            suite = suite,
+            srcs = common + helpers + models + ["proofs/%s.ml" % suite, "statements/%s.txt" % suite],
+            libs = libs,
+            base = base,
+        )
+        log_test(name = suite, log = ":%s.log" % suite)
+        tests.append(":" + suite)
+    native.test_suite(name = "proofs", tests = tests)
