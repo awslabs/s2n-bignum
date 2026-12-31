@@ -70,7 +70,7 @@ def referenced(text: str) -> tuple[set[str], set[str]]:
 def label_of(path: str) -> str:
     """The label that names a file's library or object, as BUILD files write it."""
     top, _, rest = path.partition("/")
-    package = top if top in ("arm", "x86", "common") else ""
+    package = top if top in ("arm", "x86", "riscv", "common") else ""
     rest = rest if package else path
     if path.endswith(".ml"):
         return f"//{package}:lib/{rest[:-len('.ml')]}"

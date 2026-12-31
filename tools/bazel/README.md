@@ -18,6 +18,8 @@ bazel test //arm:generic/bignum_add     # one proof: //<arch>:<Make target>
 bazel test //arm:lint                   # BUILD declarations match needs/loadt and object names
 bazel test //tests:c                    # C tests and the x86_att check, for this host's arch
 bazel test //x86:sematest               # instruction semantics against this host's CPU
+bazel test //riscv:proofs               # the RISC-V model checks and tutorial proofs
+bazel test //riscv:sematest //riscv:sematest_sail  # RV32IM against QEMU and Sail
 python3 tools/bazel/check_targets.py    # BUILD files declare exactly the Make proof targets
 ```
 
@@ -102,6 +104,13 @@ failing shard is reproducible from its seed. Fixed seeds don't find new
 cases, so `sematest_explore` runs the random 40-minute campaign and is
 never cached, for a scheduled job. Each runs natively, so each arch's
 targets are skipped on the other's hosts.
+
+RISC-V proofs are standalone Make targets (`<name>.correct`), so each is a
+`make_test` in `riscv/BUILD.bazel`. Its cosimulation runs the same shards
+against a monitor under `qemu-system-riscv32` (`:sematest`) and against
+the Sail RISC-V model, pinned by `http_archive` in `MODULE.bazel`
+(`:sematest_sail`). Both need the bare-metal RISC-V toolchain, so their
+targets are manual and run only when named.
 
 ## Why this setup is better
 

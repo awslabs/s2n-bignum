@@ -119,3 +119,28 @@ jobs:
       env:
         ARCH: ${{ matrix.arch }}
       run: bazel test --keep_going "//$ARCH:sematest"
+
+  # RV32IM cosimulation against QEMU and the Sail RISC-V model
+  # (riscv/BUILD.bazel). Its targets are manual because they need the
+  # bare-metal RISC-V toolchain, installed here as in ci.yml.
+  bazel-sematest-riscv:
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+
+    - uses: ./.github/actions/setup-hol-light
+      with:
+        linux-packages: qemu-system-misc gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf
+
+    - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+      with:
+        bazelisk-cache: true
+        disk-cache: bazel-sematest-riscv
+        repository-cache: true
+        cache-save: true
+
+    - name: Cosimulate RV32IM semantics
+      run: bazel test --keep_going //riscv:sematest //riscv:sematest_sail

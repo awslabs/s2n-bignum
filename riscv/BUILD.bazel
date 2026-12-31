@@ -1,0 +1,194 @@
+# Proof rules: see tools/bazel/README.md.
+#
+# The RISC-V proofs are standalone: each is a Make target (<name>.correct)
+# that builds its own .native and runs it, so each is a make_test.
+
+load("//tools/bazel:defs.bzl", "hol_library", "hol_lint_all", "make_check", "make_test", "sematest_shards")
+
+package(default_visibility = ["//visibility:public"])
+
+hol_library(
+    name = "lib/proofs/base",
+    src = "proofs/base.ml",
+    deps = [
+        "//common:lib/alignment",
+        "//common:lib/components",
+        "//common:lib/elf",
+        "//common:lib/execution",
+        "//common:lib/for_hollight",
+        "//common:lib/interval",
+        "//common:lib/misc",
+        "//common:lib/overlap",
+        "//common:lib/relational",
+        "//common:lib/safety",
+        "//common:lib/wordlist",
+        "//common:lib/words2",
+        ":lib/proofs/decode",
+        ":lib/proofs/instruction",
+        ":lib/proofs/riscv",
+    ],
+)
+
+hol_library(
+    name = "lib/proofs/decode",
+    src = "proofs/decode.ml",
+    deps = ["//common:lib/decode32"],
+)
+
+hol_library(
+    name = "lib/proofs/instruction",
+    src = "proofs/instruction.ml",
+    deps = ["//common:lib/code_loading"],
+)
+
+hol_library(
+    name = "lib/proofs/riscv",
+    src = "proofs/riscv.ml",
+)
+
+hol_library(
+    name = "lib/proofs/consttime",
+    src = "proofs/consttime.ml",
+    deps = [
+        "//common:lib/consttime",
+        ":lib/proofs/base",
+    ],
+)
+
+[hol_library(
+    name = "lib/tutorial/" + name,
+    src = "tutorial/%s.ml" % name,
+    deps = [":lib/proofs/base"],
+) for name in [
+    "branch",
+    "memory",
+    "simple",
+    "subroutine",
+]]
+
+# The Makefile's MODEL_CHECKS and TUTORIAL_PROOFS.
+[make_test(
+    name = target,
+    hol_light = True,
+    libs = [":lib/" + target],
+    srcs = [
+        ":Makefile",
+        "//:proof_tools",
+        "//:tools/run-proof.sh",
+    ],
+    steps = ["riscv:%s.correct" % target],
+) for target in [
+    "proofs/consttime",
+    "tutorial/branch",
+    "tutorial/memory",
+    "tutorial/simple",
+    "tutorial/subroutine",
+]]
+
+test_suite(
+    name = "proofs",
+    tests = [
+        ":proofs/consttime",
+        ":tutorial/branch",
+        ":tutorial/memory",
+        ":tutorial/simple",
+        ":tutorial/subroutine",
+    ],
+)
+
+# RV32IM cosimulation (make sematest, make sematest-sail). The executors
+# are a monitor under qemu-system-riscv32 and the Sail RISC-V model, both
+# built with the bare-metal RISC-V toolchain, so these run on x86-64 hosts
+# that have it, as the ci.yml jobs do. Few hosts do, so these targets are
+# manual: //... skips them, and :sematest and :sematest_sail run them.
+hol_library(
+    name = "lib/proofs/simulator",
+    src = "proofs/simulator.ml",
+    deps = [
+        "//common:lib/cosim",
+        "//common:lib/sematest",
+        ":lib/proofs/base",
+    ],
+)
+
+_RISCV_TOOLS = ["@riscv_tools//:toolchain"]
+
+_X86_64 = ["@platforms//cpu:x86_64"]
+
+_RUNNER_SRCS = [
+    "proofs/cosim-runner",
+    "proofs/cosim.ld",
+    "proofs/cosim_runner.c",
+    "proofs/cosim_start.S",
+]
+
+make_check(
+    name = "simulator",
+    hol_light = True,
+    libs = [":lib/proofs/simulator"],
+    srcs = _RUNNER_SRCS + [
+        ":Makefile",
+        "//:proof_tools",
+    ],
+    steps = ["riscv:proofs/simulator.native"],
+    outs = ["proofs/simulator.native"],
+    tags = ["manual"],
+    target_compatible_with = _X86_64,
+    fingerprints = _RISCV_TOOLS,
+)
+
+make_check(
+    name = "cosim_runner",
+    srcs = _RUNNER_SRCS + [":Makefile"],
+    steps = ["riscv:proofs/cosim-runner.bin"],
+    outs = ["proofs/cosim-runner.bin"],
+    tags = ["manual"],
+    target_compatible_with = _X86_64,
+    fingerprints = _RISCV_TOOLS,
+)
+
+make_check(
+    name = "sail_cosim",
+    srcs = [
+        "proofs/sail_cosim.S",
+        "proofs/sail_cosim.ld",
+        ":Makefile",
+    ],
+    steps = ["riscv:proofs/sail-cosim.elf"],
+    outs = ["proofs/sail-cosim.elf"],
+    tags = ["manual"],
+    target_compatible_with = _X86_64,
+    fingerprints = _RISCV_TOOLS,
+)
+
+sematest_shards(
+    name = "sematest",
+    cases = 500,
+    cpu = "x86_64",
+    shards = 8,
+    simulator = ":simulator",
+    srcs = [
+        "proofs/cosim-runner",
+        ":cosim_runner",
+    ],
+    fingerprints = _RISCV_TOOLS,
+    tags = ["manual"],
+)
+
+sematest_shards(
+    name = "sematest_sail",
+    cases = 500,
+    cpu = "x86_64",
+    env = {"S2N_BIGNUM_RV32IM_EXECUTOR": "./riscv/proofs/sail-cosim-runner"},
+    shards = 8,
+    simulator = ":simulator",
+    srcs = [
+        "proofs/sail-cosim-runner",
+        ":sail_cosim",
+    ],
+    fingerprints = _RISCV_TOOLS,
+    tags = ["manual"],
+    tools = {"@sail_riscv//:bin/sail_riscv_sim": "SAIL_RISCV_SIM"},
+)
+
+hol_lint_all()

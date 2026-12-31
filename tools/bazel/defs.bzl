@@ -290,6 +290,7 @@ def _make_check_impl(ctx):
     manifest = _manifest(ctx, srcs)
     toolchain = ctx.files._hol_light if ctx.attr.hol_light else ctx.files._host_tools
     env = [f for f in toolchain if f.basename == "env.json"][0]
+    toolchain = toolchain + ctx.files.fingerprints
     ctx.actions.run(
         executable = "/usr/bin/python3",
         arguments = [ctx.file._make_check.path, "--env", env.path, "--inputs", manifest.path] + args,
@@ -311,6 +312,7 @@ make_check = rule(
         "outs": attr.string_list(doc = "Files the steps make, relative to this package, to keep as outputs"),
         "unchanged": attr.string_list(doc = "Directories whose input files the steps must leave as they are"),
         "hol_light": attr.bool(doc = "Run with HOL Light's OCaml environment instead of only the host tools"),
+        "fingerprints": attr.label_list(doc = "Other host tool fingerprints (host_tools.bzl) that the steps depend on"),
         "_make_check": attr.label(default = "//tools/bazel:make_check.py", allow_single_file = True),
         "_tree": attr.label(default = "//tools/bazel:tree.py", allow_single_file = True),
         "_host_tools": attr.label(default = "@host_tools//:toolchain"),
@@ -320,19 +322,31 @@ make_check = rule(
 
 def _sematest_impl(ctx):
     files = ctx.files.simulator + ctx.files.srcs
+    entries = ["%s\t%s\n" % (_repo_path(f), f.short_path) for f in files]
+    args = ["--simulator", _repo_path(ctx.file.simulator), "--seed", str(ctx.attr.seed), "--cases", str(ctx.attr.cases)]
+    for key, value in sorted(ctx.attr.env.items()):
+        args += ["--env", "%s=%s" % (key, value)]
+
+    # External tools go in the tree under _tools/, named by the variable
+    # that tells the executor where they are.
+    tools = []
+    for target, variable in ctx.attr.tools.items():
+        f = target.files.to_list()[0]
+        entries.append("_tools/%s\t%s\n" % (f.basename, f.short_path))
+        args += ["--tool", "%s=_tools/%s" % (variable, f.basename)]
+        tools.append(f)
     manifest = ctx.actions.declare_file(ctx.label.name + ".inputs")
-    ctx.actions.write(manifest, "".join(["%s\t%s\n" % (_repo_path(f), f.short_path) for f in files]))
+    ctx.actions.write(manifest, "".join(entries))
     exe = ctx.actions.declare_file(ctx.label.name + ".sh")
-    ctx.actions.write(exe, "#!/bin/sh\nexec /usr/bin/python3 %s --inputs %s --simulator %s --seed %d --cases %d\n" % (
+    ctx.actions.write(exe, "#!/bin/sh\nexec /usr/bin/python3 %s --inputs %s %s\n" % (
         ctx.file._sematest.short_path,
         manifest.short_path,
-        _repo_path(ctx.file.simulator),
-        ctx.attr.seed,
-        ctx.attr.cases,
+        " ".join(args),
     ), is_executable = True)
-    # The host tools' fingerprint is there only so that a new compiler,
-    # which the executor runs, invalidates cached results.
-    runfiles = ctx.runfiles(files = files + ctx.files._host_tools + [manifest, ctx.file._sematest, ctx.file._tree])
+    # The host tools' fingerprints are there only so that a new compiler or
+    # emulator, which the executor runs, invalidates cached results.
+    fingerprints = ctx.files._host_tools + ctx.files.fingerprints
+    runfiles = ctx.runfiles(files = files + tools + fingerprints + [manifest, ctx.file._sematest, ctx.file._tree])
     return [DefaultInfo(executable = exe, runfiles = runfiles)]
 
 sematest_test = rule(
@@ -347,6 +361,9 @@ sematest_test = rule(
         "srcs": attr.label_list(allow_files = True, doc = "The executor: tools/simulate-persistent and its files"),
         "seed": attr.int(mandatory = True, doc = "0: a random seed, for a timed campaign that finds new cases"),
         "cases": attr.int(mandatory = True),
+        "env": attr.string_dict(doc = "Executor settings; paths are relative to the repository root"),
+        "tools": attr.label_keyed_string_dict(allow_files = True, doc = "Tool binary -> the variable that names its path"),
+        "fingerprints": attr.label_list(doc = "Other host tool fingerprints (host_tools.bzl) that the executor runs"),
         "_sematest": attr.label(default = "//tools/bazel:sematest.py", allow_single_file = True),
         "_tree": attr.label(default = "//tools/bazel:tree.py", allow_single_file = True),
         "_host_tools": attr.label(default = "@host_tools//:toolchain"),
@@ -355,14 +372,40 @@ sematest_test = rule(
 
 # Macros for the BUILD files.
 
-def make_test(name, steps, srcs, unchanged = [], cpu = None, tags = []):
+def make_test(name, steps, srcs, unchanged = [], cpu = None, hol_light = False, libs = [], tags = []):
     """A test that passes when the Make steps pass. cpu limits it to hosts
-    of that @platforms//cpu, since the library is assembled natively."""
+    of that @platforms//cpu, as for steps that run natively assembled code.
+    hol_light runs the steps in HOL Light's environment, with the sources
+    of libs."""
     compatible = ["@platforms//cpu:" + cpu] if cpu else []
-    make_check(name = name + ".log", steps = steps, srcs = srcs, unchanged = unchanged,
-               target_compatible_with = compatible, tags = tags)
+    make_check(name = name + ".log", steps = steps, srcs = srcs, unchanged = unchanged, hol_light = hol_light,
+               libs = libs, target_compatible_with = compatible, tags = tags)
     log_test(name = name, log = ":%s.log" % name, target_compatible_with = compatible, tags = tags)
 
+
+def sematest_shards(name, simulator, srcs, shards, cases, cpu, env = {}, tools = {}, fingerprints = [], tags = []):
+    """`shards` tests <name>/<seed> of `cases` cases each, the test_suite
+    <name>, and <name>_explore, the random campaign (see s2n_sematest).
+    With tags = ["manual"], the shards run only through the test_suite."""
+    compatible = ["@platforms//cpu:" + cpu]
+    common = dict(
+        simulator = simulator,
+        srcs = srcs,
+        env = env,
+        tools = tools,
+        fingerprints = fingerprints,
+        target_compatible_with = compatible,
+    )
+    tests = []
+    for seed in range(1, shards + 1):
+        shard = "%s/%d" % (name, seed)
+        sematest_test(name = shard, seed = seed, cases = cases, tags = ["sematest"] + tags, timeout = "eternal", **common)
+        tests.append(":" + shard)
+    native.test_suite(name = name, tests = tests, tags = tags)
+
+    # The fixed shards never find new cases. This finds them, as `make
+    # sematest` does: a 40-minute campaign from a random seed, never cached.
+    sematest_test(name = name + "_explore", seed = 0, cases = 0, tags = ["external", "manual"], timeout = "eternal", **common)
 
 def s2n_sematest(cpu, executor, shards, cases, srcs = [], objects = []):
     """Builds proofs/simulator.native and cosimulates it in `shards` tests,
@@ -387,34 +430,13 @@ def s2n_sematest(cpu, executor, shards, cases, srcs = [], objects = []):
         steps = [arch + ":proofs/simulator.native"],
         outs = ["proofs/simulator.native"],
     )
-    compatible = ["@platforms//cpu:" + cpu]
-    tests = []
-    for seed in range(1, shards + 1):
-        name = "sematest/%d" % seed
-        sematest_test(
-            name = name,
-            simulator = ":simulator",
-            srcs = executor + objects + ["//:tools/simulate-persistent"],
-            seed = seed,
-            cases = cases,
-            target_compatible_with = compatible,
-            tags = ["sematest"],
-            timeout = "eternal",
-        )
-        tests.append(":" + name)
-    native.test_suite(name = "sematest", tests = tests)
-
-    # The fixed shards never find new cases. This finds them, as `make
-    # sematest` does: a 40-minute campaign from a random seed, never cached.
-    sematest_test(
-        name = "sematest_explore",
+    sematest_shards(
+        name = "sematest",
         simulator = ":simulator",
         srcs = executor + objects + ["//:tools/simulate-persistent"],
-        seed = 0,
-        cases = 0,
-        target_compatible_with = compatible,
-        tags = ["external", "manual"],
-        timeout = "eternal",
+        shards = shards,
+        cases = cases,
+        cpu = cpu,
     )
 
 def _proof_source(target):

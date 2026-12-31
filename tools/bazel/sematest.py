@@ -38,6 +38,8 @@ def main() -> int:
     parser.add_argument("--simulator", required=True, help="repository path of simulator.native")
     parser.add_argument("--seed", type=int, required=True, help="0: a random seed and the default time limit")
     parser.add_argument("--cases", type=int, required=True)
+    parser.add_argument("--env", action="append", default=[], help="VAR=VALUE for the executor")
+    parser.add_argument("--tool", action="append", default=[], help="VAR=REPO_PATH: VAR names that copy's absolute path")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     root = Path(os.environ.get("TEST_TMPDIR", "/tmp")) / "tree"
@@ -46,6 +48,12 @@ def main() -> int:
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(Path(runfile).resolve(), dest)
     env = dict(os.environ)
+    for setting in args.env:
+        variable, _, value = setting.partition("=")
+        env[variable] = value
+    for setting in args.tool:
+        variable, _, repo_path = setting.partition("=")
+        env[variable] = str(root / repo_path)
     if args.seed:
         env.update(
             S2N_BIGNUM_SEMATEST_SEED=str(args.seed),
