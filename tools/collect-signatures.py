@@ -342,6 +342,7 @@ onlyInArm = [
   "bignum_mod_n256k1",
   "bignum_mod_p256k1",
   "chacha20_4block_xor",
+  "chacha20_poly1305_4block_xor_hash",
   "curve25519_x25519_byte",
   "curve25519_x25519_byte_alt",
   "sha3_",

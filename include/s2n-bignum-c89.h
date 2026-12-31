@@ -1029,6 +1029,12 @@ extern void bignum_triple_sm2_alt (uint64_t z[4], const uint64_t x[4]);
 /* Inputs in[256], key[8], counter[4]; output out[256] */
 extern void chacha20_4block_xor(uint8_t out[256], const uint8_t in[256], const uint32_t key[8], const uint32_t counter[4]);
 
+/* ChaCha20 encryption of four 64-byte blocks stitched with Poly1305 absorption of 16 16-byte blocks */
+/* The ChaCha20 part is as chacha20_4block_xor; the Poly1305 part is as poly1305_blocks with n = 16 */
+/* hm may be equal to or overlap in or out, and is read before out is written */
+/* Inputs in[256], key[8], counter[4], st[5], hm[256]; outputs out[256], st[3] */
+extern void chacha20_poly1305_4block_xor_hash(uint8_t out[256], const uint8_t in[256], const uint32_t key[8], const uint32_t counter[4], uint64_t st[5], const uint8_t hm[256]);
+
 /* ChaCha20 encryption of eight 64-byte blocks, out := in XOR keystream */
 /* key[i] is the i-th little-endian 32-bit word of the key; counter[0] is the first block counter, counter[1..3] the nonce */
 /* Block j uses counter[0] + j mod 2^32; out must either be in (in-place operation) or not overlap it */

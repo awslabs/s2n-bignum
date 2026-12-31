@@ -19230,30 +19230,33 @@ int test_chacha20_8block_xor(void)
 #endif
 }
 
-// Check the stitched function against the reference ChaCha20 and Poly1305
+// Check a stitched function against the reference ChaCha20 and Poly1305
 // with the hashed buffer separate, equal to the input or equal to the output.
 
-int test_chacha20_poly1305_8block_xor_hash(void)
-{
-#ifdef __x86_64__
-  uint64_t t, i;
+static int test_chacha20_poly1305_nblock_xor_hash(const char *name,
+  size_t nblocks,
+  void (*f)(uint8_t *, const uint8_t *, const uint32_t *, const uint32_t *,
+            uint64_t *, const uint8_t *))
+{ uint64_t t;
   uint8_t in[512], out[512], ref[512], hm[512], hmref[512];
   uint8_t *h;
   uint32_t key[8], counter[4];
   uint64_t st[5], r[2], g[3], a[3];
   uint64_t p[3] = { UINT64_C(0xFFFFFFFFFFFFFFFB), UINT64_C(0xFFFFFFFFFFFFFFFF),
                     3 };
+  size_t n = 64 * nblocks, i;
   static const char *mode[3] = { "", " hm=in", " hm=out" };
 
-  printf("Testing chacha20_poly1305_8block_xor_hash with %d cases\n",tests);
+  printf("Testing %s with %d cases\n",name,tests);
 
   for (t = 0; t < (uint64_t)tests; ++t)
-   { random_bytes(in, 512);
-     random_bytes(out, 512);
-     random_bytes(hm, 512);
+   { random_bytes(in, n);
+     random_bytes(out, n);
+     random_bytes(hm, n);
      random_bytes((uint8_t *) key, sizeof(key));
      random_bytes((uint8_t *) counter, sizeof(counter));
-     if ((t & 3) == 0) counter[0] = 0xFFFFFFFF - (uint32_t) ((t >> 2) % 8);
+     if ((t & 3) == 0)
+        counter[0] = 0xFFFFFFFF - (uint32_t) ((t >> 2) % nblocks);
      st[0] = random64(); st[1] = random64(); st[2] = random64() & 7;
      st[3] = random64() & UINT64_C(0x0FFFFFFC0FFFFFFF);
      st[4] = random64() & UINT64_C(0x0FFFFFFC0FFFFFFC);
@@ -19261,39 +19264,56 @@ int test_chacha20_poly1305_8block_xor_hash(void)
       { st[0] = st[1] = ~UINT64_C(0); st[2] = 7;
         st[3] = UINT64_C(0x0FFFFFFC0FFFFFFF);
         st[4] = UINT64_C(0x0FFFFFFC0FFFFFFC);
-        for (i = 0; i < 512; ++i) hm[i] = in[i] = out[i] = 0xFF;
+        for (i = 0; i < n; ++i) hm[i] = in[i] = out[i] = 0xFF;
       }
      h = (t % 3 == 0) ? hm : (t % 3 == 1) ? in : out;
-     for (i = 0; i < 512; ++i) hmref[i] = h[i];
-     reference_chacha20_xor(ref, in, key, counter, 8);
+     for (i = 0; i < n; ++i) hmref[i] = h[i];
+     reference_chacha20_xor(ref, in, key, counter, nblocks);
      reference_copy(3,a,3,st);
      reference_mod(3,g,a,p);
      r[0] = st[3]; r[1] = st[4];
-     reference_poly1305_blocks(g,r,hmref,32);
-     chacha20_poly1305_8block_xor_hash(out, in, key, counter, st, h);
-     for (i = 0; i < 512; ++i)
+     reference_poly1305_blocks(g,r,hmref,4 * nblocks);
+     f(out, in, key, counter, st, h);
+     for (i = 0; i < n; ++i)
       { if (out[i] != ref[i])
-         { printf("### Disparity: chacha20_poly1305_8block_xor_hash%s "
-                  "at byte %"PRIu64": ...0x%02x not ...0x%02x\n",
-                  mode[t % 3], i, out[i], ref[i]);
+         { printf("### Disparity: %s%s at byte %zu: ...0x%02x not ...0x%02x\n",
+                  name, mode[t % 3], i, out[i], ref[i]);
            return 1;
          }
       }
      reference_mod(3,a,st,p);
      if (st[2] >= 8 || st[3] != r[0] || st[4] != r[1] ||
          reference_compare(3,a,3,g) != 0)
-      { printf("### Disparity: chacha20_poly1305_8block_xor_hash%s: "
-               "...0x%016"PRIx64" not ...0x%016"PRIx64" (st[2] = %"PRIu64")\n",
-               mode[t % 3], a[0], g[0], st[2]);
+      { printf("### Disparity: %s%s: ...0x%016"PRIx64" not ...0x%016"PRIx64
+               " (st[2] = %"PRIu64")\n",
+               name, mode[t % 3], a[0], g[0], st[2]);
         return 1;
       }
      if (VERBOSE)
-      { printf("OK: chacha20_poly1305_8block_xor_hash%s counter=0x%08x\n",
-               mode[t % 3], counter[0]);
+      { printf("OK: %s%s counter=0x%08x\n", name, mode[t % 3], counter[0]);
       }
    }
   printf("All OK\n");
   return 0;
+}
+
+int test_chacha20_poly1305_4block_xor_hash(void)
+{
+#ifdef __x86_64__
+  return 1;
+#else
+  return test_chacha20_poly1305_nblock_xor_hash(
+    "chacha20_poly1305_4block_xor_hash", 4,
+    chacha20_poly1305_4block_xor_hash);
+#endif
+}
+
+int test_chacha20_poly1305_8block_xor_hash(void)
+{
+#ifdef __x86_64__
+  return test_chacha20_poly1305_nblock_xor_hash(
+    "chacha20_poly1305_8block_xor_hash", 8,
+    chacha20_poly1305_8block_xor_hash);
 #else
   return 0;
 #endif
@@ -21144,6 +21164,7 @@ int main(int argc, char *argv[])
     functionaltest(all,"bignum_copy_row_from_table_32",test_bignum_copy_row_from_table_32);
     functionaltest(all,"bignum_emontredc_8n_cdiff",test_bignum_emontredc_8n_cdiff);
     functionaltest(all,"chacha20_4block_xor",test_chacha20_4block_xor);
+    functionaltest(all,"chacha20_poly1305_4block_xor_hash",test_chacha20_poly1305_4block_xor_hash);
     functionaltest(sha3,"sha3_keccak_f1600_alt",test_sha3_keccak_f1600_alt);
     functionaltest(arm,"sha3_keccak_f1600_alt2",test_sha3_keccak_f1600_alt2);
     functionaltest(sha3,"sha3_keccak2_f1600",test_sha3_keccak2_f1600);

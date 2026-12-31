@@ -1483,6 +1483,7 @@ void call_bignum_copy_row_from_table_32__32(void) {}
 
 void call_bignum_emontredc_8n_cdiff__32(void) {}
 void call_chacha20_4block_xor(void) {}
+void call_chacha20_poly1305_4block_xor_hash(void) {}
 void call_sha3_keccak_f1600_alt(void) {}
 void call_sha3_keccak_f1600_alt2(void) {}
 void call_sha3_keccak2_f1600(void) {}
@@ -1582,6 +1583,7 @@ void call_bignum_copy_row_from_table_32__32(void) \
 
 void call_bignum_emontredc_8n_cdiff__32(void) repeat(bignum_emontredc_8n_cdiff(32,b0,b1,b2[0],b3))
 void call_chacha20_4block_xor(void) repeat(chacha20_4block_xor((uint8_t*)b0,(uint8_t*)b1,(uint32_t*)b2,(uint32_t*)b3))
+void call_chacha20_poly1305_4block_xor_hash(void) repeat(chacha20_poly1305_4block_xor_hash((uint8_t*)b0,(uint8_t*)b1,(uint32_t*)b2,(uint32_t*)b3,b4,(uint8_t*)b1))
 
 void call_mlkem_intt(void) repeat(mlkem_intt((int16_t*)b0,(int16_t*)b1,(int16_t*)b2))
 void call_mlkem_mulcache_compute(void) repeat(mlkem_mulcache_compute((int16_t*)b0,(int16_t*)b1,(int16_t*)b2,(int16_t*)b3))
@@ -2101,6 +2103,7 @@ int main(int argc, char *argv[])
   timingtest(bmi,"bignum_triple_sm2",call_bignum_triple_sm2);
   timingtest(all,"bignum_triple_sm2_alt",call_bignum_triple_sm2_alt);
   timingtest(arm,"chacha20_4block_xor",call_chacha20_4block_xor);
+  timingtest(arm,"chacha20_poly1305_4block_xor_hash",call_chacha20_poly1305_4block_xor_hash);
   timingtest(avx2,"chacha20_8block_xor",call_chacha20_8block_xor);
   timingtest(avx2,"chacha20_poly1305_8block_xor_hash",call_chacha20_poly1305_8block_xor_hash);
   timingtest(bmi,"curve25519_ladderstep",call_curve25519_ladderstep);
