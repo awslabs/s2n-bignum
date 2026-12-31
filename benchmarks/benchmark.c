@@ -2098,7 +2098,7 @@ int main(int argc, char *argv[])
   timingtest(bmi,"bignum_triple_sm2",call_bignum_triple_sm2);
   timingtest(all,"bignum_triple_sm2_alt",call_bignum_triple_sm2_alt);
   timingtest(arm,"chacha20_4block_xor",call_chacha20_4block_xor);
-  timingtest(!arm && avx2,"chacha20_8block_xor",call_chacha20_8block_xor);
+  timingtest(avx2,"chacha20_8block_xor",call_chacha20_8block_xor);
   timingtest(bmi,"curve25519_ladderstep",call_curve25519_ladderstep);
   timingtest(all,"curve25519_ladderstep_alt",call_curve25519_ladderstep_alt);
   timingtest(bmi,"curve25519_pxscalarmul",call_curve25519_pxscalarmul);

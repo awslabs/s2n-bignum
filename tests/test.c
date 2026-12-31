@@ -20869,7 +20869,7 @@ int main(int argc, char *argv[])
   functionaltest(all,"bignum_triple_p521_alt",test_bignum_triple_p521_alt);
   functionaltest(bmi,"bignum_triple_sm2",test_bignum_triple_sm2);
   functionaltest(all,"bignum_triple_sm2_alt",test_bignum_triple_sm2_alt);
-  functionaltest(!arm && avx2,"chacha20_8block_xor",test_chacha20_8block_xor);
+  functionaltest(avx2,"chacha20_8block_xor",test_chacha20_8block_xor);
   functionaltest(bmi,"curve25519_ladderstep",test_curve25519_ladderstep);
   functionaltest(all,"curve25519_ladderstep_alt",test_curve25519_ladderstep_alt);
   functionaltest(bmi,"curve25519_pxscalarmul",test_curve25519_pxscalarmul);

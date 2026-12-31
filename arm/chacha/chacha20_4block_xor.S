@@ -103,7 +103,7 @@ S2N_BN_SYMBOL(chacha20_4block_xor):
 // Ten double rounds
 
         mov     x2, #10
-chacha20_4block_xor_loop:
+Lchacha20_4block_xor_loop:
 
 // Column round
 
@@ -224,7 +224,7 @@ chacha20_4block_xor_loop:
         sli     v20.4s, v3.4s, #7
 
         subs    x2, x2, #1
-        bne     chacha20_4block_xor_loop
+        bne     Lchacha20_4block_xor_loop
 
 // Add the input state
 

@@ -152,7 +152,7 @@ S2N_BN_SYMBOL(chacha20_8block_xor):
 // Ten double rounds
 
         movl          $10, %eax
-chacha20_8block_xor_loop:
+Lchacha20_8block_xor_loop:
 
 // Column round, words 8 and 9 in %ymm8 and %ymm9 then words 10 and 11
 
@@ -305,7 +305,7 @@ chacha20_8block_xor_loop:
         vpor          %ymm10, %ymm4, %ymm4
 
         subl          $1, %eax
-        jnz           chacha20_8block_xor_loop
+        jnz           Lchacha20_8block_xor_loop
 
 // Words 0-7: add the input state, transpose, XOR and store bytes 0-31
 
