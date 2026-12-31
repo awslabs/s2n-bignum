@@ -389,6 +389,7 @@ onlyInX86 = [
   "bignum_triple_p521_alt",
   "bignum_triple_sm2_alt",
   "chacha20_8block_xor",
+  "poly1305_blocks",
   "mldsa_intt",
   "mldsa_ntt",
   "mldsa_nttunpack",

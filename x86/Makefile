@@ -156,6 +156,7 @@ POINT_OBJ = curve25519/curve25519_ladderstep.o \
             sm2/sm2_montjscalarmul_alt.o
 
 BIGNUM_OBJ = chacha/chacha20_8block_xor.o \
+             chacha/poly1305_blocks.o \
              curve25519/bignum_add_p25519.o \
              curve25519/bignum_cmul_p25519.o \
              curve25519/bignum_cmul_p25519_alt.o \
@@ -534,6 +535,9 @@ proofs/subroutine_signatures.ml: ../include/s2n-bignum.h ; cd .. && python3 tool
 
 # The ChaCha20 proof uses the specification in common/chacha20.ml.
 chacha/chacha20_8block_xor.native: ../common/chacha20.ml
+
+# The Poly1305 proof uses the specification in common/poly1305.ml.
+chacha/poly1305_blocks.native: ../common/poly1305.ml
 
 # The four P-384 signed-comb fixed-base proofs share the proofs in
 # x86/proofs/utils/p384_scalarmulbase_common.ml, which loads the comb

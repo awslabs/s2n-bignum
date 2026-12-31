@@ -17832,6 +17832,78 @@ int test_p521_jscalarmul_alt(void)
 }
 
 
+// Reference Poly1305 block absorption using generic bignum arithmetic,
+// reducing fully modulo p = 2^130 - 5 after each block.
+
+static void reference_poly1305_blocks(uint64_t h[3], const uint64_t r[2],
+                                      const uint8_t *m, uint64_t n)
+{ uint64_t p[5] = { UINT64_C(0xFFFFFFFFFFFFFFFB), UINT64_C(0xFFFFFFFFFFFFFFFF),
+                    3, 0, 0 };
+  uint64_t a[3], b[3], t[5], q[5];
+  uint64_t i, j, k;
+  reference_copy(3,a,3,h);
+  for (i = 0; i < n; ++i)
+   { for (j = 0; j < 2; ++j)
+      { b[j] = 0;
+        for (k = 0; k < 8; ++k) b[j] |= (uint64_t) m[16*i+8*j+k] << (8*k);
+      }
+     b[2] = 1;
+     reference_adc(3,a,3,a,3,b,0);
+     reference_mul(5,t,3,a,2,(uint64_t *) r);
+     reference_mod(5,q,t,p);
+     reference_copy(3,a,5,q);
+   }
+  reference_copy(3,h,3,a);
+}
+
+int test_poly1305_blocks(void)
+{
+#ifdef __x86_64__
+  uint64_t t, n, i;
+  uint64_t st[5], r[2], h[3], g[3];
+  uint64_t p[3] = { UINT64_C(0xFFFFFFFFFFFFFFFB), UINT64_C(0xFFFFFFFFFFFFFFFF),
+                    3 };
+  uint8_t m[16*32];
+
+  printf("Testing poly1305_blocks with %d cases\n",tests);
+
+  for (t = 0; t < (uint64_t)tests; ++t)
+   { n = random64() % 33;
+     for (i = 0; i < 16 * n; ++i) m[i] = (uint8_t) random64();
+     st[0] = random64(); st[1] = random64(); st[2] = random64() & 7;
+     st[3] = random64() & UINT64_C(0x0FFFFFFC0FFFFFFF);
+     st[4] = random64() & UINT64_C(0x0FFFFFFC0FFFFFFC);
+     // Also exercise the extreme accumulator, key and message values
+     if ((t & 7) == 0)
+      { st[0] = st[1] = ~UINT64_C(0); st[2] = 7;
+        st[3] = UINT64_C(0x0FFFFFFC0FFFFFFF);
+        st[4] = UINT64_C(0x0FFFFFFC0FFFFFFC);
+        for (i = 0; i < 16 * n; ++i) m[i] = 0xFF;
+      }
+     reference_copy(3,h,3,st);
+     r[0] = st[3]; r[1] = st[4];
+     reference_mod(3,g,h,p);
+     reference_poly1305_blocks(g,r,m,n);
+     poly1305_blocks(st,m,n);
+     reference_mod(3,h,st,p);
+     if (st[2] >= 8 || st[3] != r[0] || st[4] != r[1] ||
+         reference_compare(3,h,3,g) != 0)
+      { printf("### Disparity: poly1305_blocks n = %"PRIu64": "
+               "...0x%016"PRIx64" not ...0x%016"PRIx64" (st[2] = %"PRIu64")\n",
+               n,h[0],g[0],st[2]);
+        return 1;
+      }
+     if (VERBOSE)
+      { printf("OK: poly1305_blocks n = %"PRIu64"\n",n);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+#else
+  return 1;
+#endif
+}
+
 int test_secp256k1_jadd(void)
 { uint64_t t, k;
   printf("Testing secp256k1_jadd with %d cases\n",tests);
@@ -20972,6 +21044,7 @@ int main(int argc, char *argv[])
   functionaltest(all,"p521_jmixadd_alt",test_p521_jmixadd_alt);
   functionaltest(bmi,"p521_jscalarmul",test_p521_jscalarmul);
   functionaltest(all,"p521_jscalarmul_alt",test_p521_jscalarmul_alt);
+  functionaltest(!arm,"poly1305_blocks",test_poly1305_blocks);
   functionaltest(bmi,"secp256k1_jadd",test_secp256k1_jadd);
   functionaltest(all,"secp256k1_jadd_alt",test_secp256k1_jadd_alt);
   functionaltest(bmi,"secp256k1_jdouble",test_secp256k1_jdouble);

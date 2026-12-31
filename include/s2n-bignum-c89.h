@@ -1416,6 +1416,10 @@ extern void p521_jmixadd_alt(uint64_t p3[27],const uint64_t p1[27],const uint64_
 extern void p521_jscalarmul(uint64_t res[27],const uint64_t scalar[9],const uint64_t point[27]);
 extern void p521_jscalarmul_alt(uint64_t res[27],const uint64_t scalar[9],const uint64_t point[27]);
 
+/* Poly1305 absorption of n 16-byte blocks into a partially reduced accumulator */
+/* Inputs st[5], m[16*n], n; output st[3] */
+extern void poly1305_blocks(uint64_t st[5],const uint8_t *m,uint64_t n);
+
 /* Point addition on SECG curve secp256k1 in Jacobian coordinates */
 /* Inputs p1[12], p2[12]; output p3[12] */
 extern void secp256k1_jadd(uint64_t p3[12],const uint64_t p1[12],const uint64_t p2[12]);
