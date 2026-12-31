@@ -1441,6 +1441,8 @@ void call_sm2_montjscalarmul_alt(void) repeatfewer(10,sm2_montjscalarmul_alt(b1,
 
 #ifdef __x86_64__
 
+void call_chacha20_8block_xor(void) repeat(chacha20_8block_xor((uint8_t*)b0,(uint8_t*)b1,(uint32_t*)b2,(uint32_t*)b3))
+
 static int32_t __attribute__((aligned(32))) mldsa_avx2_qdata[16] = {
     8380417, 8380417, 8380417, 8380417, 8380417, 8380417, 8380417, 8380417,  // 8XQ
     58728449, 58728449, 58728449, 58728449, 58728449, 58728449, 58728449, 58728449  // 8XQINV
@@ -1588,6 +1590,8 @@ void call_sha3_keccak2_f1600(void) repeat(sha3_keccak2_f1600(b0,b1))
 void call_sha3_keccak2_f1600_alt(void) repeat(sha3_keccak2_f1600_alt(b0,b1))
 void call_sha3_keccak4_f1600_alt(void) repeat(sha3_keccak4_f1600_alt(b0,b1))
 void call_sha3_keccak4_f1600_alt2(void) repeat(sha3_keccak4_f1600_alt2(b0,b1))
+
+void call_chacha20_8block_xor(void) {}
 
 void call_mlkem_frombytes(void) {}
 void call_mlkem_unpack(void) {}
@@ -2094,6 +2098,7 @@ int main(int argc, char *argv[])
   timingtest(bmi,"bignum_triple_sm2",call_bignum_triple_sm2);
   timingtest(all,"bignum_triple_sm2_alt",call_bignum_triple_sm2_alt);
   timingtest(arm,"chacha20_4block_xor",call_chacha20_4block_xor);
+  timingtest(!arm && avx2,"chacha20_8block_xor",call_chacha20_8block_xor);
   timingtest(bmi,"curve25519_ladderstep",call_curve25519_ladderstep);
   timingtest(all,"curve25519_ladderstep_alt",call_curve25519_ladderstep_alt);
   timingtest(bmi,"curve25519_pxscalarmul",call_curve25519_pxscalarmul);

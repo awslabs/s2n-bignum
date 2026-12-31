@@ -19152,6 +19152,16 @@ int test_chacha20_4block_xor(void)
 #endif
 }
 
+int test_chacha20_8block_xor(void)
+{
+#ifdef __x86_64__
+  return test_chacha20_nblock_xor("chacha20_8block_xor", 8,
+                                  chacha20_8block_xor);
+#else
+  return 0;
+#endif
+}
+
 int test_aes_xts_encrypt(void)
 {
 #ifdef __x86_64__
@@ -20859,6 +20869,7 @@ int main(int argc, char *argv[])
   functionaltest(all,"bignum_triple_p521_alt",test_bignum_triple_p521_alt);
   functionaltest(bmi,"bignum_triple_sm2",test_bignum_triple_sm2);
   functionaltest(all,"bignum_triple_sm2_alt",test_bignum_triple_sm2_alt);
+  functionaltest(!arm && avx2,"chacha20_8block_xor",test_chacha20_8block_xor);
   functionaltest(bmi,"curve25519_ladderstep",test_curve25519_ladderstep);
   functionaltest(all,"curve25519_ladderstep_alt",test_curve25519_ladderstep_alt);
   functionaltest(bmi,"curve25519_pxscalarmul",test_curve25519_pxscalarmul);
