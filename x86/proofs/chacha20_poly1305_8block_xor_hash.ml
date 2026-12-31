@@ -1870,3 +1870,338 @@ let CHACHA20_POLY1305_8BLOCK_XOR_HASH_WINDOWS_SUBROUTINE_CORRECT = time prove
   MATCH_ACCEPT_TAC(ADD_IBT_RULE
    (CONV_RULE CHACHA20_TWEAK_CONV
      CHACHA20_POLY1305_8BLOCK_XOR_HASH_NOIBT_WINDOWS_SUBROUTINE_CORRECT)));;
+
+(* ------------------------------------------------------------------------- *)
+(* Constant-time and memory safety proof.                                    *)
+(* ------------------------------------------------------------------------- *)
+
+needs "x86/proofs/consttime.ml";;
+needs "x86/proofs/subroutine_signatures.ml";;
+
+let full_spec,public_vars = mk_safety_spec
+    ~keep_maychanges:true
+    (assoc "chacha20_poly1305_8block_xor_hash" subroutine_signatures)
+    CHACHA20_POLY1305_8BLOCK_XOR_HASH_CORRECT
+    CHACHA20_POLY1305_8BLOCK_XOR_HASH_EXEC;;
+
+let CHACHA20_POLY1305_8BLOCK_XOR_HASH_SAFE = time prove
+ (`exists f_events.
+       forall e out inp key ctr st hm pc stackpointer.
+           ALL (nonoverlapping (stackpointer,0x2c8))
+               [(word pc,0xb5a); (inp,512); (key,32); (ctr,16); (out,512);
+                (st,40); (hm,512)] /\
+           ALL (nonoverlapping (st,24))
+               [(word pc,0xb5a); (inp,512); (out,512)] /\
+           nonoverlapping (word pc,0xb5a) (out,512) /\
+           (out = inp \/ nonoverlapping (out,512) (inp,512))
+           ==> ensures x86
+               (\s. bytes_loaded s (word pc)
+                      (BUTLAST chacha20_poly1305_8block_xor_hash_tmc) /\
+                    read RIP s = word (pc + 0x11) /\
+                    read RSP s = stackpointer /\
+                    C_ARGUMENTS [out; inp; key; ctr; st; hm] s /\
+                    read events s = e)
+               (\s. read RIP s = word (pc + 0xb49) /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 = f_events inp key ctr hm out st pc stackpointer /\
+                         memaccess_inbounds e2
+                          [inp,512; key,32; ctr,16; st,40; hm,512; out,512;
+                           st,24; stackpointer,0x2c8]
+                          [out,512; st,24; stackpointer,0x2c8]))
+               (MAYCHANGE [RIP; RAX; RBX; RCX; RDX; RBP; R8; R9; R10; R11;
+                           R12; R13; R14; R15] ,,
+                MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
+                MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7;
+                           ZMM8; ZMM9; ZMM10; ZMM11; ZMM12; ZMM13; ZMM14;
+                           ZMM15] ,,
+                MAYCHANGE [memory :> bytes(out,512); memory :> bytes(st,24);
+                           memory :> bytes(stackpointer,0x2c8)])`,
+  PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars
+    CHACHA20_POLY1305_8BLOCK_XOR_HASH_EXEC);;
+
+(* ------------------------------------------------------------------------- *)
+(* Constant-time and memory safety proof of the subroutine.                  *)
+(* ------------------------------------------------------------------------- *)
+
+let CHACHA20_POLY1305_8BLOCK_XOR_HASH_NOIBT_SUBROUTINE_SAFE = time prove
+ (`exists f_events.
+       forall e out inp key ctr st hm pc stackpointer returnaddress.
+           ALL (nonoverlapping (word_sub stackpointer (word 0x2f8),0x2f8))
+               [(word pc,LENGTH chacha20_poly1305_8block_xor_hash_tmc);
+                (inp,512); (key,32); (ctr,16); (st,40); (hm,512)] /\
+           ALL (nonoverlapping (out,512))
+               [(word pc,LENGTH chacha20_poly1305_8block_xor_hash_tmc);
+                (word_sub stackpointer (word 0x2f8),0x300)] /\
+           ALL (nonoverlapping (st,24))
+               [(word pc,LENGTH chacha20_poly1305_8block_xor_hash_tmc);
+                (inp,512); (out,512);
+                (word_sub stackpointer (word 0x2f8),0x300)] /\
+           (out = inp \/ nonoverlapping (out,512) (inp,512))
+           ==> ensures x86
+               (\s. bytes_loaded s (word pc)
+                      chacha20_poly1305_8block_xor_hash_tmc /\
+                    read RIP s = word pc /\
+                    read RSP s = stackpointer /\
+                    read (memory :> bytes64 stackpointer) s = returnaddress /\
+                    C_ARGUMENTS [out; inp; key; ctr; st; hm] s /\
+                    read events s = e)
+               (\s. read RIP s = returnaddress /\
+                    read RSP s = word_add stackpointer (word 8) /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 = f_events inp key ctr hm out st pc
+                                (word_sub stackpointer (word 0x2f8))
+                                returnaddress /\
+                         memaccess_inbounds e2
+                          [inp,512; key,32; ctr,16; st,40; hm,512; out,512;
+                           st,24; word_sub stackpointer (word 0x2f8),0x300]
+                          [out,512; st,24;
+                           word_sub stackpointer (word 0x2f8),0x2f8]))
+               (MAYCHANGE [RSP] ,, MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+                MAYCHANGE [memory :> bytes(out,512); memory :> bytes(st,24);
+                           memory :> bytes(word_sub stackpointer (word 0x2f8),
+                                           0x2f8)])`,
+  X86_PROMOTE_RETURN_STACK_TAC chacha20_poly1305_8block_xor_hash_tmc
+    CHACHA20_POLY1305_8BLOCK_XOR_HASH_SAFE
+    `[RBX; RBP; R12; R13; R14; R15]` 0x2f8 THEN
+  DISCHARGE_SAFETY_PROPERTY_TAC);;
+
+let CHACHA20_POLY1305_8BLOCK_XOR_HASH_SUBROUTINE_SAFE = time prove
+ (`exists f_events.
+       forall e out inp key ctr st hm pc stackpointer returnaddress.
+           ALL (nonoverlapping (word_sub stackpointer (word 0x2f8),0x2f8))
+               [(word pc,LENGTH chacha20_poly1305_8block_xor_hash_mc);
+                (inp,512); (key,32); (ctr,16); (st,40); (hm,512)] /\
+           ALL (nonoverlapping (out,512))
+               [(word pc,LENGTH chacha20_poly1305_8block_xor_hash_mc);
+                (word_sub stackpointer (word 0x2f8),0x300)] /\
+           ALL (nonoverlapping (st,24))
+               [(word pc,LENGTH chacha20_poly1305_8block_xor_hash_mc);
+                (inp,512); (out,512);
+                (word_sub stackpointer (word 0x2f8),0x300)] /\
+           (out = inp \/ nonoverlapping (out,512) (inp,512))
+           ==> ensures x86
+               (\s. bytes_loaded s (word pc)
+                      chacha20_poly1305_8block_xor_hash_mc /\
+                    read RIP s = word pc /\
+                    read RSP s = stackpointer /\
+                    read (memory :> bytes64 stackpointer) s = returnaddress /\
+                    C_ARGUMENTS [out; inp; key; ctr; st; hm] s /\
+                    read events s = e)
+               (\s. read RIP s = returnaddress /\
+                    read RSP s = word_add stackpointer (word 8) /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 = f_events inp key ctr hm out st pc
+                                (word_sub stackpointer (word 0x2f8))
+                                returnaddress /\
+                         memaccess_inbounds e2
+                          [inp,512; key,32; ctr,16; st,40; hm,512; out,512;
+                           st,24; word_sub stackpointer (word 0x2f8),0x300]
+                          [out,512; st,24;
+                           word_sub stackpointer (word 0x2f8),0x2f8]))
+               (MAYCHANGE [RSP] ,, MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+                MAYCHANGE [memory :> bytes(out,512); memory :> bytes(st,24);
+                           memory :> bytes(word_sub stackpointer (word 0x2f8),
+                                           0x2f8)])`,
+  MATCH_ACCEPT_TAC(ADD_IBT_RULE
+    CHACHA20_POLY1305_8BLOCK_XOR_HASH_NOIBT_SUBROUTINE_SAFE));;
+
+(* ------------------------------------------------------------------------- *)
+(* Constant-time and memory safety proof of the Windows ABI version.         *)
+(* ------------------------------------------------------------------------- *)
+
+(* The Windows ABI passes st and hm on the stack, above the return address
+   and the 32-byte shadow space, so the trace also reads those two slots. *)
+
+let CHACHA20_POLY1305_8BLOCK_XOR_HASH_NOIBT_WINDOWS_SUBROUTINE_SAFE =
+  time prove
+ (`exists f_events.
+       forall e out inp key ctr st hm pc stackpointer returnaddress.
+           ALL (nonoverlapping (word_sub stackpointer (word 0x3a8),0x3a8))
+               [(word pc,LENGTH chacha20_poly1305_8block_xor_hash_windows_tmc);
+                (inp,512); (key,32); (ctr,16); (st,40); (hm,512)] /\
+           ALL (nonoverlapping (out,512))
+               [(word pc,LENGTH chacha20_poly1305_8block_xor_hash_windows_tmc);
+                (word_sub stackpointer (word 0x3a8),0x3b0)] /\
+           ALL (nonoverlapping (st,24))
+               [(word pc,LENGTH chacha20_poly1305_8block_xor_hash_windows_tmc);
+                (inp,512); (out,512);
+                (word_sub stackpointer (word 0x3a8),0x3b0)] /\
+           (out = inp \/ nonoverlapping (out,512) (inp,512))
+           ==> ensures x86
+               (\s. bytes_loaded s (word pc)
+                      chacha20_poly1305_8block_xor_hash_windows_tmc /\
+                    read RIP s = word pc /\
+                    read RSP s = stackpointer /\
+                    read (memory :> bytes64 stackpointer) s = returnaddress /\
+                    WINDOWS_C_ARGUMENTS [out; inp; key; ctr; st; hm] s /\
+                    read events s = e)
+               (\s. read RIP s = returnaddress /\
+                    read RSP s = word_add stackpointer (word 8) /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 = f_events inp key ctr hm out st pc
+                                (word_sub stackpointer (word 0x3a8))
+                                returnaddress /\
+                         memaccess_inbounds e2
+                          [inp,512; key,32; ctr,16; st,40; hm,512; out,512;
+                           st,24; word_sub stackpointer (word 0x3a8),0x3b0;
+                           word_add stackpointer (word 40),16]
+                          [out,512; st,24;
+                           word_sub stackpointer (word 0x3a8),0x3a8]))
+               (MAYCHANGE [RSP] ,,
+                WINDOWS_MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+                MAYCHANGE [memory :> bytes(out,512); memory :> bytes(st,24);
+                           memory :> bytes(word_sub stackpointer (word 0x3a8),
+                                           0x3a8)])`,
+  ASSUME_CALLEE_SAFETY_TAC CHACHA20_POLY1305_8BLOCK_XOR_HASH_SAFE "H_subth" THEN
+  META_EXISTS_TAC THEN
+  REPLICATE_TAC 8 GEN_TAC THEN
+  WORD_FORALL_OFFSET_TAC 0x3a8 THEN
+  REPEAT GEN_TAC THEN
+  REWRITE_TAC[fst CHACHA20_POLY1305_8BLOCK_XOR_HASH_WINDOWS_EXEC] THEN
+  REWRITE_TAC[ALL; NONOVERLAPPING_CLAUSES] THEN
+  DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC) THEN
+  REWRITE_TAC[WINDOWS_C_ARGUMENTS] THEN
+  REWRITE_TAC[WINDOWS_MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI] THEN
+
+  ENSURES_PRESERVED_TAC "rbx_init" `RBX` THEN
+  ENSURES_PRESERVED_TAC "rbp_init" `RBP` THEN
+  ENSURES_PRESERVED_TAC "r12_init" `R12` THEN
+  ENSURES_PRESERVED_TAC "r13_init" `R13` THEN
+  ENSURES_PRESERVED_TAC "r14_init" `R14` THEN
+  ENSURES_PRESERVED_TAC "r15_init" `R15` THEN
+  ENSURES_PRESERVED_TAC "rdi_init" `RDI` THEN
+  ENSURES_PRESERVED_TAC "rsi_init" `RSI` THEN
+  ENSURES_PRESERVED_TAC "init_xmm6" `ZMM6 :> bottomhalf :> bottomhalf` THEN
+  ENSURES_PRESERVED_TAC "init_xmm7" `ZMM7 :> bottomhalf :> bottomhalf` THEN
+  ENSURES_PRESERVED_TAC "init_xmm8" `ZMM8 :> bottomhalf :> bottomhalf` THEN
+  ENSURES_PRESERVED_TAC "init_xmm9" `ZMM9 :> bottomhalf :> bottomhalf` THEN
+  ENSURES_PRESERVED_TAC "init_xmm10" `ZMM10 :> bottomhalf :> bottomhalf` THEN
+  ENSURES_PRESERVED_TAC "init_xmm11" `ZMM11 :> bottomhalf :> bottomhalf` THEN
+  ENSURES_PRESERVED_TAC "init_xmm12" `ZMM12 :> bottomhalf :> bottomhalf` THEN
+  ENSURES_PRESERVED_TAC "init_xmm13" `ZMM13 :> bottomhalf :> bottomhalf` THEN
+  ENSURES_PRESERVED_TAC "init_xmm14" `ZMM14 :> bottomhalf :> bottomhalf` THEN
+  ENSURES_PRESERVED_TAC "init_xmm15" `ZMM15 :> bottomhalf :> bottomhalf` THEN
+
+  REWRITE_TAC[READ_ZMM_BOTTOM_QUARTER'] THEN
+  REWRITE_TAC(map GSYM
+    [YMM6;YMM7;YMM8;YMM9;YMM10;YMM11;YMM12;YMM13;YMM14;YMM15]) THEN
+
+  GHOST_INTRO_TAC `init_ymm6:int256` `read YMM6` THEN
+  GHOST_INTRO_TAC `init_ymm7:int256` `read YMM7` THEN
+  GHOST_INTRO_TAC `init_ymm8:int256` `read YMM8` THEN
+  GHOST_INTRO_TAC `init_ymm9:int256` `read YMM9` THEN
+  GHOST_INTRO_TAC `init_ymm10:int256` `read YMM10` THEN
+  GHOST_INTRO_TAC `init_ymm11:int256` `read YMM11` THEN
+  GHOST_INTRO_TAC `init_ymm12:int256` `read YMM12` THEN
+  GHOST_INTRO_TAC `init_ymm13:int256` `read YMM13` THEN
+  GHOST_INTRO_TAC `init_ymm14:int256` `read YMM14` THEN
+  GHOST_INTRO_TAC `init_ymm15:int256` `read YMM15` THEN
+
+  GLOBALIZE_PRECONDITION_TAC THEN
+  REPEAT(FIRST_X_ASSUM(SUBST1_TAC o SYM)) THEN
+
+  ENSURES_INIT_TAC "s0" THEN
+  RULE_ASSUM_TAC(fun th ->
+    let c = concl th in
+    if is_eq c && free_in `read RSP s0` (lhs c) && lhs c <> `read RSP s0`
+    then CONV_RULE(TRY_CONV NUM_REDUCE_CONV)
+          (REWRITE_RULE[WORD_ADD_ASSOC_CONSTS;
+            ASSUME `read RSP s0 = word_add stackpointer (word 936)`] th)
+    else th) THEN
+  X86_STEPS_TAC CHACHA20_POLY1305_8BLOCK_XOR_HASH_WINDOWS_EXEC (1--26) THEN
+
+  W(fun (asl,w) ->
+    let current_events = filter_map (fun (_,ath) -> let t = concl ath in
+      if is_eq t && is_read_events (lhs t) then Some (rhs t)
+      else None) asl in
+    if length current_events <> 1
+    then failwith "More than 'read events .. = ..?'"
+    else
+      REMOVE_THEN "H_subth"
+        (MP_TAC o SPECL [hd current_events; `out:int64`; `inp:int64`;
+                         `key:int64`; `ctr:int64`; `st:int64`; `hm:int64`;
+                         `pc + 0x72`; `stackpointer:int64`])) THEN
+  ANTS_TAC THENL
+   [REWRITE_TAC[ALL; NONOVERLAPPING_CLAUSES] THEN ASM_REWRITE_TAC[] THEN
+    REPEAT CONJ_TAC THEN NONOVERLAPPING_TAC;
+    ALL_TAC] THEN
+  REWRITE_TAC[C_ARGUMENTS; SOME_FLAGS] THEN
+
+  X86_BIGSTEP_TAC CHACHA20_POLY1305_8BLOCK_XOR_HASH_WINDOWS_EXEC "s27" THEN
+  REPEAT CONJ_TAC THENL
+   [FIRST_ASSUM(MATCH_ACCEPT_TAC o MATCH_MP
+     (BYTES_LOADED_SUBPROGRAM_RULE
+       chacha20_poly1305_8block_xor_hash_windows_tmc
+       (REWRITE_RULE[BUTLAST_CLAUSES]
+        (AP_TERM `BUTLAST:byte list->byte list`
+          chacha20_poly1305_8block_xor_hash_tmc))
+       114));
+    AP_TERM_TAC THEN ARITH_TAC;
+    RULE_ASSUM_TAC(CONV_RULE(TRY_CONV RIP_PLUS_CONV))] THEN
+
+  MAP_EVERY ABBREV_TAC
+   [`ymm6_epilog = read YMM6 s27`;
+    `ymm7_epilog = read YMM7 s27`;
+    `ymm8_epilog = read YMM8 s27`;
+    `ymm9_epilog = read YMM9 s27`;
+    `ymm10_epilog = read YMM10 s27`;
+    `ymm11_epilog = read YMM11 s27`;
+    `ymm12_epilog = read YMM12 s27`;
+    `ymm13_epilog = read YMM13 s27`;
+    `ymm14_epilog = read YMM14 s27`;
+    `ymm15_epilog = read YMM15 s27`] THEN
+
+  X86_STEPS_TAC CHACHA20_POLY1305_8BLOCK_XOR_HASH_WINDOWS_EXEC (28--48) THEN
+
+  RULE_ASSUM_TAC(REWRITE_RULE[MAYCHANGE_ZMM_QUARTER]) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE[MAYCHANGE_YMM_SSE_QUARTER]) THEN
+  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+  CONJ_TAC THENL [DISCHARGE_SAFETY_PROPERTY_TAC; ALL_TAC] THEN
+  REPEAT CONJ_TAC THEN CONV_TAC WORD_BLAST);;
+
+let CHACHA20_POLY1305_8BLOCK_XOR_HASH_WINDOWS_SUBROUTINE_SAFE = time prove
+ (`exists f_events.
+       forall e out inp key ctr st hm pc stackpointer returnaddress.
+           ALL (nonoverlapping (word_sub stackpointer (word 0x3a8),0x3a8))
+               [(word pc,LENGTH chacha20_poly1305_8block_xor_hash_windows_mc);
+                (inp,512); (key,32); (ctr,16); (st,40); (hm,512)] /\
+           ALL (nonoverlapping (out,512))
+               [(word pc,LENGTH chacha20_poly1305_8block_xor_hash_windows_mc);
+                (word_sub stackpointer (word 0x3a8),0x3b0)] /\
+           ALL (nonoverlapping (st,24))
+               [(word pc,LENGTH chacha20_poly1305_8block_xor_hash_windows_mc);
+                (inp,512); (out,512);
+                (word_sub stackpointer (word 0x3a8),0x3b0)] /\
+           (out = inp \/ nonoverlapping (out,512) (inp,512))
+           ==> ensures x86
+               (\s. bytes_loaded s (word pc)
+                      chacha20_poly1305_8block_xor_hash_windows_mc /\
+                    read RIP s = word pc /\
+                    read RSP s = stackpointer /\
+                    read (memory :> bytes64 stackpointer) s = returnaddress /\
+                    WINDOWS_C_ARGUMENTS [out; inp; key; ctr; st; hm] s /\
+                    read events s = e)
+               (\s. read RIP s = returnaddress /\
+                    read RSP s = word_add stackpointer (word 8) /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 = f_events inp key ctr hm out st pc
+                                (word_sub stackpointer (word 0x3a8))
+                                returnaddress /\
+                         memaccess_inbounds e2
+                          [inp,512; key,32; ctr,16; st,40; hm,512; out,512;
+                           st,24; word_sub stackpointer (word 0x3a8),0x3b0;
+                           word_add stackpointer (word 40),16]
+                          [out,512; st,24;
+                           word_sub stackpointer (word 0x3a8),0x3a8]))
+               (MAYCHANGE [RSP] ,,
+                WINDOWS_MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+                MAYCHANGE [memory :> bytes(out,512); memory :> bytes(st,24);
+                           memory :> bytes(word_sub stackpointer (word 0x3a8),
+                                           0x3a8)])`,
+  MATCH_ACCEPT_TAC(ADD_IBT_RULE
+    CHACHA20_POLY1305_8BLOCK_XOR_HASH_NOIBT_WINDOWS_SUBROUTINE_SAFE));;
