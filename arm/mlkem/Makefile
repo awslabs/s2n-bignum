@@ -24,6 +24,15 @@ endif
 OBJ = mlkem_basemul_k2.o \
       mlkem_basemul_k3.o \
       mlkem_basemul_k4.o \
+      mlkem_compress_d10.o \
+      mlkem_compress_d11.o \
+      mlkem_compress_d4.o \
+      mlkem_compress_d5.o \
+      mlkem_decompress_d10.o \
+      mlkem_decompress_d11.o \
+      mlkem_decompress_d4.o \
+      mlkem_decompress_d5.o \
+      mlkem_frombytes.o \
       mlkem_intt.o \
       mlkem_mulcache_compute.o \
       mlkem_ntt.o \

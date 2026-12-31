@@ -5366,6 +5366,21 @@ let X86_ZMM_VIEW_TAC (tac:tactic) : tactic =
     try let r = tac g in x86_zmm_view := old; r
     with e -> x86_zmm_view := old; raise e;;
 
+(*** In the YMM view VZEROUPPER writes all of YMM0-15, so a frame cannot
+ *** say that it keeps the low 128 bits that the Windows ABI preserves.
+ *** With x86_vzeroupper_quarters it is stepped as writes of zero to the
+ *** two upper quarters of ZMM0-15 instead (x86_VZEROUPPER_QUARTERS).
+ ***)
+
+let x86_vzeroupper_quarters = ref false;;
+
+let X86_VZEROUPPER_QUARTERS_TAC (tac:tactic) : tactic =
+  fun g ->
+    let old = !x86_vzeroupper_quarters in
+    x86_vzeroupper_quarters := true;
+    try let r = tac g in x86_vzeroupper_quarters := old; r
+    with e -> x86_vzeroupper_quarters := old; raise e;;
+
 
 (* ------------------------------------------------------------------------- *)
 (* Some forms with a comprehensible carry flag; currently 64-bit only.       *)
@@ -5766,6 +5781,83 @@ let x86_VZEROUPPER_ZMM = prove
               YMM8; YMM9; YMM10; YMM11; YMM12; YMM13; YMM14; YMM15] THEN
   REWRITE_TAC[ASSIGN_ZEROTOP_256; READ_ZEROTOP_256; lemma]);;
 
+(*** VZEROUPPER as writes of zero to the upper quarters of ZMM0-15 ***)
+
+let WRITE_ZMM_UPPER_QUARTERS = prove
+ (`!(c:(S,int512)component) t.
+     valid_component c
+     ==> write (c :> bottomhalf :> tophalf) (word 0:int128)
+               (write (c :> tophalf) (word 0:int256) t) =
+         write c (word_zx(word_subword (read c t) (0,128):int128):int512) t`,
+  REPEAT STRIP_TAC THEN
+  REWRITE_TAC[WRITE_COMPONENT_COMPOSE; READ_COMPONENT_COMPOSE] THEN
+  RULE_ASSUM_TAC(REWRITE_RULE[valid_component]) THEN
+  ASM_REWRITE_TAC[] THEN AP_THM_TAC THEN AP_TERM_TAC THEN
+  SPEC_TAC(`read (c:(S,int512)component) t`,`w:int512`) THEN
+  POP_ASSUM_LIST(K ALL_TAC) THEN GEN_TAC THEN
+  REWRITE_TAC[bottomhalf; tophalf; DIMINDEX_512; DIMINDEX_256; DIMINDEX_128] THEN
+  CONV_TAC NUM_REDUCE_CONV THEN
+  GEN_REWRITE_TAC I [WORD_EQ_BITS_ALT] THEN
+  REWRITE_TAC[DIMINDEX_512] THEN X_GEN_TAC `i:num` THEN DISCH_TAC THEN
+  REWRITE_TAC[WRITE_SUBWORD_BITWISE; READ_SUBWORD; BIT_WORD_ZX; BIT_WORD_SUBWORD;
+              BIT_WORD_0; DIMINDEX_512; DIMINDEX_256; DIMINDEX_128] THEN
+  REWRITE_TAC[ADD_CLAUSES; SUB_0; LE_0; ARITH_RULE `MIN n n = n`] THEN
+  CONV_TAC NUM_REDUCE_CONV THEN ASM_REWRITE_TAC[] THEN
+  ASM_CASES_TAC `i < 128` THEN ASM_REWRITE_TAC[] THENL
+   [SUBGOAL_THEN `i < 256 /\ ~(128 <= i) /\ ~(256 <= i)`
+      (fun th -> REWRITE_TAC[th]) THEN ASM_ARITH_TAC;
+    ALL_TAC] THEN
+  SUBGOAL_THEN `128 <= i` (fun th -> REWRITE_TAC[th]) THENL
+   [ASM_ARITH_TAC; ALL_TAC] THEN
+  ASM_CASES_TAC `i < 256` THEN ASM_REWRITE_TAC[] THEN
+  SUBGOAL_THEN `256 <= i` (fun th -> REWRITE_TAC[th]) THEN ASM_ARITH_TAC);;
+
+let x86_VZEROUPPER_QUARTERS = prove
+ (`!s:x86state.
+     x86_VZEROUPPER s =
+      (ZMM0 :> tophalf := (word 0:int256) ,,
+       ZMM0 :> bottomhalf :> tophalf := (word 0:int128) ,,
+       ZMM1 :> tophalf := (word 0:int256) ,,
+       ZMM1 :> bottomhalf :> tophalf := (word 0:int128) ,,
+       ZMM2 :> tophalf := (word 0:int256) ,,
+       ZMM2 :> bottomhalf :> tophalf := (word 0:int128) ,,
+       ZMM3 :> tophalf := (word 0:int256) ,,
+       ZMM3 :> bottomhalf :> tophalf := (word 0:int128) ,,
+       ZMM4 :> tophalf := (word 0:int256) ,,
+       ZMM4 :> bottomhalf :> tophalf := (word 0:int128) ,,
+       ZMM5 :> tophalf := (word 0:int256) ,,
+       ZMM5 :> bottomhalf :> tophalf := (word 0:int128) ,,
+       ZMM6 :> tophalf := (word 0:int256) ,,
+       ZMM6 :> bottomhalf :> tophalf := (word 0:int128) ,,
+       ZMM7 :> tophalf := (word 0:int256) ,,
+       ZMM7 :> bottomhalf :> tophalf := (word 0:int128) ,,
+       ZMM8 :> tophalf := (word 0:int256) ,,
+       ZMM8 :> bottomhalf :> tophalf := (word 0:int128) ,,
+       ZMM9 :> tophalf := (word 0:int256) ,,
+       ZMM9 :> bottomhalf :> tophalf := (word 0:int128) ,,
+       ZMM10 :> tophalf := (word 0:int256) ,,
+       ZMM10 :> bottomhalf :> tophalf := (word 0:int128) ,,
+       ZMM11 :> tophalf := (word 0:int256) ,,
+       ZMM11 :> bottomhalf :> tophalf := (word 0:int128) ,,
+       ZMM12 :> tophalf := (word 0:int256) ,,
+       ZMM12 :> bottomhalf :> tophalf := (word 0:int128) ,,
+       ZMM13 :> tophalf := (word 0:int256) ,,
+       ZMM13 :> bottomhalf :> tophalf := (word 0:int128) ,,
+       ZMM14 :> tophalf := (word 0:int256) ,,
+       ZMM14 :> bottomhalf :> tophalf := (word 0:int128) ,,
+       ZMM15 :> tophalf := (word 0:int256) ,,
+       ZMM15 :> bottomhalf :> tophalf := (word 0:int128)) s`,
+  let validths = map (fun c -> VALID_COMPONENT_CONV
+                        (mk_comb(`valid_component:(x86state,int512)component->bool`,c)))
+                     [`ZMM0`; `ZMM1`; `ZMM2`; `ZMM3`; `ZMM4`; `ZMM5`; `ZMM6`; `ZMM7`; `ZMM8`; `ZMM9`; `ZMM10`; `ZMM11`; `ZMM12`; `ZMM13`; `ZMM14`; `ZMM15`] in
+  let quarterths = map (MATCH_MP WRITE_ZMM_UPPER_QUARTERS) validths in
+  GEN_TAC THEN REWRITE_TAC[x86_VZEROUPPER_ZMM; FUN_EQ_THM; seq; assign] THEN
+  REWRITE_TAC[UNWIND_THM1] THEN X_GEN_TAC `s':x86state` THEN
+  AP_THM_TAC THEN AP_TERM_TAC THEN
+  REWRITE_TAC quarterths THEN
+  CONV_TAC(DEPTH_CONV COMPONENT_READ_OVER_WRITE_ORTHOGONAL_CONV) THEN
+  REFL_TAC);;
+
 let X86_OPERATION_CLAUSE =
   CONV_RULE (TOP_DEPTH_CONV WORD_SIMPLE_SUBWORD_CONV) o
   REWRITE_RULE[WORD_ZX_TRIVIAL] o
@@ -5981,6 +6073,9 @@ let is_read_events = is_read_named_component "events";;
 (* do not reach X86_CONV.                                                    *)
 
 let X86_CONV =
+  let vzeroupper_quarters_conv =
+    let conv = REWRITE_CONV[X86_OPERATION_CLAUSE x86_VZEROUPPER_QUARTERS] in
+    fun tm -> if !x86_vzeroupper_quarters then conv tm else REFL tm in
   let expand_conv zmm =
    REWRITE_CONV[add_store_event;add_load_event;add_mask_event;SEQ_ID] THENC
    ONCE_DEPTH_CONV OPERAND_SIZE_CONV THENC
@@ -5991,6 +6086,7 @@ let X86_CONV =
                 if zmm then OPERAND_CLAUSES_ZMM else OPERAND_CLAUSES] THENC
    X86_VIEW_CHECK_CONV THENC
    ONCE_DEPTH_CONV BSID_SEMANTICS_CONV THENC
+   vzeroupper_quarters_conv THENC
    REWRITE_CONV(if zmm then X86_OPERATION_CLAUSES_ZMM
                 else X86_OPERATION_CLAUSES) THENC
    (*** Opmask accesses (evex_mask, KXNORW, ...) read and write

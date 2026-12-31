@@ -130,8 +130,7 @@ let mlkem_frombytes_mc =
                            (* VPSRLW (%_% ymm15) (%_% ymm5) (Imm8 (word 8)) *)
   0xc4; 0xc1; 0x75; 0x71; 0xf1; 0x08;
                            (* VPSLLW (%_% ymm1) (%_% ymm9) (Imm8 (word 8)) *)
-  0xc4; 0x41; 0x75; 0xeb; 0xff;
-                           (* VPOR (%_% ymm15) (%_% ymm1) (%_% ymm15) *)
+  0xc5; 0x05; 0xeb; 0xf9;  (* VPOR (%_% ymm15) (%_% ymm15) (%_% ymm1) *)
   0xc5; 0x05; 0xdb; 0xf8;  (* VPAND (%_% ymm15) (%_% ymm15) (%_% ymm0) *)
   0xc4; 0xc1; 0x75; 0x71; 0xd1; 0x04;
                            (* VPSRLW (%_% ymm1) (%_% ymm9) (Imm8 (word 4)) *)
@@ -261,8 +260,7 @@ let mlkem_frombytes_mc =
                            (* VPSRLW (%_% ymm15) (%_% ymm5) (Imm8 (word 8)) *)
   0xc4; 0xc1; 0x75; 0x71; 0xf1; 0x08;
                            (* VPSLLW (%_% ymm1) (%_% ymm9) (Imm8 (word 8)) *)
-  0xc4; 0x41; 0x75; 0xeb; 0xff;
-                           (* VPOR (%_% ymm15) (%_% ymm1) (%_% ymm15) *)
+  0xc5; 0x05; 0xeb; 0xf9;  (* VPOR (%_% ymm15) (%_% ymm15) (%_% ymm1) *)
   0xc5; 0x05; 0xdb; 0xf8;  (* VPAND (%_% ymm15) (%_% ymm15) (%_% ymm0) *)
   0xc4; 0xc1; 0x75; 0x71; 0xd1; 0x04;
                            (* VPSRLW (%_% ymm1) (%_% ymm9) (Imm8 (word 4)) *)
@@ -283,6 +281,7 @@ let mlkem_frombytes_mc =
                            (* VMOVDQA (Memop Word256 (%% (rdi,448))) (%_% ymm15) *)
   0xc5; 0xfd; 0x7f; 0x8f; 0xe0; 0x01; 0x00; 0x00;
                            (* VMOVDQA (Memop Word256 (%% (rdi,480))) (%_% ymm1) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -319,15 +318,15 @@ let DIMINDEX_12 = DIMINDEX_CONV `dimindex(:12)`;;
 let MLKEM_FROMBYTES_CORRECT = prove(
     `forall r a (l:(12 word) list) pc.
         aligned 32 r /\
-        nonoverlapping (word pc, 818) (a, 384) /\
-        nonoverlapping (word pc, 818) (r, 512) /\
+        nonoverlapping (word pc, 819) (a, 384) /\
+        nonoverlapping (word pc, 819) (r, 512) /\
         nonoverlapping (a, 384) (r, 512)
         ==> ensures x86
              (\s. bytes_loaded s (word pc) (BUTLAST mlkem_frombytes_tmc) /\
                   read RIP s = word pc /\
                   C_ARGUMENTS [r; a] s /\
                   read (memory :> bytes(a, 384)) s = num_of_wordlist l)
-             (\s. read RIP s = word (pc + 818) /\
+             (\s. read RIP s = word (pc + 819) /\
                   (LENGTH l = 256
                    ==> read(memory :> bytes(r, 512)) s =
                        num_of_wordlist (MAP word_zx (unpermute_list l):int16 list)))
@@ -335,8 +334,11 @@ let MLKEM_FROMBYTES_CORRECT = prove(
               MAYCHANGE [memory :> bytes(r, 512)] ,,
               MAYCHANGE [RIP] ,, MAYCHANGE [RAX] ,,
               MAYCHANGE [ZMM0; ZMM1; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7;
-                         ZMM8; ZMM9; ZMM10; ZMM11; ZMM12; ZMM13; ZMM14; ZMM15])`,
+                         ZMM8; ZMM9; ZMM10; ZMM11; ZMM12; ZMM13; ZMM14; ZMM15] ,,
+              MAYCHANGE [ZMM2 :> tophalf] ,,
+              MAYCHANGE [ZMM2 :> bottomhalf :> tophalf])`,
 
+  X86_VZEROUPPER_QUARTERS_TAC(
   MAP_EVERY X_GEN_TAC [`r:int64`; `a:int64`; `l:(12 word) list`; `pc:num`] THEN
   REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; C_ARGUMENTS;
               NONOVERLAPPING_CLAUSES] THEN
@@ -348,7 +350,7 @@ let MLKEM_FROMBYTES_CORRECT = prove(
 
   ASM_CASES_TAC `LENGTH(l:(12 word) list) = 256` THENL
    [ASM_REWRITE_TAC[] THEN ENSURES_INIT_TAC "s0";
-    X86_SIM_TAC mlkem_frombytes_TMC_EXEC (1--147)] THEN
+    X86_SIM_TAC mlkem_frombytes_TMC_EXEC (1--148)] THEN
 
   (*** Restructure from 12-bit words to 256-bit chunks ***)
 
@@ -394,7 +396,7 @@ let MLKEM_FROMBYTES_CORRECT = prove(
 
   MAP_EVERY (fun n -> X86_STEPS_TAC mlkem_frombytes_TMC_EXEC [n] THEN
                       SIMD_SIMPLIFY_TAC[])
-            (1--147) THEN
+            (1--148) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
 
   (*** Final reasoning ***)
@@ -415,7 +417,7 @@ let MLKEM_FROMBYTES_CORRECT = prove(
         [GSYM NUM_OF_PAIR_WORDLIST]) THEN
   GEN_REWRITE_TAC (RAND_CONV o TOP_DEPTH_CONV) [pair_wordlist] THEN
   REWRITE_TAC[NUM_OF_WORDLIST_EQ] THEN ASM_REWRITE_TAC[] THEN
-  REPEAT CONJ_TAC THEN CONV_TAC WORD_BLAST);;
+  REPEAT CONJ_TAC THEN CONV_TAC WORD_BLAST));;
 
 let MLKEM_FROMBYTES_NOIBT_SUBROUTINE_CORRECT = prove(
     `forall r a (l:(12 word) list) pc.

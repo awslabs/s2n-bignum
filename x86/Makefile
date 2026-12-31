@@ -288,6 +288,14 @@ BIGNUM_OBJ = curve25519/bignum_add_p25519.o \
              mlkem/mlkem_basemul_k2.o \
              mlkem/mlkem_basemul_k3.o \
              mlkem/mlkem_basemul_k4.o \
+             mlkem/mlkem_compress_d10.o \
+             mlkem/mlkem_compress_d11.o \
+             mlkem/mlkem_compress_d4.o \
+             mlkem/mlkem_compress_d5.o \
+             mlkem/mlkem_decompress_d10.o \
+             mlkem/mlkem_decompress_d11.o \
+             mlkem/mlkem_decompress_d4.o \
+             mlkem/mlkem_decompress_d5.o \
              mlkem/mlkem_frombytes.o \
              mlkem/mlkem_intt.o \
              mlkem/mlkem_mulcache_compute.o \
@@ -546,6 +554,11 @@ P384_SCALARMULDOUBLE_PROOF_UTILS = \
     ../common/p384_scalarmuldouble.ml \
     ../common/p384_signed_comb.ml
 
+# The x86 ML-KEM compression and decompression proofs share the lemmas and
+# constant tables in x86/proofs/utils/mlkem_compress_common.ml.
+MLKEM_COMPRESS_PROOF_UTILS = proofs/utils/mlkem_compress_common.ml
+
+
 curve25519/curve25519_x25519.native: curve25519/bignum_inv_p25519.native
 curve25519/curve25519_x25519_alt.native: curve25519/bignum_inv_p25519.native
 curve25519/curve25519_x25519_byte.native: curve25519/bignum_inv_p25519.native
@@ -567,6 +580,14 @@ p256/p256_scalarmul.native: p256/bignum_demont_p256.native p256/bignum_inv_p256.
 p256/p256_scalarmul_alt.native: p256/bignum_demont_p256.native p256/bignum_inv_p256.native p256/p256_montjadd_alt.native p256/p256_montjdouble_alt.native p256/p256_montjmixadd_alt.native
 p256/p256_scalarmulbase.native: p256/bignum_demont_p256.native p256/bignum_inv_p256.native p256/p256_montjmixadd.native
 p256/p256_scalarmulbase_alt.native: p256/bignum_demont_p256.native p256/bignum_inv_p256.native p256/p256_montjmixadd_alt.native
+mlkem/mlkem_compress_d10.native: $(MLKEM_COMPRESS_PROOF_UTILS)
+mlkem/mlkem_compress_d11.native: $(MLKEM_COMPRESS_PROOF_UTILS)
+mlkem/mlkem_compress_d4.native: $(MLKEM_COMPRESS_PROOF_UTILS)
+mlkem/mlkem_compress_d5.native: $(MLKEM_COMPRESS_PROOF_UTILS)
+mlkem/mlkem_decompress_d10.native: $(MLKEM_COMPRESS_PROOF_UTILS)
+mlkem/mlkem_decompress_d11.native: $(MLKEM_COMPRESS_PROOF_UTILS)
+mlkem/mlkem_decompress_d4.native: $(MLKEM_COMPRESS_PROOF_UTILS)
+mlkem/mlkem_decompress_d5.native: $(MLKEM_COMPRESS_PROOF_UTILS)
 p384/p384_jadd.native: p384/bignum_sqr_p384.native p384/bignum_mul_p384.native
 p384/p384_jadd_alt.native: p384/bignum_sqr_p384_alt.native p384/bignum_mul_p384_alt.native
 p384/p384_jdouble.native: p384/bignum_sqr_p384.native p384/bignum_mul_p384.native

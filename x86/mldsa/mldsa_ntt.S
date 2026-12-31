@@ -11,14 +11,16 @@
 // polynomial a is a 256-element array of signed 32-bit integers representing
 // coefficients in normal order, assumed to be coefficient-wise bound by MLDSA_Q
 // (8380417) in absolute value. The zetas parameter points to precomputed twiddle
-// factors (roots of unity and their Montgomery inverses) required for the NTT
-// computation. The output polynomial is in bitreversed order and coefficient-wise
-// bound by 42035261 (just over 5*Q) in absolute value. Output coefficients are
-// congruent to the mathematical NTT result modulo Q but are not fully reduced.
+// factors (roots of unity and their Barrett-twisted forms round(z * 2^32 / Q))
+// required for the NTT computation. The output polynomial is in bitreversed order
+// and coefficient-wise bound by 75651075 (just over 9*Q) in absolute value. Output
+// coefficients are congruent to the mathematical NTT result modulo Q but are not
+// fully reduced.
 //
-// The implementation uses Montgomery arithmetic for efficient modular reduction
-// modulo Q = 8380417, maintaining constant-time execution for side-channel
-// resistance. The transform operates in the ring R_Q = Z_Q[x]/(x^256 + 1).
+// The implementation uses Barrett multiplication modulo Q = 8380417, maintaining
+// constant-time execution for side-channel resistance. The transform operates in
+// the ring R_Q = Z_Q[x]/(x^256 + 1). This is the mldsa-native AVX2 NTT as of
+// commit 06583155 ("x86_64: Use Barrett multiplication in the AVX2 NTTs").
 //
 // extern void mldsa_ntt(int32_t a[static 256], const int32_t zetas[static 624]);
 //
@@ -41,7 +43,7 @@
 #define MLD_AVX2_BACKEND_DATA_OFFSET_8XQINV 8
 #define MLD_AVX2_BACKEND_DATA_OFFSET_8XDIV_QINV 16
 #define MLD_AVX2_BACKEND_DATA_OFFSET_8XDIV 24
-#define MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV 32
+#define MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED 32
 #define MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS 328
 
 .macro shuffle8 r0,r1,r2,r3
@@ -61,33 +63,38 @@
         vpblendd        \r3,\r0,\r1,0xAA
 .endm
 
-.macro butterfly l,h,zl0=ymm1,zl1=ymm1,zh0=ymm2,zh1=ymm2
-        vpmuldq         ymm13,\h,\zl0
+.macro butterfly l,h,zt0=ymm1,zt1=ymm1,z=ymm2
+        vpmuldq         ymm13,\h,\zt0
         vmovshdup       ymm12,\h
-        vpmuldq         ymm14,ymm12,\zl1
+        vpmuldq         ymm14,ymm12,\zt1
 
-        vpmuldq         \h,\h,\zh0
-        vpmuldq         ymm12,ymm12,\zh1
-
-        vpmuldq         ymm13,ymm13,ymm0
-        vpmuldq         ymm14,ymm14,ymm0
-
-        vmovshdup       \h,\h
-        vpblendd        \h,\h,ymm12,0xAA
-
-        vpsubd          ymm12,\l,\h
-        vpaddd          \l,\l,\h
+        vpmulld         ymm12,\h,\z
 
         vmovshdup       ymm13,ymm13
         vpblendd        ymm13,ymm13,ymm14,0xAA
 
-        vpaddd          \h,ymm12,ymm13
-        vpsubd          \l,\l,ymm13
+        vpmulld         ymm13,ymm13,ymm0
+        vpsubd          ymm12,ymm12,ymm13
+
+        vpsubd          \h,\l,ymm12
+// Put l second when it is in ymm0-7, so that every assembler picks the
+// 2-byte VEX encoding (as in mldsa-native).
+l_hi = 0
+.irp r,ymm8,ymm9,ymm10,ymm11,ymm12,ymm13,ymm14,ymm15
+.ifc \l,\r
+l_hi = 1
+.endif
+.endr
+.if l_hi
+        vpaddd          \l,\l,ymm12
+.else
+        vpaddd          \l,ymm12,\l
+.endif
 .endm
 
 .macro levels0t1 off
         /* level 0 */
-        vpbroadcastd    ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+1))]
+        vpbroadcastd    ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+1))]
         vpbroadcastd    ymm2, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+1))]
 
         vmovdqa         ymm4, [rdi+0+32*\off]
@@ -105,12 +112,12 @@
         butterfly       ymm7,ymm11
 
         /* level 1 */
-        vpbroadcastd    ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+2))]
+        vpbroadcastd    ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+2))]
         vpbroadcastd    ymm2, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+2))]
         butterfly       ymm4,ymm6
         butterfly       ymm5,ymm7
 
-        vpbroadcastd    ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+3))]
+        vpbroadcastd    ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+3))]
         vpbroadcastd    ymm2, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+3))]
         butterfly       ymm8,ymm10
         butterfly       ymm9,ymm11
@@ -135,7 +142,7 @@
         vmovdqa         ymm9, [rdi+160+256*\off]
         vmovdqa         ymm10, [rdi+192+256*\off]
         vmovdqa         ymm11, [rdi+224+256*\off]
-        vpbroadcastd    ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+4+\off))]
+        vpbroadcastd    ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+4+\off))]
         vpbroadcastd    ymm2, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+4+\off))]
 
         butterfly       ymm4,ymm8
@@ -149,7 +156,7 @@
         shuffle8        ymm7,ymm11,ymm6,ymm11
 
         /* level 3 */
-        vmovdqa         ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+8+8*\off))]
+        vmovdqa         ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+8+8*\off))]
         vmovdqa         ymm2, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+8+8*\off))]
 
         butterfly       ymm3,ymm5
@@ -163,7 +170,7 @@
         shuffle4        ymm9,ymm11,ymm4,ymm11
 
         /* level 4 */
-        vmovdqa         ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+40+8*\off))]
+        vmovdqa         ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+40+8*\off))]
         vmovdqa         ymm2, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+40+8*\off))]
 
         butterfly       ymm7,ymm8
@@ -177,55 +184,48 @@
         shuffle2        ymm10,ymm11,ymm3,ymm11
 
         /* level 5 */
-        vmovdqa         ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+72+8*\off))]
+        vmovdqa         ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+72+8*\off))]
         vmovdqa         ymm2, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+72+8*\off))]
         vpsrlq          ymm10,ymm1,32
-        vmovshdup       ymm15,ymm2
 
-        butterfly       ymm9,ymm5,ymm1,ymm10,ymm2,ymm15
-        butterfly       ymm8,ymm4,ymm1,ymm10,ymm2,ymm15
-        butterfly       ymm7,ymm3,ymm1,ymm10,ymm2,ymm15
-        butterfly       ymm6,ymm11,ymm1,ymm10,ymm2,ymm15
+        butterfly       ymm9,ymm5,ymm1,ymm10
+        butterfly       ymm8,ymm4,ymm1,ymm10
+        butterfly       ymm7,ymm3,ymm1,ymm10
+        butterfly       ymm6,ymm11,ymm1,ymm10
 
         /* level 6 */
-        vmovdqa         ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+104+8*\off))]
+        vmovdqa         ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+104+8*\off))]
         vmovdqa         ymm2, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+104+8*\off))]
         vpsrlq          ymm10,ymm1,32
-        vmovshdup       ymm15,ymm2
-        butterfly       ymm9,ymm7,ymm1,ymm10,ymm2,ymm15
-        butterfly       ymm8,ymm6,ymm1,ymm10,ymm2,ymm15
+        butterfly       ymm9,ymm7,ymm1,ymm10
+        butterfly       ymm8,ymm6,ymm1,ymm10
 
-        vmovdqa         ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+104+8*\off+32))]
+        vmovdqa         ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+104+8*\off+32))]
         vmovdqa         ymm2, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+104+8*\off+32))]
         vpsrlq          ymm10,ymm1,32
-        vmovshdup       ymm15,ymm2
-        butterfly       ymm5,ymm3,ymm1,ymm10,ymm2,ymm15
-        butterfly       ymm4,ymm11,ymm1,ymm10,ymm2,ymm15
+        butterfly       ymm5,ymm3,ymm1,ymm10
+        butterfly       ymm4,ymm11,ymm1,ymm10
 
         /* level 7 */
-        vmovdqa         ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+168+8*\off))]
+        vmovdqa         ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+168+8*\off))]
         vmovdqa         ymm2, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+168+8*\off))]
         vpsrlq          ymm10,ymm1,32
-        vmovshdup       ymm15,ymm2
-        butterfly       ymm9,ymm8,ymm1,ymm10,ymm2,ymm15
+        butterfly       ymm9,ymm8,ymm1,ymm10
 
-        vmovdqa         ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+168+8*\off+32))]
+        vmovdqa         ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+168+8*\off+32))]
         vmovdqa         ymm2, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+168+8*\off+32))]
         vpsrlq          ymm10,ymm1,32
-        vmovshdup       ymm15,ymm2
-        butterfly       ymm7,ymm6,ymm1,ymm10,ymm2,ymm15
+        butterfly       ymm7,ymm6,ymm1,ymm10
 
-        vmovdqa         ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+168+8*\off+64))]
+        vmovdqa         ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+168+8*\off+64))]
         vmovdqa         ymm2, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+168+8*\off+64))]
         vpsrlq          ymm10,ymm1,32
-        vmovshdup       ymm15,ymm2
-        butterfly       ymm5,ymm4,ymm1,ymm10,ymm2,ymm15
+        butterfly       ymm5,ymm4,ymm1,ymm10
 
-        vmovdqa         ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_QINV+168+8*\off+96))]
+        vmovdqa         ymm1, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS_TWISTED+168+8*\off+96))]
         vmovdqa         ymm2, [rsi+(4*(MLD_AVX2_BACKEND_DATA_OFFSET_ZETAS+168+8*\off+96))]
         vpsrlq          ymm10,ymm1,32
-        vmovshdup       ymm15,ymm2
-        butterfly       ymm3,ymm11,ymm1,ymm10,ymm2,ymm15
+        butterfly       ymm3,ymm11,ymm1,ymm10
 
         vmovdqa         [rdi+0+256*\off],ymm9
         vmovdqa         [rdi+32+256*\off],ymm8
@@ -270,6 +270,10 @@ S2N_BN_SYMBOL(mldsa_ntt):
         levels2t7 1
         levels2t7 2
         levels2t7 3
+
+// Clear upper YMM state so that legacy SSE code in the caller avoids
+// SSE/AVX transition costs
+        vzeroupper
 
 #if WINDOWS_ABI
         CFI_STACKLOADU(xmm6,0)

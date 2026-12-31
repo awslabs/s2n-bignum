@@ -32,14 +32,14 @@ let mldsa_poly_use_hint_32_mc = define_assert_from_elf
   0x4e040d77;       (* arm_DUP_GEN Q23 X11 32 128 *)
   0x4f0005f8;       (* arm_MOVI Q24 (word 64424509455) *)
   0xd2800203;       (* arm_MOV X3 (rvalue (word 16)) *)
-  0x3dc00421;       (* arm_LDR Q1 X1 (Immediate_Offset (word 16)) *)
-  0x3dc00822;       (* arm_LDR Q2 X1 (Immediate_Offset (word 32)) *)
-  0x3dc00c23;       (* arm_LDR Q3 X1 (Immediate_Offset (word 48)) *)
-  0x3cc40420;       (* arm_LDR Q0 X1 (Postimmediate_Offset (word 64)) *)
-  0x3dc00445;       (* arm_LDR Q5 X2 (Immediate_Offset (word 16)) *)
-  0x3dc00846;       (* arm_LDR Q6 X2 (Immediate_Offset (word 32)) *)
-  0x3dc00c47;       (* arm_LDR Q7 X2 (Immediate_Offset (word 48)) *)
-  0x3cc40444;       (* arm_LDR Q4 X2 (Postimmediate_Offset (word 64)) *)
+  0x3dc00401;       (* arm_LDR Q1 X0 (Immediate_Offset (word 16)) *)
+  0x3dc00802;       (* arm_LDR Q2 X0 (Immediate_Offset (word 32)) *)
+  0x3dc00c03;       (* arm_LDR Q3 X0 (Immediate_Offset (word 48)) *)
+  0x3dc00000;       (* arm_LDR Q0 X0 (Immediate_Offset (word 0)) *)
+  0x3dc00425;       (* arm_LDR Q5 X1 (Immediate_Offset (word 16)) *)
+  0x3dc00826;       (* arm_LDR Q6 X1 (Immediate_Offset (word 32)) *)
+  0x3dc00c27;       (* arm_LDR Q7 X1 (Immediate_Offset (word 48)) *)
+  0x3cc40424;       (* arm_LDR Q4 X1 (Postimmediate_Offset (word 64)) *)
   0x4eb7b431;       (* arm_SQDMULH_VEC Q17 Q1 Q23 32 128 *)
   0x4f2e2631;       (* arm_SRSHR_VEC Q17 Q17 18 32 128 *)
   0x4eb53439;       (* arm_CMGT_VEC Q25 Q1 Q21 32 128 *)
@@ -119,7 +119,7 @@ let mldsa_use_hint_32_code = new_definition
 (* ========================================================================= *)
 
 let WORD_2SMULH_NOSATURATE_32 = prove(
-  `forall a:int32. val a < 8380417
+  `!a:int32. val a < 8380417
    ==> word_2smulh a (word 1074791425:int32) : int32 =
        iword((&2 * &(val a) * &1074791425) div &2 pow 32)`,
   GEN_TAC THEN DISCH_TAC THEN
@@ -142,7 +142,7 @@ let WORD_2SMULH_NOSATURATE_32 = prove(
    CONV_TAC NUM_REDUCE_CONV]);;
 
 let VAL_DECOMPOSE_A1 = prove(
-  `forall a:int32. val a < 8380417
+  `!a:int32. val a < 8380417
    ==> val(word_ishr_round (word_2smulh a (word 1074791425:int32)) 18 : int32)
        = ((2 * val a * 1074791425) DIV 4294967296 + 131072) DIV 262144`,
   GEN_TAC THEN DISCH_TAC THEN
@@ -177,11 +177,11 @@ let VAL_DECOMPOSE_A1 = prove(
     (SUBST1_TAC o SYM) THEN ASM_REWRITE_TAC[]);;
 
 let WORD_IGT_THRESHOLD_32 = BITBLAST_RULE
-  `forall a:int32. val a < 8380417
+  `!a:int32. val a < 8380417
     ==> word_igt a (word 8118528:int32) <=> val a > 8118528`;;
 
 let A1_BOUND = prove(
-  `forall a. a < 8380417
+  `!a. a < 8380417
    ==> ((a + 127) DIV 128 * 1025 + 2097152) DIV 4194304 <= 16`,
   GEN_TAC THEN DISCH_TAC THEN
   MP_TAC(SPEC `128` (SPEC `8380416 + 127` (SPEC `a + 127` DIV_MONO))) THEN
@@ -195,7 +195,7 @@ let A1_BOUND = prove(
    CONV_TAC NUM_REDUCE_CONV THEN ARITH_TAC]);;
 
 let A1_WRAP = prove(
-  `forall a. 8118528 < a /\ a < 8380417
+  `!a. 8118528 < a /\ a < 8380417
    ==> ((a + 127) DIV 128 * 1025 + 2097152) DIV 4194304 = 16`,
   GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `16 <= ((a + 127) DIV 128 * 1025 + 2097152) DIV 4194304`
@@ -213,7 +213,7 @@ let A1_WRAP = prove(
   DISCH_TAC THEN ASM_ARITH_TAC);;
 
 let A1_BOUND_NOWRAP = prove(
-  `forall a. a <= 8118528
+  `!a. a <= 8118528
    ==> ((a + 127) DIV 128 * 1025 + 2097152) DIV 4194304 <= 15`,
   GEN_TAC THEN DISCH_TAC THEN
   MP_TAC(SPEC `128` (SPEC `8118528 + 127` (SPEC `a + 127` DIV_MONO))) THEN
@@ -227,7 +227,7 @@ let A1_BOUND_NOWRAP = prove(
    CONV_TAC NUM_REDUCE_CONV THEN ARITH_TAC]);;
 
 let A0_UPPER_32 = prove(
-  `forall a. a <= 8118528
+  `!a. a <= 8118528
    ==> a < (((a + 127) DIV 128 * 1025 + 2097152) DIV 4194304 + 1) * 523776`,
   GEN_TAC THEN DISCH_TAC THEN
   ABBREV_TAC `nv = ((a + 127) DIV 128 * 1025 + 2097152) DIV 4194304` THEN
@@ -246,11 +246,11 @@ let A0_UPPER_32 = prove(
   ASM_ARITH_TAC);;
 
 let WORD_SUB_SIGN_32 = BITBLAST_RULE
-  `forall a:int32 b:int32. val b <= 7856640 /\ val a <= 8118528 ==>
+  `!a:int32 b:int32. val b <= 7856640 /\ val a <= 8118528 ==>
    ((bit 31 (word_sub a b) \/ word_sub a b = word 0) <=> val a <= val b)`;;
 
 let WRAP_A0_NEGATIVE = BITBLAST_RULE
-  `forall a:int32. val a < 8380417 /\ val a > 8118528
+  `!a:int32. val a < 8380417 /\ val a > 8118528
    ==> bit 31 (word_add (word_sub a (word 8380416:int32)) (word 4294967295:int32))`;;
 
 (* Barrett equivalence: assembly and C decomposition formulas agree.
@@ -258,7 +258,7 @@ let WRAP_A0_NEGATIVE = BITBLAST_RULE
    approximation paths. Proved by case analysis on 17 output intervals
    using DIV_MONO to sandwich both LHS and RHS to the same constant. *)
 let BARRETT_INTERVAL_32 = prove(
-  `forall a lo hi k.
+  `!a lo hi k.
     lo <= a /\ a <= hi /\
     k * 262144 <= (2 * lo * 1074791425) DIV 4294967296 + 131072 /\
     (2 * hi * 1074791425) DIV 4294967296 + 131072 < (k + 1) * 262144 /\
@@ -290,7 +290,7 @@ let BARRETT_INTERVAL_32 = prove(
     MATCH_MP_TAC DIV_MONO THEN ASM_ARITH_TAC]]);;
 
 let BARRETT_EQUIV = prove(
-  `forall a. a < 8380417 ==>
+  `!a. a < 8380417 ==>
   ((2 * a * 1074791425) DIV 4294967296 + 131072) DIV 262144 =
   ((a + 127) DIV 128 * 1025 + 2097152) DIV 4194304`,
   GEN_TAC THEN DISCH_TAC THEN
@@ -324,7 +324,7 @@ let BARRETT_EQUIV = prove(
 (* ========================================================================= *)
 
 let ELEMENT_CORRECT = prove(
-  `forall a:int32 h:int32.
+  `!a:int32 h:int32.
      val a < 8380417 /\ val h <= 1
      ==> val(mldsa_use_hint_32_asm a h) = mldsa_use_hint_32_code (val a) (val h)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -389,14 +389,13 @@ let ELEMENT_CORRECT = prove(
 
 
 let ELEMENT_CORRECT_WORD = prove(
-  `forall a:int32 h:int32.
+  `!a:int32 h:int32.
      val a < 8380417 /\ val h <= 1
      ==> mldsa_use_hint_32_asm a h =
          word(mldsa_use_hint_32_code (val a) (val h))`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   GEN_REWRITE_TAC LAND_CONV [GSYM WORD_VAL] THEN
   AP_TERM_TAC THEN MP_TAC(SPECL [`a:int32`; `h:int32`] ELEMENT_CORRECT) THEN ASM_REWRITE_TAC[] THEN DISCH_THEN(fun th -> REWRITE_TAC[th]));;
-
 
 (* ========================================================================= *)
 (* FIPS 204 = code-aligned equivalence                                       *)
@@ -506,7 +505,7 @@ let DECOMPOSE_R1_NOWRAP_TAC =
   TRY DECOMPOSE_R1_LOWER_TAC THEN TRY DECOMPOSE_R1_UPPER_TAC;;
 
 let DECOMPOSE_32_R1_EQUIV = time prove(
-  `forall r. r < 8380417 ==>
+  `!r. r < 8380417 ==>
    (((r + 127) DIV 128 * 1025 + 2097152) DIV 4194304) MOD 16 =
    decompose_32_r1 r`,
   GEN_TAC THEN DISCH_TAC THEN
@@ -580,7 +579,7 @@ let DECOMPOSE_32_R1_EQUIV = time prove(
   cascade 0 intervals);;
 
 let R1_IS_DIV_LOWER = prove(
-  `forall r. r < 8380417 /\ r MOD 523776 * 2 <= 523776 /\
+  `!r. r < 8380417 /\ r MOD 523776 * 2 <= 523776 /\
        ~((&r:int) - &(r MOD 523776) = &8380416) ==>
    (((r + 127) DIV 128 * 1025 + 2097152) DIV 4194304) MOD 16 = r DIV 523776`,
   GEN_TAC THEN STRIP_TAC THEN
@@ -589,7 +588,7 @@ let R1_IS_DIV_LOWER = prove(
   REPEAT DISCH_TAC THEN ASM_REWRITE_TAC[]);;
 
 let R1_IS_DIV_PLUS1_UPPER = prove(
-  `forall r. r < 8380417 /\ ~(r MOD 523776 * 2 <= 523776) /\
+  `!r. r < 8380417 /\ ~(r MOD 523776 * 2 <= 523776) /\
        ~((&r:int) - (&(r MOD 523776) - &523776) = &8380416) ==>
    (((r + 127) DIV 128 * 1025 + 2097152) DIV 4194304) MOD 16 =
    r DIV 523776 + 1`,
@@ -641,7 +640,7 @@ let R0_SIGN_WRAP_TAC =
   ASM_ARITH_TAC;;
 
 let DECOMPOSE_32_R0_SIGN = time prove(
-  `forall r. r < 8380417 ==>
+  `!r. r < 8380417 ==>
     let a1 = (((r + 127) DIV 128 * 1025 + 2097152) DIV 4194304) MOD 16 in
     let a0':int = if (&r:int) - &a1 * &523776 > &4190208
                   then &r - &a1 * &523776 - &8380417
@@ -680,7 +679,7 @@ let DECOMPOSE_32_R0_SIGN = time prove(
   ));;
 
 let MLDSA_USE_HINT_32_EQUIV = prove(
-  `forall r h. r < 8380417 /\ h <= 1
+  `!r h. r < 8380417 /\ h <= 1
          ==> mldsa_use_hint_32 h r = mldsa_use_hint_32_code r h`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   REWRITE_TAC[MLDSA_USE_HINT_32_UNFOLD] THEN
@@ -698,23 +697,6 @@ let MLDSA_USE_HINT_32_EQUIV = prove(
   ASM_MESON_TAC[]);;
 
 (* ========================================================================= *)
-(* Strengthen-post utility for the FIPS-aligned correctness proof            *)
-(* ========================================================================= *)
-
-let ENSURES_STRENGTHEN_POST = prove(
-  `forall P (Q:armstate->bool) Q' R.
-     ensures arm P Q' R /\ (forall s. Q' s ==> Q s) ==> ensures arm P Q R`,
-  REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 MP_TAC ASSUME_TAC) THEN
-  REWRITE_TAC[ensures] THEN MATCH_MP_TAC MONO_FORALL THEN
-  X_GEN_TAC `s0:armstate` THEN MATCH_MP_TAC MONO_IMP THEN REWRITE_TAC[] THEN
-  MP_TAC(BETA_RULE(ISPECL [`arm`;
-    `\s':armstate. (Q':armstate->bool) s' /\ (R:armstate->armstate->bool) (s0:armstate) s'`;
-    `\s':armstate. (Q:armstate->bool) s' /\ (R:armstate->armstate->bool) (s0:armstate) s'`]
-    EVENTUALLY_MONO)) THEN
-  ANTS_TAC THENL [ASM_MESON_TAC[]; MESON_TAC[]]);;
-
-
-(* ========================================================================= *)
 (* Correctness (FIPS 204-aligned)                                            *)
 (* ========================================================================= *)
 
@@ -724,32 +706,31 @@ let ENSURES_STRENGTHEN_POST = prove(
    (decompose-style): the assembly executes regardless of input ranges,
    and only the FIPS-equivalence + output bound require the input bounds. *)
 let MLDSA_USE_HINT_32_CORRECT = prove
- (`forall b a h x y pc.
-    nonoverlapping (word pc, LENGTH mldsa_poly_use_hint_32_mc) (b, 1024) /\
-    nonoverlapping (b, 1024) (a, 1024) /\
-    nonoverlapping (b, 1024) (h, 1024)
+ (`!a h x y pc.
+    nonoverlapping (word pc, LENGTH mldsa_poly_use_hint_32_mc) (a, 1024) /\
+    nonoverlapping (a, 1024) (h, 1024)
     ==> ensures arm
           (\s. aligned_bytes_loaded s (word pc) mldsa_poly_use_hint_32_mc /\
                read PC s = word pc /\
-               C_ARGUMENTS [b; a; h] s /\
-               (forall i. i < 256 ==>
+               C_ARGUMENTS [a; h] s /\
+               (!i. i < 256 ==>
                  read(memory :> bytes32(word_add a (word(4 * i)))) s = x i) /\
-               (forall i. i < 256 ==>
+               (!i. i < 256 ==>
                  read(memory :> bytes32(word_add h (word(4 * i)))) s = y i))
           (\s. read PC s = word(pc + LENGTH mldsa_poly_use_hint_32_mc - 4) /\
-               ((forall i. i < 256 ==> val(x i:int32) < 8380417) /\
-                (forall i. i < 256 ==> val(y i:int32) <= 1)
-                ==> (forall i. i < 256 ==>
-                      read(memory :> bytes32(word_add b (word(4 * i)))) s =
+               ((!i. i < 256 ==> val(x i:int32) < 8380417) /\
+                (!i. i < 256 ==> val(y i:int32) <= 1)
+                ==> (!i. i < 256 ==>
+                      read(memory :> bytes32(word_add a (word(4 * i)))) s =
                         word(mldsa_use_hint_32 (val(y i)) (val(x i)))) /\
-                    (forall i. i < 256 ==>
+                    (!i. i < 256 ==>
                       val(read(memory :> bytes32
-                        (word_add b (word(4 * i)))) s) < 16)))
+                        (word_add a (word(4 * i)))) s) < 16)))
           (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
-           MAYCHANGE [memory :> bytes(b, 1024)])`,
+           MAYCHANGE [memory :> bytes(a, 1024)])`,
 
   MAP_EVERY X_GEN_TAC
-    [`b:int64`; `a:int64`; `h:int64`;
+    [`a:int64`; `h:int64`;
      `x:num->int32`; `y:num->int32`; `pc:num`] THEN
   REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; C_ARGUMENTS;
               NONOVERLAPPING_CLAUSES; ALL;
@@ -772,9 +753,11 @@ let MLDSA_USE_HINT_32_CORRECT = prove
   DISCARD_MATCHING_ASSUMPTIONS [`read (memory :> bytes32 a) s = x`] THEN
 
   (* Simulate 878 instructions (the assembly is bound-independent). *)
-  MAP_EVERY (fun n -> ARM_STEPS_TAC MLDSA_USE_HINT_32_EXEC [n] THEN
-                      SIMD_SIMPLIFY_TAC[])
-        (1--878) THEN
+  (let step = ARM_STEPS_TAC MLDSA_USE_HINT_32_EXEC
+   and simplify = SIMD_SIMPLIFY_TAC[] in
+   MAP_EVERY (fun n -> step [n] THEN
+                      simplify)
+        (1--878)) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
 
   (* Pick up the postcondition's input-bound antecedents
@@ -797,7 +780,7 @@ let MLDSA_USE_HINT_32_CORRECT = prove
   REWRITE_TAC[WORD_SUBWORD_AND; WORD_SUBWORD_OR] THEN
   let WSN_TAC = REWRITE_TAC(map (fun n -> prove(
     subst [mk_small_numeral n, `n:num`]
-      `forall x:int128. word_subword(word_not x) (n,32):int32 = word_not(word_subword x (n,32))`,
+      `!x:int128. word_subword(word_not x) (n,32):int32 = word_not(word_subword x (n,32))`,
     GEN_TAC THEN MATCH_MP_TAC WORD_SUBWORD_NOT THEN
     REWRITE_TAC[DIMINDEX_32; DIMINDEX_128] THEN ARITH_TAC)) [0;32;64;96]) in
   WSN_TAC THEN
@@ -816,15 +799,10 @@ let MLDSA_USE_HINT_32_CORRECT = prove
     (ONCE_REWRITE_RULE[WORD_OR_SYM] EC_DEEP) in
 
   (* Pre-rewrite mldsa_use_hint_32 -> _code via the equivalence at all
-     occurrences in the goal. IMP_REWRITE_TAC handles the conditional lemma
-     and leaves index-bound side conditions (i < 256) which we close
-     uniformly via ARITH below. *)
+     occurrences. Then split into per-element leaves: FIPS-eq via EC_FINAL,
+     val<16 via direct MOD reduction on mldsa_use_hint_32_code. Index-bound
+     side conditions left over from IMP_REWRITE_TAC close via ARITH. *)
   REPEAT (IMP_REWRITE_TAC[MLDSA_USE_HINT_32_EQUIV]) THEN
-
-  (* Split into per-element leaf goals (FIPS-eq + val<16) plus index-bound
-     side conditions left over from IMP_REWRITE_TAC. Each FIPS-eq leaf is
-     closed by EC_FINAL; each val<16 leaf is closed by reducing val(word ..)
-     to MOD via VAL_WORD then bounding mldsa_use_hint_32_code < 16. *)
   REPEAT CONJ_TAC THEN
   (FIRST [
     MATCH_MP_TAC EC_FINAL THEN CONJ_TAC THEN
@@ -843,35 +821,34 @@ let MLDSA_USE_HINT_32_CORRECT = prove
 (* Public subroutine correctness (FIPS 204-aligned)                          *)
 (* ========================================================================= *)
 
-(* Subroutine form: derives directly from MLDSA_USE_HINT_32_CORRECT by adding
-   the X30 -> RET return wiring via ARM_ADD_RETURN_NOSTACK_TAC. The bound
-   antecedents inside the postcondition pass through unchanged (decompose
-   pattern). *)
+(* Subroutine form: derives directly from MLDSA_USE_HINT_32_CORRECT
+   by adding the X30 -> RET return wiring via ARM_ADD_RETURN_NOSTACK_TAC. The
+   bound antecedents inside the postcondition pass through unchanged
+   (decompose pattern). *)
 let MLDSA_USE_HINT_32_SUBROUTINE_CORRECT = prove
- (`forall b a h x y pc returnaddress.
-    nonoverlapping (word pc, LENGTH mldsa_poly_use_hint_32_mc) (b, 1024) /\
-    nonoverlapping (b, 1024) (a, 1024) /\
-    nonoverlapping (b, 1024) (h, 1024)
+ (`!a h x y pc returnaddress.
+    nonoverlapping (word pc, LENGTH mldsa_poly_use_hint_32_mc) (a, 1024) /\
+    nonoverlapping (a, 1024) (h, 1024)
     ==> ensures arm
           (\s. aligned_bytes_loaded s (word pc) mldsa_poly_use_hint_32_mc /\
                read PC s = word pc /\
                read X30 s = returnaddress /\
-               C_ARGUMENTS [b; a; h] s /\
-               (forall i. i < 256 ==>
+               C_ARGUMENTS [a; h] s /\
+               (!i. i < 256 ==>
                  read(memory :> bytes32(word_add a (word(4 * i)))) s = x i) /\
-               (forall i. i < 256 ==>
+               (!i. i < 256 ==>
                  read(memory :> bytes32(word_add h (word(4 * i)))) s = y i))
           (\s. read PC s = returnaddress /\
-               ((forall i. i < 256 ==> val(x i:int32) < 8380417) /\
-                (forall i. i < 256 ==> val(y i:int32) <= 1)
-                ==> (forall i. i < 256 ==>
-                      read(memory :> bytes32(word_add b (word(4 * i)))) s =
+               ((!i. i < 256 ==> val(x i:int32) < 8380417) /\
+                (!i. i < 256 ==> val(y i:int32) <= 1)
+                ==> (!i. i < 256 ==>
+                      read(memory :> bytes32(word_add a (word(4 * i)))) s =
                         word(mldsa_use_hint_32 (val(y i)) (val(x i)))) /\
-                    (forall i. i < 256 ==>
+                    (!i. i < 256 ==>
                       val(read(memory :> bytes32
-                        (word_add b (word(4 * i)))) s) < 16)))
+                        (word_add a (word(4 * i)))) s) < 16)))
           (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
-           MAYCHANGE [memory :> bytes(b, 1024)])`,
+           MAYCHANGE [memory :> bytes(a, 1024)])`,
   REWRITE_TAC[fst MLDSA_USE_HINT_32_EXEC] THEN
   CONV_TAC NUM_REDUCE_CONV THEN
   ARM_ADD_RETURN_NOSTACK_TAC MLDSA_USE_HINT_32_EXEC
@@ -896,26 +873,24 @@ let full_spec,public_vars = mk_safety_spec
 
 let MLDSA_USE_HINT_32_SUBROUTINE_SAFE = time prove
  (`exists f_events.
-       forall e b a h pc returnaddress.
-           nonoverlapping (word pc,LENGTH mldsa_poly_use_hint_32_mc) (b,1024) /\
-           nonoverlapping (b,1024) (a,1024) /\
-           nonoverlapping (b,1024) (h,1024)
+       forall e a h pc returnaddress.
+           nonoverlapping (word pc,LENGTH mldsa_poly_use_hint_32_mc) (a,1024) /\
+           nonoverlapping (a,1024) (h,1024)
            ==> ensures arm
                (\s.
                     aligned_bytes_loaded s (word pc)
                     mldsa_poly_use_hint_32_mc /\
                     read PC s = word pc /\
                     read X30 s = returnaddress /\
-                    C_ARGUMENTS [b; a; h] s /\
+                    C_ARGUMENTS [a; h] s /\
                     read events s = e)
                (\s.
                     read PC s = returnaddress /\
                     (exists e2.
                          read events s = APPEND e2 e /\
-                         e2 = f_events a h b pc returnaddress /\
-                         memaccess_inbounds e2 [a,1024; h,1024; b,1024]
-                         [b,1024]))
+                         e2 = f_events h a pc returnaddress /\
+                         memaccess_inbounds e2 [a,1024; h,1024]
+                         [a,1024]))
                (\s s'. true)`,
   ASSERT_CONCL_TAC full_spec THEN
   PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars MLDSA_USE_HINT_32_EXEC);;
-

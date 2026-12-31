@@ -258,6 +258,7 @@ let mlkem_unpack_mc =
                            (* VMOVDQA (Memop Word256 (%% (rdi,448))) (%_% ymm7) *)
   0xc5; 0x7d; 0x7f; 0x9f; 0xe0; 0x01; 0x00; 0x00;
                            (* VMOVDQA (Memop Word256 (%% (rdi,480))) (%_% ymm11) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -285,21 +286,24 @@ let unpermute_list = new_definition
 let MLKEM_UNPACK_CORRECT = prove(
     `forall a (l:int16 list) pc.
         aligned 32 a /\
-        nonoverlapping (word pc, 754) (a, 512)
+        nonoverlapping (word pc, 757) (a, 512)
         ==> ensures x86
              (\s. bytes_loaded s (word pc) (BUTLAST mlkem_unpack_tmc) /\
                   read RIP s = word pc /\
                   C_ARGUMENTS [a] s /\
                   read (memory :> bytes(a, 512)) s = num_of_wordlist l)
-             (\s. read RIP s = word (pc + 754) /\
+             (\s. read RIP s = word (pc + 757) /\
                   (LENGTH l = 256
                    ==> read(memory :> bytes(a, 512)) s =
                        num_of_wordlist (unpermute_list l)))
              (MAYCHANGE [events] ,,
               MAYCHANGE [memory :> bytes(a, 512)] ,,
               MAYCHANGE [RIP] ,, MAYCHANGE [RAX] ,,
-              MAYCHANGE [ZMM3; ZMM4; ZMM5; ZMM6; ZMM7; ZMM8; ZMM9; ZMM10; ZMM11])`,
+              MAYCHANGE [ZMM3; ZMM4; ZMM5; ZMM6; ZMM7; ZMM8; ZMM9; ZMM10; ZMM11] ,,
+              MAYCHANGE [ZMM0 :> tophalf; ZMM1 :> tophalf; ZMM2 :> tophalf; ZMM12 :> tophalf; ZMM13 :> tophalf; ZMM14 :> tophalf; ZMM15 :> tophalf] ,,
+              MAYCHANGE [ZMM0 :> bottomhalf :> tophalf; ZMM1 :> bottomhalf :> tophalf; ZMM2 :> bottomhalf :> tophalf; ZMM12 :> bottomhalf :> tophalf; ZMM13 :> bottomhalf :> tophalf; ZMM14 :> bottomhalf :> tophalf; ZMM15 :> bottomhalf :> tophalf])`,
 
+  X86_VZEROUPPER_QUARTERS_TAC(
   MAP_EVERY X_GEN_TAC [`a:int64`; `l:int16 list`; `pc:num`] THEN
   REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; C_ARGUMENTS;
               NONOVERLAPPING_CLAUSES] THEN
@@ -309,7 +313,7 @@ let MLKEM_UNPACK_CORRECT = prove(
 
   ASM_CASES_TAC `LENGTH(l:int16 list) = 256` THENL
    [ASM_REWRITE_TAC[] THEN ENSURES_INIT_TAC "s0";
-    X86_SIM_TAC mlkem_unpack_TMC_EXEC (1--128)] THEN
+    X86_SIM_TAC mlkem_unpack_TMC_EXEC (1--129)] THEN
 
   UNDISCH_TAC
    `read(memory :> bytes(a,512)) s0 = num_of_wordlist(l:int16 list)` THEN
@@ -329,7 +333,7 @@ let MLKEM_UNPACK_CORRECT = prove(
   MAP_EVERY (fun n ->
     X86_STEPS_TAC mlkem_unpack_TMC_EXEC [n] THEN
     SIMD_SIMPLIFY_TAC[])
-   (1--128) THEN
+   (1--129) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
 
   REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o
@@ -356,7 +360,7 @@ let MLKEM_UNPACK_CORRECT = prove(
     GEN_REWRITE_CONV I [BITVAL_CLAUSES; OR_CLAUSES; AND_CLAUSES])) THEN
   ASM_REWRITE_TAC[] THEN
   REWRITE_TAC[GSYM REAL_OF_NUM_CLAUSES] THEN
-  ABBREV_TAC `twae = &2:real` THEN REAL_ARITH_TAC);;
+  ABBREV_TAC `twae = &2:real` THEN REAL_ARITH_TAC));;
 
 
 let MLKEM_UNPACK_NOIBT_SUBROUTINE_CORRECT = prove(

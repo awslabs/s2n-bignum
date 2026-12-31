@@ -1120,12 +1120,12 @@ extern void mldsa_nttunpack(int32_t a[256]);
 extern uint32_t mldsa_rej_uniform_VARIABLE_TIME_x86(int32_t r[256], const uint8_t buf[840], const uint64_t table[256]);
 
 /* Pointwise multiplication of polynomials in NTT domain (Montgomery form) for ML-DSA */
-/* Inputs a[256], b[256] (signed 32-bit words); output r[256] (signed 32-bit words) */
-extern void mldsa_pointwise(int32_t r[256], const int32_t a[256], const int32_t b[256]);
+/* Inputs a[256], b[256] (signed 32-bit words); output a[256] (signed 32-bit words, in place) */
+extern void mldsa_pointwise(int32_t a[256], const int32_t b[256]);
 
 /* Pointwise multiplication of polynomials in NTT domain (Montgomery form) for ML-DSA, x86 version */
-/* Inputs a[256], b[256], qdata[16] (signed 32-bit words); output c[256] (signed 32-bit words) */
-extern void mldsa_pointwise_x86(int32_t c[256], const int32_t a[256], const int32_t b[256], const int32_t qdata[16]);
+/* Inputs a[256], b[256], qdata[16] (signed 32-bit words); output a[256] (signed 32-bit words, in place) */
+extern void mldsa_pointwise_x86(int32_t a[256], const int32_t b[256], const int32_t qdata[16]);
 
 /* Pointwise multiplication with accumulation for ML-DSA L4 */
 /* Inputs a[1024], b[1024] (signed 32-bit words); output r[256] (signed 32-bit words) */
@@ -1156,7 +1156,7 @@ extern void mldsa_caddq(int32_t a[256]);
 
 /* Infinity-norm check of polynomial coefficients for ML-DSA */
 /* Returns 1 if any coefficient has absolute value >= bound, 0 otherwise */
-/* Input a[256] (signed 32-bit words), bound (unsigned 32-bit); output function return */
+/* Input a[256] (signed 32-bit words), bound (0 <= bound < 2^31); output function return */
 extern uint64_t mldsa_chknorm(const int32_t a[256], uint64_t bound);
 
 /* Coefficient decomposition for ML-DSA (GAMMA2 = (Q-1)/32, parameter sets 65/87) */
@@ -1188,31 +1188,19 @@ extern void mldsa_polyz_unpack_19_x86(int32_t r[256], const uint8_t b[640]);
 extern void mldsa_reduce(int32_t a[256]);
 
 /* Use hint to correct high bits of decomposition for ML-DSA (parameter sets 65/87) */
-/* The x86 variant operates in place on a[256]; the ARM variant writes b[256] */
-#ifdef __x86_64__
 /* Inputs a[256], h[256] (signed 32-bit words); output a[256] (signed 32-bit words, in place) */
 extern void mldsa_poly_use_hint_32(int32_t a[256], const int32_t h[256]);
-#else
-/* Inputs a[256], h[256] (signed 32-bit words); output b[256] (signed 32-bit words) */
-extern void mldsa_poly_use_hint_32(int32_t b[256], const int32_t a[256], const int32_t h[256]);
-#endif
 
 /* Use hint to correct high bits of decomposition for ML-DSA (parameter set 44) */
-/* The x86 variant operates in place on a[256]; the ARM variant writes b[256] */
-#ifdef __x86_64__
 /* Inputs a[256], h[256] (signed 32-bit words); output a[256] (signed 32-bit words, in place) */
 extern void mldsa_poly_use_hint_88(int32_t a[256], const int32_t h[256]);
-#else
-/* Inputs a[256], h[256] (signed 32-bit words); output b[256] (signed 32-bit words) */
-extern void mldsa_poly_use_hint_88(int32_t b[256], const int32_t a[256], const int32_t h[256]);
-#endif
 
 /* Rejection sampling for ML-DSA secret key (eta = 2; parameter sets 44/87) */
 /* The x86 (AVX2) backend has a divergent interface from the Arm (NEON) one: */
 /* x86 reads a fixed-size input buffer and a 2048-byte table, so it uses an */
 /* _x86-suffixed symbol; Arm takes a variable buflen and a 4096-byte table. */
 /* Inputs buf[buflen], buflen, table[4096] (uint8_t); output r[256] (signed 32-bit words) */
-extern uint64_t mldsa_rej_uniform_eta2_VARIABLE_TIME(int32_t r[256], const uint8_t *buf, unsigned buflen, const uint8_t table[4096]);
+extern uint64_t mldsa_rej_uniform_eta2_VARIABLE_TIME(int32_t r[256], const uint8_t *buf, uint64_t buflen, const uint8_t table[4096]);
 /* Inputs buf[136], table[2048] (uint8_t); output r[256] (signed 32-bit words) */
 extern uint64_t mldsa_rej_uniform_eta2_VARIABLE_TIME_x86(int32_t r[256], const uint8_t buf[136], const uint8_t table[2048]);
 
@@ -1221,7 +1209,7 @@ extern uint64_t mldsa_rej_uniform_eta2_VARIABLE_TIME_x86(int32_t r[256], const u
 /* x86 reads a fixed-size input buffer and a 2048-byte table, so it uses an */
 /* _x86-suffixed symbol; Arm takes a variable buflen and a 4096-byte table. */
 /* Inputs buf[buflen], buflen, table[4096] (uint8_t); output r[256] (signed 32-bit words) */
-extern uint64_t mldsa_rej_uniform_eta4_VARIABLE_TIME(int32_t r[256], const uint8_t *buf, unsigned buflen, const uint8_t table[4096]);
+extern uint64_t mldsa_rej_uniform_eta4_VARIABLE_TIME(int32_t r[256], const uint8_t *buf, uint64_t buflen, const uint8_t table[4096]);
 /* Inputs buf[272], table[2048] (uint8_t); output r[256] (signed 32-bit words) */
 extern uint64_t mldsa_rej_uniform_eta4_VARIABLE_TIME_x86(int32_t r[256], const uint8_t buf[272], const uint8_t table[2048]);
 
@@ -1240,6 +1228,70 @@ extern void mlkem_basemul_k3(int16_t r[256],const int16_t a[768],const int16_t b
 /* Scalar product of 4-element polynomial vectors in NTT domain, with mulcache */
 /* Inputs a[1024], b[1024], bt[512] (signed 16-bit words); output r[256] (signed 16-bit words) */
 extern void mlkem_basemul_k4(int16_t r[256],const int16_t a[1024],const int16_t b[1024],const int16_t bt[512]);
+
+/* Compress ML-KEM polynomial coefficients to 4 bits (Compress_4 of FIPS 203) and pack them, x86 version */
+/* Inputs a[256] (signed 16-bit words), data[32] (bytes); output r[128] (bytes) */
+extern void mlkem_compress_d4_x86(uint8_t r[128],const int16_t a[256],const uint8_t data[32]);
+
+/* Compress ML-KEM polynomial coefficients to 5 bits (Compress_5 of FIPS 203) and pack them, x86 version */
+/* Inputs a[256] (signed 16-bit words), data[32] (bytes); output r[160] (bytes) */
+extern void mlkem_compress_d5_x86(uint8_t r[160],const int16_t a[256],const uint8_t data[32]);
+
+/* Compress ML-KEM polynomial coefficients to 10 bits (Compress_10 of FIPS 203) and pack them, x86 version */
+/* Inputs a[256] (signed 16-bit words), data[32] (bytes); output r[320] (bytes) */
+extern void mlkem_compress_d10_x86(uint8_t r[320],const int16_t a[256],const uint8_t data[32]);
+
+/* Compress ML-KEM polynomial coefficients to 11 bits (Compress_11 of FIPS 203) and pack them, x86 version */
+/* Inputs a[256] (signed 16-bit words), data[64] (bytes); output r[352] (bytes) */
+extern void mlkem_compress_d11_x86(uint8_t r[352],const int16_t a[256],const uint8_t data[64]);
+
+/* Unpack 4-bit ML-KEM polynomial coefficients and decompress them (Decompress_4 of FIPS 203), x86 version */
+/* Inputs a[128] (bytes), data[32] (bytes); output r[256] (signed 16-bit words) */
+extern void mlkem_decompress_d4_x86(int16_t r[256],const uint8_t a[128],const uint8_t data[32]);
+
+/* Unpack 5-bit ML-KEM polynomial coefficients and decompress them (Decompress_5 of FIPS 203), x86 version */
+/* Inputs a[160] (bytes), data[96] (bytes); output r[256] (signed 16-bit words) */
+extern void mlkem_decompress_d5_x86(int16_t r[256],const uint8_t a[160],const uint8_t data[96]);
+
+/* Unpack 10-bit ML-KEM polynomial coefficients and decompress them (Decompress_10 of FIPS 203), x86 version */
+/* Inputs a[320] (bytes), data[32] (bytes); output r[256] (signed 16-bit words) */
+extern void mlkem_decompress_d10_x86(int16_t r[256],const uint8_t a[320],const uint8_t data[32]);
+
+/* Unpack 11-bit ML-KEM polynomial coefficients and decompress them (Decompress_11 of FIPS 203), x86 version */
+/* Inputs a[352] (bytes), data[128] (bytes); output r[256] (signed 16-bit words) */
+extern void mlkem_decompress_d11_x86(int16_t r[256],const uint8_t a[352],const uint8_t data[128]);
+
+/* Compress ML-KEM polynomial coefficients to 4 bits (Compress_4 of FIPS 203) and pack them, ARM version */
+/* Input a[256] (signed 16-bit words); output r[128] (bytes) */
+extern void mlkem_compress_d4_arm(uint8_t r[128],const int16_t a[256]);
+
+/* Compress ML-KEM polynomial coefficients to 5 bits (Compress_5 of FIPS 203) and pack them, ARM version */
+/* Inputs a[256] (signed 16-bit words), table[32] (bytes); output r[160] (bytes) */
+extern void mlkem_compress_d5_arm(uint8_t r[160],const int16_t a[256],const uint8_t table[32]);
+
+/* Compress ML-KEM polynomial coefficients to 10 bits (Compress_10 of FIPS 203) and pack them, ARM version */
+/* Input a[256] (signed 16-bit words); output r[320] (bytes) */
+extern void mlkem_compress_d10_arm(uint8_t r[320],const int16_t a[256]);
+
+/* Compress ML-KEM polynomial coefficients to 11 bits (Compress_11 of FIPS 203) and pack them, ARM version */
+/* Input a[256] (signed 16-bit words); output r[352] (bytes) */
+extern void mlkem_compress_d11_arm(uint8_t r[352],const int16_t a[256]);
+
+/* Unpack 4-bit ML-KEM polynomial coefficients and decompress them (Decompress_4 of FIPS 203), ARM version */
+/* Inputs a[128] (bytes), table[32] (bytes); output r[256] (signed 16-bit words) */
+extern void mlkem_decompress_d4_arm(int16_t r[256],const uint8_t a[128],const uint8_t table[32]);
+
+/* Unpack 5-bit ML-KEM polynomial coefficients and decompress them (Decompress_5 of FIPS 203), ARM version */
+/* Inputs a[160] (bytes), table[112] (bytes); output r[256] (signed 16-bit words) */
+extern void mlkem_decompress_d5_arm(int16_t r[256],const uint8_t a[160],const uint8_t table[112]);
+
+/* Unpack 10-bit ML-KEM polynomial coefficients and decompress them (Decompress_10 of FIPS 203), ARM version */
+/* Inputs a[320] (bytes), table[80] (bytes); output r[256] (signed 16-bit words) */
+extern void mlkem_decompress_d10_arm(int16_t r[256],const uint8_t a[320],const uint8_t table[80]);
+
+/* Unpack 11-bit ML-KEM polynomial coefficients and decompress them (Decompress_11 of FIPS 203), ARM version */
+/* Inputs a[352] (bytes), table[112] (bytes); output r[256] (signed 16-bit words) */
+extern void mlkem_decompress_d11_arm(int16_t r[256],const uint8_t a[352],const uint8_t table[112]);
 
 /* Inverse number-theoretic transform from ML-KEM */
 /* Input a[256] (signed 16-bit words), z_01234[80] (signed 16-bit words), z_56[384] (signed 16-bit words); output a[256] (signed 16-bit words) */
@@ -1269,7 +1321,8 @@ extern void mlkem_ntt(int16_t a[256],const int16_t z_01234[80],const int16_t z_5
 /* Input a[256] (signed 16-bit words); output a[256] (signed 16-bit words) */
 extern void mlkem_reduce(int16_t a[256]);
 
-/* Unpack ML-KEM polynomial coefficients */
+/* Unpack ML-KEM polynomial coefficients from 12-bit numbers (inverse of mlkem_tobytes) */
+/* Output order is natural on ARM, the permuted order of the x86 ML-KEM functions on x86 */
 /* Input a[384] (bytes); output r[256] (signed 16-bit words) */
 extern void mlkem_frombytes(int16_t r[256],const uint8_t a[384]);
 

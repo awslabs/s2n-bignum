@@ -846,6 +846,51 @@ uint8_t mlkem_rej_uniform_table[] =
   0,  1,  2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12, 13, 14, 15   // 255
 };
 
+#ifdef __aarch64__
+// Constant tables for the ARM ML-KEM compression and decompression functions.
+// These are taken with no semantic change from the mlkem-native files
+// "mlkem/src/native/aarch64/src/{compress_d5,decompress_d*}_table.c"
+
+static const uint8_t mlkem_compress_d5_table[32] __attribute__((aligned(16))) =
+{ 0x3b, 0x01, 0x3b, 0x01, 0x3b, 0x01, 0x3b, 0x01, 0x3b, 0x01, 0x3b, 0x01, 0x3b, 0x01, 0x3b, 0x01,
+  0x00, 0x01, 0x02, 0x03, 0x04, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x04, 0x08, 0x09, 0x0a, 0x0b, 0x0c
+};
+
+static const uint8_t mlkem_decompress_d4_table[32] __attribute__((aligned(16))) =
+{ 0x00, 0xd0, 0xa0, 0x70, 0x40, 0x10, 0xe0, 0xb0, 0x81, 0x51, 0x21, 0xf1, 0xc1, 0x91, 0x61, 0x31,
+  0x00, 0x00, 0x01, 0x02, 0x03, 0x04, 0x04, 0x05, 0x06, 0x07, 0x08, 0x08, 0x09, 0x0a, 0x0b, 0x0c
+};
+
+static const uint8_t mlkem_decompress_d5_table[112] __attribute__((aligned(16))) =
+{ 0x00, 0x01, 0x00, 0x01, 0x01, 0x02, 0x01, 0x02, 0x02, 0x03, 0x03, 0x04, 0x03, 0x04, 0x04, 0x05,
+  0x05, 0x06, 0x05, 0x06, 0x06, 0x07, 0x06, 0x07, 0x07, 0x08, 0x08, 0x09, 0x08, 0x09, 0x09, 0x0a,
+  0x0a, 0x0b, 0x0a, 0x0b, 0x0b, 0x0c, 0x0b, 0x0c, 0x0c, 0x0d, 0x0d, 0x0e, 0x0d, 0x0e, 0x0e, 0x0f,
+  0x0b, 0x0c, 0x0b, 0x0c, 0x0c, 0x0d, 0x0c, 0x0d, 0x0d, 0x0e, 0x0e, 0x0f, 0x0e, 0x0f, 0x0f, 0x10,
+  0x07, 0x00, 0x02, 0x00, 0x05, 0x00, 0x00, 0x00, 0x03, 0x00, 0x06, 0x00, 0x01, 0x00, 0x04, 0x00,
+  0x80, 0x0f, 0x80, 0x0f, 0x80, 0x0f, 0x80, 0x0f, 0x80, 0x0f, 0x80, 0x0f, 0x80, 0x0f, 0x80, 0x0f,
+  0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68
+};
+
+static const uint8_t mlkem_decompress_d10_table[80] __attribute__((aligned(16))) =
+{ 0x00, 0x01, 0x01, 0x02, 0x02, 0x03, 0x03, 0x04, 0x05, 0x06, 0x06, 0x07, 0x07, 0x08, 0x08, 0x09,
+  0x06, 0x07, 0x07, 0x08, 0x08, 0x09, 0x09, 0x0a, 0x0b, 0x0c, 0x0c, 0x0d, 0x0d, 0x0e, 0x0e, 0x0f,
+  0x02, 0x00, 0x00, 0x00, 0xfe, 0xff, 0xfc, 0xff, 0x02, 0x00, 0x00, 0x00, 0xfe, 0xff, 0xfc, 0xff,
+  0xfc, 0x0f, 0xfc, 0x0f, 0xfc, 0x0f, 0xfc, 0x0f, 0xfc, 0x0f, 0xfc, 0x0f, 0xfc, 0x0f, 0xfc, 0x0f,
+  0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68
+};
+
+static const uint8_t mlkem_decompress_d11_table[112] __attribute__((aligned(16))) =
+{ 0x00, 0x01, 0x01, 0x02, 0x02, 0x03, 0x04, 0x05, 0x05, 0x06, 0x06, 0x07, 0x08, 0x09, 0x09, 0x0a,
+  0x02, 0x03, 0x03, 0x04, 0x04, 0x05, 0x06, 0x07, 0x07, 0x08, 0x08, 0x09, 0x0a, 0x0b, 0x0b, 0x0c,
+  0x05, 0x06, 0x06, 0x07, 0x07, 0x08, 0x09, 0x0a, 0x0a, 0x0b, 0x0b, 0x0c, 0x0d, 0x0e, 0x0e, 0x0f,
+  0x07, 0x08, 0x08, 0x09, 0x09, 0x0a, 0x0b, 0x0c, 0x0c, 0x0d, 0x0d, 0x0e, 0x0f, 0x10, 0x10, 0x11,
+  0x01, 0x00, 0xfe, 0xff, 0xfc, 0xff, 0x00, 0x00, 0xfd, 0xff, 0xfc, 0xff, 0xff, 0xff, 0xfc, 0xff,
+  0xfe, 0x0f, 0xfe, 0x0f, 0xfc, 0x1f, 0xfe, 0x0f, 0xfe, 0x0f, 0xf8, 0x3f, 0xfe, 0x0f, 0xfe, 0x0f,
+  0x08, 0x68, 0x08, 0x68, 0x04, 0x34, 0x08, 0x68, 0x08, 0x68, 0x02, 0x1a, 0x08, 0x68, 0x08, 0x68
+};
+
+#endif
+
 #ifdef __x86_64__
 // Constant lookup table for ML-DSA rejection sampling.  Matches the byte-list
 // table in x86/proofs/mldsa_rej_uniform_table.ml (256 entries, 8 bytes each =
@@ -1665,8 +1710,8 @@ static int32_t mldsa_zetas[256] = {
 
 #ifdef __x86_64__
 // Complete AVX2 data structure for x86 MLDSA assembly (624 int32_t elements)
-// Based on mldsa-native consts.c structure and reference Dilithium AVX2
-// https://github.com/pq-crystals/dilithium/blob/master/avx2/consts.c
+// Copied from mld_qdata in mldsa-native mldsa/src/native/x86_64/src/consts.c
+// (commit 06583155, Barrett multiplication in the AVX2 NTTs)
 static int32_t __attribute__((aligned(32))) mldsa_avx2_data[624] = {
     // Offset 0-7: 8XQ (8 copies of MLDSA_Q = 8380417)
     8380417, 8380417, 8380417, 8380417, 8380417, 8380417, 8380417, 8380417,
@@ -1680,79 +1725,84 @@ static int32_t __attribute__((aligned(32))) mldsa_avx2_data[624] = {
     // Offset 24-31: 8XDIV (8 copies of 41978)
     41978, 41978, 41978, 41978, 41978, 41978, 41978, 41978,
 
-    // Offset 32-327: ZETAS_QINV (Montgomery form zetas, 296 elements)
-    -151046689,
-    1830765815, -1929875198, -1927777021, 1640767044, 1477910808, 1612161320, 1640734244, 308362795,
-    308362795, 308362795, 308362795, -1815525077, -1815525077, -1815525077, -1815525077,
-    -1374673747, -1374673747, -1374673747, -1374673747, -1091570561, -1091570561, -1091570561,
-    -1091570561, -1929495947, -1929495947, -1929495947, -1929495947, 515185417, 515185417,
-    515185417, 515185417, -285697463, -285697463, -285697463, -285697463, 625853735, 625853735,
-    625853735, 625853735, 1727305304, 1727305304, 2082316400, 2082316400, -1364982364, -1364982364,
-    858240904, 858240904, 1806278032, 1806278032, 222489248, 222489248, -346752664, -346752664,
-    684667771, 684667771, 1654287830, 1654287830, -878576921, -878576921, -1257667337, -1257667337,
-    -748618600, -748618600, 329347125, 329347125, 1837364258, 1837364258, -1443016191, -1443016191,
-    -1170414139, -1170414139, -1846138265, -1631226336, -1404529459, 1838055109, 1594295555,
-    -1076973524, -1898723372, -594436433, -202001019, -475984260, -561427818, 1797021249,
-    -1061813248, 2059733581, -1661512036, -1104976547, -1750224323, -901666090, 418987550,
-    1831915353, -1925356481, 992097815, 879957084, 2024403852, 1484874664, -1636082790, -285388938,
-    -1983539117, -1495136972, -950076368, -1714807468, -952438995, -1574918427, 1350681039,
-    -2143979939, 1599739335, -1285853323, -993005454, -1440787840, 568627424, -783134478,
-    -588790216, 289871779, -1262003603, 2135294594, -1018755525, -889861155, 1665705315, 1321868265,
-    1225434135, -1784632064, 666258756, 675310538, -1555941048, -1999506068, -1499481951,
-    -695180180, -1375177022, 1777179795, 334803717, -178766299, -518252220, 1957047970, 1146323031,
-    -654783359, -1974159335, 1651689966, 140455867, -1039411342, 1955560694, 1529189038,
-    -2131021878, -247357819, 1518161567, -86965173, 1708872713, 1787797779, 1638590967, -120646188,
-    -1669960606, -916321552, 1155548552, 2143745726, 1210558298, -1261461890, -318346816, 628664287,
-    -1729304568, 1422575624, 1424130038, -1185330464, 235321234, 168022240, 1206536194, 985155484,
-    -894060583, -898413, -1363460238, -605900043, 2027833504, 14253662, 1014493059, 863641633,
-    1819892093, 2124962073, -1223601433, -1920467227, -1637785316, -1536588520, 694382729,
-    235104446, -1045062172, 831969619, -300448763, 756955444, -260312805, 1554794072, 1339088280,
-    -2040058690, -853476187, -2047270596, -1723816713, -1591599803, -440824168, 1119856484,
-    1544891539, 155290192, -973777462, 991903578, 912367099, -44694137, 1176904444, -421552614,
-    -818371958, 1747917558, -325927722, 908452108, 1851023419, -1176751719, -1354528380, -72690498,
-    -314284737, 985022747, 963438279, -1078959975, 604552167, -1021949428, 608791570, 173440395,
-    -2126092136, -1316619236, -1039370342, 6087993, -110126092, 565464272, -1758099917, -1600929361,
-    879867909, -1809756372, 400711272, 1363007700, 30313375, -326425360, 1683520342, -517299994,
-    2027935492, -1372618620, 128353682, -1123881663, 137583815, -635454918, -642772911, 45766801,
-    671509323, -2070602178, 419615363, 1216882040, -270590488, -1276805128, 371462360, -1357098057,
-    -384158533, 827959816, -596344473, 702390549, -279505433, -260424530, -71875110, -1208667171,
-    -1499603926, 2036925262, -540420426, 746144248, -1420958686, 2032221021, 1904936414, 1257750362,
-    1926727420, 1931587462, 1258381762, 885133339, 1629985060, 1967222129, 6363718, -1287922800,
-    1136965286, 1779436847, 1116720494, 1042326957, 1405999311, 713994583, 940195359, -1542497137,
-    2061661095, -883155599, 1726753853, -1547952704, 394851342, 283780712, 776003547, 1123958025,
-    201262505, 1934038751, 374860238,
+    // Offset 32-327: ZETAS_TWISTED (round(z * 2^32 / Q) for the Barrett
+    // layers, Montgomery twisted zeta for the last iNTT layer, 296 elements)
+    -151046689, -1830765815, 1929875198, 1927777021, -1640767044, -1477910808, -1612161320, -1640734244,
+    -308362795, -308362795, -308362795, -308362795, 1815525077, 1815525077, 1815525077, 1815525077,
+    1374673747, 1374673747, 1374673747, 1374673747, 1091570561, 1091570561, 1091570561, 1091570561,
+    1929495947, 1929495947, 1929495947, 1929495947, -515185417, -515185417, -515185417, -515185417,
+    285697463, 285697463, 285697463, 285697463, -625853735, -625853735, -625853735, -625853735,
+    -1727305304, -1727305304, -2082316400, -2082316400, 1364982364, 1364982364, -858240904, -858240904,
+    -1806278032, -1806278032, -222489248, -222489248, 346752664, 346752664, -684667771, -684667771,
+    -1654287830, -1654287830, 878576921, 878576921, 1257667337, 1257667337, 748618600, 748618600,
+    -329347125, -329347125, -1837364258, -1837364258, 1443016191, 1443016191, 1170414139, 1170414139,
+    1846138265, 1631226336, 1404529459, -1838055109, -1594295555, 1076973524, 1898723372, 594436433,
+    202001019, 475984260, 561427818, -1797021249, 1061813248, -2059733581, 1661512036, 1104976547,
+    1750224323, 901666090, -418987550, -1831915353, 1925356481, -992097815, -879957084, -2024403852,
+    -1484874664, 1636082790, 285388938, 1983539117, 1495136972, 950076368, 1714807468, 952438995,
+    1574918427, -1350681039, 2143979939, -1599739335, 1285853323, 993005454, 1440787840, -568627424,
+    783134478, 588790216, -289871779, 1262003603, -2135294594, 1018755525, 889861155, -1665705315,
+    -1321868265, -1225434135, 1784632064, -666258756, -675310538, 1555941048, 1999506068, 1499481951,
+    695180180, 1375177022, -1777179795, -334803717, 178766299, 518252220, -1957047970, -1146323031,
+    654783359, 1974159335, -1651689966, -140455867, 1039411342, -1955560694, -1529189038, 2131021878,
+    247357819, -1518161567, 86965173, -1708872713, -1787797779, -1638590967, 120646188, 1669960606,
+    916321552, -1155548552, -2143745726, -1210558298, 1261461890, 318346816, -628664287, 1729304568,
+    -1422575624, -1424130038, 1185330464, -235321234, -168022240, -1206536194, -985155484, 894060583,
+    898413, 1363460238, 605900043, -2027833504, -14253662, -1014493059, -863641633, -1819892093,
+    -2124962073, 1223601433, 1920467227, 1637785316, 1536588520, -694382729, -235104446, 1045062172,
+    -831969619, 300448763, -756955444, 260312805, -1554794072, -1339088280, 2040058690, 853476187,
+    2047270596, 1723816713, 1591599803, 440824168, -1119856484, -1544891539, -155290192, 973777462,
+    -991903578, -912367099, 44694137, -1176904444, 421552614, 818371958, -1747917558, 325927722,
+    -908452108, -1851023419, 1176751719, 1354528380, 72690498, 314284737, -985022747, -963438279,
+    1078959975, -604552167, 1021949428, -608791570, -173440395, 2126092136, 1316619236, 1039370342,
+    -6087993, 110126092, -565464272, 1758099917, 1600929361, -879867909, 1809756372, -400711272,
+    -1363007700, -30313375, 326425360, -1683520342, 517299994, -2027935492, 1372618620, -128353682,
+    1123881663, -137583815, 635454918, 642772911, -45766801, -671509323, 2070602178, -419615363,
+    -1216882040, 270590488, 1276805128, -371462360, 1357098057, 384158533, -827959816, 596344473,
+    -702390549, 279505433, 260424530, 71875110, 1208667171, 1499603926, -2036925262, 540420426,
+    -746144248, 1420958686, -2032221021, -1904936414, -1257750362, -1926727420, -1931587462, -1258381762,
+    -885133339, -1629985060, -1967222129, -6363718, 1287922800, -1136965286, -1779436847, -1116720494,
+    -1042326957, -1405999311, -713994583, -940195359, 1542497137, -2061661095, 883155599, -1726753853,
+    1547952704, -394851342, -283780712, -776003547, -1123958025, -201262505, -1934038751, -374860238,
 
     // Offset 328-623: ZETAS (Regular zetas, 296 elements)
-    -3975713, 25847, -2608894, -518909, 237124, -777960, -876248, 466468, 1826347, 1826347, 1826347,
-    1826347, 2353451, 2353451, 2353451, 2353451, -359251, -359251, -359251, -359251, -2091905,
-    -2091905, -2091905, -2091905, 3119733, 3119733, 3119733, 3119733, -2884855, -2884855, -2884855,
-    -2884855, 3111497, 3111497, 3111497, 3111497, 2680103, 2680103, 2680103, 2680103, 2725464,
-    2725464, 1024112, 1024112, -1079900, -1079900, 3585928, 3585928, -549488, -549488, -1119584,
-    -1119584, 2619752, 2619752, -2108549, -2108549, -2118186, -2118186, -3859737, -3859737,
-    -1399561, -1399561, -3277672, -3277672, 1757237, 1757237, -19422, -19422, 4010497, 4010497,
-    280005, 280005, 2706023, 95776, 3077325, 3530437, -1661693, -3592148, -2537516, 3915439,
-    -3861115, -3043716, 3574422, -2867647, 3539968, -300467, 2348700, -539299, -1699267, -1643818,
-    3505694, -3821735, 3507263, -2140649, -1600420, 3699596, 811944, 531354, 954230, 3881043,
-    3900724, -2556880, 2071892, -2797779, -3930395, -3677745, -1452451, 2176455, -1257611, -4083598,
-    -3190144, -3632928, 3412210, 2147896, -2967645, -411027, -671102, -22981, -381987, 1852771,
-    -3343383, 508951, 44288, 904516, -3724342, 1653064, 2389356, 759969, 189548, 3159746, -2409325,
-    1315589, 1285669, -812732, -3019102, -3628969, -1528703, -3041255, 3475950, -1585221, 1939314,
-    -1000202, -3157330, 126922, -983419, 2715295, -3693493, -2477047, -1228525, -1308169, 1349076,
-    -1430430, 264944, 3097992, -1100098, 3958618, -8578, -3249728, -210977, -1316856, -3553272,
-    -1851402, -177440, 1341330, -1584928, -1439742, -3881060, 3839961, 2091667, -3342478, 266997,
-    -3520352, 900702, 495491, -655327, -3556995, 342297, 3437287, 2842341, 4055324, -3767016,
-    -2994039, -1333058, -451100, -1279661, 1500165, -542412, -2584293, -2013608, 1957272, -3183426,
-    810149, -3038916, 2213111, -426683, -1667432, -2939036, 183443, -554416, 3937738, 3407706,
-    2244091, 2434439, -3759364, 1859098, -1613174, -3122442, -525098, 286988, -3342277, 2691481,
-    1247620, 1250494, 1869119, 1237275, 1312455, 1917081, 777191, -2831860, -3724270, 2432395,
-    3369112, 162844, 1652634, 3523897, -975884, 1723600, -1104333, -2235985, -976891, 3919660,
-    1400424, 2316500, -2446433, -1235728, -1197226, 909542, -43260, 2031748, -768622, -2437823,
-    1735879, -2590150, 2486353, 2635921, 1903435, -3318210, 3306115, -2546312, 2235880, -1671176,
-    594136, 2454455, 185531, 1616392, -3694233, 3866901, 1717735, -1803090, -260646, -420899,
-    1612842, -48306, -846154, 3817976, -3562462, 3513181, -3193378, 819034, -522500, 3207046,
-    -3595838, 4108315, 203044, 1265009, 1595974, -3548272, -1050970, -1430225, -1962642, -1374803,
-    3406031, -1846953, -3776993, -164721, -1207385, 3014001, -1799107, 269760, 472078, 1910376,
-    -3833893, -2286327, -3545687, -1362209, 1976782
+    -3975713, -3572223, 3765607, 3761513, -3201494, -2883726, -3145678, -3201430,
+    -601683, -601683, -601683, -601683, 3542485, 3542485, 3542485, 3542485,
+    2682288, 2682288, 2682288, 2682288, 2129892, 2129892, 2129892, 2129892,
+    3764867, 3764867, 3764867, 3764867, -1005239, -1005239, -1005239, -1005239,
+    557458, 557458, 557458, 557458, -1221177, -1221177, -1221177, -1221177,
+    -3370349, -3370349, -4063053, -4063053, 2663378, 2663378, -1674615, -1674615,
+    -3524442, -3524442, -434125, -434125, 676590, 676590, -1335936, -1335936,
+    -3227876, -3227876, 1714295, 1714295, 2453983, 2453983, 1460718, 1460718,
+    -642628, -642628, -3585098, -3585098, 2815639, 2815639, 2283733, 2283733,
+    3602218, 3182878, 2740543, -3586446, -3110818, 2101410, 3704823, 1159875,
+    394148, 928749, 1095468, -3506380, 2071829, -4018989, 3241972, 2156050,
+    3415069, 1759347, -817536, -3574466, 3756790, -1935799, -1716988, -3950053,
+    -2897314, 3192354, 556856, 3870317, 2917338, 1853806, 3345963, 1858416,
+    3073009, -2635473, 4183372, -3121440, 2508980, 1937570, 2811291, -1109516,
+    1528066, 1148858, -565603, 2462444, -4166425, 1987814, 1736313, -3250154,
+    -2579253, -2391089, 3482206, -1300016, -1317678, 3035980, 3901472, 2925816,
+    1356448, 2683270, -3467665, -653275, 348812, 1011223, -3818627, -2236726,
+    1277625, 3852015, -3222807, -274060, 2028118, -3815725, -2983781, 4158088,
+    482649, -2962264, 169688, -3334383, -3488383, -3197248, 235407, 3258457,
+    1787943, -2254727, -4182915, -2362063, 2461387, 621164, -1226661, 3374250,
+    -2775755, -2778788, 2312838, -459163, -327848, -2354215, -1922253, 1744507,
+    1753, 2660408, 1182243, -3956745, -27812, -1979497, -1685153, -3551006,
+    -4146264, 2387513, 3747250, 3195676, 2998219, -1354892, -458740, 2039144,
+    -1623354, 586241, -1476985, 507927, -3033742, -2612853, 3980599, 1665318,
+    3994671, 3363542, 3105558, 860144, -2185084, -3014420, -303005, 1900052,
+    -1935420, -1780227, 87208, -2296397, 822541, 1596822, -3410568, 635956,
+    -1772588, -3611750, 2296099, 2642980, 141835, 613238, -1921994, -1879878,
+    2105286, -1179613, 1994046, -1187885, -338420, 4148469, 2569011, 2028038,
+    -11879, 214880, -1103344, 3430436, 3123762, -1716814, 3531229, -781875,
+    -2659525, -59148, 636927, -3284915, 1009365, -3956944, 2678278, -250446,
+    2192938, -268456, 1239911, 1254190, -89301, -1310261, 4040196, -818761,
+    -2374402, 527981, 2491325, -724804, 2647994, 749577, -1615530, 1163598,
+    -1370517, 545376, 508145, 140244, 2358373, 2926054, -3974485, 1054478,
+    -1455890, 2772600, -3965306, -3716946, -2454145, -3759465, -3768948, -2455377,
+    -1727088, -3180456, -3838479, -12417, 2513018, -2218467, -3472069, -2178965,
+    -2033807, -2743411, -1393159, -1834526, 3009748, -4022750, 1723229, -3369273,
+    3020393, -770441, -553718, -1514152, -2193087, -392707, -3773731, -731434,
 };
 #endif
 
@@ -1852,15 +1902,6 @@ static int32_t mldsa_ntt_arm_z_67[384] = {
     -573161516, 447030292, -303005, -3974485, 1900052, 1054478,
     -77645096, -1018462631, 486888731, 270210213, 3531229, -3773731,
     -781875, -731434, 904878186, -967019376, -200355636, -187430119
-};
-
-// Separate data structure for x86 mldsa_pointwise (different order than mldsa_ntt)
-static int32_t __attribute__((aligned(32))) mldsa_pointwise_data[16] = {
-    // Offset 0-7: 8XQINV (8 copies of MLDSA_QINV = 58728449)
-    58728449, 58728449, 58728449, 58728449, 58728449, 58728449, 58728449, 58728449,
-
-    // Offset 8-15: 8XQ (8 copies of MLDSA_Q = 8380417)
-    8380417, 8380417, 8380417, 8380417, 8380417, 8380417, 8380417, 8380417,
 };
 
 // ARM iNTT zeta constants for layers 7-8 (384 int32_t values)
@@ -13249,8 +13290,7 @@ void reference_mldsa_poly_use_hint_32(int32_t b[256], const int32_t a[256], cons
 
 int test_mldsa_poly_use_hint_32(void)
 {
-    // use_hint has different ABIs per architecture: ARM writes b[256] (3 args),
-    // x86 operates in place on a[256] (2 args). Both are exercised here.
+    // use_hint operates in place on a[256] on both AArch64 and x86.
 #if defined(__aarch64__) || defined(__x86_64__)
 #ifdef __aarch64__
     if (get_arch_name() != ARCH_AARCH64) {
@@ -13279,14 +13319,10 @@ int test_mldsa_poly_use_hint_32(void)
         // Compute reference result
         reference_mldsa_poly_use_hint_32(b_ref, a, h);
 
-        // Call the assembly implementation
-#ifdef __aarch64__
-        mldsa_poly_use_hint_32(b_asm, a, h);
-#else
-        // x86 variant works in place: copy input into b_asm, then correct it
+        // Call the assembly implementation, which works in place: copy the
+        // input into b_asm, then correct it
         for (i = 0; i < 256; ++i) b_asm[i] = a[i];
         mldsa_poly_use_hint_32(b_asm, h);
-#endif
 
         // Compare results
         for (i = 0; i < 256; ++i) {
@@ -13575,7 +13611,11 @@ uint64_t t, i;
 
   for (t = 0; t < tests; ++t)
    { for (i = 0; i < 256; ++i)
+#ifdef __x86_64__
         a[i] = (int16_t) (random64() % 16383) - 8192; // |a[i]| < 8192 assumed
+#else
+        a[i] = (int16_t) (random64() % 6657) - 3328; // |a[i]| <= 3328 assumed
+#endif
      for (i = 0; i < 256; ++i) b[i] = a[i];
 #ifdef __x86_64__
      mlkem_ntt_x86(b, mlkem_qdata);
@@ -13676,7 +13716,6 @@ uint64_t t, i;
 
 int test_mlkem_frombytes(void)
 {
-#ifdef __x86_64__
 uint64_t t, i;
   uint8_t a[384] __attribute__((aligned(32)));
   int16_t b[256] __attribute__((aligned(32)));
@@ -13697,7 +13736,9 @@ uint64_t t, i;
         c[2*i+1] = (int16_t)((t1 >> 4) | (t2 << 4));
       }
 
+#ifdef __x86_64__
      mlkem_poly_to_avx2_layout(c);
+#endif
 
      for (i = 0; i < 256; ++i)
       { if (c[i] != b[i])
@@ -13711,6 +13752,291 @@ uint64_t t, i;
    }
   printf("All OK\n");
   return 0;
+}
+
+// Reference Compress_d / Decompress_d from FIPS 203 (Eq. 4.7 and 4.8),
+// as in mlkem-native's mlk_scalar_compress_d* / mlk_scalar_decompress_d*,
+// and ByteEncode_d / ByteDecode_d packing (least significant bits first)
+// as in mlkem-native's mlk_poly_{compress,decompress}_d*_c.
+
+void reference_mlkem_compress(uint8_t *r, const int16_t a[256], int d)
+{ uint64_t i, nbytes = 32 * d;
+  for (i = 0; i < nbytes; ++i) r[i] = 0;
+  for (i = 0; i < 256; ++i)
+   { uint32_t u = (uint32_t) a[i];
+     uint32_t c = ((u << d) + 1664) / 3329 & ((1u << d) - 1);
+     uint64_t b;
+     for (b = 0; b < (uint64_t) d; ++b)
+       r[(d * i + b) / 8] |= ((c >> b) & 1) << ((d * i + b) % 8);
+   }
+}
+
+void reference_mlkem_decompress(int16_t r[256], const uint8_t *a, int d)
+{ uint64_t i, b;
+  for (i = 0; i < 256; ++i)
+   { uint32_t x = 0;
+     for (b = 0; b < (uint64_t) d; ++b)
+       x |= ((a[(d * i + b) / 8] >> ((d * i + b) % 8)) & 1) << b;
+     r[i] = (int16_t) ((x * 3329 + (1u << (d - 1))) >> d);
+   }
+}
+
+#ifdef __aarch64__
+static void mlkem_compress_d5_arm_wrapper(uint8_t *r, const int16_t *a)
+{ mlkem_compress_d5_arm(r, a, mlkem_compress_d5_table);
+}
+
+static int test_mlkem_compress_arm_impl(const char *name,
+    void (*asm_fn)(uint8_t*, const int16_t*), int d)
+{ uint64_t t, i;
+  int16_t a[256] __attribute__((aligned(32)));
+  uint8_t r_asm[352] __attribute__((aligned(32)));
+  uint8_t r_ref[352] __attribute__((aligned(32)));
+  printf("Testing %s with %d cases\n", name, tests);
+  for (t = 0; t < tests; ++t)
+   { for (i = 0; i < 256; ++i) a[i] = random64() % 3329;
+     reference_mlkem_compress(r_ref, a, d);
+     asm_fn(r_asm, a);
+     for (i = 0; i < (uint64_t) (32 * d); ++i)
+      { if (r_asm[i] != r_ref[i])
+         { printf("Error in %s; byte i = %"PRIu64"; asm = 0x%02"PRIx8
+                  " while reference = 0x%02"PRIx8"\n",
+                  name, i, r_asm[i], r_ref[i]);
+           return 1;
+         }
+      }
+     if (VERBOSE)
+      { printf("OK:%s[0x%03"PRIx16",0x%03"PRIx16",...] = "
+               "[0x%02"PRIx8",0x%02"PRIx8",...]\n",
+               name, a[0], a[1], r_asm[0], r_asm[1]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+static int test_mlkem_decompress_arm_impl(const char *name,
+    void (*asm_fn)(int16_t*, const uint8_t*, const uint8_t*),
+    const uint8_t *table, int d)
+{ uint64_t t, i;
+  uint8_t a[352] __attribute__((aligned(32)));
+  int16_t r_asm[256] __attribute__((aligned(32)));
+  int16_t r_ref[256] __attribute__((aligned(32)));
+  printf("Testing %s with %d cases\n", name, tests);
+  for (t = 0; t < tests; ++t)
+   { for (i = 0; i < (uint64_t) (32 * d); ++i) a[i] = random64() & 0xff;
+     reference_mlkem_decompress(r_ref, a, d);
+     asm_fn(r_asm, a, table);
+     for (i = 0; i < 256; ++i)
+      { if (r_asm[i] != r_ref[i])
+         { printf("Error in %s; element i = %"PRIu64"; asm = %"PRId16
+                  " while reference = %"PRId16"\n",
+                  name, i, r_asm[i], r_ref[i]);
+           return 1;
+         }
+      }
+     if (VERBOSE)
+      { printf("OK:%s[0x%02"PRIx8",0x%02"PRIx8",...] = [%"PRId16",%"PRId16",...]\n",
+               name, a[0], a[1], r_asm[0], r_asm[1]);
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+#endif
+
+#ifdef __x86_64__
+// mlkem-native AVX2 constant tables (mlkem/src/native/x86_64/src/compress_consts.c)
+
+static uint8_t __attribute__((aligned(32))) mlkem_compress_d4_data_x86[32] = {
+  0, 0, 0, 0, 4, 0, 0, 0, 1, 0, 0, 0, 5, 0, 0, 0,
+  2, 0, 0, 0, 6, 0, 0, 0, 3, 0, 0, 0, 7, 0, 0, 0
+};
+
+static uint8_t __attribute__((aligned(32))) mlkem_compress_d5_data_x86[32] = {
+  0, 1, 2, 3, 4, 255, 255, 255, 255, 255, 8, 9, 10, 11, 12, 255,
+  9, 10, 11, 12, 255, 0, 1, 2, 3, 4, 255, 255, 255, 255, 255, 8
+};
+
+static uint8_t __attribute__((aligned(32))) mlkem_compress_d10_data_x86[32] = {
+  0, 1, 2, 3, 4, 8, 9, 10, 11, 12, 255, 255, 255, 255, 255, 255,
+  9, 10, 11, 12, 255, 255, 255, 255, 255, 255, 0, 1, 2, 3, 4, 8
+};
+
+static uint8_t __attribute__((aligned(32))) mlkem_compress_d11_data_x86[64] = {
+  10, 0, 0, 0, 0, 0, 0, 0, 30, 0, 0, 0, 0, 0, 0, 0,
+  10, 0, 0, 0, 0, 0, 0, 0, 30, 0, 0, 0, 0, 0, 0, 0,
+  0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 255, 255, 255, 255, 255,
+  5, 6, 7, 8, 9, 10, 255, 255, 255, 255, 0, 0, 1, 2, 3, 4
+};
+
+static uint8_t __attribute__((aligned(32))) mlkem_decompress_d4_data_x86[32] = {
+  0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3,
+  4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7
+};
+
+static uint8_t __attribute__((aligned(32))) mlkem_decompress_d5_data_x86[96] = {
+  0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4,
+  5, 5, 5, 6, 6, 6, 6, 7, 7, 8, 8, 8, 8, 9, 9, 9,
+  31, 0, 224, 3, 124, 0, 128, 15, 240, 1, 62, 0, 192, 7, 248, 0,
+  31, 0, 224, 3, 124, 0, 128, 15, 240, 1, 62, 0, 192, 7, 248, 0,
+  0, 4, 32, 0, 0, 1, 8, 0, 64, 0, 0, 2, 16, 0, 128, 0,
+  0, 4, 32, 0, 0, 1, 8, 0, 64, 0, 0, 2, 16, 0, 128, 0
+};
+
+static uint8_t __attribute__((aligned(32))) mlkem_decompress_d10_data_x86[32] = {
+  0, 1, 1, 2, 2, 3, 3, 4, 5, 6, 6, 7, 7, 8, 8, 9,
+  2, 3, 3, 4, 4, 5, 5, 6, 7, 8, 8, 9, 9, 10, 10, 11
+};
+
+static uint8_t __attribute__((aligned(32))) mlkem_decompress_d11_data_x86[128] = {
+  0, 1, 1, 2, 2, 3, 4, 5, 5, 6, 6, 7, 8, 9, 9, 10,
+  3, 4, 4, 5, 5, 6, 7, 8, 8, 9, 9, 10, 11, 12, 12, 13,
+  0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0,
+  32, 0, 4, 0, 1, 0, 32, 0, 8, 0, 1, 0, 32, 0, 4, 0,
+  32, 0, 4, 0, 1, 0, 32, 0, 8, 0, 1, 0, 32, 0, 4, 0
+};
+
+static int test_mlkem_compress_x86_impl(const char *name,
+    void (*asm_fn)(uint8_t*, const int16_t*, const uint8_t*),
+    const uint8_t *data, int d)
+{ uint64_t t, i;
+  int16_t a[256] __attribute__((aligned(32)));
+  uint8_t r_asm[352] __attribute__((aligned(32)));
+  uint8_t r_ref[352] __attribute__((aligned(32)));
+  printf("Testing %s with %d cases\n", name, tests);
+  for (t = 0; t < tests; ++t)
+   { for (i = 0; i < 256; ++i) a[i] = random64() % 3329;
+     if (t == 0) for (i = 0; i < 256; ++i) a[i] = (13 * i) % 3329;
+     if (t == 1) for (i = 0; i < 256; ++i) a[i] = 3328 - (13 * i) % 3329;
+     reference_mlkem_compress(r_ref, a, d);
+     asm_fn(r_asm, a, data);
+     for (i = 0; i < (uint64_t) (32 * d); ++i)
+      { if (r_asm[i] != r_ref[i])
+         { printf("Error in %s; byte i = %"PRIu64"; asm = 0x%02"PRIx8
+                  " while reference = 0x%02"PRIx8"\n",
+                  name, i, r_asm[i], r_ref[i]);
+           return 1;
+         }
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+
+static int test_mlkem_decompress_x86_impl(const char *name,
+    void (*asm_fn)(int16_t*, const uint8_t*, const uint8_t*),
+    const uint8_t *data, int d)
+{ uint64_t t, i;
+  uint8_t a[352] __attribute__((aligned(32)));
+  int16_t r_asm[256] __attribute__((aligned(32)));
+  int16_t r_ref[256] __attribute__((aligned(32)));
+  printf("Testing %s with %d cases\n", name, tests);
+  for (t = 0; t < tests; ++t)
+   { for (i = 0; i < (uint64_t) (32 * d); ++i) a[i] = random64() & 0xff;
+     if (t == 0) for (i = 0; i < (uint64_t) (32 * d); ++i) a[i] = 0xff;
+     reference_mlkem_decompress(r_ref, a, d);
+     asm_fn(r_asm, a, data);
+     for (i = 0; i < 256; ++i)
+      { if (r_asm[i] != r_ref[i])
+         { printf("Error in %s; element i = %"PRIu64"; asm = %"PRId16
+                  " while reference = %"PRId16"\n",
+                  name, i, r_asm[i], r_ref[i]);
+           return 1;
+         }
+      }
+   }
+  printf("All OK\n");
+  return 0;
+}
+#endif
+
+int test_mlkem_compress_d4(void)
+{
+#ifdef __aarch64__
+  return test_mlkem_compress_arm_impl("mlkem_compress_d4_arm",mlkem_compress_d4_arm,4);
+#elif defined(__x86_64__)
+  return test_mlkem_compress_x86_impl("mlkem_compress_d4_x86",mlkem_compress_d4_x86,mlkem_compress_d4_data_x86,4);
+#else
+  return 0;
+#endif
+}
+
+int test_mlkem_compress_d5(void)
+{
+#ifdef __aarch64__
+  return test_mlkem_compress_arm_impl("mlkem_compress_d5_arm",mlkem_compress_d5_arm_wrapper,5);
+#elif defined(__x86_64__)
+  return test_mlkem_compress_x86_impl("mlkem_compress_d5_x86",mlkem_compress_d5_x86,mlkem_compress_d5_data_x86,5);
+#else
+  return 0;
+#endif
+}
+
+int test_mlkem_compress_d10(void)
+{
+#ifdef __aarch64__
+  return test_mlkem_compress_arm_impl("mlkem_compress_d10_arm",mlkem_compress_d10_arm,10);
+#elif defined(__x86_64__)
+  return test_mlkem_compress_x86_impl("mlkem_compress_d10_x86",mlkem_compress_d10_x86,mlkem_compress_d10_data_x86,10);
+#else
+  return 0;
+#endif
+}
+
+int test_mlkem_compress_d11(void)
+{
+#ifdef __aarch64__
+  return test_mlkem_compress_arm_impl("mlkem_compress_d11_arm",mlkem_compress_d11_arm,11);
+#elif defined(__x86_64__)
+  return test_mlkem_compress_x86_impl("mlkem_compress_d11_x86",mlkem_compress_d11_x86,mlkem_compress_d11_data_x86,11);
+#else
+  return 0;
+#endif
+}
+
+int test_mlkem_decompress_d4(void)
+{
+#ifdef __aarch64__
+  return test_mlkem_decompress_arm_impl("mlkem_decompress_d4_arm",mlkem_decompress_d4_arm,mlkem_decompress_d4_table,4);
+#elif defined(__x86_64__)
+  return test_mlkem_decompress_x86_impl("mlkem_decompress_d4_x86",mlkem_decompress_d4_x86,mlkem_decompress_d4_data_x86,4);
+#else
+  return 0;
+#endif
+}
+
+int test_mlkem_decompress_d5(void)
+{
+#ifdef __aarch64__
+  return test_mlkem_decompress_arm_impl("mlkem_decompress_d5_arm",mlkem_decompress_d5_arm,mlkem_decompress_d5_table,5);
+#elif defined(__x86_64__)
+  return test_mlkem_decompress_x86_impl("mlkem_decompress_d5_x86",mlkem_decompress_d5_x86,mlkem_decompress_d5_data_x86,5);
+#else
+  return 0;
+#endif
+}
+
+int test_mlkem_decompress_d10(void)
+{
+#ifdef __aarch64__
+  return test_mlkem_decompress_arm_impl("mlkem_decompress_d10_arm",mlkem_decompress_d10_arm,mlkem_decompress_d10_table,10);
+#elif defined(__x86_64__)
+  return test_mlkem_decompress_x86_impl("mlkem_decompress_d10_x86",mlkem_decompress_d10_x86,mlkem_decompress_d10_data_x86,10);
+#else
+  return 0;
+#endif
+}
+
+int test_mlkem_decompress_d11(void)
+{
+#ifdef __aarch64__
+  return test_mlkem_decompress_arm_impl("mlkem_decompress_d11_arm",mlkem_decompress_d11_arm,mlkem_decompress_d11_table,11);
+#elif defined(__x86_64__)
+  return test_mlkem_decompress_x86_impl("mlkem_decompress_d11_x86",mlkem_decompress_d11_x86,mlkem_decompress_d11_data_x86,11);
 #else
   return 0;
 #endif
@@ -13966,7 +14292,7 @@ int test_mldsa_rej_uniform_eta4(void)
 #ifdef __x86_64__
      bc = mldsa_rej_uniform_eta4_VARIABLE_TIME_x86(b,inbuf,eta_table);
 #else
-     bc = mldsa_rej_uniform_eta4_VARIABLE_TIME(b,inbuf,(unsigned)buflen,eta_table);
+     bc = mldsa_rej_uniform_eta4_VARIABLE_TIME(b,inbuf,buflen,eta_table);
 #endif
      if (ac != bc)
       { printf("Error in number of elements returned; code = %"PRIu64
@@ -14018,7 +14344,7 @@ int test_mldsa_rej_uniform_eta2(void)
 #ifdef __x86_64__
      bc = mldsa_rej_uniform_eta2_VARIABLE_TIME_x86(b,inbuf,eta_table);
 #else
-     bc = mldsa_rej_uniform_eta2_VARIABLE_TIME(b,inbuf,(unsigned)buflen,eta_table);
+     bc = mldsa_rej_uniform_eta2_VARIABLE_TIME(b,inbuf,buflen,eta_table);
 #endif
      if (ac != bc)
       { printf("Error in number of elements returned; code = %"PRIu64
@@ -14174,9 +14500,12 @@ int test_mldsa_pointwise(void)
 
         // Call the appropriate architecture-specific implementation
 #ifdef __x86_64__
-        mldsa_pointwise_x86(c, a, b, mldsa_pointwise_data);
+        memcpy(c, a, sizeof(c));
+        mldsa_pointwise_x86(c, b, mldsa_avx2_data);
 #else
-        mldsa_pointwise(c, a, b);
+        // The AArch64 variant works in place on its first argument
+        for (i = 0; i < 256; ++i) c[i] = a[i];
+        mldsa_pointwise(c, b);
 #endif
 
         // Compare results (both should be Montgomery-reduced)
@@ -14704,8 +15033,7 @@ void reference_mldsa_poly_use_hint_88(int32_t b[256], const int32_t a[256], cons
 
 int test_mldsa_poly_use_hint_88(void)
 {
-    // use_hint has different ABIs per architecture: ARM writes b[256] (3 args),
-    // x86 operates in place on a[256] (2 args). Both are exercised here.
+    // use_hint operates in place on a[256] on both AArch64 and x86.
 #if defined(__aarch64__) || defined(__x86_64__)
 #ifdef __aarch64__
     if (get_arch_name() != ARCH_AARCH64) {
@@ -14734,14 +15062,10 @@ int test_mldsa_poly_use_hint_88(void)
         // Compute reference result
         reference_mldsa_poly_use_hint_88(b_ref, a, h);
 
-        // Call the assembly implementation
-#ifdef __aarch64__
-        mldsa_poly_use_hint_88(b_asm, a, h);
-#else
-        // x86 variant works in place: copy input into b_asm, then correct it
+        // Call the assembly implementation, which works in place: copy the
+        // input into b_asm, then correct it
         for (i = 0; i < 256; ++i) b_asm[i] = a[i];
         mldsa_poly_use_hint_88(b_asm, h);
-#endif
 
         // Compare results
         for (i = 0; i < 256; ++i) {
@@ -20763,6 +21087,14 @@ int main(int argc, char *argv[])
   functionaltest(avx2,"mlkem_basemul_k2",test_mlkem_basemul_k2);
   functionaltest(avx2,"mlkem_basemul_k3",test_mlkem_basemul_k3);
   functionaltest(avx2,"mlkem_basemul_k4",test_mlkem_basemul_k4);
+  functionaltest(avx2,"mlkem_compress_d10",test_mlkem_compress_d10);
+  functionaltest(avx2,"mlkem_compress_d11",test_mlkem_compress_d11);
+  functionaltest(avx2,"mlkem_compress_d4",test_mlkem_compress_d4);
+  functionaltest(avx2,"mlkem_compress_d5",test_mlkem_compress_d5);
+  functionaltest(avx2,"mlkem_decompress_d10",test_mlkem_decompress_d10);
+  functionaltest(avx2,"mlkem_decompress_d11",test_mlkem_decompress_d11);
+  functionaltest(avx2,"mlkem_decompress_d4",test_mlkem_decompress_d4);
+  functionaltest(avx2,"mlkem_decompress_d5",test_mlkem_decompress_d5);
   functionaltest(avx2,"mlkem_frombytes",test_mlkem_frombytes);
   functionaltest(avx2,"mlkem_intt",test_mlkem_intt);
   functionaltest(avx2,"mlkem_mulcache_compute",test_mlkem_mulcache_compute);

@@ -4995,8 +4995,7 @@ let subroutine_signatures = [
 
 ("mldsa_pointwise_x86",
   ([(*args*)
-     ("c", "int32_t[static 256]", (*is const?*)"false");
-     ("a", "int32_t[static 256]", (*is const?*)"true");
+     ("a", "int32_t[static 256]", (*is const?*)"false");
      ("b", "int32_t[static 256]", (*is const?*)"true");
      ("qdata", "int32_t[static 16]", (*is const?*)"true");
    ],
@@ -5007,7 +5006,7 @@ let subroutine_signatures = [
     ("qdata", "16"(* num elems *), 4(* elem bytesize *));
    ],
    [(* output buffers *)
-    ("c", "256"(* num elems *), 4(* elem bytesize *));
+    ("a", "256"(* num elems *), 4(* elem bytesize *));
    ],
    [(* temporary buffers *)
    ])
@@ -5200,6 +5199,150 @@ let subroutine_signatures = [
     ("a", "1024"(* num elems *), 2(* elem bytesize *));
     ("b", "1024"(* num elems *), 2(* elem bytesize *));
     ("bt", "512"(* num elems *), 2(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("r", "256"(* num elems *), 2(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("mlkem_compress_d10_x86",
+  ([(*args*)
+     ("r", "uint8_t[static 320]", (*is const?*)"false");
+     ("a", "int16_t[static 256]", (*is const?*)"true");
+     ("data", "uint8_t[static 32]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("a", "256"(* num elems *), 2(* elem bytesize *));
+    ("data", "32"(* num elems *), 1(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("r", "320"(* num elems *), 1(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("mlkem_compress_d11_x86",
+  ([(*args*)
+     ("r", "uint8_t[static 352]", (*is const?*)"false");
+     ("a", "int16_t[static 256]", (*is const?*)"true");
+     ("data", "uint8_t[static 64]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("a", "256"(* num elems *), 2(* elem bytesize *));
+    ("data", "64"(* num elems *), 1(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("r", "352"(* num elems *), 1(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("mlkem_compress_d4_x86",
+  ([(*args*)
+     ("r", "uint8_t[static 128]", (*is const?*)"false");
+     ("a", "int16_t[static 256]", (*is const?*)"true");
+     ("data", "uint8_t[static 32]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("a", "256"(* num elems *), 2(* elem bytesize *));
+    ("data", "32"(* num elems *), 1(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("r", "128"(* num elems *), 1(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("mlkem_compress_d5_x86",
+  ([(*args*)
+     ("r", "uint8_t[static 160]", (*is const?*)"false");
+     ("a", "int16_t[static 256]", (*is const?*)"true");
+     ("data", "uint8_t[static 32]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("a", "256"(* num elems *), 2(* elem bytesize *));
+    ("data", "32"(* num elems *), 1(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("r", "160"(* num elems *), 1(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("mlkem_decompress_d10_x86",
+  ([(*args*)
+     ("r", "int16_t[static 256]", (*is const?*)"false");
+     ("a", "uint8_t[static 320]", (*is const?*)"true");
+     ("data", "uint8_t[static 32]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("a", "320"(* num elems *), 1(* elem bytesize *));
+    ("data", "32"(* num elems *), 1(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("r", "256"(* num elems *), 2(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("mlkem_decompress_d11_x86",
+  ([(*args*)
+     ("r", "int16_t[static 256]", (*is const?*)"false");
+     ("a", "uint8_t[static 352]", (*is const?*)"true");
+     ("data", "uint8_t[static 128]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("a", "352"(* num elems *), 1(* elem bytesize *));
+    ("data", "128"(* num elems *), 1(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("r", "256"(* num elems *), 2(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("mlkem_decompress_d4_x86",
+  ([(*args*)
+     ("r", "int16_t[static 256]", (*is const?*)"false");
+     ("a", "uint8_t[static 128]", (*is const?*)"true");
+     ("data", "uint8_t[static 32]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("a", "128"(* num elems *), 1(* elem bytesize *));
+    ("data", "32"(* num elems *), 1(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("r", "256"(* num elems *), 2(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
+("mlkem_decompress_d5_x86",
+  ([(*args*)
+     ("r", "int16_t[static 256]", (*is const?*)"false");
+     ("a", "uint8_t[static 160]", (*is const?*)"true");
+     ("data", "uint8_t[static 96]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("a", "160"(* num elems *), 1(* elem bytesize *));
+    ("data", "96"(* num elems *), 1(* elem bytesize *));
    ],
    [(* output buffers *)
     ("r", "256"(* num elems *), 2(* elem bytesize *));

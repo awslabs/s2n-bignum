@@ -527,18 +527,22 @@ The code in the following two subdirectories breaks with some of the general
 patterns for s2n-bignum that are described above:
 
     arm/mlkem
+    arm/mldsa
     arm/sha3
+    x86/mlkem
+    x86/mldsa
 
-This code is almost exactly the same as the corresponding aarch64 assembler
-kernels in the [mlkem-native](https://github.com/pq-code-package/mlkem-native)
-project, and conforms to the same API; this in particular often includes the
+The ML-KEM and ML-DSA code is the same as the corresponding AArch64 and AVX2
+assembler kernels in the [mlkem-native](https://github.com/pq-code-package/mlkem-native)
+and [mldsa-native](https://github.com/pq-code-package/mldsa-native) projects,
+and conforms to the same API; this in particular often includes the
 precondition that some additional arguments point to certain tables of
-constants. The ways in which this body of code breaks with the conventions
-for s2n-bignum described above are as follows:
-
- * This code exists only for ARM, with no x86 counterpart present yet. However,
-   x86 code and proofs are under active development and we expect before
-   the end of 2025 to provide analogous functionality for x86.
+constants. Where the AArch64 and x86 interfaces differ, the function names
+carry an `_arm` or `_x86` suffix. The commits of those projects that the code
+matches are recorded in `tools/mlx-native-sync.json`, and
+`tools/mlx-native-sync.py` checks and updates the code and proofs against them
+(see `tools/mlx-native-sync.md` for the steps it leaves to a human). The ways in which this body of code breaks with
+the conventions for s2n-bignum described above are as follows:
 
  * The licensing of the code (which largely originates in mlkem-native or
    via other projects) is slightly different: Apache-2.0 or ISC or MIT versus

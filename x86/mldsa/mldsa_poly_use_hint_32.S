@@ -55,36 +55,30 @@ S2N_BN_SYMBOL(mldsa_poly_use_hint_32):
         xor     eax, eax
         vpxor   xmm6, xmm6, xmm6
         vmovd   xmm5, ecx
-        mov     ecx, 0x7be100
         mov     r9d, 0x200
         vmovd   xmm7, r9d
         vpbroadcastd ymm7, xmm7
-        vmovd   xmm4, ecx
         mov     ecx, 0xf
         vpbroadcastd ymm5, xmm5
         vmovd   xmm3, ecx
-        vpbroadcastd ymm4, xmm4
         vpbroadcastd ymm3, xmm3
 
 Lmldsa_poly_use_hint_32_loop:
         vmovdqa   ymm0, [rdi]
         vmovdqa   ymm2, [rsi]
-        vpaddd    ymm1, ymm5, ymm0
-        vpsrld    ymm1, ymm1, 0x7
-        vpmulhuw  ymm1, ymm1, ymm8
-        vpmulhrsw ymm1, ymm1, ymm7
-        vpcmpgtd  ymm11, ymm0, ymm4
-        vpandn    ymm9, ymm11, ymm1
-        vpslld    ymm10, ymm1, 0xa
-        vpsubd    ymm1, ymm10, ymm1
+        vpaddd    ymm9, ymm5, ymm0
+        vpsrld    ymm9, ymm9, 0x7
+        vpmulhuw  ymm9, ymm9, ymm8
+        vpmulhrsw ymm9, ymm9, ymm7
+        vpslld    ymm1, ymm9, 0xa
+        vpsubd    ymm1, ymm1, ymm9
         vpslld    ymm1, ymm1, 0x9
         vpsubd    ymm0, ymm0, ymm1
-        vpaddd    ymm0, ymm0, ymm11
         vpcmpgtd  ymm0, ymm0, ymm6
         vpandn    ymm0, ymm0, ymm2
         vpslld    ymm0, ymm0, 0x1
         vpsubd    ymm2, ymm2, ymm0
-        vpaddd    ymm2, ymm2, ymm9
+        vpaddd    ymm2, ymm9, ymm2
         vpand     ymm2, ymm2, ymm3
         vmovdqa   [rdi], ymm2
         add       rdi, 0x20
@@ -92,6 +86,10 @@ Lmldsa_poly_use_hint_32_loop:
         add       rax, 0x20
         cmp       rax, 0x400
         jne       Lmldsa_poly_use_hint_32_loop
+
+// Clear upper YMM state so that legacy SSE code in the caller avoids
+// SSE/AVX transition costs
+        vzeroupper
 
 #if WINDOWS_ABI
         CFI_STACKLOADU(xmm6,0)
