@@ -1023,6 +1023,12 @@ extern void bignum_triple_p521_alt (uint64_t z[9], const uint64_t x[9]);
 extern void bignum_triple_sm2 (uint64_t z[4], const uint64_t x[4]);
 extern void bignum_triple_sm2_alt (uint64_t z[4], const uint64_t x[4]);
 
+/* ChaCha20 encryption of four 64-byte blocks, out := in XOR keystream */
+/* key[i] is the i-th little-endian 32-bit word of the key; counter[0] is the first block counter, counter[1..3] the nonce */
+/* Block j uses counter[0] + j mod 2^32; out must either be in (in-place operation) or not overlap it */
+/* Inputs in[256], key[8], counter[4]; output out[256] */
+extern void chacha20_4block_xor(uint8_t out[256], const uint8_t in[256], const uint32_t key[8], const uint32_t counter[4]);
+
 /* Montgomery ladder step for curve25519 */
 /* Inputs point[8], pp[16], b; output rr[16] */
 extern void curve25519_ladderstep(uint64_t rr[16],const uint64_t point[8],const uint64_t pp[16],uint64_t b);

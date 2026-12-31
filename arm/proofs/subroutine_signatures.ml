@@ -4297,6 +4297,26 @@ let subroutine_signatures = [
    ])
 );
 
+("chacha20_4block_xor",
+  ([(*args*)
+     ("out", "uint8_t[static 256]", (*is const?*)"false");
+     ("in", "uint8_t[static 256]", (*is const?*)"true");
+     ("key", "uint32_t[static 8]", (*is const?*)"true");
+     ("counter", "uint32_t[static 4]", (*is const?*)"true");
+   ],
+   "void",
+   [(* input buffers *)
+    ("in", "256"(* num elems *), 1(* elem bytesize *));
+    ("key", "8"(* num elems *), 4(* elem bytesize *));
+    ("counter", "4"(* num elems *), 4(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("out", "256"(* num elems *), 1(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
 ("curve25519_ladderstep",
   ([(*args*)
      ("rr", "uint64_t[16]", (*is const?*)"false");
