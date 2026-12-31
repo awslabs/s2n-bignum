@@ -253,6 +253,17 @@ hol_library(
 # Objects are only assembled when a proof reads them.
 s2n_objects(glob(["**/*.S"]), suffixes = [".o"])
 
+# What `make libs2nbignum.a` reads, for the C checks in //tests.
+filegroup(
+    name = "library_srcs",
+    srcs = glob(["**/*.S"], exclude = ["tutorial/**"]) + [
+        "allowed_asm",
+        "Makefile",
+        "//:asm_headers",
+        "//:tools/proof_batch/proofs.mk",
+    ],
+)
+
 s2n_proof(
     "curve25519/curve25519_ladderstep",
     deps = ["//common:lib/ecencoding"],

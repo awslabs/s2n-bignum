@@ -1,13 +1,13 @@
-# Shadow run of the Bazel proof check (tools/bazel). Manual only: it does
-# not gate anything, and `make fork-proofs` in ci.yml stays authoritative.
-name: Bazel proofs (shadow)
+# Shadow run of the Bazel checks (tools/bazel). Manual only: it does not
+# gate anything, and the Make jobs in ci.yml stay authoritative.
+name: Bazel (shadow)
 
 on:
   workflow_dispatch:
     inputs:
       targets:
         description: Bazel targets to test
-        default: //...
+        default: //... -//tests/...
 
 permissions:
   contents: read
@@ -51,4 +51,29 @@ jobs:
         TARGETS: ${{ inputs.targets }}
       run: |
         read -r -a targets <<< "$TARGETS"
-        bazel test --keep_going --jobs=64 --worker_max_multiplex_instances=HolProof=64 "${targets[@]}"
+        bazel test --keep_going --jobs=64 --worker_max_multiplex_instances=HolProof=64 -- "${targets[@]}"
+
+  # The C tests and generated-file checks (tests/BUILD.bazel). The library
+  # is assembled natively, so each runner checks its own architecture and
+  # Bazel skips the other's targets. These don't need HOL Light.
+  bazel-c-checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+
+    - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+      with:
+        bazelisk-cache: true
+        disk-cache: bazel-c-checks-${{ matrix.runner }}
+        repository-cache: true
+        cache-save: ${{ github.event_name != 'pull_request' }}
+
+    - name: Check C tests and generated files
+      run: bazel test --keep_going //tests:c

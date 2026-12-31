@@ -16,6 +16,7 @@ bazel test //...                        # every proof, theorem inventory and lin
 bazel test //arm:proofs                 # every ARM proof and the theorem inventory
 bazel test //arm:generic/bignum_add     # one proof: //<arch>:<Make target>
 bazel test //arm:lint                   # BUILD declarations match needs/loadt and object names
+bazel test //tests:c                    # C tests and the x86_att check, for this host's arch
 python3 tools/bazel/check_targets.py    # BUILD files declare exactly the Make proof targets
 ```
 
@@ -72,6 +73,18 @@ scanner:
   `serve.ml`). The worker initializes the base once (about 40 s on ARM),
   then forks one child per proof, the same way `worker.ml` does. A new
   base is a new worker key, so Bazel restarts the worker.
+
+## C tests and generated files
+
+`tests/BUILD.bazel` runs the Make steps that the `s2n-bignum-tests` CI
+job runs: `make complete` (the C tests and `ctCheck`), the clang and
+benchmark builds, and the x86_att regeneration check. Each `make_test`
+runs its steps in a tree of copies of its declared inputs
+(`make_check.py`), so it reruns only when the library sources, tests or
+host tools change: a proof-only change skips them. The host compilers are
+fingerprinted (`host_tools.bzl`), not hermetic, as HOL Light is. The
+library is assembled natively, so the arm targets are skipped on x86
+hosts and the other way round. These targets don't need `HOLDIR`.
 
 ## Why this setup is better
 

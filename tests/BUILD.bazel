@@ -1,0 +1,49 @@
+# C tests and generated-file checks that CI ran with Make. Each runs Make
+# in a tree of copies of its inputs (make_test in tools/bazel/defs.bzl), so
+# they rerun only when the library, the tests or the tools change. The
+# library is assembled natively, so each test runs on hosts of its arch.
+load("//tools/bazel:defs.bzl", "make_test")
+
+_SRCS = glob(["*.c", "*.h", "Makefile"]) + ["//:c_check_srcs"]
+
+_CPU = {"arm": "aarch64", "x86": "x86_64"}
+
+[make_test(
+    name = "complete_" + arch,
+    cpu = _CPU[arch],
+    srcs = _SRCS + ["//%s:library_srcs" % arch],
+    # `complete` also runs ctCheck.
+    steps = [
+        arch + ":libs2nbignum.a",
+        "tests:complete CC=gcc",
+    ],
+) for arch in _CPU]
+
+[make_test(
+    name = "build_" + arch,
+    cpu = _CPU[arch],
+    srcs = _SRCS + ["//%s:library_srcs" % arch],
+    steps = [
+        arch + ":libs2nbignum.a",
+        "tests:test CC=clang",
+        "benchmarks:benchmark CC=gcc",
+        "benchmarks:clean",
+        "benchmarks:benchmark CC=clang",
+    ],
+) for arch in _CPU]
+
+make_test(
+    name = "x86_att",
+    cpu = "x86_64",
+    srcs = ["//:x86_att_srcs", "//x86:library_srcs"],
+    steps = [
+        "x86_att:clobber",
+        "x86_att:code",
+    ],
+    unchanged = ["x86_att"],
+)
+
+test_suite(
+    name = "c",
+    tests = [":build_arm", ":build_x86", ":complete_arm", ":complete_x86", ":x86_att"],
+)

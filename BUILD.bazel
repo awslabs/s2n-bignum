@@ -33,6 +33,24 @@ filegroup(
     ],
 )
 
+# Inputs of the C checks in //tests, outside any package.
+filegroup(
+    name = "c_check_srcs",
+    srcs = glob(["include/*.h"]) + [
+        "benchmarks/Makefile",
+        "benchmarks/benchmark.c",
+        "non_ct_functions.txt",
+    ],
+)
+
+filegroup(
+    name = "x86_att_srcs",
+    srcs = glob(["x86_att/**/*.S"]) + [
+        "x86_att/Makefile",
+        "x86_att/attrofy.sed",
+    ],
+)
+
 # What assembly sources include (the same rule as proofs.mk).
 filegroup(
     name = "asm_headers",

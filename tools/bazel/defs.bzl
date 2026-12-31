@@ -237,10 +237,10 @@ def _log_test_impl(ctx):
     ctx.actions.write(exe, "#!/bin/sh\nexit 0\n", is_executable = True)
     return [DefaultInfo(executable = exe, runfiles = ctx.runfiles(files = ctx.files.log))]
 
-hol_log_test = rule(
+log_test = rule(
     implementation = _log_test_impl,
     test = True,
-    doc = "Passes when its proof or inventory log builds, which `bazel test` then caches.",
+    doc = "Passes when its log (a proof, inventory or make_check) builds, which `bazel test` then caches.",
     attrs = {"log": attr.label(mandatory = True)},
 )
 
@@ -273,7 +273,49 @@ hol_lint_test = rule(
     },
 )
 
+def _make_check_impl(ctx):
+    out = ctx.actions.declare_file("_checks/%s" % ctx.label.name)
+    args = ["--out", out.path]
+    for step in ctx.attr.steps:
+        args += ["--step", step]
+    for directory in ctx.attr.unchanged:
+        args += ["--unchanged", directory]
+    manifest = _manifest(ctx, ctx.files.srcs)
+    env = [f for f in ctx.files._toolchain if f.basename == "env.json"][0]
+    ctx.actions.run(
+        executable = "/usr/bin/python3",
+        arguments = [ctx.file._make_check.path, "--env", env.path, "--inputs", manifest.path] + args,
+        inputs = ctx.files.srcs + ctx.files._toolchain + [manifest, ctx.file._make_check, ctx.file._tree],
+        outputs = [out],
+        mnemonic = "MakeCheck",
+        progress_message = "Checking %s" % ctx.label,
+        use_default_shell_env = True,
+    )
+    return [DefaultInfo(files = depset([out]))]
+
+make_check = rule(
+    implementation = _make_check_impl,
+    doc = "Runs Make steps in a tree of copies of srcs; its log exists only if they all pass.",
+    attrs = {
+        "steps": attr.string_list(mandatory = True, doc = "DIR:TARGET [VAR=VALUE...], run in order"),
+        "srcs": attr.label_list(allow_files = True),
+        "unchanged": attr.string_list(doc = "Directories whose input files the steps must leave as they are"),
+        "_make_check": attr.label(default = "//tools/bazel:make_check.py", allow_single_file = True),
+        "_tree": attr.label(default = "//tools/bazel:tree.py", allow_single_file = True),
+        "_toolchain": attr.label(default = "@host_tools//:toolchain"),
+    },
+)
+
 # Macros for the BUILD files.
+
+def make_test(name, steps, srcs, unchanged = [], cpu = None, tags = []):
+    """A test that passes when the Make steps pass. cpu limits it to hosts
+    of that @platforms//cpu, since the library is assembled natively."""
+    compatible = ["@platforms//cpu:" + cpu] if cpu else []
+    make_check(name = name + ".log", steps = steps, srcs = srcs, unchanged = unchanged,
+               target_compatible_with = compatible, tags = tags)
+    log_test(name = name, log = ":%s.log" % name, target_compatible_with = compatible, tags = tags)
+
 
 def _proof_source(target):
     """Mirrors proof_source in tools/proof_batch/run.py."""
@@ -320,7 +362,7 @@ def s2n_proof(target, deps = [], objects = None, data = [], tags = []):
         hol_library(name = lib, src = src, deps = [":lib/proofs/base"] + deps, objects = objects, data = data, implicit = implicit)
     hol_plugin(name = target + ".plugin", target = target, lib = ":" + lib, base = ":base", tags = tags)
     hol_proof(name = target + ".log", target = target, lib = ":" + lib, base = ":base", plugin = ":%s.plugin" % target, tags = tags)
-    hol_log_test(name = target, log = ":%s.log" % target, tags = tags)
+    log_test(name = target, log = ":%s.log" % target, tags = tags)
 
 def hol_lint_all():
     """A hol_lint_test, :lint, over every hol_library in this package. Call it last."""
@@ -333,8 +375,8 @@ def s2n_proof_suite():
     hol_base(name = "base", lib = ":lib/proofs/base")
     rules = native.existing_rules().values()
     logs = sorted([":" + r["name"] for r in rules if r["kind"] == "hol_proof"])
-    tests = sorted([":" + r["name"] for r in rules if r["kind"] == "hol_log_test"])
+    tests = sorted([":" + r["name"] for r in rules if r["kind"] == "log_test"])
     hol_inventory(name = "inventory.txt", proofs = logs, specifications = ":proofs/specifications.txt")
-    hol_log_test(name = "inventory", log = ":inventory.txt")
+    log_test(name = "inventory", log = ":inventory.txt")
     native.test_suite(name = "proofs", tests = tests + [":inventory"])
     hol_lint_all()
