@@ -1,0 +1,64 @@
+# Proof rules: see tools/bazel/README.md.
+load("//tools/bazel:defs.bzl", "hol_library", "hol_lint_all")
+
+package(default_visibility = ["//visibility:public"])
+
+hol_library(
+    name = "lib/tools/x86_safety_spec_generator",
+    src = "tools/x86_safety_spec_generator.ml",
+)
+
+exports_files([
+    "include/s2n-bignum.h",
+    "tools/count-proofs.sh",
+    "tools/list-x86-insns.sh",
+    "tools/proof_batch/proofs.mk",
+    "tools/run-proof.sh",
+    "tools/simulate-persistent",
+])
+
+# The parts of `make fork-proofs` that every HOL action runs.
+filegroup(
+    name = "proof_batch",
+    srcs = [
+        "tools/proof_batch/compiler.py",
+        "tools/proof_batch/export_opens.ml",
+        "tools/proof_batch/runner.py",
+        "tools/proof_batch/worker.ml",
+    ],
+)
+
+# Scripts that compiler.py runs from the action's tree.
+filegroup(
+    name = "proof_tools",
+    srcs = [
+        "tools/build-proof.sh",
+        "tools/collect-specs.sh",
+    ],
+)
+
+# Inputs of the C checks in //tests, outside any package.
+filegroup(
+    name = "c_check_srcs",
+    srcs = glob(["include/*.h"]) + [
+        "benchmarks/Makefile",
+        "benchmarks/benchmark.c",
+        "non_ct_functions.txt",
+    ],
+)
+
+filegroup(
+    name = "x86_att_srcs",
+    srcs = glob(["x86_att/**/*.S"]) + [
+        "x86_att/Makefile",
+        "x86_att/attrofy.sed",
+    ],
+)
+
+# What assembly sources include (the same rule as proofs.mk).
+filegroup(
+    name = "asm_headers",
+    srcs = glob(["include/_internal_s2n_bignum*.h"]),
+)
+
+hol_lint_all()

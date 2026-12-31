@@ -1,0 +1,31 @@
+# Bazel drives CI checks only (proofs, C tests). Make remains the build
+# for developers and the definition of every step that Bazel runs.
+module(name = "s2n_bignum")
+
+bazel_dep(name = "platforms", version = "1.0.0")
+
+hol_light = use_repo_rule("//tools/bazel:hol_light.bzl", "hol_light")
+
+hol_light(name = "hol_light")
+
+host_tools = use_repo_rule("//tools/bazel:host_tools.bzl", "host_tools")
+
+host_tools(name = "host_tools")
+
+# The RISC-V bare-metal toolchain and QEMU, for the riscv cosimulation.
+host_tools(
+    name = "riscv_tools",
+    tools = ["riscv64-unknown-elf-gcc", "riscv64-unknown-elf-objcopy", "qemu-system-riscv32"],
+)
+
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+# The Sail RISC-V golden model, for riscv:sematest_sail. The same release
+# as the s2n-bignum-sematest-riscv-sail job in ci.yml.
+http_archive(
+    name = "sail_riscv",
+    build_file_content = 'exports_files(["bin/sail_riscv_sim"])',
+    sha256 = "f9bb8a32b8f3eddbdf69b3a29d96dff4ba1e77f45877165e0478418367da6bee",
+    strip_prefix = "sail-riscv-Linux-x86_64",
+    url = "https://github.com/riscv/sail-riscv/releases/download/0.16/sail-riscv-Linux-x86_64.tar.gz",
+)

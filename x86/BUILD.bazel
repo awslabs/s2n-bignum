@@ -1,0 +1,1964 @@
+# Proof rules: see tools/bazel/README.md.
+
+load("//tools/bazel:defs.bzl", "hol_library", "make_check", "s2n_objects", "s2n_proof", "s2n_proof_suite", "s2n_sematest")
+
+package(default_visibility = ["//visibility:public"])
+
+hol_library(
+    name = "lib/proofs/aes",
+    src = "proofs/aes.ml",
+    deps = ["//common:lib/aes"],
+)
+
+hol_library(
+    name = "lib/proofs/base",
+    src = "proofs/base.ml",
+    deps = [
+        "//common:lib/alignment",
+        "//common:lib/bignum",
+        "//common:lib/components",
+        "//common:lib/elf",
+        "//common:lib/execution",
+        "//common:lib/for_hollight",
+        "//common:lib/interval",
+        "//common:lib/misc",
+        "//common:lib/overlap",
+        "//common:lib/relational",
+        "//common:lib/safety",
+        "//common:lib/words2",
+        ":lib/proofs/aes",
+        ":lib/proofs/decode",
+        ":lib/proofs/instruction",
+        ":lib/proofs/x86",
+    ],
+)
+
+hol_library(
+    name = "lib/proofs/consttime",
+    src = "proofs/consttime.ml",
+    deps = ["//common:lib/consttime"],
+)
+
+hol_library(
+    name = "lib/proofs/decode",
+    src = "proofs/decode.ml",
+    deps = ["//common:lib/elf"],
+)
+
+hol_library(
+    name = "lib/proofs/equiv",
+    src = "proofs/equiv.ml",
+    deps = [
+        "//common:lib/equiv",
+        ":lib/proofs/base",
+    ],
+)
+
+hol_library(
+    name = "lib/proofs/instruction",
+    src = "proofs/instruction.ml",
+)
+
+hol_library(
+    name = "lib/proofs/mldsa_rej_uniform_table",
+    src = "proofs/mldsa_rej_uniform_table.ml",
+)
+
+hol_library(
+    name = "lib/proofs/subroutine_signatures",
+    src = "proofs/subroutine_signatures.ml",
+)
+
+hol_library(
+    name = "lib/proofs/utils/keccak_spec",
+    src = "proofs/utils/keccak_spec.ml",
+)
+
+hol_library(
+    name = "lib/proofs/utils/p384_scalarmulbase_common",
+    src = "proofs/utils/p384_scalarmulbase_common.ml",
+    deps = [
+        "//common:lib/ecencoding",
+        "//common:lib/p384_signed_comb",
+        ":lib/proofs/base",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+hol_library(
+    name = "lib/proofs/utils/p384_scalarmuldouble_common",
+    src = "proofs/utils/p384_scalarmuldouble_common.ml",
+    deps = [
+        "//common:lib/ecencoding",
+        "//common:lib/p384_scalarmuldouble",
+        ":lib/proofs/base",
+        ":lib/proofs/consttime",
+    ],
+)
+
+hol_library(
+    name = "lib/proofs/x86",
+    src = "proofs/x86.ml",
+    deps = ["//common:lib/code_loading"],
+)
+
+# Objects are only assembled when a proof reads them.
+s2n_objects(glob(["**/*.S"]), suffixes = [".o", ".obj"])
+
+# What `make libs2nbignum.a` reads, for the C checks in //tests.
+filegroup(
+    name = "library_srcs",
+    srcs = glob(["**/*.S"], exclude = ["tutorial/**"]) + [
+        "allowed_asm",
+        "nonbmi_functions",
+        "Makefile",
+        "//:asm_headers",
+        "//:tools/proof_batch/proofs.mk",
+    ],
+)
+
+s2n_proof(
+    "curve25519/curve25519_ladderstep",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "curve25519/curve25519_ladderstep_alt",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "curve25519/curve25519_pxscalarmul",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "curve25519/curve25519_pxscalarmul_alt",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "curve25519/curve25519_x25519",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_inv_p25519",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "curve25519/curve25519_x25519_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_inv_p25519",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "curve25519/curve25519_x25519base",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_inv_p25519",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "curve25519/curve25519_x25519base_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_inv_p25519",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "curve25519/edwards25519_decode",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "curve25519/edwards25519_decode_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "curve25519/edwards25519_encode",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "curve25519/edwards25519_epadd",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "curve25519/edwards25519_epadd_alt",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "curve25519/edwards25519_epdouble",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "curve25519/edwards25519_epdouble_alt",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "curve25519/edwards25519_pdouble",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "curve25519/edwards25519_pdouble_alt",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "curve25519/edwards25519_pepadd",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "curve25519/edwards25519_pepadd_alt",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "curve25519/edwards25519_scalarmulbase",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_inv_p25519",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "curve25519/edwards25519_scalarmulbase_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_inv_p25519",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "curve25519/edwards25519_scalarmuldouble",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_inv_p25519",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "curve25519/edwards25519_scalarmuldouble_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_inv_p25519",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p256/p256_montjadd",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p256/p256_montjadd_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p256/p256_montjdouble",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p256/p256_montjdouble_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p256/p256_montjmixadd",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "p256/p256_montjmixadd_alt",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "p256/p256_montjscalarmul",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/p256_montjadd",
+        ":lib/proofs/p256_montjdouble",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p256/p256_montjscalarmul_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/p256_montjadd_alt",
+        ":lib/proofs/p256_montjdouble_alt",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p256/p256_scalarmul",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_demont_p256",
+        ":lib/proofs/bignum_inv_p256",
+        ":lib/proofs/bignum_montmul_p256",
+        ":lib/proofs/bignum_montsqr_p256",
+        ":lib/proofs/bignum_tomont_p256",
+        ":lib/proofs/p256_montjadd",
+        ":lib/proofs/p256_montjdouble",
+        ":lib/proofs/p256_montjmixadd",
+    ],
+)
+
+s2n_proof(
+    "p256/p256_scalarmul_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_demont_p256_alt",
+        ":lib/proofs/bignum_inv_p256",
+        ":lib/proofs/bignum_montmul_p256_alt",
+        ":lib/proofs/bignum_montsqr_p256_alt",
+        ":lib/proofs/bignum_tomont_p256_alt",
+        ":lib/proofs/p256_montjadd_alt",
+        ":lib/proofs/p256_montjdouble_alt",
+        ":lib/proofs/p256_montjmixadd_alt",
+    ],
+)
+
+s2n_proof(
+    "p256/p256_scalarmulbase",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_demont_p256",
+        ":lib/proofs/bignum_inv_p256",
+        ":lib/proofs/bignum_montmul_p256",
+        ":lib/proofs/bignum_montsqr_p256",
+        ":lib/proofs/p256_montjmixadd",
+    ],
+)
+
+s2n_proof(
+    "p256/p256_scalarmulbase_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_demont_p256_alt",
+        ":lib/proofs/bignum_inv_p256",
+        ":lib/proofs/bignum_montmul_p256_alt",
+        ":lib/proofs/bignum_montsqr_p256_alt",
+        ":lib/proofs/p256_montjmixadd_alt",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_jadd",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_mul_p384",
+        ":lib/proofs/bignum_sqr_p384",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_jadd_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_mul_p384_alt",
+        ":lib/proofs/bignum_sqr_p384_alt",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_jdouble",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_mul_p384",
+        ":lib/proofs/bignum_sqr_p384",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_jdouble_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_mul_p384_alt",
+        ":lib/proofs/bignum_sqr_p384_alt",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_jmixadd",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_mul_p384",
+        ":lib/proofs/bignum_sqr_p384",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_jmixadd_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_mul_p384_alt",
+        ":lib/proofs/bignum_sqr_p384_alt",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_jscalarmul",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_inv_p384",
+        ":lib/proofs/bignum_mul_p384",
+        ":lib/proofs/consttime",
+        ":lib/proofs/p384_jadd",
+        ":lib/proofs/p384_jdouble",
+        ":lib/proofs/p384_jmixadd",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_jscalarmul_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_inv_p384",
+        ":lib/proofs/bignum_mul_p384_alt",
+        ":lib/proofs/consttime",
+        ":lib/proofs/p384_jadd_alt",
+        ":lib/proofs/p384_jdouble_alt",
+        ":lib/proofs/p384_jmixadd_alt",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_jscalarmulbase",
+    deps = [
+        ":lib/proofs/bignum_mul_p384",
+        ":lib/proofs/bignum_sqr_p384",
+        ":lib/proofs/utils/p384_scalarmulbase_common",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_jscalarmulbase_alt",
+    deps = [
+        ":lib/proofs/bignum_mul_p384_alt",
+        ":lib/proofs/bignum_sqr_p384_alt",
+        ":lib/proofs/utils/p384_scalarmulbase_common",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_jscalarmuldouble_VARIABLE_TIME",
+    deps = [
+        "//common:lib/ecencoding",
+        "//common:lib/p384_scalarmuldouble",
+        ":lib/proofs/bignum_inv_p384",
+        ":lib/proofs/bignum_mul_p384",
+        ":lib/proofs/bignum_sqr_p384",
+        ":lib/proofs/consttime",
+        ":lib/proofs/utils/p384_scalarmuldouble_common",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_jscalarmuldouble_VARIABLE_TIME_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        "//common:lib/p384_scalarmuldouble",
+        ":lib/proofs/bignum_inv_p384",
+        ":lib/proofs/bignum_mul_p384_alt",
+        ":lib/proofs/bignum_sqr_p384_alt",
+        ":lib/proofs/consttime",
+        ":lib/proofs/utils/p384_scalarmuldouble_common",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_montjadd",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_montjadd_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_montjdouble",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_montjdouble_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_montjmixadd",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_montjmixadd_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_montjscalarmul",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_montinv_p384",
+        ":lib/proofs/bignum_montmul_p384",
+        ":lib/proofs/consttime",
+        ":lib/proofs/p384_montjadd",
+        ":lib/proofs/p384_montjdouble",
+        ":lib/proofs/p384_montjmixadd",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_montjscalarmul_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_montinv_p384",
+        ":lib/proofs/bignum_montmul_p384_alt",
+        ":lib/proofs/consttime",
+        ":lib/proofs/p384_montjadd_alt",
+        ":lib/proofs/p384_montjdouble_alt",
+        ":lib/proofs/p384_montjmixadd_alt",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_montjscalarmulbase",
+    deps = [
+        ":lib/proofs/bignum_montmul_p384",
+        ":lib/proofs/bignum_montsqr_p384",
+        ":lib/proofs/utils/p384_scalarmulbase_common",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_montjscalarmulbase_alt",
+    deps = [
+        ":lib/proofs/bignum_montmul_p384_alt",
+        ":lib/proofs/bignum_montsqr_p384_alt",
+        ":lib/proofs/utils/p384_scalarmulbase_common",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_montjscalarmuldouble_VARIABLE_TIME",
+    deps = [
+        "//common:lib/ecencoding",
+        "//common:lib/p384_scalarmuldouble",
+        ":lib/proofs/bignum_montinv_p384",
+        ":lib/proofs/bignum_montmul_p384",
+        ":lib/proofs/bignum_montsqr_p384",
+        ":lib/proofs/consttime",
+        ":lib/proofs/p384_montjdouble",
+        ":lib/proofs/utils/p384_scalarmuldouble_common",
+    ],
+)
+
+s2n_proof(
+    "p384/p384_montjscalarmuldouble_VARIABLE_TIME_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        "//common:lib/p384_scalarmuldouble",
+        ":lib/proofs/bignum_montinv_p384",
+        ":lib/proofs/bignum_montmul_p384_alt",
+        ":lib/proofs/bignum_montsqr_p384_alt",
+        ":lib/proofs/consttime",
+        ":lib/proofs/utils/p384_scalarmuldouble_common",
+    ],
+)
+
+s2n_proof(
+    "p521/p521_jadd",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p521/p521_jadd_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p521/p521_jdouble",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p521/p521_jdouble_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p521/p521_jmixadd",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "p521/p521_jmixadd_alt",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "p521/p521_jscalarmul",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_mod_n521_9",
+        ":lib/proofs/bignum_mod_p521_9",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p521/p521_jscalarmul_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/bignum_mod_n521_9_alt",
+        ":lib/proofs/bignum_mod_p521_9",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "secp256k1/secp256k1_jadd",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "secp256k1/secp256k1_jadd_alt",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "secp256k1/secp256k1_jdouble",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "secp256k1/secp256k1_jdouble_alt",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "secp256k1/secp256k1_jmixadd",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "secp256k1/secp256k1_jmixadd_alt",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "sm2/sm2_montjadd",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "sm2/sm2_montjadd_alt",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "sm2/sm2_montjdouble",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "sm2/sm2_montjdouble_alt",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "sm2/sm2_montjmixadd",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "sm2/sm2_montjmixadd_alt",
+    deps = ["//common:lib/ecencoding"],
+)
+
+s2n_proof(
+    "sm2/sm2_montjscalarmul",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/sm2_montjadd",
+        ":lib/proofs/sm2_montjdouble",
+    ],
+)
+
+s2n_proof(
+    "sm2/sm2_montjscalarmul_alt",
+    deps = [
+        "//common:lib/ecencoding",
+        ":lib/proofs/sm2_montjadd_alt",
+        ":lib/proofs/sm2_montjdouble_alt",
+    ],
+)
+
+s2n_proof("curve25519/bignum_add_p25519")
+
+s2n_proof("curve25519/bignum_cmul_p25519")
+
+s2n_proof("curve25519/bignum_cmul_p25519_alt")
+
+s2n_proof("curve25519/bignum_double_p25519")
+
+s2n_proof(
+    "curve25519/bignum_inv_p25519",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof("curve25519/bignum_invsqrt_p25519")
+
+s2n_proof("curve25519/bignum_invsqrt_p25519_alt")
+
+s2n_proof(
+    "curve25519/bignum_madd_n25519",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "curve25519/bignum_madd_n25519_alt",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "curve25519/bignum_mod_m25519",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof("curve25519/bignum_mod_m25519_4")
+
+s2n_proof(
+    "curve25519/bignum_mod_n25519",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof("curve25519/bignum_mod_n25519_4")
+
+s2n_proof("curve25519/bignum_mod_p25519_4")
+
+s2n_proof("curve25519/bignum_mul_p25519")
+
+s2n_proof("curve25519/bignum_mul_p25519_alt")
+
+s2n_proof(
+    "curve25519/bignum_neg_p25519",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof("curve25519/bignum_optneg_p25519")
+
+s2n_proof("curve25519/bignum_sqr_p25519")
+
+s2n_proof("curve25519/bignum_sqr_p25519_alt")
+
+s2n_proof("curve25519/bignum_sqrt_p25519")
+
+s2n_proof("curve25519/bignum_sqrt_p25519_alt")
+
+s2n_proof("curve25519/bignum_sub_p25519")
+
+s2n_proof("fastmul/bignum_emontredc_8n")
+
+s2n_proof("fastmul/bignum_kmul_16_32")
+
+s2n_proof("fastmul/bignum_kmul_32_64")
+
+s2n_proof("fastmul/bignum_ksqr_16_32")
+
+s2n_proof("fastmul/bignum_ksqr_32_64")
+
+s2n_proof("fastmul/bignum_mul_4_8")
+
+s2n_proof("fastmul/bignum_mul_4_8_alt")
+
+s2n_proof("fastmul/bignum_mul_6_12")
+
+s2n_proof("fastmul/bignum_mul_6_12_alt")
+
+s2n_proof("fastmul/bignum_mul_8_16")
+
+s2n_proof("fastmul/bignum_mul_8_16_alt")
+
+s2n_proof("fastmul/bignum_sqr_4_8")
+
+s2n_proof("fastmul/bignum_sqr_4_8_alt")
+
+s2n_proof("fastmul/bignum_sqr_6_12")
+
+s2n_proof("fastmul/bignum_sqr_6_12_alt")
+
+s2n_proof("fastmul/bignum_sqr_8_16")
+
+s2n_proof("fastmul/bignum_sqr_8_16_alt")
+
+s2n_proof("generic/bignum_add")
+
+s2n_proof("generic/bignum_amontifier")
+
+s2n_proof("generic/bignum_amontmul")
+
+s2n_proof("generic/bignum_amontredc")
+
+s2n_proof("generic/bignum_amontsqr")
+
+s2n_proof("generic/bignum_bitfield")
+
+s2n_proof("generic/bignum_bitsize")
+
+s2n_proof("generic/bignum_cdiv")
+
+s2n_proof("generic/bignum_cdiv_exact")
+
+s2n_proof("generic/bignum_cld")
+
+s2n_proof("generic/bignum_clz")
+
+s2n_proof("generic/bignum_cmadd")
+
+s2n_proof("generic/bignum_cmnegadd")
+
+s2n_proof("generic/bignum_cmod")
+
+s2n_proof("generic/bignum_cmul")
+
+s2n_proof("generic/bignum_coprime")
+
+s2n_proof("generic/bignum_copy")
+
+s2n_proof("generic/bignum_copy_row_from_table")
+
+s2n_proof("generic/bignum_ctd")
+
+s2n_proof("generic/bignum_ctz")
+
+s2n_proof("generic/bignum_demont")
+
+s2n_proof("generic/bignum_digit")
+
+s2n_proof("generic/bignum_digitsize")
+
+s2n_proof("generic/bignum_divmod10")
+
+s2n_proof("generic/bignum_emontredc")
+
+s2n_proof("generic/bignum_eq")
+
+s2n_proof("generic/bignum_even")
+
+s2n_proof("generic/bignum_ge")
+
+s2n_proof("generic/bignum_gt")
+
+s2n_proof("generic/bignum_iszero")
+
+s2n_proof("generic/bignum_le")
+
+s2n_proof("generic/bignum_lt")
+
+s2n_proof("generic/bignum_madd")
+
+s2n_proof("generic/bignum_modadd")
+
+s2n_proof("generic/bignum_moddouble")
+
+s2n_proof(
+    "generic/bignum_modexp",
+    deps = [
+        ":lib/proofs/bignum_amontifier",
+        ":lib/proofs/bignum_amontmul",
+        ":lib/proofs/bignum_demont",
+        ":lib/proofs/bignum_mux",
+    ],
+)
+
+s2n_proof("generic/bignum_modifier")
+
+s2n_proof("generic/bignum_modinv")
+
+s2n_proof("generic/bignum_modoptneg")
+
+s2n_proof("generic/bignum_modsub")
+
+s2n_proof("generic/bignum_montifier")
+
+s2n_proof("generic/bignum_montmul")
+
+s2n_proof("generic/bignum_montredc")
+
+s2n_proof("generic/bignum_montsqr")
+
+s2n_proof("generic/bignum_mul")
+
+s2n_proof("generic/bignum_muladd10")
+
+s2n_proof("generic/bignum_mux")
+
+s2n_proof("generic/bignum_mux16")
+
+s2n_proof("generic/bignum_negmodinv")
+
+s2n_proof("generic/bignum_nonzero")
+
+s2n_proof("generic/bignum_normalize")
+
+s2n_proof("generic/bignum_odd")
+
+s2n_proof("generic/bignum_of_word")
+
+s2n_proof("generic/bignum_optadd")
+
+s2n_proof("generic/bignum_optneg")
+
+s2n_proof("generic/bignum_optsub")
+
+s2n_proof("generic/bignum_optsubadd")
+
+s2n_proof("generic/bignum_pow2")
+
+s2n_proof("generic/bignum_shl_small")
+
+s2n_proof("generic/bignum_shr_small")
+
+s2n_proof("generic/bignum_sqr")
+
+s2n_proof("generic/bignum_sub")
+
+s2n_proof("generic/word_bytereverse")
+
+s2n_proof("generic/word_clz")
+
+s2n_proof("generic/word_ctz")
+
+s2n_proof("generic/word_divstep59")
+
+s2n_proof("generic/word_max")
+
+s2n_proof("generic/word_min")
+
+s2n_proof("generic/word_negmodinv")
+
+s2n_proof("generic/word_popcount")
+
+s2n_proof("generic/word_recip")
+
+s2n_proof(
+    "mldsa/mldsa_caddq",
+    deps = [
+        "//common:lib/mlkem_mldsa",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "mldsa/mldsa_chknorm",
+    deps = [
+        "//common:lib/mlkem_mldsa",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "mldsa/mldsa_decompose_32",
+    deps = [
+        "//common:lib/mlkem_mldsa",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "mldsa/mldsa_decompose_88",
+    deps = [
+        "//common:lib/mlkem_mldsa",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "mldsa/mldsa_intt",
+    deps = [
+        "//common:lib/int_linear",
+        "//common:lib/mlkem_mldsa",
+    ],
+)
+
+s2n_proof(
+    "mldsa/mldsa_ntt",
+    deps = [
+        "//common:lib/int_linear",
+        "//common:lib/mlkem_mldsa",
+    ],
+)
+
+s2n_proof(
+    "mldsa/mldsa_nttunpack",
+    deps = [
+        "//common:lib/mlkem_mldsa",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "mldsa/mldsa_pointwise",
+    deps = [
+        "//common:lib/mlkem_mldsa",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "mldsa/mldsa_pointwise_acc_l4",
+    deps = [
+        "//common:lib/mlkem_mldsa",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "mldsa/mldsa_pointwise_acc_l5",
+    deps = [
+        "//common:lib/mlkem_mldsa",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "mldsa/mldsa_pointwise_acc_l7",
+    deps = [
+        "//common:lib/mlkem_mldsa",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "mldsa/mldsa_poly_use_hint_32",
+    deps = [
+        "//common:lib/mlkem_mldsa",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "mldsa/mldsa_poly_use_hint_88",
+    deps = [
+        "//common:lib/mlkem_mldsa",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "mldsa/mldsa_polyz_unpack_17",
+    deps = [
+        "//common:lib/mlkem_mldsa",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "mldsa/mldsa_polyz_unpack_19",
+    deps = [
+        "//common:lib/mlkem_mldsa",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "mldsa/mldsa_reduce",
+    deps = ["//common:lib/mlkem_mldsa"],
+)
+
+s2n_proof(
+    "mldsa/mldsa_rej_uniform_VARIABLE_TIME",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/mldsa_rej_uniform_table",
+    ],
+)
+
+s2n_proof(
+    "mldsa/mldsa_rej_uniform_eta2_VARIABLE_TIME",
+    deps = [
+        "//common:lib/mlkem_mldsa",
+        ":lib/proofs/consttime",
+        ":lib/proofs/mldsa_rej_uniform_table",
+    ],
+)
+
+s2n_proof(
+    "mldsa/mldsa_rej_uniform_eta4_VARIABLE_TIME",
+    deps = [
+        "//common:lib/mlkem_mldsa",
+        ":lib/proofs/consttime",
+        ":lib/proofs/mldsa_rej_uniform_table",
+    ],
+)
+
+s2n_proof(
+    "mlkem/mlkem_basemul_k2",
+    deps = ["//common:lib/mlkem_mldsa"],
+)
+
+s2n_proof(
+    "mlkem/mlkem_basemul_k3",
+    deps = ["//common:lib/mlkem_mldsa"],
+)
+
+s2n_proof(
+    "mlkem/mlkem_basemul_k4",
+    deps = ["//common:lib/mlkem_mldsa"],
+)
+
+s2n_proof(
+    "mlkem/mlkem_frombytes",
+    deps = ["//common:lib/mlkem_mldsa"],
+)
+
+s2n_proof(
+    "mlkem/mlkem_intt",
+    deps = [
+        "//common:lib/int_linear",
+        "//common:lib/mlkem_mldsa",
+    ],
+)
+
+s2n_proof(
+    "mlkem/mlkem_mulcache_compute",
+    deps = ["//common:lib/mlkem_mldsa"],
+)
+
+s2n_proof(
+    "mlkem/mlkem_ntt",
+    deps = [
+        "//common:lib/int_linear",
+        "//common:lib/mlkem_mldsa",
+    ],
+)
+
+s2n_proof(
+    "mlkem/mlkem_reduce",
+    deps = [
+        "//common:lib/mlkem_mldsa",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "mlkem/mlkem_rej_uniform_VARIABLE_TIME",
+    deps = [
+        "//common:lib/mlkem_mldsa",
+        ":lib/proofs/consttime",
+    ],
+)
+
+s2n_proof(
+    "mlkem/mlkem_tobytes",
+    deps = ["//common:lib/mlkem_mldsa"],
+)
+
+s2n_proof(
+    "mlkem/mlkem_tomont",
+    deps = ["//common:lib/mlkem_mldsa"],
+)
+
+s2n_proof(
+    "mlkem/mlkem_unpack",
+    deps = ["//common:lib/mlkem_mldsa"],
+)
+
+s2n_proof("p256/bignum_add_p256")
+
+s2n_proof("p256/bignum_bigendian_4")
+
+s2n_proof("p256/bignum_cmul_p256")
+
+s2n_proof("p256/bignum_cmul_p256_alt")
+
+s2n_proof("p256/bignum_deamont_p256")
+
+s2n_proof("p256/bignum_deamont_p256_alt")
+
+s2n_proof("p256/bignum_demont_p256")
+
+s2n_proof("p256/bignum_demont_p256_alt")
+
+s2n_proof("p256/bignum_double_p256")
+
+s2n_proof("p256/bignum_half_p256")
+
+s2n_proof("p256/bignum_inv_p256")
+
+s2n_proof("p256/bignum_littleendian_4")
+
+s2n_proof("p256/bignum_mod_n256")
+
+s2n_proof("p256/bignum_mod_n256_alt")
+
+s2n_proof("p256/bignum_mod_n256_4")
+
+s2n_proof("p256/bignum_mod_p256")
+
+s2n_proof("p256/bignum_mod_p256_alt")
+
+s2n_proof("p256/bignum_mod_p256_4")
+
+s2n_proof(
+    "p256/bignum_montinv_p256",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p256/bignum_montmul_p256",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof("p256/bignum_montmul_p256_alt")
+
+s2n_proof(
+    "p256/bignum_montsqr_p256",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof("p256/bignum_montsqr_p256_alt")
+
+s2n_proof("p256/bignum_mux_4")
+
+s2n_proof("p256/bignum_neg_p256")
+
+s2n_proof("p256/bignum_nonzero_4")
+
+s2n_proof("p256/bignum_optneg_p256")
+
+s2n_proof("p256/bignum_sub_p256")
+
+s2n_proof("p256/bignum_tomont_p256")
+
+s2n_proof("p256/bignum_tomont_p256_alt")
+
+s2n_proof("p256/bignum_triple_p256")
+
+s2n_proof("p256/bignum_triple_p256_alt")
+
+s2n_proof(
+    "p384/bignum_add_p384",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof("p384/bignum_bigendian_6")
+
+s2n_proof("p384/bignum_cmul_p384")
+
+s2n_proof("p384/bignum_cmul_p384_alt")
+
+s2n_proof(
+    "p384/bignum_deamont_p384",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/bignum_deamont_p384_alt",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof("p384/bignum_demont_p384")
+
+s2n_proof("p384/bignum_demont_p384_alt")
+
+s2n_proof("p384/bignum_double_p384")
+
+s2n_proof("p384/bignum_half_p384")
+
+s2n_proof(
+    "p384/bignum_inv_p384",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/bignum_littleendian_6",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof("p384/bignum_mod_n384")
+
+s2n_proof("p384/bignum_mod_n384_alt")
+
+s2n_proof("p384/bignum_mod_n384_6")
+
+s2n_proof("p384/bignum_mod_p384")
+
+s2n_proof("p384/bignum_mod_p384_alt")
+
+s2n_proof("p384/bignum_mod_p384_6")
+
+s2n_proof(
+    "p384/bignum_montinv_p384",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/bignum_montmul_p384",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/bignum_montmul_p384_alt",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/bignum_montsqr_p384",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/bignum_montsqr_p384_alt",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/bignum_mul_p384",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/bignum_mul_p384_alt",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof("p384/bignum_mux_6")
+
+s2n_proof(
+    "p384/bignum_neg_p384",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/bignum_nonzero_6",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof("p384/bignum_optneg_p384")
+
+s2n_proof(
+    "p384/bignum_sqr_p384",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/bignum_sqr_p384_alt",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/bignum_sub_p384",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/bignum_tomont_p384",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p384/bignum_tomont_p384_alt",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof("p384/bignum_triple_p384")
+
+s2n_proof("p384/bignum_triple_p384_alt")
+
+s2n_proof(
+    "p521/bignum_add_p521",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof("p521/bignum_cmul_p521")
+
+s2n_proof("p521/bignum_cmul_p521_alt")
+
+s2n_proof("p521/bignum_deamont_p521")
+
+s2n_proof("p521/bignum_demont_p521")
+
+s2n_proof("p521/bignum_double_p521")
+
+s2n_proof(
+    "p521/bignum_fromlebytes_p521",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof("p521/bignum_half_p521")
+
+s2n_proof(
+    "p521/bignum_inv_p521",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p521/bignum_mod_n521_9",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p521/bignum_mod_n521_9_alt",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p521/bignum_mod_p521_9",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof("p521/bignum_montmul_p521")
+
+s2n_proof("p521/bignum_montmul_p521_alt")
+
+s2n_proof("p521/bignum_montsqr_p521")
+
+s2n_proof("p521/bignum_montsqr_p521_alt")
+
+s2n_proof(
+    "p521/bignum_mul_p521",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p521/bignum_mul_p521_alt",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p521/bignum_neg_p521",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof("p521/bignum_optneg_p521")
+
+s2n_proof(
+    "p521/bignum_sqr_p521",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p521/bignum_sqr_p521_alt",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p521/bignum_sub_p521",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof(
+    "p521/bignum_tolebytes_p521",
+    deps = [
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+)
+
+s2n_proof("p521/bignum_tomont_p521")
+
+s2n_proof("p521/bignum_triple_p521")
+
+s2n_proof("p521/bignum_triple_p521_alt")
+
+s2n_proof("secp256k1/bignum_add_p256k1")
+
+s2n_proof("secp256k1/bignum_cmul_p256k1")
+
+s2n_proof("secp256k1/bignum_cmul_p256k1_alt")
+
+s2n_proof("secp256k1/bignum_deamont_p256k1")
+
+s2n_proof("secp256k1/bignum_demont_p256k1")
+
+s2n_proof("secp256k1/bignum_double_p256k1")
+
+s2n_proof("secp256k1/bignum_half_p256k1")
+
+s2n_proof("secp256k1/bignum_mod_n256k1")
+
+s2n_proof("secp256k1/bignum_mod_n256k1_4")
+
+s2n_proof("secp256k1/bignum_mod_p256k1")
+
+s2n_proof("secp256k1/bignum_mod_p256k1_4")
+
+s2n_proof("secp256k1/bignum_montmul_p256k1")
+
+s2n_proof("secp256k1/bignum_montmul_p256k1_alt")
+
+s2n_proof("secp256k1/bignum_montsqr_p256k1")
+
+s2n_proof("secp256k1/bignum_montsqr_p256k1_alt")
+
+s2n_proof("secp256k1/bignum_mul_p256k1")
+
+s2n_proof("secp256k1/bignum_mul_p256k1_alt")
+
+s2n_proof("secp256k1/bignum_neg_p256k1")
+
+s2n_proof("secp256k1/bignum_optneg_p256k1")
+
+s2n_proof("secp256k1/bignum_sqr_p256k1")
+
+s2n_proof("secp256k1/bignum_sqr_p256k1_alt")
+
+s2n_proof("secp256k1/bignum_sub_p256k1")
+
+s2n_proof("secp256k1/bignum_tomont_p256k1")
+
+s2n_proof("secp256k1/bignum_tomont_p256k1_alt")
+
+s2n_proof("secp256k1/bignum_triple_p256k1")
+
+s2n_proof("secp256k1/bignum_triple_p256k1_alt")
+
+s2n_proof(
+    "sha3/sha3_keccak_f1600",
+    deps = [":lib/proofs/utils/keccak_spec"],
+)
+
+s2n_proof(
+    "sha3/sha3_keccak4_f1600",
+    deps = [":lib/proofs/utils/keccak_spec"],
+)
+
+s2n_proof(
+    "sha3/sha3_keccak4_f1600_alt",
+    deps = [":lib/proofs/utils/keccak_spec"],
+)
+
+s2n_proof("sm2/bignum_add_sm2")
+
+s2n_proof("sm2/bignum_cmul_sm2")
+
+s2n_proof("sm2/bignum_cmul_sm2_alt")
+
+s2n_proof("sm2/bignum_deamont_sm2")
+
+s2n_proof("sm2/bignum_demont_sm2")
+
+s2n_proof("sm2/bignum_double_sm2")
+
+s2n_proof("sm2/bignum_half_sm2")
+
+s2n_proof("sm2/bignum_inv_sm2")
+
+s2n_proof("sm2/bignum_mod_nsm2")
+
+s2n_proof("sm2/bignum_mod_nsm2_alt")
+
+s2n_proof("sm2/bignum_mod_nsm2_4")
+
+s2n_proof("sm2/bignum_mod_sm2")
+
+s2n_proof("sm2/bignum_mod_sm2_4")
+
+s2n_proof("sm2/bignum_montinv_sm2")
+
+s2n_proof("sm2/bignum_montmul_sm2")
+
+s2n_proof("sm2/bignum_montmul_sm2_alt")
+
+s2n_proof("sm2/bignum_montsqr_sm2")
+
+s2n_proof("sm2/bignum_montsqr_sm2_alt")
+
+s2n_proof("sm2/bignum_neg_sm2")
+
+s2n_proof("sm2/bignum_optneg_sm2")
+
+s2n_proof("sm2/bignum_sub_sm2")
+
+s2n_proof("sm2/bignum_tomont_sm2")
+
+s2n_proof("sm2/bignum_triple_sm2")
+
+s2n_proof("sm2/bignum_triple_sm2_alt")
+
+s2n_proof("tutorial/avx512_mask")
+
+s2n_proof("tutorial/bignum")
+
+s2n_proof(
+    "tutorial/branch",
+    objects = [],
+)
+
+s2n_proof(
+    "tutorial/loop",
+    objects = [],
+)
+
+s2n_proof(
+    "tutorial/memory",
+    objects = [],
+)
+
+s2n_proof(
+    "tutorial/rel_equivtac",
+    deps = [":lib/proofs/equiv"],
+    objects = [
+        ":obj/tutorial/rel_equivtac.o",
+        ":obj/tutorial/rel_equivtac2.o",
+        ":obj/tutorial/rel_equivtac_sse.o",
+    ],
+)
+
+s2n_proof(
+    "tutorial/rel_reordertac",
+    deps = [":lib/proofs/equiv"],
+    objects = [
+        ":obj/tutorial/rel_reordertac.o",
+        ":obj/tutorial/rel_reordertac2.o",
+    ],
+)
+
+s2n_proof(
+    "tutorial/rel_simp",
+    deps = [":lib/proofs/equiv"],
+    objects = [
+        ":obj/tutorial/rel_simp.o",
+        ":obj/tutorial/rel_simp2.o",
+    ],
+)
+
+s2n_proof(
+    "tutorial/rodata",
+    objects = [
+        ":obj/tutorial/rodata.o",
+        ":obj/tutorial/rodata_local.o",
+    ],
+)
+
+s2n_proof(
+    "tutorial/safety",
+    deps = [
+        "//:lib/tools/x86_safety_spec_generator",
+        ":lib/proofs/bignum_mux_4",
+        ":lib/proofs/consttime",
+        ":lib/proofs/subroutine_signatures",
+    ],
+    objects = [":obj/curve25519/bignum_mod_n25519.o"],
+)
+
+s2n_proof(
+    "tutorial/sequence",
+    objects = [],
+)
+
+s2n_proof("tutorial/simple")
+
+# Instruction semantics against the host CPU (make sematest).
+hol_library(
+    name = "lib/proofs/simulator",
+    src = "proofs/simulator.ml",
+    deps = [
+        "//common:lib/cosim",
+        "//common:lib/sematest",
+        ":lib/proofs/base",
+        ":lib/proofs/simulator_forms",
+        ":lib/x86-insns",
+    ],
+)
+
+hol_library(
+    name = "lib/proofs/simulator_forms",
+    src = "proofs/simulator_forms.ml",
+)
+
+# The instructions that the x86 code uses, from the native assembler.
+make_check(
+    name = "insns",
+    srcs = glob(["*/*.S"]) + [
+        ":Makefile",
+        "//:asm_headers",
+        "//:tools/list-x86-insns.sh",
+        "//:tools/proof_batch/proofs.mk",
+    ],
+    steps = ["x86:x86-insns.ml"],
+    outs = ["x86-insns.ml"],
+    target_compatible_with = ["@platforms//cpu:x86_64"],
+)
+
+hol_library(
+    name = "lib/x86-insns",
+    src = ":insns",
+)
+
+s2n_sematest(
+    cases = 375,
+    cpu = "x86_64",
+    executor = [
+        "proofs/cpufeatures.c",
+        "proofs/simulator.c",
+        "proofs/template.S",
+        "proofs/template_zmm.S",
+        "proofs/x86simulate",
+    ],
+    shards = 16,
+    # In the Makefile's BASE_ML, but not loaded.
+    srcs = ["proofs/subroutine_signatures.ml"],
+)
+
+s2n_proof_suite()

@@ -1,0 +1,3 @@
+load("//tools/bazel:defs.bzl", "sail_suites")
+
+sail_suites()

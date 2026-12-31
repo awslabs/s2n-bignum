@@ -1,0 +1,151 @@
+# Shadow run of the Bazel checks (tools/bazel). It is not a required
+# check, and the Make jobs in ci.yml stay authoritative.
+name: Bazel (shadow)
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: Bazel targets to test
+        default: //... -//tests/...
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bazel-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bazel-proofs:
+    runs-on:
+      - codebuild-s2n-bignum-github-actions-${{ github.run_id }}-${{ github.run_attempt }}
+    timeout-minutes: 360
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+
+    - uses: ./.github/actions/setup-hol-light
+      with:
+        linux-packages: binutils-aarch64-linux-gnu binutils-x86-64-linux-gnu
+        apt-update-options: --allow-insecure-repositories
+
+    # Installs the Bazel version in .bazelversion (through Bazelisk, which
+    # the CodeBuild image lacks), and saves and restores
+    # the disk cache through the GitHub Actions cache. Results are keyed by
+    # their inputs, so any earlier cache is safe to restore: only unchanged
+    # actions hit. While no main run has saved a cache, pull requests save
+    # theirs, so a later push to the same PR reuses it; once main saves,
+    # PRs should only read, so that they can't evict main's.
+    # Ideally this moves to a bazel-remote cache (S3 backed) shared with
+    # developers and agents, which also avoids restoring the whole cache.
+    - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+      with:
+        bazelisk-version: 1.x
+        bazelisk-cache: true
+        disk-cache: bazel-proofs
+        repository-cache: true
+        cache-save: true
+
+    - name: Check that BUILD.bazel declares every Make proof target
+      shell: bash
+      run: python3 tools/bazel/check_targets.py
+
+    - name: Check proofs and BUILD declarations
+      shell: bash
+      env:
+        TARGETS: ${{ inputs.targets || '//... -//tests/...' }}
+      run: |
+        read -r -a targets <<< "$TARGETS"
+        bazel test --keep_going --test_tag_filters=-sematest --jobs=64 --worker_max_multiplex_instances=HolProof=64 -- "${targets[@]}"
+
+  # The C tests and generated-file checks (tests/BUILD.bazel). The library
+  # is assembled natively, so each runner checks its own architecture and
+  # Bazel skips the other's targets. These don't need HOL Light.
+  bazel-c-checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+
+    - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+      with:
+        bazelisk-version: 1.x
+        bazelisk-cache: true
+        disk-cache: bazel-c-checks-${{ matrix.runner }}
+        repository-cache: true
+        cache-save: true
+
+    - name: Check C tests and generated files
+      run: bazel test --keep_going //tests:c
+
+  # Instruction semantics against the runner's CPU (s2n_sematest in
+  # tools/bazel/defs.bzl): fixed-seed shards, cached until the model, the
+  # simulator or the executor changes. Like the sematest job in ci.yml,
+  # each architecture runs natively. //<arch>:sematest_explore is the
+  # uncached random campaign that finds new cases.
+  bazel-sematest:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - arch: x86
+          runner: ubuntu-24.04
+        - arch: arm
+          runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+
+    - uses: ./.github/actions/setup-hol-light
+
+    - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+      with:
+        bazelisk-version: 1.x
+        bazelisk-cache: true
+        disk-cache: bazel-sematest-${{ matrix.arch }}
+        repository-cache: true
+        cache-save: true
+
+    - name: Cosimulate instruction semantics
+      env:
+        ARCH: ${{ matrix.arch }}
+      run: bazel test --keep_going "//$ARCH:sematest"
+
+  # RV32IM cosimulation against QEMU and the Sail RISC-V model
+  # (riscv/BUILD.bazel). Its targets are manual because they need the
+  # bare-metal RISC-V toolchain, installed here as in ci.yml.
+  bazel-sematest-riscv:
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+
+    - uses: ./.github/actions/setup-hol-light
+      with:
+        linux-packages: qemu-system-misc gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf
+
+    - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+      with:
+        bazelisk-version: 1.x
+        bazelisk-cache: true
+        disk-cache: bazel-sematest-riscv
+        repository-cache: true
+        cache-save: true
+
+    - name: Cosimulate RV32IM semantics
+      run: bazel test --keep_going //riscv:sematest //riscv:sematest_sail

@@ -1,0 +1,282 @@
+# Proof rules: see tools/bazel/README.md.
+
+load("//tools/bazel:defs.bzl", "hol_library", "hol_lint_all")
+
+package(default_visibility = ["//visibility:public"])
+
+hol_library(
+    name = "lib/actions_merger",
+    src = "actions_merger.ml",
+)
+
+hol_library(
+    name = "lib/aes",
+    src = "aes.ml",
+)
+
+hol_library(
+    name = "lib/alignment",
+    src = "alignment.ml",
+)
+
+hol_library(
+    name = "lib/bignum",
+    src = "bignum.ml",
+    deps = [":lib/wordlist"],
+)
+
+hol_library(
+    name = "lib/code_loading",
+    src = "code_loading.ml",
+)
+
+hol_library(
+    name = "lib/components",
+    src = "components.ml",
+    deps = [":lib/overlap"],
+)
+
+hol_library(
+    name = "lib/consttime",
+    src = "consttime.ml",
+    deps = [
+        ":lib/maychange",
+        ":lib/safety",
+    ],
+)
+
+hol_library(
+    name = "lib/decode32",
+    src = "decode32.ml",
+)
+
+hol_library(
+    name = "lib/ecencoding",
+    src = "ecencoding.ml",
+)
+
+hol_library(
+    name = "lib/elf",
+    src = "elf.ml",
+)
+
+hol_library(
+    name = "lib/equiv",
+    src = "equiv.ml",
+    deps = [
+        ":lib/maychange",
+        ":lib/relational2",
+    ],
+)
+
+hol_library(
+    name = "lib/execution",
+    src = "execution.ml",
+    deps = [":lib/interval"],
+)
+
+hol_library(
+    name = "lib/fips197",
+    src = "fips197.ml",
+    deps = [":lib/aes"],
+)
+
+hol_library(
+    name = "lib/fips197_bridge",
+    src = "fips197_bridge.ml",
+    deps = [
+        ":lib/fips197",
+        ":lib/fips197_lane_order",
+    ],
+)
+
+hol_library(
+    name = "lib/fips197_inverse",
+    src = "fips197_inverse.ml",
+    deps = [":lib/fips197_bridge"],
+)
+
+hol_library(
+    name = "lib/fips197_inverse_kats",
+    src = "fips197_inverse_kats.ml",
+    deps = [":lib/fips197"],
+)
+
+hol_library(
+    name = "lib/fips197_kats",
+    src = "fips197_kats.ml",
+    deps = [":lib/fips197"],
+)
+
+hol_library(
+    name = "lib/fips197_lane_order",
+    src = "fips197_lane_order.ml",
+    deps = [":lib/fips197"],
+)
+
+hol_library(
+    name = "lib/for_hollight",
+    src = "for_hollight.ml",
+)
+
+hol_library(
+    name = "lib/gcm",
+    src = "gcm.ml",
+    deps = [
+        ":lib/fips197",
+        ":lib/ghash_nist_defs",
+        ":lib/karatsuba_pmul",
+    ],
+)
+
+hol_library(
+    name = "lib/gcm_kats",
+    src = "gcm_kats.ml",
+    deps = [
+        ":lib/fips197",
+        ":lib/gcm",
+    ],
+)
+
+hol_library(
+    name = "lib/gf128_irreducible",
+    src = "gf128_irreducible.ml",
+    deps = [":lib/polyval"],
+)
+
+hol_library(
+    name = "lib/ghash",
+    src = "ghash.ml",
+    deps = [":lib/misc"],
+)
+
+hol_library(
+    name = "lib/ghash_nist_bridge",
+    src = "ghash_nist_bridge.ml",
+    deps = [
+        ":lib/ghash_nist_defs",
+        ":lib/polyval_ghash",
+    ],
+)
+
+hol_library(
+    name = "lib/ghash_nist_defs",
+    src = "ghash_nist_defs.ml",
+    deps = [":lib/ghash"],
+)
+
+hol_library(
+    name = "lib/int_linear",
+    src = "int_linear.ml",
+)
+
+hol_library(
+    name = "lib/interval",
+    src = "interval.ml",
+)
+
+hol_library(
+    name = "lib/karatsuba_pmul",
+    src = "karatsuba_pmul.ml",
+    deps = [":lib/polyval"],
+)
+
+hol_library(
+    name = "lib/maychange",
+    src = "maychange.ml",
+    deps = [":lib/relational"],
+)
+
+hol_library(
+    name = "lib/misc",
+    src = "misc.ml",
+    deps = [":lib/actions_merger"],
+)
+
+hol_library(
+    name = "lib/mlkem_mldsa",
+    src = "mlkem_mldsa.ml",
+    deps = [":lib/int_linear"],
+)
+
+hol_library(
+    name = "lib/overlap",
+    src = "overlap.ml",
+)
+
+hol_library(
+    name = "lib/p384_scalarmuldouble",
+    src = "p384_scalarmuldouble.ml",
+    deps = [
+        ":lib/consttime",
+        ":lib/ecencoding",
+        ":lib/p384_signed_comb",
+    ],
+)
+
+hol_library(
+    name = "lib/p384_signed_comb",
+    src = "p384_signed_comb.ml",
+)
+
+hol_library(
+    name = "lib/polyval",
+    src = "polyval.ml",
+    deps = [":lib/ghash"],
+)
+
+hol_library(
+    name = "lib/polyval_ghash",
+    src = "polyval_ghash.ml",
+    deps = [":lib/polyval"],
+)
+
+hol_library(
+    name = "lib/relational",
+    src = "relational.ml",
+    deps = [
+        ":lib/components",
+        ":lib/relational_n",
+    ],
+)
+
+hol_library(
+    name = "lib/relational2",
+    src = "relational2.ml",
+    deps = [":lib/relational_n"],
+)
+
+hol_library(
+    name = "lib/relational_n",
+    src = "relational_n.ml",
+    deps = [":lib/components"],
+)
+
+hol_library(
+    name = "lib/safety",
+    src = "safety.ml",
+    deps = [":lib/overlap"],
+)
+
+hol_library(
+    name = "lib/wordlist",
+    src = "wordlist.ml",
+)
+
+hol_library(
+    name = "lib/words2",
+    src = "words2.ml",
+)
+
+# The cosimulation harness of the sematest simulators.
+hol_library(
+    name = "lib/cosim",
+    src = "cosim.ml",
+)
+
+hol_library(
+    name = "lib/sematest",
+    src = "sematest.ml",
+)
+
+hol_lint_all()
