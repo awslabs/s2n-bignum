@@ -6043,6 +6043,24 @@ let subroutine_signatures = [
    ])
 );
 
+("poly1305_blocks",
+  ([(*args*)
+     ("st", "uint64_t[static 5]", (*is const?*)"false");
+     ("m", "uint8_t*", (*is const?*)"true");
+     ("n", "uint64_t", (*is const?*)"false");
+   ],
+   "void",
+   [(* input buffers *)
+    ("st", "5"(* num elems *), 8(* elem bytesize *));
+    ("m", "16*n"(* num elems *), 1(* elem bytesize *));
+   ],
+   [(* output buffers *)
+    ("st", "3"(* num elems *), 8(* elem bytesize *));
+   ],
+   [(* temporary buffers *)
+   ])
+);
+
 ("secp256k1_jadd",
   ([(*args*)
      ("p3", "uint64_t[static 12]", (*is const?*)"false");

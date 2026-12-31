@@ -17858,7 +17858,6 @@ static void reference_poly1305_blocks(uint64_t h[3], const uint64_t r[2],
 
 int test_poly1305_blocks(void)
 {
-#ifdef __x86_64__
   uint64_t t, n, i;
   uint64_t st[5], r[2], h[3], g[3];
   uint64_t p[3] = { UINT64_C(0xFFFFFFFFFFFFFFFB), UINT64_C(0xFFFFFFFFFFFFFFFF),
@@ -17899,9 +17898,6 @@ int test_poly1305_blocks(void)
    }
   printf("All OK\n");
   return 0;
-#else
-  return 1;
-#endif
 }
 
 int test_secp256k1_jadd(void)
@@ -21044,7 +21040,7 @@ int main(int argc, char *argv[])
   functionaltest(all,"p521_jmixadd_alt",test_p521_jmixadd_alt);
   functionaltest(bmi,"p521_jscalarmul",test_p521_jscalarmul);
   functionaltest(all,"p521_jscalarmul_alt",test_p521_jscalarmul_alt);
-  functionaltest(!arm,"poly1305_blocks",test_poly1305_blocks);
+  functionaltest(all,"poly1305_blocks",test_poly1305_blocks);
   functionaltest(bmi,"secp256k1_jadd",test_secp256k1_jadd);
   functionaltest(all,"secp256k1_jadd_alt",test_secp256k1_jadd_alt);
   functionaltest(bmi,"secp256k1_jdouble",test_secp256k1_jdouble);
