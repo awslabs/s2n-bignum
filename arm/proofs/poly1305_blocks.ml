@@ -442,3 +442,99 @@ let POLY1305_BLOCKS_SUBROUTINE_CORRECT = prove
              (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
               MAYCHANGE [memory :> bytes(st,24)])`,
   ARM_ADD_RETURN_NOSTACK_TAC POLY1305_BLOCKS_EXEC POLY1305_BLOCKS_CORRECT);;
+
+(* ------------------------------------------------------------------------- *)
+(* Constant-time and memory safety proof.                                    *)
+(* ------------------------------------------------------------------------- *)
+
+needs "arm/proofs/consttime.ml";;
+needs "arm/proofs/subroutine_signatures.ml";;
+
+let full_spec,public_vars = mk_safety_spec
+    ~keep_maychanges:false
+    (assoc "poly1305_blocks" subroutine_signatures)
+    POLY1305_BLOCKS_SUBROUTINE_CORRECT
+    POLY1305_BLOCKS_EXEC;;
+
+let POLY1305_BLOCKS_SUBROUTINE_SAFE = time prove
+ (`exists f_events.
+       forall e st m n h r ms pc returnaddress.
+           nonoverlapping (word pc,156) (st,24) /\
+           h < 8 * 2 EXP 128 /\
+           val (poly1305_clamp (word r)) = r /\
+           LENGTH (ms:int128 list) = val n
+           ==> ensures arm
+               (\s.
+                    aligned_bytes_loaded s (word pc) poly1305_blocks_mc /\
+                    read PC s = word pc /\
+                    read X30 s = returnaddress /\
+                    C_ARGUMENTS [st; m; n] s /\
+                    read events s = e)
+               (\s.
+                    read PC s = returnaddress /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 = f_events m st n pc returnaddress /\
+                         memaccess_inbounds e2
+                         [st,40; m,(16 * val n) * 1; st,24]
+                         [st,24]))
+               (\s s'. true)`,
+  ASSERT_CONCL_TAC full_spec THEN
+  CONCRETIZE_F_EVENTS_TAC
+   `\(m:int64) (st:int64) (n:int64) (pc:num) (returnaddress:int64).
+      if val n = 0 then f_ev_n0 m st n pc returnaddress
+      else APPEND (f_ev_epil m st n pc returnaddress)
+             (APPEND (ENUMERATEL (val n)
+                       (\i. f_ev_loop m st n pc returnaddress i))
+                     (f_ev_prol m st n pc returnaddress)) :(uarch_event)list` THEN
+  REPEAT META_EXISTS_TAC THEN STRIP_TAC THEN
+  MAP_EVERY X_GEN_TAC [`st:int64`; `m:int64`] THEN W64_GEN_TAC `n:num` THEN
+  REPEAT GEN_TAC THEN
+  REWRITE_TAC[C_ARGUMENTS; NONOVERLAPPING_CLAUSES; fst POLY1305_BLOCKS_EXEC] THEN
+  REPEAT STRIP_TAC THEN
+
+  (*** No blocks: straight to the return ***)
+
+  ASM_CASES_TAC `n = 0` THENL
+   [ASM_REWRITE_TAC[] THEN
+    ARM_SIM_TAC ~preprocess_tac:(TRY STRIP_EXISTS_ASSUM_TAC)
+      ~canonicalize_pc_diff:false POLY1305_BLOCKS_EXEC [1;2] THEN
+    DISCHARGE_SAFETY_PROPERTY_TAC;
+    ASM_REWRITE_TAC[]] THEN
+
+  (*** One iteration per 16-byte block; the count n is public ***)
+
+  ENSURES_EVENTS_WHILE_UP2_TAC `n:num` `pc + 0x18` `pc + 0x90`
+   `\i s. read X30 s = returnaddress /\ read X0 s = st /\
+          read X1 s = word_add m (word (16 * i)) /\
+          read X2 s = word (n - i)` THEN
+  REPEAT CONJ_TAC THENL
+   [ASM_REWRITE_TAC[];
+
+    ARM_SIM_TAC ~preprocess_tac:(TRY STRIP_EXISTS_ASSUM_TAC)
+      ~canonicalize_pc_diff:false POLY1305_BLOCKS_EXEC (1--6) THEN
+    REWRITE_TAC[MULT_CLAUSES; SUB_0; WORD_ADD_0] THEN
+    DISCHARGE_SAFETY_PROPERTY_TAC;
+
+    REPEAT STRIP_TAC THEN
+    ARM_SIM_TAC ~preprocess_tac:(TRY STRIP_EXISTS_ASSUM_TAC)
+      ~canonicalize_pc_diff:false POLY1305_BLOCKS_EXEC (1--30) THEN
+    SUBGOAL_THEN
+     `val(word_sub (word (n - i)) (word 1):int64) = 0 <=> ~(i + 1 < n)`
+    SUBST1_TAC THENL
+     [REWRITE_TAC[VAL_WORD_SUB_EQ_0; VAL_WORD_1] THEN
+      SUBGOAL_THEN `val(word(n - i):int64) = n - i` SUBST1_TAC THENL
+       [MATCH_MP_TAC VAL_WORD_EQ THEN REWRITE_TAC[DIMINDEX_64] THEN
+        ASM_ARITH_TAC;
+        ASM_ARITH_TAC];
+      ALL_TAC] THEN
+    REWRITE_TAC[GSYM COND_RAND] THEN
+    CONJ_TAC THENL [CONV_TAC WORD_RULE; ALL_TAC] THEN
+    CONJ_TAC THENL
+     [ASM_SIMP_TAC[WORD_SUB; LT_IMP_LE; ARITH_RULE `i < n ==> i + 1 <= n`] THEN
+      CONV_TAC WORD_RULE;
+      DISCHARGE_SAFETY_PROPERTY_TAC];
+
+    ARM_SIM_TAC ~preprocess_tac:(TRY STRIP_EXISTS_ASSUM_TAC)
+      ~canonicalize_pc_diff:false POLY1305_BLOCKS_EXEC (1--3) THEN
+    DISCHARGE_SAFETY_PROPERTY_TAC]);;
