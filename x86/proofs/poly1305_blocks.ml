@@ -572,3 +572,230 @@ let POLY1305_BLOCKS_WINDOWS_SUBROUTINE_CORRECT = prove
                          memory :> bytes(word_sub stackpointer (word 56),56)])`,
   MATCH_ACCEPT_TAC
    (ADD_IBT_RULE POLY1305_BLOCKS_NOIBT_WINDOWS_SUBROUTINE_CORRECT));;
+
+(* ------------------------------------------------------------------------- *)
+(* Constant-time and memory safety proof.                                    *)
+(* ------------------------------------------------------------------------- *)
+
+needs "x86/proofs/consttime.ml";;
+needs "x86/proofs/subroutine_signatures.ml";;
+
+(* The loop reads m + 16 * i for i < n, and CONTAINED_TAC proves bounds by
+   arithmetic without assumptions, so give it n = (i + 1) + d. *)
+
+let POLY1305_SPLIT_N_TAC =
+  SUBGOAL_THEN `?d. val(n:int64) = (i + 1) + d`
+   (CHOOSE_THEN (fun th -> REWRITE_TAC[th] THEN
+                           RULE_ASSUM_TAC(REWRITE_RULE[th])))
+  THENL [EXISTS_TAC `val(n:int64) - (i + 1)` THEN ASM_ARITH_TAC;
+         ALL_TAC];;
+
+let POLY1305_BLOCKS_SAFE = time prove
+ (`exists f_events.
+       forall e st m n pc.
+           nonoverlapping (word pc,0xbe) (st,24)
+           ==> ensures x86
+               (\s. bytes_loaded s (word pc) (BUTLAST poly1305_blocks_tmc) /\
+                    read RIP s = word (pc + 0x8) /\
+                    C_ARGUMENTS [st; m; n] s /\
+                    read events s = e)
+               (\s. read RIP s = word (pc + 0xb5) /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 = f_events m st n pc /\
+                         memaccess_inbounds e2
+                          [st,40; m,16 * val n; st,24] [st,24]))
+               (MAYCHANGE [RIP; RAX; RBX; RCX; RDX; RBP; RSI;
+                           R8; R9; R10; R11; R12; R13; R14] ,,
+                MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
+                MAYCHANGE [memory :> bytes(st,24)])`,
+  CONCRETIZE_F_EVENTS_TAC
+   `\(m:int64) (st:int64) (n:int64) (pc:num).
+      if val n = 0 then f_ev_0 m st n pc
+      else APPEND (f_ev_post m st n pc)
+            (APPEND (ENUMERATEL (val n) (f_ev_loop m st n pc))
+                    (f_ev_pre m st n pc))
+      :(uarch_event) list` THEN
+  REPEAT META_EXISTS_TAC THEN STRIP_TAC THEN
+  REWRITE_TAC[C_ARGUMENTS; SOME_FLAGS] THEN REPEAT STRIP_TAC THEN
+  ASM_CASES_TAC `val(n:int64) = 0` THENL
+   [ASM_REWRITE_TAC[] THEN X86_SIM_TAC POLY1305_BLOCKS_EXEC (1--3) THEN
+    DISCHARGE_SAFETY_PROPERTY_TAC;
+    ALL_TAC] THEN
+  ASM_REWRITE_TAC[] THEN
+  ENSURES_EVENTS_WHILE_UP2_TAC `val(n:int64)` `pc + 0x31` `pc + 0xaa`
+   `\i s. read RDI s = st /\
+          read RSI s = word_add m (word(16 * i)) /\
+          read RCX s = word(val(n:int64) - i)` THEN
+  ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
+   [X86_SIM_TAC POLY1305_BLOCKS_EXEC (1--11) THEN
+    REWRITE_TAC[MULT_CLAUSES; WORD_ADD_0; SUB_0; WORD_VAL] THEN
+    DISCHARGE_SAFETY_PROPERTY_TAC;
+
+    REPEAT STRIP_TAC THEN
+    ENSURES_INIT_TAC "s0" THEN STRIP_EXISTS_ASSUM_TAC THEN
+    X86_STEPS_TAC POLY1305_BLOCKS_EXEC (1--37) THEN
+    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+    SUBGOAL_THEN
+     `word_sub (word (val(n:int64) - i)) (word 1):int64 =
+      word (val n - (i + 1))`
+    SUBST1_TAC THENL
+     [SUBGOAL_THEN `val(n:int64) - i = (val n - (i + 1)) + 1` SUBST1_TAC
+      THENL [ASM_ARITH_TAC; REWRITE_TAC[WORD_ADD] THEN CONV_TAC WORD_RULE];
+      ALL_TAC] THEN
+    SUBGOAL_THEN `val(word (val(n:int64) - (i + 1)):int64) = val n - (i + 1)`
+    SUBST1_TAC THENL
+     [REWRITE_TAC[VAL_WORD; DIMINDEX_64] THEN MATCH_MP_TAC MOD_LT THEN
+      MP_TAC(ISPEC `n:int64` VAL_BOUND_64) THEN ARITH_TAC;
+      ALL_TAC] THEN
+    SUBGOAL_THEN `~(val(n:int64) - (i + 1) = 0) <=> i + 1 < val n`
+    SUBST1_TAC THENL [ASM_ARITH_TAC; ALL_TAC] THEN
+    REWRITE_TAC[] THEN
+    CONJ_TAC THENL [MESON_TAC[]; ALL_TAC] THEN
+    CONJ_TAC THENL
+     [REWRITE_TAC[ARITH_RULE `16 * (i + 1) = 16 * i + 16`; WORD_ADD] THEN
+      CONV_TAC WORD_RULE;
+      ALL_TAC] THEN
+    GEN_DISCHARGE_SAFETY_PROPERTY_TAC POLY1305_SPLIT_N_TAC;
+
+    ENSURES_INIT_TAC "s0" THEN STRIP_EXISTS_ASSUM_TAC THEN
+    X86_STEPS_TAC POLY1305_BLOCKS_EXEC (1--3) THEN
+    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
+    DISCHARGE_SAFETY_PROPERTY_TAC]);;
+
+let POLY1305_BLOCKS_NOIBT_SUBROUTINE_SAFE = time prove
+ (`exists f_events.
+       forall e st m n pc stackpointer returnaddress.
+           nonoverlapping (st,24) (word_sub stackpointer (word 40),48) /\
+           ALL (nonoverlapping (word_sub stackpointer (word 40),40))
+               [word pc,LENGTH poly1305_blocks_tmc; st,40; m,16 * val n] /\
+           nonoverlapping (word pc,LENGTH poly1305_blocks_tmc) (st,24)
+           ==> ensures x86
+               (\s. bytes_loaded s (word pc) poly1305_blocks_tmc /\
+                    read RIP s = word pc /\
+                    read RSP s = stackpointer /\
+                    read (memory :> bytes64 stackpointer) s = returnaddress /\
+                    C_ARGUMENTS [st; m; n] s /\
+                    read events s = e)
+               (\s. read RIP s = returnaddress /\
+                    read RSP s = word_add stackpointer (word 8) /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 = f_events m st n pc
+                                (word_sub stackpointer (word 40))
+                                returnaddress /\
+                         memaccess_inbounds e2
+                          [st,40; m,16 * val n; st,24;
+                           word_sub stackpointer (word 40),48]
+                          [st,24; word_sub stackpointer (word 40),40]))
+               (MAYCHANGE [RSP] ,, MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+                MAYCHANGE [memory :> bytes(st,24);
+                           memory :> bytes(word_sub stackpointer (word 40),
+                                           40)])`,
+  X86_PROMOTE_RETURN_STACK_TAC poly1305_blocks_tmc POLY1305_BLOCKS_SAFE
+    `[RBX; RBP; R12; R13; R14]` 40 THEN
+  DISCHARGE_SAFETY_PROPERTY_TAC);;
+
+let POLY1305_BLOCKS_SUBROUTINE_SAFE = time prove
+ (`exists f_events.
+       forall e st m n pc stackpointer returnaddress.
+           nonoverlapping (st,24) (word_sub stackpointer (word 40),48) /\
+           ALL (nonoverlapping (word_sub stackpointer (word 40),40))
+               [word pc,LENGTH poly1305_blocks_mc; st,40; m,16 * val n] /\
+           nonoverlapping (word pc,LENGTH poly1305_blocks_mc) (st,24)
+           ==> ensures x86
+               (\s. bytes_loaded s (word pc) poly1305_blocks_mc /\
+                    read RIP s = word pc /\
+                    read RSP s = stackpointer /\
+                    read (memory :> bytes64 stackpointer) s = returnaddress /\
+                    C_ARGUMENTS [st; m; n] s /\
+                    read events s = e)
+               (\s. read RIP s = returnaddress /\
+                    read RSP s = word_add stackpointer (word 8) /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 = f_events m st n pc
+                                (word_sub stackpointer (word 40))
+                                returnaddress /\
+                         memaccess_inbounds e2
+                          [st,40; m,16 * val n; st,24;
+                           word_sub stackpointer (word 40),48]
+                          [st,24; word_sub stackpointer (word 40),40]))
+               (MAYCHANGE [RSP] ,, MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+                MAYCHANGE [memory :> bytes(st,24);
+                           memory :> bytes(word_sub stackpointer (word 40),
+                                           40)])`,
+  MATCH_ACCEPT_TAC(ADD_IBT_RULE POLY1305_BLOCKS_NOIBT_SUBROUTINE_SAFE));;
+
+(* ------------------------------------------------------------------------- *)
+(* Constant-time and memory safety proof of the Windows ABI version.         *)
+(* ------------------------------------------------------------------------- *)
+
+let POLY1305_BLOCKS_NOIBT_WINDOWS_SUBROUTINE_SAFE = time prove
+ (`exists f_events.
+       forall e st m n pc stackpointer returnaddress.
+           nonoverlapping (st,24) (word_sub stackpointer (word 56),64) /\
+           ALL (nonoverlapping (word_sub stackpointer (word 56),56))
+               [word pc,LENGTH poly1305_blocks_windows_tmc; st,40;
+                m,16 * val n] /\
+           nonoverlapping (word pc,LENGTH poly1305_blocks_windows_tmc) (st,24)
+           ==> ensures x86
+               (\s. bytes_loaded s (word pc) poly1305_blocks_windows_tmc /\
+                    read RIP s = word pc /\
+                    read RSP s = stackpointer /\
+                    read (memory :> bytes64 stackpointer) s = returnaddress /\
+                    WINDOWS_C_ARGUMENTS [st; m; n] s /\
+                    read events s = e)
+               (\s. read RIP s = returnaddress /\
+                    read RSP s = word_add stackpointer (word 8) /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 = f_events m st n pc
+                                (word_sub stackpointer (word 56))
+                                returnaddress /\
+                         memaccess_inbounds e2
+                          [st,40; m,16 * val n; st,24;
+                           word_sub stackpointer (word 56),64]
+                          [st,24; word_sub stackpointer (word 56),56]))
+               (MAYCHANGE [RSP] ,,
+                WINDOWS_MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+                MAYCHANGE [memory :> bytes(st,24);
+                           memory :> bytes(word_sub stackpointer (word 56),
+                                           56)])`,
+  WINDOWS_X86_WRAP_STACK_TAC poly1305_blocks_windows_tmc poly1305_blocks_tmc
+    POLY1305_BLOCKS_SAFE `[RBX; RBP; R12; R13; R14]` 40 THEN
+  DISCHARGE_SAFETY_PROPERTY_TAC);;
+
+let POLY1305_BLOCKS_WINDOWS_SUBROUTINE_SAFE = time prove
+ (`exists f_events.
+       forall e st m n pc stackpointer returnaddress.
+           nonoverlapping (st,24) (word_sub stackpointer (word 56),64) /\
+           ALL (nonoverlapping (word_sub stackpointer (word 56),56))
+               [word pc,LENGTH poly1305_blocks_windows_mc; st,40;
+                m,16 * val n] /\
+           nonoverlapping (word pc,LENGTH poly1305_blocks_windows_mc) (st,24)
+           ==> ensures x86
+               (\s. bytes_loaded s (word pc) poly1305_blocks_windows_mc /\
+                    read RIP s = word pc /\
+                    read RSP s = stackpointer /\
+                    read (memory :> bytes64 stackpointer) s = returnaddress /\
+                    WINDOWS_C_ARGUMENTS [st; m; n] s /\
+                    read events s = e)
+               (\s. read RIP s = returnaddress /\
+                    read RSP s = word_add stackpointer (word 8) /\
+                    (exists e2.
+                         read events s = APPEND e2 e /\
+                         e2 = f_events m st n pc
+                                (word_sub stackpointer (word 56))
+                                returnaddress /\
+                         memaccess_inbounds e2
+                          [st,40; m,16 * val n; st,24;
+                           word_sub stackpointer (word 56),64]
+                          [st,24; word_sub stackpointer (word 56),56]))
+               (MAYCHANGE [RSP] ,,
+                WINDOWS_MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
+                MAYCHANGE [memory :> bytes(st,24);
+                           memory :> bytes(word_sub stackpointer (word 56),
+                                           56)])`,
+  MATCH_ACCEPT_TAC
+   (ADD_IBT_RULE POLY1305_BLOCKS_NOIBT_WINDOWS_SUBROUTINE_SAFE));;
