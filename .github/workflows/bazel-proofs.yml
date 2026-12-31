@@ -1,8 +1,9 @@
-# Shadow run of the Bazel checks (tools/bazel). Manual only: it does not
-# gate anything, and the Make jobs in ci.yml stay authoritative.
+# Shadow run of the Bazel checks (tools/bazel). It is not a required
+# check, and the Make jobs in ci.yml stay authoritative.
 name: Bazel (shadow)
 
 on:
+  pull_request:
   workflow_dispatch:
     inputs:
       targets:
@@ -11,6 +12,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: bazel-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   bazel-proofs:
@@ -31,7 +36,9 @@ jobs:
     # Installs the Bazel version in .bazelversion, and saves and restores
     # the disk cache through the GitHub Actions cache. Results are keyed by
     # their inputs, so any earlier cache is safe to restore: only unchanged
-    # actions hit. Pull requests only read it, so they can't evict main's.
+    # actions hit. While no main run has saved a cache, pull requests save
+    # theirs, so a later push to the same PR reuses it; once main saves,
+    # PRs should only read, so that they can't evict main's.
     # Ideally this moves to a bazel-remote cache (S3 backed) shared with
     # developers and agents, which also avoids restoring the whole cache.
     - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
@@ -39,7 +46,7 @@ jobs:
         bazelisk-cache: true
         disk-cache: bazel-proofs
         repository-cache: true
-        cache-save: ${{ github.event_name != 'pull_request' }}
+        cache-save: true
 
     - name: Check that BUILD.bazel declares every Make proof target
       shell: bash
@@ -48,7 +55,7 @@ jobs:
     - name: Check proofs and BUILD declarations
       shell: bash
       env:
-        TARGETS: ${{ inputs.targets }}
+        TARGETS: ${{ inputs.targets || '//... -//tests/...' }}
       run: |
         read -r -a targets <<< "$TARGETS"
         bazel test --keep_going --test_tag_filters=-sematest --jobs=64 --worker_max_multiplex_instances=HolProof=64 -- "${targets[@]}"
@@ -73,7 +80,7 @@ jobs:
         bazelisk-cache: true
         disk-cache: bazel-c-checks-${{ matrix.runner }}
         repository-cache: true
-        cache-save: ${{ github.event_name != 'pull_request' }}
+        cache-save: true
 
     - name: Check C tests and generated files
       run: bazel test --keep_going //tests:c
@@ -106,7 +113,7 @@ jobs:
         bazelisk-cache: true
         disk-cache: bazel-sematest-${{ matrix.arch }}
         repository-cache: true
-        cache-save: ${{ github.event_name != 'pull_request' }}
+        cache-save: true
 
     - name: Cosimulate instruction semantics
       env:
