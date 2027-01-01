@@ -355,7 +355,7 @@ let DISCHARGE_CONCRETE_MEMACCESS_INBOUNDS_TAC g =
        (REPEAT ((DISJ1_TAC THEN CONTAINED_TAC) ORELSE DISJ2_TAC ORELSE
              CONTAINED_TAC) THEN NO_TAC))) g;;
 
-let DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC:tactic =
+let GEN_DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC (cands:thm list->thm list->thm list):tactic =
   let try_discharge (meminb_th:thm):tactic =
     UNDISCH_TAC (concl meminb_th) THEN
     ASM_REWRITE_TAC[] THEN (* to expand "e2" *)
@@ -372,6 +372,17 @@ let DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC:tactic =
       DISCHARGE_CONCRETE_MEMACCESS_INBOUNDS_TAC THEN
       NO_TAC)) in
 
+  (* Each attempt rewrites with every assumption, and a proof that calls many
+     subroutines has a memaccess_inbounds assumption for each of them, so try
+     first the assumptions whose event list, with the event list variables
+     expanded by their defining assumptions, is that of the goal. Every
+     assumption is still tried, so the goals proved are the same. *)
+  let events_ty = `:(uarch_event)list` in
+  let events_of tm =
+    match tm with
+      Comb(Comb(Comb(Const("memaccess_inbounds",_),e),_),_) -> e
+    | _ -> tm in
+
   (* try for each memaccess_inbounds assumption *)
   W (fun (asl,w) ->
     let meminbounds = map snd (filter (fun (_,th) ->
@@ -381,8 +392,23 @@ let DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC:tactic =
         asl) in
     if meminbounds = [] then
       failwith "No memaccess_inbounds assumption" else
+    let defs = mapfilter (fun (_,th) ->
+        let l,r = dest_eq (concl th) in
+        if is_var l && type_of l = events_ty then r,l else fail())
+      asl in
+    let rec expand n tm =
+      if n > 0 && exists (fun (_,v) -> vfree_in v tm) defs
+      then expand (n - 1) (vsubst defs tm) else tm in
+    let expand = expand (length defs) in
+    let goal_events = expand (events_of w) in
+    let matching,others = partition
+      (fun th -> aconv (expand (events_of (concl th))) goal_events)
+      meminbounds in
     end_itlist (fun tac1 tac2 -> tac1 ORELSE tac2)
-      (map try_discharge meminbounds));;
+      (map try_discharge (cands matching others)));;
+
+let DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC =
+  GEN_DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC (@);;
 
 let DISCHARGE_MEMACCESS_INBOUNDS_TAC =
   let cons_to_append_th =
@@ -396,7 +422,11 @@ let DISCHARGE_MEMACCESS_INBOUNDS_TAC =
   let rec main_tac (asl,w) =
     (* Case 1. If the exactly same memaccess_inbounds exists as assumption,
       just use it. *)
-    ((DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC) ORELSE
+    (* Only the matching assumptions are tried here, and the others after
+       Case 5: reordering ORELSE alternatives that solve the goal or fail
+       does not change which goals are proved, and where no assumption
+       matches, the other cases usually apply. *)
+    (GEN_DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC (fun m _ -> m) ORELSE
 
     (* Case 2. if the goal is simply a concrete list of events, use an
       existing tactic. *)
@@ -450,7 +480,9 @@ let DISCHARGE_MEMACCESS_INBOUNDS_TAC =
         DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC; (* recursively call *)
         (* The new, concrete event trace. *)
         main_tac;
-      ] THEN NO_TAC)) (asl,w)
+      ] THEN NO_TAC) ORELSE
+
+    GEN_DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC (fun _ rest -> rest)) (asl,w)
   in
   (* Remove all vacuous appends *)
   REWRITE_TAC[CONJUNCT1 APPEND; APPEND_NIL] THEN
