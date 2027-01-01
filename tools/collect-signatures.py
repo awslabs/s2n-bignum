@@ -387,6 +387,7 @@ onlyInX86 = [
   "bignum_triple_p384_alt",
   "bignum_triple_p521_alt",
   "bignum_triple_sm2_alt",
+  "md5_blocks_avx512vl",
   "mldsa_intt",
   "mldsa_ntt",
   "mldsa_nttunpack",

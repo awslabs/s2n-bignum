@@ -266,6 +266,7 @@ BIGNUM_OBJ = curve25519/bignum_add_p25519.o \
              generic/word_negmodinv.o \
              generic/word_popcount.o \
              generic/word_recip.o \
+             md5/md5_blocks_avx512vl.o \
              mldsa/mldsa_caddq.o \
              mldsa/mldsa_chknorm.o \
              mldsa/mldsa_decompose_32.o \
@@ -530,6 +531,9 @@ proofs/subroutine_signatures.ml: ../include/s2n-bignum.h ; cd .. && python3 tool
 %.correct: %.native ; ../tools/run-proof.sh "$<" "$@"
 
 # Cases where a proof uses other proofs for lemmas and/or subroutines
+
+# The MD5 proof uses the specification in common/md5.ml.
+md5/md5_blocks_avx512vl.native: ../common/md5.ml
 
 # The four P-384 signed-comb fixed-base proofs share the proofs in
 # x86/proofs/utils/p384_scalarmulbase_common.ml, which loads the comb

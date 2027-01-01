@@ -1,6 +1,6 @@
 // On x86 machines, restrict the set of tested functions appropriately
 // if the machine does not seem to support the BMI2 and ADX extensions,
-// or AVX2.
+// AVX2 or AVX-512.
 
 enum arch_name { ARCH_X86_64, ARCH_AARCH64 };
 
@@ -42,6 +42,24 @@ int supports_avx2(void)
   return (cpuid_extendedfeatures() & (1ul<<5)) != 0;
 }
 
+// AVX-512F needs the processor feature (CPUID.(EAX=7,ECX=0):EBX[16]) and
+// the operating system to save the opmask and ZMM state as well as the YMM
+// state (XCR0 bits 1, 2, 5, 6 and 7). AVX-512VL is CPUID.(EAX=7,ECX=0):EBX[31].
+
+int supports_avx512f(void)
+{ int c = cpuid_basicfeatures();
+  unsigned int xcr0, xcr0_hi;
+  if (!(c & (1ul<<27))) return 0;
+  asm ("xgetbv" : "=a" (xcr0), "=d" (xcr0_hi) : "c" (0));
+  if ((xcr0 & 0xe6) != 0xe6) return 0;
+  return ((unsigned int) cpuid_extendedfeatures() & (1u<<16)) != 0;
+}
+
+int supports_avx512vl(void)
+{ return supports_avx512f() &&
+         ((unsigned int) cpuid_extendedfeatures() & (1u<<31)) != 0;
+}
+
 enum arch_name get_arch_name()
 { return ARCH_X86_64;
 }
@@ -65,6 +83,16 @@ int supports_bmi2_and_adx(void)
 
 int supports_avx2(void)
 { // AArch64 does not support AVX2.
+  return 0;
+}
+
+int supports_avx512f(void)
+{ // AArch64 does not support AVX-512.
+  return 0;
+}
+
+int supports_avx512vl(void)
+{ // AArch64 does not support AVX-512.
   return 0;
 }
 
