@@ -632,10 +632,17 @@ tutorial/rel_equivtac.native: tutorial/rel_equivtac2.o tutorial/rel_equivtac_sse
 tutorial/rel_reordertac.native: tutorial/rel_reordertac2.o
 
 
+# Checks of the MD5 specification file that no proof depends on, run once
+# here rather than at every load by the MD5 proof.
+SPEC_CHECK_PROOFS = proofs/md5_spec_checks.ml
+proofs/md5_spec_checks.native: proofs/md5_spec_checks.ml $(BASE_ML) \
+                               ../common/md5.ml ../common/md5_kats.ml ; \
+  ../tools/build-proof.sh "$<" "$(HOLLIGHT)" "$@"
+
 # check-axioms is defined in ../tools/proof_batch/proofs.mk.
-build_proofs: check-axioms $(PROOF_BINS);
+build_proofs: check-axioms $(PROOF_BINS) $(SPEC_CHECK_PROOFS:.ml=.native);
 build_tutorial: $(TUTORIAL_OBJ) $(TUTORIAL_PROOF_BINS);
-ALL_PROOF_LOGS = $(PROOF_LOGS)
+ALL_PROOF_LOGS = $(PROOF_LOGS) $(SPEC_CHECK_PROOFS:.ml=.correct)
 run_proofs: build_proofs $(ALL_PROOF_LOGS);
 
 proofs: run_proofs ; ../tools/count-proofs.sh .
