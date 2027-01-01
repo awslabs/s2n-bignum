@@ -779,7 +779,8 @@ let assigns_swap_conv_cache:
     (term * ((term * thm) list ref)) list ref = ref [];;
 
 (* Same for other pairs, keyed by the whole equation. *)
-let assigns_swap_conv_term_cache : thm Termtbl.t = Termtbl.create 4096;;
+let ASSIGNS_SWAP_PROVE_CONV =
+  MEMOIZED_CONV (fun tm -> prove(tm,ASSIGNS_SWAP_TAC));;
 
 let ASSIGNS_SWAP_CONV tm =
   match tm with
@@ -801,8 +802,7 @@ let ASSIGNS_SWAP_CONV tm =
           assigns_swap_conv_cache := (x, ref [(y,newth)])::!assigns_swap_conv_cache;
           newth
       else
-        memo_term_conv assigns_swap_conv_term_cache
-          (fun tm -> prove(tm,ASSIGNS_SWAP_TAC)) the_goal
+        ASSIGNS_SWAP_PROVE_CONV the_goal
   | _ -> failwith "ASSIGNS_SWAP_CONV";;
 
 (*** Examples:
@@ -1021,8 +1021,7 @@ let MAYCHANGE_UPDATE_RULE =
     GEN_REWRITE_CONV TOP_DEPTH_CONV [GSYM SEQ_ASSOC] in
   (* Once a component is in the list, each later write to it gives the same
      term here, typically at every step. *)
-  let absorb_cache : thm Termtbl.t = Termtbl.create 1024 in
-  let MAYCHANGE_SIMPLE_ABSORB_CONV = memo_term_conv absorb_cache (fun tm ->
+  let MAYCHANGE_SIMPLE_ABSORB_CONV = MEMOIZED_CONV (fun tm ->
     match tm with
       Comb(Comb(Const(",,",_) as cop,ltm),rtm) ->
           let lth = MAYCHANGE_CANON_CONV ltm

@@ -419,8 +419,47 @@ let find_substring str sub =
   f_search 0;;
 
 (* ------------------------------------------------------------------------- *)
-(* Memoized variant of TOP_DEPTH_CONV.                                       *)
+(* Memoized conversions.                                                     *)
 (* ------------------------------------------------------------------------- *)
+
+(* Hash tables keyed by terms, with structural equality via OCaml's compare
+   (which returns at once on physically equal subterms), including types and
+   variable names, not matching or alpha-equivalence. Hashtbl.hash stops after
+   a few values, which are spent on the types of the outer constants, so it
+   maps terms that differ only in their symbolic arguments to one bucket;
+   hash_param 128 512 looks past shared heads and type constructors to those
+   arguments. Equality still compares the whole term, not its hash. *)
+module Termtbl = Hashtbl.Make(struct
+  type t = term
+  let equal t1 t2 = t1 == t2 || compare t1 t2 = 0
+  let hash = Hashtbl.hash_param 128 512
+end);;
+
+(* MEMOIZED_CONV conv behaves like conv, but remembers each result and returns
+   it when conv is applied to the same term again (equal as in Termtbl). Only
+   theorems without hypotheses are stored. conv must give the same result on
+   the same term for the lifetime of the memoized conversion. Each application
+   MEMOIZED_CONV conv creates a new cache, shared by all later calls of the
+   resulting conversion. At most max_entries theorems are kept, default 65536;
+   the table is cleared before inserting when full. Zero selects conv itself.
+
+   HOL Light's CACHE_CONV does not fit uses such as caching a tactic proof:
+   it only hits when the theorem is an equation whose left side is the input
+   term, and it keeps its entries in a term net, where variables act as
+   wildcards, so terms that differ only in variable names share a bucket and
+   are compared with ALPHA one by one. *)
+let MEMOIZED_CONV ?(max_entries=65536) (conv:conv) : conv =
+  if max_entries < 0 then failwith "MEMOIZED_CONV: negative cache limit"
+  else if max_entries = 0 then conv else
+  let cache = Termtbl.create 1021 in
+  fun tm ->
+    try Termtbl.find cache tm with Not_found ->
+    let th = conv tm in
+    if hyp th = [] then begin
+      if Termtbl.length cache >= max_entries then Termtbl.clear cache;
+      Termtbl.add cache tm th
+    end;
+    th;;
 
 (* Bounded memoization for TOP_DEPTH_CONV. MEMOIZED_TOP_DEPTH_CONV step
    behaves like TOP_DEPTH_CONV step, and on a cache miss it rewrites and
@@ -486,17 +525,10 @@ let MEMOIZED_TOP_DEPTH_CONV ?(max_entries=16384) step =
     match tm with
     | Abs(_,_) -> ABS_CONV conv tm
     | _ -> combq conv tm in
-  let module Results = Hashtbl.Make(struct
-    type t = term
-    let equal t1 t2 = t1 == t2 || compare t1 t2 = 0
-    (* Look past shared heads and type constructors to symbolic arguments.
-       Equality still compares the whole term, not its hash. *)
-    let hash = Hashtbl.hash_param 128 512
-  end) in
-  let cache = Results.create 1021 in
+  let cache = Termtbl.create 1021 in
   let rec repeatq tm = thencqc step repeatq tm
   and visit tm =
-    match (try Some(Results.find cache tm) with Not_found -> None) with
+    match (try Some(Termtbl.find cache tm) with Not_found -> None) with
     | Some(Some th) -> th
     | Some None -> failwith "MEMOIZED_TOP_DEPTH_CONV"
     | None ->
@@ -504,8 +536,8 @@ let MEMOIZED_TOP_DEPTH_CONV ?(max_entries=16384) step =
           try Some(thenqc repeatq
                      (thencqc (subq visit) (thencqc step visit)) tm)
           with Failure _ -> None in
-        if Results.length cache >= max_entries then Results.clear cache;
-        Results.add cache tm res;
+        if Termtbl.length cache >= max_entries then Termtbl.clear cache;
+        Termtbl.add cache tm res;
         match res with
         | Some th -> th
         | None -> failwith "MEMOIZED_TOP_DEPTH_CONV" in
