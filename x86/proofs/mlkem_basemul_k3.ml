@@ -35,21 +35,14 @@ let mlkem_basemul_k3_mc =
   0xc5; 0xfd; 0x6f; 0x31;  (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,0))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -79,21 +72,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,32))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -124,21 +110,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,64))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -169,21 +148,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,96))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -214,21 +186,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,128))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -259,21 +224,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,160))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -304,21 +262,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,192))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -349,21 +300,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,224))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -394,21 +338,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,256))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -444,21 +381,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,288))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -496,21 +426,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,320))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -548,21 +471,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,352))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -600,21 +516,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,384))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -652,21 +561,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,416))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -704,21 +606,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,448))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -756,21 +651,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,480))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -808,21 +696,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,512))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -858,21 +739,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,544))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -910,21 +784,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,576))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -962,21 +829,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,608))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -1014,21 +874,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,640))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -1066,21 +919,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,672))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -1118,21 +964,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,704))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -1170,21 +1009,14 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (%_% ymm6) (Memop Word256 (%% (rcx,736))) *)
   0xc5; 0x75; 0xd5; 0xea;  (* VPMULLW (%_% ymm13) (%_% ymm1) (%_% ymm2) *)
   0xc5; 0x75; 0xd5; 0xf3;  (* VPMULLW (%_% ymm14) (%_% ymm1) (%_% ymm3) *)
-  0xc4; 0xc1; 0x5d; 0xd5; 0xfd;
-                           (* VPMULLW (%_% ymm7) (%_% ymm4) (%_% ymm13) *)
-  0xc4; 0x41; 0x55; 0xd5; 0xcd;
-                           (* VPMULLW (%_% ymm9) (%_% ymm5) (%_% ymm13) *)
-  0xc4; 0x41; 0x4d; 0xd5; 0xc6;
-                           (* VPMULLW (%_% ymm8) (%_% ymm6) (%_% ymm14) *)
-  0xc4; 0x41; 0x5d; 0xd5; 0xd6;
-                           (* VPMULLW (%_% ymm10) (%_% ymm4) (%_% ymm14) *)
+  0xc5; 0x95; 0xd5; 0xfc;  (* VPMULLW (%_% ymm7) (%_% ymm13) (%_% ymm4) *)
+  0xc5; 0x15; 0xd5; 0xcd;  (* VPMULLW (%_% ymm9) (%_% ymm13) (%_% ymm5) *)
+  0xc5; 0x0d; 0xd5; 0xc6;  (* VPMULLW (%_% ymm8) (%_% ymm14) (%_% ymm6) *)
+  0xc5; 0x0d; 0xd5; 0xd4;  (* VPMULLW (%_% ymm10) (%_% ymm14) (%_% ymm4) *)
   0xc5; 0xfd; 0xe5; 0xff;  (* VPMULHW (%_% ymm7) (%_% ymm0) (%_% ymm7) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc9;
-                           (* VPMULHW (%_% ymm9) (%_% ymm0) (%_% ymm9) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xc0;
-                           (* VPMULHW (%_% ymm8) (%_% ymm0) (%_% ymm8) *)
-  0xc4; 0x41; 0x7d; 0xe5; 0xd2;
-                           (* VPMULHW (%_% ymm10) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0x35; 0xe5; 0xc8;  (* VPMULHW (%_% ymm9) (%_% ymm9) (%_% ymm0) *)
+  0xc5; 0x3d; 0xe5; 0xc0;  (* VPMULHW (%_% ymm8) (%_% ymm8) (%_% ymm0) *)
+  0xc5; 0x2d; 0xe5; 0xd0;  (* VPMULHW (%_% ymm10) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0x5d; 0xe5; 0xda;  (* VPMULHW (%_% ymm11) (%_% ymm4) (%_% ymm2) *)
   0xc5; 0x55; 0xe5; 0xe2;  (* VPMULHW (%_% ymm12) (%_% ymm5) (%_% ymm2) *)
   0xc5; 0x4d; 0xe5; 0xeb;  (* VPMULHW (%_% ymm13) (%_% ymm6) (%_% ymm3) *)
@@ -1210,6 +1042,7 @@ let mlkem_basemul_k3_mc =
                            (* VMOVDQA (Memop Word256 (%% (rdi,448))) (%_% ymm7) *)
   0xc5; 0x7d; 0x7f; 0x8f; 0xe0; 0x01; 0x00; 0x00;
                            (* VMOVDQA (Memop Word256 (%% (rdi,480))) (%_% ymm9) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -1270,6 +1103,55 @@ let pmulaccred1_k3 = define
                   (a2: int) (b2 : int) (c2 : int) (d2 : int) (dz2 : int) =
      (&(inverse_mod 3329 65536) * pmulacc1_k3 a0 b0 c0 d0 dz0 a1 b1 c1 d1 dz1 a2 b2 c2 d2 dz2) rem &3329`;;
 
+(* The assembly (as in mlkem-native) lists the operands of some vpmullw
+ * and vpmulhw in the order that every assembler encodes alike, so the
+ * products of a Montgomery multiplication come in more than one order.
+ * These are montmul_x86 and montmul_odd_x86 with the products swapped,
+ * so that SIMD_SIMPLIFY_TAC folds each of those orders. *)
+let montmul_x86_swap_lo = prove
+ (`montmul_x86 x y =
+   word_sub
+     (word_subword (word_mul (word_sx y : int32) (word_sx x)) (16,16) : int16)
+     (word_subword
+        (word_mul (word 3329)
+           (word_sx (word_mul (word_mul (word 62209) x) y) : int32))
+        (16,16))`,
+  REWRITE_TAC[montmul_x86] THEN REWRITE_TAC[WORD_MUL_SYM] THEN
+  CONV_TAC WORD_RULE);;
+
+let montmul_x86_swap_lo_hi = prove
+ (`montmul_x86 x y =
+   word_sub
+     (word_subword (word_mul (word_sx y : int32) (word_sx x)) (16,16) : int16)
+     (word_subword
+        (word_mul (word_sx (word_mul (word_mul (word 62209) x) y) : int32)
+           (word 3329))
+        (16,16))`,
+  REWRITE_TAC[montmul_x86] THEN REWRITE_TAC[WORD_MUL_SYM] THEN
+  CONV_TAC WORD_RULE);;
+
+let montmul_odd_x86_swap_lo = prove
+ (`word_neg(montmul_x86 x y) =
+   word_sub
+     (word_subword
+        (word_mul (word 3329)
+           (word_sx (word_mul (word_mul (word 62209) x) y) : int32))
+        (16,16))
+     (word_subword (word_mul (word_sx y : int32) (word_sx x)) (16,16) : int16)`,
+  REWRITE_TAC[montmul_x86] THEN REWRITE_TAC[WORD_MUL_SYM] THEN
+  CONV_TAC WORD_RULE);;
+
+let montmul_odd_x86_swap_lo_hi = prove
+ (`word_neg(montmul_x86 x y) =
+   word_sub
+     (word_subword
+        (word_mul (word_sx (word_mul (word_mul (word 62209) x) y) : int32)
+           (word 3329))
+        (16,16))
+     (word_subword (word_mul (word_sx y : int32) (word_sx x)) (16,16) : int16)`,
+  REWRITE_TAC[montmul_x86] THEN REWRITE_TAC[WORD_MUL_SYM] THEN
+  CONV_TAC WORD_RULE);;
+
 let MLKEM_BASEMUL_K3_CORRECT = prove(
   `forall src1 src2 src2t dst a0 b0 c0 d0 dz0 a1 b1 c1 d1 dz1 a2 b2 c2 d2 dz2 pc.
         aligned 32 src1 /\
@@ -1277,7 +1159,7 @@ let MLKEM_BASEMUL_K3_CORRECT = prove(
         aligned 32 src2t /\
         aligned 32 dst /\
         ALL (nonoverlapping (dst, 512)) [(src1, 1536); (src2, 1536); (src2t, 768)] /\
-        nonoverlapping (dst, 512) (word pc, 3852)
+        nonoverlapping (dst, 512) (word pc, 3687)
         ==> ensures x86
               (\s. bytes_loaded s (word pc) (BUTLAST mlkem_basemul_k3_tmc) /\
                    read RIP s = word pc /\
@@ -1329,7 +1211,7 @@ let MLKEM_BASEMUL_K3_CORRECT = prove(
                    (forall i. i < 16 ==> forall j. j < 8
                         ==> read(memory :> bytes16
                              (word_add src2t (word (512 + 32*j + 2*i)))) s = dz2 i j))
-              (\s. read RIP s = word (pc + 3852) /\
+              (\s. read RIP s = word (pc + 3687) /\
                    (forall i. i < 16 ==> forall j. j < 4
                         ==> (let j' = 2*j in
                               (abs(ival(a0 i j')) <= &2 pow 12  /\
@@ -1379,8 +1261,11 @@ let MLKEM_BASEMUL_K3_CORRECT = prove(
                MAYCHANGE [RIP] ,, MAYCHANGE [RAX] ,,
                MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7;
                           ZMM8; ZMM9; ZMM10; ZMM11; ZMM12; ZMM13; ZMM14] ,,
+               MAYCHANGE [ZMM15 :> tophalf] ,,
+               MAYCHANGE [ZMM15 :> bottomhalf :> tophalf] ,,
                MAYCHANGE [memory :> bytes(dst, 512)])`,
 
+  X86_VZEROUPPER_QUARTERS_TAC(
   REWRITE_TAC [MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI;
     NONOVERLAPPING_CLAUSES; ALL; C_ARGUMENTS; fst mlkem_basemul_k3_tmc_EXEC] THEN
   REPEAT STRIP_TAC THEN
@@ -1403,8 +1288,10 @@ let MLKEM_BASEMUL_K3_CORRECT = prove(
   REPEAT STRIP_TAC THEN
 
   MAP_EVERY (fun n -> X86_STEPS_TAC mlkem_basemul_k3_tmc_EXEC [n] THEN
-                      SIMD_SIMPLIFY_TAC [montmul_x86; montmul_odd_x86])
-            (1--718) THEN
+                      SIMD_SIMPLIFY_TAC [montmul_x86; montmul_odd_x86;
+                                 montmul_x86_swap_lo; montmul_x86_swap_lo_hi;
+                                 montmul_odd_x86_swap_lo; montmul_odd_x86_swap_lo_hi])
+            (1--719) THEN
 
   ENSURES_FINAL_STATE_TAC THEN
   ASM_REWRITE_TAC[] THEN
@@ -1423,13 +1310,13 @@ let MLKEM_BASEMUL_K3_CORRECT = prove(
            DEPTH_CONV let_CONV) THEN
   ASM_REWRITE_TAC[WORD_ADD_0] THEN
 
-  DISCARD_STATE_TAC "s718" THEN
+  DISCARD_STATE_TAC "s719" THEN
 
   REPEAT CONJ_TAC THEN
   REWRITE_TAC[pmulaccred0_k3; pmulacc0_k3; pmul0; pmulaccred0_odd_k3;
               pmulacc0_odd_k3; pmul0_odd; pmulaccred1_k3; pmulacc1_k3; pmul1] THEN
   STRIP_TAC THEN
-  CONGBOUND_INT_RING_TAC
+  CONGBOUND_INT_RING_TAC)
 );;
 
 let MLKEM_BASEMUL_K3_NOIBT_SUBROUTINE_CORRECT = prove(

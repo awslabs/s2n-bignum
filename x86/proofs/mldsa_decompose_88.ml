@@ -50,12 +50,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
   0xc4; 0x42; 0x7d; 0x58; 0xf6;
                            (* VPBROADCASTD (%_% ymm14) (%_% xmm14) *)
   0xc5; 0xfd; 0x6f; 0x06;  (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,0))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -69,12 +67,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
   0xc5; 0xfd; 0x7f; 0x16;  (* VMOVDQA (Memop Word256 (%% (rsi,0))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x46; 0x20;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,32))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -90,12 +86,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,32))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x46; 0x40;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,64))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -111,12 +105,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,64))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x46; 0x60;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,96))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -132,12 +124,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,96))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0x80; 0x00; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,128))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -153,12 +143,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,128))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0xa0; 0x00; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,160))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -174,12 +162,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,160))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0xc0; 0x00; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,192))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -195,12 +181,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,192))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0xe0; 0x00; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,224))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -216,12 +200,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,224))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0x00; 0x01; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,256))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -237,12 +219,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,256))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0x20; 0x01; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,288))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -258,12 +238,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,288))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0x40; 0x01; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,320))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -279,12 +257,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,320))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0x60; 0x01; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,352))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -300,12 +276,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,352))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0x80; 0x01; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,384))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -321,12 +295,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,384))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0xa0; 0x01; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,416))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -342,12 +314,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,416))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0xc0; 0x01; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,448))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -363,12 +333,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,448))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0xe0; 0x01; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,480))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -384,12 +352,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,480))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0x00; 0x02; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,512))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -405,12 +371,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,512))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0x20; 0x02; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,544))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -426,12 +390,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,544))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0x40; 0x02; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,576))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -447,12 +409,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,576))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0x60; 0x02; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,608))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -468,12 +428,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,608))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0x80; 0x02; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,640))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -489,12 +447,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,640))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0xa0; 0x02; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,672))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -510,12 +466,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,672))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0xc0; 0x02; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,704))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -531,12 +485,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,704))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0xe0; 0x02; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,736))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -552,12 +504,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,736))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0x00; 0x03; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,768))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -573,12 +523,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,768))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0x20; 0x03; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,800))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -594,12 +542,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,800))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0x40; 0x03; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,832))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -615,12 +561,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,832))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0x60; 0x03; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,864))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -636,12 +580,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,864))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0x80; 0x03; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,896))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -657,12 +599,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,896))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0xa0; 0x03; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,928))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -678,12 +618,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,928))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0xc0; 0x03; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,960))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -699,12 +637,10 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rsi,960))) (%_% ymm2) *)
   0xc5; 0xfd; 0x6f; 0x86; 0xe0; 0x03; 0x00; 0x00;
                            (* VMOVDQA (%_% ymm0) (Memop Word256 (%% (rsi,992))) *)
-  0xc4; 0xc1; 0x7d; 0xfe; 0xca;
-                           (* VPADDD (%_% ymm1) (%_% ymm0) (%_% ymm10) *)
+  0xc5; 0xad; 0xfe; 0xc8;  (* VPADDD (%_% ymm1) (%_% ymm10) (%_% ymm0) *)
   0xc5; 0xf5; 0x72; 0xd1; 0x07;
                            (* VPSRLD (%_% ymm1) (%_% ymm1) (Imm8 (word 7)) *)
-  0xc4; 0xc1; 0x75; 0xe4; 0xcb;
-                           (* VPMULHUW (%_% ymm1) (%_% ymm1) (%_% ymm11) *)
+  0xc5; 0xa5; 0xe4; 0xc9;  (* VPMULHUW (%_% ymm1) (%_% ymm11) (%_% ymm1) *)
   0xc4; 0xc2; 0x75; 0x0b; 0xcc;
                            (* VPMULHRSW (%_% ymm1) (%_% ymm1) (%_% ymm12) *)
   0xc4; 0xc1; 0x7d; 0x66; 0xdd;
@@ -718,6 +654,7 @@ let mldsa_decompose_88_mc = define_assert_from_elf "mldsa_decompose_88_mc" "x86/
                            (* VMOVDQA (Memop Word256 (%% (rdi,992))) (%_% ymm1) *)
   0xc5; 0xfd; 0x7f; 0x96; 0xe0; 0x03; 0x00; 0x00;
                            (* VMOVDQA (Memop Word256 (%% (rsi,992))) (%_% ymm2) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -865,6 +802,35 @@ let decompose88_h = define
          (word 11275:int32)) (16,16):16 word):int32)
        (word 128:int32)) 14)
       (word 1:int32)) (1,16):16 word) :int32`;;
+
+(* The same with the operands of VPADDD and VPMULHUW in the order the
+ * assembly uses: it puts the constant register in ymm8-15 second. *)
+let decompose88_h_sym = prove
+ (`!y:int32. decompose88_h y =
+   word_join
+    (word_subword
+     (word_add
+      (word_ushr
+       (word_mul
+        (word_sx
+        (word_subword
+         (word_mul
+          (word 0:int32)
+          (word_zx (word_subword (word_ushr (word_add (word 127) y) 7) (16,16):16 word):int32)) (16,16):16 word):int32)
+       (word 0:int32)) 14)
+      (word 1:int32)) (1,16):16 word)
+    (word_subword
+     (word_add
+      (word_ushr
+       (word_mul
+        (word_sx
+        (word_subword
+         (word_mul
+          (word 11275:int32)
+          (word_zx (word_subword (word_ushr (word_add (word 127) y) 7) (0,16):16 word):int32)) (16,16):16 word):int32)
+       (word 128:int32)) 14)
+      (word 1:int32)) (1,16):16 word) :int32`,
+  REWRITE_TAC[decompose88_h; WORD_ADD_SYM; WORD_MUL_SYM]);;
 
 let decompose88_a1 = define
  `decompose88_a1 (y:int32) : int32 =
@@ -1190,7 +1156,7 @@ let DECOMPOSE88_A0_BOUND_HI = prove(
 
 let MLDSA_DECOMPOSE_88_CORRECT = prove(
  `forall a1 a (x:num->int32) pc.
-        ALL (nonoverlapping (word pc, 2144))
+        ALL (nonoverlapping (word pc, 2083))
             [(a1,1024); (a,1024)] /\
         nonoverlapping (a1,1024) (a,1024) /\
         aligned 32 a1 /\ aligned 32 a
@@ -1201,7 +1167,7 @@ let MLDSA_DECOMPOSE_88_CORRECT = prove(
                   (forall i. i < 256 ==>
                      read(memory :> bytes32(word_add a (word(4 * i)))) s = x i) /\
                   (forall i. i < 256 ==> val(x i:int32) < 8380417))
-             (\s. read RIP s = word(pc + 2143) /\
+             (\s. read RIP s = word(pc + 2082) /\
                   (forall i. i < 256
                        ==> val(read(memory :> bytes32(word_add a1 (word(4*i)))) s) =
                            FST(mldsa_decompose_88(val(x i)))) /\
@@ -1219,7 +1185,10 @@ let MLDSA_DECOMPOSE_88_CORRECT = prove(
               MAYCHANGE [memory :> bytes(a,1024)] ,,
               MAYCHANGE [RIP] ,, MAYCHANGE [RAX] ,,
               MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3;
-                         ZMM10; ZMM11; ZMM12; ZMM13; ZMM14])`,
+                         ZMM10; ZMM11; ZMM12; ZMM13; ZMM14] ,,
+              MAYCHANGE [ZMM4 :> tophalf; ZMM5 :> tophalf; ZMM6 :> tophalf; ZMM7 :> tophalf; ZMM8 :> tophalf; ZMM9 :> tophalf; ZMM15 :> tophalf] ,,
+              MAYCHANGE [ZMM4 :> bottomhalf :> tophalf; ZMM5 :> bottomhalf :> tophalf; ZMM6 :> bottomhalf :> tophalf; ZMM7 :> bottomhalf :> tophalf; ZMM8 :> bottomhalf :> tophalf; ZMM9 :> bottomhalf :> tophalf; ZMM15 :> bottomhalf :> tophalf])`,
+  X86_VZEROUPPER_QUARTERS_TAC(
   MAP_EVERY X_GEN_TAC [`a1:int64`; `a:int64`; `x:num->int32`; `pc:num`] THEN
   REWRITE_TAC[C_ARGUMENTS; ALL;
               NONOVERLAPPING_CLAUSES; fst MLDSA_DECOMPOSE_88_TMC_EXEC] THEN
@@ -1237,20 +1206,21 @@ let MLDSA_DECOMPOSE_88_CORRECT = prove(
   STRIP_TAC THEN
   MAP_EVERY (fun n ->
     X86_STEPS_TAC MLDSA_DECOMPOSE_88_TMC_EXEC [n] THEN
-    SIMD_SIMPLIFY_TAC[decompose88_a1; decompose88_a0]) (1--399) THEN
+    SIMD_SIMPLIFY_TAC[decompose88_a1; decompose88_a0]) (1--400) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
   RULE_ASSUM_TAC(REWRITE_RULE[WORD_NOT_JOIN_256; WORD_NOT_JOIN_128; WORD_NOT_JOIN_64]) THEN
   REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o
-     CONV_RULE(SIMD_SIMPLIFY_CONV[decompose88_h; decompose88_a1; decompose88_a0]) o
+     CONV_RULE(SIMD_SIMPLIFY_CONV[decompose88_h; decompose88_h_sym;
+                                 decompose88_a1; decompose88_a0]) o
      CONV_RULE(READ_MEMORY_SPLIT_CONV 3) o
-     check (can (term_match [] `read (memory :> bytes256 zzz) s399 = xxx`) o concl))) THEN
+     check (can (term_match [] `read (memory :> bytes256 zzz) s400 = xxx`) o concl))) THEN
   CONV_TAC(ONCE_DEPTH_CONV EXPAND_CASES_CONV THENC ONCE_DEPTH_CONV NUM_MULT_CONV) THEN
   ASM_REWRITE_TAC[WORD_ADD_0] THEN
   REPEAT CONJ_TAC THEN
   FIRST (map (fun th -> MATCH_MP_TAC th THEN FIRST_ASSUM ACCEPT_TAC)
      [DECOMPOSE88_A1_CORRECT; DECOMPOSE88_A0_CORRECT;
       DECOMPOSE88_A1_BOUND_LEMMA; DECOMPOSE88_A0_BOUND_LO;
-      DECOMPOSE88_A0_BOUND_HI]));;
+      DECOMPOSE88_A0_BOUND_HI])));;
 
 (* ========================================================================= *)
 (* Subroutine form with return, bounds matching the CBMC contract.           *)
@@ -1359,8 +1329,9 @@ let MLDSA_DECOMPOSE_88_SAFE =
   (time prove
    (full_spec,
     REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; SOME_FLAGS] THEN
-    PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars
-      MLDSA_DECOMPOSE_88_TMC_EXEC));;
+    X86_VZEROUPPER_QUARTERS_TAC
+     (PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars
+      MLDSA_DECOMPOSE_88_TMC_EXEC)));;
 
 let MLDSA_DECOMPOSE_88_NOIBT_SUBROUTINE_SAFE = time prove
  (`exists f_events.

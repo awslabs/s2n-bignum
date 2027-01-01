@@ -3,33 +3,35 @@
 
 // ----------------------------------------------------------------------------
 // Pointwise multiplication of polynomials in NTT domain for ML-DSA
-// Inputs c[256], a[256], b[256], qdata (all signed 32-bit words); output c[256]
+// Inputs a[256], b[256], qdata (all signed 32-bit words); output a[256]
 //
 // Performs pointwise multiplication of two polynomials in NTT domain with
-// Montgomery reduction. Given two polynomials a and b in NTT representation
-// (256 coefficients each), computes c = a * b (coefficient-wise) in NTT domain.
-// Each coefficient multiplication is followed by Montgomery reduction modulo
-// Q = 8380417.
+// Montgomery reduction, in place: a := a * b * R^{-1} mod Q (coefficient-wise),
+// where R = 2^32 and Q = 8380417.
 //
 // The input polynomials a and b are assumed to have coefficients bounded by
-// 9*Q in absolute value. The output polynomial c will have coefficients bounded
+// 9*Q in absolute value. The output polynomial will have coefficients bounded
 // by Q in absolute value after Montgomery reduction.
 //
 // The qdata parameter points to precomputed constants required for Montgomery
-// arithmetic:
-//   - 8xQINV: Eight copies of Q^(-1) mod 2^32 for Montgomery multiplication
+// arithmetic, laid out as at the start of the table used by mldsa_ntt and
+// mldsa_intt (so that table can be passed):
 //   - 8xQ: Eight copies of Q for the reduction step
+//   - 8xQINV: Eight copies of Q^(-1) mod 2^32 for Montgomery multiplication
 //
 // extern void mldsa_pointwise_x86(
-//     int32_t c[static 256],
-//     const int32_t a[static 256],
+//     int32_t a[static 256],
 //     const int32_t b[static 256],
 //     const int32_t qdata[static 16]
 // );
 //
-// Standard x86-64 ABI: RDI = c, RSI = a, RDX = b, RCX = qdata
-// Microsoft x64 ABI:   RCX = c, RDX = a, R8 = b, R9 = qdata
+// Standard x86-64 ABI: RDI = a, RSI = b, RDX = qdata
+// Microsoft x64 ABI:   RCX = a, RDX = b, R8 = qdata
 // ----------------------------------------------------------------------------
+
+// This implementation is derived from the public domain AVX2 Dilithium
+// implementation (pq-crystals/dilithium) via the mldsa-native project
+// (mldsa/src/native/x86_64/src/mldsa_pointwise_avx2_asm.S at 1299d97c).
 
 #include "_internal_s2n_bignum_x86.h"
 
@@ -40,20 +42,19 @@
         .text
         .balign 32
 
-#define c rdi
-#define a rsi
-#define b rdx
-#define qdata rcx
+#define a rdi
+#define b rsi
+#define qdata rdx
 
-#define MLD_AVX2_BACKEND_DATA_OFFSET_8XQINV 0
-#define MLD_AVX2_BACKEND_DATA_OFFSET_8XQ 8
+#define MLD_AVX2_BACKEND_DATA_OFFSET_8XQ 0
+#define MLD_AVX2_BACKEND_DATA_OFFSET_8XQINV 8
 
 S2N_BN_SYMBOL(mldsa_pointwise_x86):
         CFI_START
         _CET_ENDBR
 
 #if WINDOWS_ABI
-        CFI_DEC_RSP(192)
+        CFI_DEC_RSP(176)
         CFI_STACKSAVEU(xmm6,0)
         CFI_STACKSAVEU(xmm7,16)
         CFI_STACKSAVEU(xmm8,32)
@@ -66,11 +67,9 @@ S2N_BN_SYMBOL(mldsa_pointwise_x86):
         CFI_STACKSAVEU(xmm15,144)
         CFI_STACKSAVE(rdi,160)
         CFI_STACKSAVE(rsi,168)
-        CFI_STACKSAVE(rdx,176)
         mov     rdi, rcx
         mov     rsi, rdx
         mov     rdx, r8
-        mov     rcx, r9
 #endif
 
 // Load constants from qdata
@@ -150,11 +149,10 @@ Lpointwise_looptop1:
         vpblendd ymm2, ymm2, ymm3, 0xAA
         vpblendd ymm4, ymm4, ymm5, 0xAA
         vpblendd ymm6, ymm6, ymm7, 0xAA
-        vmovdqa [c], ymm2
-        vmovdqa [c + 32], ymm4
-        vmovdqa [c + 64], ymm6
+        vmovdqa [a], ymm2
+        vmovdqa [a + 32], ymm4
+        vmovdqa [a + 64], ymm6
 
-        add     c, 96
         add     a, 96
         add     b, 96
         add     eax, 1
@@ -217,8 +215,12 @@ Lpointwise_looptop1:
         vmovshdup ymm4, ymm4
         vpblendd ymm2, ymm3, ymm2, 0x55
         vpblendd ymm4, ymm5, ymm4, 0x55
-        vmovdqa [c], ymm2
-        vmovdqa [c + 32], ymm4
+        vmovdqa [a], ymm2
+        vmovdqa [a + 32], ymm4
+
+// Clear upper YMM state so that legacy SSE code in the caller, and the
+// Windows ABI register restores below, avoid SSE/AVX transition costs
+        vzeroupper
 
 #if WINDOWS_ABI
         CFI_STACKLOADU(xmm6,0)
@@ -233,8 +235,7 @@ Lpointwise_looptop1:
         CFI_STACKLOADU(xmm15,144)
         CFI_STACKLOAD(rdi,160)
         CFI_STACKLOAD(rsi,168)
-        CFI_STACKLOAD(rdx,176)
-        CFI_INC_RSP(192)
+        CFI_INC_RSP(176)
 #endif
         CFI_RET
 

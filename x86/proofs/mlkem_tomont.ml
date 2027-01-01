@@ -173,6 +173,7 @@ let mlkem_tomont_mc =
                            (* VMOVDQA (Memop Word256 (%% (rdi,448))) (%_% ymm9) *)
   0xc5; 0x7d; 0x7f; 0x97; 0xe0; 0x01; 0x00; 0x00;
                            (* VMOVDQA (Memop Word256 (%% (rdi,480))) (%_% ymm10) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -182,7 +183,7 @@ let mlkem_tomont_TMC_EXEC = X86_MK_CORE_EXEC_RULE mlkem_tomont_tmc;;
 let MLKEM_TOMONT_CORRECT = prove(
   `forall a x pc.
         aligned 32 a /\
-        nonoverlapping (word pc, 544) (a, 512)
+        nonoverlapping (word pc, 547) (a, 512)
         ==> ensures x86
              (\s. bytes_loaded s (word pc) (BUTLAST mlkem_tomont_tmc) /\
                   read RIP s = word pc /\
@@ -190,7 +191,7 @@ let MLKEM_TOMONT_CORRECT = prove(
                   forall i. i < 256
                       ==> read(memory :> bytes16(word_add a (word(2 * i)))) s =
                           x i)
-             (\s. read RIP s = word (pc + 544) /\
+             (\s. read RIP s = word (pc + 547) /\
                   forall i. i < 256
                     ==> let z_i = read(memory :> bytes16
                                      (word_add a (word (2 * i)))) s in
@@ -201,6 +202,7 @@ let MLKEM_TOMONT_CORRECT = prove(
               MAYCHANGE [RIP] ,, MAYCHANGE [RAX] ,,
               MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7; ZMM8;
                          ZMM9; ZMM10; ZMM11; ZMM12; ZMM13; ZMM14; ZMM15])`,
+  X86_VZEROUPPER_QUARTERS_TAC(
   REWRITE_TAC[fst mlkem_tomont_TMC_EXEC] THEN
   REPEAT STRIP_TAC THEN
   REWRITE_TAC[C_ARGUMENTS] THEN
@@ -225,7 +227,7 @@ let MLKEM_TOMONT_CORRECT = prove(
   (* Symbolic execution *)
   MAP_EVERY (fun n -> X86_STEPS_TAC mlkem_tomont_TMC_EXEC [n] THEN
                       SIMD_SIMPLIFY_TAC[ntt_montmul])
-            (1--105) THEN
+            (1--106) THEN
   
   ENSURES_FINAL_STATE_TAC THEN
   REPEAT CONJ_TAC THEN
@@ -279,7 +281,7 @@ let MLKEM_TOMONT_CORRECT = prove(
         `l':int <= l /\ u <= u'
          ==> l <= t /\ t <= u ==> l' <= t /\ t <= u'`) THEN
       CONV_TAC INT_REDUCE_CONV
-  ])
+  ]))
 );;
 
 let MLKEM_TOMONT_NOIBT_SUBROUTINE_CORRECT = prove(

@@ -160,6 +160,14 @@ OBJ = curve25519/bignum_add_p25519.o \
       mlkem/mlkem_basemul_k2.o \
       mlkem/mlkem_basemul_k3.o \
       mlkem/mlkem_basemul_k4.o \
+      mlkem/mlkem_compress_d10.o \
+      mlkem/mlkem_compress_d11.o \
+      mlkem/mlkem_compress_d4.o \
+      mlkem/mlkem_compress_d5.o \
+      mlkem/mlkem_decompress_d10.o \
+      mlkem/mlkem_decompress_d11.o \
+      mlkem/mlkem_decompress_d4.o \
+      mlkem/mlkem_decompress_d5.o \
       mlkem/mlkem_frombytes.o \
       mlkem/mlkem_intt.o \
       mlkem/mlkem_mulcache_compute.o \

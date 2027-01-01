@@ -32,11 +32,15 @@
         .text
         .balign 4
 
+// Where a commutative VEX instruction has one source in ymm8-15 and the
+// other in ymm0-7, the ymm8-15 one comes second so that all assemblers
+// emit the same bytes (as in mldsa-native).
+
 .macro decompose_vector offset
         vmovdqa   ymm0, [rsi + \offset]
-        vpaddd    ymm1, ymm0, ymm10
+        vpaddd    ymm1, ymm10, ymm0
         vpsrld    ymm1, ymm1, 0x7
-        vpmulhuw  ymm1, ymm1, ymm11
+        vpmulhuw  ymm1, ymm11, ymm1
         vpmulhrsw ymm1, ymm1, ymm12
         vpcmpgtd  ymm3, ymm0, ymm13
         vpmulld   ymm2, ymm1, ymm14
@@ -114,6 +118,10 @@ S2N_BN_SYMBOL(mldsa_decompose_88):
         decompose_vector 0x3a0
         decompose_vector 0x3c0
         decompose_vector 0x3e0
+
+// Clear upper YMM state so that legacy SSE code in the caller avoids
+// SSE/AVX transition costs
+        vzeroupper
 
 #if WINDOWS_ABI
         CFI_STACKLOADU(xmm10,0)

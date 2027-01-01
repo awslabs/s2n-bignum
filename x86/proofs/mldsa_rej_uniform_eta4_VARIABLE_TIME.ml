@@ -887,6 +887,7 @@ let mldsa_rej_uniform_eta4_mc = define_assert_from_elf
   0x44; 0x89; 0x14; 0x87;  (* MOV (Memop Doubleword (%%% (rdi,2,rax))) (% r10d) *)
   0xff; 0xc0;              (* INC (% eax) *)
   0xeb; 0xa8;              (* JMP (Imm8 (word 168)) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 (*** BYTECODE END ***)
@@ -3142,9 +3143,9 @@ let maskbit_tgt =
 let clean_body_tm = `
    forall res buf table (inlist:byte list) pc N (i:num) stackpointer.
         LENGTH inlist = 272 /\
-        nonoverlapping_modulo (2 EXP 64) (pc, 403) (val res,1024) /\
-        nonoverlapping_modulo (2 EXP 64) (pc, 403) (val buf, 272) /\
-        nonoverlapping_modulo (2 EXP 64) (pc, 403) (val table,2048) /\
+        nonoverlapping_modulo (2 EXP 64) (pc, 406) (val res,1024) /\
+        nonoverlapping_modulo (2 EXP 64) (pc, 406) (val buf, 272) /\
+        nonoverlapping_modulo (2 EXP 64) (pc, 406) (val table,2048) /\
         nonoverlapping_modulo (2 EXP 64) (val res,1024) (val buf, 272) /\
         nonoverlapping_modulo (2 EXP 64) (val res,1024) (val table,2048) /\
         ~(N = 0) /\ i + 1 < N /\ 16 * (i + 1) <= 272 /\
@@ -4829,8 +4830,8 @@ let SCALAR_BODY_SETUP =
 let SCALAR_TAIL_BODY = prove
  (`forall res buf table (inlist:byte list) pc (p:num) (L:num) stackpointer.
         LENGTH inlist = 272 /\
-        nonoverlapping_modulo (2 EXP 64) (pc, 403) (val res,1024) /\
-        nonoverlapping_modulo (2 EXP 64) (pc, 403) (val buf, 272) /\
+        nonoverlapping_modulo (2 EXP 64) (pc, 406) (val res,1024) /\
+        nonoverlapping_modulo (2 EXP 64) (pc, 406) (val buf, 272) /\
         nonoverlapping_modulo (2 EXP 64) (val res,1024) (val buf, 272) /\
         nonoverlapping_modulo (2 EXP 64) (val res,1024) (val table, 2048) /\
         p < 272 /\ L < 256 /\
@@ -5054,9 +5055,9 @@ let SCALAR_TAIL_BODY = prove
 (* ENSURES_SEQUENCE_TAC + ENSURES_PRECONDITION/POSTCONDITION_THM).           *)
 (* ========================================================================= *)
 
-(* LENGTH(BUTLAST mldsa_rej_uniform_eta4_tmc) = 402 (tmc has length 403).    *)
+(* LENGTH(BUTLAST mldsa_rej_uniform_eta4_tmc) = 405 (tmc has length 406).    *)
 let LENGTH_BUTLAST_TMC = prove
- (`LENGTH(BUTLAST mldsa_rej_uniform_eta4_tmc) = 402`,
+ (`LENGTH(BUTLAST mldsa_rej_uniform_eta4_tmc) = 405`,
   MP_TAC(ISPEC `mldsa_rej_uniform_eta4_tmc` LENGTH_BUTLAST_GEN) THEN
   REWRITE_TAC[GSYM LENGTH_EQ_NIL; LENGTH_MLDSA_REJ_UNIFORM_ETA4_TMC] THEN
   CONV_TAC NUM_REDUCE_CONV THEN ARITH_TAC);;
@@ -5065,9 +5066,9 @@ let SCALAR_TAIL_RUN = prove
  (`forall d res buf table (inlist:byte list) pc (p:num) stackpointer.
         272 - p <= d /\
         LENGTH inlist = 272 /\
-        nonoverlapping_modulo (2 EXP 64) (pc, 403) (val res,1024) /\
-        nonoverlapping_modulo (2 EXP 64) (pc, 403) (val buf, 272) /\
-        nonoverlapping_modulo (2 EXP 64) (pc, 403) (val table,2048) /\
+        nonoverlapping_modulo (2 EXP 64) (pc, 406) (val res,1024) /\
+        nonoverlapping_modulo (2 EXP 64) (pc, 406) (val buf, 272) /\
+        nonoverlapping_modulo (2 EXP 64) (pc, 406) (val table,2048) /\
         nonoverlapping_modulo (2 EXP 64) (val res,1024) (val buf, 272) /\
         nonoverlapping_modulo (2 EXP 64) (val res,1024) (val table,2048) /\
         p <= 272 /\
@@ -5082,7 +5083,7 @@ let SCALAR_TAIL_RUN = prove
                   read RCX s = word p /\
                   read(memory :> bytes(res, 4 * LENGTH(REJ_SAMPLE_ETA4_BYTES(SUB_LIST(0,p) inlist):int32 list))) s =
                     num_of_wordlist(REJ_SAMPLE_ETA4_BYTES(SUB_LIST(0,p) inlist)))
-             (\s. read RIP s = word(pc + LENGTH(BUTLAST mldsa_rej_uniform_eta4_tmc)) /\
+             (\s. read RIP s = word(pc + 402) /\
                   (let outlist = SUB_LIST(0,256) (REJ_SAMPLE_ETA4_BYTES inlist) in
                    read RAX s = word(LENGTH outlist) /\
                    read(memory :> bytes(res, 4 * LENGTH outlist)) s = num_of_wordlist outlist))
@@ -5301,9 +5302,9 @@ let SCALAR_TAIL_RUN = prove
 let MLDSA_REJ_UNIFORM_ETA4_SCALAR_TAIL_AT_P = prove
  (`forall res buf table (inlist:byte list) pc p stackpointer.
         LENGTH inlist = 272 /\
-        nonoverlapping_modulo (2 EXP 64) (pc, 403) (val res,1024) /\
-        nonoverlapping_modulo (2 EXP 64) (pc, 403) (val buf, 272) /\
-        nonoverlapping_modulo (2 EXP 64) (pc, 403) (val table,2048) /\
+        nonoverlapping_modulo (2 EXP 64) (pc, 406) (val res,1024) /\
+        nonoverlapping_modulo (2 EXP 64) (pc, 406) (val buf, 272) /\
+        nonoverlapping_modulo (2 EXP 64) (pc, 406) (val table,2048) /\
         nonoverlapping_modulo (2 EXP 64) (val res,1024) (val buf, 272) /\
         nonoverlapping_modulo (2 EXP 64) (val res,1024) (val table,2048) /\
         p <= 272 /\
@@ -5318,7 +5319,7 @@ let MLDSA_REJ_UNIFORM_ETA4_SCALAR_TAIL_AT_P = prove
                   read RCX s = word p /\
                   read(memory :> bytes(res, 4 * LENGTH(REJ_SAMPLE_ETA4_BYTES(SUB_LIST(0,p) inlist):int32 list))) s =
                     num_of_wordlist(REJ_SAMPLE_ETA4_BYTES(SUB_LIST(0,p) inlist)))
-             (\s. read RIP s = word(pc + LENGTH(BUTLAST mldsa_rej_uniform_eta4_tmc)) /\
+             (\s. read RIP s = word(pc + 402) /\
                   (let outlist = SUB_LIST(0,256) (REJ_SAMPLE_ETA4_BYTES inlist) in
                    read RAX s = word(LENGTH outlist) /\
                    read(memory :> bytes(res, 4 * LENGTH outlist)) s = num_of_wordlist outlist))
@@ -5480,9 +5481,9 @@ let CORRECT_SCAFFOLD_TAC : tactic =
 let exit_offset_tm = `
   forall res buf table (inlist:byte list) pc N stackpointer.
        LENGTH inlist = 272 /\
-       nonoverlapping_modulo (2 EXP 64) (pc, 403) (val res,1024) /\
-       nonoverlapping_modulo (2 EXP 64) (pc, 403) (val buf, 272) /\
-       nonoverlapping_modulo (2 EXP 64) (pc, 403) (val table,2048) /\
+       nonoverlapping_modulo (2 EXP 64) (pc, 406) (val res,1024) /\
+       nonoverlapping_modulo (2 EXP 64) (pc, 406) (val buf, 272) /\
+       nonoverlapping_modulo (2 EXP 64) (pc, 406) (val table,2048) /\
        nonoverlapping_modulo (2 EXP 64) (val res,1024) (val buf, 272) /\
        nonoverlapping_modulo (2 EXP 64) (val res,1024) (val table,2048) /\
        16 * N = 272 /\
@@ -5500,7 +5501,7 @@ let exit_offset_tm = `
                  read RCX s = word(16*(N-1)) /\
                  read(memory :> bytes(res, 4 * LENGTH(REJ_SAMPLE_ETA4_BYTES(SUB_LIST(0, 16*(N-1)) inlist):int32 list))) s =
                    num_of_wordlist(REJ_SAMPLE_ETA4_BYTES(SUB_LIST(0, 16*(N-1)) inlist)))
-            (\s. read RIP s = word(pc + LENGTH(BUTLAST mldsa_rej_uniform_eta4_tmc)) /\
+            (\s. read RIP s = word(pc + 402) /\
                  (let outlist = SUB_LIST(0,256) (REJ_SAMPLE_ETA4_BYTES inlist) in
                   read RAX s = word(LENGTH outlist) /\
                   read(memory :> bytes(res, 4 * LENGTH outlist)) s = num_of_wordlist outlist))
@@ -6379,9 +6380,9 @@ let midexit1_post =
 let midexit1_tm =
   list_mk_forall([`res:int64`;`buf:int64`;`table:int64`;`inlist:byte list`;`pc:num`;`i:num`;`stackpointer:int64`],
   mk_imp(list_mk_conj([`LENGTH (inlist:byte list) = 272`;
-    `nonoverlapping_modulo (2 EXP 64) (pc, 403) (val(res:int64),1024)`;
-    `nonoverlapping_modulo (2 EXP 64) (pc, 403) (val(buf:int64), 272)`;
-    `nonoverlapping_modulo (2 EXP 64) (pc, 403) (val(table:int64),2048)`;
+    `nonoverlapping_modulo (2 EXP 64) (pc, 406) (val(res:int64),1024)`;
+    `nonoverlapping_modulo (2 EXP 64) (pc, 406) (val(buf:int64), 272)`;
+    `nonoverlapping_modulo (2 EXP 64) (pc, 406) (val(table:int64),2048)`;
     `nonoverlapping_modulo (2 EXP 64) (val(res:int64),1024) (val(buf:int64), 272)`;
     `nonoverlapping_modulo (2 EXP 64) (val(res:int64),1024) (val(table:int64),2048)`;
     `16 * (i + 1) <= 272`;
@@ -6679,9 +6680,9 @@ let me2_post =
 let midexit2_tm =
   list_mk_forall([`res:int64`;`buf:int64`;`table:int64`;`inlist:byte list`;`pc:num`;`i:num`;`stackpointer:int64`],
   mk_imp(list_mk_conj([`LENGTH (inlist:byte list) = 272`;
-    `nonoverlapping_modulo (2 EXP 64) (pc, 403) (val(res:int64),1024)`;
-    `nonoverlapping_modulo (2 EXP 64) (pc, 403) (val(buf:int64), 272)`;
-    `nonoverlapping_modulo (2 EXP 64) (pc, 403) (val(table:int64),2048)`;
+    `nonoverlapping_modulo (2 EXP 64) (pc, 406) (val(res:int64),1024)`;
+    `nonoverlapping_modulo (2 EXP 64) (pc, 406) (val(buf:int64), 272)`;
+    `nonoverlapping_modulo (2 EXP 64) (pc, 406) (val(table:int64),2048)`;
     `nonoverlapping_modulo (2 EXP 64) (val(res:int64),1024) (val(buf:int64), 272)`;
     `nonoverlapping_modulo (2 EXP 64) (val(res:int64),1024) (val(table:int64),2048)`;
     `16 * (i + 1) <= 272`;
@@ -6914,9 +6915,9 @@ let me3_post =
 let midexit3_tm =
   list_mk_forall([`res:int64`;`buf:int64`;`table:int64`;`inlist:byte list`;`pc:num`;`i:num`;`stackpointer:int64`],
   mk_imp(list_mk_conj([`LENGTH (inlist:byte list) = 272`;
-    `nonoverlapping_modulo (2 EXP 64) (pc, 403) (val(res:int64),1024)`;
-    `nonoverlapping_modulo (2 EXP 64) (pc, 403) (val(buf:int64), 272)`;
-    `nonoverlapping_modulo (2 EXP 64) (pc, 403) (val(table:int64),2048)`;
+    `nonoverlapping_modulo (2 EXP 64) (pc, 406) (val(res:int64),1024)`;
+    `nonoverlapping_modulo (2 EXP 64) (pc, 406) (val(buf:int64), 272)`;
+    `nonoverlapping_modulo (2 EXP 64) (pc, 406) (val(table:int64),2048)`;
     `nonoverlapping_modulo (2 EXP 64) (val(res:int64),1024) (val(buf:int64), 272)`;
     `nonoverlapping_modulo (2 EXP 64) (val(res:int64),1024) (val(table:int64),2048)`;
     `16 * (i + 1) <= 272`;
@@ -6998,9 +6999,9 @@ let me4_post =
 let midexit4_tm =
   list_mk_forall([`res:int64`;`buf:int64`;`table:int64`;`inlist:byte list`;`pc:num`;`i:num`;`stackpointer:int64`],
   mk_imp(list_mk_conj([`LENGTH (inlist:byte list) = 272`;
-    `nonoverlapping_modulo (2 EXP 64) (pc, 403) (val(res:int64),1024)`;
-    `nonoverlapping_modulo (2 EXP 64) (pc, 403) (val(buf:int64), 272)`;
-    `nonoverlapping_modulo (2 EXP 64) (pc, 403) (val(table:int64),2048)`;
+    `nonoverlapping_modulo (2 EXP 64) (pc, 406) (val(res:int64),1024)`;
+    `nonoverlapping_modulo (2 EXP 64) (pc, 406) (val(buf:int64), 272)`;
+    `nonoverlapping_modulo (2 EXP 64) (pc, 406) (val(table:int64),2048)`;
     `nonoverlapping_modulo (2 EXP 64) (val(res:int64),1024) (val(buf:int64), 272)`;
     `nonoverlapping_modulo (2 EXP 64) (val(res:int64),1024) (val(table:int64),2048)`;
     `16 * (i + 1) <= 272`;
@@ -7172,6 +7173,36 @@ let MIDEXIT_ARM_TAC : tactic =
 (* CORRECT_SCAFFOLD_TAC reduces to the i=N-1 exit block; OFFSET_ARM_TAC /    *)
 (* MIDEXIT_ARM_TAC discharge the two niblen(16N) cases.                      *)
 (* ========================================================================= *)
+let MLDSA_REJ_UNIFORM_ETA4_LOOPS_CORRECT = prove
+ (`forall res buf table (inlist:byte list) pc.
+        LENGTH inlist = 272 /\
+        nonoverlapping (word pc, LENGTH mldsa_rej_uniform_eta4_tmc) (res, 1024) /\
+        nonoverlapping (word pc, LENGTH mldsa_rej_uniform_eta4_tmc) (buf, 272) /\
+        nonoverlapping (word pc, LENGTH mldsa_rej_uniform_eta4_tmc) (table, 2048) /\
+        nonoverlapping (res, 1024) (buf, 272) /\
+        nonoverlapping (res, 1024) (table, 2048)
+        ==> ensures x86
+             (\s. bytes_loaded s (word pc) (BUTLAST mldsa_rej_uniform_eta4_tmc) /\
+                  read RIP s = word pc /\
+                  C_ARGUMENTS [res; buf; table] s /\
+                  read(memory :> bytes(buf, 272)) s = num_of_wordlist inlist /\
+                  read(memory :> bytes(table,2048)) s =
+                    num_of_wordlist mldsa_rej_uniform_table)
+             (\s. read RIP s = word(pc + 402) /\
+                  let outlist = SUB_LIST(0,256) (REJ_SAMPLE_ETA4_BYTES inlist) in
+                  let outlen = LENGTH outlist in
+                  C_RETURN s = word outlen /\
+                  read(memory :> bytes(res,4 * outlen)) s =
+                    num_of_wordlist outlist)
+             (MAYCHANGE [RIP; RAX; RCX; R8; R9; R10; R11] ,,
+              MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6] ,,
+              MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
+              MAYCHANGE [memory :> bytes(res,1024)])`,
+  CORRECT_SCAFFOLD_TAC THEN
+  ASM_CASES_TAC `LENGTH(REJ_SAMPLE_ETA4_BYTES(SUB_LIST(0,16*N) inlist):int32 list) <= 248` THENL
+   [OFFSET_ARM_TAC; MIDEXIT_ARM_TAC]);;
+
+(* Step the final VZEROUPPER after the loops. *)
 let MLDSA_REJ_UNIFORM_ETA4_CORRECT = prove
  (`forall res buf table (inlist:byte list) pc.
         LENGTH inlist = 272 /\
@@ -7195,11 +7226,26 @@ let MLDSA_REJ_UNIFORM_ETA4_CORRECT = prove
                     num_of_wordlist outlist)
              (MAYCHANGE [RIP; RAX; RCX; R8; R9; R10; R11] ,,
               MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6] ,,
+              MAYCHANGE [ZMM7 :> tophalf; ZMM8 :> tophalf; ZMM9 :> tophalf; ZMM10 :> tophalf; ZMM11 :> tophalf; ZMM12 :> tophalf; ZMM13 :> tophalf; ZMM14 :> tophalf; ZMM15 :> tophalf] ,,
+              MAYCHANGE [ZMM7 :> bottomhalf :> tophalf; ZMM8 :> bottomhalf :> tophalf; ZMM9 :> bottomhalf :> tophalf; ZMM10 :> bottomhalf :> tophalf; ZMM11 :> bottomhalf :> tophalf; ZMM12 :> bottomhalf :> tophalf; ZMM13 :> bottomhalf :> tophalf; ZMM14 :> bottomhalf :> tophalf; ZMM15 :> bottomhalf :> tophalf] ,,
               MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
               MAYCHANGE [memory :> bytes(res,1024)])`,
-  CORRECT_SCAFFOLD_TAC THEN
-  ASM_CASES_TAC `LENGTH(REJ_SAMPLE_ETA4_BYTES(SUB_LIST(0,16*N) inlist):int32 list) <= 248` THENL
-   [OFFSET_ARM_TAC; MIDEXIT_ARM_TAC]);;
+  REWRITE_TAC[LENGTH_BUTLAST_TMC; LENGTH_MLDSA_REJ_UNIFORM_ETA4_TMC] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
+  REWRITE_TAC[C_ARGUMENTS; SOME_FLAGS] THEN
+  X86_VZEROUPPER_QUARTERS_TAC(
+  ENSURES_INIT_TAC "s0" THEN
+  MP_TAC(SPECL [`res:int64`; `buf:int64`; `table:int64`; `inlist:byte list`; `pc:num`]
+    MLDSA_REJ_UNIFORM_ETA4_LOOPS_CORRECT) THEN
+  ASM_REWRITE_TAC[C_ARGUMENTS; SOME_FLAGS; LENGTH_MLDSA_REJ_UNIFORM_ETA4_TMC] THEN
+  X86_BIGSTEP_TAC MLDSA_REJ_UNIFORM_ETA4_EXEC "s1" THEN
+  RULE_ASSUM_TAC(CONV_RULE(DEPTH_CONV let_CONV)) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE[C_RETURN]) THEN
+  ABBREV_TAC
+    `outlen = LENGTH (SUB_LIST (0,256) (REJ_SAMPLE_ETA4_BYTES (inlist:byte list)))` THEN
+  FIRST_X_ASSUM(CONJUNCTS_THEN ASSUME_TAC) THEN
+  X86_STEPS_TAC MLDSA_REJ_UNIFORM_ETA4_EXEC [2] THEN
+  ENSURES_FINAL_STATE_TAC THEN
+  CONV_TAC(DEPTH_CONV let_CONV) THEN ASM_REWRITE_TAC[C_RETURN]));;
 
 (* ------------------------------------------------------------------------- *)
 (* Subroutine correctness with array_abs_bound matching CBMC contract        *)
@@ -7239,6 +7285,8 @@ let MLDSA_REJ_UNIFORM_ETA4_CORRECT_BOUND = prove
                         -- &5 < ival(EL i outlist:int32))))
          (MAYCHANGE [RIP; RAX; RCX; R8; R9; R10; R11] ,,
           MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6] ,,
+          MAYCHANGE [ZMM7 :> tophalf; ZMM8 :> tophalf; ZMM9 :> tophalf; ZMM10 :> tophalf; ZMM11 :> tophalf; ZMM12 :> tophalf; ZMM13 :> tophalf; ZMM14 :> tophalf; ZMM15 :> tophalf] ,,
+          MAYCHANGE [ZMM7 :> bottomhalf :> tophalf; ZMM8 :> bottomhalf :> tophalf; ZMM9 :> bottomhalf :> tophalf; ZMM10 :> bottomhalf :> tophalf; ZMM11 :> bottomhalf :> tophalf; ZMM12 :> bottomhalf :> tophalf; ZMM13 :> bottomhalf :> tophalf; ZMM14 :> bottomhalf :> tophalf; ZMM15 :> bottomhalf :> tophalf] ,,
           MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
           MAYCHANGE [memory :> bytes(res,1024)])`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -8401,9 +8449,9 @@ let q318_ms = `\s. (bytes_loaded s (word pc) (BUTLAST mldsa_rej_uniform_eta4_tmc
 let exit_offset_ms_tm = `
   forall res buf table (inlist:byte list) pc N stackpointer e.
        LENGTH inlist = 272 /\
-       nonoverlapping_modulo (2 EXP 64) (pc, 403) (val res,1024) /\
-       nonoverlapping_modulo (2 EXP 64) (pc, 403) (val buf, 272) /\
-       nonoverlapping_modulo (2 EXP 64) (pc, 403) (val table,2048) /\
+       nonoverlapping_modulo (2 EXP 64) (pc, 406) (val res,1024) /\
+       nonoverlapping_modulo (2 EXP 64) (pc, 406) (val buf, 272) /\
+       nonoverlapping_modulo (2 EXP 64) (pc, 406) (val table,2048) /\
        nonoverlapping_modulo (2 EXP 64) (val res,1024) (val buf, 272) /\
        nonoverlapping_modulo (2 EXP 64) (val res,1024) (val table,2048) /\
        16 * N = 272 /\
@@ -8423,7 +8471,7 @@ let exit_offset_ms_tm = `
                    num_of_wordlist(REJ_SAMPLE_ETA4_BYTES(SUB_LIST(0, 16*(N-1)) inlist))) /\
                  (exists e_acc:(uarch_event)list. read events s = APPEND e_acc e /\
                    memaccess_inbounds e_acc [buf,272; table,2048] [res,1024]))
-            (\s. read RIP s = word(pc + LENGTH(BUTLAST mldsa_rej_uniform_eta4_tmc)) /\
+            (\s. read RIP s = word(pc + 402) /\
                  (exists e2. read events s = APPEND e2 e /\
                    memaccess_inbounds e2 [buf,272; table,2048] [res,1024]))
             (MAYCHANGE [RIP; RAX; RCX; R8; R9; R10; R11] ,, MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6] ,,
@@ -8620,7 +8668,7 @@ let core_ms_tm = `forall res buf table (inlist:byte list) e pc.
                   read(memory :> bytes(table,2048)) s =
                     num_of_wordlist mldsa_rej_uniform_table /\
                   read events s = e)
-             (\s. read RIP s = word(pc + LENGTH (BUTLAST mldsa_rej_uniform_eta4_tmc)) /\
+             (\s. read RIP s = word(pc + 402) /\
                   (exists e2.
                      read events s = APPEND e2 e /\
                      memaccess_inbounds e2 [buf,272; table,2048] [res,1024]))
@@ -8629,8 +8677,46 @@ let core_ms_tm = `forall res buf table (inlist:byte list) e pc.
               MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
               MAYCHANGE [memory :> bytes(res,1024)])`;;
 
-let MLDSA_REJ_UNIFORM_ETA4_MEMSAFE_CORE = prove(core_ms_tm,
+let MLDSA_REJ_UNIFORM_ETA4_LOOPS_MEMSAFE = prove(core_ms_tm,
   MEMSAFE_SCAFFOLD_TAC THEN EXIT_BLOCK_MS_TAC);;
+
+(* Step the final VZEROUPPER after the loops. *)
+let MLDSA_REJ_UNIFORM_ETA4_MEMSAFE_CORE = prove
+ (`forall res buf table (inlist:byte list) e pc.
+        LENGTH inlist = 272 /\
+        nonoverlapping (word pc, LENGTH mldsa_rej_uniform_eta4_tmc) (res, 1024) /\
+        nonoverlapping (word pc, LENGTH mldsa_rej_uniform_eta4_tmc) (buf, 272) /\
+        nonoverlapping (word pc, LENGTH mldsa_rej_uniform_eta4_tmc) (table, 2048) /\
+        nonoverlapping (res, 1024) (buf, 272) /\
+        nonoverlapping (res, 1024) (table, 2048)
+        ==> ensures x86
+             (\s. bytes_loaded s (word pc) (BUTLAST mldsa_rej_uniform_eta4_tmc) /\
+                  read RIP s = word pc /\
+                  C_ARGUMENTS [res; buf; table] s /\
+                  read(memory :> bytes(buf, 272)) s = num_of_wordlist inlist /\
+                  read(memory :> bytes(table,2048)) s =
+                    num_of_wordlist mldsa_rej_uniform_table /\
+                  read events s = e)
+             (\s. read RIP s = word(pc + LENGTH (BUTLAST mldsa_rej_uniform_eta4_tmc)) /\
+                  (exists e2.
+                     read events s = APPEND e2 e /\
+                     memaccess_inbounds e2 [buf,272; table,2048] [res,1024]))
+             (MAYCHANGE [RIP; RAX; RCX; R8; R9; R10; R11] ,,
+              MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6] ,,
+              MAYCHANGE [ZMM7 :> tophalf; ZMM8 :> tophalf; ZMM9 :> tophalf; ZMM10 :> tophalf; ZMM11 :> tophalf; ZMM12 :> tophalf; ZMM13 :> tophalf; ZMM14 :> tophalf; ZMM15 :> tophalf] ,,
+              MAYCHANGE [ZMM7 :> bottomhalf :> tophalf; ZMM8 :> bottomhalf :> tophalf; ZMM9 :> bottomhalf :> tophalf; ZMM10 :> bottomhalf :> tophalf; ZMM11 :> bottomhalf :> tophalf; ZMM12 :> bottomhalf :> tophalf; ZMM13 :> bottomhalf :> tophalf; ZMM14 :> bottomhalf :> tophalf; ZMM15 :> bottomhalf :> tophalf] ,,
+              MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
+              MAYCHANGE [memory :> bytes(res,1024)])`,
+  REWRITE_TAC[LENGTH_BUTLAST_TMC; LENGTH_MLDSA_REJ_UNIFORM_ETA4_TMC] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
+  REWRITE_TAC[C_ARGUMENTS; SOME_FLAGS] THEN
+  X86_VZEROUPPER_QUARTERS_TAC(
+  ENSURES_INIT_TAC "s0" THEN
+  MP_TAC(SPECL [`res:int64`; `buf:int64`; `table:int64`; `inlist:byte list`; `e:(uarch_event)list`; `pc:num`]
+    MLDSA_REJ_UNIFORM_ETA4_LOOPS_MEMSAFE) THEN
+  ASM_REWRITE_TAC[C_ARGUMENTS; SOME_FLAGS; LENGTH_MLDSA_REJ_UNIFORM_ETA4_TMC] THEN
+  X86_BIGSTEP_TAC MLDSA_REJ_UNIFORM_ETA4_EXEC "s1" THEN
+  X86_STEPS_TAC MLDSA_REJ_UNIFORM_ETA4_EXEC [2] THEN
+  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]));;
 
 let MLDSA_REJ_UNIFORM_ETA4_MEMSAFE = prove
  (`forall res buf table (inlist:byte list) e pc.
@@ -8656,11 +8742,13 @@ let MLDSA_REJ_UNIFORM_ETA4_MEMSAFE = prove
                        [res,1024]))
              (MAYCHANGE [RIP; RAX; RCX; R8; R9; R10; R11] ,,
               MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6] ,,
+              MAYCHANGE [ZMM7 :> tophalf; ZMM8 :> tophalf; ZMM9 :> tophalf; ZMM10 :> tophalf; ZMM11 :> tophalf; ZMM12 :> tophalf; ZMM13 :> tophalf; ZMM14 :> tophalf; ZMM15 :> tophalf] ,,
+              MAYCHANGE [ZMM7 :> bottomhalf :> tophalf; ZMM8 :> bottomhalf :> tophalf; ZMM9 :> bottomhalf :> tophalf; ZMM10 :> bottomhalf :> tophalf; ZMM11 :> bottomhalf :> tophalf; ZMM12 :> bottomhalf :> tophalf; ZMM13 :> bottomhalf :> tophalf; ZMM14 :> bottomhalf :> tophalf; ZMM15 :> bottomhalf :> tophalf] ,,
               MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
               MAYCHANGE [memory :> bytes(res,1024)])`,
   MATCH_ACCEPT_TAC MLDSA_REJ_UNIFORM_ETA4_MEMSAFE_CORE);;
 
-(* Concrete-length variant of the core MEMSAFE (exit RIP = word(pc+402)).    *)
+(* Concrete-length variant of the core MEMSAFE (exit RIP = word(pc+405)).    *)
 let MLDSA_REJ_UNIFORM_ETA4_MEMSAFE_CORE_CONCRETE =
   CONV_RULE(REWRITE_CONV[LENGTH_MLDSA_REJ_UNIFORM_ETA4_TMC;
                          fst MLDSA_REJ_UNIFORM_ETA4_EXEC])
@@ -8918,7 +9006,7 @@ let MLDSA_REJ_UNIFORM_ETA4_NOIBT_WINDOWS_SUBROUTINE_SAFE =
     ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
     CONJ_TAC THENL
      [EXISTS_TAC
-       `CONS (EventJump (word (pc + 448),returnaddress,T))
+       `CONS (EventJump (word (pc + 451),returnaddress,T))
         (CONS (EventLoad (word_add stackpointer (word 40),8))
         (CONS (EventLoad (word_add stackpointer (word 24),8))
         (CONS (EventLoad (word_add stackpointer (word 16),8))

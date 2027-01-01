@@ -740,6 +740,48 @@ uint8_t mldsa_rej_uniform_table[] =
    4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, -1, -1, -1, -1,  // 14
    0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15   // 15
 };
+
+// Constant tables for the ARM ML-KEM compression and decompression functions
+// (see test.c), from the mlkem-native files
+// "mlkem/src/native/aarch64/src/{compress_d5,decompress_d*}_table.c"
+
+static const uint8_t mlkem_compress_d5_table[32] __attribute__((aligned(16))) =
+{ 0x3b, 0x01, 0x3b, 0x01, 0x3b, 0x01, 0x3b, 0x01, 0x3b, 0x01, 0x3b, 0x01, 0x3b, 0x01, 0x3b, 0x01,
+  0x00, 0x01, 0x02, 0x03, 0x04, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x04, 0x08, 0x09, 0x0a, 0x0b, 0x0c
+};
+
+static const uint8_t mlkem_decompress_d4_table[32] __attribute__((aligned(16))) =
+{ 0x00, 0xd0, 0xa0, 0x70, 0x40, 0x10, 0xe0, 0xb0, 0x81, 0x51, 0x21, 0xf1, 0xc1, 0x91, 0x61, 0x31,
+  0x00, 0x00, 0x01, 0x02, 0x03, 0x04, 0x04, 0x05, 0x06, 0x07, 0x08, 0x08, 0x09, 0x0a, 0x0b, 0x0c
+};
+
+static const uint8_t mlkem_decompress_d5_table[112] __attribute__((aligned(16))) =
+{ 0x00, 0x01, 0x00, 0x01, 0x01, 0x02, 0x01, 0x02, 0x02, 0x03, 0x03, 0x04, 0x03, 0x04, 0x04, 0x05,
+  0x05, 0x06, 0x05, 0x06, 0x06, 0x07, 0x06, 0x07, 0x07, 0x08, 0x08, 0x09, 0x08, 0x09, 0x09, 0x0a,
+  0x0a, 0x0b, 0x0a, 0x0b, 0x0b, 0x0c, 0x0b, 0x0c, 0x0c, 0x0d, 0x0d, 0x0e, 0x0d, 0x0e, 0x0e, 0x0f,
+  0x0b, 0x0c, 0x0b, 0x0c, 0x0c, 0x0d, 0x0c, 0x0d, 0x0d, 0x0e, 0x0e, 0x0f, 0x0e, 0x0f, 0x0f, 0x10,
+  0x07, 0x00, 0x02, 0x00, 0x05, 0x00, 0x00, 0x00, 0x03, 0x00, 0x06, 0x00, 0x01, 0x00, 0x04, 0x00,
+  0x80, 0x0f, 0x80, 0x0f, 0x80, 0x0f, 0x80, 0x0f, 0x80, 0x0f, 0x80, 0x0f, 0x80, 0x0f, 0x80, 0x0f,
+  0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68
+};
+
+static const uint8_t mlkem_decompress_d10_table[80] __attribute__((aligned(16))) =
+{ 0x00, 0x01, 0x01, 0x02, 0x02, 0x03, 0x03, 0x04, 0x05, 0x06, 0x06, 0x07, 0x07, 0x08, 0x08, 0x09,
+  0x06, 0x07, 0x07, 0x08, 0x08, 0x09, 0x09, 0x0a, 0x0b, 0x0c, 0x0c, 0x0d, 0x0d, 0x0e, 0x0e, 0x0f,
+  0x02, 0x00, 0x00, 0x00, 0xfe, 0xff, 0xfc, 0xff, 0x02, 0x00, 0x00, 0x00, 0xfe, 0xff, 0xfc, 0xff,
+  0xfc, 0x0f, 0xfc, 0x0f, 0xfc, 0x0f, 0xfc, 0x0f, 0xfc, 0x0f, 0xfc, 0x0f, 0xfc, 0x0f, 0xfc, 0x0f,
+  0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68, 0x08, 0x68
+};
+
+static const uint8_t mlkem_decompress_d11_table[112] __attribute__((aligned(16))) =
+{ 0x00, 0x01, 0x01, 0x02, 0x02, 0x03, 0x04, 0x05, 0x05, 0x06, 0x06, 0x07, 0x08, 0x09, 0x09, 0x0a,
+  0x02, 0x03, 0x03, 0x04, 0x04, 0x05, 0x06, 0x07, 0x07, 0x08, 0x08, 0x09, 0x0a, 0x0b, 0x0b, 0x0c,
+  0x05, 0x06, 0x06, 0x07, 0x07, 0x08, 0x09, 0x0a, 0x0a, 0x0b, 0x0b, 0x0c, 0x0d, 0x0e, 0x0e, 0x0f,
+  0x07, 0x08, 0x08, 0x09, 0x09, 0x0a, 0x0b, 0x0c, 0x0c, 0x0d, 0x0d, 0x0e, 0x0f, 0x10, 0x10, 0x11,
+  0x01, 0x00, 0xfe, 0xff, 0xfc, 0xff, 0x00, 0x00, 0xfd, 0xff, 0xfc, 0xff, 0xff, 0xff, 0xfc, 0xff,
+  0xfe, 0x0f, 0xfe, 0x0f, 0xfc, 0x1f, 0xfe, 0x0f, 0xfe, 0x0f, 0xf8, 0x3f, 0xfe, 0x0f, 0xfe, 0x0f,
+  0x08, 0x68, 0x08, 0x68, 0x04, 0x34, 0x08, 0x68, 0x08, 0x68, 0x02, 0x1a, 0x08, 0x68, 0x08, 0x68
+};
 #endif
 
 // Wrappers round the functions to call uniformly
@@ -1450,7 +1492,7 @@ void call_mldsa_caddq(void) repeat(mldsa_caddq((int32_t*)b0))
 void call_mldsa_intt(void) repeat(mldsa_intt((int32_t*)b0,(const int32_t*)b1))
 void call_mldsa_ntt(void) repeat(mldsa_ntt((int32_t*)b0,(const int32_t*)b1))
 void call_mldsa_nttunpack(void) repeat(mldsa_nttunpack((int32_t*)b0))
-void call_mldsa_pointwise(void) repeat(mldsa_pointwise_x86((int32_t*)b0,(int32_t*)b1,(int32_t*)b2,(int32_t*)b3))
+void call_mldsa_pointwise(void) repeat(mldsa_pointwise_x86((int32_t*)b0,(const int32_t*)b1,mldsa_avx2_qdata))
 void call_mldsa_pointwise_acc_l4(void) repeat(mldsa_pointwise_acc_l4_x86((int32_t*)b0,(const int32_t*)b1,(const int32_t*)b2,mldsa_avx2_qdata))
 void call_mldsa_pointwise_acc_l5(void) repeat(mldsa_pointwise_acc_l5_x86((int32_t*)b0,(const int32_t*)b1,(const int32_t*)b2,mldsa_avx2_qdata))
 void call_mldsa_pointwise_acc_l7(void) repeat(mldsa_pointwise_acc_l7_x86((int32_t*)b0,(const int32_t*)b1,(const int32_t*)b2,mldsa_avx2_qdata))
@@ -1466,6 +1508,14 @@ void call_mldsa_rej_uniform(void) repeat(mldsa_rej_uniform_VARIABLE_TIME_x86((in
 void call_mldsa_rej_uniform_eta2(void) repeat(mldsa_rej_uniform_eta2_VARIABLE_TIME_x86((int32_t*)b0,(const uint8_t*)b1,(const uint8_t*)b2))
 void call_mldsa_rej_uniform_eta4(void) repeat(mldsa_rej_uniform_eta4_VARIABLE_TIME_x86((int32_t*)b0,(const uint8_t*)b1,(const uint8_t*)b2))
 
+void call_mlkem_compress_d4(void) repeat(mlkem_compress_d4_x86((uint8_t*)b0,(int16_t*)b1,(uint8_t*)b2))
+void call_mlkem_compress_d5(void) repeat(mlkem_compress_d5_x86((uint8_t*)b0,(int16_t*)b1,(uint8_t*)b2))
+void call_mlkem_compress_d10(void) repeat(mlkem_compress_d10_x86((uint8_t*)b0,(int16_t*)b1,(uint8_t*)b2))
+void call_mlkem_compress_d11(void) repeat(mlkem_compress_d11_x86((uint8_t*)b0,(int16_t*)b1,(uint8_t*)b2))
+void call_mlkem_decompress_d4(void) repeat(mlkem_decompress_d4_x86((int16_t*)b0,(uint8_t*)b1,(uint8_t*)b2))
+void call_mlkem_decompress_d5(void) repeat(mlkem_decompress_d5_x86((int16_t*)b0,(uint8_t*)b1,(uint8_t*)b2))
+void call_mlkem_decompress_d10(void) repeat(mlkem_decompress_d10_x86((int16_t*)b0,(uint8_t*)b1,(uint8_t*)b2))
+void call_mlkem_decompress_d11(void) repeat(mlkem_decompress_d11_x86((int16_t*)b0,(uint8_t*)b1,(uint8_t*)b2))
 void call_mlkem_frombytes(void) repeat(mlkem_frombytes((uint16_t*)b0,(int8_t*)b1))
 void call_mlkem_intt(void) repeat(mlkem_intt_x86((int16_t*)b0,(int16_t*)b1))
 void call_mlkem_mulcache_compute(void) repeat(mlkem_mulcache_compute_x86((int16_t*)b0,(int16_t*)b1,(int16_t*)b2))
@@ -1550,12 +1600,12 @@ void call_mldsa_caddq(void) repeat(mldsa_caddq((int32_t*)b0))
 void call_mldsa_intt(void) repeat(mldsa_intt_arm((int32_t*)b0,(const int32_t*)b1,(const int32_t*)b2))
 void call_mldsa_ntt(void) repeat(mldsa_ntt_arm((int32_t*)b0,(const int32_t*)b1,(const int32_t*)b2))
 void call_mldsa_nttunpack(void) {}
-void call_mldsa_pointwise(void) repeat(mldsa_pointwise((int32_t*)b0,(int32_t*)b1,(int32_t*)b2))
+void call_mldsa_pointwise(void) repeat(mldsa_pointwise((int32_t*)b0,(int32_t*)b1))
 void call_mldsa_pointwise_acc_l4(void) repeat(mldsa_pointwise_acc_l4((int32_t*)b0,(const int32_t*)b1,(const int32_t*)b2))
 void call_mldsa_pointwise_acc_l5(void) repeat(mldsa_pointwise_acc_l5((int32_t*)b0,(const int32_t*)b1,(const int32_t*)b2))
 void call_mldsa_pointwise_acc_l7(void) repeat(mldsa_pointwise_acc_l7((int32_t*)b0,(const int32_t*)b1,(const int32_t*)b2))
-void call_mldsa_poly_use_hint_32(void) repeat(mldsa_poly_use_hint_32((int32_t*)b0,(int32_t*)b1,(int32_t*)b2))
-void call_mldsa_poly_use_hint_88(void) repeat(mldsa_poly_use_hint_88((int32_t*)b0,(int32_t*)b1,(int32_t*)b2))
+void call_mldsa_poly_use_hint_32(void) repeat(mldsa_poly_use_hint_32((int32_t*)b0,(const int32_t*)b1))
+void call_mldsa_poly_use_hint_88(void) repeat(mldsa_poly_use_hint_88((int32_t*)b0,(const int32_t*)b1))
 void call_mldsa_chknorm(void) repeat(mldsa_chknorm((const int32_t*)b0,42))
 void call_mldsa_decompose_32(void) repeat(mldsa_decompose_32((int32_t*)b0,(int32_t*)b1))
 void call_mldsa_decompose_88(void) repeat(mldsa_decompose_88((int32_t*)b0,(int32_t*)b1))
@@ -1587,7 +1637,15 @@ void call_sha3_keccak2_f1600_alt(void) repeat(sha3_keccak2_f1600_alt(b0,b1))
 void call_sha3_keccak4_f1600_alt(void) repeat(sha3_keccak4_f1600_alt(b0,b1))
 void call_sha3_keccak4_f1600_alt2(void) repeat(sha3_keccak4_f1600_alt2(b0,b1))
 
-void call_mlkem_frombytes(void) {}
+void call_mlkem_compress_d4(void) repeat(mlkem_compress_d4_arm((uint8_t*)b0,(int16_t*)b1))
+void call_mlkem_compress_d5(void) repeat(mlkem_compress_d5_arm((uint8_t*)b0,(int16_t*)b1,mlkem_compress_d5_table))
+void call_mlkem_compress_d10(void) repeat(mlkem_compress_d10_arm((uint8_t*)b0,(int16_t*)b1))
+void call_mlkem_compress_d11(void) repeat(mlkem_compress_d11_arm((uint8_t*)b0,(int16_t*)b1))
+void call_mlkem_decompress_d4(void) repeat(mlkem_decompress_d4_arm((int16_t*)b0,(uint8_t*)b1,mlkem_decompress_d4_table))
+void call_mlkem_decompress_d5(void) repeat(mlkem_decompress_d5_arm((int16_t*)b0,(uint8_t*)b1,mlkem_decompress_d5_table))
+void call_mlkem_decompress_d10(void) repeat(mlkem_decompress_d10_arm((int16_t*)b0,(uint8_t*)b1,mlkem_decompress_d10_table))
+void call_mlkem_decompress_d11(void) repeat(mlkem_decompress_d11_arm((int16_t*)b0,(uint8_t*)b1,mlkem_decompress_d11_table))
+void call_mlkem_frombytes(void) repeat(mlkem_frombytes((int16_t*)b0,(uint8_t*)b1))
 void call_mlkem_unpack(void) {}
 
 // Helper function for AES XTS encrypt with parameterized length
@@ -2121,7 +2179,15 @@ int main(int argc, char *argv[])
   timingtest(avx2,"mlkem_basemul_k2",call_mlkem_basemul_k2);
   timingtest(avx2,"mlkem_basemul_k3",call_mlkem_basemul_k3);
   timingtest(avx2,"mlkem_basemul_k4",call_mlkem_basemul_k4);
-  timingtest(!arm && avx2,"mlkem_frombytes",call_mlkem_frombytes);
+  timingtest(avx2,"mlkem_compress_d10",call_mlkem_compress_d10);
+  timingtest(avx2,"mlkem_compress_d11",call_mlkem_compress_d11);
+  timingtest(avx2,"mlkem_compress_d4",call_mlkem_compress_d4);
+  timingtest(avx2,"mlkem_compress_d5",call_mlkem_compress_d5);
+  timingtest(avx2,"mlkem_decompress_d10",call_mlkem_decompress_d10);
+  timingtest(avx2,"mlkem_decompress_d11",call_mlkem_decompress_d11);
+  timingtest(avx2,"mlkem_decompress_d4",call_mlkem_decompress_d4);
+  timingtest(avx2,"mlkem_decompress_d5",call_mlkem_decompress_d5);
+  timingtest(avx2,"mlkem_frombytes",call_mlkem_frombytes);
   timingtest(avx2,"mlkem_intt",call_mlkem_intt);
   timingtest(avx2,"mlkem_mulcache_compute",call_mlkem_mulcache_compute);
   timingtest(avx2,"mlkem_ntt",call_mlkem_ntt);

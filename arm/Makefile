@@ -287,6 +287,15 @@ BIGNUM_OBJ = curve25519/bignum_add_p25519.o \
              mlkem/mlkem_basemul_k2.o \
              mlkem/mlkem_basemul_k3.o \
              mlkem/mlkem_basemul_k4.o \
+             mlkem/mlkem_compress_d10.o \
+             mlkem/mlkem_compress_d11.o \
+             mlkem/mlkem_compress_d4.o \
+             mlkem/mlkem_compress_d5.o \
+             mlkem/mlkem_decompress_d10.o \
+             mlkem/mlkem_decompress_d11.o \
+             mlkem/mlkem_decompress_d4.o \
+             mlkem/mlkem_decompress_d5.o \
+             mlkem/mlkem_frombytes.o \
              mlkem/mlkem_intt.o \
              mlkem/mlkem_mulcache_compute.o \
              mlkem/mlkem_ntt.o \
@@ -677,6 +686,26 @@ AES_GCM_ENC_ALT_UTILS = proofs/utils/aes_gcm_enc_alt_common.ml \
                         proofs/utils/aes_gcm_enc_alt_proof.ml
 aes_gcm/aes128_gcm_enc_alt.native: $(AES_GCM_ENC_ALT_UTILS)
 aes_gcm/aes256_gcm_enc_alt.native: $(AES_GCM_ENC_ALT_UTILS)
+
+# The ML-KEM compression, decompression and frombytes proofs share the tools in
+# arm/proofs/utils/mlkem_compress_common.ml.
+MLKEM_COMPRESS_PROOF_UTILS = proofs/utils/mlkem_compress_common.ml ../common/mlkem_mldsa.ml
+mlkem/mlkem_compress_d4.native: $(MLKEM_COMPRESS_PROOF_UTILS)
+mlkem/mlkem_compress_d5.native: $(MLKEM_COMPRESS_PROOF_UTILS)
+mlkem/mlkem_compress_d10.native: $(MLKEM_COMPRESS_PROOF_UTILS)
+mlkem/mlkem_compress_d11.native: $(MLKEM_COMPRESS_PROOF_UTILS)
+mlkem/mlkem_decompress_d4.native: $(MLKEM_COMPRESS_PROOF_UTILS)
+mlkem/mlkem_decompress_d5.native: $(MLKEM_COMPRESS_PROOF_UTILS)
+mlkem/mlkem_decompress_d10.native: $(MLKEM_COMPRESS_PROOF_UTILS)
+mlkem/mlkem_decompress_d11.native: $(MLKEM_COMPRESS_PROOF_UTILS)
+mlkem/mlkem_frombytes.native: $(MLKEM_COMPRESS_PROOF_UTILS)
+
+# The two ML-DSA eta samplers share the specification and lemmas in
+# arm/proofs/utils/mldsa_rej_uniform_eta_common.ml and the shuffle table.
+MLDSA_REJ_ETA_UTILS = proofs/utils/mldsa_rej_uniform_eta_common.ml \
+                      proofs/mldsa_rej_uniform_eta_table.ml
+mldsa/mldsa_rej_uniform_eta2_VARIABLE_TIME.native: $(MLDSA_REJ_ETA_UTILS)
+mldsa/mldsa_rej_uniform_eta4_VARIABLE_TIME.native: $(MLDSA_REJ_ETA_UTILS)
 
 # Checks of the AES-GCM specification files that no proof
 # depends on, run once here rather than at every load by the AES-GCM proofs.

@@ -98,6 +98,7 @@ let mlkem_mulcache_compute_mc = define_assert_from_elf "mlkem_mulcache_compute_m
                            (* VMOVDQA (Memop Word256 (%% (rdi,192))) (%_% ymm7) *)
   0xc5; 0x7d; 0x7f; 0x87; 0xe0; 0x00; 0x00; 0x00;
                            (* VMOVDQA (Memop Word256 (%% (rdi,224))) (%_% ymm8) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -178,7 +179,7 @@ let MLKEM_MULCACHE_COMPUTE_CORRECT = prove(
     aligned 32 r /\
     aligned 32 a /\
     aligned 32 zetas /\
-    nonoverlapping (r, 256) (word pc, 323) /\
+    nonoverlapping (r, 256) (word pc, 326) /\
     nonoverlapping (r, 256) (a, 512) /\
     nonoverlapping (r, 256) (zetas, 1248)
     ==> ensures x86
@@ -187,7 +188,7 @@ let MLKEM_MULCACHE_COMPUTE_CORRECT = prove(
               C_ARGUMENTS [r; a; zetas] s /\
               wordlist_from_memory(zetas, 624) s = MAP (iword: int -> 16 word) qdata_full /\
               (forall i. i < 256 ==> read(memory :> bytes16(word_add a (word(2 * i)))) s = x i))
-          (\s. read RIP s = word(pc + 323) /\
+          (\s. read RIP s = word(pc + 326) /\
                forall i. i < 128
                    ==> let zi =
                       read(memory :> bytes16(word_add r (word(2 * i)))) s in
@@ -195,9 +196,12 @@ let MLKEM_MULCACHE_COMPUTE_CORRECT = prove(
                       (abs(ival zi) <= &3328))
           (MAYCHANGE [events] ,,
            MAYCHANGE [ZMM0; ZMM1; ZMM2; ZMM3; ZMM4; ZMM5; ZMM6; ZMM7; ZMM8; ZMM9; ZMM10] ,,
+           MAYCHANGE [ZMM11 :> tophalf; ZMM12 :> tophalf; ZMM13 :> tophalf; ZMM14 :> tophalf; ZMM15 :> tophalf] ,,
+           MAYCHANGE [ZMM11 :> bottomhalf :> tophalf; ZMM12 :> bottomhalf :> tophalf; ZMM13 :> bottomhalf :> tophalf; ZMM14 :> bottomhalf :> tophalf; ZMM15 :> bottomhalf :> tophalf] ,,
            MAYCHANGE [RIP] ,, MAYCHANGE [RAX] ,,
            MAYCHANGE [memory :> bytes(r, 256)])`,
 
+  X86_VZEROUPPER_QUARTERS_TAC(
   MAP_EVERY X_GEN_TAC
    [`r:int64`; `a:int64`; `zetas:int64`; `zetas_list:int16 list`; `x:num->int16`; `pc:num`] THEN
   REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; C_ARGUMENTS;
@@ -234,7 +238,7 @@ let MLKEM_MULCACHE_COMPUTE_CORRECT = prove(
 
   MAP_EVERY (fun n -> X86_STEPS_TAC MLKEM_MULCACHE_COMPUTE_TMC_EXEC [n] THEN
                       SIMD_SIMPLIFY_TAC[ntt_montmul_alt])
-        (1--59) THEN
+        (1--60) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
 
   (* Reverse restructuring *)
@@ -285,7 +289,7 @@ let MLKEM_MULCACHE_COMPUTE_CORRECT = prove(
     MATCH_MP_TAC(INT_ARITH
       `l':int <= l /\ u <= u'
        ==> l <= x /\ x <= u ==> l' <= x /\ x <= u'`) THEN
-    CONV_TAC INT_REDUCE_CONV])
+    CONV_TAC INT_REDUCE_CONV]))
 );;
 
 let MLKEM_MULCACHE_COMPUTE_NOIBT_SUBROUTINE_CORRECT  = prove(

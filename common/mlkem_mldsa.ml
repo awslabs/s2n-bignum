@@ -795,16 +795,9 @@ let ntt_montmul_sub = prove
 
 
 (* ------------------------------------------------------------------------- *)
-(* Constants table: qinv (for Montgomery reduction) and Q (modulus)          *)
+(* Constants table: Q (modulus) and qinv (for Montgomery reduction)          *)
 (* Both broadcasted 8 times for SIMD processing                              *)
 (* ------------------------------------------------------------------------- *)
-
-let mldsa_pointwise_consts = define
- `mldsa_pointwise_consts:int list =
-   [&58728449; &58728449; &58728449; &58728449;
-    &58728449; &58728449; &58728449; &58728449;
-    &8380417; &8380417; &8380417; &8380417;
-    &8380417; &8380417; &8380417; &8380417]`;;
 
 let mldsa_pointwise_acc_consts = define
  `mldsa_pointwise_acc_consts:int list =
@@ -845,6 +838,16 @@ let mldsa_montmul = define
       (word_subword (word_mul (word_sx (x:int32)) b:int64) (0,32):int32))
       (word 8380417:int64))
     (32,32))`;;
+
+(* Barrett multiplication by a with twisted constant b = round(a * 2^32 / q), *)
+(* as in the x86 AVX2 NTTs (mldsa-native commit 06583155).                    *)
+let mldsa_barmul = define
+ `mldsa_barmul (a:int32,b:int64) (x:int32) =
+  word_sub
+  (word_mul x a)
+  (word_mul
+    (word_subword (word_mul (word_sx (x:int32)) b:int64) (32,32):int32)
+    (word 8380417))`;;
 
 let mldsa_pointwise = define
  `mldsa_pointwise (f:num->int) (g:num->int) i =
@@ -1898,6 +1901,59 @@ let CONGBOUND_MLDSA_MONTMUL = prove
     MATCH_MP lemma o CONJUNCT2) THEN
   INT_ARITH_TAC);;
 
+let CONGBOUND_MLDSA_BARMUL = prove
+ (`!x x' lx ux.
+       ((ival x == x') (mod &8380417) /\ lx <= ival x /\ ival x <= ux)
+       ==> !a b. --(&2147483648) <= ival b /\
+                 ival b <= &2147483647 /\
+                 (max (abs lx) (abs ux) *
+                  abs(&4294967296 * ival a - &8380417 * ival b) +
+                  &35993616933462015) div &4294967296 <= &2147483647
+                 ==> (ival(mldsa_barmul (a,b) x) == x' * ival a)
+                     (mod &8380417) /\
+                     --((max (abs lx) (abs ux) *
+                         abs(&4294967296 * ival a - &8380417 * ival b) +
+                         &35993616933462015) div &4294967296)
+                     <= ival(mldsa_barmul (a,b) x) /\
+                     ival(mldsa_barmul (a,b) x) <=
+                     (max (abs lx) (abs ux) *
+                      abs(&4294967296 * ival a - &8380417 * ival b) +
+                      &35993616933462015) div &4294967296`,
+  REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
+  SUBGOAL_THEN
+   `ival(word_mul (word_sx(x:int32)) b:int64) = ival x * ival(b:int64)`
+  ASSUME_TAC THENL
+   [REWRITE_TAC[WORD_RULE `word_mul x y:int64 = iword(ival x * ival y)`] THEN
+    SIMP_TAC[IVAL_WORD_SX; DIMINDEX_32; DIMINDEX_64; ARITH] THEN
+    MATCH_MP_TAC IVAL_IWORD THEN REWRITE_TAC[DIMINDEX_64; ARITH] THEN
+    ASM BOUNDER_TAC[];
+    ALL_TAC] THEN
+  REWRITE_TAC[mldsa_barmul; WORD_RULE
+   `word_sub (word_mul x a) (word_mul t (word 8380417)):int32 =
+    iword(ival x * ival a - &8380417 * ival t)`] THEN
+  ASM_REWRITE_TAC[IVAL_WORD_SUBWORD_DIV_32] THEN CONV_TAC INT_REDUCE_CONV THEN
+  MATCH_MP_TAC(MESON[]
+   `(y == k) (mod n) /\
+    (l <= y /\ y <= u ==> ival(iword y:int32) = y) /\
+    (l <= y /\ y <= u)
+    ==> (ival(iword y:int32) == k) (mod n) /\
+        l <= ival(iword y:int32) /\ ival(iword y:int32) <= u`) THEN
+  ASM_SIMP_TAC[INTEGER_RULE
+   `(x:int == x') (mod q) ==> (x * a - q * t == x' * a) (mod q)`] THEN
+  CONJ_TAC THENL
+   [REPEAT STRIP_TAC THEN MATCH_MP_TAC IVAL_IWORD THEN
+    REWRITE_TAC[DIMINDEX_32; ARITH] THEN ASM_INT_ARITH_TAC;
+    ALL_TAC] THEN
+  MATCH_MP_TAC(INT_ARITH
+   `abs(x * (&4294967296 * a - &8380417 * b)) <= m
+    ==> --((m + &35993616933462015) div &4294967296)
+        <= x * a - &8380417 * (x * b) div &4294967296 /\
+        x * a - &8380417 * (x * b) div &4294967296
+        <= (m + &35993616933462015) div &4294967296`) THEN
+  REWRITE_TAC[INT_ABS_MUL] THEN
+  ASM_SIMP_TAC[INT_LE_RMUL; INT_ABS_POS; INT_ARITH
+   `l:int <= x /\ x <= u ==> abs x <= max (abs l) (abs u)`]);;
+
 let CONGBOUND_NTT_MONTMUL = prove
  (`!x x' lx ux.
        ((ival x == x') (mod &3329) /\ lx <= ival x /\ ival x <= ux)
@@ -2048,6 +2104,11 @@ let ASM_CONGBOUND_STEP rule tm =
         let atm,btm = dest_pair ab and th0 = rule t in
         let th0' = WEAKEN_INTCONG_RULE (num 8380417) th0 in
         let th1 = SPECL [atm;btm] (MATCH_MP CONGBOUND_MLDSA_MONTMUL th0') in
+        CONCL_BOUNDS_RULE(SIDE_ELIM_RULE th1)
+    | Comb(Comb(Const("mldsa_barmul",_),ab),t) ->
+        let atm,btm = dest_pair ab and th0 = rule t in
+        let th0' = WEAKEN_INTCONG_RULE (num 8380417) th0 in
+        let th1 = SPECL [atm;btm] (MATCH_MP CONGBOUND_MLDSA_BARMUL th0') in
         CONCL_BOUNDS_RULE(SIDE_ELIM_RULE th1)
     | Comb(Comb(Const("ntt_montmul",_),ab),t) ->
         let atm,btm = dest_pair ab and th0 = rule t in
@@ -3266,3 +3327,86 @@ let DIV_EQ_K_BY_TAC gg k =
     [ASM_SIMP_TAC[LE_MULT_RCANCEL] THEN DISJ1_TAC THEN ASM_ARITH_TAC; ALL_TAC] THEN
     CONV_TAC NUM_REDUCE_CONV THEN ASM_ARITH_TAC;
     CONV_TAC NUM_REDUCE_CONV THEN ASM_ARITH_TAC]];;
+
+
+(* ------------------------------------------------------------------------- *)
+(* Compression and decompression spec definitions (FIPS 203)                 *)
+(* ------------------------------------------------------------------------- *)
+
+(* compress_d computes round(2^d * u / 3329)                                 *)
+(* which equals (u * 2^d + 1664) DIV 3329 for u in 0..3328.                  *)
+(* This is Compress_d from FIPS 203, Eq (4.7).                               *)
+
+let compress_d4 = new_definition
+  `compress_d4 (x:16 word) : 4 word =
+   word((val x * 16 + 1664) DIV 3329)`;;
+
+let compress_d5 = new_definition
+  `compress_d5 (x:16 word) : 5 word =
+   word((val x * 32 + 1664) DIV 3329)`;;
+
+let compress_d10 = new_definition
+  `compress_d10 (x:16 word) : 10 word =
+   word((val x * 1024 + 1664) DIV 3329)`;;
+
+let compress_d11 = new_definition
+  `compress_d11 (x:16 word) : 11 word =
+   word((val x * 2048 + 1664) DIV 3329)`;;
+
+(* decompress_d computes round(3329 * u / 2^d)                               *)
+(* which equals (u * 3329 + 2^(d-1)) DIV 2^d.                                *)
+(* This is Decompress_d from FIPS 203, Eq (4.8).                             *)
+
+let decompress_d4 = new_definition
+  `decompress_d4 (x:4 word) : 16 word =
+   word((val x * 3329 + 8) DIV 16)`;;
+
+let decompress_d5 = new_definition
+  `decompress_d5 (x:5 word) : 16 word =
+   word((val x * 3329 + 16) DIV 32)`;;
+
+let decompress_d10 = new_definition
+  `decompress_d10 (x:10 word) : 16 word =
+   word((val x * 3329 + 512) DIV 1024)`;;
+
+let decompress_d11 = new_definition
+  `decompress_d11 (x:11 word) : 16 word =
+   word((val x * 3329 + 1024) DIV 2048)`;;
+
+(* ------------------------------------------------------------------------- *)
+(* Prove a bounded quantified formula case-by-case                           *)
+(* ------------------------------------------------------------------------- *)
+
+let PEEL_LEMMA = prove(
+  `!P n. (!i. i < SUC n ==> P i) <=> (!i. i < n ==> P i) /\ P n`,
+  REPEAT GEN_TAC THEN EQ_TAC THENL [
+    DISCH_TAC THEN CONJ_TAC THENL [
+      REPEAT STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_ARITH_TAC;
+      FIRST_X_ASSUM MATCH_MP_TAC THEN ARITH_TAC];
+    STRIP_TAC THEN GEN_TAC THEN DISCH_TAC THEN
+    ASM_CASES_TAC `i:num = n` THENL [ASM_MESON_TAC[]; ALL_TAC] THEN
+    FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_ARITH_TAC]);;
+
+let BRUTE_FORCE_WITH tac =
+  let rec go (asl, w as gl) =
+    let (i, body) = dest_forall w in
+    let (ant, _) = dest_imp body in
+    let n_tm = rand ant in
+    let n = dest_small_numeral n_tm in
+    if n = 0 then (GEN_TAC THEN SIMP_TAC[LT]) gl
+    else
+      let suc_eq = num_CONV n_tm in
+      (CONV_TAC(BINDER_CONV(LAND_CONV(RAND_CONV(REWR_CONV suc_eq)))) THEN
+       GEN_REWRITE_TAC I [PEEL_LEMMA] THEN
+       CONJ_TAC THENL [ALL_TAC; tac] THEN
+       go) gl
+  in go;;
+
+(* ------------------------------------------------------------------------- *)
+(* Rewrite with a conditional theorem, solving its precondition with solve.  *)
+(* ------------------------------------------------------------------------- *)
+
+let COND_REWRITE_CONV solve thm : conv = fun tm ->
+  let thm' = PART_MATCH (lhand o snd o dest_imp) thm tm in
+  let precond = fst(dest_imp(concl thm')) in
+  MP thm' (solve precond);;

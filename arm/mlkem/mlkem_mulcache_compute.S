@@ -14,7 +14,7 @@
 // perform base multiplication of polynomials efficiently. The two other
 // table arguments z = zetas and t = twisted zetas are expected to point
 // to tables of zeta-related constants whose definitions can be found in
-// the mlkem-native repo (mlkem/native/aarch64/src/aarch64_zetas.c) or
+// the mlkem-native repo (mlkem/src/native/aarch64/src/aarch64_zetas.c) or
 // our "tests/test.c", as "mulcache_zetas" and "mulcache_zetas_twisted"
 //
 // extern void mlkem_mulcache_compute
@@ -34,38 +34,74 @@
 S2N_BN_SYMBOL(mlkem_mulcache_compute):
         CFI_START
 
-// This matches the code in the mlkem-native repository
-// https://github.com/pq-code-package/mlkem-native/blob/main/mlkem/native/aarch64/src/poly_mulcache_compute_asm.S
+// This matches the code in the mlkem-native repository at commit 5bf5679d
+// https://github.com/pq-code-package/mlkem-native/blob/5bf5679d/proofs/hol_light/aarch64/mlkem/mlkem_poly_mulcache_compute_aarch64_asm.S
 
-        mov     w5, #0xd01
-        dup     v6.8h, w5
-        mov     w5, #0x4ebf
-        dup     v7.8h, w5
-        mov     x4, #0x10
-        ldr     q1, [x1, #0x10]
-        ldr     q27, [x1], #0x20
-        ldr     q23, [x2], #0x10
-        uzp2    v27.8h, v27.8h, v1.8h
-        ldr     q1, [x3], #0x10
-        mul     v2.8h, v27.8h, v23.8h
-        sqrdmulh        v27.8h, v27.8h, v1.8h
-        sub     x4, x4, #0x1
+        mov w5, #0xd01              // =3329
+        dup v6.8h, w5
+        mov w5, #0x4ebf             // =20159
+        dup v7.8h, w5
+        mov x4, #0x10               // =16
+        ldr q0, [x1], #0x20
+        ldur q2, [x1, #-0x10]
+        ldr q19, [x1], #0x20
+        ldr q29, [x3], #0x10
+        ldur q16, [x1, #-0x10]
+        ldr q18, [x2], #0x10
+        ldr q26, [x1], #0x20
+        ldr q25, [x2], #0x10
+        uzp2 v5.8h, v0.8h, v2.8h
+        ldr q28, [x3], #0x10
+        ldur q7, [x1, #-0x10]
+        ldr q2, [x1], #0x20
+        uzp2 v27.8h, v19.8h, v16.8h
+        sqrdmulh v16.8h, v5.8h, v29.8h
+        ldr q17, [x3], #0x10
+        ldr q19, [x3], #0x10
+        mul v5.8h, v5.8h, v18.8h
+        uzp2 v29.8h, v26.8h, v7.8h
+        mul v26.8h, v27.8h, v25.8h
+        sqrdmulh v4.8h, v27.8h, v28.8h
+        mls v5.8h, v16.8h, v6.h[0]
+        lsr x4, x4, #1
+        sub x4, x4, #0x2
 
-mlkem_mulcache_compute_loop:
-        ldr     q29, [x1, #0x10]
-        ldr     q21, [x2], #0x10
-        mls     v2.8h, v27.8h, v6.h[0]
-        ldr     q27, [x1], #0x20
-        ldr     q7, [x3], #0x10
-        uzp2    v28.8h, v27.8h, v29.8h
-        str     q2, [x0], #0x10
-        mul     v2.8h, v28.8h, v21.8h
-        sqrdmulh        v27.8h, v28.8h, v7.8h
-        sub     x4, x4, #0x1
-        cbnz    x4, mlkem_mulcache_compute_loop
-
-        mls     v2.8h, v27.8h, v6.h[0]
-        str     q2, [x0], #0x10
+Lmlkem_mulcache_compute_loop_start:
+        str q5, [x0], #0x10
+        sqrdmulh v22.8h, v29.8h, v17.8h
+        ldr q28, [x2], #0x10
+        ldur q24, [x1, #-0x10]
+        ldr q0, [x1], #0x20
+        mls v26.8h, v4.8h, v6.h[0]
+        ldur q16, [x1, #-0x10]
+        ldr q17, [x3], #0x10
+        mul v5.8h, v29.8h, v28.8h
+        uzp2 v23.8h, v2.8h, v24.8h
+        ldr q18, [x2], #0x10
+        mls v5.8h, v22.8h, v6.h[0]
+        uzp2 v29.8h, v0.8h, v16.8h
+        sqrdmulh v4.8h, v23.8h, v19.8h
+        ldr q2, [x1], #0x20
+        ldr q19, [x3], #0x10
+        str q26, [x0], #0x10
+        mul v26.8h, v23.8h, v18.8h
+        subs x4, x4, #0x1
+        cbnz x4, Lmlkem_mulcache_compute_loop_start
+        mls v26.8h, v4.8h, v6.h[0]
+        str q5, [x0], #0x10
+        ldr q5, [x2], #0x10
+        ldur q4, [x1, #-0x10]
+        sqrdmulh v16.8h, v29.8h, v17.8h
+        ldr q0, [x2], #0x10
+        mul v29.8h, v29.8h, v5.8h
+        uzp2 v18.8h, v2.8h, v4.8h
+        str q26, [x0], #0x10
+        sqrdmulh v17.8h, v18.8h, v19.8h
+        mls v29.8h, v16.8h, v6.h[0]
+        mul v26.8h, v18.8h, v0.8h
+        mls v26.8h, v17.8h, v6.h[0]
+        str q29, [x0], #0x10
+        str q26, [x0], #0x10
         CFI_RET
 
 S2N_BN_SIZE_DIRECTIVE(mlkem_mulcache_compute)

@@ -42,12 +42,12 @@ S2N_BN_SYMBOL(mlkem_reduce):
 
         // Load 3329 (0x0D01) into all elements of ymm0:
         mov  eax, 0x0D010D01
-        movd xmm0, eax
+        vmovd xmm0, eax
         vpbroadcastd ymm0, xmm0
 
         // Load 20159 (0x4EBF) into all elements of ymm1:
         mov  eax, 0x4EBF4EBF
-        movd xmm1, eax
+        vmovd xmm1, eax
         vpbroadcastd ymm1, xmm1
 
         // We process 128 coefficients (8 ymm regs) at once.
@@ -97,27 +97,27 @@ S2N_BN_SYMBOL(mlkem_reduce):
         vpsubw  ymm2, ymm2, ymm0
         vpsraw  ymm12, ymm2, 0xf
         vpand   ymm12, ymm12, ymm0
-        vpaddw  ymm2, ymm2, ymm12
+        vpaddw ymm2,ymm12,ymm2
         vpsubw  ymm3, ymm3, ymm0
         vpsraw  ymm12, ymm3, 0xf
         vpand   ymm12, ymm12, ymm0
-        vpaddw  ymm3, ymm3, ymm12
+        vpaddw ymm3,ymm12,ymm3
         vpsubw  ymm4, ymm4, ymm0
         vpsraw  ymm12, ymm4, 0xf
         vpand   ymm12, ymm12, ymm0
-        vpaddw  ymm4, ymm4, ymm12
+        vpaddw ymm4,ymm12,ymm4
         vpsubw  ymm5, ymm5, ymm0
         vpsraw  ymm12, ymm5, 0xf
         vpand   ymm12, ymm12, ymm0
-        vpaddw  ymm5, ymm5, ymm12
+        vpaddw ymm5,ymm12,ymm5
         vpsubw  ymm6, ymm6, ymm0
         vpsraw  ymm12, ymm6, 0xf
         vpand   ymm12, ymm12, ymm0
-        vpaddw  ymm6, ymm6, ymm12
+        vpaddw ymm6,ymm12,ymm6
         vpsubw  ymm7, ymm7, ymm0
         vpsraw  ymm12, ymm7, 0xf
         vpand   ymm12, ymm12, ymm0
-        vpaddw  ymm7, ymm7, ymm12
+        vpaddw ymm7,ymm12,ymm7
         vpsubw  ymm8, ymm8, ymm0
         vpsraw  ymm12, ymm8, 0xf
         vpand   ymm12, ymm12, ymm0
@@ -182,27 +182,27 @@ S2N_BN_SYMBOL(mlkem_reduce):
         vpsubw  ymm2, ymm2, ymm0
         vpsraw  ymm12, ymm2, 0xf
         vpand   ymm12, ymm12, ymm0
-        vpaddw  ymm2, ymm2, ymm12
+        vpaddw ymm2,ymm12,ymm2
         vpsubw  ymm3, ymm3, ymm0
         vpsraw  ymm12, ymm3, 0xf
         vpand   ymm12, ymm12, ymm0
-        vpaddw  ymm3, ymm3, ymm12
+        vpaddw ymm3,ymm12,ymm3
         vpsubw  ymm4, ymm4, ymm0
         vpsraw  ymm12, ymm4, 0xf
         vpand   ymm12, ymm12, ymm0
-        vpaddw  ymm4, ymm4, ymm12
+        vpaddw ymm4,ymm12,ymm4
         vpsubw  ymm5, ymm5, ymm0
         vpsraw  ymm12, ymm5, 0xf
         vpand   ymm12, ymm12, ymm0
-        vpaddw  ymm5, ymm5, ymm12
+        vpaddw ymm5,ymm12,ymm5
         vpsubw  ymm6, ymm6, ymm0
         vpsraw  ymm12, ymm6, 0xf
         vpand   ymm12, ymm12, ymm0
-        vpaddw  ymm6, ymm6, ymm12
+        vpaddw ymm6,ymm12,ymm6
         vpsubw  ymm7, ymm7, ymm0
         vpsraw  ymm12, ymm7, 0xf
         vpand   ymm12, ymm12, ymm0
-        vpaddw  ymm7, ymm7, ymm12
+        vpaddw ymm7,ymm12,ymm7
         vpsubw  ymm8, ymm8, ymm0
         vpsraw  ymm12, ymm8, 0xf
         vpand   ymm12, ymm12, ymm0
@@ -220,6 +220,10 @@ S2N_BN_SYMBOL(mlkem_reduce):
         vmovdqa [rdi+0x1a0], ymm7
         vmovdqa [rdi+0x1c0], ymm8
         vmovdqa [rdi+0x1e0], ymm9
+
+// Clear upper YMM state so that legacy SSE code in the caller avoids
+// SSE/AVX transition costs
+        vzeroupper
 
 #if WINDOWS_ABI
         CFI_STACKLOADU(xmm6,0)

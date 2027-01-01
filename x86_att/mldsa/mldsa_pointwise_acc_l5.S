@@ -184,6 +184,10 @@ Lpointwise_acc_l5_looptop:
         cmpl    $16, %eax
         jb      Lpointwise_acc_l5_looptop
 
+// Clear upper YMM state so that legacy SSE code in the caller, and the
+// Windows ABI register restores below, avoid SSE/AVX transition costs
+        vzeroupper
+
 #if WINDOWS_ABI
         CFI_STACKLOADU(%xmm6,0)
         CFI_STACKLOADU(%xmm7,16)

@@ -169,6 +169,7 @@ let mldsa_pointwise_acc_l4_mc = define_assert_from_elf "mldsa_pointwise_acc_l4_m
   0x83; 0xf8; 0x10;        (* CMP (% eax) (Imm8 (word 16)) *)
   0x0f; 0x82; 0x3a; 0xfe; 0xff; 0xff;
                            (* JB (Imm32 (word 4294966842)) *)
+  0xc5; 0xf8; 0x77;        (* VZEROUPPER *)
   0xc3                     (* RET *)
 ];;
 
@@ -185,10 +186,10 @@ let MLDSA_POINTWISE_ACC_L4_CORRECT = prove
     aligned 32 a /\
     aligned 32 b /\
     aligned 32 consts /\
-    nonoverlapping (word pc, 0x1D2) (c, 1024) /\
-    nonoverlapping (word pc, 0x1D2) (a, 4096) /\
-    nonoverlapping (word pc, 0x1D2) (b, 4096) /\
-    nonoverlapping (word pc, 0x1D2) (consts, 64) /\
+    nonoverlapping (word pc, 0x1D5) (c, 1024) /\
+    nonoverlapping (word pc, 0x1D5) (a, 4096) /\
+    nonoverlapping (word pc, 0x1D5) (b, 4096) /\
+    nonoverlapping (word pc, 0x1D5) (consts, 64) /\
     nonoverlapping (c, 1024) (a, 4096) /\
     nonoverlapping (c, 1024) (b, 4096) /\
     nonoverlapping (c, 1024) (consts, 64) /\
@@ -207,7 +208,7 @@ let MLDSA_POINTWISE_ACC_L4_CORRECT = prove
                 read(memory :> bytes32(word_add a (word(4 * i)))) s = x i) /\
               (forall i. i < 1024 ==>
                 read(memory :> bytes32(word_add b (word(4 * i)))) s = y i))
-          (\s. read RIP s = word(pc + 0x1D1) /\
+          (\s. read RIP s = word(pc + 0x1D4) /\
               (forall i. i < 256 ==>
                 let zi = read(memory :> bytes32(word_add c (word(4 * i)))) s in
                 (ival zi == mldsa_pointwise_acc_l4 (ival o x) (ival o y) i)
@@ -219,6 +220,7 @@ let MLDSA_POINTWISE_ACC_L4_CORRECT = prove
            MAYCHANGE [RAX] ,, MAYCHANGE SOME_FLAGS ,,
            MAYCHANGE [memory :> bytes(c, 1024)])`,
 
+  X86_VZEROUPPER_QUARTERS_TAC(
   MAP_EVERY X_GEN_TAC
     [`c:int64`; `a:int64`; `b:int64`; `consts:int64`;
      `x:num->int32`; `y:num->int32`; `pc:num`] THEN
@@ -309,13 +311,13 @@ let MLDSA_POINTWISE_ACC_L4_CORRECT = prove
 
   MAP_EVERY (fun n -> X86_STEPS_TAC MLDSA_POINTWISE_ACC_L4_TMC_EXEC [n] THEN
                       SIMD_SIMPLIFY_TAC[mldsa_pointwise_montred])
-        (1--1411) THEN
+        (1--1412) THEN
   ENSURES_FINAL_STATE_TAC THEN
   ASM_REWRITE_TAC[] THEN
 
   REPEAT(FIRST_X_ASSUM(STRIP_ASSUME_TAC o
     CONV_RULE(READ_MEMORY_SPLIT_CONV 3) o
-    check (can (term_match [] `read qqq s1411:int256 = xxx`) o concl))) THEN
+    check (can (term_match [] `read qqq s1412:int256 = xxx`) o concl))) THEN
 
   CONV_TAC(TOP_DEPTH_CONV EXPAND_CASES_CONV) THEN
   CONV_TAC(DEPTH_CONV NUM_MULT_CONV THENC DEPTH_CONV NUM_ADD_CONV) THEN
@@ -377,7 +379,7 @@ let MLDSA_POINTWISE_ACC_L4_CORRECT = prove
       if sgs <> [] then failwith ("prove_pair " ^ string_of_int idx)
       else just null_inst [] in
     let all_thms = map2 prove_pair (0--255) pairs in
-    ACCEPT_TAC(end_itlist CONJ all_thms)));;
+    ACCEPT_TAC(end_itlist CONJ all_thms))));;
 
 (* ========================================================================= *)
 (* Subroutine form                                                           *)
@@ -695,8 +697,8 @@ let MLDSA_POINTWISE_ACC_L4_SAFE =
   (time prove
    (full_spec,
     REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; SOME_FLAGS] THEN
-    PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars
-      MLDSA_POINTWISE_ACC_L4_TMC_EXEC));;
+    X86_VZEROUPPER_QUARTERS_TAC(PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars
+      MLDSA_POINTWISE_ACC_L4_TMC_EXEC)));;
 
 let MLDSA_POINTWISE_ACC_L4_NOIBT_SUBROUTINE_SAFE = time prove
  (`exists f_events.

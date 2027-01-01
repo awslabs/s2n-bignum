@@ -15,6 +15,7 @@ needs "common/mlkem_mldsa.ml";;
 
 let mldsa_pointwise_mc = define_assert_from_elf
  "mldsa_pointwise_mc" "arm/mldsa/mldsa_pointwise.o"
+(*** BYTECODE START ***)
 [
   0x529c0023;       (* arm_MOV W3 (rvalue (word 57345)) *)
   0x72a00fe3;       (* arm_MOVK W3 (word 127) 16 *)
@@ -23,14 +24,14 @@ let mldsa_pointwise_mc = define_assert_from_elf
   0x72a07003;       (* arm_MOVK W3 (word 896) 16 *)
   0x4e040c61;       (* arm_DUP_GEN Q1 X3 32 128 *)
   0xd2800803;       (* arm_MOV X3 (rvalue (word 64)) *)
-  0x3dc00431;       (* arm_LDR Q17 X1 (Immediate_Offset (word 16)) *)
-  0x3dc00832;       (* arm_LDR Q18 X1 (Immediate_Offset (word 32)) *)
-  0x3dc00c33;       (* arm_LDR Q19 X1 (Immediate_Offset (word 48)) *)
-  0x3cc40430;       (* arm_LDR Q16 X1 (Postimmediate_Offset (word 64)) *)
-  0x3dc00455;       (* arm_LDR Q21 X2 (Immediate_Offset (word 16)) *)
-  0x3dc00856;       (* arm_LDR Q22 X2 (Immediate_Offset (word 32)) *)
-  0x3dc00c57;       (* arm_LDR Q23 X2 (Immediate_Offset (word 48)) *)
-  0x3cc40454;       (* arm_LDR Q20 X2 (Postimmediate_Offset (word 64)) *)
+  0x3dc00010;       (* arm_LDR Q16 X0 (Immediate_Offset (word 0)) *)
+  0x3dc00411;       (* arm_LDR Q17 X0 (Immediate_Offset (word 16)) *)
+  0x3dc00812;       (* arm_LDR Q18 X0 (Immediate_Offset (word 32)) *)
+  0x3dc00c13;       (* arm_LDR Q19 X0 (Immediate_Offset (word 48)) *)
+  0x3dc00435;       (* arm_LDR Q21 X1 (Immediate_Offset (word 16)) *)
+  0x3dc00836;       (* arm_LDR Q22 X1 (Immediate_Offset (word 32)) *)
+  0x3dc00c37;       (* arm_LDR Q23 X1 (Immediate_Offset (word 48)) *)
+  0x3cc40434;       (* arm_LDR Q20 X1 (Postimmediate_Offset (word 64)) *)
   0x0eb4c218;       (* arm_SMULL_VEC Q24 Q16 Q20 32 *)
   0x4eb4c219;       (* arm_SMULL2_VEC Q25 Q16 Q20 32 *)
   0x0eb5c23a;       (* arm_SMULL_VEC Q26 Q17 Q21 32 *)
@@ -67,6 +68,7 @@ let mldsa_pointwise_mc = define_assert_from_elf
   0xb5fffae3;       (* arm_CBNZ X3 (word 2096988) *)
   0xd65f03c0        (* arm_RET X30 *)
 ];;
+(*** BYTECODE END ***)
 
 let MLDSA_POINTWISE_EXEC = ARM_MK_EXEC_RULE mldsa_pointwise_mc;;
 
@@ -74,33 +76,52 @@ let MLDSA_POINTWISE_EXEC = ARM_MK_EXEC_RULE mldsa_pointwise_mc;;
 (* Correctness proof                                                         *)
 (* ========================================================================= *)
 
+(* As IVAL_WORD_MUL_SX32_64 in common/mlkem_mldsa.ml, but for inputs up to *)
+(* the forward NTT output bound 9 * ((5 * Q + 3) / 4) - 1 = 94279697.        *)
+let IVAL_WORD_MUL_SX32_64_NTT_BOUND = prove(
+ `!x:int32 y:int32.
+    abs(ival x) <= &94279697 /\ abs(ival y) <= &94279697
+    ==> ival(word_mul (word_sx x:int64) (word_sx y:int64)) = ival x * ival y`,
+  REPEAT STRIP_TAC THEN
+  REWRITE_TAC[WORD_RULE `word_mul a b:int64 = iword(ival a * ival b)`] THEN
+  SIMP_TAC[IVAL_WORD_SX; DIMINDEX_32; DIMINDEX_64; ARITH] THEN
+  MATCH_MP_TAC IVAL_IWORD THEN REWRITE_TAC[DIMINDEX_64] THEN
+  CONV_TAC NUM_REDUCE_CONV THEN
+  SUBGOAL_THEN `abs(ival(x:int32) * ival(y:int32)) <= &8888661266411809` MP_TAC THENL
+   [REWRITE_TAC[INT_ABS_MUL] THEN
+    MATCH_MP_TAC INT_LE_TRANS THEN EXISTS_TAC `&94279697 * &94279697:int` THEN
+    CONJ_TAC THENL
+     [MATCH_MP_TAC INT_LE_MUL2 THEN ASM_REWRITE_TAC[INT_ABS_POS];
+      CONV_TAC INT_REDUCE_CONV];
+    REWRITE_TAC[INT_ABS_BOUNDS] THEN CONV_TAC INT_REDUCE_CONV THEN
+    INT_ARITH_TAC]);;
+
 let MLDSA_POINTWISE_CORRECT = prove
- (`forall r a b x y pc.
-    nonoverlapping (word pc, LENGTH mldsa_pointwise_mc) (r, 1024) /\
-    nonoverlapping (r, 1024) (a, 1024) /\
-    nonoverlapping (r, 1024) (b, 1024)
+ (`!a b x y pc.
+    nonoverlapping (word pc, LENGTH mldsa_pointwise_mc) (a, 1024) /\
+    nonoverlapping (a, 1024) (b, 1024)
     ==> ensures arm
           (\s. aligned_bytes_loaded s (word pc) mldsa_pointwise_mc /\
                read PC s = word pc /\
-               C_ARGUMENTS [r; a; b] s /\
-               (forall i. i < 256 ==> abs(ival(x i)) <= &75423752) /\
-               (forall i. i < 256 ==> abs(ival(y i)) <= &75423752) /\
-               (forall i. i < 256 ==>
+               C_ARGUMENTS [a; b] s /\
+               (!i. i < 256 ==> abs(ival(x i)) <= &94279697) /\
+               (!i. i < 256 ==> abs(ival(y i)) <= &94279697) /\
+               (!i. i < 256 ==>
                  read(memory :> bytes32(word_add a (word(4 * i)))) s = x i) /\
-               (forall i. i < 256 ==>
+               (!i. i < 256 ==>
                  read(memory :> bytes32(word_add b (word(4 * i)))) s = y i))
           (\s. read PC s = word(pc + 0xC4) /\
-               (forall i. i < 256 ==>
-                 let zi = read(memory :> bytes32(word_add r (word(4 * i)))) s in
+               (!i. i < 256 ==>
+                 let zi = read(memory :> bytes32(word_add a (word(4 * i)))) s in
                  (ival zi == mldsa_pointwise (ival o x) (ival o y) i)
                    (mod &8380417) /\
                  abs(ival zi) <= &8380416))
           (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
-           MAYCHANGE [memory :> bytes(r, 1024)])`,
+           MAYCHANGE [memory :> bytes(a, 1024)])`,
 
   (* Setup *)
   MAP_EVERY X_GEN_TAC
-    [`r:int64`; `a:int64`; `b:int64`;
+    [`a:int64`; `b:int64`;
      `x:num->int32`; `y:num->int32`; `pc:num`] THEN
   REWRITE_TAC[MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI; C_ARGUMENTS;
               NONOVERLAPPING_CLAUSES; ALL;
@@ -123,9 +144,11 @@ let MLDSA_POINTWISE_CORRECT = prove
   DISCARD_MATCHING_ASSUMPTIONS [`read (memory :> bytes32 a) s = x`] THEN
 
   (* Simulate all 679 instructions with SIMD simplification *)
-  MAP_EVERY (fun n -> ARM_STEPS_TAC MLDSA_POINTWISE_EXEC [n] THEN
-                      SIMD_SIMPLIFY_TAC[arm_mldsa_pointwise_montred'])
-        (1--679) THEN
+  (let step = ARM_STEPS_TAC MLDSA_POINTWISE_EXEC
+   and simplify = SIMD_SIMPLIFY_TAC[arm_mldsa_pointwise_montred'] in
+   MAP_EVERY (fun n -> step [n] THEN
+                      simplify)
+        (1--679)) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
 
   (* Split bytes128 -> bytes32 for output memory *)
@@ -146,16 +169,16 @@ let MLDSA_POINTWISE_CORRECT = prove
 
   (* Add product bounds as assumption for CONGBOUND *)
   SUBGOAL_THEN
-   `forall i. i < 256 ==>
+   `!i. i < 256 ==>
      abs(ival(word_mul (word_sx ((x:num->int32) i):int64)
-                       (word_sx ((y:num->int32) i):int64))) <= &5688742365757504`
+                       (word_sx ((y:num->int32) i):int64))) <= &8888661266411809`
    ASSUME_TAC THENL
   [REPEAT STRIP_TAC THEN
-   MP_TAC(ISPECL [`(x:num->int32) i`; `(y:num->int32) i`] IVAL_WORD_MUL_SX32_64) THEN
+   MP_TAC(ISPECL [`(x:num->int32) i`; `(y:num->int32) i`] IVAL_WORD_MUL_SX32_64_NTT_BOUND) THEN
    ANTS_TAC THENL
     [ASM_MESON_TAC[]; DISCH_THEN(fun th -> REWRITE_TAC[th])] THEN
    REWRITE_TAC[INT_ABS_MUL] THEN
-   MATCH_MP_TAC INT_LE_TRANS THEN EXISTS_TAC `&75423752 * &75423752:int` THEN
+   MATCH_MP_TAC INT_LE_TRANS THEN EXISTS_TAC `&94279697 * &94279697:int` THEN
    CONJ_TAC THENL
     [MATCH_MP_TAC INT_LE_MUL2 THEN REWRITE_TAC[INT_ABS_POS] THEN ASM_MESON_TAC[];
      CONV_TAC INT_REDUCE_CONV];
@@ -188,7 +211,7 @@ let MLDSA_POINTWISE_CORRECT = prove
               mk_binop `( * ):int->int->int`
                 (mk_comb(`ival:int32->int`, xi))
                 (mk_comb(`ival:int32->int`, yi)))) SUBST1_TAC THENL
-             [MATCH_MP_TAC IVAL_WORD_MUL_SX32_64 THEN
+             [MATCH_MP_TAC IVAL_WORD_MUL_SX32_64_NTT_BOUND THEN
               CONJ_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN ARITH_TAC;
               AP_THM_TAC THEN AP_TERM_TAC THEN INT_ARITH_TAC]);
           (* Bounds branch *)
@@ -207,29 +230,28 @@ let MLDSA_POINTWISE_CORRECT = prove
 (* ========================================================================= *)
 
 let MLDSA_POINTWISE_SUBROUTINE_CORRECT = prove
- (`forall r a b x y pc returnaddress.
-    nonoverlapping (word pc, LENGTH mldsa_pointwise_mc) (r, 1024) /\
-    nonoverlapping (r, 1024) (a, 1024) /\
-    nonoverlapping (r, 1024) (b, 1024)
+ (`!a b x y pc returnaddress.
+    nonoverlapping (word pc, LENGTH mldsa_pointwise_mc) (a, 1024) /\
+    nonoverlapping (a, 1024) (b, 1024)
     ==> ensures arm
           (\s. aligned_bytes_loaded s (word pc) mldsa_pointwise_mc /\
                read PC s = word pc /\
                read X30 s = returnaddress /\
-               C_ARGUMENTS [r; a; b] s /\
-               (forall i. i < 256 ==> abs(ival(x i)) <= &75423752) /\
-               (forall i. i < 256 ==> abs(ival(y i)) <= &75423752) /\
-               (forall i. i < 256 ==>
+               C_ARGUMENTS [a; b] s /\
+               (!i. i < 256 ==> abs(ival(x i)) <= &94279697) /\
+               (!i. i < 256 ==> abs(ival(y i)) <= &94279697) /\
+               (!i. i < 256 ==>
                  read(memory :> bytes32(word_add a (word(4 * i)))) s = x i) /\
-               (forall i. i < 256 ==>
+               (!i. i < 256 ==>
                  read(memory :> bytes32(word_add b (word(4 * i)))) s = y i))
           (\s. read PC s = returnaddress /\
-               (forall i. i < 256 ==>
-                 let zi = read(memory :> bytes32(word_add r (word(4 * i)))) s in
+               (!i. i < 256 ==>
+                 let zi = read(memory :> bytes32(word_add a (word(4 * i)))) s in
                  (ival zi == mldsa_pointwise (ival o x) (ival o y) i)
                    (mod &8380417) /\
                  abs(ival zi) <= &8380416))
           (MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI ,,
-           MAYCHANGE [memory :> bytes(r, 1024)])`,
+           MAYCHANGE [memory :> bytes(a, 1024)])`,
   REWRITE_TAC[fst MLDSA_POINTWISE_EXEC] THEN
   ARM_ADD_RETURN_NOSTACK_TAC MLDSA_POINTWISE_EXEC
     (REWRITE_RULE[fst MLDSA_POINTWISE_EXEC] MLDSA_POINTWISE_CORRECT));;
@@ -249,25 +271,24 @@ let full_spec,public_vars = mk_safety_spec
 
 let MLDSA_POINTWISE_SUBROUTINE_SAFE = time prove
  (`exists f_events.
-       forall e r a b pc returnaddress.
-           nonoverlapping (word pc,LENGTH mldsa_pointwise_mc) (r,1024) /\
-           nonoverlapping (r,1024) (a,1024) /\
-           nonoverlapping (r,1024) (b,1024)
+       forall e a b pc returnaddress.
+           nonoverlapping (word pc,LENGTH mldsa_pointwise_mc) (a,1024) /\
+           nonoverlapping (a,1024) (b,1024)
            ==> ensures arm
                (\s.
                     aligned_bytes_loaded s (word pc)
                     mldsa_pointwise_mc /\
                     read PC s = word pc /\
                     read X30 s = returnaddress /\
-                    C_ARGUMENTS [r; a; b] s /\
+                    C_ARGUMENTS [a; b] s /\
                     read events s = e)
                (\s.
                     read PC s = returnaddress /\
                     (exists e2.
                          read events s = APPEND e2 e /\
-                         e2 = f_events a b r pc returnaddress /\
-                         memaccess_inbounds e2 [a,1024; b,1024; r,1024]
-                         [r,1024]))
+                         e2 = f_events b a pc returnaddress /\
+                         memaccess_inbounds e2 [a,1024; b,1024]
+                         [a,1024]))
                (\s s'. true)`,
   ASSERT_CONCL_TAC full_spec THEN
   PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars MLDSA_POINTWISE_EXEC);;

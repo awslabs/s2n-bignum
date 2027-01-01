@@ -1,0 +1,686 @@
+{
+  "sources": {
+    "mlkem-native": {
+      "url": "https://github.com/pq-code-package/mlkem-native.git",
+      "commit": "5bf5679d87f0e884f45cf499226107bb2a75f11f"
+    },
+    "mldsa-native": {
+      "url": "https://github.com/pq-code-package/mldsa-native.git",
+      "commit": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8"
+    }
+  },
+  "exclude": [
+    "/keccak_"
+  ],
+  "s2n_only": [
+    "x86/mldsa/mldsa_reduce"
+  ],
+  "functions": [
+    {
+      "arch": "arm",
+      "name": "mldsa/mldsa_caddq",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/aarch64/mldsa/mldsa_poly_caddq_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mldsa_poly_caddq_aarch64_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mldsa/mldsa_chknorm",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/aarch64/mldsa/mldsa_poly_chknorm_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mldsa_poly_chknorm_aarch64_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mldsa/mldsa_decompose_32",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/aarch64/mldsa/mldsa_poly_decompose_32_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mldsa_poly_decompose_32_aarch64_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mldsa/mldsa_decompose_88",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/aarch64/mldsa/mldsa_poly_decompose_88_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mldsa_poly_decompose_88_aarch64_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mldsa/mldsa_intt",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/aarch64/mldsa/mldsa_intt_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mldsa_intt_aarch64_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mldsa/mldsa_ntt",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/aarch64/mldsa/mldsa_ntt_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mldsa_ntt_aarch64_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mldsa/mldsa_pointwise",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/aarch64/mldsa/mldsa_pointwise_montgomery_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mldsa_pointwise_montgomery_aarch64_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mldsa/mldsa_pointwise_acc_l4",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/aarch64/mldsa/mldsa_polyvecl_pointwise_acc_montgomery_l4_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mldsa_polyvecl_pointwise_acc_montgomery_l4_aarch64_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mldsa/mldsa_pointwise_acc_l5",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/aarch64/mldsa/mldsa_polyvecl_pointwise_acc_montgomery_l5_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mldsa_polyvecl_pointwise_acc_montgomery_l5_aarch64_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mldsa/mldsa_pointwise_acc_l7",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/aarch64/mldsa/mldsa_polyvecl_pointwise_acc_montgomery_l7_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mldsa_polyvecl_pointwise_acc_montgomery_l7_aarch64_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mldsa/mldsa_poly_use_hint_32",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/aarch64/mldsa/mldsa_poly_use_hint_32_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mldsa_poly_use_hint_32_aarch64_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mldsa/mldsa_poly_use_hint_88",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/aarch64/mldsa/mldsa_poly_use_hint_88_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mldsa_poly_use_hint_88_aarch64_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mldsa/mldsa_polyz_unpack_17",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/aarch64/mldsa/mldsa_polyz_unpack_17_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mldsa_polyz_unpack_17_aarch64_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mldsa/mldsa_polyz_unpack_19",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/aarch64/mldsa/mldsa_polyz_unpack_19_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mldsa_polyz_unpack_19_aarch64_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mldsa/mldsa_rej_uniform_VARIABLE_TIME",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/aarch64/mldsa/mldsa_rej_uniform_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mldsa_rej_uniform_aarch64_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mldsa/mldsa_rej_uniform_eta2_VARIABLE_TIME",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/aarch64/mldsa/mldsa_rej_uniform_eta2_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mldsa_rej_uniform_eta2_aarch64_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mldsa/mldsa_rej_uniform_eta4_VARIABLE_TIME",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/aarch64/mldsa/mldsa_rej_uniform_eta4_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mldsa_rej_uniform_eta4_aarch64_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_basemul_k2",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k2_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_polyvec_basemul_acc_montgomery_cached_k2_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_basemul_k3",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k3_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_polyvec_basemul_acc_montgomery_cached_k3_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_basemul_k4",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k4_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_polyvec_basemul_acc_montgomery_cached_k4_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_compress_d10",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_poly_compress_d10_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_poly_compress_d10_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_compress_d11",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_poly_compress_d11_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_poly_compress_d11_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_compress_d4",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_poly_compress_d4_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_poly_compress_d4_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_compress_d5",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_poly_compress_d5_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_poly_compress_d5_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_decompress_d10",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_poly_decompress_d10_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_poly_decompress_d10_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_decompress_d11",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_poly_decompress_d11_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_poly_decompress_d11_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_decompress_d4",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_poly_decompress_d4_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_poly_decompress_d4_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_decompress_d5",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_poly_decompress_d5_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_poly_decompress_d5_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_frombytes",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_poly_frombytes_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_poly_frombytes_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_intt",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_intt_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_intt_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_mulcache_compute",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_poly_mulcache_compute_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_poly_mulcache_compute_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_ntt",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_ntt_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_ntt_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_reduce",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_poly_reduce_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_poly_reduce_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_rej_uniform_VARIABLE_TIME",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_rej_uniform_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_rej_uniform_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_tobytes",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_poly_tobytes_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_poly_tobytes_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "arm",
+      "name": "mlkem/mlkem_tomont",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/aarch64/mlkem/mlkem_poly_tomont_aarch64_asm.S",
+      "proof": "proofs/hol_light/aarch64/proofs/mlkem_poly_tomont_aarch64_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mldsa/mldsa_caddq",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/x86_64/mldsa/mldsa_poly_caddq_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mldsa_poly_caddq_avx2_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mldsa/mldsa_chknorm",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/x86_64/mldsa/mldsa_poly_chknorm_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mldsa_poly_chknorm_avx2_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mldsa/mldsa_decompose_32",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/x86_64/mldsa/mldsa_poly_decompose_32_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mldsa_poly_decompose_32_avx2_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mldsa/mldsa_decompose_88",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/x86_64/mldsa/mldsa_poly_decompose_88_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mldsa_poly_decompose_88_avx2_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mldsa/mldsa_intt",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/x86_64/mldsa/mldsa_intt_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mldsa_intt_avx2_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mldsa/mldsa_ntt",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/x86_64/mldsa/mldsa_ntt_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mldsa_ntt_avx2_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mldsa/mldsa_nttunpack",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/x86_64/mldsa/mldsa_nttunpack_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mldsa_nttunpack_avx2_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mldsa/mldsa_pointwise",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/x86_64/mldsa/mldsa_pointwise_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mldsa_pointwise_avx2_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mldsa/mldsa_pointwise_acc_l4",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/x86_64/mldsa/mldsa_pointwise_acc_l4_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mldsa_pointwise_acc_l4_avx2_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mldsa/mldsa_pointwise_acc_l5",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/x86_64/mldsa/mldsa_pointwise_acc_l5_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mldsa_pointwise_acc_l5_avx2_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mldsa/mldsa_pointwise_acc_l7",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/x86_64/mldsa/mldsa_pointwise_acc_l7_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mldsa_pointwise_acc_l7_avx2_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mldsa/mldsa_poly_use_hint_32",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/x86_64/mldsa/mldsa_poly_use_hint_32_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mldsa_poly_use_hint_32_avx2_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mldsa/mldsa_poly_use_hint_88",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/x86_64/mldsa/mldsa_poly_use_hint_88_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mldsa_poly_use_hint_88_avx2_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mldsa/mldsa_polyz_unpack_17",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/x86_64/mldsa/mldsa_polyz_unpack_17_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mldsa_polyz_unpack_17_avx2_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mldsa/mldsa_polyz_unpack_19",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/x86_64/mldsa/mldsa_polyz_unpack_19_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mldsa_polyz_unpack_19_avx2_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mldsa/mldsa_rej_uniform_VARIABLE_TIME",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/x86_64/mldsa/mldsa_rej_uniform_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mldsa_rej_uniform_avx2_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mldsa/mldsa_rej_uniform_eta2_VARIABLE_TIME",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/x86_64/mldsa/mldsa_rej_uniform_eta2_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mldsa_rej_uniform_eta2_avx2_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mldsa/mldsa_rej_uniform_eta4_VARIABLE_TIME",
+      "repo": "mldsa-native",
+      "asm": "proofs/hol_light/x86_64/mldsa/mldsa_rej_uniform_eta4_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mldsa_rej_uniform_eta4_avx2_asm.ml",
+      "synced": "1299d97c7ef6a6553f12590fe4aa2e57079ad4b8",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_basemul_k2",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k2_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_polyvec_basemul_acc_montgomery_cached_k2_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_basemul_k3",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k3_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_polyvec_basemul_acc_montgomery_cached_k3_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_basemul_k4",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k4_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_polyvec_basemul_acc_montgomery_cached_k4_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_compress_d10",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_poly_compress_d10_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_poly_compress_d10_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_compress_d11",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_poly_compress_d11_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_poly_compress_d11_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_compress_d4",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_poly_compress_d4_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_poly_compress_d4_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_compress_d5",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_poly_compress_d5_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_poly_compress_d5_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_decompress_d10",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_poly_decompress_d10_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_poly_decompress_d10_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_decompress_d11",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_poly_decompress_d11_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_poly_decompress_d11_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_decompress_d4",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_poly_decompress_d4_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_poly_decompress_d4_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_decompress_d5",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_poly_decompress_d5_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_poly_decompress_d5_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_frombytes",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_nttfrombytes_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_nttfrombytes_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_intt",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_intt_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_intt_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_mulcache_compute",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_poly_mulcache_compute_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_poly_mulcache_compute_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_ntt",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_ntt_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_ntt_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_reduce",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_reduce_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_reduce_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_rej_uniform_VARIABLE_TIME",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_rej_uniform_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_rej_uniform_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_tobytes",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_ntttobytes_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_ntttobytes_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_tomont",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_tomont_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_tomont_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    },
+    {
+      "arch": "x86",
+      "name": "mlkem/mlkem_unpack",
+      "repo": "mlkem-native",
+      "asm": "proofs/hol_light/x86_64/mlkem/mlkem_nttunpack_avx2_asm.S",
+      "proof": "proofs/hol_light/x86_64/proofs/mlkem_nttunpack_avx2_asm.ml",
+      "synced": "5bf5679d87f0e884f45cf499226107bb2a75f11f",
+      "as_flags": []
+    }
+  ]
+}
