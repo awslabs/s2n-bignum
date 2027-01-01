@@ -606,9 +606,11 @@ let (PURE_BOUNDER_TAC:thm list -> tactic),(BOUNDER_TAC:thm list -> tactic) =
 (* Tool to simplify assumptions and possibly prove carries are zero.         *)
 (* ------------------------------------------------------------------------- *)
 
-(* The rewrite net that PURE_REWRITE_CONV (ths @ oths) would build, given
-   the one it builds for oths. The zonkers below rewrite with every result
-   so far, and building the net from scratch each time is quadratic. *)
+(* add_rewrites ths net extends net with the rewrites from ths. If net is
+   the net PURE_REWRITE_CONV oths would use, the result is the net for
+   PURE_REWRITE_CONV (ths @ oths). The zonkers below rewrite each new
+   equation with all earlier results. They extend one net step by step
+   instead of rebuilding it for every equation, which would be quadratic. *)
 
 let add_rewrites ths net =
   itlist (net_of_thm true) (itlist (mk_rewrites false) ths []) net;;
