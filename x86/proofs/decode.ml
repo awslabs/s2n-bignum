@@ -996,7 +996,19 @@ let decode_aux = new_definition `!pfxs rex l. decode_aux pfxs rex l =
                 SOME (VPROLQ (mmreg v sz) (simd_of_RM sz rm) imm8 deco,l)
               | _ -> NONE)
            | _ -> NONE)
-          else NONE
+          else
+          (read_EVEX_ModRM (evex_tuple_disp_scale Full_Tuple F bcast sz)
+             rex r' (rex_X rex) l >>= \((reg,rm),l).
+           read_imm Byte l >>= \(imm8,l).
+           let r3:3 word = word_zx reg in
+           if bcast then NONE else
+           match pfxs with
+           | (T, Rep0, SG0) ->
+             (bitmatch r3 with
+              | [0b001:3] ->
+                SOME (VPROLD (mmreg v sz) (simd_of_RM sz rm) imm8 deco,l)
+              | _ -> NONE)
+           | _ -> NONE)
         | [0xEF:8] ->
           if rex_W rex then
           (read_EVEX_ModRM (evex_tuple_disp_scale Full_Tuple T bcast sz)
