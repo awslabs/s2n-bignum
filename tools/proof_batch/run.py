@@ -69,7 +69,7 @@ def check(args):
     holdir = args.holdir.resolve()
     if not (holdir / "hol_lib.cmxa").is_file():
         raise ValueError("set HOLDIR to a HOL Light checkout built with HOLLIGHT_USE_MODULE=1")
-    switch = holdir / "_opam"
+    switch = (holdir / "_opam").resolve()
     if switch.is_dir() and Path(os.environ.get("OPAM_SWITCH_PREFIX", ".")).resolve() != switch:
         os.execvp("opam", ["opam", "exec", "--switch", str(holdir), "--",
                            sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]])
