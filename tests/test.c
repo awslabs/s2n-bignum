@@ -19007,6 +19007,161 @@ static void random_bytes_density(uint8_t *buf, size_t n)
   for (i = 0; i < n; ++i) buf[i] = (uint8_t)(random64d(d) & 0xFF);
 }
 
+// ****************************************************************************
+// Testing of ChaCha20 against a reference implementation of RFC 8439
+// ****************************************************************************
+
+static uint32_t reference_chacha20_rol(uint32_t x, int n)
+{ return (x << n) | (x >> (32 - n));
+}
+
+#define CHACHA20_QR(a,b,c,d)                               \
+  a += b; d = reference_chacha20_rol(d ^ a, 16);           \
+  c += d; b = reference_chacha20_rol(b ^ c, 12);           \
+  a += b; d = reference_chacha20_rol(d ^ a, 8);            \
+  c += d; b = reference_chacha20_rol(b ^ c, 7)
+
+// One 64-byte keystream block for the given block counter
+
+static void reference_chacha20_block(uint8_t out[64], const uint32_t key[8],
+                                     uint32_t counter, const uint32_t nonce[3])
+{ uint32_t x[16], s[16];
+  int i;
+  s[0] = 0x61707865; s[1] = 0x3320646e; s[2] = 0x79622d32; s[3] = 0x6b206574;
+  for (i = 0; i < 8; ++i) s[4+i] = key[i];
+  s[12] = counter;
+  for (i = 0; i < 3; ++i) s[13+i] = nonce[i];
+  for (i = 0; i < 16; ++i) x[i] = s[i];
+  for (i = 0; i < 10; ++i)
+   { CHACHA20_QR(x[0],x[4],x[8],x[12]);
+     CHACHA20_QR(x[1],x[5],x[9],x[13]);
+     CHACHA20_QR(x[2],x[6],x[10],x[14]);
+     CHACHA20_QR(x[3],x[7],x[11],x[15]);
+     CHACHA20_QR(x[0],x[5],x[10],x[15]);
+     CHACHA20_QR(x[1],x[6],x[11],x[12]);
+     CHACHA20_QR(x[2],x[7],x[8],x[13]);
+     CHACHA20_QR(x[3],x[4],x[9],x[14]);
+   }
+  for (i = 0; i < 16; ++i)
+   { uint32_t w = x[i] + s[i];
+     out[4*i] = (uint8_t) w;
+     out[4*i+1] = (uint8_t) (w >> 8);
+     out[4*i+2] = (uint8_t) (w >> 16);
+     out[4*i+3] = (uint8_t) (w >> 24);
+   }
+}
+
+#undef CHACHA20_QR
+
+// out := in XOR the keystream of nblocks consecutive blocks
+
+static void reference_chacha20_xor(uint8_t *out, const uint8_t *in,
+                                   const uint32_t key[8],
+                                   const uint32_t counter[4], size_t nblocks)
+{ uint8_t ks[64];
+  size_t b, i;
+  for (b = 0; b < nblocks; ++b)
+   { reference_chacha20_block(ks, key, counter[0] + (uint32_t) b, counter + 1);
+     for (i = 0; i < 64; ++i) out[64*b+i] = in[64*b+i] ^ ks[i];
+   }
+}
+
+// Random keys and counters, out-of-place and in-place, then the RFC 8439
+// Section 2.4.2 example (which uses only the first 114 bytes).
+
+static int test_chacha20_nblock_xor(const char *name, size_t nblocks,
+  void (*f)(uint8_t *, const uint8_t *, const uint32_t *, const uint32_t *))
+{ uint64_t t;
+  uint8_t in[512], out[512], ref[512];
+  uint32_t key[8], counter[4];
+  size_t n = 64 * nblocks, i;
+  static const char *rfc_pt =
+    "Ladies and Gentlemen of the class of '99: If I could offer you only one "
+    "tip for the future, sunscreen would be it.";
+  static const uint8_t rfc_ct[114] =
+   { 0x6e, 0x2e, 0x35, 0x9a, 0x25, 0x68, 0xf9, 0x80,
+     0x41, 0xba, 0x07, 0x28, 0xdd, 0x0d, 0x69, 0x81,
+     0xe9, 0x7e, 0x7a, 0xec, 0x1d, 0x43, 0x60, 0xc2,
+     0x0a, 0x27, 0xaf, 0xcc, 0xfd, 0x9f, 0xae, 0x0b,
+     0xf9, 0x1b, 0x65, 0xc5, 0x52, 0x47, 0x33, 0xab,
+     0x8f, 0x59, 0x3d, 0xab, 0xcd, 0x62, 0xb3, 0x57,
+     0x16, 0x39, 0xd6, 0x24, 0xe6, 0x51, 0x52, 0xab,
+     0x8f, 0x53, 0x0c, 0x35, 0x9f, 0x08, 0x61, 0xd8,
+     0x07, 0xca, 0x0d, 0xbf, 0x50, 0x0d, 0x6a, 0x61,
+     0x56, 0xa3, 0x8e, 0x08, 0x8a, 0x22, 0xb6, 0x5e,
+     0x52, 0xbc, 0x51, 0x4d, 0x16, 0xcc, 0xf8, 0x06,
+     0x81, 0x8c, 0xe9, 0x1a, 0xb7, 0x79, 0x37, 0x36,
+     0x5a, 0xf9, 0x0b, 0xbf, 0x74, 0xa3, 0x5b, 0xe6,
+     0xb4, 0x0b, 0x8e, 0xed, 0xf2, 0x78, 0x5e, 0x42,
+     0x87, 0x4d };
+
+  printf("Testing %s with %d cases\n",name,tests);
+
+  for (t = 0; t < (uint64_t)tests; ++t)
+   { random_bytes(in, n);
+     random_bytes((uint8_t *) key, sizeof(key));
+     random_bytes((uint8_t *) counter, sizeof(counter));
+     // Exercise the wrap of the block counter modulo 2^32 at each lane
+     if ((t & 3) == 0)
+        counter[0] = 0xFFFFFFFF - (uint32_t) ((t >> 2) % nblocks);
+     reference_chacha20_xor(ref, in, key, counter, nblocks);
+     if (t & 1)
+      { for (i = 0; i < n; ++i) out[i] = in[i];
+        f(out, out, key, counter);
+      }
+     else f(out, in, key, counter);
+     for (i = 0; i < n; ++i)
+      { if (out[i] != ref[i])
+         { printf("### Disparity: %s%s counter=0x%08x at byte %zu: "
+                  "...0x%02x not ...0x%02x\n",
+                  name, (t & 1) ? " in-place" : "", counter[0], i,
+                  out[i], ref[i]);
+           return 1;
+         }
+      }
+     if (VERBOSE)
+      { printf("OK: %s%s counter=0x%08x\n",
+               name, (t & 1) ? " in-place" : "", counter[0]);
+      }
+   }
+
+  for (i = 0; i < 8; ++i)
+     key[i] = 0x03020100u + 0x04040404u * (uint32_t) i;
+  counter[0] = 1; counter[1] = 0; counter[2] = 0x4a000000; counter[3] = 0;
+  for (i = 0; i < n; ++i) in[i] = 0;
+  for (i = 0; i < 114; ++i) in[i] = (uint8_t) rfc_pt[i];
+  f(out, in, key, counter);
+  for (i = 0; i < 114; ++i)
+   { if (out[i] != rfc_ct[i])
+      { printf("### Disparity: %s RFC 8439 2.4.2 at byte %zu\n", name, i);
+        return 1;
+      }
+   }
+
+  printf("All OK\n");
+  return 0;
+}
+
+int test_chacha20_4block_xor(void)
+{
+#ifdef __x86_64__
+  return 1;
+#else
+  return test_chacha20_nblock_xor("chacha20_4block_xor", 4,
+                                  chacha20_4block_xor);
+#endif
+}
+
+int test_chacha20_8block_xor(void)
+{
+#ifdef __x86_64__
+  return test_chacha20_nblock_xor("chacha20_8block_xor", 8,
+                                  chacha20_8block_xor);
+#else
+  return 0;
+#endif
+}
+
 int test_aes_xts_encrypt(void)
 {
 #ifdef __x86_64__
@@ -20714,6 +20869,7 @@ int main(int argc, char *argv[])
   functionaltest(all,"bignum_triple_p521_alt",test_bignum_triple_p521_alt);
   functionaltest(bmi,"bignum_triple_sm2",test_bignum_triple_sm2);
   functionaltest(all,"bignum_triple_sm2_alt",test_bignum_triple_sm2_alt);
+  functionaltest(avx2,"chacha20_8block_xor",test_chacha20_8block_xor);
   functionaltest(bmi,"curve25519_ladderstep",test_curve25519_ladderstep);
   functionaltest(all,"curve25519_ladderstep_alt",test_curve25519_ladderstep_alt);
   functionaltest(bmi,"curve25519_pxscalarmul",test_curve25519_pxscalarmul);
@@ -20848,6 +21004,7 @@ int main(int argc, char *argv[])
     functionaltest(all,"bignum_copy_row_from_table_16",test_bignum_copy_row_from_table_16);
     functionaltest(all,"bignum_copy_row_from_table_32",test_bignum_copy_row_from_table_32);
     functionaltest(all,"bignum_emontredc_8n_cdiff",test_bignum_emontredc_8n_cdiff);
+    functionaltest(all,"chacha20_4block_xor",test_chacha20_4block_xor);
     functionaltest(sha3,"sha3_keccak_f1600_alt",test_sha3_keccak_f1600_alt);
     functionaltest(arm,"sha3_keccak_f1600_alt2",test_sha3_keccak_f1600_alt2);
     functionaltest(sha3,"sha3_keccak2_f1600",test_sha3_keccak2_f1600);

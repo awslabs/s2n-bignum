@@ -154,7 +154,8 @@ POINT_OBJ = curve25519/curve25519_ladderstep.o \
             sm2/sm2_montjscalarmul.o \
             sm2/sm2_montjscalarmul_alt.o
 
-BIGNUM_OBJ = curve25519/bignum_add_p25519.o \
+BIGNUM_OBJ = chacha/chacha20_4block_xor.o \
+             curve25519/bignum_add_p25519.o \
              curve25519/bignum_cmul_p25519.o \
              curve25519/bignum_double_p25519.o \
              curve25519/bignum_inv_p25519.o \
@@ -525,6 +526,9 @@ proofs/subroutine_signatures.ml: ../include/s2n-bignum.h ; cd .. && python3 tool
 
 # Cases where a proof uses other proofs for lemmas and/or subroutines
 
+# The ChaCha20 proof uses the specification in common/chacha20.ml.
+chacha/chacha20_4block_xor.native: ../common/chacha20.ml
+
 # The four P-384 signed-comb fixed-base proofs share the proofs in
 # arm/proofs/utils/p384_scalarmulbase_common.ml, which loads the comb
 # mathematics in common/p384_signed_comb.ml.
@@ -678,9 +682,10 @@ AES_GCM_ENC_ALT_UTILS = proofs/utils/aes_gcm_enc_alt_common.ml \
 aes_gcm/aes128_gcm_enc_alt.native: $(AES_GCM_ENC_ALT_UTILS)
 aes_gcm/aes256_gcm_enc_alt.native: $(AES_GCM_ENC_ALT_UTILS)
 
-# Checks of the AES-GCM specification files that no proof
-# depends on, run once here rather than at every load by the AES-GCM proofs.
-SPEC_CHECK_PROOFS = proofs/aes_gcm_spec_checks.ml proofs/aes_xts_spec_checks.ml
+# Checks of the AES-GCM, AES-XTS and ChaCha20 specification files that no
+# proof depends on, run once here rather than at every load by the proofs.
+SPEC_CHECK_PROOFS = proofs/aes_gcm_spec_checks.ml proofs/aes_xts_spec_checks.ml \
+                    proofs/chacha20_spec_checks.ml
 proofs/aes_gcm_spec_checks.native: proofs/aes_gcm_spec_checks.ml $(BASE_ML) \
                                    $(AES_GCM_PROOF_UTILS) ../common/gf128_irreducible.ml \
                                    ../common/fips197_kats.ml ../common/gcm_kats.ml ; \
@@ -689,6 +694,10 @@ proofs/aes_xts_spec_checks.native: proofs/aes_xts_spec_checks.ml $(BASE_ML) \
                                    $(AES_XTS_PROOF_UTILS) ../common/fips197_kats.ml \
                                    ../common/fips197_inverse_kats.ml \
                                    ../common/fips197_inverse.ml ; \
+  ../tools/build-proof.sh "$<" "$(HOLLIGHT)" "$@"
+
+proofs/chacha20_spec_checks.native: proofs/chacha20_spec_checks.ml $(BASE_ML) \
+                                    ../common/chacha20.ml ../common/chacha20_kats.ml ; \
   ../tools/build-proof.sh "$<" "$(HOLLIGHT)" "$@"
 
 # aes_encrypt_decrypt tutorial concatenates proofs for both aes_encrypt.S and aes_decrypt.S,
