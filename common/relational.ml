@@ -778,6 +778,10 @@ let ASSIGNS_SWAP_TAC =
 let assigns_swap_conv_cache:
     (term * ((term * thm) list ref)) list ref = ref [];;
 
+(* Same for other pairs, keyed by the whole equation. *)
+let ASSIGNS_SWAP_PROVE_CONV =
+  MEMOIZED_CONV (fun tm -> prove(tm,ASSIGNS_SWAP_TAC));;
+
 let ASSIGNS_SWAP_CONV tm =
   match tm with
     Comb(Comb((Const(",,",_) as stm),
@@ -798,7 +802,7 @@ let ASSIGNS_SWAP_CONV tm =
           assigns_swap_conv_cache := (x, ref [(y,newth)])::!assigns_swap_conv_cache;
           newth
       else
-        prove(the_goal,ASSIGNS_SWAP_TAC)
+        ASSIGNS_SWAP_PROVE_CONV the_goal
   | _ -> failwith "ASSIGNS_SWAP_CONV";;
 
 (*** Examples:
@@ -871,21 +875,26 @@ e SUBSUMED_ID_MAYCHANGE_TAC;;
 (* to the start and -1 for getting stuck in the middle.                      *)
 (* ------------------------------------------------------------------------- *)
 
-let rec ASSIGNS_MOVE_BACK_CONV acv tm =
-  try let th0 = GEN_REWRITE_CONV I [GSYM SEQ_ASSOC] tm in
-      let ltm,rtm = dest_comb(rand(concl th0)) in
-      let (p,th1) = ASSIGNS_MOVE_BACK_CONV acv rtm in
-      let th2 = TRANS th0 (AP_TERM ltm th1) in
-      if p <> 0 then (p,th2) else
-      let th3 = GEN_REWRITE_RULE RAND_CONV [SEQ_ASSOC] th2 in
-      (try 1,CONV_RULE (RAND_CONV (LAND_CONV acv)) th3
-       with Failure _ -> try
-         let th4 = CONV_RULE (RAND_CONV (LAND_CONV ASSIGNS_SWAP_CONV)) th3 in
-         0,GEN_REWRITE_RULE RAND_CONV [GSYM SEQ_ASSOC] th4
-       with Failure _ -> -1,th2)
-  with Failure _ -> try 1,acv tm
-  with Failure _ -> try 0,ASSIGNS_SWAP_CONV tm
-  with Failure _ -> -1,REFL tm;;
+let ASSIGNS_MOVE_BACK_CONV =
+  let unassoc_conv = GEN_REWRITE_CONV I [GSYM SEQ_ASSOC]
+  and assoc_rule = GEN_REWRITE_RULE RAND_CONV [SEQ_ASSOC]
+  and unassoc_rule = GEN_REWRITE_RULE RAND_CONV [GSYM SEQ_ASSOC] in
+  let rec conv acv tm =
+    try let th0 = unassoc_conv tm in
+        let ltm,rtm = dest_comb(rand(concl th0)) in
+        let (p,th1) = conv acv rtm in
+        let th2 = TRANS th0 (AP_TERM ltm th1) in
+        if p <> 0 then (p,th2) else
+        let th3 = assoc_rule th2 in
+        (try 1,CONV_RULE (RAND_CONV (LAND_CONV acv)) th3
+         with Failure _ -> try
+           let th4 = CONV_RULE (RAND_CONV (LAND_CONV ASSIGNS_SWAP_CONV)) th3 in
+           0,unassoc_rule th4
+         with Failure _ -> -1,th2)
+    with Failure _ -> try 1,acv tm
+    with Failure _ -> try 0,ASSIGNS_SWAP_CONV tm
+    with Failure _ -> -1,REFL tm in
+  conv;;
 
 (**** Examples
 
@@ -916,19 +925,22 @@ ASSIGNS_MOVE_BACK_CONV ASSIGNS_IDEMPOT_CONV
 (* are identical. Returns equality with just the a's list.                   *)
 (* ------------------------------------------------------------------------- *)
 
-let rec ASSIGNS_SEQ_ABSORB_CONV tm =
-  match tm with
-    Comb(Comb(Const(",,",_),_),Comb(Comb(Const(",,",_),_),_)) ->
-      let th0 = GEN_REWRITE_CONV I [SEQ_ASSOC] tm in
-      let lop,rtm = dest_comb(rand(concl th0)) in
-      let op,ltm = dest_comb lop in
-      let n,th1 = ASSIGNS_MOVE_BACK_CONV ASSIGNS_IDEMPOT_CONV ltm in
-      if n <> 1 then failwith "ASSIGNS_SEQ_ABSORB_CONV" else
-      let th2 = TRANS th0 (AP_THM (AP_TERM op th1) rtm) in
-      TRANS th2 (ASSIGNS_SEQ_ABSORB_CONV (rand(concl th2)))
-  | _ ->
-      let n,th = ASSIGNS_MOVE_BACK_CONV ASSIGNS_IDEMPOT_CONV tm in
-      if n <> 1 then failwith "ASSIGNS_SEQ_ABSORB_CONV" else th;;
+let ASSIGNS_SEQ_ABSORB_CONV =
+  let assoc_conv = GEN_REWRITE_CONV I [SEQ_ASSOC] in
+  let rec ASSIGNS_SEQ_ABSORB_CONV tm =
+    match tm with
+      Comb(Comb(Const(",,",_),_),Comb(Comb(Const(",,",_),_),_)) ->
+        let th0 = assoc_conv tm in
+        let lop,rtm = dest_comb(rand(concl th0)) in
+        let op,ltm = dest_comb lop in
+        let n,th1 = ASSIGNS_MOVE_BACK_CONV ASSIGNS_IDEMPOT_CONV ltm in
+        if n <> 1 then failwith "ASSIGNS_SEQ_ABSORB_CONV" else
+        let th2 = TRANS th0 (AP_THM (AP_TERM op th1) rtm) in
+        TRANS th2 (ASSIGNS_SEQ_ABSORB_CONV (rand(concl th2)))
+    | _ ->
+        let n,th = ASSIGNS_MOVE_BACK_CONV ASSIGNS_IDEMPOT_CONV tm in
+        if n <> 1 then failwith "ASSIGNS_SEQ_ABSORB_CONV" else th in
+  ASSIGNS_SEQ_ABSORB_CONV;;
 
 let ASSIGNS_SEQ_IDEMPOT_CONV tm =
   match tm with
@@ -1007,7 +1019,9 @@ let MAYCHANGE_UPDATE_RULE =
   let JUSTADD_CONV =
     GEN_REWRITE_CONV I [MAYCHANGE_LID] ORELSEC
     GEN_REWRITE_CONV TOP_DEPTH_CONV [GSYM SEQ_ASSOC] in
-  let MAYCHANGE_SIMPLE_ABSORB_CONV tm =
+  (* Once a component is in the list, each later write to it gives the same
+     term here, typically at every step. *)
+  let MAYCHANGE_SIMPLE_ABSORB_CONV = MEMOIZED_CONV (fun tm ->
     match tm with
       Comb(Comb(Const(",,",_) as cop,ltm),rtm) ->
           let lth = MAYCHANGE_CANON_CONV ltm
@@ -1017,7 +1031,7 @@ let MAYCHANGE_UPDATE_RULE =
           if n <> 1 then JUSTADD_CONV tm else
           let th' = MK_COMB(AP_TERM cop lth,rth) in
           TRANS (TRANS th' eth) (SYM lth)
-    | _ -> failwith "MAYCHANGE_SIMPLE_ABSORB_CONV" in
+    | _ -> failwith "MAYCHANGE_SIMPLE_ABSORB_CONV") in
   let rec BASIC_MAYCHANGE_UPDATE_RULE tm th =
       match tm with
         Comb(Comb(Comb(Const("write",_),c),y),s) ->

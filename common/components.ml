@@ -2917,10 +2917,15 @@ let orthogonal_components_conv_cache:
 let orthogonal_components_conv_custom_cache:
     ((term * term * (unit -> thm)) -> thm option) ref = ref (fun _ -> None);;
 
+(* Pairs of components such as `memory :> bytes64 a` and `PC` recur at every
+   symbolic step, and each one would otherwise cost a tactic proof. *)
+let ORTHOGONAL_COMPONENTS_PROVE_CONV =
+  MEMOIZED_CONV (fun tm -> prove(tm,SIMPLE_ORTHOGONAL_COMPONENTS_TAC));;
+
 let ORTHOGONAL_COMPONENTS_CONV tm =
   try
     let lhs,rhs = dest_binary "orthogonal_components" tm in
-    let eval () = prove(tm,SIMPLE_ORTHOGONAL_COMPONENTS_TAC) in
+    let eval () = ORTHOGONAL_COMPONENTS_PROVE_CONV tm in
     (* Use cache if lhs and rhs are constants, e.g., `PC` or `X1`. *)
     if is_const lhs && is_const rhs then
       try
