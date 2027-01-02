@@ -1419,6 +1419,7 @@ void call_p521_jmixadd(void) repeat(p521_jmixadd(b1,b2,b3))
 void call_p521_jmixadd_alt(void) repeat(p521_jmixadd_alt(b1,b2,b3))
 void call_p521_jscalarmul(void) repeatfewer(10,p521_jscalarmul(b1,b2,b3))
 void call_p521_jscalarmul_alt(void) repeatfewer(10,p521_jscalarmul_alt(b1,b2,b3))
+void call_poly1305_blocks__16(void) repeat(poly1305_blocks(b0,(uint8_t*)b1,16))
 
 void call_secp256k1_jadd(void) repeat(secp256k1_jadd(b1,b2,b3))
 void call_secp256k1_jadd_alt(void) repeat(secp256k1_jadd_alt(b1,b2,b3))
@@ -1440,6 +1441,9 @@ void call_sm2_montjscalarmul(void) repeatfewer(10,sm2_montjscalarmul(b1,b2,b3))
 void call_sm2_montjscalarmul_alt(void) repeatfewer(10,sm2_montjscalarmul_alt(b1,b2,b3))
 
 #ifdef __x86_64__
+
+void call_chacha20_8block_xor(void) repeat(chacha20_8block_xor((uint8_t*)b0,(uint8_t*)b1,(uint32_t*)b2,(uint32_t*)b3))
+void call_chacha20_poly1305_8block_xor_hash(void) repeat(chacha20_poly1305_8block_xor_hash((uint8_t*)b0,(uint8_t*)b1,(uint32_t*)b2,(uint32_t*)b3,b4,(uint8_t*)b1))
 
 static int32_t __attribute__((aligned(32))) mldsa_avx2_qdata[16] = {
     8380417, 8380417, 8380417, 8380417, 8380417, 8380417, 8380417, 8380417,  // 8XQ
@@ -1478,6 +1482,8 @@ void call_bignum_copy_row_from_table_16__32(void) {}
 void call_bignum_copy_row_from_table_32__32(void) {}
 
 void call_bignum_emontredc_8n_cdiff__32(void) {}
+void call_chacha20_4block_xor(void) {}
+void call_chacha20_poly1305_4block_xor_hash(void) {}
 void call_sha3_keccak_f1600_alt(void) {}
 void call_sha3_keccak_f1600_alt2(void) {}
 void call_sha3_keccak2_f1600(void) {}
@@ -1576,6 +1582,8 @@ void call_bignum_copy_row_from_table_32__32(void) \
     repeat(bignum_copy_row_from_table_32(b0,b1,32,0))
 
 void call_bignum_emontredc_8n_cdiff__32(void) repeat(bignum_emontredc_8n_cdiff(32,b0,b1,b2[0],b3))
+void call_chacha20_4block_xor(void) repeat(chacha20_4block_xor((uint8_t*)b0,(uint8_t*)b1,(uint32_t*)b2,(uint32_t*)b3))
+void call_chacha20_poly1305_4block_xor_hash(void) repeat(chacha20_poly1305_4block_xor_hash((uint8_t*)b0,(uint8_t*)b1,(uint32_t*)b2,(uint32_t*)b3,b4,(uint8_t*)b1))
 
 void call_mlkem_intt(void) repeat(mlkem_intt((int16_t*)b0,(int16_t*)b1,(int16_t*)b2))
 void call_mlkem_mulcache_compute(void) repeat(mlkem_mulcache_compute((int16_t*)b0,(int16_t*)b1,(int16_t*)b2,(int16_t*)b3))
@@ -1586,6 +1594,9 @@ void call_sha3_keccak2_f1600(void) repeat(sha3_keccak2_f1600(b0,b1))
 void call_sha3_keccak2_f1600_alt(void) repeat(sha3_keccak2_f1600_alt(b0,b1))
 void call_sha3_keccak4_f1600_alt(void) repeat(sha3_keccak4_f1600_alt(b0,b1))
 void call_sha3_keccak4_f1600_alt2(void) repeat(sha3_keccak4_f1600_alt2(b0,b1))
+
+void call_chacha20_8block_xor(void) repeat(chacha20_8block_xor((uint8_t*)b0,(uint8_t*)b1,(uint32_t*)b2,(uint32_t*)b3))
+void call_chacha20_poly1305_8block_xor_hash(void) {}
 
 void call_mlkem_frombytes(void) {}
 void call_mlkem_unpack(void) {}
@@ -2091,6 +2102,11 @@ int main(int argc, char *argv[])
   timingtest(all,"bignum_triple_p521_alt",call_bignum_triple_p521_alt);
   timingtest(bmi,"bignum_triple_sm2",call_bignum_triple_sm2);
   timingtest(all,"bignum_triple_sm2_alt",call_bignum_triple_sm2_alt);
+  timingtest(arm,"chacha20_4block_xor",call_chacha20_4block_xor);
+  timingtest(arm,"chacha20_poly1305_4block_xor_hash",call_chacha20_poly1305_4block_xor_hash);
+  timingtest(arm,"chacha20_8block_xor",call_chacha20_8block_xor);
+  timingtest(avx2,"chacha20_8block_xor",call_chacha20_8block_xor);
+  timingtest(avx2,"chacha20_poly1305_8block_xor_hash",call_chacha20_poly1305_8block_xor_hash);
   timingtest(bmi,"curve25519_ladderstep",call_curve25519_ladderstep);
   timingtest(all,"curve25519_ladderstep_alt",call_curve25519_ladderstep_alt);
   timingtest(bmi,"curve25519_pxscalarmul",call_curve25519_pxscalarmul);
@@ -2198,6 +2214,7 @@ int main(int argc, char *argv[])
   timingtest(all,"p521_jmixadd_alt",call_p521_jmixadd_alt);
   timingtest(bmi,"p521_jscalarmul",call_p521_jscalarmul);
   timingtest(all,"p521_jscalarmul_alt",call_p521_jscalarmul_alt);
+  timingtest(all,"poly1305_blocks (16)",call_poly1305_blocks__16);
   timingtest(bmi,"secp256k1_jadd",call_secp256k1_jadd);
   timingtest(all,"secp256k1_jadd_alt",call_secp256k1_jadd_alt);
   timingtest(bmi,"secp256k1_jdouble",call_secp256k1_jdouble);
