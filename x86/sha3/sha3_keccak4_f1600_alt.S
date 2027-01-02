@@ -81,8 +81,8 @@ S2N_BN_SYMBOL(sha3_keccak4_f1600_alt):
    // ymm2          A[24]   [state0[24], state1[24], state2[24], state3[24]] Input (%rdi) offsets: 0xC0, 0x188, 0x250, 0x318
 
      mov    r11, rsp
+     .cfi_def_cfa_register r11
      and    rsp,0xffffffffffffffe0
-     .cfi_register rsp, r11
      sub    rsp,0x300
 
      // Load 32 bytes from each of the 4 states (A[0-3])
@@ -663,8 +663,7 @@ Lsha3_keccak4_f1600_alt:
      // Windows ABI register restores below, avoid SSE/AVX transition costs
      vzeroupper
      mov  rsp, r11
-     .cfi_same_value r11
-     .cfi_same_value rsp
+     .cfi_def_cfa_register rsp
 
 #if WINDOWS_ABI
     CFI_STACKLOADU(xmm6,0)
