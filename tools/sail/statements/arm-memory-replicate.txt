@@ -1,3 +1,25 @@
+SAIL_HL_ARM_LD1R64_SIMD_LD1R_E8_NO_SAFE_EQ
+|- (exists rt n s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback No_Offset ==>
+       orthogonal_components (QREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback No_Offset ==>
+       orthogonal_components (QREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE8_5fNO
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LD1R (QREG' rt) (XREG_SP n) No_Offset 8 64) s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback No_Offset ==>
+        orthogonal_components (QREG' rt) (XREG_SP n))) ==>
+     arm_LD1R (QREG' rt) (XREG_SP n) No_Offset 8 64 s = ASSIGNS entirety s
+
 SAIL_HL_ARM_LD1R64_SIMD_LD1R_E8_POSTI_SAFE_EQ
 |- (exists rt n s.
       (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
@@ -22,6 +44,67 @@ SAIL_HL_ARM_LD1R64_SIMD_LD1R_E8_POSTI_SAFE_EQ
         orthogonal_components (QREG' rt) (XREG_SP n))) ==>
      arm_LD1R (QREG' rt) (XREG_SP n) (Postimmediate_Offset (word 1)) 8 64 s =
      ASSIGNS entirety s
+
+SAIL_HL_ARM_LD1R64_SIMD_LD1R_E8_POSTR_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback
+         (if val m = 31 then Postimmediate_Offset (word 1)
+          else Postreg_Offset (XREG' m)) ==>
+       orthogonal_components (QREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback
+         (if val m = 31 then Postimmediate_Offset (word 1)
+          else Postreg_Offset (XREG' m)) ==>
+       orthogonal_components (QREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE8_5fPOSTR
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_LD1R
+            (QREG' rt) (XREG_SP n)
+            (if val m = 31 then Postimmediate_Offset (word 1)
+             else Postreg_Offset (XREG' m))
+            8 64)
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback
+          (if val m = 31 then Postimmediate_Offset (word 1)
+           else Postreg_Offset (XREG' m)) ==>
+        orthogonal_components (QREG' rt) (XREG_SP n))) ==>
+     arm_LD1R
+       (QREG' rt) (XREG_SP n)
+       (if val m = 31 then Postimmediate_Offset (word 1)
+        else Postreg_Offset (XREG' m))
+       8 64 s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LD1R64_SIMD_LD1R_E16_NO_SAFE_EQ
+|- (exists rt n s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback No_Offset ==>
+       orthogonal_components (QREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback No_Offset ==>
+       orthogonal_components (QREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE16_5fNO
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LD1R (QREG' rt) (XREG_SP n) No_Offset 16 64) s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback No_Offset ==>
+        orthogonal_components (QREG' rt) (XREG_SP n))) ==>
+     arm_LD1R (QREG' rt) (XREG_SP n) No_Offset 16 64 s = ASSIGNS entirety s
 
 SAIL_HL_ARM_LD1R64_SIMD_LD1R_E16_POSTI_SAFE_EQ
 |- (exists rt n s.
@@ -48,6 +131,67 @@ SAIL_HL_ARM_LD1R64_SIMD_LD1R_E16_POSTI_SAFE_EQ
      arm_LD1R (QREG' rt) (XREG_SP n) (Postimmediate_Offset (word 2)) 16 64 s =
      ASSIGNS entirety s
 
+SAIL_HL_ARM_LD1R64_SIMD_LD1R_E16_POSTR_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback
+         (if val m = 31 then Postimmediate_Offset (word 2)
+          else Postreg_Offset (XREG' m)) ==>
+       orthogonal_components (QREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback
+         (if val m = 31 then Postimmediate_Offset (word 2)
+          else Postreg_Offset (XREG' m)) ==>
+       orthogonal_components (QREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE16_5fPOSTR
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_LD1R
+            (QREG' rt) (XREG_SP n)
+            (if val m = 31 then Postimmediate_Offset (word 2)
+             else Postreg_Offset (XREG' m))
+            16 64)
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback
+          (if val m = 31 then Postimmediate_Offset (word 2)
+           else Postreg_Offset (XREG' m)) ==>
+        orthogonal_components (QREG' rt) (XREG_SP n))) ==>
+     arm_LD1R
+       (QREG' rt) (XREG_SP n)
+       (if val m = 31 then Postimmediate_Offset (word 2)
+        else Postreg_Offset (XREG' m))
+       16 64 s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LD1R64_SIMD_LD1R_E32_NO_SAFE_EQ
+|- (exists rt n s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback No_Offset ==>
+       orthogonal_components (QREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback No_Offset ==>
+       orthogonal_components (QREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE32_5fNO
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LD1R (QREG' rt) (XREG_SP n) No_Offset 32 64) s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback No_Offset ==>
+        orthogonal_components (QREG' rt) (XREG_SP n))) ==>
+     arm_LD1R (QREG' rt) (XREG_SP n) No_Offset 32 64 s = ASSIGNS entirety s
+
 SAIL_HL_ARM_LD1R64_SIMD_LD1R_E32_POSTI_SAFE_EQ
 |- (exists rt n s.
       (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
@@ -72,6 +216,67 @@ SAIL_HL_ARM_LD1R64_SIMD_LD1R_E32_POSTI_SAFE_EQ
         orthogonal_components (QREG' rt) (XREG_SP n))) ==>
      arm_LD1R (QREG' rt) (XREG_SP n) (Postimmediate_Offset (word 4)) 32 64 s =
      ASSIGNS entirety s
+
+SAIL_HL_ARM_LD1R64_SIMD_LD1R_E32_POSTR_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback
+         (if val m = 31 then Postimmediate_Offset (word 4)
+          else Postreg_Offset (XREG' m)) ==>
+       orthogonal_components (QREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback
+         (if val m = 31 then Postimmediate_Offset (word 4)
+          else Postreg_Offset (XREG' m)) ==>
+       orthogonal_components (QREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE32_5fPOSTR
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_LD1R
+            (QREG' rt) (XREG_SP n)
+            (if val m = 31 then Postimmediate_Offset (word 4)
+             else Postreg_Offset (XREG' m))
+            32 64)
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback
+          (if val m = 31 then Postimmediate_Offset (word 4)
+           else Postreg_Offset (XREG' m)) ==>
+        orthogonal_components (QREG' rt) (XREG_SP n))) ==>
+     arm_LD1R
+       (QREG' rt) (XREG_SP n)
+       (if val m = 31 then Postimmediate_Offset (word 4)
+        else Postreg_Offset (XREG' m))
+       32 64 s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LD1R64_SIMD_LD1R_E64_NO_SAFE_EQ
+|- (exists rt n s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback No_Offset ==>
+       orthogonal_components (QREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback No_Offset ==>
+       orthogonal_components (QREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE64_5fNO
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LD1R (QREG' rt) (XREG_SP n) No_Offset 64 64) s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback No_Offset ==>
+        orthogonal_components (QREG' rt) (XREG_SP n))) ==>
+     arm_LD1R (QREG' rt) (XREG_SP n) No_Offset 64 64 s = ASSIGNS entirety s
 
 SAIL_HL_ARM_LD1R64_SIMD_LD1R_E64_POSTI_SAFE_EQ
 |- (exists rt n s.
@@ -98,6 +303,67 @@ SAIL_HL_ARM_LD1R64_SIMD_LD1R_E64_POSTI_SAFE_EQ
      arm_LD1R (QREG' rt) (XREG_SP n) (Postimmediate_Offset (word 8)) 64 64 s =
      ASSIGNS entirety s
 
+SAIL_HL_ARM_LD1R64_SIMD_LD1R_E64_POSTR_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback
+         (if val m = 31 then Postimmediate_Offset (word 8)
+          else Postreg_Offset (XREG' m)) ==>
+       orthogonal_components (QREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback
+         (if val m = 31 then Postimmediate_Offset (word 8)
+          else Postreg_Offset (XREG' m)) ==>
+       orthogonal_components (QREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE64_5fPOSTR
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_LD1R
+            (QREG' rt) (XREG_SP n)
+            (if val m = 31 then Postimmediate_Offset (word 8)
+             else Postreg_Offset (XREG' m))
+            64 64)
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback
+          (if val m = 31 then Postimmediate_Offset (word 8)
+           else Postreg_Offset (XREG' m)) ==>
+        orthogonal_components (QREG' rt) (XREG_SP n))) ==>
+     arm_LD1R
+       (QREG' rt) (XREG_SP n)
+       (if val m = 31 then Postimmediate_Offset (word 8)
+        else Postreg_Offset (XREG' m))
+       64 64 s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LD1R128_SIMD_LD1R_E8_NO_SAFE_EQ
+|- (exists rt n s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback No_Offset ==>
+       orthogonal_components (QREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback No_Offset ==>
+       orthogonal_components (QREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE8_5fNO
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LD1R (QREG' rt) (XREG_SP n) No_Offset 8 128) s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback No_Offset ==>
+        orthogonal_components (QREG' rt) (XREG_SP n))) ==>
+     arm_LD1R (QREG' rt) (XREG_SP n) No_Offset 8 128 s = ASSIGNS entirety s
+
 SAIL_HL_ARM_LD1R128_SIMD_LD1R_E8_POSTI_SAFE_EQ
 |- (exists rt n s.
       (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
@@ -122,6 +388,67 @@ SAIL_HL_ARM_LD1R128_SIMD_LD1R_E8_POSTI_SAFE_EQ
         orthogonal_components (QREG' rt) (XREG_SP n))) ==>
      arm_LD1R (QREG' rt) (XREG_SP n) (Postimmediate_Offset (word 1)) 8 128 s =
      ASSIGNS entirety s
+
+SAIL_HL_ARM_LD1R128_SIMD_LD1R_E8_POSTR_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback
+         (if val m = 31 then Postimmediate_Offset (word 1)
+          else Postreg_Offset (XREG' m)) ==>
+       orthogonal_components (QREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback
+         (if val m = 31 then Postimmediate_Offset (word 1)
+          else Postreg_Offset (XREG' m)) ==>
+       orthogonal_components (QREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE8_5fPOSTR
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_LD1R
+            (QREG' rt) (XREG_SP n)
+            (if val m = 31 then Postimmediate_Offset (word 1)
+             else Postreg_Offset (XREG' m))
+            8 128)
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback
+          (if val m = 31 then Postimmediate_Offset (word 1)
+           else Postreg_Offset (XREG' m)) ==>
+        orthogonal_components (QREG' rt) (XREG_SP n))) ==>
+     arm_LD1R
+       (QREG' rt) (XREG_SP n)
+       (if val m = 31 then Postimmediate_Offset (word 1)
+        else Postreg_Offset (XREG' m))
+       8 128 s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LD1R128_SIMD_LD1R_E16_NO_SAFE_EQ
+|- (exists rt n s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback No_Offset ==>
+       orthogonal_components (QREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback No_Offset ==>
+       orthogonal_components (QREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE16_5fNO
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LD1R (QREG' rt) (XREG_SP n) No_Offset 16 128) s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback No_Offset ==>
+        orthogonal_components (QREG' rt) (XREG_SP n))) ==>
+     arm_LD1R (QREG' rt) (XREG_SP n) No_Offset 16 128 s = ASSIGNS entirety s
 
 SAIL_HL_ARM_LD1R128_SIMD_LD1R_E16_POSTI_SAFE_EQ
 |- (exists rt n s.
@@ -149,6 +476,67 @@ SAIL_HL_ARM_LD1R128_SIMD_LD1R_E16_POSTI_SAFE_EQ
      arm_LD1R (QREG' rt) (XREG_SP n) (Postimmediate_Offset (word 2)) 16 128 s =
      ASSIGNS entirety s
 
+SAIL_HL_ARM_LD1R128_SIMD_LD1R_E16_POSTR_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback
+         (if val m = 31 then Postimmediate_Offset (word 2)
+          else Postreg_Offset (XREG' m)) ==>
+       orthogonal_components (QREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback
+         (if val m = 31 then Postimmediate_Offset (word 2)
+          else Postreg_Offset (XREG' m)) ==>
+       orthogonal_components (QREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE16_5fPOSTR
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_LD1R
+            (QREG' rt) (XREG_SP n)
+            (if val m = 31 then Postimmediate_Offset (word 2)
+             else Postreg_Offset (XREG' m))
+            16 128)
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback
+          (if val m = 31 then Postimmediate_Offset (word 2)
+           else Postreg_Offset (XREG' m)) ==>
+        orthogonal_components (QREG' rt) (XREG_SP n))) ==>
+     arm_LD1R
+       (QREG' rt) (XREG_SP n)
+       (if val m = 31 then Postimmediate_Offset (word 2)
+        else Postreg_Offset (XREG' m))
+       16 128 s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LD1R128_SIMD_LD1R_E32_NO_SAFE_EQ
+|- (exists rt n s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback No_Offset ==>
+       orthogonal_components (QREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback No_Offset ==>
+       orthogonal_components (QREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE32_5fNO
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LD1R (QREG' rt) (XREG_SP n) No_Offset 32 128) s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback No_Offset ==>
+        orthogonal_components (QREG' rt) (XREG_SP n))) ==>
+     arm_LD1R (QREG' rt) (XREG_SP n) No_Offset 32 128 s = ASSIGNS entirety s
+
 SAIL_HL_ARM_LD1R128_SIMD_LD1R_E32_POSTI_SAFE_EQ
 |- (exists rt n s.
       (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
@@ -175,6 +563,67 @@ SAIL_HL_ARM_LD1R128_SIMD_LD1R_E32_POSTI_SAFE_EQ
      arm_LD1R (QREG' rt) (XREG_SP n) (Postimmediate_Offset (word 4)) 32 128 s =
      ASSIGNS entirety s
 
+SAIL_HL_ARM_LD1R128_SIMD_LD1R_E32_POSTR_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback
+         (if val m = 31 then Postimmediate_Offset (word 4)
+          else Postreg_Offset (XREG' m)) ==>
+       orthogonal_components (QREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback
+         (if val m = 31 then Postimmediate_Offset (word 4)
+          else Postreg_Offset (XREG' m)) ==>
+       orthogonal_components (QREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE32_5fPOSTR
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_LD1R
+            (QREG' rt) (XREG_SP n)
+            (if val m = 31 then Postimmediate_Offset (word 4)
+             else Postreg_Offset (XREG' m))
+            32 128)
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback
+          (if val m = 31 then Postimmediate_Offset (word 4)
+           else Postreg_Offset (XREG' m)) ==>
+        orthogonal_components (QREG' rt) (XREG_SP n))) ==>
+     arm_LD1R
+       (QREG' rt) (XREG_SP n)
+       (if val m = 31 then Postimmediate_Offset (word 4)
+        else Postreg_Offset (XREG' m))
+       32 128 s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LD1R128_SIMD_LD1R_E64_NO_SAFE_EQ
+|- (exists rt n s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback No_Offset ==>
+       orthogonal_components (QREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback No_Offset ==>
+       orthogonal_components (QREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE64_5fNO
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n)
+         s t <=>
+       sail_hl_without_events
+         events (arm_LD1R (QREG' rt) (XREG_SP n) No_Offset 64 128) s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback No_Offset ==>
+        orthogonal_components (QREG' rt) (XREG_SP n))) ==>
+     arm_LD1R (QREG' rt) (XREG_SP n) No_Offset 64 128 s = ASSIGNS entirety s
+
 SAIL_HL_ARM_LD1R128_SIMD_LD1R_E64_POSTI_SAFE_EQ
 |- (exists rt n s.
       (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
@@ -199,5 +648,44 @@ SAIL_HL_ARM_LD1R128_SIMD_LD1R_E64_POSTI_SAFE_EQ
        (offset_writesback (Postimmediate_Offset (word 8)) ==>
         orthogonal_components (QREG' rt) (XREG_SP n))) ==>
      arm_LD1R (QREG' rt) (XREG_SP n) (Postimmediate_Offset (word 8)) 64 128 s =
+     ASSIGNS entirety s
+
+SAIL_HL_ARM_LD1R128_SIMD_LD1R_E64_POSTR_SAFE_EQ
+|- (exists rt n m s.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback
+         (if val m = 31 then Postimmediate_Offset (word 8)
+          else Postreg_Offset (XREG' m)) ==>
+       orthogonal_components (QREG' rt) (XREG_SP n))) /\
+   (forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s t.
+      (XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+      (offset_writesback
+         (if val m = 31 then Postimmediate_Offset (word 8)
+          else Postreg_Offset (XREG' m)) ==>
+       orthogonal_components (QREG' rt) (XREG_SP n)) ==>
+      (sail_hl_without_events
+         events
+         (sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE64_5fPOSTR
+            reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m)
+         s t <=>
+       sail_hl_without_events
+         events
+         (arm_LD1R
+            (QREG' rt) (XREG_SP n)
+            (if val m = 31 then Postimmediate_Offset (word 8)
+             else Postreg_Offset (XREG' m))
+            64 128)
+         s t)) /\
+   forall reg_FlatAccDescASIMD reg_PSTATE reg_SCTLR_5fread_5f_5f1 rt n m s.
+     ~((XREG_SP n = SP ==> aligned 16 (read (XREG_SP n) s)) /\
+       (offset_writesback
+          (if val m = 31 then Postimmediate_Offset (word 8)
+           else Postreg_Offset (XREG' m)) ==>
+        orthogonal_components (QREG' rt) (XREG_SP n))) ==>
+     arm_LD1R
+       (QREG' rt) (XREG_SP n)
+       (if val m = 31 then Postimmediate_Offset (word 8)
+        else Postreg_Offset (XREG' m))
+       64 128 s =
      ASSIGNS entirety s
 

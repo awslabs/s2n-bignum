@@ -67,6 +67,10 @@ Interpretations
     ~> s' = s, returning read (memory :> (bytes64 a)) s; total
       little-endian storage replaces translation, permissions, faults
       and data breakpoints
+  read_mem_linear(64, a, PT_Read)
+    ~> s' = s, returning read (memory :> (bytes64 a)) s; total
+      little-endian storage replaces translation, permissions, faults
+      and data breakpoints
   read_mem_linear(8, a, PT_Read)
     ~> s' = s, returning read (memory :> (bytes8 a)) s; total
       little-endian storage replaces translation, permissions, faults

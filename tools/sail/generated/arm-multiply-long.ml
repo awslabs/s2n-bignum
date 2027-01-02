@@ -8,7 +8,7 @@
        at src/builtins.sail:134, in asl_Int
        fixed numeric reasoning proves it, validated by z3; no check
          remains
-       reached from arm_UMADDL64
+       reached from arm_SMADDL64
 *)
 
 (* Sail source "asl_Int declaration", "src/builtins.sail:129" *)
@@ -26,6 +26,124 @@ let sail_hl_shared_arm_2dmultiply_2dlong_asl_5fInt_5f0 = new_definition
 let sail_hl_shared_arm_2dmultiply_2dlong_integer_5fsubrange_5f1 = new_definition
  `sail_hl_shared_arm_2dmultiply_2dlong_integer_5fsubrange_5f1 (v0:int) (v1:int) =
     ((iword (v0:int)):(N0)word)`;;
+
+(* Sail source "asl_Int declaration", "src/builtins.sail:129" *)
+(* Sail source "asl_Int", "src/builtins.sail:132" *)
+(* Sail source "execute_aarch64_instrs_integer_arithmetic_mul_widening_32_64 declaration", "src/instrs64.sail:44950" *)
+(* Sail source "execute_aarch64_instrs_integer_arithmetic_mul_widening_32_64", "src/instrs64.sail:44954" *)
+(* Sail source "integer_subrange declaration", "src/prelude.sail:172" *)
+(* Sail source "integer_subrange", "src/prelude.sail:173" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_SMADDL64(d : bitvector(5), n : bitvector(5), m : bitvector(5), a : bitvector(5)) = execute_aarch64_instrs_integer_arithmetic_mul_widening_32_64(unsigned(a), unsigned(d), 32, 64, unsigned(m), unsigned(n), false, false)|sail_entry}
+HOL parameters: v0 is d, v1 is n, v2 is m, v3 is a.
+*)
+let sail_hl_arm_5fSMADDL64 = new_definition
+ `sail_hl_arm_5fSMADDL64 (v0:5 word) (v1:5 word) (v2:5 word) (v3:5 word) =
+    \(s:armstate) (t:armstate). (let v5 = ((& (val (v3:5 word))):int) in
+    (let v7 = ((& (val (v0:5 word))):int) in
+    (let v11 = ((& (val (v2:5 word))):int) in
+    (let v13 = ((& (val (v1:5 word))):int) in
+    (let (v26:32 word) = ((read (WREG (num_of_int (v13:int))) s):32 word) in
+    (let (v29:32 word) = ((read (WREG (num_of_int (v11:int))) s):32 word) in
+    (let (v32:64 word) = ((read (XREG (num_of_int (v5:int))) s):64 word) in
+    (let (v59,v58) = (let (v75,v76) = (sail_hl_shared_arm_2dmultiply_2dlong_asl_5fInt_5f0 (v32:64 word) (F:bool) s s) in
+    (let (v82,v83) = (sail_hl_shared_arm_2dmultiply_2dlong_asl_5fInt_5f0 (v26:32 word) (F:bool) s v76) in
+    (let (v89,v90) = (sail_hl_shared_arm_2dmultiply_2dlong_asl_5fInt_5f0 (v29:32 word) (F:bool) s v83) in
+    (let v92 = (((v82:int) * (v89:int)):int) in
+    (let v93 = (((v75:int) + (v92:int)):int) in
+    (v90,v93)))))) in
+    (let v69 = ((let v67 = ((& 63):int) in
+    (sail_hl_shared_arm_2dmultiply_2dlong_integer_5fsubrange_5f1 (v58:int) v67)):64 word) in
+    (let v70 = (write (XREG (num_of_int (v7:int))) (v69:64 word) v59) in
+    (v70 = t)))))))))))`;;
+
+(* Sail source "asl_Int declaration", "src/builtins.sail:129" *)
+(* Sail source "asl_Int", "src/builtins.sail:132" *)
+(* Sail source "execute_aarch64_instrs_integer_arithmetic_mul_widening_32_64 declaration", "src/instrs64.sail:44950" *)
+(* Sail source "execute_aarch64_instrs_integer_arithmetic_mul_widening_32_64", "src/instrs64.sail:44954" *)
+(* Sail source "integer_subrange declaration", "src/prelude.sail:172" *)
+(* Sail source "integer_subrange", "src/prelude.sail:173" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_SMNEGL64(d : bitvector(5), n : bitvector(5), m : bitvector(5)) = arm_SMSUBL64(d, n, m, 0b11111)|sail_entry}
+HOL parameters: v0 is d, v1 is n, v2 is m.
+*)
+let sail_hl_arm_5fSMNEGL64 = new_definition
+ `sail_hl_arm_5fSMNEGL64 (v0:5 word) (v1:5 word) (v2:5 word) =
+    \(s:armstate) (t:armstate). (let v14 = ((& (val (v0:5 word))):int) in
+    (let v18 = ((& (val (v2:5 word))):int) in
+    (let v20 = ((& (val (v1:5 word))):int) in
+    (let (v33:32 word) = ((read (WREG (num_of_int (v20:int))) s):32 word) in
+    (let (v36:32 word) = ((read (WREG (num_of_int (v18:int))) s):32 word) in
+    (let (v39:64 word) = ((read (XREG (num_of_int ((& 31):int))) s):64 word) in
+    (let (v66,v65) = (let (v82,v83) = (sail_hl_shared_arm_2dmultiply_2dlong_asl_5fInt_5f0 (v39:64 word) (F:bool) s s) in
+    (let (v89,v90) = (sail_hl_shared_arm_2dmultiply_2dlong_asl_5fInt_5f0 (v33:32 word) (F:bool) s v83) in
+    (let (v96,v97) = (sail_hl_shared_arm_2dmultiply_2dlong_asl_5fInt_5f0 (v36:32 word) (F:bool) s v90) in
+    (let v99 = (((v89:int) * (v96:int)):int) in
+    (let v100 = (((v82:int) - (v99:int)):int) in
+    (v97,v100)))))) in
+    (let v76 = ((let v74 = ((& 63):int) in
+    (sail_hl_shared_arm_2dmultiply_2dlong_integer_5fsubrange_5f1 (v65:int) v74)):64 word) in
+    (let v77 = (write (XREG (num_of_int (v14:int))) (v76:64 word) v66) in
+    (v77 = t))))))))))`;;
+
+(* Sail source "asl_Int declaration", "src/builtins.sail:129" *)
+(* Sail source "asl_Int", "src/builtins.sail:132" *)
+(* Sail source "execute_aarch64_instrs_integer_arithmetic_mul_widening_32_64 declaration", "src/instrs64.sail:44950" *)
+(* Sail source "execute_aarch64_instrs_integer_arithmetic_mul_widening_32_64", "src/instrs64.sail:44954" *)
+(* Sail source "integer_subrange declaration", "src/prelude.sail:172" *)
+(* Sail source "integer_subrange", "src/prelude.sail:173" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_SMSUBL64(d : bitvector(5), n : bitvector(5), m : bitvector(5), a : bitvector(5)) = execute_aarch64_instrs_integer_arithmetic_mul_widening_32_64(unsigned(a), unsigned(d), 32, 64, unsigned(m), unsigned(n), true, false)|sail_entry}
+HOL parameters: v0 is d, v1 is n, v2 is m, v3 is a.
+*)
+let sail_hl_arm_5fSMSUBL64 = new_definition
+ `sail_hl_arm_5fSMSUBL64 (v0:5 word) (v1:5 word) (v2:5 word) (v3:5 word) =
+    \(s:armstate) (t:armstate). (let v5 = ((& (val (v3:5 word))):int) in
+    (let v7 = ((& (val (v0:5 word))):int) in
+    (let v11 = ((& (val (v2:5 word))):int) in
+    (let v13 = ((& (val (v1:5 word))):int) in
+    (let (v26:32 word) = ((read (WREG (num_of_int (v13:int))) s):32 word) in
+    (let (v29:32 word) = ((read (WREG (num_of_int (v11:int))) s):32 word) in
+    (let (v32:64 word) = ((read (XREG (num_of_int (v5:int))) s):64 word) in
+    (let (v59,v58) = (let (v75,v76) = (sail_hl_shared_arm_2dmultiply_2dlong_asl_5fInt_5f0 (v32:64 word) (F:bool) s s) in
+    (let (v82,v83) = (sail_hl_shared_arm_2dmultiply_2dlong_asl_5fInt_5f0 (v26:32 word) (F:bool) s v76) in
+    (let (v89,v90) = (sail_hl_shared_arm_2dmultiply_2dlong_asl_5fInt_5f0 (v29:32 word) (F:bool) s v83) in
+    (let v92 = (((v82:int) * (v89:int)):int) in
+    (let v93 = (((v75:int) - (v92:int)):int) in
+    (v90,v93)))))) in
+    (let v69 = ((let v67 = ((& 63):int) in
+    (sail_hl_shared_arm_2dmultiply_2dlong_integer_5fsubrange_5f1 (v58:int) v67)):64 word) in
+    (let v70 = (write (XREG (num_of_int (v7:int))) (v69:64 word) v59) in
+    (v70 = t)))))))))))`;;
+
+(* Sail source "asl_Int declaration", "src/builtins.sail:129" *)
+(* Sail source "asl_Int", "src/builtins.sail:132" *)
+(* Sail source "execute_aarch64_instrs_integer_arithmetic_mul_widening_32_64 declaration", "src/instrs64.sail:44950" *)
+(* Sail source "execute_aarch64_instrs_integer_arithmetic_mul_widening_32_64", "src/instrs64.sail:44954" *)
+(* Sail source "integer_subrange declaration", "src/prelude.sail:172" *)
+(* Sail source "integer_subrange", "src/prelude.sail:173" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_SMULL64(d : bitvector(5), n : bitvector(5), m : bitvector(5)) = arm_SMADDL64(d, n, m, 0b11111)|sail_entry}
+HOL parameters: v0 is d, v1 is n, v2 is m.
+*)
+let sail_hl_arm_5fSMULL64 = new_definition
+ `sail_hl_arm_5fSMULL64 (v0:5 word) (v1:5 word) (v2:5 word) =
+    \(s:armstate) (t:armstate). (let v14 = ((& (val (v0:5 word))):int) in
+    (let v18 = ((& (val (v2:5 word))):int) in
+    (let v20 = ((& (val (v1:5 word))):int) in
+    (let (v33:32 word) = ((read (WREG (num_of_int (v20:int))) s):32 word) in
+    (let (v36:32 word) = ((read (WREG (num_of_int (v18:int))) s):32 word) in
+    (let (v39:64 word) = ((read (XREG (num_of_int ((& 31):int))) s):64 word) in
+    (let (v66,v65) = (let (v82,v83) = (sail_hl_shared_arm_2dmultiply_2dlong_asl_5fInt_5f0 (v39:64 word) (F:bool) s s) in
+    (let (v89,v90) = (sail_hl_shared_arm_2dmultiply_2dlong_asl_5fInt_5f0 (v33:32 word) (F:bool) s v83) in
+    (let (v96,v97) = (sail_hl_shared_arm_2dmultiply_2dlong_asl_5fInt_5f0 (v36:32 word) (F:bool) s v90) in
+    (let v99 = (((v89:int) * (v96:int)):int) in
+    (let v100 = (((v82:int) + (v99:int)):int) in
+    (v97,v100)))))) in
+    (let v76 = ((let v74 = ((& 63):int) in
+    (sail_hl_shared_arm_2dmultiply_2dlong_integer_5fsubrange_5f1 (v65:int) v74)):64 word) in
+    (let v77 = (write (XREG (num_of_int (v14:int))) (v76:64 word) v66) in
+    (v77 = t))))))))))`;;
 
 (* Sail source "asl_Int declaration", "src/builtins.sail:129" *)
 (* Sail source "asl_Int", "src/builtins.sail:132" *)
@@ -149,6 +267,26 @@ let sail_hl_arm_5fUMULL64 = new_definition
    from its definition, with the shared definitions above unfolded and
    numerals reduced. Proofs that use the name get this theorem; the
    constant is unchanged. *)
+let sail_hl_arm_5fSMADDL64 = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmultiply_2dlong_integer_5fsubrange_5f1; sail_hl_shared_arm_2dmultiply_2dlong_asl_5fInt_5f0] sail_hl_arm_5fSMADDL64);;
+let sail_hl_arm_5fSMNEGL64 = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmultiply_2dlong_integer_5fsubrange_5f1; sail_hl_shared_arm_2dmultiply_2dlong_asl_5fInt_5f0] sail_hl_arm_5fSMNEGL64);;
+let sail_hl_arm_5fSMSUBL64 = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmultiply_2dlong_integer_5fsubrange_5f1; sail_hl_shared_arm_2dmultiply_2dlong_asl_5fInt_5f0] sail_hl_arm_5fSMSUBL64);;
+let sail_hl_arm_5fSMULL64 = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmultiply_2dlong_integer_5fsubrange_5f1; sail_hl_shared_arm_2dmultiply_2dlong_asl_5fInt_5f0] sail_hl_arm_5fSMULL64);;
 let sail_hl_arm_5fUMADDL64 = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC

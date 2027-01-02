@@ -9,7 +9,7 @@ open Libsail
    Neither representation constructs kernel theorems; HOL checks the emitted
    definitions later. Partial_word and Bounded_value are internal evidence
    about a backing term, not additional observable HOL value constructors. *)
-type htyp = Word of int | Poly_word of string | Empty_bits | Dynamic_bits | Int | Bool | String_type | Unit | Tuple of htyp list | Enum of string
+type htyp = Word of int | Poly_word of string | Empty_bits | Dynamic_bits | Int | Real | Bool | String_type | Unit | Tuple of htyp list | Enum of string
           | Record of (string * htyp) list | Result of htyp * htyp
           | Option_type of htyp | Unit_variant of string * Ast.id list
           | Binary_variant of (string * htyp) * (string * htyp)

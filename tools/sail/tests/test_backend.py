@@ -1041,6 +1041,22 @@ function ROOT() = { let m = fetch(1); let r = decode(m); D = r + sail_zero_exten
                       also_inputs=("decode",), evaluate_arguments=True,
                       error="requires exactly one direct input call")
 
+    def test_sized_fetch_and_decoded_operand_keep_their_own_types(self):
+        source = """
+register D : bits(64)
+val fetch = impure "unsupported_fetch" : forall 'n, 'n > 0. int('n) -> bits(8 * 'n)
+val decode = impure "unsupported_decode" : (int, int) -> bits(64)
+val ROOT : unit -> unit
+function ROOT() = { let r = decode(1, 2); let m = fetch(2); D = r + sail_zero_extend(m, 64) }
+"""
+        text, _ = self.run_sail(
+            source, roots=("HOL_INPUT_ROOT__fetch__and_decode__inputs_2__evaluated__size_2",),
+            input_lift=("ROOT", "fetch"), also_inputs=("decode",),
+            expected_inputs=2, evaluate_arguments=True, input_size=2)
+        self.assertIn("(v0:64 word) (v1:16 word)", text)
+        self.assertIn("write reg_D", text)
+        self.assertNotIn("unsupported_", text)
+
     def test_acquired_guarded_case_variable_keeps_the_selected_value(self):
         # decode_execute's PUSH: op if 80 <= op & op <= 87 => op - 80 :
         # range(0, 7). The removed guard proved the range; binding the case
@@ -1076,6 +1092,28 @@ function ROOT() = { let m = fetch(1); let r = decode(m); D = r + sail_zero_exten
 """, value=87, through=None)
         self.assertIn("(iword ((& 7):int))", text)
         self.assertNotIn("(& 3)", text)
+
+    def test_option_register_writes_keep_both_constructors_and_reads(self):
+        source = """
+register Pending : option(bits(64))
+register D : bits(64)
+val ROOT : bits(64) -> unit
+function ROOT(x) = {
+    Pending = Some(x);
+    D = match Pending {
+        None() => 0x0000000000000000,
+        Some(target) => target
+    };
+    Pending = None()
+}
+"""
+        text, _ = self.run_computation(source, architecture="x86")
+        # The following None write is retained in each unknown read arm.
+        self.assertEqual(text.count("write reg_Pending"), 3)
+        self.assertIn("INR", text)
+        self.assertIn("INL", text)
+        self.assertIn("read reg_Pending", text)
+        self.assertIn("write reg_D", text)
 
     # REMS's register helpers: one-argument read and two-argument write
     # over sixteen individual registers, with optional write logging.
@@ -7078,6 +7116,86 @@ val ediv_int = pure "ediv_int" : (int,int) -> int
                 self.run_computation(
                     source.replace('signed(x),3', 'signed(x),' + divisor),
                     error='proved positive divisor')
+
+    def test_real_rounding_keeps_the_original_sign_branch(self):
+        source = self.computation_fixture("""
+$include <real.sail>
+val round_zero : real -> int
+function round_zero(x) = if x >= to_real(0) then floor(x) else ceil(x)
+""", "get_slice_int(64,round_zero(to_real(signed(x)) / to_real(3)),0)")
+        text, deps = self.run_computation(source)
+        self.assertIn('needs "Library/floor.ml"', text)
+        self.assertNotRegex(text, r"\bprioritize_\w+\s*\(")
+        self.assertIn("real_of_int", text)
+        self.assertIn("floor", text)
+        self.assertIn("int_of_real", text)
+        self.assertIn("if ", text)
+        self.assertIn("primitive-contract div_real", deps)
+        self.assertIn("inlined round_zero", deps)
+        for divisor in ("0", "signed(x)"):
+            with self.subTest(divisor=divisor):
+                self.run_computation(
+                    source.replace("to_real(3)", f"to_real({divisor})"),
+                    error="proved nonzero integer divisor")
+
+    def test_real_division_nonzero_fact_is_local_to_the_actual_branch(self):
+        source = self.computation_fixture("""
+$include <real.sail>
+val divided : bits(64) -> int
+function divided(x) = {
+    let divisor = x;
+    if divisor == 0x0000000000000000 then 0
+    else floor(to_real(7) / to_real(unsigned(divisor)))
+}
+""", "get_slice_int(64,divided(x),0)")
+        text, deps = self.run_computation(source)
+        self.assertIn("if ", text)
+        self.assertIn(" / ", text)
+        self.assertIn("primitive-contract div_real", deps)
+        self.run_computation(
+            source.replace("divisor == 0x0000000000000000",
+                           "x[0..0] == 0b0"),
+            error="proved nonzero integer divisor")
+        self.run_computation(
+            source.replace("then 0", "then floor(to_real(7) / to_real(unsigned(divisor)))"),
+            error="proved nonzero integer divisor")
+
+    def test_real_state_and_arbitrary_values_are_not_widened_to_hol_reals(self):
+        source = """
+$include <real.sail>
+register D : bits(64)
+register R : real
+val ROOT : unit -> unit
+function ROOT() = D = get_slice_int(64,floor(R),0)
+"""
+        self.run_sail(source, roots=("ROOT",),
+                      error="real-valued architectural state is unsupported")
+        self.run_sail(
+            source.replace("floor(R)", "floor(undefined : real)"),
+            roots=("ROOT",), error="arbitrary refined values are unsupported")
+
+    def test_real_nonzero_fact_survives_a_pure_helper_not_a_later_write(self):
+        source = """
+$include <real.sail>
+register D : bits(64)
+register B : bits(64)
+val iszero : bits(64) -> bool
+function iszero(x) = x == 0x0000000000000000
+val ROOT : unit -> unit
+function ROOT() = {
+    let divisor = B;
+    if iszero(divisor) then D = 0x0000000000000000
+    else D = get_slice_int(64,floor(to_real(7) / to_real(unsigned(divisor))),0)
+}
+"""
+        text, _ = self.run_sail(source, roots=("ROOT",))
+        self.assertIn("if ", text)
+        self.assertIn(" / ", text)
+        self.run_sail(
+            source.replace("to_real(unsigned(divisor))", "to_real(unsigned(B))")
+                  .replace("else D =", "else { B = 0x0000000000000000; D =")
+                  .replace(",0)\n}", ",0) }\n}"),
+            roots=("ROOT",), error="proved nonzero integer divisor")
 
     def test_nonnegative_quotient_remainder_names_keep_domain_and_effects(self):
         for name, operation, result in (("quot_positive_round_zero", "div", 4),

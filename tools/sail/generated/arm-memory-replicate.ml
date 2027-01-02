@@ -55,52 +55,121 @@ let sail_hl_type_VARange_INDUCT,sail_hl_type_VARange_RECURSION = define_type
 let sail_hl_type_VARange_DISTINCT = distinctness "sail_hl_type_VARange";;
 extend_basic_rewrites [sail_hl_type_VARange_DISTINCT];;
 
+(* Sail source "neq_int declaration", "sail/lib/flow.sail:77" *)
+(* Sail source "neq_int", "sail/lib/flow.sail:78" *)
+(* Width policy: specialized. Source preconditions apply at every call. *)
+let sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0 = new_definition
+ `sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0 (v0:int) (v1:int) =
+    ((~ (((v0:int) = (v1:int)):bool)):bool)`;;
+
 (* Sail source "_shl_int_general declaration", "sail/lib/arith.sail:162" *)
 (* Sail source "_shl_int_general", "sail/lib/arith.sail:162" *)
 (* Width policy: specialized. Source preconditions apply at every call. *)
-let sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f0 = new_definition
- `sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f0 (v0:int) (v1:int) =
+let sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1 = new_definition
+ `sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1 (v0:int) (v1:int) =
     (if (((v1:int) >= ((& 0):int)):bool) then (((v0:int) * (& (2 EXP (num_of_int (v1:int))))):int) else (((v0:int) div (& (2 EXP (num_of_int ((-- (v1:int)):int))))):int))`;;
 
 (* Sail source "__id declaration", "corelib.sail:49" *)
 (* Sail source "__id", "corelib.sail:51" *)
 (* Width policy: specialized. Source preconditions apply at every call. *)
-let sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f1 = new_definition
- `sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f1 (v0:int) =
+let sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2 = new_definition
+ `sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2 (v0:int) =
     (v0:int)`;;
 
 (* Sail source "_get_SCTLRType_SA generated from type SCTLRType", "src/v8_base.sail:1231" *)
 (* Width policy: specialized. Source preconditions apply at every call. *)
-let sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f2 = new_definition
- `sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f2 (v0:(64 word)) =
+let sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 = new_definition
+ `sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 (v0:(64 word)) =
     ((word_subword ((v0:(64 word)):64 word) (3,1)):1 word)`;;
 
 (* Sail source "neq_bits declaration", "sail/lib/vector.sail:79" *)
 (* Sail source "neq_bits", "sail/lib/vector.sail:87" *)
 (* Width policy: polymorphic. Source preconditions apply at every call. *)
-let sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 = new_definition
- `sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 (v0:(N0)word) (v1:(N0)word) =
+let sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 = new_definition
+ `sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v0:(N0)word) (v1:(N0)word) =
     ((~ (((v0:(N0)word) = (v1:(N0)word)):bool)):bool)`;;
 
 (* Sail source "_get_SCTLRType_SA0 generated from type SCTLRType", "src/v8_base.sail:1231" *)
 (* Width policy: specialized. Source preconditions apply at every call. *)
-let sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f4 = new_definition
- `sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f4 (v0:(64 word)) =
+let sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 = new_definition
+ `sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 (v0:(64 word)) =
     ((word_subword ((v0:(64 word)):64 word) (4,1)):1 word)`;;
 
 (* Sail source "Zeros declaration", "src/prelude.sail:157" *)
 (* Sail source "Zeros", "src/prelude.sail:158" *)
 (* Width policy: polymorphic. Source preconditions apply at every call. *)
-let sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f5 = new_definition
- `sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f5  =
+let sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6 = new_definition
+ `sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6  =
     ((word 0):(N0)word)`;;
 
+(* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
+(* Sail source "Align_bits", "src/prelude.sail:250" *)
+(* Sail source "Align_int declaration", "src/prelude.sail:246" *)
+(* Sail source "Align_int", "src/prelude.sail:247" *)
+(* Sail source "CheckSPAlignment declaration", "src/v8_base.sail:22780" *)
+(* Sail source "CheckSPAlignment", "src/v8_base.sail:22782" *)
+(* Sail source "EL0 global", "src/v8_base.sail:1518" *)
+(* Sail source "Slice_int declaration", "src/prelude.sail:235" *)
+(* Sail source "Slice_int", "src/prelude.sail:236" *)
+(* Sail source "Zeros declaration", "src/prelude.sail:157" *)
+(* Sail source "Zeros", "src/prelude.sail:158" *)
+(* Sail source "__UNKNOWN_integer declaration", "src/prelude.sail:339" *)
+(* Sail source "__UNKNOWN_integer", "src/prelude.sail:339" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "_get_SCTLRType_SA generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_get_SCTLRType_SA0 generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_shl_int_general declaration", "sail/lib/arith.sail:162" *)
+(* Sail source "_shl_int_general", "sail/lib/arith.sail:162" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22967" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22969" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22772" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22776" *)
+(* Sail source "fdiv_int declaration", "sail/lib/arith.sail:198" *)
+(* Sail source "fdiv_int", "sail/lib/arith.sail:198" *)
+(* Sail source "fmod_int declaration", "sail/lib/arith.sail:210" *)
+(* Sail source "fmod_int", "sail/lib/arith.sail:210" *)
+(* Sail source "neq_bits declaration", "sail/lib/vector.sail:79" *)
+(* Sail source "neq_bits", "sail/lib/vector.sail:87" *)
 (* Sail source "neq_int declaration", "sail/lib/flow.sail:77" *)
 (* Sail source "neq_int", "sail/lib/flow.sail:78" *)
-(* Width policy: specialized. Source preconditions apply at every call. *)
-let sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f6 = new_definition
- `sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f6 (v0:int) (v1:int) =
-    ((~ (((v0:int) = (v1:int)):bool)):bool)`;;
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_LD1R128_SIMD_LD1R_E16_NO(t : bitvector(5), n : bitvector(5)) = decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb(t, n, 0b01, 0b0, 0b110, 0b0, 0b0, 0b1, 0b1)|sail_entry}
+HOL parameters: v0 is t, v1 is n.
+*)
+let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE16_5fNO = new_definition
+ `sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE16_5fNO (reg_FlatAccDescASIMD:(armstate,(sail_hl_type_AccessType#2 word#sail_hl_type_SecurityState#bool#bool#bool#bool#bool#bool#sail_hl_type_MemAtomicOp#bool#bool#bool#sail_hl_type_CacheOp#sail_hl_type_CacheOpScope#sail_hl_type_CacheType#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#sail_hl_type_VARange#bool#bool#bool#(sail_hl_type_PARTIDspaceType#16 word#8 word)))component) (reg_PSTATE:(armstate,(1 word#1 word#1 word#1 word#2 word#2 word#1 word))component) (reg_SCTLR_5fread_5f_5f1:(armstate,(64 word))component) (v0:5 word) (v1:5 word) =
+    \(s:armstate) (t:armstate). (?(v47:int). (let (v21:int) = ((& (val (v0:5 word))):int) in
+    (let (v23:int) = ((& (val (v1:5 word))):int) in
+    (let (v68,v65,v66,v67) = (let (v544,v541,v542,v543) = (s,(v47:int),(F:bool),((& 3):int)) in
+    (let v546 = ((& (val ((word 1):2 word))):int) in
+    (v544,v541,(T:bool),v546))) in
+    (sail_hl_result_case (\v555. T) (\(v242,v238,v239,v240,v241). (let (v330,v325,v326,v327,v328,v329) = (let (v386,v381,v382,v383,v384,v385) = (let v389 = ((word_add (v238:64 word) ((word 0):64 word)):64 word) in
+    (let v393 = (read (memory :> (bytes16 (v389:64 word))) v242) in
+    (let v404 = ((word_duplicate (v393:16 word)):128 word) in
+    (let v405 = (write (QREG (num_of_int (v241:int))) (v404:128 word) v242) in
+    (let v408 = ((word_add ((word 0):64 word) ((iword ((& 2):int)):64 word)):64 word) in
+    (let v420 = ((let (v414:int) = (((v241:int) + ((& 1):int)):int) in
+    (((v414:int) - ((((& 32):int) * ((((v414:int) div ((& 32):int)):int):int)):int)):int)):int) in
+    (v405,v238,(v393:16 word),v408,(v240:128 word),v420))))))) in
+    (v386,v381,v382,v383,(v384:128 word),v385)) in
+    (v330 = t))) (if (((v23:int) = ((& 31):int)):bool) then (let (v430:64 word) = ((read SP v68):64 word) in
+    (let (v454,v453) = (let v514 = ((FST (SND (SND (SND (SND (read reg_PSTATE v68)))))):2 word) in
+    (if (((v514:2 word) = ((word 0):2 word)):bool) then (let v534 = ((let v531 = ((let v533 = ((read reg_SCTLR_5fread_5f_5f1 v68):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v533)):1 word) in
+    (let v532 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v531 v532))):bool) in
+    (v68,v534)) else (let v524 = ((let v521 = ((let v523 = ((read reg_SCTLR_5fread_5f_5f1 v68):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v523)):1 word) in
+    (let v522 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v521 v522))):bool) in
+    (v68,v524)))) in
+    (sail_hl_result_case (\v554. (INL (one:1))) (\(v483,v482). (let v485 = ((read SP v483):64 word) in
+    (INR (v483,v485,((word 0):16 word),((word 0):128 word),(v21:int))))) (if (v453:bool) then (if ((let v502 = (((let (v505:int) = ((let (v508:int) = ((& (val (v430:64 word))):int) in
+    ((((if ((if (((v508:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v508:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v508:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v508:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v508:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
+    ((iword (v505:int)):64 word)):64 word):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v430:64 word) v502)):bool) then (INL (one:1)) else (INR (v454,v453))) else (INR (v454,v453)))))) else (let v426 = ((read (XREG (num_of_int (v23:int))) v68):64 word) in
+    (INR (v68,v426,((word 0):16 word),((word 0):128 word),(v21:int))))))))))`;;
 
 (* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
 (* Sail source "Align_bits", "src/prelude.sail:250" *)
@@ -160,20 +229,165 @@ let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE16_5fPOSTI = new_definition
     (v375 = t)))) (if (((v23:int) = ((& 31):int)):bool) then (let (v501:64 word) = ((read SP v63):64 word) in
     (let (v525,v524) = (let v585 = ((FST (SND (SND (SND (SND (read reg_PSTATE v63)))))):2 word) in
     (if (((v585:2 word) = ((word 0):2 word)):bool) then (let v605 = ((let v602 = ((let v604 = ((read reg_SCTLR_5fread_5f_5f1 v63):(64 word)) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f4 v604)):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v604)):1 word) in
     (let v603 = ((word 0):1 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 v602 v603))):bool) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v602 v603))):bool) in
     (v63,v605)) else (let v595 = ((let v592 = ((let v594 = ((read reg_SCTLR_5fread_5f_5f1 v63):(64 word)) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f2 v594)):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v594)):1 word) in
     (let v593 = ((word 0):1 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 v592 v593))):bool) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v592 v593))):bool) in
     (v63,v595)))) in
     (sail_hl_result_case (\v625. (INL (one:1))) (\(v554,v553). (let v556 = ((read SP v554):64 word) in
     (INR (v554,v556,((word 0):16 word),((word 0):128 word),(v21:int))))) (if (v524:bool) then (if ((let v573 = (((let (v576:int) = ((let (v579:int) = ((& (val (v501:64 word))):int) in
     ((((if ((if (((v579:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v579:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v579:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v579:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v579:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
     ((iword (v576:int)):64 word)):64 word):64 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 (v501:64 word) v573)):bool) then (INL (one:1)) else (INR (v525,v524))) else (INR (v525,v524)))))) else (let v497 = ((read (XREG (num_of_int (v23:int))) v63):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v501:64 word) v573)):bool) then (INL (one:1)) else (INR (v525,v524))) else (INR (v525,v524)))))) else (let v497 = ((read (XREG (num_of_int (v23:int))) v63):64 word) in
     (INR (v63,v497,((word 0):16 word),((word 0):128 word),(v21:int))))))))))`;;
+
+(* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
+(* Sail source "Align_bits", "src/prelude.sail:250" *)
+(* Sail source "Align_int declaration", "src/prelude.sail:246" *)
+(* Sail source "Align_int", "src/prelude.sail:247" *)
+(* Sail source "CheckSPAlignment declaration", "src/v8_base.sail:22780" *)
+(* Sail source "CheckSPAlignment", "src/v8_base.sail:22782" *)
+(* Sail source "EL0 global", "src/v8_base.sail:1518" *)
+(* Sail source "Slice_int declaration", "src/prelude.sail:235" *)
+(* Sail source "Slice_int", "src/prelude.sail:236" *)
+(* Sail source "Zeros declaration", "src/prelude.sail:157" *)
+(* Sail source "Zeros", "src/prelude.sail:158" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "_get_SCTLRType_SA generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_get_SCTLRType_SA0 generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_shl_int_general declaration", "sail/lib/arith.sail:162" *)
+(* Sail source "_shl_int_general", "sail/lib/arith.sail:162" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc declaration", "src/instrs64.sail:23037" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc", "src/instrs64.sail:23039" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22772" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22776" *)
+(* Sail source "fdiv_int declaration", "sail/lib/arith.sail:198" *)
+(* Sail source "fdiv_int", "sail/lib/arith.sail:198" *)
+(* Sail source "fmod_int declaration", "sail/lib/arith.sail:210" *)
+(* Sail source "fmod_int", "sail/lib/arith.sail:210" *)
+(* Sail source "neq_bits declaration", "sail/lib/vector.sail:79" *)
+(* Sail source "neq_bits", "sail/lib/vector.sail:87" *)
+(* Sail source "neq_int declaration", "sail/lib/flow.sail:77" *)
+(* Sail source "neq_int", "sail/lib/flow.sail:78" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_LD1R128_SIMD_LD1R_E16_POSTR(t : bitvector(5), n : bitvector(5), m : bitvector(5)) = decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc(t, n, 0b01, 0b0, 0b110, m, 0b0, 0b1, 0b1)|sail_entry}
+HOL parameters: v0 is t, v1 is n, v2 is m.
+*)
+let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE16_5fPOSTR = new_definition
+ `sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE16_5fPOSTR (reg_FlatAccDescASIMD:(armstate,(sail_hl_type_AccessType#2 word#sail_hl_type_SecurityState#bool#bool#bool#bool#bool#bool#sail_hl_type_MemAtomicOp#bool#bool#bool#sail_hl_type_CacheOp#sail_hl_type_CacheOpScope#sail_hl_type_CacheType#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#sail_hl_type_VARange#bool#bool#bool#(sail_hl_type_PARTIDspaceType#16 word#8 word)))component) (reg_PSTATE:(armstate,(1 word#1 word#1 word#1 word#2 word#2 word#1 word))component) (reg_SCTLR_5fread_5f_5f1:(armstate,(64 word))component) (v0:5 word) (v1:5 word) (v2:5 word) =
+    \(s:armstate) (t:armstate). (?(v43:int). (let (v22:int) = ((& (val (v0:5 word))):int) in
+    (let (v24:int) = ((& (val (v1:5 word))):int) in
+    (let (v26:int) = ((& (val (v2:5 word))):int) in
+    (let (v64,v61,v62,v63) = (let (v632,v629,v630,v631) = (s,(v43:int),(F:bool),((& 3):int)) in
+    (let v634 = ((& (val ((word 1):2 word))):int) in
+    (v632,v629,(T:bool),v634))) in
+    (sail_hl_result_case (\v643. T) (\(v238,v234,v235,v236,v237). (let (v326,v321,v322,v323,v324,v325) = (let (v474,v469,v470,v471,v472,v473) = (let v477 = ((word_add (v234:64 word) ((word 0):64 word)):64 word) in
+    (let v481 = (read (memory :> (bytes16 (v477:64 word))) v238) in
+    (let v492 = ((word_duplicate (v481:16 word)):128 word) in
+    (let v493 = (write (QREG (num_of_int (v237:int))) (v492:128 word) v238) in
+    (let v496 = ((word_add ((word 0):64 word) ((iword ((& 2):int)):64 word)):64 word) in
+    (let v508 = ((let (v502:int) = (((v237:int) + ((& 1):int)):int) in
+    (((v502:int) - ((((& 32):int) * ((((v502:int) div ((& 32):int)):int):int)):int)):int)):int) in
+    (v493,v234,(v481:16 word),v496,(v236:128 word),v508))))))) in
+    (v474,v469,v470,v471,(v472:128 word),v473)) in
+    (let (v384,v379,v380,v381,v382,v383) = (let (v398,v393,v394,v395,v396,v397) = (if ((let v426 = ((& 31):int) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0 (v26:int) v426)):bool) then (let v429 = ((read (XREG (num_of_int (v26:int))) v326):64 word) in
+    (v326,v321,v322,v429,(v324:128 word),v325)) else (v326,v321,v322,v323,(v324:128 word),v325)) in
+    (let (v413,v408,v409,v410,v411,v412) = (if (((v24:int) = ((& 31):int)):bool) then (let v422 = (write SP ((word_add (v393:64 word) (v395:64 word)):64 word) v398) in
+    (v422,v393,v394,v395,(v396:128 word),v397)) else (let v420 = ((word_add (v393:64 word) (v395:64 word)):64 word) in
+    (let v421 = (write (XREG (num_of_int (v24:int))) (v420:64 word) v398) in
+    (v421,v393,v394,v395,(v396:128 word),v397)))) in
+    (v413,v408,v409,v410,(v411:128 word),v412))) in
+    (v384 = t)))) (if (((v24:int) = ((& 31):int)):bool) then (let (v518:64 word) = ((read SP v64):64 word) in
+    (let (v542,v541) = (let v602 = ((FST (SND (SND (SND (SND (read reg_PSTATE v64)))))):2 word) in
+    (if (((v602:2 word) = ((word 0):2 word)):bool) then (let v622 = ((let v619 = ((let v621 = ((read reg_SCTLR_5fread_5f_5f1 v64):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v621)):1 word) in
+    (let v620 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v619 v620))):bool) in
+    (v64,v622)) else (let v612 = ((let v609 = ((let v611 = ((read reg_SCTLR_5fread_5f_5f1 v64):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v611)):1 word) in
+    (let v610 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v609 v610))):bool) in
+    (v64,v612)))) in
+    (sail_hl_result_case (\v642. (INL (one:1))) (\(v571,v570). (let v573 = ((read SP v571):64 word) in
+    (INR (v571,v573,((word 0):16 word),((word 0):128 word),(v22:int))))) (if (v541:bool) then (if ((let v590 = (((let (v593:int) = ((let (v596:int) = ((& (val (v518:64 word))):int) in
+    ((((if ((if (((v596:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v596:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v596:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v596:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v596:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
+    ((iword (v593:int)):64 word)):64 word):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v518:64 word) v590)):bool) then (INL (one:1)) else (INR (v542,v541))) else (INR (v542,v541)))))) else (let v514 = ((read (XREG (num_of_int (v24:int))) v64):64 word) in
+    (INR (v64,v514,((word 0):16 word),((word 0):128 word),(v22:int)))))))))))`;;
+
+(* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
+(* Sail source "Align_bits", "src/prelude.sail:250" *)
+(* Sail source "Align_int declaration", "src/prelude.sail:246" *)
+(* Sail source "Align_int", "src/prelude.sail:247" *)
+(* Sail source "CheckSPAlignment declaration", "src/v8_base.sail:22780" *)
+(* Sail source "CheckSPAlignment", "src/v8_base.sail:22782" *)
+(* Sail source "EL0 global", "src/v8_base.sail:1518" *)
+(* Sail source "Slice_int declaration", "src/prelude.sail:235" *)
+(* Sail source "Slice_int", "src/prelude.sail:236" *)
+(* Sail source "Zeros declaration", "src/prelude.sail:157" *)
+(* Sail source "Zeros", "src/prelude.sail:158" *)
+(* Sail source "__UNKNOWN_integer declaration", "src/prelude.sail:339" *)
+(* Sail source "__UNKNOWN_integer", "src/prelude.sail:339" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "_get_SCTLRType_SA generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_get_SCTLRType_SA0 generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_shl_int_general declaration", "sail/lib/arith.sail:162" *)
+(* Sail source "_shl_int_general", "sail/lib/arith.sail:162" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22967" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22969" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22772" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22776" *)
+(* Sail source "fdiv_int declaration", "sail/lib/arith.sail:198" *)
+(* Sail source "fdiv_int", "sail/lib/arith.sail:198" *)
+(* Sail source "fmod_int declaration", "sail/lib/arith.sail:210" *)
+(* Sail source "fmod_int", "sail/lib/arith.sail:210" *)
+(* Sail source "neq_bits declaration", "sail/lib/vector.sail:79" *)
+(* Sail source "neq_bits", "sail/lib/vector.sail:87" *)
+(* Sail source "neq_int declaration", "sail/lib/flow.sail:77" *)
+(* Sail source "neq_int", "sail/lib/flow.sail:78" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_LD1R128_SIMD_LD1R_E32_NO(t : bitvector(5), n : bitvector(5)) = decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb(t, n, 0b10, 0b0, 0b110, 0b0, 0b0, 0b1, 0b1)|sail_entry}
+HOL parameters: v0 is t, v1 is n.
+*)
+let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE32_5fNO = new_definition
+ `sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE32_5fNO (reg_FlatAccDescASIMD:(armstate,(sail_hl_type_AccessType#2 word#sail_hl_type_SecurityState#bool#bool#bool#bool#bool#bool#sail_hl_type_MemAtomicOp#bool#bool#bool#sail_hl_type_CacheOp#sail_hl_type_CacheOpScope#sail_hl_type_CacheType#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#sail_hl_type_VARange#bool#bool#bool#(sail_hl_type_PARTIDspaceType#16 word#8 word)))component) (reg_PSTATE:(armstate,(1 word#1 word#1 word#1 word#2 word#2 word#1 word))component) (reg_SCTLR_5fread_5f_5f1:(armstate,(64 word))component) (v0:5 word) (v1:5 word) =
+    \(s:armstate) (t:armstate). (?(v47:int). (let (v21:int) = ((& (val (v0:5 word))):int) in
+    (let (v23:int) = ((& (val (v1:5 word))):int) in
+    (let (v68,v65,v66,v67) = (let (v548,v545,v546,v547) = (s,(v47:int),(F:bool),((& 3):int)) in
+    (let v550 = ((& (val ((word 2):2 word))):int) in
+    (v548,v545,(T:bool),v550))) in
+    (sail_hl_result_case (\v559. T) (\(v246,v242,v243,v244,v245). (let (v334,v329,v330,v331,v332,v333) = (let (v390,v385,v386,v387,v388,v389) = (let v393 = ((word_add (v242:64 word) ((word 0):64 word)):64 word) in
+    (let v397 = (read (memory :> (bytes32 (v393:64 word))) v246) in
+    (let v408 = ((word_duplicate (v397:32 word)):128 word) in
+    (let v409 = (write (QREG (num_of_int (v245:int))) (v408:128 word) v246) in
+    (let v412 = ((word_add ((word 0):64 word) ((iword ((& 4):int)):64 word)):64 word) in
+    (let v424 = ((let (v418:int) = (((v245:int) + ((& 1):int)):int) in
+    (((v418:int) - ((((& 32):int) * ((((v418:int) div ((& 32):int)):int):int)):int)):int)):int) in
+    (v409,v242,(v397:32 word),v412,(v244:128 word),v424))))))) in
+    (v390,v385,v386,v387,(v388:128 word),v389)) in
+    (v334 = t))) (if (((v23:int) = ((& 31):int)):bool) then (let (v434:64 word) = ((read SP v68):64 word) in
+    (let (v458,v457) = (let v518 = ((FST (SND (SND (SND (SND (read reg_PSTATE v68)))))):2 word) in
+    (if (((v518:2 word) = ((word 0):2 word)):bool) then (let v538 = ((let v535 = ((let v537 = ((read reg_SCTLR_5fread_5f_5f1 v68):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v537)):1 word) in
+    (let v536 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v535 v536))):bool) in
+    (v68,v538)) else (let v528 = ((let v525 = ((let v527 = ((read reg_SCTLR_5fread_5f_5f1 v68):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v527)):1 word) in
+    (let v526 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v525 v526))):bool) in
+    (v68,v528)))) in
+    (sail_hl_result_case (\v558. (INL (one:1))) (\(v487,v486). (let v489 = ((read SP v487):64 word) in
+    (INR (v487,v489,((word 0):32 word),((word 0):128 word),(v21:int))))) (if (v457:bool) then (if ((let v506 = (((let (v509:int) = ((let (v512:int) = ((& (val (v434:64 word))):int) in
+    ((((if ((if (((v512:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v512:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v512:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v512:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v512:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
+    ((iword (v509:int)):64 word)):64 word):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v434:64 word) v506)):bool) then (INL (one:1)) else (INR (v458,v457))) else (INR (v458,v457)))))) else (let v430 = ((read (XREG (num_of_int (v23:int))) v68):64 word) in
+    (INR (v68,v430,((word 0):32 word),((word 0):128 word),(v21:int))))))))))`;;
 
 (* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
 (* Sail source "Align_bits", "src/prelude.sail:250" *)
@@ -233,20 +447,165 @@ let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE32_5fPOSTI = new_definition
     (v379 = t)))) (if (((v23:int) = ((& 31):int)):bool) then (let (v505:64 word) = ((read SP v63):64 word) in
     (let (v529,v528) = (let v589 = ((FST (SND (SND (SND (SND (read reg_PSTATE v63)))))):2 word) in
     (if (((v589:2 word) = ((word 0):2 word)):bool) then (let v609 = ((let v606 = ((let v608 = ((read reg_SCTLR_5fread_5f_5f1 v63):(64 word)) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f4 v608)):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v608)):1 word) in
     (let v607 = ((word 0):1 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 v606 v607))):bool) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v606 v607))):bool) in
     (v63,v609)) else (let v599 = ((let v596 = ((let v598 = ((read reg_SCTLR_5fread_5f_5f1 v63):(64 word)) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f2 v598)):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v598)):1 word) in
     (let v597 = ((word 0):1 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 v596 v597))):bool) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v596 v597))):bool) in
     (v63,v599)))) in
     (sail_hl_result_case (\v629. (INL (one:1))) (\(v558,v557). (let v560 = ((read SP v558):64 word) in
     (INR (v558,v560,((word 0):32 word),((word 0):128 word),(v21:int))))) (if (v528:bool) then (if ((let v577 = (((let (v580:int) = ((let (v583:int) = ((& (val (v505:64 word))):int) in
     ((((if ((if (((v583:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v583:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v583:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v583:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v583:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
     ((iword (v580:int)):64 word)):64 word):64 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 (v505:64 word) v577)):bool) then (INL (one:1)) else (INR (v529,v528))) else (INR (v529,v528)))))) else (let v501 = ((read (XREG (num_of_int (v23:int))) v63):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v505:64 word) v577)):bool) then (INL (one:1)) else (INR (v529,v528))) else (INR (v529,v528)))))) else (let v501 = ((read (XREG (num_of_int (v23:int))) v63):64 word) in
     (INR (v63,v501,((word 0):32 word),((word 0):128 word),(v21:int))))))))))`;;
+
+(* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
+(* Sail source "Align_bits", "src/prelude.sail:250" *)
+(* Sail source "Align_int declaration", "src/prelude.sail:246" *)
+(* Sail source "Align_int", "src/prelude.sail:247" *)
+(* Sail source "CheckSPAlignment declaration", "src/v8_base.sail:22780" *)
+(* Sail source "CheckSPAlignment", "src/v8_base.sail:22782" *)
+(* Sail source "EL0 global", "src/v8_base.sail:1518" *)
+(* Sail source "Slice_int declaration", "src/prelude.sail:235" *)
+(* Sail source "Slice_int", "src/prelude.sail:236" *)
+(* Sail source "Zeros declaration", "src/prelude.sail:157" *)
+(* Sail source "Zeros", "src/prelude.sail:158" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "_get_SCTLRType_SA generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_get_SCTLRType_SA0 generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_shl_int_general declaration", "sail/lib/arith.sail:162" *)
+(* Sail source "_shl_int_general", "sail/lib/arith.sail:162" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc declaration", "src/instrs64.sail:23037" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc", "src/instrs64.sail:23039" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22772" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22776" *)
+(* Sail source "fdiv_int declaration", "sail/lib/arith.sail:198" *)
+(* Sail source "fdiv_int", "sail/lib/arith.sail:198" *)
+(* Sail source "fmod_int declaration", "sail/lib/arith.sail:210" *)
+(* Sail source "fmod_int", "sail/lib/arith.sail:210" *)
+(* Sail source "neq_bits declaration", "sail/lib/vector.sail:79" *)
+(* Sail source "neq_bits", "sail/lib/vector.sail:87" *)
+(* Sail source "neq_int declaration", "sail/lib/flow.sail:77" *)
+(* Sail source "neq_int", "sail/lib/flow.sail:78" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_LD1R128_SIMD_LD1R_E32_POSTR(t : bitvector(5), n : bitvector(5), m : bitvector(5)) = decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc(t, n, 0b10, 0b0, 0b110, m, 0b0, 0b1, 0b1)|sail_entry}
+HOL parameters: v0 is t, v1 is n, v2 is m.
+*)
+let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE32_5fPOSTR = new_definition
+ `sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE32_5fPOSTR (reg_FlatAccDescASIMD:(armstate,(sail_hl_type_AccessType#2 word#sail_hl_type_SecurityState#bool#bool#bool#bool#bool#bool#sail_hl_type_MemAtomicOp#bool#bool#bool#sail_hl_type_CacheOp#sail_hl_type_CacheOpScope#sail_hl_type_CacheType#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#sail_hl_type_VARange#bool#bool#bool#(sail_hl_type_PARTIDspaceType#16 word#8 word)))component) (reg_PSTATE:(armstate,(1 word#1 word#1 word#1 word#2 word#2 word#1 word))component) (reg_SCTLR_5fread_5f_5f1:(armstate,(64 word))component) (v0:5 word) (v1:5 word) (v2:5 word) =
+    \(s:armstate) (t:armstate). (?(v43:int). (let (v22:int) = ((& (val (v0:5 word))):int) in
+    (let (v24:int) = ((& (val (v1:5 word))):int) in
+    (let (v26:int) = ((& (val (v2:5 word))):int) in
+    (let (v64,v61,v62,v63) = (let (v636,v633,v634,v635) = (s,(v43:int),(F:bool),((& 3):int)) in
+    (let v638 = ((& (val ((word 2):2 word))):int) in
+    (v636,v633,(T:bool),v638))) in
+    (sail_hl_result_case (\v647. T) (\(v242,v238,v239,v240,v241). (let (v330,v325,v326,v327,v328,v329) = (let (v478,v473,v474,v475,v476,v477) = (let v481 = ((word_add (v238:64 word) ((word 0):64 word)):64 word) in
+    (let v485 = (read (memory :> (bytes32 (v481:64 word))) v242) in
+    (let v496 = ((word_duplicate (v485:32 word)):128 word) in
+    (let v497 = (write (QREG (num_of_int (v241:int))) (v496:128 word) v242) in
+    (let v500 = ((word_add ((word 0):64 word) ((iword ((& 4):int)):64 word)):64 word) in
+    (let v512 = ((let (v506:int) = (((v241:int) + ((& 1):int)):int) in
+    (((v506:int) - ((((& 32):int) * ((((v506:int) div ((& 32):int)):int):int)):int)):int)):int) in
+    (v497,v238,(v485:32 word),v500,(v240:128 word),v512))))))) in
+    (v478,v473,v474,v475,(v476:128 word),v477)) in
+    (let (v388,v383,v384,v385,v386,v387) = (let (v402,v397,v398,v399,v400,v401) = (if ((let v430 = ((& 31):int) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0 (v26:int) v430)):bool) then (let v433 = ((read (XREG (num_of_int (v26:int))) v330):64 word) in
+    (v330,v325,v326,v433,(v328:128 word),v329)) else (v330,v325,v326,v327,(v328:128 word),v329)) in
+    (let (v417,v412,v413,v414,v415,v416) = (if (((v24:int) = ((& 31):int)):bool) then (let v426 = (write SP ((word_add (v397:64 word) (v399:64 word)):64 word) v402) in
+    (v426,v397,v398,v399,(v400:128 word),v401)) else (let v424 = ((word_add (v397:64 word) (v399:64 word)):64 word) in
+    (let v425 = (write (XREG (num_of_int (v24:int))) (v424:64 word) v402) in
+    (v425,v397,v398,v399,(v400:128 word),v401)))) in
+    (v417,v412,v413,v414,(v415:128 word),v416))) in
+    (v388 = t)))) (if (((v24:int) = ((& 31):int)):bool) then (let (v522:64 word) = ((read SP v64):64 word) in
+    (let (v546,v545) = (let v606 = ((FST (SND (SND (SND (SND (read reg_PSTATE v64)))))):2 word) in
+    (if (((v606:2 word) = ((word 0):2 word)):bool) then (let v626 = ((let v623 = ((let v625 = ((read reg_SCTLR_5fread_5f_5f1 v64):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v625)):1 word) in
+    (let v624 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v623 v624))):bool) in
+    (v64,v626)) else (let v616 = ((let v613 = ((let v615 = ((read reg_SCTLR_5fread_5f_5f1 v64):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v615)):1 word) in
+    (let v614 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v613 v614))):bool) in
+    (v64,v616)))) in
+    (sail_hl_result_case (\v646. (INL (one:1))) (\(v575,v574). (let v577 = ((read SP v575):64 word) in
+    (INR (v575,v577,((word 0):32 word),((word 0):128 word),(v22:int))))) (if (v545:bool) then (if ((let v594 = (((let (v597:int) = ((let (v600:int) = ((& (val (v522:64 word))):int) in
+    ((((if ((if (((v600:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v600:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v600:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v600:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v600:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
+    ((iword (v597:int)):64 word)):64 word):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v522:64 word) v594)):bool) then (INL (one:1)) else (INR (v546,v545))) else (INR (v546,v545)))))) else (let v518 = ((read (XREG (num_of_int (v24:int))) v64):64 word) in
+    (INR (v64,v518,((word 0):32 word),((word 0):128 word),(v22:int)))))))))))`;;
+
+(* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
+(* Sail source "Align_bits", "src/prelude.sail:250" *)
+(* Sail source "Align_int declaration", "src/prelude.sail:246" *)
+(* Sail source "Align_int", "src/prelude.sail:247" *)
+(* Sail source "CheckSPAlignment declaration", "src/v8_base.sail:22780" *)
+(* Sail source "CheckSPAlignment", "src/v8_base.sail:22782" *)
+(* Sail source "EL0 global", "src/v8_base.sail:1518" *)
+(* Sail source "Slice_int declaration", "src/prelude.sail:235" *)
+(* Sail source "Slice_int", "src/prelude.sail:236" *)
+(* Sail source "Zeros declaration", "src/prelude.sail:157" *)
+(* Sail source "Zeros", "src/prelude.sail:158" *)
+(* Sail source "__UNKNOWN_integer declaration", "src/prelude.sail:339" *)
+(* Sail source "__UNKNOWN_integer", "src/prelude.sail:339" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "_get_SCTLRType_SA generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_get_SCTLRType_SA0 generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_shl_int_general declaration", "sail/lib/arith.sail:162" *)
+(* Sail source "_shl_int_general", "sail/lib/arith.sail:162" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22967" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22969" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22772" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22776" *)
+(* Sail source "fdiv_int declaration", "sail/lib/arith.sail:198" *)
+(* Sail source "fdiv_int", "sail/lib/arith.sail:198" *)
+(* Sail source "fmod_int declaration", "sail/lib/arith.sail:210" *)
+(* Sail source "fmod_int", "sail/lib/arith.sail:210" *)
+(* Sail source "neq_bits declaration", "sail/lib/vector.sail:79" *)
+(* Sail source "neq_bits", "sail/lib/vector.sail:87" *)
+(* Sail source "neq_int declaration", "sail/lib/flow.sail:77" *)
+(* Sail source "neq_int", "sail/lib/flow.sail:78" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_LD1R128_SIMD_LD1R_E64_NO(t : bitvector(5), n : bitvector(5)) = decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb(t, n, 0b11, 0b0, 0b110, 0b0, 0b0, 0b1, 0b1)|sail_entry}
+HOL parameters: v0 is t, v1 is n.
+*)
+let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE64_5fNO = new_definition
+ `sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE64_5fNO (reg_FlatAccDescASIMD:(armstate,(sail_hl_type_AccessType#2 word#sail_hl_type_SecurityState#bool#bool#bool#bool#bool#bool#sail_hl_type_MemAtomicOp#bool#bool#bool#sail_hl_type_CacheOp#sail_hl_type_CacheOpScope#sail_hl_type_CacheType#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#sail_hl_type_VARange#bool#bool#bool#(sail_hl_type_PARTIDspaceType#16 word#8 word)))component) (reg_PSTATE:(armstate,(1 word#1 word#1 word#1 word#2 word#2 word#1 word))component) (reg_SCTLR_5fread_5f_5f1:(armstate,(64 word))component) (v0:5 word) (v1:5 word) =
+    \(s:armstate) (t:armstate). (?(v47:int). (let (v21:int) = ((& (val (v0:5 word))):int) in
+    (let (v23:int) = ((& (val (v1:5 word))):int) in
+    (let (v68,v65,v66,v67) = (let (v552,v549,v550,v551) = (s,(v47:int),(F:bool),((& 3):int)) in
+    (let v554 = ((& (val ((word 3):2 word))):int) in
+    (v552,v549,(T:bool),v554))) in
+    (sail_hl_result_case (\v563. T) (\(v250,v246,v247,v248,v249). (let (v338,v333,v334,v335,v336,v337) = (let (v394,v389,v390,v391,v392,v393) = (let v397 = ((word_add (v246:64 word) ((word 0):64 word)):64 word) in
+    (let v401 = (read (memory :> (bytes64 (v397:64 word))) v250) in
+    (let v412 = ((word_join (v401:64 word) (v401:64 word)):128 word) in
+    (let v413 = (write (QREG (num_of_int (v249:int))) (v412:128 word) v250) in
+    (let v416 = ((word_add ((word 0):64 word) ((iword ((& 8):int)):64 word)):64 word) in
+    (let v428 = ((let (v422:int) = (((v249:int) + ((& 1):int)):int) in
+    (((v422:int) - ((((& 32):int) * ((((v422:int) div ((& 32):int)):int):int)):int)):int)):int) in
+    (v413,v246,(v401:64 word),v416,(v248:128 word),v428))))))) in
+    (v394,v389,v390,v391,(v392:128 word),v393)) in
+    (v338 = t))) (if (((v23:int) = ((& 31):int)):bool) then (let (v438:64 word) = ((read SP v68):64 word) in
+    (let (v462,v461) = (let v522 = ((FST (SND (SND (SND (SND (read reg_PSTATE v68)))))):2 word) in
+    (if (((v522:2 word) = ((word 0):2 word)):bool) then (let v542 = ((let v539 = ((let v541 = ((read reg_SCTLR_5fread_5f_5f1 v68):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v541)):1 word) in
+    (let v540 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v539 v540))):bool) in
+    (v68,v542)) else (let v532 = ((let v529 = ((let v531 = ((read reg_SCTLR_5fread_5f_5f1 v68):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v531)):1 word) in
+    (let v530 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v529 v530))):bool) in
+    (v68,v532)))) in
+    (sail_hl_result_case (\v562. (INL (one:1))) (\(v491,v490). (let v493 = ((read SP v491):64 word) in
+    (INR (v491,v493,((word 0):64 word),((word 0):128 word),(v21:int))))) (if (v461:bool) then (if ((let v510 = (((let (v513:int) = ((let (v516:int) = ((& (val (v438:64 word))):int) in
+    ((((if ((if (((v516:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v516:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v516:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v516:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v516:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
+    ((iword (v513:int)):64 word)):64 word):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v438:64 word) v510)):bool) then (INL (one:1)) else (INR (v462,v461))) else (INR (v462,v461)))))) else (let v434 = ((read (XREG (num_of_int (v23:int))) v68):64 word) in
+    (INR (v68,v434,((word 0):64 word),((word 0):128 word),(v21:int))))))))))`;;
 
 (* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
 (* Sail source "Align_bits", "src/prelude.sail:250" *)
@@ -306,20 +665,165 @@ let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE64_5fPOSTI = new_definition
     (v383 = t)))) (if (((v23:int) = ((& 31):int)):bool) then (let (v509:64 word) = ((read SP v63):64 word) in
     (let (v533,v532) = (let v593 = ((FST (SND (SND (SND (SND (read reg_PSTATE v63)))))):2 word) in
     (if (((v593:2 word) = ((word 0):2 word)):bool) then (let v613 = ((let v610 = ((let v612 = ((read reg_SCTLR_5fread_5f_5f1 v63):(64 word)) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f4 v612)):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v612)):1 word) in
     (let v611 = ((word 0):1 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 v610 v611))):bool) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v610 v611))):bool) in
     (v63,v613)) else (let v603 = ((let v600 = ((let v602 = ((read reg_SCTLR_5fread_5f_5f1 v63):(64 word)) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f2 v602)):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v602)):1 word) in
     (let v601 = ((word 0):1 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 v600 v601))):bool) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v600 v601))):bool) in
     (v63,v603)))) in
     (sail_hl_result_case (\v633. (INL (one:1))) (\(v562,v561). (let v564 = ((read SP v562):64 word) in
     (INR (v562,v564,((word 0):64 word),((word 0):128 word),(v21:int))))) (if (v532:bool) then (if ((let v581 = (((let (v584:int) = ((let (v587:int) = ((& (val (v509:64 word))):int) in
     ((((if ((if (((v587:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v587:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v587:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v587:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v587:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
     ((iword (v584:int)):64 word)):64 word):64 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 (v509:64 word) v581)):bool) then (INL (one:1)) else (INR (v533,v532))) else (INR (v533,v532)))))) else (let v505 = ((read (XREG (num_of_int (v23:int))) v63):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v509:64 word) v581)):bool) then (INL (one:1)) else (INR (v533,v532))) else (INR (v533,v532)))))) else (let v505 = ((read (XREG (num_of_int (v23:int))) v63):64 word) in
     (INR (v63,v505,((word 0):64 word),((word 0):128 word),(v21:int))))))))))`;;
+
+(* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
+(* Sail source "Align_bits", "src/prelude.sail:250" *)
+(* Sail source "Align_int declaration", "src/prelude.sail:246" *)
+(* Sail source "Align_int", "src/prelude.sail:247" *)
+(* Sail source "CheckSPAlignment declaration", "src/v8_base.sail:22780" *)
+(* Sail source "CheckSPAlignment", "src/v8_base.sail:22782" *)
+(* Sail source "EL0 global", "src/v8_base.sail:1518" *)
+(* Sail source "Slice_int declaration", "src/prelude.sail:235" *)
+(* Sail source "Slice_int", "src/prelude.sail:236" *)
+(* Sail source "Zeros declaration", "src/prelude.sail:157" *)
+(* Sail source "Zeros", "src/prelude.sail:158" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "_get_SCTLRType_SA generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_get_SCTLRType_SA0 generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_shl_int_general declaration", "sail/lib/arith.sail:162" *)
+(* Sail source "_shl_int_general", "sail/lib/arith.sail:162" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc declaration", "src/instrs64.sail:23037" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc", "src/instrs64.sail:23039" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22772" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22776" *)
+(* Sail source "fdiv_int declaration", "sail/lib/arith.sail:198" *)
+(* Sail source "fdiv_int", "sail/lib/arith.sail:198" *)
+(* Sail source "fmod_int declaration", "sail/lib/arith.sail:210" *)
+(* Sail source "fmod_int", "sail/lib/arith.sail:210" *)
+(* Sail source "neq_bits declaration", "sail/lib/vector.sail:79" *)
+(* Sail source "neq_bits", "sail/lib/vector.sail:87" *)
+(* Sail source "neq_int declaration", "sail/lib/flow.sail:77" *)
+(* Sail source "neq_int", "sail/lib/flow.sail:78" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_LD1R128_SIMD_LD1R_E64_POSTR(t : bitvector(5), n : bitvector(5), m : bitvector(5)) = decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc(t, n, 0b11, 0b0, 0b110, m, 0b0, 0b1, 0b1)|sail_entry}
+HOL parameters: v0 is t, v1 is n, v2 is m.
+*)
+let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE64_5fPOSTR = new_definition
+ `sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE64_5fPOSTR (reg_FlatAccDescASIMD:(armstate,(sail_hl_type_AccessType#2 word#sail_hl_type_SecurityState#bool#bool#bool#bool#bool#bool#sail_hl_type_MemAtomicOp#bool#bool#bool#sail_hl_type_CacheOp#sail_hl_type_CacheOpScope#sail_hl_type_CacheType#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#sail_hl_type_VARange#bool#bool#bool#(sail_hl_type_PARTIDspaceType#16 word#8 word)))component) (reg_PSTATE:(armstate,(1 word#1 word#1 word#1 word#2 word#2 word#1 word))component) (reg_SCTLR_5fread_5f_5f1:(armstate,(64 word))component) (v0:5 word) (v1:5 word) (v2:5 word) =
+    \(s:armstate) (t:armstate). (?(v43:int). (let (v22:int) = ((& (val (v0:5 word))):int) in
+    (let (v24:int) = ((& (val (v1:5 word))):int) in
+    (let (v26:int) = ((& (val (v2:5 word))):int) in
+    (let (v64,v61,v62,v63) = (let (v640,v637,v638,v639) = (s,(v43:int),(F:bool),((& 3):int)) in
+    (let v642 = ((& (val ((word 3):2 word))):int) in
+    (v640,v637,(T:bool),v642))) in
+    (sail_hl_result_case (\v651. T) (\(v246,v242,v243,v244,v245). (let (v334,v329,v330,v331,v332,v333) = (let (v482,v477,v478,v479,v480,v481) = (let v485 = ((word_add (v242:64 word) ((word 0):64 word)):64 word) in
+    (let v489 = (read (memory :> (bytes64 (v485:64 word))) v246) in
+    (let v500 = ((word_join (v489:64 word) (v489:64 word)):128 word) in
+    (let v501 = (write (QREG (num_of_int (v245:int))) (v500:128 word) v246) in
+    (let v504 = ((word_add ((word 0):64 word) ((iword ((& 8):int)):64 word)):64 word) in
+    (let v516 = ((let (v510:int) = (((v245:int) + ((& 1):int)):int) in
+    (((v510:int) - ((((& 32):int) * ((((v510:int) div ((& 32):int)):int):int)):int)):int)):int) in
+    (v501,v242,(v489:64 word),v504,(v244:128 word),v516))))))) in
+    (v482,v477,v478,v479,(v480:128 word),v481)) in
+    (let (v392,v387,v388,v389,v390,v391) = (let (v406,v401,v402,v403,v404,v405) = (if ((let v434 = ((& 31):int) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0 (v26:int) v434)):bool) then (let v437 = ((read (XREG (num_of_int (v26:int))) v334):64 word) in
+    (v334,v329,v330,v437,(v332:128 word),v333)) else (v334,v329,v330,v331,(v332:128 word),v333)) in
+    (let (v421,v416,v417,v418,v419,v420) = (if (((v24:int) = ((& 31):int)):bool) then (let v430 = (write SP ((word_add (v401:64 word) (v403:64 word)):64 word) v406) in
+    (v430,v401,v402,v403,(v404:128 word),v405)) else (let v428 = ((word_add (v401:64 word) (v403:64 word)):64 word) in
+    (let v429 = (write (XREG (num_of_int (v24:int))) (v428:64 word) v406) in
+    (v429,v401,v402,v403,(v404:128 word),v405)))) in
+    (v421,v416,v417,v418,(v419:128 word),v420))) in
+    (v392 = t)))) (if (((v24:int) = ((& 31):int)):bool) then (let (v526:64 word) = ((read SP v64):64 word) in
+    (let (v550,v549) = (let v610 = ((FST (SND (SND (SND (SND (read reg_PSTATE v64)))))):2 word) in
+    (if (((v610:2 word) = ((word 0):2 word)):bool) then (let v630 = ((let v627 = ((let v629 = ((read reg_SCTLR_5fread_5f_5f1 v64):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v629)):1 word) in
+    (let v628 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v627 v628))):bool) in
+    (v64,v630)) else (let v620 = ((let v617 = ((let v619 = ((read reg_SCTLR_5fread_5f_5f1 v64):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v619)):1 word) in
+    (let v618 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v617 v618))):bool) in
+    (v64,v620)))) in
+    (sail_hl_result_case (\v650. (INL (one:1))) (\(v579,v578). (let v581 = ((read SP v579):64 word) in
+    (INR (v579,v581,((word 0):64 word),((word 0):128 word),(v22:int))))) (if (v549:bool) then (if ((let v598 = (((let (v601:int) = ((let (v604:int) = ((& (val (v526:64 word))):int) in
+    ((((if ((if (((v604:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v604:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v604:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v604:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v604:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
+    ((iword (v601:int)):64 word)):64 word):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v526:64 word) v598)):bool) then (INL (one:1)) else (INR (v550,v549))) else (INR (v550,v549)))))) else (let v522 = ((read (XREG (num_of_int (v24:int))) v64):64 word) in
+    (INR (v64,v522,((word 0):64 word),((word 0):128 word),(v22:int)))))))))))`;;
+
+(* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
+(* Sail source "Align_bits", "src/prelude.sail:250" *)
+(* Sail source "Align_int declaration", "src/prelude.sail:246" *)
+(* Sail source "Align_int", "src/prelude.sail:247" *)
+(* Sail source "CheckSPAlignment declaration", "src/v8_base.sail:22780" *)
+(* Sail source "CheckSPAlignment", "src/v8_base.sail:22782" *)
+(* Sail source "EL0 global", "src/v8_base.sail:1518" *)
+(* Sail source "Slice_int declaration", "src/prelude.sail:235" *)
+(* Sail source "Slice_int", "src/prelude.sail:236" *)
+(* Sail source "Zeros declaration", "src/prelude.sail:157" *)
+(* Sail source "Zeros", "src/prelude.sail:158" *)
+(* Sail source "__UNKNOWN_integer declaration", "src/prelude.sail:339" *)
+(* Sail source "__UNKNOWN_integer", "src/prelude.sail:339" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "_get_SCTLRType_SA generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_get_SCTLRType_SA0 generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_shl_int_general declaration", "sail/lib/arith.sail:162" *)
+(* Sail source "_shl_int_general", "sail/lib/arith.sail:162" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22967" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22969" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22772" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22776" *)
+(* Sail source "fdiv_int declaration", "sail/lib/arith.sail:198" *)
+(* Sail source "fdiv_int", "sail/lib/arith.sail:198" *)
+(* Sail source "fmod_int declaration", "sail/lib/arith.sail:210" *)
+(* Sail source "fmod_int", "sail/lib/arith.sail:210" *)
+(* Sail source "neq_bits declaration", "sail/lib/vector.sail:79" *)
+(* Sail source "neq_bits", "sail/lib/vector.sail:87" *)
+(* Sail source "neq_int declaration", "sail/lib/flow.sail:77" *)
+(* Sail source "neq_int", "sail/lib/flow.sail:78" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_LD1R128_SIMD_LD1R_E8_NO(t : bitvector(5), n : bitvector(5)) = decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb(t, n, 0b00, 0b0, 0b110, 0b0, 0b0, 0b1, 0b1)|sail_entry}
+HOL parameters: v0 is t, v1 is n.
+*)
+let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE8_5fNO = new_definition
+ `sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE8_5fNO (reg_FlatAccDescASIMD:(armstate,(sail_hl_type_AccessType#2 word#sail_hl_type_SecurityState#bool#bool#bool#bool#bool#bool#sail_hl_type_MemAtomicOp#bool#bool#bool#sail_hl_type_CacheOp#sail_hl_type_CacheOpScope#sail_hl_type_CacheType#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#sail_hl_type_VARange#bool#bool#bool#(sail_hl_type_PARTIDspaceType#16 word#8 word)))component) (reg_PSTATE:(armstate,(1 word#1 word#1 word#1 word#2 word#2 word#1 word))component) (reg_SCTLR_5fread_5f_5f1:(armstate,(64 word))component) (v0:5 word) (v1:5 word) =
+    \(s:armstate) (t:armstate). (?(v47:int). (let (v21:int) = ((& (val (v0:5 word))):int) in
+    (let (v23:int) = ((& (val (v1:5 word))):int) in
+    (let (v68,v65,v66,v67) = (let (v540,v537,v538,v539) = (s,(v47:int),(F:bool),((& 3):int)) in
+    (let v542 = ((& (val ((word 0):2 word))):int) in
+    (v540,v537,(T:bool),v542))) in
+    (sail_hl_result_case (\v551. T) (\(v238,v234,v235,v236,v237). (let (v326,v321,v322,v323,v324,v325) = (let (v382,v377,v378,v379,v380,v381) = (let v385 = ((word_add (v234:64 word) ((word 0):64 word)):64 word) in
+    (let v389 = (read (memory :> (bytes8 (v385:64 word))) v238) in
+    (let v400 = ((word_duplicate (v389:8 word)):128 word) in
+    (let v401 = (write (QREG (num_of_int (v237:int))) (v400:128 word) v238) in
+    (let v404 = ((word_add ((word 0):64 word) ((iword ((& 1):int)):64 word)):64 word) in
+    (let v416 = ((let (v410:int) = (((v237:int) + ((& 1):int)):int) in
+    (((v410:int) - ((((& 32):int) * ((((v410:int) div ((& 32):int)):int):int)):int)):int)):int) in
+    (v401,v234,(v389:8 word),v404,(v236:128 word),v416))))))) in
+    (v382,v377,v378,v379,(v380:128 word),v381)) in
+    (v326 = t))) (if (((v23:int) = ((& 31):int)):bool) then (let (v426:64 word) = ((read SP v68):64 word) in
+    (let (v450,v449) = (let v510 = ((FST (SND (SND (SND (SND (read reg_PSTATE v68)))))):2 word) in
+    (if (((v510:2 word) = ((word 0):2 word)):bool) then (let v530 = ((let v527 = ((let v529 = ((read reg_SCTLR_5fread_5f_5f1 v68):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v529)):1 word) in
+    (let v528 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v527 v528))):bool) in
+    (v68,v530)) else (let v520 = ((let v517 = ((let v519 = ((read reg_SCTLR_5fread_5f_5f1 v68):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v519)):1 word) in
+    (let v518 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v517 v518))):bool) in
+    (v68,v520)))) in
+    (sail_hl_result_case (\v550. (INL (one:1))) (\(v479,v478). (let v481 = ((read SP v479):64 word) in
+    (INR (v479,v481,((word 0):8 word),((word 0):128 word),(v21:int))))) (if (v449:bool) then (if ((let v498 = (((let (v501:int) = ((let (v504:int) = ((& (val (v426:64 word))):int) in
+    ((((if ((if (((v504:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v504:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v504:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v504:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v504:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
+    ((iword (v501:int)):64 word)):64 word):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v426:64 word) v498)):bool) then (INL (one:1)) else (INR (v450,v449))) else (INR (v450,v449)))))) else (let v422 = ((read (XREG (num_of_int (v23:int))) v68):64 word) in
+    (INR (v68,v422,((word 0):8 word),((word 0):128 word),(v21:int))))))))))`;;
 
 (* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
 (* Sail source "Align_bits", "src/prelude.sail:250" *)
@@ -379,20 +883,165 @@ let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE8_5fPOSTI = new_definition
     (v371 = t)))) (if (((v23:int) = ((& 31):int)):bool) then (let (v497:64 word) = ((read SP v63):64 word) in
     (let (v521,v520) = (let v581 = ((FST (SND (SND (SND (SND (read reg_PSTATE v63)))))):2 word) in
     (if (((v581:2 word) = ((word 0):2 word)):bool) then (let v601 = ((let v598 = ((let v600 = ((read reg_SCTLR_5fread_5f_5f1 v63):(64 word)) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f4 v600)):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v600)):1 word) in
     (let v599 = ((word 0):1 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 v598 v599))):bool) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v598 v599))):bool) in
     (v63,v601)) else (let v591 = ((let v588 = ((let v590 = ((read reg_SCTLR_5fread_5f_5f1 v63):(64 word)) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f2 v590)):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v590)):1 word) in
     (let v589 = ((word 0):1 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 v588 v589))):bool) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v588 v589))):bool) in
     (v63,v591)))) in
     (sail_hl_result_case (\v621. (INL (one:1))) (\(v550,v549). (let v552 = ((read SP v550):64 word) in
     (INR (v550,v552,((word 0):8 word),((word 0):128 word),(v21:int))))) (if (v520:bool) then (if ((let v569 = (((let (v572:int) = ((let (v575:int) = ((& (val (v497:64 word))):int) in
     ((((if ((if (((v575:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v575:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v575:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v575:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v575:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
     ((iword (v572:int)):64 word)):64 word):64 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 (v497:64 word) v569)):bool) then (INL (one:1)) else (INR (v521,v520))) else (INR (v521,v520)))))) else (let v493 = ((read (XREG (num_of_int (v23:int))) v63):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v497:64 word) v569)):bool) then (INL (one:1)) else (INR (v521,v520))) else (INR (v521,v520)))))) else (let v493 = ((read (XREG (num_of_int (v23:int))) v63):64 word) in
     (INR (v63,v493,((word 0):8 word),((word 0):128 word),(v21:int))))))))))`;;
+
+(* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
+(* Sail source "Align_bits", "src/prelude.sail:250" *)
+(* Sail source "Align_int declaration", "src/prelude.sail:246" *)
+(* Sail source "Align_int", "src/prelude.sail:247" *)
+(* Sail source "CheckSPAlignment declaration", "src/v8_base.sail:22780" *)
+(* Sail source "CheckSPAlignment", "src/v8_base.sail:22782" *)
+(* Sail source "EL0 global", "src/v8_base.sail:1518" *)
+(* Sail source "Slice_int declaration", "src/prelude.sail:235" *)
+(* Sail source "Slice_int", "src/prelude.sail:236" *)
+(* Sail source "Zeros declaration", "src/prelude.sail:157" *)
+(* Sail source "Zeros", "src/prelude.sail:158" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "_get_SCTLRType_SA generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_get_SCTLRType_SA0 generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_shl_int_general declaration", "sail/lib/arith.sail:162" *)
+(* Sail source "_shl_int_general", "sail/lib/arith.sail:162" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc declaration", "src/instrs64.sail:23037" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc", "src/instrs64.sail:23039" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22772" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22776" *)
+(* Sail source "fdiv_int declaration", "sail/lib/arith.sail:198" *)
+(* Sail source "fdiv_int", "sail/lib/arith.sail:198" *)
+(* Sail source "fmod_int declaration", "sail/lib/arith.sail:210" *)
+(* Sail source "fmod_int", "sail/lib/arith.sail:210" *)
+(* Sail source "neq_bits declaration", "sail/lib/vector.sail:79" *)
+(* Sail source "neq_bits", "sail/lib/vector.sail:87" *)
+(* Sail source "neq_int declaration", "sail/lib/flow.sail:77" *)
+(* Sail source "neq_int", "sail/lib/flow.sail:78" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_LD1R128_SIMD_LD1R_E8_POSTR(t : bitvector(5), n : bitvector(5), m : bitvector(5)) = decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc(t, n, 0b00, 0b0, 0b110, m, 0b0, 0b1, 0b1)|sail_entry}
+HOL parameters: v0 is t, v1 is n, v2 is m.
+*)
+let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE8_5fPOSTR = new_definition
+ `sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE8_5fPOSTR (reg_FlatAccDescASIMD:(armstate,(sail_hl_type_AccessType#2 word#sail_hl_type_SecurityState#bool#bool#bool#bool#bool#bool#sail_hl_type_MemAtomicOp#bool#bool#bool#sail_hl_type_CacheOp#sail_hl_type_CacheOpScope#sail_hl_type_CacheType#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#sail_hl_type_VARange#bool#bool#bool#(sail_hl_type_PARTIDspaceType#16 word#8 word)))component) (reg_PSTATE:(armstate,(1 word#1 word#1 word#1 word#2 word#2 word#1 word))component) (reg_SCTLR_5fread_5f_5f1:(armstate,(64 word))component) (v0:5 word) (v1:5 word) (v2:5 word) =
+    \(s:armstate) (t:armstate). (?(v43:int). (let (v22:int) = ((& (val (v0:5 word))):int) in
+    (let (v24:int) = ((& (val (v1:5 word))):int) in
+    (let (v26:int) = ((& (val (v2:5 word))):int) in
+    (let (v64,v61,v62,v63) = (let (v628,v625,v626,v627) = (s,(v43:int),(F:bool),((& 3):int)) in
+    (let v630 = ((& (val ((word 0):2 word))):int) in
+    (v628,v625,(T:bool),v630))) in
+    (sail_hl_result_case (\v639. T) (\(v234,v230,v231,v232,v233). (let (v322,v317,v318,v319,v320,v321) = (let (v470,v465,v466,v467,v468,v469) = (let v473 = ((word_add (v230:64 word) ((word 0):64 word)):64 word) in
+    (let v477 = (read (memory :> (bytes8 (v473:64 word))) v234) in
+    (let v488 = ((word_duplicate (v477:8 word)):128 word) in
+    (let v489 = (write (QREG (num_of_int (v233:int))) (v488:128 word) v234) in
+    (let v492 = ((word_add ((word 0):64 word) ((iword ((& 1):int)):64 word)):64 word) in
+    (let v504 = ((let (v498:int) = (((v233:int) + ((& 1):int)):int) in
+    (((v498:int) - ((((& 32):int) * ((((v498:int) div ((& 32):int)):int):int)):int)):int)):int) in
+    (v489,v230,(v477:8 word),v492,(v232:128 word),v504))))))) in
+    (v470,v465,v466,v467,(v468:128 word),v469)) in
+    (let (v380,v375,v376,v377,v378,v379) = (let (v394,v389,v390,v391,v392,v393) = (if ((let v422 = ((& 31):int) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0 (v26:int) v422)):bool) then (let v425 = ((read (XREG (num_of_int (v26:int))) v322):64 word) in
+    (v322,v317,v318,v425,(v320:128 word),v321)) else (v322,v317,v318,v319,(v320:128 word),v321)) in
+    (let (v409,v404,v405,v406,v407,v408) = (if (((v24:int) = ((& 31):int)):bool) then (let v418 = (write SP ((word_add (v389:64 word) (v391:64 word)):64 word) v394) in
+    (v418,v389,v390,v391,(v392:128 word),v393)) else (let v416 = ((word_add (v389:64 word) (v391:64 word)):64 word) in
+    (let v417 = (write (XREG (num_of_int (v24:int))) (v416:64 word) v394) in
+    (v417,v389,v390,v391,(v392:128 word),v393)))) in
+    (v409,v404,v405,v406,(v407:128 word),v408))) in
+    (v380 = t)))) (if (((v24:int) = ((& 31):int)):bool) then (let (v514:64 word) = ((read SP v64):64 word) in
+    (let (v538,v537) = (let v598 = ((FST (SND (SND (SND (SND (read reg_PSTATE v64)))))):2 word) in
+    (if (((v598:2 word) = ((word 0):2 word)):bool) then (let v618 = ((let v615 = ((let v617 = ((read reg_SCTLR_5fread_5f_5f1 v64):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v617)):1 word) in
+    (let v616 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v615 v616))):bool) in
+    (v64,v618)) else (let v608 = ((let v605 = ((let v607 = ((read reg_SCTLR_5fread_5f_5f1 v64):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v607)):1 word) in
+    (let v606 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v605 v606))):bool) in
+    (v64,v608)))) in
+    (sail_hl_result_case (\v638. (INL (one:1))) (\(v567,v566). (let v569 = ((read SP v567):64 word) in
+    (INR (v567,v569,((word 0):8 word),((word 0):128 word),(v22:int))))) (if (v537:bool) then (if ((let v586 = (((let (v589:int) = ((let (v592:int) = ((& (val (v514:64 word))):int) in
+    ((((if ((if (((v592:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v592:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v592:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v592:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v592:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
+    ((iword (v589:int)):64 word)):64 word):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v514:64 word) v586)):bool) then (INL (one:1)) else (INR (v538,v537))) else (INR (v538,v537)))))) else (let v510 = ((read (XREG (num_of_int (v24:int))) v64):64 word) in
+    (INR (v64,v510,((word 0):8 word),((word 0):128 word),(v22:int)))))))))))`;;
+
+(* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
+(* Sail source "Align_bits", "src/prelude.sail:250" *)
+(* Sail source "Align_int declaration", "src/prelude.sail:246" *)
+(* Sail source "Align_int", "src/prelude.sail:247" *)
+(* Sail source "CheckSPAlignment declaration", "src/v8_base.sail:22780" *)
+(* Sail source "CheckSPAlignment", "src/v8_base.sail:22782" *)
+(* Sail source "EL0 global", "src/v8_base.sail:1518" *)
+(* Sail source "Slice_int declaration", "src/prelude.sail:235" *)
+(* Sail source "Slice_int", "src/prelude.sail:236" *)
+(* Sail source "Zeros declaration", "src/prelude.sail:157" *)
+(* Sail source "Zeros", "src/prelude.sail:158" *)
+(* Sail source "__UNKNOWN_integer declaration", "src/prelude.sail:339" *)
+(* Sail source "__UNKNOWN_integer", "src/prelude.sail:339" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "_get_SCTLRType_SA generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_get_SCTLRType_SA0 generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_shl_int_general declaration", "sail/lib/arith.sail:162" *)
+(* Sail source "_shl_int_general", "sail/lib/arith.sail:162" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22967" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22969" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22772" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22776" *)
+(* Sail source "fdiv_int declaration", "sail/lib/arith.sail:198" *)
+(* Sail source "fdiv_int", "sail/lib/arith.sail:198" *)
+(* Sail source "fmod_int declaration", "sail/lib/arith.sail:210" *)
+(* Sail source "fmod_int", "sail/lib/arith.sail:210" *)
+(* Sail source "neq_bits declaration", "sail/lib/vector.sail:79" *)
+(* Sail source "neq_bits", "sail/lib/vector.sail:87" *)
+(* Sail source "neq_int declaration", "sail/lib/flow.sail:77" *)
+(* Sail source "neq_int", "sail/lib/flow.sail:78" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_LD1R64_SIMD_LD1R_E16_NO(t : bitvector(5), n : bitvector(5)) = decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb(t, n, 0b01, 0b0, 0b110, 0b0, 0b0, 0b1, 0b0)|sail_entry}
+HOL parameters: v0 is t, v1 is n.
+*)
+let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE16_5fNO = new_definition
+ `sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE16_5fNO (reg_FlatAccDescASIMD:(armstate,(sail_hl_type_AccessType#2 word#sail_hl_type_SecurityState#bool#bool#bool#bool#bool#bool#sail_hl_type_MemAtomicOp#bool#bool#bool#sail_hl_type_CacheOp#sail_hl_type_CacheOpScope#sail_hl_type_CacheType#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#sail_hl_type_VARange#bool#bool#bool#(sail_hl_type_PARTIDspaceType#16 word#8 word)))component) (reg_PSTATE:(armstate,(1 word#1 word#1 word#1 word#2 word#2 word#1 word))component) (reg_SCTLR_5fread_5f_5f1:(armstate,(64 word))component) (v0:5 word) (v1:5 word) =
+    \(s:armstate) (t:armstate). (?(v47:int). (let (v21:int) = ((& (val (v0:5 word))):int) in
+    (let (v23:int) = ((& (val (v1:5 word))):int) in
+    (let (v68,v65,v66,v67) = (let (v544,v541,v542,v543) = (s,(v47:int),(F:bool),((& 3):int)) in
+    (let v546 = ((& (val ((word 1):2 word))):int) in
+    (v544,v541,(T:bool),v546))) in
+    (sail_hl_result_case (\v555. T) (\(v242,v238,v239,v240,v241). (let (v330,v325,v326,v327,v328,v329) = (let (v386,v381,v382,v383,v384,v385) = (let v389 = ((word_add (v238:64 word) ((word 0):64 word)):64 word) in
+    (let v393 = (read (memory :> (bytes16 (v389:64 word))) v242) in
+    (let v404 = ((word_duplicate (v393:16 word)):64 word) in
+    (let v405 = (write (DREG (num_of_int (v241:int))) (v404:64 word) v242) in
+    (let v408 = ((word_add ((word 0):64 word) ((iword ((& 2):int)):64 word)):64 word) in
+    (let v420 = ((let (v414:int) = (((v241:int) + ((& 1):int)):int) in
+    (((v414:int) - ((((& 32):int) * ((((v414:int) div ((& 32):int)):int):int)):int)):int)):int) in
+    (v405,v238,(v393:16 word),v408,(v240:128 word),v420))))))) in
+    (v386,v381,v382,v383,(v384:128 word),v385)) in
+    (v330 = t))) (if (((v23:int) = ((& 31):int)):bool) then (let (v430:64 word) = ((read SP v68):64 word) in
+    (let (v454,v453) = (let v514 = ((FST (SND (SND (SND (SND (read reg_PSTATE v68)))))):2 word) in
+    (if (((v514:2 word) = ((word 0):2 word)):bool) then (let v534 = ((let v531 = ((let v533 = ((read reg_SCTLR_5fread_5f_5f1 v68):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v533)):1 word) in
+    (let v532 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v531 v532))):bool) in
+    (v68,v534)) else (let v524 = ((let v521 = ((let v523 = ((read reg_SCTLR_5fread_5f_5f1 v68):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v523)):1 word) in
+    (let v522 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v521 v522))):bool) in
+    (v68,v524)))) in
+    (sail_hl_result_case (\v554. (INL (one:1))) (\(v483,v482). (let v485 = ((read SP v483):64 word) in
+    (INR (v483,v485,((word 0):16 word),((word 0):128 word),(v21:int))))) (if (v453:bool) then (if ((let v502 = (((let (v505:int) = ((let (v508:int) = ((& (val (v430:64 word))):int) in
+    ((((if ((if (((v508:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v508:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v508:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v508:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v508:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
+    ((iword (v505:int)):64 word)):64 word):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v430:64 word) v502)):bool) then (INL (one:1)) else (INR (v454,v453))) else (INR (v454,v453)))))) else (let v426 = ((read (XREG (num_of_int (v23:int))) v68):64 word) in
+    (INR (v68,v426,((word 0):16 word),((word 0):128 word),(v21:int))))))))))`;;
 
 (* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
 (* Sail source "Align_bits", "src/prelude.sail:250" *)
@@ -452,20 +1101,165 @@ let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE16_5fPOSTI = new_definition
     (v375 = t)))) (if (((v23:int) = ((& 31):int)):bool) then (let (v501:64 word) = ((read SP v63):64 word) in
     (let (v525,v524) = (let v585 = ((FST (SND (SND (SND (SND (read reg_PSTATE v63)))))):2 word) in
     (if (((v585:2 word) = ((word 0):2 word)):bool) then (let v605 = ((let v602 = ((let v604 = ((read reg_SCTLR_5fread_5f_5f1 v63):(64 word)) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f4 v604)):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v604)):1 word) in
     (let v603 = ((word 0):1 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 v602 v603))):bool) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v602 v603))):bool) in
     (v63,v605)) else (let v595 = ((let v592 = ((let v594 = ((read reg_SCTLR_5fread_5f_5f1 v63):(64 word)) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f2 v594)):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v594)):1 word) in
     (let v593 = ((word 0):1 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 v592 v593))):bool) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v592 v593))):bool) in
     (v63,v595)))) in
     (sail_hl_result_case (\v625. (INL (one:1))) (\(v554,v553). (let v556 = ((read SP v554):64 word) in
     (INR (v554,v556,((word 0):16 word),((word 0):128 word),(v21:int))))) (if (v524:bool) then (if ((let v573 = (((let (v576:int) = ((let (v579:int) = ((& (val (v501:64 word))):int) in
     ((((if ((if (((v579:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v579:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v579:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v579:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v579:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
     ((iword (v576:int)):64 word)):64 word):64 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 (v501:64 word) v573)):bool) then (INL (one:1)) else (INR (v525,v524))) else (INR (v525,v524)))))) else (let v497 = ((read (XREG (num_of_int (v23:int))) v63):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v501:64 word) v573)):bool) then (INL (one:1)) else (INR (v525,v524))) else (INR (v525,v524)))))) else (let v497 = ((read (XREG (num_of_int (v23:int))) v63):64 word) in
     (INR (v63,v497,((word 0):16 word),((word 0):128 word),(v21:int))))))))))`;;
+
+(* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
+(* Sail source "Align_bits", "src/prelude.sail:250" *)
+(* Sail source "Align_int declaration", "src/prelude.sail:246" *)
+(* Sail source "Align_int", "src/prelude.sail:247" *)
+(* Sail source "CheckSPAlignment declaration", "src/v8_base.sail:22780" *)
+(* Sail source "CheckSPAlignment", "src/v8_base.sail:22782" *)
+(* Sail source "EL0 global", "src/v8_base.sail:1518" *)
+(* Sail source "Slice_int declaration", "src/prelude.sail:235" *)
+(* Sail source "Slice_int", "src/prelude.sail:236" *)
+(* Sail source "Zeros declaration", "src/prelude.sail:157" *)
+(* Sail source "Zeros", "src/prelude.sail:158" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "_get_SCTLRType_SA generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_get_SCTLRType_SA0 generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_shl_int_general declaration", "sail/lib/arith.sail:162" *)
+(* Sail source "_shl_int_general", "sail/lib/arith.sail:162" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc declaration", "src/instrs64.sail:23037" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc", "src/instrs64.sail:23039" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22772" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22776" *)
+(* Sail source "fdiv_int declaration", "sail/lib/arith.sail:198" *)
+(* Sail source "fdiv_int", "sail/lib/arith.sail:198" *)
+(* Sail source "fmod_int declaration", "sail/lib/arith.sail:210" *)
+(* Sail source "fmod_int", "sail/lib/arith.sail:210" *)
+(* Sail source "neq_bits declaration", "sail/lib/vector.sail:79" *)
+(* Sail source "neq_bits", "sail/lib/vector.sail:87" *)
+(* Sail source "neq_int declaration", "sail/lib/flow.sail:77" *)
+(* Sail source "neq_int", "sail/lib/flow.sail:78" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_LD1R64_SIMD_LD1R_E16_POSTR(t : bitvector(5), n : bitvector(5), m : bitvector(5)) = decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc(t, n, 0b01, 0b0, 0b110, m, 0b0, 0b1, 0b0)|sail_entry}
+HOL parameters: v0 is t, v1 is n, v2 is m.
+*)
+let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE16_5fPOSTR = new_definition
+ `sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE16_5fPOSTR (reg_FlatAccDescASIMD:(armstate,(sail_hl_type_AccessType#2 word#sail_hl_type_SecurityState#bool#bool#bool#bool#bool#bool#sail_hl_type_MemAtomicOp#bool#bool#bool#sail_hl_type_CacheOp#sail_hl_type_CacheOpScope#sail_hl_type_CacheType#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#sail_hl_type_VARange#bool#bool#bool#(sail_hl_type_PARTIDspaceType#16 word#8 word)))component) (reg_PSTATE:(armstate,(1 word#1 word#1 word#1 word#2 word#2 word#1 word))component) (reg_SCTLR_5fread_5f_5f1:(armstate,(64 word))component) (v0:5 word) (v1:5 word) (v2:5 word) =
+    \(s:armstate) (t:armstate). (?(v43:int). (let (v22:int) = ((& (val (v0:5 word))):int) in
+    (let (v24:int) = ((& (val (v1:5 word))):int) in
+    (let (v26:int) = ((& (val (v2:5 word))):int) in
+    (let (v64,v61,v62,v63) = (let (v632,v629,v630,v631) = (s,(v43:int),(F:bool),((& 3):int)) in
+    (let v634 = ((& (val ((word 1):2 word))):int) in
+    (v632,v629,(T:bool),v634))) in
+    (sail_hl_result_case (\v643. T) (\(v238,v234,v235,v236,v237). (let (v326,v321,v322,v323,v324,v325) = (let (v474,v469,v470,v471,v472,v473) = (let v477 = ((word_add (v234:64 word) ((word 0):64 word)):64 word) in
+    (let v481 = (read (memory :> (bytes16 (v477:64 word))) v238) in
+    (let v492 = ((word_duplicate (v481:16 word)):64 word) in
+    (let v493 = (write (DREG (num_of_int (v237:int))) (v492:64 word) v238) in
+    (let v496 = ((word_add ((word 0):64 word) ((iword ((& 2):int)):64 word)):64 word) in
+    (let v508 = ((let (v502:int) = (((v237:int) + ((& 1):int)):int) in
+    (((v502:int) - ((((& 32):int) * ((((v502:int) div ((& 32):int)):int):int)):int)):int)):int) in
+    (v493,v234,(v481:16 word),v496,(v236:128 word),v508))))))) in
+    (v474,v469,v470,v471,(v472:128 word),v473)) in
+    (let (v384,v379,v380,v381,v382,v383) = (let (v398,v393,v394,v395,v396,v397) = (if ((let v426 = ((& 31):int) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0 (v26:int) v426)):bool) then (let v429 = ((read (XREG (num_of_int (v26:int))) v326):64 word) in
+    (v326,v321,v322,v429,(v324:128 word),v325)) else (v326,v321,v322,v323,(v324:128 word),v325)) in
+    (let (v413,v408,v409,v410,v411,v412) = (if (((v24:int) = ((& 31):int)):bool) then (let v422 = (write SP ((word_add (v393:64 word) (v395:64 word)):64 word) v398) in
+    (v422,v393,v394,v395,(v396:128 word),v397)) else (let v420 = ((word_add (v393:64 word) (v395:64 word)):64 word) in
+    (let v421 = (write (XREG (num_of_int (v24:int))) (v420:64 word) v398) in
+    (v421,v393,v394,v395,(v396:128 word),v397)))) in
+    (v413,v408,v409,v410,(v411:128 word),v412))) in
+    (v384 = t)))) (if (((v24:int) = ((& 31):int)):bool) then (let (v518:64 word) = ((read SP v64):64 word) in
+    (let (v542,v541) = (let v602 = ((FST (SND (SND (SND (SND (read reg_PSTATE v64)))))):2 word) in
+    (if (((v602:2 word) = ((word 0):2 word)):bool) then (let v622 = ((let v619 = ((let v621 = ((read reg_SCTLR_5fread_5f_5f1 v64):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v621)):1 word) in
+    (let v620 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v619 v620))):bool) in
+    (v64,v622)) else (let v612 = ((let v609 = ((let v611 = ((read reg_SCTLR_5fread_5f_5f1 v64):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v611)):1 word) in
+    (let v610 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v609 v610))):bool) in
+    (v64,v612)))) in
+    (sail_hl_result_case (\v642. (INL (one:1))) (\(v571,v570). (let v573 = ((read SP v571):64 word) in
+    (INR (v571,v573,((word 0):16 word),((word 0):128 word),(v22:int))))) (if (v541:bool) then (if ((let v590 = (((let (v593:int) = ((let (v596:int) = ((& (val (v518:64 word))):int) in
+    ((((if ((if (((v596:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v596:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v596:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v596:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v596:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
+    ((iword (v593:int)):64 word)):64 word):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v518:64 word) v590)):bool) then (INL (one:1)) else (INR (v542,v541))) else (INR (v542,v541)))))) else (let v514 = ((read (XREG (num_of_int (v24:int))) v64):64 word) in
+    (INR (v64,v514,((word 0):16 word),((word 0):128 word),(v22:int)))))))))))`;;
+
+(* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
+(* Sail source "Align_bits", "src/prelude.sail:250" *)
+(* Sail source "Align_int declaration", "src/prelude.sail:246" *)
+(* Sail source "Align_int", "src/prelude.sail:247" *)
+(* Sail source "CheckSPAlignment declaration", "src/v8_base.sail:22780" *)
+(* Sail source "CheckSPAlignment", "src/v8_base.sail:22782" *)
+(* Sail source "EL0 global", "src/v8_base.sail:1518" *)
+(* Sail source "Slice_int declaration", "src/prelude.sail:235" *)
+(* Sail source "Slice_int", "src/prelude.sail:236" *)
+(* Sail source "Zeros declaration", "src/prelude.sail:157" *)
+(* Sail source "Zeros", "src/prelude.sail:158" *)
+(* Sail source "__UNKNOWN_integer declaration", "src/prelude.sail:339" *)
+(* Sail source "__UNKNOWN_integer", "src/prelude.sail:339" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "_get_SCTLRType_SA generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_get_SCTLRType_SA0 generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_shl_int_general declaration", "sail/lib/arith.sail:162" *)
+(* Sail source "_shl_int_general", "sail/lib/arith.sail:162" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22967" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22969" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22772" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22776" *)
+(* Sail source "fdiv_int declaration", "sail/lib/arith.sail:198" *)
+(* Sail source "fdiv_int", "sail/lib/arith.sail:198" *)
+(* Sail source "fmod_int declaration", "sail/lib/arith.sail:210" *)
+(* Sail source "fmod_int", "sail/lib/arith.sail:210" *)
+(* Sail source "neq_bits declaration", "sail/lib/vector.sail:79" *)
+(* Sail source "neq_bits", "sail/lib/vector.sail:87" *)
+(* Sail source "neq_int declaration", "sail/lib/flow.sail:77" *)
+(* Sail source "neq_int", "sail/lib/flow.sail:78" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_LD1R64_SIMD_LD1R_E32_NO(t : bitvector(5), n : bitvector(5)) = decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb(t, n, 0b10, 0b0, 0b110, 0b0, 0b0, 0b1, 0b0)|sail_entry}
+HOL parameters: v0 is t, v1 is n.
+*)
+let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE32_5fNO = new_definition
+ `sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE32_5fNO (reg_FlatAccDescASIMD:(armstate,(sail_hl_type_AccessType#2 word#sail_hl_type_SecurityState#bool#bool#bool#bool#bool#bool#sail_hl_type_MemAtomicOp#bool#bool#bool#sail_hl_type_CacheOp#sail_hl_type_CacheOpScope#sail_hl_type_CacheType#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#sail_hl_type_VARange#bool#bool#bool#(sail_hl_type_PARTIDspaceType#16 word#8 word)))component) (reg_PSTATE:(armstate,(1 word#1 word#1 word#1 word#2 word#2 word#1 word))component) (reg_SCTLR_5fread_5f_5f1:(armstate,(64 word))component) (v0:5 word) (v1:5 word) =
+    \(s:armstate) (t:armstate). (?(v47:int). (let (v21:int) = ((& (val (v0:5 word))):int) in
+    (let (v23:int) = ((& (val (v1:5 word))):int) in
+    (let (v68,v65,v66,v67) = (let (v548,v545,v546,v547) = (s,(v47:int),(F:bool),((& 3):int)) in
+    (let v550 = ((& (val ((word 2):2 word))):int) in
+    (v548,v545,(T:bool),v550))) in
+    (sail_hl_result_case (\v559. T) (\(v246,v242,v243,v244,v245). (let (v334,v329,v330,v331,v332,v333) = (let (v390,v385,v386,v387,v388,v389) = (let v393 = ((word_add (v242:64 word) ((word 0):64 word)):64 word) in
+    (let v397 = (read (memory :> (bytes32 (v393:64 word))) v246) in
+    (let v408 = ((word_join (v397:32 word) (v397:32 word)):64 word) in
+    (let v409 = (write (DREG (num_of_int (v245:int))) (v408:64 word) v246) in
+    (let v412 = ((word_add ((word 0):64 word) ((iword ((& 4):int)):64 word)):64 word) in
+    (let v424 = ((let (v418:int) = (((v245:int) + ((& 1):int)):int) in
+    (((v418:int) - ((((& 32):int) * ((((v418:int) div ((& 32):int)):int):int)):int)):int)):int) in
+    (v409,v242,(v397:32 word),v412,(v244:128 word),v424))))))) in
+    (v390,v385,v386,v387,(v388:128 word),v389)) in
+    (v334 = t))) (if (((v23:int) = ((& 31):int)):bool) then (let (v434:64 word) = ((read SP v68):64 word) in
+    (let (v458,v457) = (let v518 = ((FST (SND (SND (SND (SND (read reg_PSTATE v68)))))):2 word) in
+    (if (((v518:2 word) = ((word 0):2 word)):bool) then (let v538 = ((let v535 = ((let v537 = ((read reg_SCTLR_5fread_5f_5f1 v68):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v537)):1 word) in
+    (let v536 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v535 v536))):bool) in
+    (v68,v538)) else (let v528 = ((let v525 = ((let v527 = ((read reg_SCTLR_5fread_5f_5f1 v68):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v527)):1 word) in
+    (let v526 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v525 v526))):bool) in
+    (v68,v528)))) in
+    (sail_hl_result_case (\v558. (INL (one:1))) (\(v487,v486). (let v489 = ((read SP v487):64 word) in
+    (INR (v487,v489,((word 0):32 word),((word 0):128 word),(v21:int))))) (if (v457:bool) then (if ((let v506 = (((let (v509:int) = ((let (v512:int) = ((& (val (v434:64 word))):int) in
+    ((((if ((if (((v512:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v512:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v512:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v512:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v512:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
+    ((iword (v509:int)):64 word)):64 word):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v434:64 word) v506)):bool) then (INL (one:1)) else (INR (v458,v457))) else (INR (v458,v457)))))) else (let v430 = ((read (XREG (num_of_int (v23:int))) v68):64 word) in
+    (INR (v68,v430,((word 0):32 word),((word 0):128 word),(v21:int))))))))))`;;
 
 (* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
 (* Sail source "Align_bits", "src/prelude.sail:250" *)
@@ -525,20 +1319,164 @@ let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE32_5fPOSTI = new_definition
     (v379 = t)))) (if (((v23:int) = ((& 31):int)):bool) then (let (v505:64 word) = ((read SP v63):64 word) in
     (let (v529,v528) = (let v589 = ((FST (SND (SND (SND (SND (read reg_PSTATE v63)))))):2 word) in
     (if (((v589:2 word) = ((word 0):2 word)):bool) then (let v609 = ((let v606 = ((let v608 = ((read reg_SCTLR_5fread_5f_5f1 v63):(64 word)) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f4 v608)):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v608)):1 word) in
     (let v607 = ((word 0):1 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 v606 v607))):bool) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v606 v607))):bool) in
     (v63,v609)) else (let v599 = ((let v596 = ((let v598 = ((read reg_SCTLR_5fread_5f_5f1 v63):(64 word)) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f2 v598)):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v598)):1 word) in
     (let v597 = ((word 0):1 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 v596 v597))):bool) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v596 v597))):bool) in
     (v63,v599)))) in
     (sail_hl_result_case (\v629. (INL (one:1))) (\(v558,v557). (let v560 = ((read SP v558):64 word) in
     (INR (v558,v560,((word 0):32 word),((word 0):128 word),(v21:int))))) (if (v528:bool) then (if ((let v577 = (((let (v580:int) = ((let (v583:int) = ((& (val (v505:64 word))):int) in
     ((((if ((if (((v583:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v583:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v583:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v583:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v583:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
     ((iword (v580:int)):64 word)):64 word):64 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 (v505:64 word) v577)):bool) then (INL (one:1)) else (INR (v529,v528))) else (INR (v529,v528)))))) else (let v501 = ((read (XREG (num_of_int (v23:int))) v63):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v505:64 word) v577)):bool) then (INL (one:1)) else (INR (v529,v528))) else (INR (v529,v528)))))) else (let v501 = ((read (XREG (num_of_int (v23:int))) v63):64 word) in
     (INR (v63,v501,((word 0):32 word),((word 0):128 word),(v21:int))))))))))`;;
+
+(* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
+(* Sail source "Align_bits", "src/prelude.sail:250" *)
+(* Sail source "Align_int declaration", "src/prelude.sail:246" *)
+(* Sail source "Align_int", "src/prelude.sail:247" *)
+(* Sail source "CheckSPAlignment declaration", "src/v8_base.sail:22780" *)
+(* Sail source "CheckSPAlignment", "src/v8_base.sail:22782" *)
+(* Sail source "EL0 global", "src/v8_base.sail:1518" *)
+(* Sail source "Slice_int declaration", "src/prelude.sail:235" *)
+(* Sail source "Slice_int", "src/prelude.sail:236" *)
+(* Sail source "Zeros declaration", "src/prelude.sail:157" *)
+(* Sail source "Zeros", "src/prelude.sail:158" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "_get_SCTLRType_SA generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_get_SCTLRType_SA0 generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_shl_int_general declaration", "sail/lib/arith.sail:162" *)
+(* Sail source "_shl_int_general", "sail/lib/arith.sail:162" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc declaration", "src/instrs64.sail:23037" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc", "src/instrs64.sail:23039" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22772" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22776" *)
+(* Sail source "fdiv_int declaration", "sail/lib/arith.sail:198" *)
+(* Sail source "fdiv_int", "sail/lib/arith.sail:198" *)
+(* Sail source "fmod_int declaration", "sail/lib/arith.sail:210" *)
+(* Sail source "fmod_int", "sail/lib/arith.sail:210" *)
+(* Sail source "neq_bits declaration", "sail/lib/vector.sail:79" *)
+(* Sail source "neq_bits", "sail/lib/vector.sail:87" *)
+(* Sail source "neq_int declaration", "sail/lib/flow.sail:77" *)
+(* Sail source "neq_int", "sail/lib/flow.sail:78" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_LD1R64_SIMD_LD1R_E32_POSTR(t : bitvector(5), n : bitvector(5), m : bitvector(5)) = decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc(t, n, 0b10, 0b0, 0b110, m, 0b0, 0b1, 0b0)|sail_entry}
+HOL parameters: v0 is t, v1 is n, v2 is m.
+*)
+let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE32_5fPOSTR = new_definition
+ `sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE32_5fPOSTR (reg_FlatAccDescASIMD:(armstate,(sail_hl_type_AccessType#2 word#sail_hl_type_SecurityState#bool#bool#bool#bool#bool#bool#sail_hl_type_MemAtomicOp#bool#bool#bool#sail_hl_type_CacheOp#sail_hl_type_CacheOpScope#sail_hl_type_CacheType#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#sail_hl_type_VARange#bool#bool#bool#(sail_hl_type_PARTIDspaceType#16 word#8 word)))component) (reg_PSTATE:(armstate,(1 word#1 word#1 word#1 word#2 word#2 word#1 word))component) (reg_SCTLR_5fread_5f_5f1:(armstate,(64 word))component) (v0:5 word) (v1:5 word) (v2:5 word) =
+    \(s:armstate) (t:armstate). (?(v43:int). (let (v22:int) = ((& (val (v0:5 word))):int) in
+    (let (v24:int) = ((& (val (v1:5 word))):int) in
+    (let (v26:int) = ((& (val (v2:5 word))):int) in
+    (let (v64,v61,v62,v63) = (let (v636,v633,v634,v635) = (s,(v43:int),(F:bool),((& 3):int)) in
+    (let v638 = ((& (val ((word 2):2 word))):int) in
+    (v636,v633,(T:bool),v638))) in
+    (sail_hl_result_case (\v647. T) (\(v242,v238,v239,v240,v241). (let (v330,v325,v326,v327,v328,v329) = (let (v478,v473,v474,v475,v476,v477) = (let v481 = ((word_add (v238:64 word) ((word 0):64 word)):64 word) in
+    (let v485 = (read (memory :> (bytes32 (v481:64 word))) v242) in
+    (let v496 = ((word_join (v485:32 word) (v485:32 word)):64 word) in
+    (let v497 = (write (DREG (num_of_int (v241:int))) (v496:64 word) v242) in
+    (let v500 = ((word_add ((word 0):64 word) ((iword ((& 4):int)):64 word)):64 word) in
+    (let v512 = ((let (v506:int) = (((v241:int) + ((& 1):int)):int) in
+    (((v506:int) - ((((& 32):int) * ((((v506:int) div ((& 32):int)):int):int)):int)):int)):int) in
+    (v497,v238,(v485:32 word),v500,(v240:128 word),v512))))))) in
+    (v478,v473,v474,v475,(v476:128 word),v477)) in
+    (let (v388,v383,v384,v385,v386,v387) = (let (v402,v397,v398,v399,v400,v401) = (if ((let v430 = ((& 31):int) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0 (v26:int) v430)):bool) then (let v433 = ((read (XREG (num_of_int (v26:int))) v330):64 word) in
+    (v330,v325,v326,v433,(v328:128 word),v329)) else (v330,v325,v326,v327,(v328:128 word),v329)) in
+    (let (v417,v412,v413,v414,v415,v416) = (if (((v24:int) = ((& 31):int)):bool) then (let v426 = (write SP ((word_add (v397:64 word) (v399:64 word)):64 word) v402) in
+    (v426,v397,v398,v399,(v400:128 word),v401)) else (let v424 = ((word_add (v397:64 word) (v399:64 word)):64 word) in
+    (let v425 = (write (XREG (num_of_int (v24:int))) (v424:64 word) v402) in
+    (v425,v397,v398,v399,(v400:128 word),v401)))) in
+    (v417,v412,v413,v414,(v415:128 word),v416))) in
+    (v388 = t)))) (if (((v24:int) = ((& 31):int)):bool) then (let (v522:64 word) = ((read SP v64):64 word) in
+    (let (v546,v545) = (let v606 = ((FST (SND (SND (SND (SND (read reg_PSTATE v64)))))):2 word) in
+    (if (((v606:2 word) = ((word 0):2 word)):bool) then (let v626 = ((let v623 = ((let v625 = ((read reg_SCTLR_5fread_5f_5f1 v64):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v625)):1 word) in
+    (let v624 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v623 v624))):bool) in
+    (v64,v626)) else (let v616 = ((let v613 = ((let v615 = ((read reg_SCTLR_5fread_5f_5f1 v64):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v615)):1 word) in
+    (let v614 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v613 v614))):bool) in
+    (v64,v616)))) in
+    (sail_hl_result_case (\v646. (INL (one:1))) (\(v575,v574). (let v577 = ((read SP v575):64 word) in
+    (INR (v575,v577,((word 0):32 word),((word 0):128 word),(v22:int))))) (if (v545:bool) then (if ((let v594 = (((let (v597:int) = ((let (v600:int) = ((& (val (v522:64 word))):int) in
+    ((((if ((if (((v600:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v600:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v600:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v600:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v600:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
+    ((iword (v597:int)):64 word)):64 word):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v522:64 word) v594)):bool) then (INL (one:1)) else (INR (v546,v545))) else (INR (v546,v545)))))) else (let v518 = ((read (XREG (num_of_int (v24:int))) v64):64 word) in
+    (INR (v64,v518,((word 0):32 word),((word 0):128 word),(v22:int)))))))))))`;;
+
+(* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
+(* Sail source "Align_bits", "src/prelude.sail:250" *)
+(* Sail source "Align_int declaration", "src/prelude.sail:246" *)
+(* Sail source "Align_int", "src/prelude.sail:247" *)
+(* Sail source "CheckSPAlignment declaration", "src/v8_base.sail:22780" *)
+(* Sail source "CheckSPAlignment", "src/v8_base.sail:22782" *)
+(* Sail source "EL0 global", "src/v8_base.sail:1518" *)
+(* Sail source "Slice_int declaration", "src/prelude.sail:235" *)
+(* Sail source "Slice_int", "src/prelude.sail:236" *)
+(* Sail source "Zeros declaration", "src/prelude.sail:157" *)
+(* Sail source "Zeros", "src/prelude.sail:158" *)
+(* Sail source "__UNKNOWN_integer declaration", "src/prelude.sail:339" *)
+(* Sail source "__UNKNOWN_integer", "src/prelude.sail:339" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "_get_SCTLRType_SA generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_get_SCTLRType_SA0 generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_shl_int_general declaration", "sail/lib/arith.sail:162" *)
+(* Sail source "_shl_int_general", "sail/lib/arith.sail:162" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22967" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22969" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22772" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22776" *)
+(* Sail source "fdiv_int declaration", "sail/lib/arith.sail:198" *)
+(* Sail source "fdiv_int", "sail/lib/arith.sail:198" *)
+(* Sail source "fmod_int declaration", "sail/lib/arith.sail:210" *)
+(* Sail source "fmod_int", "sail/lib/arith.sail:210" *)
+(* Sail source "neq_bits declaration", "sail/lib/vector.sail:79" *)
+(* Sail source "neq_bits", "sail/lib/vector.sail:87" *)
+(* Sail source "neq_int declaration", "sail/lib/flow.sail:77" *)
+(* Sail source "neq_int", "sail/lib/flow.sail:78" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_LD1R64_SIMD_LD1R_E64_NO(t : bitvector(5), n : bitvector(5)) = decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb(t, n, 0b11, 0b0, 0b110, 0b0, 0b0, 0b1, 0b0)|sail_entry}
+HOL parameters: v0 is t, v1 is n.
+*)
+let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE64_5fNO = new_definition
+ `sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE64_5fNO (reg_FlatAccDescASIMD:(armstate,(sail_hl_type_AccessType#2 word#sail_hl_type_SecurityState#bool#bool#bool#bool#bool#bool#sail_hl_type_MemAtomicOp#bool#bool#bool#sail_hl_type_CacheOp#sail_hl_type_CacheOpScope#sail_hl_type_CacheType#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#sail_hl_type_VARange#bool#bool#bool#(sail_hl_type_PARTIDspaceType#16 word#8 word)))component) (reg_PSTATE:(armstate,(1 word#1 word#1 word#1 word#2 word#2 word#1 word))component) (reg_SCTLR_5fread_5f_5f1:(armstate,(64 word))component) (v0:5 word) (v1:5 word) =
+    \(s:armstate) (t:armstate). (?(v47:int). (let (v21:int) = ((& (val (v0:5 word))):int) in
+    (let (v23:int) = ((& (val (v1:5 word))):int) in
+    (let (v68,v65,v66,v67) = (let (v552,v549,v550,v551) = (s,(v47:int),(F:bool),((& 3):int)) in
+    (let v554 = ((& (val ((word 3):2 word))):int) in
+    (v552,v549,(T:bool),v554))) in
+    (sail_hl_result_case (\v563. T) (\(v250,v246,v247,v248,v249). (let (v338,v333,v334,v335,v336,v337) = (let (v394,v389,v390,v391,v392,v393) = (let v397 = ((word_add (v246:64 word) ((word 0):64 word)):64 word) in
+    (let v401 = (read (memory :> (bytes64 (v397:64 word))) v250) in
+    (let v413 = (write (DREG (num_of_int (v249:int))) (v401:64 word) v250) in
+    (let v416 = ((word_add ((word 0):64 word) ((iword ((& 8):int)):64 word)):64 word) in
+    (let v428 = ((let (v422:int) = (((v249:int) + ((& 1):int)):int) in
+    (((v422:int) - ((((& 32):int) * ((((v422:int) div ((& 32):int)):int):int)):int)):int)):int) in
+    (v413,v246,(v401:64 word),v416,(v248:128 word),v428)))))) in
+    (v394,v389,v390,v391,(v392:128 word),v393)) in
+    (v338 = t))) (if (((v23:int) = ((& 31):int)):bool) then (let (v438:64 word) = ((read SP v68):64 word) in
+    (let (v462,v461) = (let v522 = ((FST (SND (SND (SND (SND (read reg_PSTATE v68)))))):2 word) in
+    (if (((v522:2 word) = ((word 0):2 word)):bool) then (let v542 = ((let v539 = ((let v541 = ((read reg_SCTLR_5fread_5f_5f1 v68):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v541)):1 word) in
+    (let v540 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v539 v540))):bool) in
+    (v68,v542)) else (let v532 = ((let v529 = ((let v531 = ((read reg_SCTLR_5fread_5f_5f1 v68):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v531)):1 word) in
+    (let v530 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v529 v530))):bool) in
+    (v68,v532)))) in
+    (sail_hl_result_case (\v562. (INL (one:1))) (\(v491,v490). (let v493 = ((read SP v491):64 word) in
+    (INR (v491,v493,((word 0):64 word),((word 0):128 word),(v21:int))))) (if (v461:bool) then (if ((let v510 = (((let (v513:int) = ((let (v516:int) = ((& (val (v438:64 word))):int) in
+    ((((if ((if (((v516:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v516:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v516:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v516:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v516:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
+    ((iword (v513:int)):64 word)):64 word):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v438:64 word) v510)):bool) then (INL (one:1)) else (INR (v462,v461))) else (INR (v462,v461)))))) else (let v434 = ((read (XREG (num_of_int (v23:int))) v68):64 word) in
+    (INR (v68,v434,((word 0):64 word),((word 0):128 word),(v21:int))))))))))`;;
 
 (* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
 (* Sail source "Align_bits", "src/prelude.sail:250" *)
@@ -597,20 +1535,164 @@ let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE64_5fPOSTI = new_definition
     (v383 = t)))) (if (((v23:int) = ((& 31):int)):bool) then (let (v509:64 word) = ((read SP v63):64 word) in
     (let (v533,v532) = (let v593 = ((FST (SND (SND (SND (SND (read reg_PSTATE v63)))))):2 word) in
     (if (((v593:2 word) = ((word 0):2 word)):bool) then (let v613 = ((let v610 = ((let v612 = ((read reg_SCTLR_5fread_5f_5f1 v63):(64 word)) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f4 v612)):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v612)):1 word) in
     (let v611 = ((word 0):1 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 v610 v611))):bool) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v610 v611))):bool) in
     (v63,v613)) else (let v603 = ((let v600 = ((let v602 = ((read reg_SCTLR_5fread_5f_5f1 v63):(64 word)) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f2 v602)):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v602)):1 word) in
     (let v601 = ((word 0):1 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 v600 v601))):bool) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v600 v601))):bool) in
     (v63,v603)))) in
     (sail_hl_result_case (\v633. (INL (one:1))) (\(v562,v561). (let v564 = ((read SP v562):64 word) in
     (INR (v562,v564,((word 0):64 word),((word 0):128 word),(v21:int))))) (if (v532:bool) then (if ((let v581 = (((let (v584:int) = ((let (v587:int) = ((& (val (v509:64 word))):int) in
     ((((if ((if (((v587:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v587:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v587:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v587:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v587:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
     ((iword (v584:int)):64 word)):64 word):64 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 (v509:64 word) v581)):bool) then (INL (one:1)) else (INR (v533,v532))) else (INR (v533,v532)))))) else (let v505 = ((read (XREG (num_of_int (v23:int))) v63):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v509:64 word) v581)):bool) then (INL (one:1)) else (INR (v533,v532))) else (INR (v533,v532)))))) else (let v505 = ((read (XREG (num_of_int (v23:int))) v63):64 word) in
     (INR (v63,v505,((word 0):64 word),((word 0):128 word),(v21:int))))))))))`;;
+
+(* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
+(* Sail source "Align_bits", "src/prelude.sail:250" *)
+(* Sail source "Align_int declaration", "src/prelude.sail:246" *)
+(* Sail source "Align_int", "src/prelude.sail:247" *)
+(* Sail source "CheckSPAlignment declaration", "src/v8_base.sail:22780" *)
+(* Sail source "CheckSPAlignment", "src/v8_base.sail:22782" *)
+(* Sail source "EL0 global", "src/v8_base.sail:1518" *)
+(* Sail source "Slice_int declaration", "src/prelude.sail:235" *)
+(* Sail source "Slice_int", "src/prelude.sail:236" *)
+(* Sail source "Zeros declaration", "src/prelude.sail:157" *)
+(* Sail source "Zeros", "src/prelude.sail:158" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "_get_SCTLRType_SA generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_get_SCTLRType_SA0 generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_shl_int_general declaration", "sail/lib/arith.sail:162" *)
+(* Sail source "_shl_int_general", "sail/lib/arith.sail:162" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc declaration", "src/instrs64.sail:23037" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc", "src/instrs64.sail:23039" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22772" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22776" *)
+(* Sail source "fdiv_int declaration", "sail/lib/arith.sail:198" *)
+(* Sail source "fdiv_int", "sail/lib/arith.sail:198" *)
+(* Sail source "fmod_int declaration", "sail/lib/arith.sail:210" *)
+(* Sail source "fmod_int", "sail/lib/arith.sail:210" *)
+(* Sail source "neq_bits declaration", "sail/lib/vector.sail:79" *)
+(* Sail source "neq_bits", "sail/lib/vector.sail:87" *)
+(* Sail source "neq_int declaration", "sail/lib/flow.sail:77" *)
+(* Sail source "neq_int", "sail/lib/flow.sail:78" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_LD1R64_SIMD_LD1R_E64_POSTR(t : bitvector(5), n : bitvector(5), m : bitvector(5)) = decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc(t, n, 0b11, 0b0, 0b110, m, 0b0, 0b1, 0b0)|sail_entry}
+HOL parameters: v0 is t, v1 is n, v2 is m.
+*)
+let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE64_5fPOSTR = new_definition
+ `sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE64_5fPOSTR (reg_FlatAccDescASIMD:(armstate,(sail_hl_type_AccessType#2 word#sail_hl_type_SecurityState#bool#bool#bool#bool#bool#bool#sail_hl_type_MemAtomicOp#bool#bool#bool#sail_hl_type_CacheOp#sail_hl_type_CacheOpScope#sail_hl_type_CacheType#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#sail_hl_type_VARange#bool#bool#bool#(sail_hl_type_PARTIDspaceType#16 word#8 word)))component) (reg_PSTATE:(armstate,(1 word#1 word#1 word#1 word#2 word#2 word#1 word))component) (reg_SCTLR_5fread_5f_5f1:(armstate,(64 word))component) (v0:5 word) (v1:5 word) (v2:5 word) =
+    \(s:armstate) (t:armstate). (?(v43:int). (let (v22:int) = ((& (val (v0:5 word))):int) in
+    (let (v24:int) = ((& (val (v1:5 word))):int) in
+    (let (v26:int) = ((& (val (v2:5 word))):int) in
+    (let (v64,v61,v62,v63) = (let (v640,v637,v638,v639) = (s,(v43:int),(F:bool),((& 3):int)) in
+    (let v642 = ((& (val ((word 3):2 word))):int) in
+    (v640,v637,(T:bool),v642))) in
+    (sail_hl_result_case (\v651. T) (\(v246,v242,v243,v244,v245). (let (v334,v329,v330,v331,v332,v333) = (let (v482,v477,v478,v479,v480,v481) = (let v485 = ((word_add (v242:64 word) ((word 0):64 word)):64 word) in
+    (let v489 = (read (memory :> (bytes64 (v485:64 word))) v246) in
+    (let v501 = (write (DREG (num_of_int (v245:int))) (v489:64 word) v246) in
+    (let v504 = ((word_add ((word 0):64 word) ((iword ((& 8):int)):64 word)):64 word) in
+    (let v516 = ((let (v510:int) = (((v245:int) + ((& 1):int)):int) in
+    (((v510:int) - ((((& 32):int) * ((((v510:int) div ((& 32):int)):int):int)):int)):int)):int) in
+    (v501,v242,(v489:64 word),v504,(v244:128 word),v516)))))) in
+    (v482,v477,v478,v479,(v480:128 word),v481)) in
+    (let (v392,v387,v388,v389,v390,v391) = (let (v406,v401,v402,v403,v404,v405) = (if ((let v434 = ((& 31):int) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0 (v26:int) v434)):bool) then (let v437 = ((read (XREG (num_of_int (v26:int))) v334):64 word) in
+    (v334,v329,v330,v437,(v332:128 word),v333)) else (v334,v329,v330,v331,(v332:128 word),v333)) in
+    (let (v421,v416,v417,v418,v419,v420) = (if (((v24:int) = ((& 31):int)):bool) then (let v430 = (write SP ((word_add (v401:64 word) (v403:64 word)):64 word) v406) in
+    (v430,v401,v402,v403,(v404:128 word),v405)) else (let v428 = ((word_add (v401:64 word) (v403:64 word)):64 word) in
+    (let v429 = (write (XREG (num_of_int (v24:int))) (v428:64 word) v406) in
+    (v429,v401,v402,v403,(v404:128 word),v405)))) in
+    (v421,v416,v417,v418,(v419:128 word),v420))) in
+    (v392 = t)))) (if (((v24:int) = ((& 31):int)):bool) then (let (v526:64 word) = ((read SP v64):64 word) in
+    (let (v550,v549) = (let v610 = ((FST (SND (SND (SND (SND (read reg_PSTATE v64)))))):2 word) in
+    (if (((v610:2 word) = ((word 0):2 word)):bool) then (let v630 = ((let v627 = ((let v629 = ((read reg_SCTLR_5fread_5f_5f1 v64):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v629)):1 word) in
+    (let v628 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v627 v628))):bool) in
+    (v64,v630)) else (let v620 = ((let v617 = ((let v619 = ((read reg_SCTLR_5fread_5f_5f1 v64):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v619)):1 word) in
+    (let v618 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v617 v618))):bool) in
+    (v64,v620)))) in
+    (sail_hl_result_case (\v650. (INL (one:1))) (\(v579,v578). (let v581 = ((read SP v579):64 word) in
+    (INR (v579,v581,((word 0):64 word),((word 0):128 word),(v22:int))))) (if (v549:bool) then (if ((let v598 = (((let (v601:int) = ((let (v604:int) = ((& (val (v526:64 word))):int) in
+    ((((if ((if (((v604:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v604:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v604:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v604:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v604:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
+    ((iword (v601:int)):64 word)):64 word):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v526:64 word) v598)):bool) then (INL (one:1)) else (INR (v550,v549))) else (INR (v550,v549)))))) else (let v522 = ((read (XREG (num_of_int (v24:int))) v64):64 word) in
+    (INR (v64,v522,((word 0):64 word),((word 0):128 word),(v22:int)))))))))))`;;
+
+(* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
+(* Sail source "Align_bits", "src/prelude.sail:250" *)
+(* Sail source "Align_int declaration", "src/prelude.sail:246" *)
+(* Sail source "Align_int", "src/prelude.sail:247" *)
+(* Sail source "CheckSPAlignment declaration", "src/v8_base.sail:22780" *)
+(* Sail source "CheckSPAlignment", "src/v8_base.sail:22782" *)
+(* Sail source "EL0 global", "src/v8_base.sail:1518" *)
+(* Sail source "Slice_int declaration", "src/prelude.sail:235" *)
+(* Sail source "Slice_int", "src/prelude.sail:236" *)
+(* Sail source "Zeros declaration", "src/prelude.sail:157" *)
+(* Sail source "Zeros", "src/prelude.sail:158" *)
+(* Sail source "__UNKNOWN_integer declaration", "src/prelude.sail:339" *)
+(* Sail source "__UNKNOWN_integer", "src/prelude.sail:339" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "_get_SCTLRType_SA generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_get_SCTLRType_SA0 generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_shl_int_general declaration", "sail/lib/arith.sail:162" *)
+(* Sail source "_shl_int_general", "sail/lib/arith.sail:162" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22967" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22969" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22772" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22776" *)
+(* Sail source "fdiv_int declaration", "sail/lib/arith.sail:198" *)
+(* Sail source "fdiv_int", "sail/lib/arith.sail:198" *)
+(* Sail source "fmod_int declaration", "sail/lib/arith.sail:210" *)
+(* Sail source "fmod_int", "sail/lib/arith.sail:210" *)
+(* Sail source "neq_bits declaration", "sail/lib/vector.sail:79" *)
+(* Sail source "neq_bits", "sail/lib/vector.sail:87" *)
+(* Sail source "neq_int declaration", "sail/lib/flow.sail:77" *)
+(* Sail source "neq_int", "sail/lib/flow.sail:78" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_LD1R64_SIMD_LD1R_E8_NO(t : bitvector(5), n : bitvector(5)) = decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb(t, n, 0b00, 0b0, 0b110, 0b0, 0b0, 0b1, 0b0)|sail_entry}
+HOL parameters: v0 is t, v1 is n.
+*)
+let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE8_5fNO = new_definition
+ `sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE8_5fNO (reg_FlatAccDescASIMD:(armstate,(sail_hl_type_AccessType#2 word#sail_hl_type_SecurityState#bool#bool#bool#bool#bool#bool#sail_hl_type_MemAtomicOp#bool#bool#bool#sail_hl_type_CacheOp#sail_hl_type_CacheOpScope#sail_hl_type_CacheType#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#sail_hl_type_VARange#bool#bool#bool#(sail_hl_type_PARTIDspaceType#16 word#8 word)))component) (reg_PSTATE:(armstate,(1 word#1 word#1 word#1 word#2 word#2 word#1 word))component) (reg_SCTLR_5fread_5f_5f1:(armstate,(64 word))component) (v0:5 word) (v1:5 word) =
+    \(s:armstate) (t:armstate). (?(v47:int). (let (v21:int) = ((& (val (v0:5 word))):int) in
+    (let (v23:int) = ((& (val (v1:5 word))):int) in
+    (let (v68,v65,v66,v67) = (let (v540,v537,v538,v539) = (s,(v47:int),(F:bool),((& 3):int)) in
+    (let v542 = ((& (val ((word 0):2 word))):int) in
+    (v540,v537,(T:bool),v542))) in
+    (sail_hl_result_case (\v551. T) (\(v238,v234,v235,v236,v237). (let (v326,v321,v322,v323,v324,v325) = (let (v382,v377,v378,v379,v380,v381) = (let v385 = ((word_add (v234:64 word) ((word 0):64 word)):64 word) in
+    (let v389 = (read (memory :> (bytes8 (v385:64 word))) v238) in
+    (let v400 = ((word_duplicate (v389:8 word)):64 word) in
+    (let v401 = (write (DREG (num_of_int (v237:int))) (v400:64 word) v238) in
+    (let v404 = ((word_add ((word 0):64 word) ((iword ((& 1):int)):64 word)):64 word) in
+    (let v416 = ((let (v410:int) = (((v237:int) + ((& 1):int)):int) in
+    (((v410:int) - ((((& 32):int) * ((((v410:int) div ((& 32):int)):int):int)):int)):int)):int) in
+    (v401,v234,(v389:8 word),v404,(v236:128 word),v416))))))) in
+    (v382,v377,v378,v379,(v380:128 word),v381)) in
+    (v326 = t))) (if (((v23:int) = ((& 31):int)):bool) then (let (v426:64 word) = ((read SP v68):64 word) in
+    (let (v450,v449) = (let v510 = ((FST (SND (SND (SND (SND (read reg_PSTATE v68)))))):2 word) in
+    (if (((v510:2 word) = ((word 0):2 word)):bool) then (let v530 = ((let v527 = ((let v529 = ((read reg_SCTLR_5fread_5f_5f1 v68):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v529)):1 word) in
+    (let v528 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v527 v528))):bool) in
+    (v68,v530)) else (let v520 = ((let v517 = ((let v519 = ((read reg_SCTLR_5fread_5f_5f1 v68):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v519)):1 word) in
+    (let v518 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v517 v518))):bool) in
+    (v68,v520)))) in
+    (sail_hl_result_case (\v550. (INL (one:1))) (\(v479,v478). (let v481 = ((read SP v479):64 word) in
+    (INR (v479,v481,((word 0):8 word),((word 0):128 word),(v21:int))))) (if (v449:bool) then (if ((let v498 = (((let (v501:int) = ((let (v504:int) = ((& (val (v426:64 word))):int) in
+    ((((if ((if (((v504:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v504:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v504:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v504:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v504:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
+    ((iword (v501:int)):64 word)):64 word):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v426:64 word) v498)):bool) then (INL (one:1)) else (INR (v450,v449))) else (INR (v450,v449)))))) else (let v422 = ((read (XREG (num_of_int (v23:int))) v68):64 word) in
+    (INR (v68,v422,((word 0):8 word),((word 0):128 word),(v21:int))))))))))`;;
 
 (* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
 (* Sail source "Align_bits", "src/prelude.sail:250" *)
@@ -670,62 +1752,218 @@ let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE8_5fPOSTI = new_definition
     (v371 = t)))) (if (((v23:int) = ((& 31):int)):bool) then (let (v497:64 word) = ((read SP v63):64 word) in
     (let (v521,v520) = (let v581 = ((FST (SND (SND (SND (SND (read reg_PSTATE v63)))))):2 word) in
     (if (((v581:2 word) = ((word 0):2 word)):bool) then (let v601 = ((let v598 = ((let v600 = ((read reg_SCTLR_5fread_5f_5f1 v63):(64 word)) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f4 v600)):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v600)):1 word) in
     (let v599 = ((word 0):1 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 v598 v599))):bool) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v598 v599))):bool) in
     (v63,v601)) else (let v591 = ((let v588 = ((let v590 = ((read reg_SCTLR_5fread_5f_5f1 v63):(64 word)) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f2 v590)):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v590)):1 word) in
     (let v589 = ((word 0):1 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 v588 v589))):bool) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v588 v589))):bool) in
     (v63,v591)))) in
     (sail_hl_result_case (\v621. (INL (one:1))) (\(v550,v549). (let v552 = ((read SP v550):64 word) in
     (INR (v550,v552,((word 0):8 word),((word 0):128 word),(v21:int))))) (if (v520:bool) then (if ((let v569 = (((let (v572:int) = ((let (v575:int) = ((& (val (v497:64 word))):int) in
     ((((if ((if (((v575:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v575:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v575:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v575:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v575:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
     ((iword (v572:int)):64 word)):64 word):64 word) in
-    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3 (v497:64 word) v569)):bool) then (INL (one:1)) else (INR (v521,v520))) else (INR (v521,v520)))))) else (let v493 = ((read (XREG (num_of_int (v23:int))) v63):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v497:64 word) v569)):bool) then (INL (one:1)) else (INR (v521,v520))) else (INR (v521,v520)))))) else (let v493 = ((read (XREG (num_of_int (v23:int))) v63):64 word) in
     (INR (v63,v493,((word 0):8 word),((word 0):128 word),(v21:int))))))))))`;;
+
+(* Sail source "Align_bits declaration", "src/prelude.sail:249" *)
+(* Sail source "Align_bits", "src/prelude.sail:250" *)
+(* Sail source "Align_int declaration", "src/prelude.sail:246" *)
+(* Sail source "Align_int", "src/prelude.sail:247" *)
+(* Sail source "CheckSPAlignment declaration", "src/v8_base.sail:22780" *)
+(* Sail source "CheckSPAlignment", "src/v8_base.sail:22782" *)
+(* Sail source "EL0 global", "src/v8_base.sail:1518" *)
+(* Sail source "Slice_int declaration", "src/prelude.sail:235" *)
+(* Sail source "Slice_int", "src/prelude.sail:236" *)
+(* Sail source "Zeros declaration", "src/prelude.sail:157" *)
+(* Sail source "Zeros", "src/prelude.sail:158" *)
+(* Sail source "__id declaration", "corelib.sail:49" *)
+(* Sail source "__id", "corelib.sail:51" *)
+(* Sail source "_get_SCTLRType_SA generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_get_SCTLRType_SA0 generated from type SCTLRType", "src/v8_base.sail:1231" *)
+(* Sail source "_shl_int_general declaration", "sail/lib/arith.sail:162" *)
+(* Sail source "_shl_int_general", "sail/lib/arith.sail:162" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc declaration", "src/instrs64.sail:23037" *)
+(* Sail source "decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc", "src/instrs64.sail:23039" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb declaration", "src/instrs64.sail:22772" *)
+(* Sail source "execute_aarch64_instrs_memory_vector_single_no_wb", "src/instrs64.sail:22776" *)
+(* Sail source "fdiv_int declaration", "sail/lib/arith.sail:198" *)
+(* Sail source "fdiv_int", "sail/lib/arith.sail:198" *)
+(* Sail source "fmod_int declaration", "sail/lib/arith.sail:210" *)
+(* Sail source "fmod_int", "sail/lib/arith.sail:210" *)
+(* Sail source "neq_bits declaration", "sail/lib/vector.sail:79" *)
+(* Sail source "neq_bits", "sail/lib/vector.sail:87" *)
+(* Sail source "neq_int declaration", "sail/lib/flow.sail:77" *)
+(* Sail source "neq_int", "sail/lib/flow.sail:78" *)
+(* Selected Sail call, from the instruction table:
+{sail_entry|arm_LD1R64_SIMD_LD1R_E8_POSTR(t : bitvector(5), n : bitvector(5), m : bitvector(5)) = decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc(t, n, 0b00, 0b0, 0b110, m, 0b0, 0b1, 0b0)|sail_entry}
+HOL parameters: v0 is t, v1 is n, v2 is m.
+*)
+let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE8_5fPOSTR = new_definition
+ `sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE8_5fPOSTR (reg_FlatAccDescASIMD:(armstate,(sail_hl_type_AccessType#2 word#sail_hl_type_SecurityState#bool#bool#bool#bool#bool#bool#sail_hl_type_MemAtomicOp#bool#bool#bool#sail_hl_type_CacheOp#sail_hl_type_CacheOpScope#sail_hl_type_CacheType#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#bool#sail_hl_type_VARange#bool#bool#bool#(sail_hl_type_PARTIDspaceType#16 word#8 word)))component) (reg_PSTATE:(armstate,(1 word#1 word#1 word#1 word#2 word#2 word#1 word))component) (reg_SCTLR_5fread_5f_5f1:(armstate,(64 word))component) (v0:5 word) (v1:5 word) (v2:5 word) =
+    \(s:armstate) (t:armstate). (?(v43:int). (let (v22:int) = ((& (val (v0:5 word))):int) in
+    (let (v24:int) = ((& (val (v1:5 word))):int) in
+    (let (v26:int) = ((& (val (v2:5 word))):int) in
+    (let (v64,v61,v62,v63) = (let (v628,v625,v626,v627) = (s,(v43:int),(F:bool),((& 3):int)) in
+    (let v630 = ((& (val ((word 0):2 word))):int) in
+    (v628,v625,(T:bool),v630))) in
+    (sail_hl_result_case (\v639. T) (\(v234,v230,v231,v232,v233). (let (v322,v317,v318,v319,v320,v321) = (let (v470,v465,v466,v467,v468,v469) = (let v473 = ((word_add (v230:64 word) ((word 0):64 word)):64 word) in
+    (let v477 = (read (memory :> (bytes8 (v473:64 word))) v234) in
+    (let v488 = ((word_duplicate (v477:8 word)):64 word) in
+    (let v489 = (write (DREG (num_of_int (v233:int))) (v488:64 word) v234) in
+    (let v492 = ((word_add ((word 0):64 word) ((iword ((& 1):int)):64 word)):64 word) in
+    (let v504 = ((let (v498:int) = (((v233:int) + ((& 1):int)):int) in
+    (((v498:int) - ((((& 32):int) * ((((v498:int) div ((& 32):int)):int):int)):int)):int)):int) in
+    (v489,v230,(v477:8 word),v492,(v232:128 word),v504))))))) in
+    (v470,v465,v466,v467,(v468:128 word),v469)) in
+    (let (v380,v375,v376,v377,v378,v379) = (let (v394,v389,v390,v391,v392,v393) = (if ((let v422 = ((& 31):int) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0 (v26:int) v422)):bool) then (let v425 = ((read (XREG (num_of_int (v26:int))) v322):64 word) in
+    (v322,v317,v318,v425,(v320:128 word),v321)) else (v322,v317,v318,v319,(v320:128 word),v321)) in
+    (let (v409,v404,v405,v406,v407,v408) = (if (((v24:int) = ((& 31):int)):bool) then (let v418 = (write SP ((word_add (v389:64 word) (v391:64 word)):64 word) v394) in
+    (v418,v389,v390,v391,(v392:128 word),v393)) else (let v416 = ((word_add (v389:64 word) (v391:64 word)):64 word) in
+    (let v417 = (write (XREG (num_of_int (v24:int))) (v416:64 word) v394) in
+    (v417,v389,v390,v391,(v392:128 word),v393)))) in
+    (v409,v404,v405,v406,(v407:128 word),v408))) in
+    (v380 = t)))) (if (((v24:int) = ((& 31):int)):bool) then (let (v514:64 word) = ((read SP v64):64 word) in
+    (let (v538,v537) = (let v598 = ((FST (SND (SND (SND (SND (read reg_PSTATE v64)))))):2 word) in
+    (if (((v598:2 word) = ((word 0):2 word)):bool) then (let v618 = ((let v615 = ((let v617 = ((read reg_SCTLR_5fread_5f_5f1 v64):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5 v617)):1 word) in
+    (let v616 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v615 v616))):bool) in
+    (v64,v618)) else (let v608 = ((let v605 = ((let v607 = ((read reg_SCTLR_5fread_5f_5f1 v64):(64 word)) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3 v607)):1 word) in
+    (let v606 = ((word 0):1 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 v605 v606))):bool) in
+    (v64,v608)))) in
+    (sail_hl_result_case (\v638. (INL (one:1))) (\(v567,v566). (let v569 = ((read SP v567):64 word) in
+    (INR (v567,v569,((word 0):8 word),((word 0):128 word),(v22:int))))) (if (v537:bool) then (if ((let v586 = (((let (v589:int) = ((let (v592:int) = ((& (val (v514:64 word))):int) in
+    ((((if ((if (((v592:int) > ((& 0):int)):bool) then ((((& 16):int) < ((& 0):int)):bool) else F):bool) then ((((if ((((v592:int) - ((& 1):int)):int) < (& 0)) then (-- ((-- (((v592:int) - ((& 1):int)):int)) div ((& 16):int))) else ((((v592:int) - ((& 1):int)):int) div ((& 16):int))):int) - ((& 1):int)):int) else (((v592:int) div ((& 16):int)):int)):int) * ((& 16):int)):int)):int) in
+    ((iword (v589:int)):64 word)):64 word):64 word) in
+    (sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4 (v514:64 word) v586)):bool) then (INL (one:1)) else (INR (v538,v537))) else (INR (v538,v537)))))) else (let v510 = ((read (XREG (num_of_int (v24:int))) v64):64 word) in
+    (INR (v64,v510,((word 0):8 word),((word 0):128 word),(v22:int)))))))))))`;;
 
 (* Rebind each root's OCaml name to a theorem that the kernel derives
    from its definition, with the shared definitions above unfolded and
    numerals reduced. Proofs that use the name get this theorem; the
    constant is unchanged. *)
+let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE16_5fNO = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE16_5fNO);;
 let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE16_5fPOSTI = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f6; sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f5; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f4; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f1; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f0] sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE16_5fPOSTI);;
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE16_5fPOSTI);;
+let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE16_5fPOSTR = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE16_5fPOSTR);;
+let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE32_5fNO = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE32_5fNO);;
 let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE32_5fPOSTI = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f6; sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f5; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f4; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f1; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f0] sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE32_5fPOSTI);;
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE32_5fPOSTI);;
+let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE32_5fPOSTR = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE32_5fPOSTR);;
+let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE64_5fNO = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE64_5fNO);;
 let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE64_5fPOSTI = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f6; sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f5; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f4; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f1; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f0] sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE64_5fPOSTI);;
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE64_5fPOSTI);;
+let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE64_5fPOSTR = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE64_5fPOSTR);;
+let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE8_5fNO = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE8_5fNO);;
 let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE8_5fPOSTI = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f6; sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f5; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f4; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f1; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f0] sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE8_5fPOSTI);;
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE8_5fPOSTI);;
+let sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE8_5fPOSTR = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R128_5fSIMD_5fLD1R_5fE8_5fPOSTR);;
+let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE16_5fNO = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE16_5fNO);;
 let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE16_5fPOSTI = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f6; sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f5; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f4; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f1; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f0] sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE16_5fPOSTI);;
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE16_5fPOSTI);;
+let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE16_5fPOSTR = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE16_5fPOSTR);;
+let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE32_5fNO = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE32_5fNO);;
 let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE32_5fPOSTI = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f6; sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f5; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f4; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f1; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f0] sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE32_5fPOSTI);;
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE32_5fPOSTI);;
+let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE32_5fPOSTR = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE32_5fPOSTR);;
+let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE64_5fNO = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE64_5fNO);;
 let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE64_5fPOSTI = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f6; sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f5; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f4; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f1; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f0] sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE64_5fPOSTI);;
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE64_5fPOSTI);;
+let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE64_5fPOSTR = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE64_5fPOSTR);;
+let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE8_5fNO = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE8_5fNO);;
 let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE8_5fPOSTI = CONV_RULE
 (DEPTH_CONV (DIMINDEX_CONV ORELSEC
 GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
 CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
-(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f6; sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f5; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f4; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f1; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f0] sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE8_5fPOSTI);;
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE8_5fPOSTI);;
+let sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE8_5fPOSTR = CONV_RULE
+(DEPTH_CONV (DIMINDEX_CONV ORELSEC
+GEN_REWRITE_CONV I [NUM_OF_INT_OF_NUM] ORELSEC
+CHANGED_CONV NUM_RED_CONV ORELSEC INT_RED_CONV))
+(REWRITE_RULE [sail_hl_shared_arm_2dmemory_2dreplicate_Zeros_5f6; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA0_5f5; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fbits_5f4; sail_hl_shared_arm_2dmemory_2dreplicate__5fget_5fSCTLRType_5fSA_5f3; sail_hl_shared_arm_2dmemory_2dreplicate__5f_5fid_5f2; sail_hl_shared_arm_2dmemory_2dreplicate__5fshl_5fint_5fgeneral_5f1; sail_hl_shared_arm_2dmemory_2dreplicate_neq_5fint_5f0] sail_hl_arm_5fLD1R64_5fSIMD_5fLD1R_5fE8_5fPOSTR);;

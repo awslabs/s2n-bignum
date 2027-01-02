@@ -42,5 +42,15 @@ let SAIL_HL_ARM_RET_EQ = prove
   SAIL_HL_ARM_BRANCH_UNCONDITIONAL_TAC [sail_hl_arm_5fRET; arm_RET]);;
 sail_hl_report ("SAIL_HL_ARM_RET_EQ", SAIL_HL_ARM_RET_EQ);;
 
+(* BR reads InGuardedPage to select the excluded BTypeNext metadata.
+   Either value has the same effect on the ordinary architectural state. *)
+let SAIL_HL_ARM_BR_EQ = prove
+ (`!guarded_page:(armstate,bool)component. !register:5 word. !s t:armstate.
+   sail_hl_without_events events (sail_hl_arm_5fBR guarded_page register) s t <=>
+   sail_hl_without_events events (arm_BR (XREG' register)) s t`,
+  SAIL_HL_ARM_BRANCH_UNCONDITIONAL_TAC [sail_hl_arm_5fBR; arm_BR] THEN
+  (REFL_TAC ORELSE PRINT_GOAL_TAC));;
+sail_hl_report ("SAIL_HL_ARM_BR_EQ", SAIL_HL_ARM_BR_EQ);;
+
 check_axioms ();;
 print_endline "SAIL_HOL_LIGHT_ARM_BRANCH_BASIC_PROOFS_OK";;

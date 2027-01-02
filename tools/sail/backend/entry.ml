@@ -100,7 +100,7 @@ type acquired_selection = {
               1, sail_sign_extend(temp_rip, 64), ...)
    whose address arguments are computed from the instruction state.
 
-   With input_size the single argument of the replaced call is evaluated
+   With input_size the single argument to input_function is evaluated
    once and must equal that number, and the supplied input has the call's
    type at that argument. shina's PUSH imm (68) fetches
      fetch(if os == 16 then 2 else 4)
@@ -877,6 +877,8 @@ let lifted_definitions (state : Interactive.State.istate) lift =
     p_id = (fun id -> remember id; P_id id);
     p_as = (fun (pat, id) -> remember id; P_as (pat, id))} in
   ignore (Rewriter.fold_pat pat_alg pat);
+  let input_size callee =
+    if string_of_id callee = lift.input_function then lift.input_size else None in
   let matches = ref [] in
   let contains_input exp =
     let found = ref false in
@@ -889,10 +891,11 @@ let lifted_definitions (state : Interactive.State.istate) lift =
     match aux with
     | E_app (callee, arguments)
         when List.mem (string_of_id callee) (input_functions lift) ->
-        if not lift.evaluate_arguments && lift.input_size = None &&
+        let size = input_size callee in
+        if not lift.evaluate_arguments && size = None &&
            not (List.for_all literal_input_argument arguments) then
           fail (exp_loc exp) "input call arguments must be literals";
-        if lift.input_size <> None && List.length arguments <> 1 then
+        if size <> None && List.length arguments <> 1 then
           fail (exp_loc exp) "a sized input call requires one argument";
         matches := exp :: !matches;
         exp
@@ -946,13 +949,15 @@ let lifted_definitions (state : Interactive.State.istate) lift =
     let parameter = fresh 0 in
     let input = mk_id ~loc parameter in
     remember input;
-    let input_type = match lift.input_size, matched with
-      | None, _ -> Type_check.typ_of matched
-      | Some size, E_aux (E_app (callee, _), _) ->
+    let callee = match matched with
+      | E_aux (E_app (callee, _), _) -> callee
+      | _ -> assert false in
+    let input_type = match input_size callee with
+      | None -> Type_check.typ_of matched
+      | Some size ->
           (* The type of the same callee applied to the literal size. *)
           Type_check.typ_of (Type_check.infer_exp (Type_check.env_of matched)
-            (mk_exp (E_app (callee, [mk_lit_exp (L_num (Big_int.of_int size))]))))
-      | Some _, _ -> assert false in
+            (mk_exp (E_app (callee, [mk_lit_exp (L_num (Big_int.of_int size))])))) in
     if not (KidSet.subset (tyvars_of_typ input_type) bound) then
       fail (exp_loc matched) "input type has an unbound source type witness";
     let original = original_call matched in
@@ -977,7 +982,7 @@ let lifted_definitions (state : Interactive.State.istate) lift =
             lift.expected_inputs = 1 || source_span exp = source_span matched)
             inputs in
           let supplied = E_aux (E_id input, annotation) in
-          (match lift.input_size, arguments with
+          (match input_size callee, arguments with
           | Some size, [argument] ->
               let rec size_name index =
                 let name = "__hol_size" ^ string_of_int index in

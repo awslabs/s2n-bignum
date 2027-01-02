@@ -43,12 +43,13 @@ such as `sail_hl_arm_5fSMULL_5fVEC128E8`, in
 | `arm-aes` | `AESE`, `AESD`, `AESMC`, `AESIMC` |
 | `arm-bitfield` | `BFM`, `SBFM`, `UBFM`, `ASR`, `LSR`, `LSL` |
 | `arm-branch-absolute-execute` | `BL_ABSOLUTE` |
-| `arm-branch-basic` | `B`, `BL`, `RET` |
+| `arm-branch-basic` | `B`, `BL`, `RET`, `BR` |
 | `arm-branch-conditional` | `Bcond`, `BEQ`, `BNE`, `BCS`, `BHS`, `BCC`, `BLO`, `BMI`, `BPL`, `BVS`, `BVC`, `BHI`, `BLS`, `BGE`, `BLT`, `BGT`, `BLE`, `BAL`, `BNV`, `CBZ`, `CBNZ`, `TBZ`, `TBNZ` |
 | `arm-carry` | `ADC`, `ADCS`, `SBC`, `SBCS`, `NGC`, `NGCS` |
 | `arm-compare` | `CCMN`, `CCMP` |
 | `arm-count` | `CLZ` |
 | `arm-crypto-bitwise` | `EOR3`, `BCAX`, `RAX1`, `XAR` |
+| `arm-divide` | `UDIV` |
 | `arm-extract` | `EXTR`, `ROR` |
 | `arm-fp-select` | `FCSEL` |
 | `arm-hints` | `NOP`, `BTI` |
@@ -57,24 +58,26 @@ such as `sail_hl_arm_5fSMULL_5fVEC128E8`, in
 | `arm-memory-lane` | `LD1_LANE`, `ST1_LANE` |
 | `arm-memory-pair` | `LDP`, `STP` |
 | `arm-memory-replicate` | `LD1R` |
-| `arm-memory-single` | `LDR`, `STR`, `LDRB`, `STRB`, `LDRH`, `STRH`, `LDRSB`, `LDRSH` |
+| `arm-memory-single` | `LDR`, `STR`, `LDRB`, `STRB`, `LDRH`, `STRH`, `LDRSB`, `LDRSH`, `LDRSW` |
 | `arm-memory-structure2` | `LD2`, `ST2` |
 | `arm-memory-structure3` | `LD3`, `ST3` |
+| `arm-memory-structure4` | `LD4`, `ST4` |
 | `arm-memory-three` | `LDP3`, `STP3` |
 | `arm-move` | `MOVK`, `MOVN`, `MOVZ` |
 | `arm-multiply` | `MADD`, `MSUB`, `MUL`, `MNEG` |
 | `arm-multiply-high` | `SMULH`, `UMULH` |
-| `arm-multiply-long` | `UMADDL`, `UMSUBL`, `UMULL`, `UMNEGL` |
+| `arm-multiply-long` | `UMADDL`, `UMSUBL`, `UMULL`, `UMNEGL`, `SMADDL`, `SMSUBL`, `SMULL`, `SMNEGL` |
 | `arm-reverse` | `REV` |
 | `arm-select` | `CSEL`, `CSINC`, `CSINV`, `CSNEG`, `CINC`, `CINV`, `CNEG`, `CSET`, `CSETM` |
 | `arm-sha2` | `SHA256H`, `SHA256H2`, `SHA256SU0`, `SHA256SU1`, `SHA512H`, `SHA512H2`, `SHA512SU0`, `SHA512SU1` |
 | `arm-shift` | `LSLV`, `LSRV`, `ASRV`, `RORV` |
 | `arm-vector-abs` | `ABS_VEC` |
+| `arm-vector-add-high-narrow` | `ADDHN`, `ADDHN2`, `RADDHN`, `RADDHN2` |
 | `arm-vector-add-long-reduce` | `UADDLV` |
 | `arm-vector-add-reduce` | `ADDV` |
 | `arm-vector-addsub` | `ADD_VEC`, `SUB_VEC` |
 | `arm-vector-addsub-widen` | `SSUBL`, `SSUBL2`, `USUBL`, `USUBL2`, `SADDW`, `SADDW2`, `SSUBW`, `SSUBW2`, `USUBW`, `USUBW2` |
-| `arm-vector-compare` | `CMGT_VEC`, `CMHI_VEC`, `CMGE_VEC`, `CMLE_VEC_ZERO` |
+| `arm-vector-compare` | `CMGT_VEC`, `CMHI_VEC`, `CMGE_VEC`, `CMLE_VEC_ZERO`, `CMHS_VEC`, `CMTST_VEC` |
 | `arm-vector-count` | `CNT` |
 | `arm-vector-doubling` | `SQDMULH_VEC`, `SQRDMULH_VEC` |
 | `arm-vector-duplicate-element` | `DUP_ELEM` |
@@ -84,7 +87,7 @@ such as `sail_hl_arm_5fSMULL_5fVEC128E8`, in
 | `arm-vector-fpbits` | `FMOV_FtoI`, `FMOV_ItoF` |
 | `arm-vector-insert` | `INS`, `INS_GEN` |
 | `arm-vector-left-shift` | `SHL_VEC` |
-| `arm-vector-logical` | `AND_VEC`, `BIC_VEC`, `ORR_VEC`, `EOR_VEC`, `BIT`, `BIF`, `MOV_VEC` |
+| `arm-vector-logical` | `AND_VEC`, `BIC_VEC`, `ORR_VEC`, `EOR_VEC`, `BIT`, `BIF`, `BSL`, `MOV_VEC` |
 | `arm-vector-max-reduce` | `UMAXV` |
 | `arm-vector-minmax` | `SMAX_VEC`, `UMAX_VEC`, `UMIN_VEC` |
 | `arm-vector-move` | `MOVI` |
@@ -94,15 +97,16 @@ such as `sail_hl_arm_5fSMULL_5fVEC128E8`, in
 | `arm-vector-narrow` | `XTN`, `XTN2` |
 | `arm-vector-pair-add-accumulate-long` | `UADALP` |
 | `arm-vector-pair-add-long` | `UADDLP` |
+| `arm-vector-pair-add` | `ADDP_VEC` |
 | `arm-vector-poly` | `PMULL_VEC`, `PMULL2_VEC` |
 | `arm-vector-polynomial-multiply` | `PMUL_VEC` |
 | `arm-vector-reverse` | `REV32_VEC`, `REV64_VEC` |
-| `arm-vector-right-shift` | `USHR_VEC`, `SSHR_VEC`, `SRSHR_VEC`, `USRA_VEC` |
+| `arm-vector-right-shift` | `USHR_VEC`, `SSHR_VEC`, `SRSHR_VEC`, `USRA_VEC`, `URSHR_VEC` |
 | `arm-vector-round-halving` | `URHADD_VEC` |
 | `arm-vector-saturating-narrow` | `SQSHRUN`, `SQSHRUN2`, `SQRSHRUN`, `SQRSHRUN2` |
 | `arm-vector-shift-insert` | `SLI_VEC`, `SRI_VEC` |
 | `arm-vector-shift-narrow` | `SHRN`, `SHRN2`, `RSHRN`, `RSHRN2` |
-| `arm-vector-table` | `TBL`, `TBL2`, `TBL3` |
+| `arm-vector-table` | `TBL`, `TBL2`, `TBL3`, `TBL4` |
 | `arm-vector-trn` | `TRN1`, `TRN2` |
 | `arm-vector-umov` | `UMOV` |
 | `arm-vector-uzp` | `UZP1`, `UZP2` |
@@ -161,8 +165,11 @@ them as the decoder does:
 - **MOVEWIDE**: MOVN, MOVZ, MOVK; imm16 at position 0 or 16 (W32) or 0,
   16, 32 or 48 (X64). MOVK keeps the other bits.
 - **MUL**: G; MADD, MSUB; MUL and MNEG with accumulator register 31.
-- **MULLONG**: UMADDL, UMSUBL with an X64 accumulator and W32 sources;
-  UMULL and UMNEGL with accumulator XZR.
+- **MULLONG**: UMADDL, UMSUBL, SMADDL and SMSUBL with an X64
+  accumulator and W32 sources. UMULL, UMNEGL, SMULL and SMNEGL use XZR
+  as the accumulator.
+- **DIVIDE**: UDIV at W32 and X64, including a zero divisor. The
+  comparison omits events.
 - **MULHIGH**: SMULH, UMULH, X64.
 - **COUNT, REVERSE**: G; CLZ, REV.
 - **PCREL**: ADR and ADRP, X64, signed imm21; ADRP shifts it by 12 and
@@ -170,8 +177,8 @@ them as the decoder does:
 - **BRANCH**: B and BL with signed imm26 times four; B.cond with signed
   imm19 times four, all sixteen conditions and the eighteen alias names
   (BEQ to BNV); CBZ and CBNZ at W32 and X64; TBZ and TBNZ with bits 0 to
-  31 at W32 and 32 to 63 at X64, signed imm14 times four; RET with an X
-  register and no PAC. Taken and not-taken paths compare through
+  31 at W32 and 32 to 63 at X64, signed imm14 times four; BR and RET with an X
+  register. RET selects the encoding without pointer authentication. Taken and not-taken paths compare through
   `sail_hl_without_events`. The statements read Sail's `_PC` as HOL `PC` minus 4
   ([interpretations](BACKEND.md#interpretations)).
 - **ABSOLUTE**: `arm_BL_ABSOLUTE` is an s2n-bignum helper for a BL to an
@@ -191,9 +198,8 @@ safety guard and compares through `sail_hl_without_events`.
   CMGT, CMHI, CMGE, CMLE (zero), USHL, TRN1, TRN2, ZIP1, ZIP2 and the
   shifts below. **U3** omits E64: MUL, MLA, MLS, SMAX, UMAX, UMIN,
   URHADD. Most D64 results clear the upper half of the Q register.
-- **REV, CNT**: REV32 at Q128 with E8 and E16, REV64 at Q128 with E8 to
-  E32; CNT at D64 and Q128.
-- **BITS**: AND, BIC, ORR, EOR, BIT, BIF and MOV at D64 and Q128 without
+- **REV, CNT**: REV32 at Q128 with E8 and E16, REV64 at D64 and Q128 with E8 to E32; CNT at D64 and Q128.
+- **BITS**: AND, BIC, ORR, EOR, BIT, BIF, BSL and MOV at D64 and Q128 without
   lanes. BIC_VEC also has a modified-immediate form with 16-bit lanes
   shifted by 0 or 8, and ORR_VEC one with 32-bit lanes and shift 0.
 - **DUP**: D64 and Q128, E8 to E64, except E64 at D64. DUP_ELEM selects
@@ -202,15 +208,15 @@ safety guard and compares through `sail_hl_without_events`.
 - **INSERT**: Q128, E8 to E64, every destination and source lane; INS_GEN
   reads a W register for E8 to E32 and an X register for E64. The other
   lanes are kept.
-- **UMOV**: lane 32 to a W register and lane 64 to an X register, every
-  lane index; s2n-bignum's decoder has no 8- or 16-bit form.
+- **UMOV**: an 8-, 16- or 32-bit lane to a W register and a 64-bit lane
+  to an X register, with every legal lane index.
 - **FPBITS**: FCSEL at 32 and 64 bits, all sixteen conditions,
   zero-extended into Q128; FMOV_FtoI from the low 32 bits to W32 and
-  from the low or high 64 bits to X64; FMOV_ItoF from X64 to the low or
-  high 64 bits. These move bits; no floating-point arithmetic is
+  from the low or high 64 bits to X64; FMOV_ItoF from W32 to the low 32 bits or from X64 to the low or high
+  64 bits. These move bits; no floating-point arithmetic is
   compared.
 - **EXT**: D64 by 0 to 7 bytes, Q128 by 0 to 15.
-- **MODIMM**: MOVI at D64 and Q128 takes the expanded 64-bit immediate,
+- **MODIMM**: MOVI and MVNI at D64 and Q128 take the expanded 64-bit immediate,
   as `arm_MOVI` does, for every value. This includes every encodable
   pattern but does not cover `AdvSIMDExpandImm`.
 - **MULV**: MLA, MLS, MUL at U3, and by element with E16 and E32.
@@ -225,7 +231,7 @@ safety guard and compares through `sail_hl_without_events`.
   ([ARM-DISCREPANCIES.md](ARM-DISCREPANCIES.md#saturation)).
 - **SHLEFT**: U; SHL and SLI with immediate 0 to lane width minus 1.
   SHL also has the scalar `SHL Dd, Dn, #amount`, its VEC64E64 form.
-  **SHRIGHT**: U; SSHR, SRSHR, USHR, USRA and SRI with immediate 1 to lane
+  **SHRIGHT**: U; SSHR, SRSHR, URSHR, USHR, USRA and SRI with immediate 1 to lane
   width.
 - **SHLONG**: SSHLL and USHLL, low or high source half, immediate 0 to
   narrow lane width minus 1.

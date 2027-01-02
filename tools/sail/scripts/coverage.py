@@ -122,6 +122,9 @@ ARM_BRANCH_BASIC_PROFILES = {
     "RET": (
         {"width": 64, "form": "encoded-register5", "suffix": "",
          "argument_types": ("5 word",)},),
+    "BR": (
+        {"width": 64, "form": "encoded-register5", "suffix": "",
+         "argument_types": ("(armstate,bool)component", "5 word")},),
 }
 ARM_VECTOR_SHIFT_SIGNATURES = {
     "*": {
@@ -158,9 +161,9 @@ ARM_FAMILIES = {
                  "argument_types": (ARM_FPCR_READ_COMPONENT, "5 word", "5 word")}
                 for width, part in ((32, "LO"), (64, "LO"), (64, "HI"))),
             "FMOV_ItoF": tuple(
-                {"width": 64, "form": part, "suffix": "64_" + part,
+                {"width": width, "form": part, "suffix": f"{width}_{part}",
                  "argument_types": (ARM_FPCR_READ_COMPONENT, "5 word", "5 word")}
-                for part in ("LO", "HI")),
+                for width, part in ((32, "LO"), (64, "LO"), (64, "HI"))),
         },
     },
     "vector-poly": {
@@ -207,7 +210,7 @@ ARM_FAMILIES = {
                 for form, width in (("E8", 3), ("E16", 4), ("E32", 5))}},
     },
     "vector-table": {
-        "instructions": ("TBL", "TBL2", "TBL3"),
+        "instructions": ("TBL", "TBL2", "TBL3", "TBL4"),
         "root_prefix": "arm_",
         "required_widths": (64, 128),
         "required_forms": ("complete-byte-indices-consecutive-q-tables",),
@@ -323,12 +326,12 @@ ARM_FAMILIES = {
         },
     },
     "branch-basic": {
-        "instructions": ("B", "BL", "RET"),
+        "instructions": ("B", "BL", "RET", "BR"),
         "root_prefix": "arm_",
         "profiles_by_instruction": ARM_BRANCH_BASIC_PROFILES,
     },
     "vector-right-shift": {
-        "instructions": ("USHR_VEC", "SSHR_VEC", "SRSHR_VEC", "USRA_VEC"),
+        "instructions": ("USHR_VEC", "SSHR_VEC", "SRSHR_VEC", "USRA_VEC", "URSHR_VEC"),
         "root_prefix": "arm_",
         "required_widths": (64, 128),
         "required_forms": ARM_VECTOR_ELEMENT_FORMS,
@@ -398,13 +401,25 @@ ARM_FAMILIES = {
             for name in ("MADD", "MSUB", "MUL", "MNEG")},
     },
     "multiply-long": {
-        "instructions": ("UMADDL", "UMSUBL", "UMULL", "UMNEGL"),
+        "instructions": (
+            "UMADDL", "UMSUBL", "UMULL", "UMNEGL",
+            "SMADDL", "SMSUBL", "SMULL", "SMNEGL"),
         "root_prefix": "arm_",
         "required_widths": (64,),
         "required_forms": ("w32-multiplicands-x64-accumulator",),
         "signatures": {
-            name: {"64": ("5 word",) * (4 if name in ("UMADDL", "UMSUBL") else 3)}
-            for name in ("UMADDL", "UMSUBL", "UMULL", "UMNEGL")},
+            name: {"64": ("5 word",) * (
+                4 if name in ("UMADDL", "UMSUBL", "SMADDL", "SMSUBL") else 3)}
+            for name in ("UMADDL", "UMSUBL", "UMULL", "UMNEGL",
+                         "SMADDL", "SMSUBL", "SMULL", "SMNEGL")},
+    },
+    "divide": {
+        "instructions": ("UDIV",),
+        "root_prefix": "arm_",
+        "required_widths": (32, 64),
+        "required_forms": ("unsigned-register-zero-divisor",),
+        "signatures": {"*": {
+            str(width): ("5 word", "5 word", "5 word") for width in (32, 64)}},
     },
     "compare": {
         "instructions": ("CCMN", "CCMP"),
@@ -528,7 +543,7 @@ ARM_FAMILIES = {
     },
     "vector-logical": {
         "instructions": (
-            "AND_VEC", "BIC_VEC", "ORR_VEC", "EOR_VEC", "BIT", "BIF", "MOV_VEC"),
+            "AND_VEC", "BIC_VEC", "ORR_VEC", "EOR_VEC", "BIT", "BIF", "BSL", "MOV_VEC"),
         "root_prefix": "arm_",
         "required_widths": (64, 128),
         "required_forms": ("REG",),
@@ -545,7 +560,7 @@ ARM_FAMILIES = {
                 for form in (
                     ("REG", "IMM") if name in ("BIC_VEC", "ORR_VEC") else ("REG",))
             } for name in (
-                "AND_VEC", "BIC_VEC", "ORR_VEC", "EOR_VEC", "BIT", "BIF", "MOV_VEC")},
+                "AND_VEC", "BIC_VEC", "ORR_VEC", "EOR_VEC", "BIT", "BIF", "BSL", "MOV_VEC")},
     },
     "vector-multiply-long": {
         "instructions": ("SMULL_VEC", "SMULL2_VEC", "UMULL_VEC", "UMULL2_VEC"),
@@ -675,7 +690,8 @@ ARM_FAMILIES = {
                 for form in ARM_VECTOR_WIDENING_FORMS}},
     },
     "vector-compare": {
-        "instructions": ("CMGT_VEC", "CMHI_VEC", "CMGE_VEC", "CMLE_VEC_ZERO"),
+        "instructions": (
+            "CMGT_VEC", "CMHI_VEC", "CMGE_VEC", "CMLE_VEC_ZERO", "CMHS_VEC", "CMTST_VEC"),
         "root_prefix": "arm_",
         "required_widths": (64, 128),
         "required_forms": ARM_VECTOR_ELEMENT_FORMS,
@@ -690,7 +706,8 @@ ARM_FAMILIES = {
                     else ("5 word", "5 word", "5 word"))
                 for width in (64, 128) for element in ARM_VECTOR_ELEMENT_FORMS
                 if width == 128 or element != "E64"}
-            for instruction in ("CMGT_VEC", "CMHI_VEC", "CMGE_VEC", "CMLE_VEC_ZERO")},
+            for instruction in (
+                "CMGT_VEC", "CMHI_VEC", "CMGE_VEC", "CMLE_VEC_ZERO", "CMHS_VEC", "CMTST_VEC")},
     },
     "vector-multiply": {
         "instructions": ("MUL_VEC", "MLA_VEC", "MLS_VEC"),
@@ -779,11 +796,20 @@ ARM_FAMILIES = {
         "root_prefix": "arm_",
         "required_widths": (128,),
         "required_forms": ("E8", "E16", "E32"),
-        "form_root_suffixes": {form: form for form in ("E8", "E16", "E32")},
+        "forms_by_instruction": {
+            name: ("E8", "E16", "E32", "E8_SHLL", "E16_SHLL", "E32_SHLL")
+            for name in ("USHLL_VEC", "USHLL2_VEC")},
+        "form_root_suffixes": {
+            form: form for form in (
+                "E8", "E16", "E32", "E8_SHLL", "E16_SHLL", "E32_SHLL")},
         "separate_form_exports": True,
         "signatures": {
-            "*": {"128E" + str(element): (str(bits) + " word", "5 word", "5 word")
-                  for element, bits in ((8, 3), (16, 4), (32, 5))}},
+            name: {
+                **{"128E" + str(element): (str(bits) + " word", "5 word", "5 word")
+                   for element, bits in ((8, 3), (16, 4), (32, 5))},
+                **({"128E" + str(element) + "_SHLL": ("5 word", "5 word")
+                    for element in (8, 16, 32)} if name.startswith("U") else {})}
+            for name in ("USHLL_VEC", "USHLL2_VEC", "SSHLL_VEC", "SSHLL2_VEC")},
     },
     "aes": {
         "instructions": ("AESE", "AESD", "AESMC", "AESIMC"),
@@ -823,12 +849,14 @@ ARM_FAMILIES = {
         "instructions": ("UMOV",),
         "root_prefix": "arm_",
         "required_widths": (32, 64),
-        "required_forms": ("E32", "E64"),
-        "forms_by_width": {"32": ("E32",), "64": ("E64",)},
-        "form_root_suffixes": {"E32": "E32", "E64": "E64"},
+        "required_forms": ARM_VECTOR_ELEMENT_FORMS,
+        "forms_by_width": {"32": ("E8", "E16", "E32"), "64": ("E64",)},
+        "form_root_suffixes": {form: form for form in ARM_VECTOR_ELEMENT_FORMS},
         "separate_form_exports": True,
         "signatures": {
-            "*": {"32E32": ("5 word", "5 word", "2 word"),
+            "*": {"32E8": ("5 word", "5 word", "4 word"),
+                  "32E16": ("5 word", "5 word", "3 word"),
+                  "32E32": ("5 word", "5 word", "2 word"),
                   "64E64": ("5 word", "5 word", "1 word")}},
     },
     "reverse": {
@@ -858,24 +886,25 @@ ARM_FAMILIES = {
     "vector-reverse": {
         "instructions": ("REV32_VEC", "REV64_VEC"),
         "root_prefix": "arm_",
-        "required_widths": (128,),
-        "required_forms": ("E8", "E16"),
-        "forms_by_instruction": {"REV64_VEC": ("E8", "E16", "E32")},
-        "form_root_suffixes": {"E8": "E8", "E16": "E16", "E32": "E32"},
-        "separate_form_exports": True,
-        "signatures": {
-            name: {
-                "128E" + str(element_width): ("5 word", "5 word")
-                for element_width in ((8, 16) if name == "REV32_VEC" else (8, 16, 32))
-            } for name in ("REV32_VEC", "REV64_VEC")},
+        "profiles_by_instruction": {
+            name: tuple(
+                {"width": width, "form": f"E{element}", "suffix": f"{width}E{element}",
+                 "argument_types": ("5 word", "5 word")}
+                for width in ((128,) if name == "REV32_VEC" else (64, 128))
+                for element in ((8, 16) if name == "REV32_VEC" else (8, 16, 32)))
+            for name in ("REV32_VEC", "REV64_VEC")},
     },
     "vector-move": {
         "instructions": ("MOVI",),
         "root_prefix": "arm_",
         "required_widths": (64, 128),
-        "required_forms": ("predecoded-imm64",),
+        "required_forms": ("predecoded-imm64", "predecoded-mvni-imm64"),
+        "form_root_suffixes": {
+            "predecoded-imm64": "", "predecoded-mvni-imm64": "_MVNI"},
+        "separate_form_exports": True,
         "signatures": {
-            "*": {str(width): ("5 word", "64 word") for width in (64, 128)}},
+            "*": {str(width) + suffix: ("5 word", "64 word")
+                  for width in (64, 128) for suffix in ("", "_MVNI")}},
     },
     "vector-narrow": {
         "instructions": ("XTN", "XTN2"),
@@ -888,6 +917,31 @@ ARM_FAMILIES = {
         "signatures": {
             "*": {"64E" + str(element): ("5 word", "5 word")
                   for element in (8, 16, 32)}},
+    },
+    "vector-add-high-narrow": {
+        "instructions": ("ADDHN", "ADDHN2", "RADDHN", "RADDHN2"),
+        "root_prefix": "arm_",
+        "required_widths": (64,),
+        "required_forms": ARM_VECTOR_WIDENING_FORMS,
+        "form_root_suffixes": {form: form for form in ARM_VECTOR_WIDENING_FORMS},
+        "separate_form_exports": True,
+        "signatures": {"*": {
+            "64" + form: ("5 word", "5 word", "5 word")
+            for form in ARM_VECTOR_WIDENING_FORMS}},
+    },
+    "vector-pair-add": {
+        "instructions": ("ADDP_VEC",),
+        "root_prefix": "arm_",
+        "required_widths": (64, 128),
+        "required_forms": ARM_VECTOR_ELEMENT_FORMS,
+        "forms_by_width": {
+            "64": ARM_VECTOR_ELEMENT_FORMS[:-1], "128": ARM_VECTOR_ELEMENT_FORMS},
+        "form_root_suffixes": {form: form for form in ARM_VECTOR_ELEMENT_FORMS},
+        "separate_form_exports": True,
+        "signatures": {"*": {
+            str(width) + form: ("5 word", "5 word", "5 word")
+            for width in (64, 128) for form in ARM_VECTOR_ELEMENT_FORMS
+            if width == 128 or form != "E64"}},
     },
     "vector-duplicate-element": {
         "instructions": ("DUP_ELEM",),
@@ -964,7 +1018,7 @@ for _permutation, _execute in (
     ("uzp", "unzip"), ("zip", "zip"), ("trn", "transpose")
 ):
     _instructions = (_permutation.upper() + "1", _permutation.upper() + "2")
-    _widths = (128,) if _permutation == "uzp" else (64, 128)
+    _widths = (64, 128)
     ARM_FAMILIES["vector-" + _permutation] = {
         "instructions": _instructions,
         "root_prefix": "arm_",
@@ -1002,8 +1056,8 @@ _ARM_MEMORY_SINGLE_ROWS = (
        else ("5 word", "5 word", "5 word"))
       for width, forms in (
           (8, ("UIMM",)), (16, ("UIMM",)),
-          (32, ("UIMM", "UNSCALED")),
-          (64, ("POST", "PRE", "UIMM", "UNSCALED")),
+          (32, ("POST", "PRE", "UIMM", "REG0", "REGS", "UNSCALED")),
+          (64, ("POST", "PRE", "UIMM", "REG0", "REGS", "UNSCALED")),
           (128, ("POST", "PRE", "UIMM", "REG0", "REGS", "UNSCALED")))
       for form in forms),
     *((width, "SIMD", f"LD1_E{element}_{mode}",
@@ -1015,7 +1069,8 @@ _ARM_MEMORY_BYTE_ROWS = tuple(
     row for row in _ARM_MEMORY_SINGLE_ROWS
     if row[0] == 32 and row[1] == "GPR" and row[2] != "REGS")
 _ARM_MEMORY_EXTENDED_FORMS = (
-    "REG_UXTW0", "REG_UXTWS", "REG_SXTW0", "REG_SXTWS")
+    "REG_UXTW0", "REG_UXTWS", "REG_SXTW0", "REG_SXTWS",
+    "REG_SXTX0", "REG_SXTXS")
 _ARM_MEMORY_BYTE_ROWS += tuple(
     (32, "GPR", form, ("5 word", "5 word", "5 word"))
     for form in _ARM_MEMORY_EXTENDED_FORMS)
@@ -1037,12 +1092,13 @@ _ARM_MEMORY_PAIR_ROWS = (
 )
 for _family, _instructions, _rows in (
     ("memory-single", ("LDR", "STR", "LDRB", "STRB",
-                       "LDRH", "STRH", "LDRSB", "LDRSH"),
+                       "LDRH", "STRH", "LDRSB", "LDRSH", "LDRSW"),
      {name: _ARM_MEMORY_SINGLE_ROWS for name in ("LDR", "STR")} |
      {name: _ARM_MEMORY_BYTE_ROWS for name in ("LDRB", "STRB")} |
      {name: tuple(row for row in _ARM_MEMORY_NARROW_ROWS if row[0] == 32)
       for name in ("LDRH", "STRH")} |
-     {name: _ARM_MEMORY_NARROW_ROWS for name in ("LDRSB", "LDRSH")}),
+     {name: _ARM_MEMORY_NARROW_ROWS for name in ("LDRSB", "LDRSH")} |
+     {"LDRSW": tuple(row for row in _ARM_MEMORY_NARROW_ROWS if row[0] == 64)}),
     ("memory-pair", ("LDP", "STP"),
      {name: _ARM_MEMORY_PAIR_ROWS for name in ("LDP", "STP")}),
     ("memory-four", ("LDP4", "STP4"),
@@ -1062,9 +1118,10 @@ for _family, _instructions, _rows in (
       for name in ("LDP3", "STP3")}),
     ("memory-lane", ("LD1_LANE", "ST1_LANE"),
      {name: tuple(
-         (128, "SIMD", f"E32_{mode}",
-          ("5 word", "5 word", "5 word", "2 word") if mode == "POSTR"
-          else ("5 word", "5 word", "2 word"))
+         (128, "SIMD", f"E{element}_{mode}",
+          ("5 word", "5 word", "5 word", f"{bits} word") if mode == "POSTR"
+          else ("5 word", "5 word", f"{bits} word"))
+         for element, bits in ((8, 4), (16, 3), (32, 2), (64, 1))
          for mode in _ARM_MEMORY_MODES)
       for name in ("LD1_LANE", "ST1_LANE")}),
     ("memory-structure2", ("LD2", "ST2"),
@@ -1080,12 +1137,22 @@ for _family, _instructions, _rows in (
           ("5 word", "5 word", "5 word") if mode == "POSTR" else ("5 word", "5 word"))
          for width in (64, 128)
          for element in ((8, 16, 32) if width == 64 else (8, 16, 32, 64))
-         for mode in ("POSTI", "POSTR"))
+         for mode in _ARM_MEMORY_MODES)
       for name in ("LD3", "ST3")}),
+    ("memory-structure4", ("LD4", "ST4"),
+     {name: tuple(
+         (width, "SIMD", f"LD4_E{element}_{mode}",
+          ("5 word", "5 word", "5 word") if mode == "POSTR" else ("5 word", "5 word"))
+         for width in (64, 128)
+         for element in ((8, 16, 32) if width == 64 else (8, 16, 32, 64))
+         for mode in _ARM_MEMORY_MODES)
+      for name in ("LD4", "ST4")}),
     ("memory-replicate", ("LD1R",),
      {"LD1R": tuple(
-         (width, "SIMD", f"LD1R_E{element}_POSTI", ("5 word", "5 word"))
-         for width in (64, 128) for element in (8, 16, 32, 64))}),
+         (width, "SIMD", f"LD1R_E{element}_{mode}",
+          ("5 word", "5 word", "5 word") if mode == "POSTR" else ("5 word", "5 word"))
+         for width in (64, 128) for element in (8, 16, 32, 64)
+         for mode in _ARM_MEMORY_MODES)}),
 ):
     ARM_FAMILIES[_family] = {
         "instructions": _instructions,

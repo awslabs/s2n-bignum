@@ -579,6 +579,120 @@ let X86_MOVSB_CONV =
     | _ -> failwith "X86_MOVSB_CONV");;
 
 (* ------------------------------------------------------------------------- *)
+(* Explicit execution for x86_movsq, with each quadword move as byte moves   *)
+(* reading the state before it, and the values written by STOSQ as bytes.   *)
+(* ------------------------------------------------------------------------- *)
+
+let X86_REVERT_QSTRINGCOPY = prove
+ (`read (memory :> bytes (b,k)) s' =
+   read (memory :> bytes (b,k))
+   (write (memory :> bytes (b,k))
+          (x86_qstringcopy df a b n
+            (read (memory :> bytes (a,k)) s)
+            (read (memory :> bytes (b,k)) s))
+          t)
+   ==> k = 8 * n /\ k <= 2 EXP 64
+       ==> read (memory :> bytes (b,k)) s' =
+           read (memory :> bytes (b,k)) (x86_movsq df a b n s)`,
+  REPEAT STRIP_TAC THEN FIRST_X_ASSUM SUBST_ALL_TAC THEN
+  ASM_MESON_TAC[x86_qstringcopy; READ_WRITE_X86_QSTRINGCOPY]);;
+
+let X86_MOVSQ_CLAUSES = prove
+ (`x86_movsq d a b 0 s = s /\
+   x86_movsq false a b (SUC n) s =
+   x86_movsq1 a b n (x86_movsq false a b n s) /\
+   x86_movsq true a b (SUC n) s =
+   x86_movsq true a b n (x86_movsq1 a b n s)`,
+  REWRITE_TAC[x86_movsq; I_THM; o_THM]);;
+
+let X86_MOVSQ1_CONV =
+  let pth0 = prove
+   (`write (memory :> bytes(b,0)) y t = t`,
+    REWRITE_TAC[WRITE_COMPONENT_COMPOSE; WRITE_BYTES; LT; ETA_AX] THEN
+    REWRITE_TAC[REWRITE_RULE[strongly_valid_component; valid_component]
+      (STRONGLY_VALID_COMPONENT_CONV `strongly_valid_component memory`)])
+  and pth1 = prove
+   (`!a b k s t.
+       write (memory :> bytes(b,SUC k)) (read (memory :> bytes(a,SUC k)) s) t =
+       write (memory :> bytes8 b) (read (memory :> bytes8 a) s)
+         (write (memory :> bytes(word_add b (word 1),k))
+                (read (memory :> bytes(word_add a (word 1),k)) s) t)`,
+    REPEAT GEN_TAC THEN REWRITE_TAC[ARITH_RULE `SUC k = 1 + k`] THEN
+    REWRITE_TAC[READ_COMPONENT_COMPOSE; WRITE_COMPONENT_COMPOSE] THEN
+    REWRITE_TAC[REWRITE_RULE[valid_component]
+      (VALID_COMPONENT_CONV `valid_component memory`)] THEN
+    AP_THM_TAC THEN AP_TERM_TAC THEN
+    MP_TAC(ISPECL
+     [`b:int64`; `1`; `k:num`; `read (bytes(a:int64,1)) (read memory s)`;
+      `read (bytes(word_add a (word 1):int64,k)) (read memory s)`;
+      `read memory (t:x86state)`] WRITE_BYTES_COMBINE) THEN
+    REWRITE_TAC[READ_BYTES_MOD_LEN; GSYM READ_BYTES_COMBINE] THEN
+    DISCH_THEN SUBST1_TAC THEN
+    REWRITE_TAC[WRITE_BYTES_1; READ_BYTES_1; WORD_VAL; BYTES8_ELEMENT;
+                READ_ELEMENT]) in
+  let sizeconv = RAND_CONV(RAND_CONV(RAND_CONV num_CONV)) in
+  let rec conv tm =
+    let k = dest_small_numeral(rand(rand(rand(lhand(rator tm))))) in
+    if k = 0 then GEN_REWRITE_CONV I [pth0] tm else
+    (RATOR_CONV(RATOR_CONV(RAND_CONV sizeconv)) THENC
+     RATOR_CONV(RAND_CONV(RATOR_CONV(RAND_CONV sizeconv))) THENC
+     GEN_REWRITE_CONV I [pth1] THENC RAND_CONV conv) tm in
+  GEN_REWRITE_CONV I [x86_movsq1] THENC NUM_REDUCE_CONV THENC conv THENC
+  DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV;;
+
+let X86_MOVSQ_CONV =
+  let true_tm = `T` and false_tm = `F` and zero_tm = `0`
+  and [conv0;conv1;conv2] =
+    map (fun th -> GEN_REWRITE_CONV I [th]) (CONJUNCTS X86_MOVSQ_CLAUSES)
+  and simprule =
+    CONV_RULE(RAND_CONV(DEPTH_CONV COMPONENT_READ_OVER_WRITE_CONV)) in
+  let rec conv tm =
+    if lhand tm = zero_tm then conv0 tm
+    else if lhand(funpow 3 rator tm) = false_tm then
+      let th0 = (LAND_CONV num_CONV THENC conv1) tm in
+      let th1 = conv (rand(rand(concl th0))) in
+      let th2 = CONV_RULE (RAND_CONV(RAND_CONV(K th1))) th0 in
+      simprule (CONV_RULE (RAND_CONV X86_MOVSQ1_CONV) th2)
+    else
+      let th0 = (LAND_CONV num_CONV THENC conv2 THENC
+                 RAND_CONV X86_MOVSQ1_CONV) tm in
+      simprule (CONV_RULE (RAND_CONV conv) (simprule th0)) in
+  fun tm ->
+    (match tm with
+      Comb(Comb(Comb(Comb(Comb(Const("x86_movsq",_),df),a),b),n),s)
+      when (df = false_tm || df = true_tm) && is_numeral n -> conv tm
+    | _ -> failwith "X86_MOVSQ_CONV");;
+
+let READ_WRITE_MEMORY_BYTES = prove
+ (`!a k y t.
+        k <= 2 EXP 64
+        ==> read (memory :> bytes(a:int64,k))
+                 (write (memory :> bytes(a,k)) y (t:x86state)) =
+            y MOD 2 EXP (8 * k)`,
+  REWRITE_TAC[READ_COMPONENT_COMPOSE; WRITE_COMPONENT_COMPOSE] THEN
+  REWRITE_TAC[REWRITE_RULE[valid_component]
+    (VALID_COMPONENT_CONV `valid_component memory`)] THEN
+  SIMP_TAC[READ_WRITE_BYTES; DIMINDEX_64]);;
+
+let X86_STOSQ_BYTES = prove
+ (`!a k s n.
+        read (memory :> bytes(a,k)) s = n
+        ==> !i. i < k
+                ==> read (memory :> bytes8 (word_add a (word i))) s =
+                    word((n DIV 2 EXP (8 * i)) MOD 2 EXP 8)`,
+  REPEAT GEN_TAC THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
+  REPEAT STRIP_TAC THEN
+  REWRITE_TAC[READ_COMPONENT_COMPOSE; READ_BYTES_DIV] THEN
+  REWRITE_TAC[ARITH_RULE `2 EXP 8 = 2 EXP (8 * 1)`; READ_BYTES_MOD] THEN
+  ASM_SIMP_TAC[ARITH_RULE `i < k ==> MIN (k - i) 1 = 1`] THEN
+  REWRITE_TAC[READ_BYTES_1; BYTES8_ELEMENT; READ_ELEMENT; WORD_VAL]);;
+
+let X86_NSUM_LT_CONV =
+  REWRITE_CONV[NUMSEG_LT] THENC NUM_REDUCE_CONV THENC
+  REWRITE_CONV[NSUM_CLAUSES] THENC TRY_CONV EXPAND_NSUM_CONV THENC
+  WORD_REDUCE_CONV THENC NUM_REDUCE_CONV;;
+
+(* ------------------------------------------------------------------------- *)
 (* Random numbers with random bit density, random state for simulating.      *)
 (* ------------------------------------------------------------------------- *)
 
@@ -641,6 +755,13 @@ let iclasses_base =
  [0x0f; 0xbc; 0xc1];        (* BSF (% eax) (% ecx) *)
  [0x0f; 0xbd; 0xc1];        (* BSR (% eax) (% ecx) *)
  [0x48; 0x0f; 0xa3; 0xc8];  (* BT (% rax) (% rcx) *)
+ [0x66; 0x41; 0x29; 0xd1];  (* SUB (% r9w) (% dx) *)
+ [0x66; 0x39; 0xd1];        (* CMP (% cx) (% dx) *)
+ [0x66; 0x3d; 0x01; 0x0d];  (* CMP (% ax) (Imm16 (word 3329)) *)
+ [0x66; 0x81; 0xf9; 0x01; 0x0d]; (* CMP (% cx) (Imm16 (word 3329)) *)
+ [0x66; 0x83; 0xfe; 0x80];  (* CMP (% si) (Imm8 (word 128)) *)
+ [0x00; 0xd1];              (* ADD (% cl) (% dl) *)
+ [0x28; 0xd1];              (* SUB (% cl) (% dl) *)
  [0x48; 0x0f; 0xb7; 0xc2];  (* MOVZX (% rax) (% dx) *)
  [0x0f; 0xb7; 0xc2];        (* MOVZX (% eax) (% dx) *)
  [0x48; 0x0f; 0xb6; 0xc2];  (* MOVZX (% rax) (% dl) *)
@@ -1107,6 +1228,12 @@ let iclasses_base =
  [0xc4; 0xe2; 0x6d; 0x47; 0xcb]; (* VPSLLVD ymm1, ymm2, ymm3 *)
  [0xc4; 0xe2; 0x79; 0x47; 0xc1]; (* VPSLLVD xmm0, xmm0, xmm1 *)
  [0xc4; 0xe2; 0x69; 0x47; 0xcb]; (* VPSLLVD xmm1, xmm2, xmm3 *)
+ [0xc4; 0xe2; 0xfd; 0x47; 0xc1]; (* VPSLLVQ ymm0, ymm0, ymm1 *)
+ [0xc4; 0xe2; 0xc5; 0x47; 0xfa]; (* VPSLLVQ ymm7, ymm7, ymm2 *)
+ [0xc4; 0x42; 0xbd; 0x47; 0xc1]; (* VPSLLVQ ymm8, ymm8, ymm9 *)
+ [0xc4; 0xe2; 0xed; 0x47; 0xcb]; (* VPSLLVQ ymm1, ymm2, ymm3 *)
+ [0xc4; 0xe2; 0xf9; 0x47; 0xc1]; (* VPSLLVQ xmm0, xmm0, xmm1 *)
+ [0xc4; 0xe2; 0xe9; 0x47; 0xcb]; (* VPSLLVQ xmm1, xmm2, xmm3 *)
  [0xc4; 0xe2; 0x7d; 0x45; 0xc1]; (* VPSRLVD ymm0, ymm0, ymm1 *)
  [0xc4; 0xe2; 0x45; 0x45; 0xfa]; (* VPSRLVD ymm7, ymm7, ymm2 *)
  [0xc4; 0x42; 0x3d; 0x45; 0xc1]; (* VPSRLVD ymm8, ymm8, ymm9 *)
@@ -2023,6 +2150,39 @@ let extra_movsb_tac =
 let memory_split_sizes () =
   if !x86_cosim_zmm then [5;0;1;2;3;4] else 0--4;;
 
+let extra_movsq_tac =
+  FIRST_X_ASSUM(MP_TAC o MATCH_MP X86_REVERT_QSTRINGCOPY) THEN
+  ANTS_TAC THENL [CONV_TAC NUM_REDUCE_CONV THEN NO_TAC; ALL_TAC] THEN
+  CONV_TAC(LAND_CONV
+    (RAND_CONV(RAND_CONV X86_MOVSQ_CONV) THENC
+     BINOP_CONV
+      (GEN_REWRITE_CONV I [GSYM NUM_OF_WORDLIST_FROM_MEMORY_BYTE] THENC
+       RAND_CONV WORDLIST_FROM_MEMORY_CONV) THENC
+     GEN_REWRITE_CONV TOP_DEPTH_CONV [NUM_OF_WORDLIST_EQ] THENC
+     TOP_DEPTH_CONV COMPONENT_READ_OVER_WRITE_CONV)) THEN
+  ASM_REWRITE_TAC[] THEN STRIP_TAC;;
+
+let extra_stosq_tac =
+  let rwconv tm =
+    let th = PART_MATCH (lhand o rand) READ_WRITE_MEMORY_BYTES tm in
+    MP th (EQT_ELIM(NUM_REDUCE_CONV(lhand(concl th)))) in
+  FIRST_X_ASSUM(MP_TAC o check
+   (can (term_match []
+     `read (memory :> bytes(a,k)) s =
+      read (memory :> bytes(a,k))
+       (write (memory :> bytes(a,k)) (nsum {i | i < n} f) t)`) o concl)) THEN
+  CONV_TAC(LAND_CONV(RAND_CONV
+   (rwconv THENC LAND_CONV X86_NSUM_LT_CONV THENC NUM_REDUCE_CONV))) THEN
+  DISCH_THEN(fun th ->
+    let k = dest_small_numeral(rand(rand(rand(lhand(lhand(concl th)))))) in
+    let bth = MATCH_MP X86_STOSQ_BYTES th in
+    MAP_EVERY (fun i ->
+      let ith = SPEC (mk_small_numeral i) bth in
+      let ith' = MP ith (EQT_ELIM(NUM_REDUCE_CONV(lhand(concl ith)))) in
+      ASSUME_TAC(CONV_RULE(NUM_REDUCE_CONV THENC
+        ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV) ith'))
+     (if k = 0 then [] else 0--(k-1)));;
+
 let tac_before memop =
   REWRITE_TAC[NONOVERLAPPING_CLAUSES] THEN STRIP_TAC THEN
   REWRITE_TAC[if !x86_cosim_zmm then regfile_zmm else regfile;
@@ -2046,7 +2206,8 @@ and tac_main (memopidx: int option) mc states =
     (if states1 <> [] then X86_STEPS_TAC mc states1 else ALL_TAC) THEN
     (if states2 <> [] then
        X86_VSTEPS_TAC mc [hd states2] THEN
-       TRY extra_movsb_tac THEN
+       TRY(extra_movsb_tac ORELSE extra_movsq_tac ORELSE
+           extra_stosq_tac) THEN
        X86_VSTEPS_TAC mc (tl states2)
      else ALL_TAC)
   | None -> X86_STEPS_TAC mc states
@@ -2159,7 +2320,7 @@ let x86_required_features instr =
   | "VMOVDQA" | "VMOVDQU" | "VMOVSHDUP" | "VMOVSLDUP" | "VPTEST"
   | "VZEROUPPER" | "VMOVMSKPS" -> ["avx"]
   | "VPBROADCASTW" | "VPBROADCASTD" | "VPBROADCASTQ" | "VPBLENDD"
-  | "VPSLLVD" | "VPSRLVD" | "VPSRLVQ" | "VPERMD" | "VPERMQ"
+  | "VPSLLVD" | "VPSLLVQ" | "VPSRLVD" | "VPSRLVQ" | "VPERMD" | "VPERMQ"
   | "VPERM2I128" | "VINSERTI128" | "VEXTRACTI128" -> ["avx2"]
   | "VPTERNLOGD" | "VPTERNLOGQ" | "VPXORQ" | "VPROLQ" | "VPROLVQ"
   | "VPERMQV" | "VPBLENDMQ" | "VMOVDQA64" | "VMOVDQU64" | "VSHUFI64X2"
@@ -2364,13 +2525,59 @@ let cosimulate_call_harness() =
      [0xeb; 0x01]; [0xc3];                            (* jmp S; F: ret *)
      [0xe8; 0xfa; 0xff; 0xff; 0xff]] @ tail,9;;       (* S: call F *)
 
-(*** The call sequences are slow to simulate, so they are drawn rarely ***)
+(* ------------------------------------------------------------------------- *)
+(* Indirect jumps, JMP r/m64 (FF /4). The target T is the return address     *)
+(* that a CALL pushes, as for RET in the call sequences above, since the     *)
+(* simulation cannot step to an address computed by a RIP-relative LEA. The  *)
+(* register form pops it into REG (any register but RSP), and the memory     *)
+(* form jumps through the stack slot itself. The instruction after JMP       *)
+(* would set REG or the slot to 1; T clears it instead, so that no code      *)
+(* address is left. RSP is raised by 16 to keep the push inside the buffer,  *)
+(* and REX.W, which JMP ignores, is set at random. The result is the         *)
+(* sequence and the number of steps.                                         *)
+(* ------------------------------------------------------------------------- *)
+
+let cosimulate_jmp_indirect_harness() =
+  let reg = let r = Random.int 15 in if r < 4 then r else r + 1 in
+  let r8 = reg mod 8 and b = reg / 8 and w = Random.bool() in
+  let rexb = if b = 1 then [0x41] else [] in
+  let up = [0x48; 0x8d; 0x64; 0x24; 0x10]          (* lea rsp, [rsp+16] *)
+  and call d = [0xe8; d; 0x00; 0x00; 0x00] in      (* call F *)
+  if Random.bool() then
+    (* lea rsp,[rsp+16]; call F; T: mov REG32,0; mov [rsp-8],REG; jmp E;
+       F: pop REG; jmp REG; mov REG32,1; E: lea rsp,[rsp-16] *)
+    let movk k = rexb @ [0xb8 + r8; k; 0x00; 0x00; 0x00]
+    and clear = [(if b = 1 then 0x4c else 0x48); 0x89; 0x44 + 8 * r8;
+                 0x24; 0xf8]
+    and pop = rexb @ [0x58 + r8]
+    and jmp_reg =
+      (if w || b = 1 then [0x40 + (if w then 8 else 0) + b] else []) @
+      [0xff; 0xe0 + r8] in
+    let m0 = movk 0 and m1 = movk 1 in
+    [up; call (length m0 + length clear + 2); m0; clear;
+     [0xeb; length pop + length jmp_reg + length m1]; pop; jmp_reg; m1;
+     [0x48; 0x8d; 0x64; 0x24; 0xf0]],8
+  else
+    (* lea rsp,[rsp+16]; call F; T: mov QWORD PTR [rsp],0; jmp E;
+       F: jmp QWORD PTR [rsp]; mov QWORD PTR [rsp],1; E: lea rsp,[rsp-8] *)
+    let s0 = [0x48; 0xc7; 0x04; 0x24; 0x00; 0x00; 0x00; 0x00]
+    and s1 = [0x48; 0xc7; 0x04; 0x24; 0x01; 0x00; 0x00; 0x00]
+    and jmp_mem = (if w then [0x48] else []) @ [0xff; 0x24; 0x24] in
+    [up; call (length s0 + 2); s0; [0xeb; length jmp_mem + length s1];
+     jmp_mem; s1; [0x48; 0x8d; 0x64; 0x24; 0xf8]],6;;
+
+(*** The call and indirect-jump sequences are slow to simulate, so they ***)
+(*** are drawn rarely                                                   ***)
 
 let run_random_branchsimulation () =
-  if Random.int 16 = 0 then
+  match Random.int 16 with
+    0 ->
     let ibytes_list,nsteps = cosimulate_call_harness() in
     cosimulate_instructions_steps (Some nsteps) (Some 1) 0 ibytes_list
-  else
+  | 1 ->
+    let ibytes_list,nsteps = cosimulate_jmp_indirect_harness() in
+    cosimulate_instructions_steps (Some nsteps) (Some 1) 0 ibytes_list
+  | _ ->
     let ibytes_list,nsteps = el (Random.int (length branch_iclasses))
                                 branch_iclasses in
     cosimulate_instructions_steps (Some nsteps) None 0 ibytes_list;;
@@ -2426,6 +2633,21 @@ let cosimulate_mem_base_disp_harness(opcode) = fun () ->
   [[0x48; 0x89; 0xda]; (* MOV rdx, rbx *)
    [0x48; 0x8d; 0x5c; 0x24; stack_start]; (* LEA rbx, [rsp+stack_start] *)
    [0x48] @ opcode @ [0x43; disp];  (* INST [rbx + displacement], rax *)
+   [0x48; 0x89; 0xd3]; (* MOV rbx, rdx *)
+  ];;
+
+(* Mode: base + displacement
+   Fixed: use of registers, operand size = 16, displacement size = 8
+   Randomized: addressing mode parameters
+   *)
+let cosimulate_mem16_base_disp_harness(opcode) = fun () ->
+  (* disp8 is sign-extended *)
+  let stack_start = Random.int 128 in
+  let rest = 248 - stack_start in
+  let disp = if rest = 0 then 0 else Random.int (min 128 rest) in
+  [[0x48; 0x89; 0xda]; (* MOV rdx, rbx *)
+   [0x48; 0x8d; 0x5c; 0x24; stack_start]; (* LEA rbx, [rsp+stack_start] *)
+   [0x66] @ opcode @ [0x43; disp];  (* INST [rbx + displacement], ax *)
    [0x48; 0x89; 0xd3]; (* MOV rbx, rdx *)
   ];;
 
@@ -2532,6 +2754,36 @@ let cosimulate_push_imm_harness() = fun () ->
    push_inst; (* push imm *)
    [0x48; 0x8d; 0x64; 0x24; 0xf8] (* lea rsp, [rsp - 8] *)
   ];;
+
+(* PUSH r/m64 (FF /6) of a register, RSP included, or of a memory operand
+   [rsp+d] in the buffer, which PUSH reads before it lowers RSP. REX.W,
+   which PUSH ignores, is set at random. *)
+let cosimulate_push_rm_harness() = fun () ->
+  let w = Random.bool() in
+  if Random.int 3 = 0 then
+    let d = Random.int 128 in
+    [[0x48; 0x8d; 0x64; 0x24; 0x10]; (* lea rsp, [rsp + 16] *)
+     (if w then [0x48] else []) @ [0xff; 0x74; 0x24; d]; (* push [rsp + d] *)
+     [0x48; 0x8d; 0x64; 0x24; 0xf8] (* lea rsp, [rsp - 8] *)
+    ]
+  else
+    let reg = Random.int 16 in
+    let push_inst =
+      (if w || reg >= 8 then [0x40 + (if w then 8 else 0) + reg / 8]
+       else []) @ [0xff; 0xf0 + reg mod 8] in
+    if reg = 4 then
+      [[0x48; 0x8d; 0x64; 0x24; 0x10]; (* lea rsp, [rsp + 16] *)
+       [0x48; 0x8b; 0x44; 0x24; 0xf8]; (* mov rax, [rsp - 8] *)
+       push_inst; (* push rsp *)
+       [0x48; 0x8b; 0x24; 0x24]; (* mov rsp, [rsp] *)
+       [0x48; 0x89; 0x44; 0x24; 0xf8]; (* mov [rsp - 8], rax *)
+       [0x48; 0x8d; 0x64; 0x24; 0xf0]; (* lea rsp, [rsp - 16] *)
+      ]
+    else
+      [[0x48; 0x8d; 0x64; 0x24; 0x10]; (* lea rsp, [rsp + 16] *)
+       push_inst; (* push REG *)
+       [0x48; 0x8d; 0x64; 0x24; 0xf8] (* lea rsp, [rsp - 8] *)
+      ];;
 
 (* LEAVE, without REX or with REX or REX.W, which it ignores. RBP points
    at slot k of the buffer, so LEAVE loads RBP from that slot and sets RSP
@@ -2662,6 +2914,42 @@ let cosimulate_movsb_full_harness() = fun () ->
    [0x48; 0x8d; 0x34; 0x34]; (* LEA rsi, [rsp + rsi] *)
   ];;
 
+let cosimulate_movsq_full_harness() = fun () ->
+  let src = 64 + Random.int 32
+  and dest = 64 + Random.int 32
+  and count = Random.int 8
+  and rep = Random.int 3 in
+  [[0x48; 0x8d; 0x7c; 0x24; dest]; (* LEA rdi, [rsp+dest] *)
+   [0x48; 0x8d; 0x74; 0x24; src]; (* LEA rsi, [rsp+src] *)
+   [0xb9; count; 0x00; 0x00; 0x00]; (* MOV ecx, count *)
+   (if rep = 0 then [0x48; 0xa5] (* MOVSQ *)
+    else if rep = 1 then [0xf3; 0x48; 0xa5] (* REP MOVSQ *)
+    else [0xf2; 0x48; 0xa5] (* REPNZ MOVSQ, the same as REP MOVSQ *)
+   );
+   [0x48; 0xf7; 0xd7;]; (* NOT rdi *)
+   [0x48; 0xf7; 0xd6;]; (* NOT rsi *)
+   [0x48; 0x8d; 0x3c; 0x3c]; (* LEA rdi, [rsp + rdi] *)
+   [0x48; 0x8d; 0x34; 0x34]; (* LEA rsi, [rsp + rsi] *)
+  ];;
+
+let cosimulate_stosq_full_harness() = fun () ->
+  let src = 64 + Random.int 32
+  and dest = 64 + Random.int 32
+  and count = Random.int 8
+  and rep = Random.int 3 in
+  [[0x48; 0x8d; 0x7c; 0x24; dest]; (* LEA rdi, [rsp+dest] *)
+   [0x48; 0x8d; 0x74; 0x24; src]; (* LEA rsi, [rsp+src] *)
+   [0xb9; count; 0x00; 0x00; 0x00]; (* MOV ecx, count *)
+   (if rep = 0 then [0x48; 0xab] (* STOSQ *)
+    else if rep = 1 then [0xf3; 0x48; 0xab] (* REP STOSQ *)
+    else [0xf2; 0x48; 0xab] (* REPNZ STOSQ, the same as REP STOSQ *)
+   );
+   [0x48; 0xf7; 0xd7;]; (* NOT rdi *)
+   [0x48; 0xf7; 0xd6;]; (* NOT rsi *)
+   [0x48; 0x8d; 0x3c; 0x3c]; (* LEA rdi, [rsp + rdi] *)
+   [0x48; 0x8d; 0x34; 0x34]; (* LEA rsi, [rsp + rsi] *)
+  ];;
+
 (* Each mem simulation is a pair consists of a list of instructions
   to execute and a bool representing whether additional assumptions
   are needed. Currently the additional assumption is for stack
@@ -2669,6 +2957,10 @@ let cosimulate_movsb_full_harness() = fun () ->
   the evaluation of harnesses are deferred until an instruction is
   chosen from mem_iclasses *)
 let mem_iclasses = [
+  (* ADD r/m16, r16, SUB r/m16, r16 and CMP r/m16, r16 *)
+  (cosimulate_mem16_base_disp_harness([0x01]), false);
+  (cosimulate_mem16_base_disp_harness([0x29]), false);
+  (cosimulate_mem16_base_disp_harness([0x39]), false);
   (* ADC r/m64, r64 *)
   (cosimulate_mem_full_harness([0x11]), false);
   (cosimulate_mem_base_disp_harness([0x11]), false);
@@ -2729,6 +3021,10 @@ let mem_iclasses = [
   (cosimulate_sse_mov_unaligned_rsp_harness([0xf3], [0x0f; 0x7f]), false);
   (* MOVSB and REP MOVSB *)
   (cosimulate_movsb_full_harness(),false);
+  (* MOVSQ and REP MOVSQ *)
+  (cosimulate_movsq_full_harness(),false);
+  (* STOSQ and REP STOSQ *)
+  (cosimulate_stosq_full_harness(),false);
   (* MOVUPS xmm1, xmm2/m128 *)
   (cosimulate_sse_mov_unaligned_full_harness([], [0x0f; 0x10]), false);
   (cosimulate_sse_mov_unaligned_base_disp_harness([], [0x0f; 0x10]), false);
@@ -2753,6 +3049,8 @@ let mem_iclasses = [
   (cosimulate_push_harness(), false);
   (* PUSH imm8/imm32 *)
   (cosimulate_push_imm_harness(), false);
+  (* PUSH r/m64 *)
+  (cosimulate_push_rm_harness(), false);
   (* POP r64 *)
   (cosimulate_pop_harness(), false);
   (* SBB r/m64, r64 *)

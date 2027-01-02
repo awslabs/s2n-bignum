@@ -1,0 +1,19 @@
+SAIL_HL_X86_MOVSQ64_EQ
+|- forall cr4 pos disp s t.
+     x86_sail_canonical cr4 (read RSI s) s /\
+     x86_sail_canonical cr4 (read RDI s) s ==>
+     (sail_hl_without_events
+        events (sail_hl_X86_5fMOVSQ64 cr4 pos disp sail_hl_x86_rip_rel_inactive)
+        s t <=>
+      sail_hl_without_events
+        events (x86_MOVSQ false RDI RSI (rvalue (word 1))) s t)
+
+SAIL_HL_X86_STOSQ64_EQ
+|- forall cr4 pos disp s t.
+     x86_sail_canonical cr4 (read RDI s) s ==>
+     (sail_hl_without_events
+        events (sail_hl_X86_5fSTOSQ64 cr4 pos disp sail_hl_x86_rip_rel_inactive)
+        s t <=>
+      sail_hl_without_events
+        events (x86_STOSQ false RDI RAX (rvalue (word 1))) s t)
+

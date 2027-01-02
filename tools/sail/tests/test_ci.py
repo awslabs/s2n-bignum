@@ -51,7 +51,7 @@ def model_constants():
             if row["model"] + ".ml" == name}))
     for family in ("arithmetic", "shift", "vector", "avx2", "move", "select",
                    "bit", "sse", "aes", "count", "pext", "stack", "avx512",
-                   "memory"):
+                   "memory", "string", "control"):
         constants["x86-" + family + ".ml"] = tuple(sorted({
             row["constant"] for row in x86_forms.required_forms()
             if row["family"] == family}))
@@ -293,7 +293,7 @@ class CiInventoryTests(unittest.TestCase):
                                  rf"(?<![\w']){definitions[name]}(?![\w'])")
 
     def test_registered_instructions_match_the_independent_public_inventory(self):
-        self.assertEqual(ci.public_scope(), (229, 48))
+        self.assertEqual(ci.public_scope(), (248, 48))
 
     def test_a_new_public_instruction_cannot_disappear_from_the_ci_scope(self):
         required = ci.inventory()
@@ -318,15 +318,15 @@ class CiInventoryTests(unittest.TestCase):
                 self.assertRaises(ValueError):
             ci.public_scope()
 
-    def test_modes_include_all_arm_rv_and_sixteen_x86_suites(self):
+    def test_modes_include_all_arm_rv_and_eighteen_x86_suites(self):
         expected = {"arm-" + family for family in coverage.ARM_FAMILIES} | {
             "rv32", "x86-arithmetic", "x86-shift", "x86-vector", "x86-avx2",
             "x86-move", "x86-select", "x86-bit", "x86-count", "x86-sse",
             "x86-aes", "x86-pext", "x86-stack", "x86-avx512", "x86-memory",
-            "x86-rems-arithmetic", "x86-rems-shift"}
+            "x86-rems-arithmetic", "x86-rems-shift", "x86-string", "x86-control"}
         self.assertEqual(set(ci.modes()), expected)
         self.assertEqual(len(ci.modes()), len(expected))
-        self.assertEqual(len(expected), 88)
+        self.assertEqual(len(expected), 94)
 
     def test_rems_suites_require_agreement_or_a_counterexample(self):
         theorems = ci.expected_theorems("x86-rems-arithmetic")
@@ -349,7 +349,7 @@ class CiInventoryTests(unittest.TestCase):
         expected = set(model_constants())
         self.assertEqual(set(ci.model_names()), expected)
         self.assertEqual(len(ci.model_names()), len(expected))
-        self.assertEqual(len(expected), 89)
+        self.assertEqual(len(expected), 95)
         self.assertIn("x86-rems-shift.ml", expected)
         self.assertNotIn("x86-rems-vector.ml", expected)
         self.assertNotIn("arm.ml", expected)
@@ -366,8 +366,8 @@ class CiInventoryTests(unittest.TestCase):
                 self.assertEqual(set(actual), set(expected))
                 self.assertEqual(len(actual), len(expected))
                 arm_markers.extend(actual)
-        self.assertEqual(len(arm_markers), 1550)
-        self.assertEqual(len(set(arm_markers)), 1550)
+        self.assertEqual(len(arm_markers), 1751)
+        self.assertEqual(len(set(arm_markers)), 1751)
         guarded = ("BEQ", "BNE", "BLT", "BGE", "BLTU", "BGEU", "JAL", "JALR")
         expected_rv = {"SAIL_HL_RV32_" + name + (
             "_SAFE_EQ" if name in guarded else
@@ -405,7 +405,7 @@ class CiInventoryTests(unittest.TestCase):
         claims = []
         for family in ("arithmetic", "shift", "vector", "avx2", "move",
                        "select", "bit", "sse", "aes", "count", "pext", "stack", "avx512",
-                       "memory"):
+                       "memory", "string", "control"):
             expected = tuple(
                 row["theorem"].removesuffix("_EQ") + suffix
                 for row in forms if row["family"] == family
@@ -414,9 +414,9 @@ class CiInventoryTests(unittest.TestCase):
             self.assertEqual(ci.expected_theorems("x86-" + family), expected)
             claims.extend(expected)
         # A gap form needs a counterexample and its exact relation.
-        self.assertEqual(len(claims), 531)
-        self.assertEqual(len(set(claims)), 531)
-        self.assertEqual(sum(name.endswith("_EQ") for name in claims), 499)
+        self.assertEqual(len(claims), 566)
+        self.assertEqual(len(set(claims)), 566)
+        self.assertEqual(sum(name.endswith("_EQ") for name in claims), 534)
         self.assertEqual(sum(name.endswith("_DIFF") for name in claims), 16)
         self.assertEqual({name.removesuffix("_DIFF") for name in claims
                           if name.endswith("_DIFF")},
@@ -954,7 +954,7 @@ class CiGenerationTests(unittest.TestCase):
                 self.assertEqual(environment.get("SAIL_ARM_EXCLUDED_INPUTS"),
                                  " ".join(ci.ARM_EXCLUDED_INPUTS)
                                  if command[2] == "arm" else None)
-        self.assertEqual(len(list(output.glob("*.ml"))), 89)
+        self.assertEqual(len(list(output.glob("*.ml"))), 95)
 
     def test_arm_model_reaching_an_excluded_decoder_is_refused(self):
         def reaching(command, log, env=None, cwd=None, timeout=None):
@@ -1100,7 +1100,8 @@ class CiProofOrchestrationTests(unittest.TestCase):
                 f"let x86_{name} = new_definition `x86_{name} = T`;;\n"
                 for name in x86_forms.GPR + x86_forms.VECTOR + x86_forms.AVX2
                 + x86_forms.SSE + x86_forms.AES + x86_forms.AVX512 + x86_forms.EXTRA
-                + x86_forms.STACK + x86_forms.MEMORY),
+                + x86_forms.STACK + x86_forms.MEMORY + ("MOVSQ", "STOSQ")) +
+                "let x86_execute = define `x86_execute = T`;;\n",
         }
         for name, contents in self.tracked.items():
             path = self.repo / name

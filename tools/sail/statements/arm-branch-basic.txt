@@ -19,3 +19,9 @@ SAIL_HL_ARM_RET_EQ
      sail_hl_without_events events (sail_hl_arm_5fRET register) s t <=>
      sail_hl_without_events events (arm_RET (XREG' register)) s t
 
+SAIL_HL_ARM_BR_EQ
+|- forall guarded_page register s t.
+     sail_hl_without_events
+       events (sail_hl_arm_5fBR guarded_page register) s t <=>
+     sail_hl_without_events events (arm_BR (XREG' register)) s t
+

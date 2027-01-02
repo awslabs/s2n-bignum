@@ -14,25 +14,27 @@ comparison does not establish.
 
 | Files | Source model | Theorems | Kinds |
 | --- | --- | ---: | --- |
-| `arm-*.txt` (71 files) | sail-arm | 1,550 | 1,158 `_EQ`; 392 `_SAFE_EQ`, one per memory form |
+| `arm-*.txt` (75 files) | sail-arm | 1,751 | 1,229 `_EQ`; 522 `_SAFE_EQ`, one per memory form |
 | `rv32.txt` | sail-riscv | 50 | 40 `_EQ`; 8 `_SAFE_EQ`, for branches/jumps; 2 `_DIFF`, for ECALL/EBREAK |
-| `x86-arithmetic.txt` | shina | 87 | 87 `_EQ` |
+| `x86-arithmetic.txt` | shina | 89 | 89 `_EQ` |
 | `x86-shift.txt` | shina | 41 | 41 `_EQ` |
-| `x86-vector.txt` | shina | 80 | 80 `_EQ` |
+| `x86-vector.txt` | shina | 82 | 82 `_EQ` |
 | `x86-avx2.txt` | shina | 55 | 55 `_EQ` |
 | `x86-move.txt` | shina | 18 | 18 `_EQ` |
-| `x86-select.txt` | shina | 92 | 92 `_EQ` |
+| `x86-select.txt` | shina | 95 | 95 `_EQ` |
 | `x86-bit.txt` | shina | 16 | 8 `_EXACT` and 8 `_DIFF`, for BT, BTS, BTR and BTC |
 | `x86-count.txt` | shina | 21 | 9 `_EQ`, for TZCNT, LZCNT and POPCNT; 6 `_EXACT` and 6 `_DIFF`, for BSF and BSR |
 | `x86-pext.txt` | shina | 2 | 2 `_EQ`, for PEXT |
-| `x86-sse.txt` | shina | 32 | 32 `_EQ` |
-| `x86-stack.txt` | shina | 21 | 21 `_EQ`, for LEAVE, PUSH, POP, CALL and RET under the flat memory interpretations |
+| `x86-sse.txt` | shina | 54 | 54 `_EQ` |
+| `x86-stack.txt` | shina | 23 | 23 `_EQ`, for LEAVE, PUSH, POP, CALL and RET under the flat memory interpretations |
+| `x86-string.txt` | shina | 2 | 2 `_EQ`, for plain MOVSQ and STOSQ at canonical addresses |
+| `x86-control.txt` | shina | 2 | 2 `_EQ`, for near indirect JMP through a register or canonical memory address |
 | `x86-aes.txt` | shina | 5 | 5 `_EQ` |
 | `x86-avx512.txt` | shina | 54 | 54 `_EQ`: 32 with a writemask, 19 unmasked EVEX and 3 opmask forms |
 | `x86-memory.txt` | shina | 7 | 3 `_EQ`, for LEA; 2 `_EXACT` and 2 `_DIFF`, for MOVSB and VMOVHPD |
 | `x86-rems-arithmetic.txt` | REMS | 78 | 78 `_EQ` |
 | `x86-rems-shift.txt` | REMS | 41 | 22 `_EQ`; 19 `_DIFF` |
-| 88 files | | 2,250 | 1,797 `_EQ`, 400 `_SAFE_EQ`, 16 `_EXACT`, 37 `_DIFF` |
+| 94 files | | 2,486 | 1,903 `_EQ`, 530 `_SAFE_EQ`, 16 `_EXACT`, 37 `_DIFF` |
 
 Every theorem compares a generated relation with s2n-bignum's. REMS and
 shina are not compared with each other.
@@ -46,18 +48,19 @@ Which instructions each x86 file holds (the forms are in
   s2n-bignum's `MUL2`, `IMUL2`, `IMUL3` and `MULX4`. The two-operand
   IMUL roots have a second theorem, `SAIL_HL_X86_IMUL64_RR_IMUL_EQ` and
   the 32- and 16-bit ones, against `x86_IMUL`, which is
-  `x86_IMUL3 dest (dest,src)`.
+  `x86_IMUL3 dest (dest,src)`. The 16-bit 69 and 6B forms take an
+  independent source register and a 16- or 8-bit immediate.
 - `x86-move.txt`: CLC, STC, CMC, CLD, STD, NOP, ENDBR64, NOP_N, MOV and
   XCHG (register forms).
 - `x86-select.txt`: CMOV (one root per condition code and width), SET
   (one per condition code, REX and legacy byte), MOVZX, MOVSX (with
-  MOVSXD, against `x86_MOVSX`) and BSWAP (one root per register number in
+  MOVSXD, CBW, CWDE and CDQE, against `x86_MOVSX`) and BSWAP (one root per register number in
   the opcode and width).
 - `x86-bit.txt`: BT, BTS, BTR and BTC on registers.
 - `x86-count.txt`: BSF, BSR, TZCNT, LZCNT and POPCNT on registers. The
   POPCNT statements compare through `sail_hl_without_events`.
 - `x86-shift.txt`: SHL, SHR, SAR, SHLD, SHRD, ROL, ROR, RCL and RCR.
-- `x86-vector.txt`: the 40 AVX2 integer instructions that
+- `x86-vector.txt`: the 41 AVX2 integer instructions that
   `x86_forms.py` lists as `VECTOR` (VPADDB, VPSUBQ, VPMULLW, VPAND and
   so on), at 128 and 256 bits.
 - `x86-avx2.txt`: the 30 AVX2 instructions that `x86_forms.py` lists as
@@ -73,8 +76,8 @@ Which instructions each x86 file holds (the forms are in
   VMOVQ), `_F3` and `_D6` are the vector-to-vector VMOVQ encodings.
 - `x86-pext.txt`: PEXT on registers at 32 and 64 bits. The statements
   compare through `sail_hl_without_events`.
-- `x86-sse.txt`: the 22 legacy SSE definitions that `x86_forms.py`
-  lists as `SSE` (PADDD, PADDQ, PAND, PXOR, PCMPGTW, PCMPGTD, PSHUFB,
+- `x86-sse.txt`: the legacy SSE definitions that `x86_forms.py`
+  lists as `SSE` (including PADDD, PADDQ, PAND, PXOR, PCMPGTW, PCMPGTD, PSHUFB,
   PSHUFD, PBLENDW, PCLMULQDQ, PINSRD, PINSRQ, PSRLW, PSRAD, PSLLDQ,
   PSRLDQ, MOVAPS, MOVUPS, MOVDQA,
   MOVDQU, MOVD and MOVQ), and VZEROUPPER, in register forms at 128 bits, and
@@ -290,8 +293,8 @@ means:
 | `sail_hl_x86_rems_diff_initial x s` | `s` with register 0 set to `x` and CF and OF clear | [x86-rems-shift.ml](../proofs/x86-rems-shift.ml) |
 | `sail_hl_arm_logical_kind` | maps Sail's shift-type constructors to s2n-bignum's LSL, LSR, ASR and ROR | [arm-logical-lemmas.ml](../proofs/arm-logical-lemmas.ml) |
 | `sail_hl_x86_next_rip` | a stub for shina's `next_rip` register in the CALL and RET statements: it reads `None`, and a write of `Some a` sets RIP to `a`. The statements fix this component instead of quantifying over it, which is weaker; the fetch loop is taken to behave this way | [x86-stack.ml](../proofs/x86-stack.ml) |
-| `sail_hl_x86_rip_rel_inactive` | a stub for shina's `rip_rel_pending` register in the MOVSB and VMOVHPD statements: it always reads false and ignores writes, so the roots never take the RIP-relative path. The statements fix this component instead of quantifying over it, which is weaker | [x86-memory.ml](../proofs/x86-memory.ml) |
-| `x86_sail_canonical cr4 a s` | `a` is a canonical linear address in `s`: it equals the sign extension of its low 57 bits if bit 12 (LA57) of `cr4` is set, else of its low 48 bits. It is the condition under which shina's `seg_linear` does not throw #GP | [x86-memory.ml](../proofs/x86-memory.ml) |
+| `sail_hl_x86_rip_rel_inactive` | a component for shina's `rip_rel_pending` register in statements with a supplied or implicit address; it reads false and leaves the state unchanged on writes | [x86-address-lemmas.ml](../proofs/x86-address-lemmas.ml) |
+| `x86_sail_canonical cr4 a s` | `a` is a canonical linear address in `s`: it equals the sign extension of its low 57 bits if bit 12 (LA57) of `cr4` is set, else of its low 48 bits. The address passes shina's `seg_linear` canonical-address check | [x86-address-lemmas.ml](../proofs/x86-address-lemmas.ml) |
 
 s2n-bignum's own notation, as the statements use it:
 

@@ -78,6 +78,16 @@ SAIL_HL_ARM_BIF128_REG_EQ
      sail_hl_arm_5fBIF128_5fREG d n m s t <=>
      arm_BIF (QREG' d) (QREG' n) (QREG' m) 128 s t
 
+SAIL_HL_ARM_BSL64_REG_EQ
+|- forall d n m s t.
+     sail_hl_arm_5fBSL64_5fREG d n m s t <=>
+     arm_BSL (QREG' d) (QREG' n) (QREG' m) 64 s t
+
+SAIL_HL_ARM_BSL128_REG_EQ
+|- forall d n m s t.
+     sail_hl_arm_5fBSL128_5fREG d n m s t <=>
+     arm_BSL (QREG' d) (QREG' n) (QREG' m) 128 s t
+
 SAIL_HL_ARM_MOV_VEC64_REG_EQ
 |- forall d n s t.
      sail_hl_arm_5fMOV_5fVEC64_5fREG d n s t <=>

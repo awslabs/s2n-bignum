@@ -6,29 +6,30 @@ import unittest
 import _project
 from x86_forms import (
     AES, AES_FORMS, AVX2, AVX2_FORMS, AVX512, AVX512_FORMS, BIT, EXTRA, GPR,
-    MEMORY, SSE, SSE_FORMS, STACK, VECTOR, absence, comparison_status,
+    MEMORY, SSE, SSE_FORMS, SSE_TARGETS, STACK, VECTOR, absence, comparison_status,
     export_status, known_gap, required_forms, source_body,
     validate_public_scope)
 
 
 class X86FormTests(unittest.TestCase):
-    def test_requested_public_scope_is_exactly_28_scalar_and_40_vector(self):
-        self.assertEqual(validate_public_scope(_project.ROOT.parent.parent), (28, 40))
+    def test_requested_public_scope_is_exactly_28_scalar_and_41_vector(self):
+        self.assertEqual(validate_public_scope(_project.ROOT.parent.parent), (28, 41))
         self.assertEqual(len(set(GPR)), 28)
-        self.assertEqual(len(set(VECTOR)), 40)
+        self.assertEqual(len(set(VECTOR)), 41)
 
-    def test_complete_catalogue_has_515_distinct_claims(self):
+    def test_complete_catalogue_has_550_distinct_claims(self):
         rows = required_forms()
-        self.assertEqual(len(rows), 515)
+        self.assertEqual(len(rows), 550)
         # The three two-operand IMUL roots carry a second theorem, against
-        # x86_IMUL, so 512 roots have 515 theorems.
-        self.assertEqual(len({row["root"] for row in rows}), 512)
-        self.assertEqual(len({row["theorem"] for row in rows}), 515)
+        # x86_IMUL, so 547 roots have 550 theorems.
+        self.assertEqual(len({row["root"] for row in rows}), 547)
+        self.assertEqual(len({row["theorem"] for row in rows}), 550)
         self.assertEqual(Counter(row["family"] for row in rows),
-                         {"arithmetic": 87, "shift": 41, "vector": 80,
-                          "avx2": 55, "move": 18, "select": 92, "bit": 8,
-                          "count": 15, "sse": 32, "aes": 5, "pext": 2,
-                          "stack": 21, "avx512": 54, "memory": 5})
+                         {"arithmetic": 89, "shift": 41, "vector": 82,
+                          "avx2": 55, "move": 18, "select": 95, "bit": 8,
+                          "count": 15, "sse": 54, "aes": 5, "pext": 2,
+                          "stack": 23, "avx512": 54, "memory": 5,
+                          "string": 2, "control": 2})
 
     def test_further_scalar_instructions_are_all_present(self):
         names = {row["hol"] for row in required_forms()}
@@ -42,9 +43,9 @@ class X86FormTests(unittest.TestCase):
         self.assertEqual({row["hol"] for row in rows},
                          {"x86_" + name for name in STACK + MEMORY})
         # PUSH and POP have one root per low register bits 50+r and 58+r;
-        # PUSH also has imm32 and imm8. LEA has one root per width.
+        # PUSH also has imm32, imm8 and the two FF /6 forms. LEA has one root per width.
         self.assertEqual(Counter(row["hol"] for row in rows), {
-            "x86_LEAVE": 1, "x86_PUSH": 10, "x86_POP": 8, "x86_CALL": 1,
+            "x86_LEAVE": 1, "x86_PUSH": 12, "x86_POP": 8, "x86_CALL": 1,
             "x86_RET": 1, "x86_LEA": 3, "x86_MOVSB": 1, "x86_VMOVHPD": 1})
 
     def test_wide_roots_keep_existing_names_and_operand_order(self):
@@ -77,7 +78,8 @@ class X86FormTests(unittest.TestCase):
     def test_every_vector_instruction_requires_both_widths(self):
         for instruction in VECTOR:
             rows = [row for row in required_forms()
-                    if row["hol"] == "x86_" + instruction]
+                    if row["hol"] == "x86_" + instruction and
+                    row["family"] == "vector"]
             self.assertEqual({row["width"] for row in rows}, {128, 256})
             self.assertEqual(len(rows), 2)
 
@@ -111,8 +113,8 @@ class X86FormTests(unittest.TestCase):
 
     def test_sse_forms_are_register_forms_with_named_variants(self):
         rows = [row for row in required_forms() if row["family"] == "sse"]
-        # The 31 forms of SSE_FORMS and the operandless VZEROUPPER.
-        self.assertEqual(len(rows), 32)
+        # The 53 forms of SSE_FORMS and the operandless VZEROUPPER.
+        self.assertEqual(len(rows), 54)
         self.assertEqual(len(rows), 1 + sum(len(widths) for _, widths, _, _
                                             in SSE_FORMS))
         roots = {row["root"]: row for row in rows}
@@ -126,7 +128,18 @@ class X86FormTests(unittest.TestCase):
         self.assertEqual({row["hol"] for row in rows if row["encoding"] == "VEX"},
                          {"x86_VPEXTRD", "x86_VPEXTRQ", "x86_VZEROUPPER"})
         self.assertEqual({row["hol"] for row in rows},
-                         {"x86_" + name for name in SSE})
+                         {"x86_" + SSE_TARGETS.get(name, name) for name in SSE})
+
+    def test_legacy_sse_aliases_do_not_expand_the_rems_scope(self):
+        roots = {row["root"]: row for row in required_forms()}
+        for mnemonic, helper in (
+                ("PADDW", "VPADDW"), ("PSUBQ", "VPSUBQ"),
+                ("PACKUSWB", "VPACKUSWB"), ("PSLLD", "VPSLLD")):
+            operands = "RI" if mnemonic == "PSLLD" else "RR"
+            row = roots[f"X86_{mnemonic}128_{operands}"]
+            self.assertEqual(row["hol"], "x86_" + helper)
+            self.assertEqual(row["encoding"], "SSE")
+            self.assertEqual(export_status(row, "rems"), "out-of-scope")
 
     def test_aes_forms_are_register_forms(self):
         rows = [row for row in required_forms() if row["family"] == "aes"]
@@ -193,7 +206,7 @@ class X86FormTests(unittest.TestCase):
                              if row["width"] in (32, 64, 128, 256) and
                              row["hol"].removeprefix("x86_") not in
                              BIT + ("BSF", "BSR", "MOVSB", "VMOVHPD")))
-        self.assertEqual(len(required_forms()), 515)
+        self.assertEqual(len(required_forms()), 550)
 
     def test_corrected_shifts_require_agreement_at_every_legal_width(self):
         rows = [row for row in required_forms()
@@ -214,10 +227,10 @@ class X86FormTests(unittest.TestCase):
         absent = {row["hol"] for row in absent_rows}
         self.assertEqual(absent, {"x86_ADCX", "x86_ADOX", "x86_MULX4"} |
                          {"x86_" + name for name in VECTOR})
-        self.assertEqual(len(absent_rows), 86)
+        self.assertEqual(len(absent_rows), 88)
         outside = [row for row in rows
                    if export_status(row, "rems") == "out-of-scope"]
-        self.assertEqual(len(outside), 310)
+        self.assertEqual(len(outside), 343)
         self.assertTrue(all(absence(row, "rems") for row in absent_rows))
         self.assertTrue(all(absence(row, "rems") is None for row in outside))
         self.assertTrue(all(source_body(row, "shina") for row in rows))
@@ -225,10 +238,10 @@ class X86FormTests(unittest.TestCase):
     def test_every_form_has_a_result_for_each_comparison(self):
         rows = required_forms()
         self.assertEqual(Counter(comparison_status(row, "shina/s2n") for row in rows),
-                         {"agreement": 499, "divergence-proved": 16})
+                         {"agreement": 534, "divergence-proved": 16})
         statuses = [comparison_status(row, "rems/s2n") for row in rows]
         self.assertEqual(Counter(statuses),
-                         {"out-of-scope": 310, "absent": 86,
+                         {"out-of-scope": 343, "absent": 88,
                           "agreement": 100, "divergence-proved": 19})
         # The exported REMS bodies are all arithmetic or shift forms.
         self.assertEqual({row["family"] for row, status in zip(rows, statuses)
@@ -242,8 +255,8 @@ class X86FormTests(unittest.TestCase):
     def test_every_rems_body_is_exported(self):
         rows = required_forms()
         self.assertEqual(Counter(export_status(row, "rems") for row in rows),
-                         {"out-of-scope": 310, "available": 119,
-                          "absent": 86})
+                         {"out-of-scope": 343, "available": 119,
+                          "absent": 88})
         self.assertTrue(all((export_status(row, "rems") == "available") ==
                             bool(source_body(row, "rems")) for row in rows))
 

@@ -548,3 +548,20 @@ SAIL_HL_X86_MOVSXD32_32_RR_EQ
      sail_hl_X86_5fMOVSXD32_5f32_5fRR d m s t <=>
      x86_MOVSX (GPR32_Z (Gpr d Lower_32)) (GPR32_Z (Gpr m Lower_32)) s t
 
+SAIL_HL_X86_CBW16_EQ
+|- forall s t.
+     sail_hl_X86_5fCBW16 s t <=>
+     x86_MOVSX (GPR16 (Gpr (word 0) Lower_16)) (GPR8 (Gpr (word 0) Lower_8)) s t
+
+SAIL_HL_X86_CWDE32_EQ
+|- forall s t.
+     sail_hl_X86_5fCWDE32 s t <=>
+     x86_MOVSX
+       (GPR32_Z (Gpr (word 0) Lower_32)) (GPR16 (Gpr (word 0) Lower_16)) s t
+
+SAIL_HL_X86_CDQE64_EQ
+|- forall s t.
+     sail_hl_X86_5fCDQE64 s t <=>
+     x86_MOVSX
+       (registers :> element (word 0)) (GPR32_Z (Gpr (word 0) Lower_32)) s t
+

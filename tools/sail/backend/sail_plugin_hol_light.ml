@@ -372,7 +372,8 @@ let number ctx (Nexp_aux (_, loc) as expression) =
            No runtime calculation or helper body is replaced here. *)
         let xc, xs = affine x and yc, ys = affine y in
         if xs <> [] || ys <> [] then
-          fail nloc "numeric type division requires fixed operands";
+          fail nloc ("numeric type division requires fixed operands: " ^
+            string_of_nexp expression);
         if Big_int.less_equal yc Big_int.zero then
           fail nloc "numeric type division requires a positive divisor";
         Big_int.div xc yc, []
@@ -623,6 +624,7 @@ let rec type_text = function
      unsigned payload. Roots and architectural state cannot expose them. *)
   | Dynamic_bits -> "(int#num)"
   | Int -> "int"
+  | Real -> "real"
   | Bool -> "bool"
   | String_type -> "string"
   | Unit -> "1"
@@ -898,6 +900,7 @@ let rec hol_type ctx env typ =
           used_case_names := !case_name :: !used_case_names;
           Option_type (hol_type ctx env payload)
       | _ when Option.is_some (Type_check.destruct_numeric typ) -> Int
+      | Typ_aux (Typ_id id, _) when string_of_id id = "real" -> Real
       | Typ_aux (Typ_id id, _) when string_of_id id = "unit" -> Unit
       | Typ_aux (Typ_id id, _) when string_of_id id = "string" -> String_type
       | Typ_aux (Typ_id id, _) when Type_check.Env.is_enum id env ->
@@ -2445,12 +2448,13 @@ let rec word_bounds value =
    Resolve lexical let bindings with their outer values before entering the
    body, so shadowed helper parameters cannot capture one another. The
    original evaluated expression and every effect remain in print_term. *)
-let arithmetic_key value =
+let arithmetic_key ?(keep_types = false) value =
   let exception Unsupported_key in
   let rec normalize environment value =
     match value with
     | Atom name -> Option.value (List.assoc_opt name environment) ~default:value
     | String_literal _ -> value
+    | Typed (value, typ) when keep_types -> Typed (normalize environment value, typ)
     | Typed (value, _) | Bounded_value (value, _, _) -> normalize environment value
     | Shared_value (_, facts) -> normalize environment facts
     | Tuple_term values -> Tuple_term (List.map (normalize environment) values)
@@ -2549,9 +2553,17 @@ let rec integer_bounds value =
        | Some interval -> Some interval | None -> integer_bounds body)
   | _ -> Option.map (fun n -> n, n) (integer_literal value)
 
+let rec real_bounds = function
+  | Typed (value, Real) -> real_bounds value
+  | Shared_value (_, facts) -> real_bounds facts
+  | Bounded_value (_, low, high) -> Some (low, high)
+  | App ("real_of_int", [value]) -> integer_bounds value
+  | _ -> None
+
 let value_bounds = function
   | Typed (_, Word _) as value -> word_bounds value
   | Typed (_, Int) as value -> integer_bounds value
+  | Typed (_, Real) as value -> real_bounds value
   | Bounded_value (_, low, high) -> Some (low, high)
   | _ -> None
 
@@ -2608,8 +2620,38 @@ let integer_shift_operation = function
    restriction: the complementary arm remains in the generated conditional.
    Match the evaluated backing term, not a printed variable name. *)
 let rec comparison_context ctx condition truth =
+  (* A pure helper's result can still be under its lexical lets. Resolve
+     those bindings in the facts, with their original scope and types,
+     before matching the comparison. Emitted evaluation is unchanged.
+     Unsupported binders/partial values yield no additional information. *)
+  let rec word_zero_comparison = function
+    | App ("~", [condition]) -> word_zero_comparison (strip_term condition)
+    | Infix ("=", Typed (_, Word _), right) ->
+        strip_term right = App ("word", [Atom "0"])
+    | _ -> false in
+  let condition = match arithmetic_key ~keep_types:true condition with
+    | Some normalized when word_zero_comparison (strip_term normalized) ->
+        normalized
+    | _ -> condition in
   match strip_term condition with
   | App ("~", [condition]) -> comparison_context ctx condition (not truth)
+  | Infix ("=", left, right) when not truth ->
+      (* A nonzero unsigned word has value at least one. Restrict only
+         locals with the same evaluated backing term, on this actual
+         false arm; the zero arm and the comparison remain in the model.
+         Do not infer a fact for a later register read or another value. *)
+      (match left, strip_term right with
+       | Typed (_, Word width), App ("word", [Atom "0"]) ->
+           let locals = List.map (fun (name, value) ->
+             if strip_term value <> strip_term left then name, value
+             else match value_bounds value with
+               | Some (low, high) when Nat_big_num.greater high Nat_big_num.zero ->
+                   name, Bounded_value (value,
+                     Nat_big_num.max low (Nat_big_num.of_int 1),
+                     Nat_big_num.min high (word_maximum width))
+               | _ -> name, value) ctx.locals in
+           {ctx with locals}
+       | _ -> ctx)
   | Infix (("<" | "<=" | ">" | ">=" as operation), left, right) ->
       (match integer_literal right, integer_bounds left with
        | Some bound, Some _ ->
@@ -4042,7 +4084,9 @@ and tail ctx (E_aux (aux, _) as exp) =
    unfolded level would copy the rest of the unfolding into both arms. *)
 and branches ctx condition yes no translate =
   match common_recursive_call yes no with
-  | None -> Cond (condition, translate ctx yes, translate ctx no)
+  | None -> Cond (condition,
+      translate (comparison_context ctx condition true) yes,
+      translate (comparison_context ctx condition false) no)
   | Some shared ->
       let value = pure ctx shared in
       let variable_name = fresh () in
@@ -4053,7 +4097,9 @@ and branches ctx condition yes no translate =
       let inner = {ctx with locals = (name, alias_value variable value) :: ctx.locals} in
       let yes = replace_common_call shared replacement yes
       and no = replace_common_call shared replacement no in
-      Let (variable, value, Cond (condition, translate inner yes, translate inner no))
+      Let (variable, value, Cond (condition,
+        translate (comparison_context inner condition true) yes,
+        translate (comparison_context inner condition false) no))
 
 and call ctx exp id args =
   let loc = exp_loc exp in
@@ -4347,6 +4393,44 @@ and call ctx exp id args =
          is handwritten. Source typechecking helps establish operand types,
          but it does not prove that the selected HOL operation has the source
          primitive's meaning. Review signedness, rounding, overflow and casts. *)
+      | "to_real", [argument] ->
+          if List.map (exp_type ctx.widths) [argument; exp] <> [Int; Real] then
+            fail loc "real conversion requires an integer input and real result";
+          App ("real_of_int", xs)
+      | "div_real", [left; right] ->
+          if List.map (exp_type ctx.widths) [left; right; exp] <> [Real; Real; Real] then
+            fail loc "real division requires real arguments and result";
+          (* Sail's executable real primitives do not agree with HOL's
+             total division at zero. Admit only a finite integer divisor
+             whose evaluated bounds exclude zero; unknown real divisors
+             fail closed. This is a call-site check, not a root guard. *)
+          (match real_bounds (List.nth xs 1) with
+           | Some (low, high) when Nat_big_num.greater low Nat_big_num.zero ||
+                                  Nat_big_num.less high Nat_big_num.zero -> ()
+           | _ -> fail loc "real division requires a proved nonzero integer divisor");
+          binary "/"
+      | ("add_real" | "sub_real" | "mult_real"),
+          [left; right] ->
+          if List.map (exp_type ctx.widths) [left; right; exp] <> [Real; Real; Real] then
+            fail loc "real arithmetic requires real arguments and result";
+          binary (List.assoc name [
+            "add_real", "+"; "sub_real", "-"; "mult_real", "*"])
+      | ("eq_real" | "lt_real" | "gt_real" | "lteq_real" | "gteq_real"),
+          [left; right] ->
+          if List.map (exp_type ctx.widths) [left; right; exp] <> [Real; Real; Bool] then
+            fail loc "real comparison requires real arguments and Boolean result";
+          binary (List.assoc name [
+            "eq_real", "="; "lt_real", "<"; "gt_real", ">";
+            "lteq_real", "<="; "gteq_real", ">="])
+      | ("floor" | "ceil"), [argument] ->
+          if List.map (exp_type ctx.widths) [argument; exp] <> [Real; Int] then
+            fail loc "real rounding requires a real input and integer result";
+          (* HOL floor is real-valued but always an integer. int_of_real
+             is therefore exact here; ceil x = -floor(-x). Retain the
+             source's RoundTowardsZero body and its sign branch. *)
+          let rounded value = App ("int_of_real", [App ("floor", [value])]) in
+          if name = "floor" then rounded (List.hd xs)
+          else App ("--", [rounded (App ("--", xs))])
       | ("add_int" | "add_atom"), _ -> binary "+"
       | ("sub_int" | "sub_atom"), _ -> binary "-"
       | ("mult_int" | "mult_atom"), _ -> binary "*"
@@ -6888,10 +6972,20 @@ and transfer_computation ctx (E_aux (aux, _) as exp) return_cont continuation =
    Inspect the emitted backing term, not its known-value facts; a register
    read or a helper calculation still needs to be captured. *)
 and computation_arguments ctx args return_cont transfer continuation =
+  (* Recover the witnesses in the original annotation. destruct_exist
+     freshens its binders for a local proof; those new names cannot fix
+     the caller annotation that hol_type subsequently reads. *)
+  let rec argument_type env typ =
+    match Type_check.Env.expand_synonyms env typ with
+    | Typ_aux (Typ_exist (_, _, body), _) -> argument_type env body
+    | typ -> typ in
   let rec inert_string = function
     | String_literal _ | Atom _ -> true
     | Typed (value, _) | Shared_value (value, _) -> inert_string value
     | _ -> false in
+  let static_word = function
+    | Typed (_, Word width) as value -> Some (width, value)
+    | _ -> None in
   let rec bind ctx bound = function
     | [] ->
         let names = List.map (fun (name, _) -> name) bound in
@@ -6922,6 +7016,25 @@ and computation_arguments ctx args return_cont transfer continuation =
                      else {next with widths = (name, number) :: next.widths}
                  | None -> next)
             | _ -> next in
+          (* A helper can return a statically typed word through a source
+             existential interface. Its translated word dimension opens
+             that exact caller witness, just as the singleton integer
+             above does. Do not infer a width from an unsigned payload,
+             a bound or an internal dynamic carrier. *)
+          let next, value = match exp_type next.widths expression, static_word value,
+              Type_check.destruct_bitvector (Type_check.env_of expression)
+                (argument_type (Type_check.env_of expression)
+                  (Type_check.typ_of expression)) with
+            | Dynamic_bits, Some (width, value),
+              Some (Nexp_aux (Nexp_var kid, _)) ->
+                let name = kid_name kid in
+                (match List.assoc_opt name next.widths with
+                 | Some known when known <> width ->
+                     fail (exp_loc expression)
+                       "evaluated word disagrees with its width witness"
+                 | _ -> {next with widths = (name, width) ::
+                     List.remove_assoc name next.widths}), value
+            | _ -> next, value in
           let variable = fresh () in
           let name = "!hol-light-argument:" ^ variable in
           let synthetic = match expression with
@@ -7503,6 +7616,8 @@ let context_text run artifacts =
    model, and the report leaves them out, as it does the exact rules named
    here. *)
 let exact_primitives = [
+  "to_real"; "add_real"; "sub_real"; "mult_real"; "div_real";
+  "eq_real"; "lt_real"; "gt_real"; "lteq_real"; "gteq_real"; "floor"; "ceil";
   "checked-dynamic-single-replication";
   "unsigned"; "signed"; "sub_atom"; "add_atom"; "mult_atom"; "negate_atom";
   "abs_int_atom"; "and_bool"; "or_bool"; "not_bool"; "eq_bool"; "eq_int";
@@ -7650,6 +7765,7 @@ let export_checked out_file (state : Interactive.State.istate) entries =
     check_root_constraints state.env id;
     let rec check_arguments = function
       | Int -> fail (pat_loc pat) "integer root arguments and their refinements are unsupported"
+      | Real -> fail (pat_loc pat) "real root arguments are unsupported"
       | Dynamic_bits -> fail (pat_loc pat) "dynamic bitvectors are internal values, not root arguments"
       | Tuple ts -> List.iter check_arguments ts
       | Record fields -> List.iter (fun (_, ty) -> check_arguments ty) fields
@@ -7744,6 +7860,16 @@ let export_checked out_file (state : Interactive.State.istate) entries =
         | _ -> false in
       if dynamic typ then fail (pat_loc pat)
         "dynamic bitvectors cannot be architectural register components";
+      let rec real_carrier = function
+        | Real -> true
+        | Tuple ts -> List.exists real_carrier ts
+        | Record fields -> List.exists (fun (_, typ) -> real_carrier typ) fields
+        | Result (a,b) -> real_carrier a || real_carrier b
+        | Binary_variant ((_, a), (_, b)) -> real_carrier a || real_carrier b
+        | Option_type typ -> real_carrier typ
+        | _ -> false in
+      if real_carrier typ then fail (pat_loc pat)
+        "real-valued architectural state is unsupported";
       "(" ^ symbol "reg_" name ^ ":(" ^ !state_type ^ "," ^
       type_text typ ^ ")component)"
     ) regs in
@@ -7780,6 +7906,8 @@ let export_checked out_file (state : Interactive.State.istate) entries =
       (List.length !shared_functions) (List.length !used_primitives)
       (Evidence_set.cardinal !proved_numeric_arguments);
   Buffer.add_string model "(* Generated by the Sail typed-AST HOL Light target. *)\n";
+  if List.exists (fun name -> List.mem name ["floor"; "ceil"]) !used_primitives then
+    Buffer.add_string model "needs \"Library/floor.ml\";;\n";
   if List.mem "Arm-fault-any-final-state" !used_primitives then
     Buffer.add_string model
       "(* A reached architectural fault ends the instruction and permits every\n\

@@ -22,7 +22,8 @@ again and update this file along with the generated models.
 
 The translated library sources named in the current snapshots are
 `lib/core/corelib.sail`, `lib/arith.sail`, `lib/flow.sail`,
-`lib/generic_equality.sail`, `lib/option.sail` and `lib/vector.sail`.
+`lib/generic_equality.sail`, `lib/option.sail`, `lib/real.sail` and
+`lib/vector.sail`.
 Their shared source notice is retained after Sail's repository license.
 The model licenses also cover model-local helpers, such as each model's
 own `prelude.sail`; those are not Sail compiler-library files.
@@ -376,7 +377,7 @@ OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 ```
 
-The six translated library files also carry this identical source header:
+The seven translated library files also carry this identical source header:
 
 ```text
 /*==========================================================================*/

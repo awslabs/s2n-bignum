@@ -42,9 +42,7 @@ let SAIL_HL_ARM_VECTOR_PERMUTE_TAC definition =
 let SAIL_HL_ARM_VECTOR_PERMUTE_CLAIM instruction width element_width definition =
   let _, body = strip_forall (concl definition) in
   let source = fst(dest_const(fst(strip_comb(lhand body)))) in
-  let width_argument =
-    if instruction = "UZP1" || instruction = "UZP2" then ""
-    else " " ^ string_of_int width in
+  let width_argument = " " ^ string_of_int width in
   let statement = parse_term
     ("!d n m:5 word. !s t:armstate. " ^ source ^ " d n m s t <=> arm_" ^
      instruction ^ " (QREG' d) (QREG' n) (QREG' m) " ^

@@ -1,0 +1,23 @@
+SAIL_HL_X86_JMP64_R_EQ
+|- forall vendor m s t.
+     sail_hl_without_events
+       events (sail_hl_X86_5fJMP64_5fR (RIP :> through (INR,OUTR)) vendor m)
+       s t <=>
+     sail_hl_without_events
+       events (x86_execute (JUMP_INDIRECT (% (Gpr m Full_64)))) s t
+
+SAIL_HL_X86_JMP64_MEM_EQ
+|- forall cr4 pos disp vendor address s t.
+     x86_sail_canonical cr4 address s ==>
+     (sail_hl_without_events
+        events
+        (sail_hl_X86_5fJMP64_5fMEM
+           cr4 pos (RIP :> through (INR,OUTR)) disp sail_hl_x86_rip_rel_inactive
+           vendor address)
+        s t <=>
+      sail_hl_without_events
+        events
+        (x86_execute
+           (JUMP_INDIRECT (Memop Quadword (Bsid NONE NONE (word 0) address))))
+        s t)
+

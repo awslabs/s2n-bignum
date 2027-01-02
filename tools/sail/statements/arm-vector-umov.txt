@@ -1,3 +1,13 @@
+SAIL_HL_ARM_UMOV32E8_EQ
+|- forall d n lane s t.
+     sail_hl_arm_5fUMOV32E8 d n lane s t <=>
+     arm_UMOV (WREG' d) (QREG' n) (val lane) 1 s t
+
+SAIL_HL_ARM_UMOV32E16_EQ
+|- forall d n lane s t.
+     sail_hl_arm_5fUMOV32E16 d n lane s t <=>
+     arm_UMOV (WREG' d) (QREG' n) (val lane) 2 s t
+
 SAIL_HL_ARM_UMOV32E32_EQ
 |- forall d n lane s t.
      sail_hl_arm_5fUMOV32E32 d n lane s t <=>

@@ -36,9 +36,9 @@ let sail_hl_arithmetic_imul_claims = map (fun (width,theorem) ->
 let sail_hl_arithmetic_claims =
   sail_hl_arithmetic_scalar_claims @ SAIL_HL_X86_MULTIPLY_CLAIMS @
   sail_hl_arithmetic_imul_claims;;
-if length SAIL_HL_X86_MULTIPLY_CLAIMS <> 15 ||
+if length SAIL_HL_X86_MULTIPLY_CLAIMS <> 17 ||
    length sail_hl_arithmetic_scalar_claims <> 69 ||
-   length(setify(map fst sail_hl_arithmetic_claims)) <> 87 then
+   length(setify(map fst sail_hl_arithmetic_claims)) <> 89 then
   failwith "wrong complete arithmetic inventory";;
 List.iter sail_hl_report
   sail_hl_arithmetic_claims;;
