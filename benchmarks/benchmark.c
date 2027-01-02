@@ -1466,6 +1466,8 @@ void call_mldsa_rej_uniform(void) repeat(mldsa_rej_uniform_VARIABLE_TIME_x86((in
 void call_mldsa_rej_uniform_eta2(void) repeat(mldsa_rej_uniform_eta2_VARIABLE_TIME_x86((int32_t*)b0,(const uint8_t*)b1,(const uint8_t*)b2))
 void call_mldsa_rej_uniform_eta4(void) repeat(mldsa_rej_uniform_eta4_VARIABLE_TIME_x86((int32_t*)b0,(const uint8_t*)b1,(const uint8_t*)b2))
 
+void call_md5_blocks_avx512vl(void) repeat(md5_blocks_avx512vl((uint32_t*)b0,(const uint8_t*)b1,16))
+
 void call_mlkem_frombytes(void) repeat(mlkem_frombytes((uint16_t*)b0,(int8_t*)b1))
 void call_mlkem_intt(void) repeat(mlkem_intt_x86((int16_t*)b0,(int16_t*)b1))
 void call_mlkem_mulcache_compute(void) repeat(mlkem_mulcache_compute_x86((int16_t*)b0,(int16_t*)b1,(int16_t*)b2))
@@ -1586,6 +1588,8 @@ void call_sha3_keccak2_f1600(void) repeat(sha3_keccak2_f1600(b0,b1))
 void call_sha3_keccak2_f1600_alt(void) repeat(sha3_keccak2_f1600_alt(b0,b1))
 void call_sha3_keccak4_f1600_alt(void) repeat(sha3_keccak4_f1600_alt(b0,b1))
 void call_sha3_keccak4_f1600_alt2(void) repeat(sha3_keccak4_f1600_alt2(b0,b1))
+
+void call_md5_blocks_avx512vl(void) {}
 
 void call_mlkem_frombytes(void) {}
 void call_mlkem_unpack(void) {}
@@ -1730,6 +1734,7 @@ int main(int argc, char *argv[])
 {
   int bmi = get_arch_name() == ARCH_AARCH64 || supports_bmi2_and_adx();
   int avx2 = get_arch_name() == ARCH_AARCH64 || supports_avx2();
+  int avx512vl = supports_avx512vl();
   int sha3 = get_arch_name() == ARCH_AARCH64 && supports_arm_sha3();
   int aes = get_arch_name() == ARCH_AARCH64 && supports_arm_aes();
   int all = 1;
@@ -2118,6 +2123,7 @@ int main(int argc, char *argv[])
   timingtest(all,"edwards25519_scalarmulbase_alt",call_edwards25519_scalarmulbase_alt);
   timingtest(bmi,"edwards25519_scalarmuldouble",call_edwards25519_scalarmuldouble);
   timingtest(all,"edwards25519_scalarmuldouble_alt",call_edwards25519_scalarmuldouble_alt);
+  timingtest(avx512vl,"md5_blocks_avx512vl (1024 bytes)",call_md5_blocks_avx512vl);
   timingtest(avx2,"mlkem_basemul_k2",call_mlkem_basemul_k2);
   timingtest(avx2,"mlkem_basemul_k3",call_mlkem_basemul_k3);
   timingtest(avx2,"mlkem_basemul_k4",call_mlkem_basemul_k4);

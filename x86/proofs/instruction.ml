@@ -465,6 +465,7 @@ let instruction_INDUCTION,instruction_RECURSION = define_type
    | VPUNPCKLQDQ operand operand operand
    | VPXOR operand operand operand
    | VPXORQ operand operand operand evex_deco
+   | VPROLD operand operand operand evex_deco
    | VPROLQ operand operand operand evex_deco
    | VPROLVQ operand operand operand evex_deco
    | VPERMQV operand operand operand evex_deco

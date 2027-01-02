@@ -2696,6 +2696,19 @@ let x86_VPXORQ = new_definition
         let z = word_xor x y in
         (dest := apply_evex_masking 64 masking z a s) s`;;
 
+let x86_VPROLD = new_definition
+ `x86_VPROLD dest src imm8 masking (s:x86state) =
+        let a:N word = read dest s
+        and x:N word = read src s
+        and c = val (read imm8 s) in
+        let z:N word =
+          if dimindex(:N) = 512
+          then word_zx(usimd16 (\(y:32 word). word_rol y c) (word_zx x:512 word))
+          else if dimindex(:N) = 256
+          then word_zx(usimd8 (\(y:32 word). word_rol y c) (word_zx x:256 word))
+          else word_zx(usimd4 (\(y:32 word). word_rol y c) (word_zx x:128 word)) in
+        (dest := apply_evex_masking 32 masking z a s) s`;;
+
 let x86_VPROLQ = new_definition
  `x86_VPROLQ dest src imm8 masking (s:x86state) =
         let a:N word = read dest s
@@ -4301,6 +4314,13 @@ let x86_execute = define
                    (evex_src brc (OPERAND256 src2 s) src2 s) masking
         | 128 -> x86_VPXORQ (OPERAND128 dest s) (OPERAND128 src1 s)
                    (evex_src brc (OPERAND128 src2 s) src2 s) masking) s)) s
+    | VPROLD dest src imm8 (Evex_deco masking brc) ->
+        (add_mask_event masking src s ,,
+         add_load_event dest s ,, add_load_event src s ,, add_store_event dest s ,,
+        (\s. (match operand_size dest with
+          512 -> x86_VPROLD (OPERAND512 dest s) (OPERAND512 src s) (OPERAND8 imm8 s) masking
+        | 256 -> x86_VPROLD (OPERAND256 dest s) (OPERAND256 src s) (OPERAND8 imm8 s) masking
+        | 128 -> x86_VPROLD (OPERAND128 dest s) (OPERAND128 src s) (OPERAND8 imm8 s) masking) s)) s
     | VPROLQ dest src imm8 (Evex_deco masking brc) ->
         (add_mask_event masking src s ,,
          add_load_event dest s ,, add_load_event src s ,, add_store_event dest s ,,
@@ -5696,6 +5716,7 @@ let x86_VPSRAW_ALT = EXPAND_SIMD_RULE x86_VPSRAW;;
 let x86_VPSRLW_ALT = EXPAND_SIMD_RULE x86_VPSRLW;;
 let x86_VPUNPCKHQDQ_ALT = EXPAND_SIMD_RULE x86_VPUNPCKHQDQ;;
 let x86_VPUNPCKLQDQ_ALT = EXPAND_SIMD_RULE x86_VPUNPCKLQDQ;;
+let x86_VPROLD_ALT = EXPAND_SIMD_RULE x86_VPROLD;;
 let x86_VPROLQ_ALT = EXPAND_SIMD_RULE x86_VPROLQ;;
 let x86_VPROLVQ_ALT = EXPAND_SIMD_RULE x86_VPROLVQ;;
 let x86_VPERMQV_ALT = EXPAND_SIMD_RULE x86_VPERMQV;;
@@ -5794,7 +5815,7 @@ let X86_OPERATION_CLAUSES =
     x86_VPEXTRD; x86_VPEXTRQ; x86_VPEXTRW; x86_VPMULLD_ALT; x86_VPMULLW_ALT; x86_VPSUBD_ALT; x86_VPSUBQ_ALT; x86_VPSUBW_ALT; x86_VPXOR;
     x86_VPAND; x86_VPANDN; x86_VPOR; x86_VPSRAD_ALT; x86_VPSRAW_ALT; x86_VPSRLD_ALT; x86_VPSRLDQ_ALT; x86_VPSRLVD_ALT; x86_VPSRLVQ_ALT; x86_VPSRLQ_ALT;
     x86_VPTERNLOGD;
-    x86_VPTERNLOGQ; x86_VPXORQ; x86_VPROLQ_ALT; x86_VPROLVQ_ALT; x86_VPERMQV_ALT;
+    x86_VPTERNLOGQ; x86_VPXORQ; x86_VPROLD_ALT; x86_VPROLQ_ALT; x86_VPROLVQ_ALT; x86_VPERMQV_ALT;
     x86_VPBLENDMQ; x86_VMOVDQ64;
     x86_VSHUFI64X2; x86_VINSERTI32X4; x86_VEXTRACTI32X4;
     x86_KXNORW; x86_KSHIFTRW; x86_KSHIFTLW;

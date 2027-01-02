@@ -319,6 +319,16 @@ jobs:
           S2N_BIGNUM_SEMATEST_SEED=1 \
           ./x86/proofs/simulator.native
 
+    # The runner may not have AVX-512, so the functional tests of the AVX-512
+    # functions are run here as well, and must not be skipped.
+    - name: Run AVX-512 functional tests under SDE
+      run: |
+        make -C x86
+        make -C tests test
+        cd tests
+        "$SDE_PATH" -${{ matrix.sde_cpu }} -- ./test md5_blocks_avx512vl | tee md5.log
+        grep -q '^All OK' md5.log
+
   s2n-bignum-sematest-riscv:
     runs-on: ubuntu-24.04
 

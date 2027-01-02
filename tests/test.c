@@ -19007,6 +19007,180 @@ static void random_bytes_density(uint8_t *buf, size_t n)
   for (i = 0; i < n; ++i) buf[i] = (uint8_t)(random64d(d) & 0xFF);
 }
 
+// ****************************************************************************
+// Testing of MD5 against a reference implementation of RFC 1321
+// ****************************************************************************
+
+#ifdef __x86_64__
+
+static uint32_t reference_md5_rol(uint32_t x, int n)
+{ return (x << n) | (x >> (32 - n));
+}
+
+static void reference_md5_blocks(uint32_t st[4], const uint8_t *data, size_t n)
+{ static const int s[4][4] =
+   { {7, 12, 17, 22}, {5, 9, 14, 20}, {4, 11, 16, 23}, {6, 10, 15, 21} };
+  static const uint32_t t[64] =
+   { 0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee, 0xf57c0faf, 0x4787c62a,
+     0xa8304613, 0xfd469501, 0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be,
+     0x6b901122, 0xfd987193, 0xa679438e, 0x49b40821, 0xf61e2562, 0xc040b340,
+     0x265e5a51, 0xe9b6c7aa, 0xd62f105d, 0x02441453, 0xd8a1e681, 0xe7d3fbc8,
+     0x21e1cde6, 0xc33707d6, 0xf4d50d87, 0x455a14ed, 0xa9e3e905, 0xfcefa3f8,
+     0x676f02d9, 0x8d2a4c8a, 0xfffa3942, 0x8771f681, 0x6d9d6122, 0xfde5380c,
+     0xa4beea44, 0x4bdecfa9, 0xf6bb4b60, 0xbebfbc70, 0x289b7ec6, 0xeaa127fa,
+     0xd4ef3085, 0x04881d05, 0xd9d4d039, 0xe6db99e5, 0x1fa27cf8, 0xc4ac5665,
+     0xf4292244, 0x432aff97, 0xab9423a7, 0xfc93a039, 0x655b59c3, 0x8f0ccc92,
+     0xffeff47d, 0x85845dd1, 0x6fa87e4f, 0xfe2ce6e0, 0xa3014314, 0x4e0811a1,
+     0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391 };
+  uint32_t x[16], a, b, c, d, f, tmp;
+  size_t blk;
+  int i, k;
+  for (blk = 0; blk < n; ++blk)
+   { for (i = 0; i < 16; ++i)
+      x[i] = (uint32_t) data[64*blk+4*i] |
+             ((uint32_t) data[64*blk+4*i+1] << 8) |
+             ((uint32_t) data[64*blk+4*i+2] << 16) |
+             ((uint32_t) data[64*blk+4*i+3] << 24);
+     a = st[0]; b = st[1]; c = st[2]; d = st[3];
+     for (i = 0; i < 64; ++i)
+      { switch (i / 16)
+         { case 0: f = (b & c) | (~b & d); k = i; break;
+           case 1: f = (b & d) | (c & ~d); k = (5 * i + 1) % 16; break;
+           case 2: f = b ^ c ^ d; k = (3 * i + 5) % 16; break;
+           default: f = c ^ (b | ~d); k = (7 * i) % 16; break;
+         }
+        tmp = d; d = c; c = b;
+        b = b + reference_md5_rol(a + f + x[k] + t[i], s[i / 16][i % 4]);
+        a = tmp;
+      }
+     st[0] += a; st[1] += b; st[2] += c; st[3] += d;
+   }
+}
+
+// Full MD5 of a short message with md5_blocks_avx512vl doing the blocks
+
+static void md5_with_blocks(uint8_t digest[16], const char *msg)
+{ uint8_t buf[128];
+  uint32_t st[4] = { 0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476 };
+  size_t len = strlen(msg), full = len / 64, rem = len % 64, tail, i;
+  uint64_t bits = 8 * (uint64_t) len;
+  md5_blocks_avx512vl(st, (const uint8_t *) msg, full);
+  memset(buf, 0, sizeof(buf));
+  memcpy(buf, msg + 64 * full, rem);
+  buf[rem] = 0x80;
+  tail = (rem < 56) ? 64 : 128;
+  for (i = 0; i < 8; ++i) buf[tail-8+i] = (uint8_t) (bits >> (8 * i));
+  md5_blocks_avx512vl(st, buf, tail / 64);
+  for (i = 0; i < 16; ++i) digest[i] = (uint8_t) (st[i/4] >> (8 * (i % 4)));
+}
+
+#endif
+
+int test_md5_blocks_avx512vl(void)
+{
+#ifndef __x86_64__
+  return 1;
+#else
+  uint64_t t;
+  uint8_t data[64*5];
+  uint32_t st[5], ref[4];
+  size_t n, i;
+  // The test vectors of RFC 1321 Appendix A.5
+  static const char *msgs[7] =
+   { "", "a", "abc", "message digest", "abcdefghijklmnopqrstuvwxyz",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",
+     "1234567890123456789012345678901234567890"
+     "1234567890123456789012345678901234567890" };
+  static const char *digests[7] =
+   { "d41d8cd98f00b204e9800998ecf8427e", "0cc175b9c0f1b6a831c399e269772661",
+     "900150983cd24fb0d6963f7d28e17f72", "f96b697d7cb7938d525a2f31aaf161d0",
+     "c3fcd3d76192e4007dfb496cca67e13b", "d174ab98d277d9f5a5611c2c9f419d9f",
+     "57edf4a22be3c955ac49da2e2107b67a" };
+  uint8_t digest[16];
+  char hex[33];
+
+  printf("Testing md5_blocks_avx512vl with %d cases\n",tests);
+
+  for (t = 0; t < (uint64_t)tests; ++t)
+   { n = (size_t) (t % 6);
+     random_bytes(data, sizeof(data));
+     random_bytes((uint8_t *) st, sizeof(st));
+     for (i = 0; i < 4; ++i) ref[i] = st[i];
+     reference_md5_blocks(ref, data, n);
+     // st[4] follows the state and must not be written
+     st[4] = 0x5A5A5A5A;
+     md5_blocks_avx512vl(st, data, n);
+     for (i = 0; i < 4; ++i)
+      { if (st[i] != ref[i])
+         { printf("### Disparity: md5_blocks_avx512vl n=%zu word %zu: "
+                  "...0x%08x not ...0x%08x\n", n, i, st[i], ref[i]);
+           return 1;
+         }
+      }
+     if (st[4] != 0x5A5A5A5A)
+      { printf("### md5_blocks_avx512vl n=%zu wrote past the state\n", n);
+        return 1;
+      }
+     if (VERBOSE)
+      { printf("OK: md5_blocks_avx512vl n=%zu st=0x%08x...\n", n, st[0]);
+      }
+   }
+
+#if (defined(__unix__) || defined(__APPLE__)) && defined(MAP_ANONYMOUS)
+  // Put data and st against PROT_NONE pages, each at the low and at the high
+  // end, so that reading outside data[0..64*n) or st[0..16) faults. With
+  // n = 0 neither may be touched, so no-access pointers must be fine.
+  { long pgsz = sysconf(_SC_PAGESIZE);
+    size_t pg = (size_t)(pgsz > 0 ? pgsz : 4096), side;
+    uint8_t *map = mmap(NULL, 3 * pg, PROT_READ | PROT_WRITE,
+                        MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    uint8_t *lo, *hi, *gd;
+    uint32_t *gs;
+    if (map == MAP_FAILED ||
+        mprotect(map, pg, PROT_NONE) != 0 ||
+        mprotect(map + 2 * pg, pg, PROT_NONE) != 0)
+     { printf("### md5_blocks_avx512vl: guard page setup failed\n");
+       return 1;
+     }
+    lo = map + pg;
+    hi = map + 2 * pg;
+    md5_blocks_avx512vl((uint32_t *) map, map, 0);
+    for (n = 1; n <= 5; ++n)
+      for (side = 0; side < 2; ++side)
+       { gd = side ? lo : hi - 64 * n;
+         gs = (uint32_t *) (side ? hi - 16 : lo);
+         random_bytes(gd, 64 * n);
+         random_bytes((uint8_t *) ref, sizeof(ref));
+         memcpy(gs, ref, sizeof(ref));
+         reference_md5_blocks(ref, gd, n);
+         md5_blocks_avx512vl(gs, gd, n);
+         if (memcmp(gs, ref, sizeof(ref)) != 0)
+          { printf("### Disparity: md5_blocks_avx512vl n=%zu against "
+                   "guard pages\n", n);
+            munmap(map, 3 * pg);
+            return 1;
+          }
+       }
+    munmap(map, 3 * pg);
+  }
+#endif
+
+  for (i = 0; i < 7; ++i)
+   { size_t j;
+     md5_with_blocks(digest, msgs[i]);
+     for (j = 0; j < 16; ++j) sprintf(hex + 2*j, "%02x", digest[j]);
+     if (strcmp(hex, digests[i]) != 0)
+      { printf("### Disparity: md5_blocks_avx512vl RFC 1321 vector %zu: "
+               "%s not %s\n", i, hex, digests[i]);
+        return 1;
+      }
+   }
+
+  printf("All OK\n");
+  return 0;
+#endif
+}
+
 int test_aes_xts_encrypt(void)
 {
 #ifdef __x86_64__
@@ -20426,6 +20600,7 @@ void functionaltest(int enabled,char *name,int (*f)(void))
 int main(int argc, char *argv[])
 { int bmi = get_arch_name() == ARCH_AARCH64 || supports_bmi2_and_adx();
   int avx2 = get_arch_name() == ARCH_AARCH64 || supports_avx2();
+  int avx512vl = supports_avx512vl();
   int sha3 = get_arch_name() == ARCH_AARCH64 && supports_arm_sha3();
   int aes = get_arch_name() == ARCH_AARCH64 && supports_arm_aes();
   int arm = get_arch_name() == ARCH_AARCH64;
@@ -20741,6 +20916,14 @@ int main(int argc, char *argv[])
   functionaltest(all,"edwards25519_scalarmulbase_alt",test_edwards25519_scalarmulbase_alt);
   functionaltest(bmi,"edwards25519_scalarmuldouble",test_edwards25519_scalarmuldouble);
   functionaltest(all,"edwards25519_scalarmuldouble_alt",test_edwards25519_scalarmuldouble_alt);
+  // Not every x86 machine that runs "make complete" has AVX-512, so this is
+  // left out where it is missing rather than counted as inapplicable.
+  if (get_arch_name() == ARCH_X86_64) {
+    if (avx512vl)
+      functionaltest(all,"md5_blocks_avx512vl",test_md5_blocks_avx512vl);
+    else
+      printf("Not testing md5_blocks_avx512vl (needs AVX-512F and AVX-512VL)\n");
+  }
   functionaltest(avx2,"mldsa_caddq",test_mldsa_caddq);
   functionaltest(avx2,"mldsa_chknorm",test_mldsa_chknorm);
   functionaltest(avx2,"mldsa_decompose_32",test_mldsa_decompose_32);
