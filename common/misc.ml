@@ -162,23 +162,30 @@ let TRIM_LIST_CONV =
     NUM_SUB_CONV)) THENC
   SUB_LIST_CONV;;
 
-let CONS_TO_APPEND_CONV (t:term) =
-  let elems = ref [] in
-  let rec strip_cons (t:term):term = begin
-    try
-      let the_cons,args = strip_comb t in
-      match args with
-      | [itm; tail] ->
-        if name_of the_cons <> "CONS" then failwith "" else
-        elems := itm::!elems;
-        strip_cons tail
-      | _ -> failwith ""
-    with Failure _ -> t
-  end in
-  let tail = strip_cons t in
-  let new_list = mk_list (rev (!elems), type_of (hd !elems)) in
-  prove(mk_eq(t, list_mk_icomb "APPEND" [new_list; tail]),
-    REWRITE_TAC[APPEND]);;
+(* Built bottom-up with one INST and MP per element: proving the equation
+   with REWRITE_TAC[APPEND] re-traverses the whole trace once per element. *)
+let CONS_TO_APPEND_CONV =
+  let pth0 = prove(`!(l:A list). l = APPEND [] l`, REWRITE_TAC[APPEND])
+  and pth1 = prove
+   (`!(h:A) t l (x:A list). x = APPEND t l ==> CONS h x = APPEND (CONS h t) l`,
+    SIMP_TAC[APPEND]) in
+  let [hv;tv;lv;xv] = fst(strip_forall(concl pth1)) and pth1 = SPEC_ALL pth1 in
+  let rec strip_cons acc t =
+    match t with
+    | Comb(Comb(Const("CONS",_),h),tl) -> strip_cons (h::acc) tl
+    | _ -> acc,t in
+  fun (t:term) ->
+    let elems,tail = strip_cons [] t in
+    if elems = [] then failwith "CONS_TO_APPEND_CONV" else
+    let ity = [type_of (hd elems),`:A`] in
+    let th0 = SPEC tail (INST_TYPE ity pth0)
+    and pth1' = INST_TYPE ity pth1
+    and [hv;tv;lv;xv] = map (inst ity) [hv;tv;lv;xv] in
+    rev_itlist
+      (fun h th ->
+        let x,r = dest_eq (concl th) in
+        MP (INST [h,hv; lhand r,tv; tail,lv; x,xv] pth1') th)
+      elems th0;;
 
 (* - : thm = |- CONS 1 (CONS 2 e) = APPEND [1; 2] e *)
 CONS_TO_APPEND_CONV `CONS 1 (CONS 2 e)`;;
