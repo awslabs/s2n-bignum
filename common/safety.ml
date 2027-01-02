@@ -192,6 +192,13 @@ let memaccess_inbounds_def = new_definition `
            writable_ranges
       | _ -> true) e2`;;
 
+let dest_memaccess_inbounds tm =
+  match tm with
+    Comb(Comb(Comb(Const("memaccess_inbounds",_),e),rr),wr) -> e,rr,wr
+  | _ -> failwith "dest_memaccess_inbounds";;
+
+let is_memaccess_inbounds = can dest_memaccess_inbounds;;
+
 (* Preserve the literal 64-bit modulus produced by the historical unfolding.
    Existing ARM and x86 arithmetic tactics depend on this syntactic form.
    The second conjunct remains the generic rewrite for native-width users. *)

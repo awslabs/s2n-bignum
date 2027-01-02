@@ -355,7 +355,14 @@ let DISCHARGE_CONCRETE_MEMACCESS_INBOUNDS_TAC g =
        (REPEAT ((DISJ1_TAC THEN CONTAINED_TAC) ORELSE DISJ2_TAC ORELSE
              CONTAINED_TAC) THEN NO_TAC))) g;;
 
-let DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC:tactic =
+(* GEN_DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC matching tries to discharge
+   the goal with a memaccess_inbounds assumption. An assumption matches when
+   its event list, with the event list variables expanded by their defining
+   assumptions, is aconv to the goal's.
+     None       : try every assumption, the matching ones first
+     Some true  : try only the matching assumptions
+     Some false : try only the other assumptions *)
+let GEN_DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC (matching:bool option):tactic =
   let try_discharge (meminb_th:thm):tactic =
     UNDISCH_TAC (concl meminb_th) THEN
     ASM_REWRITE_TAC[] THEN (* to expand "e2" *)
@@ -375,14 +382,43 @@ let DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC:tactic =
   (* try for each memaccess_inbounds assumption *)
   W (fun (asl,w) ->
     let meminbounds = map snd (filter (fun (_,th) ->
-          let cth = concl th in
-          is_comb cth &&
-          name_of (fst (strip_comb cth)) = "memaccess_inbounds")
-        asl) in
+        is_memaccess_inbounds (concl th)) asl) in
     if meminbounds = [] then
       failwith "No memaccess_inbounds assumption" else
+    (* Each attempt runs ASM_REWRITE_TAC[], which rewrites with every
+       assumption, and a proof that calls many subroutines has a
+       memaccess_inbounds assumption for each call. The attempt that succeeds
+       is almost always with an assumption whose event list, once the event
+       list variables are expanded by their defining assumptions, is aconv to
+       the goal's, so split the candidates into those and the rest. If the
+       goal is not memaccess_inbounds, no assumption matches. *)
+    let events_of tm = let e,_,_ = dest_memaccess_inbounds tm in e in
+    let matches,others =
+      match (try Some(events_of w) with Failure _ -> None) with
+        None -> [],meminbounds
+      | Some e ->
+          let events_ty = type_of e in
+          let defs = mapfilter (fun (_,th) ->
+              let l,r = dest_eq (concl th) in
+              if is_var l && type_of l = events_ty then r,l else fail())
+            asl in
+          let rec expand n tm =
+            if n > 0 && exists (fun (_,v) -> vfree_in v tm) defs
+            then expand (n - 1) (vsubst defs tm) else tm in
+          let expand = expand (length defs) in
+          let goal_events = expand e in
+          partition (fun th ->
+              aconv (expand (events_of (concl th))) goal_events)
+            meminbounds in
+    let cands = match matching with
+        None -> matches @ others
+      | Some true -> matches
+      | Some false -> others in
     end_itlist (fun tac1 tac2 -> tac1 ORELSE tac2)
-      (map try_discharge meminbounds));;
+      (map try_discharge cands));;
+
+let DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC =
+  GEN_DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC None;;
 
 let DISCHARGE_MEMACCESS_INBOUNDS_TAC =
   let cons_to_append_th =
@@ -396,7 +432,11 @@ let DISCHARGE_MEMACCESS_INBOUNDS_TAC =
   let rec main_tac (asl,w) =
     (* Case 1. If the exactly same memaccess_inbounds exists as assumption,
       just use it. *)
-    ((DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC) ORELSE
+    (* Only the matching assumptions are tried here, and the others after
+       Case 5. Each case either solves the goal or fails, so reordering the
+       ORELSE alternatives does not change which goals are proved, and where
+       no assumption matches, the other cases usually apply. *)
+    (GEN_DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC (Some true) ORELSE
 
     (* Case 2. if the goal is simply a concrete list of events, use an
       existing tactic. *)
@@ -450,7 +490,9 @@ let DISCHARGE_MEMACCESS_INBOUNDS_TAC =
         DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC; (* recursively call *)
         (* The new, concrete event trace. *)
         main_tac;
-      ] THEN NO_TAC)) (asl,w)
+      ] THEN NO_TAC) ORELSE
+
+    GEN_DISCHARGE_MEMACCESS_INBOUNDS_USING_ASM_TAC (Some false)) (asl,w)
   in
   (* Remove all vacuous appends *)
   REWRITE_TAC[CONJUNCT1 APPEND; APPEND_NIL] THEN
