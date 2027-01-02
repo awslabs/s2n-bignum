@@ -29,9 +29,9 @@
 // The state is in the low 32-bit lanes of xmm0-xmm3, with lanes 1-3 zero,
 // so each auxiliary function is one vpternlogd. For step i the message word
 // plus T[i] is formed in eax and moved to xmm4 with vmovd, off the critical
-// path. I(0,0,0) = 1 would make lanes 1-3 nonzero, so round 4 computes ~I and
-// subtracts it, with T[i] - 1 in place of T[i]. xmm6-xmm9 hold the state at
-// the start of the block for the final additions.
+// path. I(0,0,0) is all ones and would make lanes 1-3 nonzero, so round 4
+// computes ~I and subtracts it, with T[i] - 1 in place of T[i]. xmm6-xmm9
+// hold the state at the start of the block for the final additions.
 
 S2N_BN_SYMBOL(md5_blocks_avx512vl):
         CFI_START

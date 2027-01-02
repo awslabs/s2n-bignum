@@ -19082,7 +19082,7 @@ int test_md5_blocks_avx512vl(void)
   return 1;
 #else
   uint64_t t;
-  uint8_t data[64*5+1];
+  uint8_t data[64*5];
   uint32_t st[5], ref[4];
   size_t n, i;
   // The test vectors of RFC 1321 Appendix A.5
@@ -19107,8 +19107,7 @@ int test_md5_blocks_avx512vl(void)
      random_bytes((uint8_t *) st, sizeof(st));
      for (i = 0; i < 4; ++i) ref[i] = st[i];
      reference_md5_blocks(ref, data, n);
-     // st[4] and data[64*n] follow the buffers and must not be touched
-     data[64*n] = 0xA5;
+     // st[4] follows the state and must not be written
      st[4] = 0x5A5A5A5A;
      md5_blocks_avx512vl(st, data, n);
      for (i = 0; i < 4; ++i)
@@ -19118,14 +19117,53 @@ int test_md5_blocks_avx512vl(void)
            return 1;
          }
       }
-     if (st[4] != 0x5A5A5A5A || data[64*n] != 0xA5)
-      { printf("### md5_blocks_avx512vl n=%zu wrote past its buffers\n", n);
+     if (st[4] != 0x5A5A5A5A)
+      { printf("### md5_blocks_avx512vl n=%zu wrote past the state\n", n);
         return 1;
       }
      if (VERBOSE)
       { printf("OK: md5_blocks_avx512vl n=%zu st=0x%08x...\n", n, st[0]);
       }
    }
+
+#if (defined(__unix__) || defined(__APPLE__)) && defined(MAP_ANONYMOUS)
+  // Put data and st against PROT_NONE pages, each at the low and at the high
+  // end, so that reading outside data[0..64*n) or st[0..16) faults. With
+  // n = 0 neither may be touched, so no-access pointers must be fine.
+  { long pgsz = sysconf(_SC_PAGESIZE);
+    size_t pg = (size_t)(pgsz > 0 ? pgsz : 4096), side;
+    uint8_t *map = mmap(NULL, 3 * pg, PROT_READ | PROT_WRITE,
+                        MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    uint8_t *lo, *hi, *gd;
+    uint32_t *gs;
+    if (map == MAP_FAILED ||
+        mprotect(map, pg, PROT_NONE) != 0 ||
+        mprotect(map + 2 * pg, pg, PROT_NONE) != 0)
+     { printf("### md5_blocks_avx512vl: guard page setup failed\n");
+       return 1;
+     }
+    lo = map + pg;
+    hi = map + 2 * pg;
+    md5_blocks_avx512vl((uint32_t *) map, map, 0);
+    for (n = 1; n <= 5; ++n)
+      for (side = 0; side < 2; ++side)
+       { gd = side ? lo : hi - 64 * n;
+         gs = (uint32_t *) (side ? hi - 16 : lo);
+         random_bytes(gd, 64 * n);
+         random_bytes((uint8_t *) ref, sizeof(ref));
+         memcpy(gs, ref, sizeof(ref));
+         reference_md5_blocks(ref, gd, n);
+         md5_blocks_avx512vl(gs, gd, n);
+         if (memcmp(gs, ref, sizeof(ref)) != 0)
+          { printf("### Disparity: md5_blocks_avx512vl n=%zu against "
+                   "guard pages\n", n);
+            munmap(map, 3 * pg);
+            return 1;
+          }
+       }
+    munmap(map, 3 * pg);
+  }
+#endif
 
   for (i = 0; i < 7; ++i)
    { size_t j;
@@ -20884,7 +20922,7 @@ int main(int argc, char *argv[])
     if (avx512vl)
       functionaltest(all,"md5_blocks_avx512vl",test_md5_blocks_avx512vl);
     else
-      printf("Not testing md5_blocks_avx512vl (no AVX-512F and AVX-512VL)\n");
+      printf("Not testing md5_blocks_avx512vl (needs AVX-512F and AVX-512VL)\n");
   }
   functionaltest(avx2,"mldsa_caddq",test_mldsa_caddq);
   functionaltest(avx2,"mldsa_chknorm",test_mldsa_chknorm);
